@@ -203,7 +203,7 @@ def run_learn(argv):
 def run_upload_yt(argv):
     """python studio.py upload-yt --auth                         đăng nhập 1 lần + in tên kênh (kiểm đúng kênh)
     python studio.py upload-yt <slug> [--schedule "DD/MM HH:MM"] [--privacy private|unlisted|public] [--title-idx 1-3]
-                                      [--no-srt] [--comment] [--force] [--no-playlist] [--no-cover] [--dry-run]
+                                      [--no-srt] [--comment] [--force] [--no-playlist] [--cover] [--dry-run]
     python studio.py upload-yt --week projects/WEEK_….md --time 07:00 [--tz +07:00] [--skip a,b] [--dry-run]
     — đăng YouTube Shorts kèm SEO + phụ đề + playlist series; hẹn giờ để YouTube tự đăng."""
     from vidlib import ytupload  # noqa: PLC0415
@@ -222,7 +222,8 @@ def run_upload_yt(argv):
     ap.add_argument("--comment", action="store_true", help="tự động đăng Seed/Pinned Comment (video không hẹn giờ)")
     ap.add_argument("--force", action="store_true", help="đăng lại dù out/youtube_upload.json đã có")
     ap.add_argument("--no-playlist", action="store_true", help="không thêm vào playlist của series")
-    ap.add_argument("--no-cover", action="store_true", help="không thử đặt bìa 9:16")
+    ap.add_argument("--cover", action="store_true",
+                    help="đặt bìa 9:16 riêng — CHỈ khi kênh đã vào YPP (chưa vào: YouTube làm mất bìa dọc của Shorts)")
     ap.add_argument("--dry-run", action="store_true", help="xem trước payload SEO & lịch, không gọi API")
     ap.add_argument("--client-secret", help="file OAuth client_secret.json (mặc định config/yt_client_secret.json)")
     a = ap.parse_args(argv)
@@ -258,7 +259,7 @@ def run_upload_yt(argv):
         client_secret=a.client_secret,
         publish_at=ytupload.parse_when(a.schedule, tz) if a.schedule else None,
         playlist=not a.no_playlist,
-        set_cover=not a.no_cover,
+        set_cover=a.cover,
         force=a.force,
     )
     return 0

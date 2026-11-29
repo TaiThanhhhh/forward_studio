@@ -241,13 +241,15 @@ def upload(
     log=print,
     publish_at=None,
     playlist=True,
-    set_cover=True,
+    set_cover=False,
     force=False,
 ):
     """Tải video dự án lên YouTube Shorts kèm metadata SEO + captions.srt.
     Vòng 24: `publish_at` (datetime có múi giờ) = hẹn giờ (private + status.publishAt, YouTube tự đăng đúng giờ);
     đã có out/youtube_upload.json → từ chối đăng lại (trừ `force`); video có `series` → thêm vào playlist của series
-    (tự tạo nếu chưa có); `set_cover` → thử đặt out/cover-9x16.jpg làm bìa (Shorts: chỉ kênh đã vào YPP — lỗi = cảnh báo)."""
+    (tự tạo nếu chưa có); `set_cover` (MẶC ĐỊNH TẮT) → đặt out/cover-9x16.jpg làm bìa: chỉ dùng khi kênh đã vào YPP.
+    Kênh chưa vào YPP: API vẫn nhận ảnh nhưng YouTube cất thành bìa NGANG 16:9 và bỏ ảnh bìa dọc tự động của Shorts
+    (`snippet.thumbnails.shortsAspectRatio`) → chỗ hiện Shorts không còn ảnh (đã gặp 30/11/2026)."""
     sb = storyboard.load(proj)
     vid = find_video(proj, sb)
     srt = find_srt(proj) if upload_srt else None

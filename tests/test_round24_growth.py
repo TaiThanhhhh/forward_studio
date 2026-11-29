@@ -208,7 +208,8 @@ class YouTubeSchedule(unittest.TestCase):
                     fh.write(b"x" * 4096)
             when = ytupload.parse_when("2099-12-01 07:00", ytupload.parse_tz("+07:00"))
             with mock.patch.object(ytupload, "_media_upload", side_effect=lambda p, *a, **k: {"path": p}):
-                res = ytupload.upload(tmp, publish_at=when, upload_srt=False, service=Fake(), log=lambda *_: None)
+                res = ytupload.upload(tmp, publish_at=when, upload_srt=False, service=Fake(), log=lambda *_: None,
+                                      set_cover=True)
                 st = calls["videos"][0]["body"]["status"]
                 self.assertEqual((st["privacyStatus"], st["publishAt"]), ("private", "2099-12-01T00:00:00Z"))
                 self.assertEqual(res["playlist"], "pl1")

@@ -92,8 +92,9 @@ python studio.py upload-yt <slug> --schedule "01/12 07:00"          # hẹn gi�
   Đăng lại cố ý: `--force`.
 - Tự thêm vào **playlist của series** (`storyboard.json → series`, tên playlist trong `channel.json → identity.series`;
   chưa có thì tạo). Tắt: `--no-playlist`.
-- Thử đặt **bìa 9:16** (`out/cover-9x16.jpg`): bìa riêng cho Shorts chỉ mở cho kênh **đã vào YouTube Partner Program**
-  (07/2026) — chưa vào thì tool báo cảnh báo, bạn chọn khung hình giống bìa trong app YouTube. Tắt: `--no-cover`.
+- **Bìa riêng mặc định TẮT.** Kênh chưa vào YouTube Partner Program: API vẫn nhận ảnh nhưng YouTube cất thành bìa
+  ngang 16:9 và bỏ luôn ảnh bìa dọc tự động của Shorts → chỗ hiện Shorts không có ảnh (đã gặp 30/11/2026). Chưa vào
+  YPP: chọn khung hình trong app YouTube (Chỉnh sửa → Hình thu nhỏ). Đã vào YPP: thêm `--cover`.
 - Bình luận ghim không đăng được lên video chưa công khai → đăng tay sau khi video lên (câu có sẵn trong `post.md`).
 - Hạn mức mặc định: 100 lượt tải video/ngày + 10.000 điểm/ngày cho lệnh khác (phụ đề 400, playlist 50) — đủ cho cả
   lịch tuần trong một lần chạy.
