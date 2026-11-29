@@ -436,7 +436,7 @@ def brief_block():
     d = latest()
     if not d or not d.get("rows"):
         return ""
-    rows = [r for r in d["rows"] if r.get("avg_pct") is not None]
+    rows = [r for r in d["rows"] if r.get("avg_pct") is not None and r.get("views", 0) >= 30]   # ít view = nhiễu
     if len(rows) < 3:
         return ""
     top = sorted(rows, key=lambda r: -r["avg_pct"])[:3]

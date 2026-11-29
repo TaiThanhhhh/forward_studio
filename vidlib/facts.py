@@ -154,6 +154,7 @@ def short_name(src):
 
 # ------------------------------------------------------------------ số liệu trong shot
 _PARAM_NUM_KEYS = {"number", "value", "to", "from", "t", "size", "rate", "values"}
+_PARAM_TEXT_KEYS = {"title", "kicker", "result", "sub", "headline", "per_label", "label"}   # chữ beat in lên màn
 _NUM_BEATS = {"hero_stat", "counter", "compare", "units", "graph", "timeline", "scale", "meter", "split", "dossier"}
 
 
@@ -166,6 +167,12 @@ def _nums_in(obj, out, depth=0):
                 out.append(float(v))
             elif k in _PARAM_NUM_KEYS and isinstance(v, str) and DIGIT.search(v):
                 out.append(float(DIGIT.search(v).group(0).replace(",", "")))
+            elif k in _PARAM_TEXT_KEYS and isinstance(v, str):   # chữ hiển thị trên màn ("132 CATS STUDIED", "90%")
+                for m in DIGIT.finditer(v):
+                    try:
+                        out.append(float(m.group(0).replace(",", "")))
+                    except ValueError:
+                        pass
             elif isinstance(v, (dict, list)):
                 _nums_in(v, out, depth + 1)
     elif isinstance(obj, list):

@@ -264,7 +264,11 @@ export function build(ctx, params) {
   const valueAt = (keys, prop, f) => {
     const ks = keys.filter((k) => k[prop] !== undefined);
     if (!ks.length) return undefined;
-    if (f <= ks[0].f) return ks[0][prop];
+    if (f <= ks[0].f) {                                   // nhiều khoá cùng frame đầu (khoá gốc của prop + khoá u:0 của
+      let j = 0;                                          // kịch bản) → khoá viết SAU thắng: {u:0, visible:false} ẩn thật
+      while (j + 1 < ks.length && ks[j + 1].f === ks[0].f) j++;   // từ frame 0, không loé 1 frame
+      return ks[j][prop];
+    }
     for (let i = 0; i < ks.length - 1; i++) {
       const a = ks[i], b = ks[i + 1];
       if (f <= b.f) {
