@@ -462,7 +462,7 @@ advice." trong mô tả. Chi tiết + nguồn: `docs/YOUTUBE_RISK.md`.
 |---|---|
 | `final.mp4` | video 9:16 — đăng chung cho YouTube Shorts, TikTok, Instagram/Facebook Reels |
 | `post.md` | copy-dán theo từng nền tảng: tiêu đề (chọn 1), mô tả + nguồn, hashtag, tag YouTube, bình luận ghim, caption TikTok/Reels, cài đặt đăng (Made for kids = No…) |
-| `cover-16x9.jpg` | ảnh bìa 16:9 |
+| `cover-9x16.jpg` | ảnh bìa dọc 9:16 (Shorts / TikTok / Reels) |
 | `captions.srt` | phụ đề (nếu muốn tải lên) |
 
 Không còn version cũ, gói nền tảng trùng lặp hay báo cáo QA — tool tự xoá sau khi video **qua cổng QA**. Muốn giữ như cũ:

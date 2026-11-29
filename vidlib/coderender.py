@@ -273,6 +273,27 @@ def text_crops(job_path, frames):
     return text_audit(job_path, frames)["crops"]
 
 
+def stills(job_path, frames):
+    """Dựng vài frame trong MỘT lần mở trang → [(frame, ảnh PIL RGB, điểm neo {id | id.bộ_phận: [X, Y, R]} toạ độ
+    màn hình)]. Engine không có điểm neo (three/manim) → dict rỗng. Dùng cho bìa: biết người/vật nằm đâu ở frame đó."""
+    import base64  # noqa: PLC0415
+    import io  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+    from playwright.sync_api import sync_playwright  # noqa: PLC0415
+    c, out = cfg(), []
+    with serve() as port, sync_playwright() as p:
+        b, pg, _gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
+        for f in frames:
+            d = pg.evaluate("(f) => { window.renderFrame(f); "
+                            "return [(window.outCanvas || document.getElementById('c')).toDataURL('image/png'), "
+                            "typeof window.anchorsNow === 'function' ? window.anchorsNow() : {}]; }", int(f))
+            im = Image.open(io.BytesIO(base64.b64decode(d[0].split(",", 1)[1]))).convert("RGB")
+            out.append((int(f), im, {k: [float(q) for q in v] for k, v in (d[1] or {}).items()}))
+        b.close()
+    return out
+
+
 def meta(job_path):
     """Đọc metadata cảnh (cues SFX, chữ diegetic) mà không render."""
     from playwright.sync_api import sync_playwright  # noqa: PLC0415

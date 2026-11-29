@@ -488,11 +488,19 @@ def preview_path(proj, sid):
     return os.path.join(proj, "work", "preview", f"{sid}.jpg")
 
 
-def preview(proj, sid, u=0.5, log=print):
-    """Dựng MỘT frame của shot code (three/html/manim) từ storyboard hiện tại → work/preview/<sid>.jpg.
-    Không đụng work/code/<sid>/ (frame render thật giữ nguyên). Bố cục html chọn như lúc render (assign_layouts)."""
-    import shutil  # noqa: PLC0415
+def strip_text(params):
+    """Bản params KHÔNG chữ (nền bìa: chữ bìa không đè chữ cảnh) — bỏ nhãn, tiêu đề, kicker, tiêu đề/nhãn kính lúp."""
+    p = dict(params or {})
+    for k in ("labels", "title", "kicker", "index", "story_hud"):
+        p.pop(k, None)
+    if p.get("lenses"):
+        p["lenses"] = [{k: v for k, v in L.items() if k not in ("title", "labels")} for L in p["lenses"]]
+    return p
 
+
+def shot_job(proj, sid, no_text=False):
+    """Job engine của MỘT shot code từ storyboard hiện tại, ở work/preview/<sid>[_clean]/ (không đụng work/code/).
+    → {engine, job (đường dẫn job.json), n (số frame), shot, style, work}. no_text=True: bỏ chữ trong cảnh."""
     from engines import adapter  # noqa: PLC0415
 
     from . import codeshot, styles  # noqa: PLC0415
@@ -512,26 +520,40 @@ def preview(proj, sid, u=0.5, log=print):
         raise SbError(f"{shot['id']} không phải shot code (three/html/manim) — shot Flow xem ảnh khung ở Generate; shot "
                       "board xem bằng Render lại.")
     codeshot.assign_layouts(sb, style)
+    if no_text and (shot.get("code") or {}).get("params") is not None:
+        shot = {**shot, "code": {**shot["code"], "params": strip_text(shot["code"]["params"])}}
     tl = load_json(os.path.join(proj, "work", "timeline.json"), {}) if os.path.exists(
         os.path.join(proj, "work", "timeline.json")) else {}
     seg = next((x for x in tl.get("segments") or [] if x.get("sid") == shot["id"]), None)
     n = int(seg["n"]) if seg and seg.get("n") else max(2, round(float(shot.get("target_sec") or 2) * FPS))
-    f = max(0, min(n - 1, round(float(u) * (n - 1))))
     spec = codeshot.spec_for(proj, sb, shot, n, style)
-    spec.work = os.path.join(proj, "work", "preview", shot["id"])
-    shutil.rmtree(os.path.join(spec.work, "frames"), ignore_errors=True)
-    eng = adapter.get(spec.engine)
-    job = eng.job(spec)
-    fdir = os.path.join(spec.work, "frames")
+    spec.work = os.path.join(proj, "work", "preview", shot["id"] + ("_clean" if no_text else ""))
+    return {"engine": spec.engine, "scene": spec.scene, "job": adapter.get(spec.engine).job(spec), "n": n, "shot": shot,
+            "style": style, "work": spec.work}
+
+
+def preview(proj, sid, u=0.5, log=print, no_text=False):
+    """Dựng MỘT frame của shot code (three/html/manim) từ storyboard hiện tại → work/preview/<sid>.jpg.
+    Không đụng work/code/<sid>/ (frame render thật giữ nguyên). Bố cục html chọn như lúc render (assign_layouts).
+    no_text=True: bỏ chữ trong cảnh (nền thumbnail) → work/preview/<sid>_clean.jpg."""
+    import shutil  # noqa: PLC0415
+
+    from engines import adapter  # noqa: PLC0415
+    sj = shot_job(proj, sid, no_text=no_text)
+    shot, n, style = sj["shot"], sj["n"], sj["style"]
+    f = max(0, min(n - 1, round(float(u) * (n - 1))))
+    fdir = os.path.join(sj["work"], "frames")
+    shutil.rmtree(fdir, ignore_errors=True)
+    eng = adapter.get(sj["engine"])
     t0 = time.time()
-    eng.render(job, fdir, [f], log=lambda m: None, workers=1)
+    eng.render(sj["job"], fdir, [f], log=lambda m: None, workers=1)
     src = os.path.join(fdir, f"f{f:04d}.jpg")
     if not os.path.exists(src):
-        raise SbError(f"Engine {spec.engine} không xuất được frame {f}.")
-    dst = preview_path(proj, shot["id"])
+        raise SbError(f"Engine {sj['engine']} không xuất được frame {f}.")
+    dst = preview_path(proj, shot["id"] + ("_clean" if no_text else ""))
     shutil.copyfile(src, dst + ".tmp")
     os.replace(dst + ".tmp", dst)
-    return {"ok": True, "shot": shot["id"], "engine": spec.engine, "scene": spec.scene, "frame": f, "frames": n,
+    return {"ok": True, "shot": shot["id"], "engine": sj["engine"], "scene": sj["scene"], "frame": f, "frames": n,
             "u": round(f / max(1, n - 1), 3), "file": os.path.relpath(dst, proj).replace("\\", "/"),
             "sec": round(time.time() - t0, 2), "style": style}
 

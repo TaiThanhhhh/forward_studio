@@ -278,7 +278,11 @@
       120,
       168,
       320
-    ]
+    ],
+    "formats": [
+      "9x16"
+    ],
+    "_doc_formats": "Vòng 23: kênh chỉ đăng Shorts/TikTok/Reels → chỉ xuất bìa dọc 9:16 (out/cover-9x16.jpg). Thêm \"youtube\" (16:9 + contact sheet) hoặc \"crops\" (4x5/3x4/1x1) nếu cần."
   },
   "hashtags": [
     "science",
@@ -584,7 +588,7 @@
     ]
   },
   "output": {
-    "_doc": "Vòng 23 — lean: sau khi qua cổng QA chỉ giữ out/final.mp4 + out/cover-16x9.jpg + out/captions.srt + out/post.md (+ storyboard, lời đọc, file nhỏ trong work/) — xoá khung render, version, gói trùng lặp, ảnh QA. false = giữ như cũ (deliver nhiều nền tảng + version vNNN).",
+    "_doc": "Vòng 23 — lean: sau khi qua cổng QA chỉ giữ out/final.mp4 + out/cover-9x16.jpg + out/captions.srt + out/post.md (+ storyboard, lời đọc, file nhỏ trong work/) — xoá khung render, version, gói trùng lặp, ảnh QA. false = giữ như cũ (deliver nhiều nền tảng + version vNNN).",
     "lean": true
   }
 }

@@ -1254,11 +1254,11 @@ class Run:
             if self.after_only("qa"):
                 return self.finish("done")
             self.s_publish()
-            if lean.enabled() and not self.dry:             # vòng 23: một file MP4 cho mọi nền tảng + bìa 16:9 + post.md
+            if lean.enabled() and not self.dry:             # vòng 23: một file MP4 cho mọi nền tảng + bìa 9:16 + post.md
                 self.s_version(verdict, keep=False)
                 word = {"green": "XANH", "yellow": "VÀNG", "red": "ĐỎ (duyệt tay)"}[verdict]
                 res = lean.pack(self.proj, self.csb, word, log=self.log)
-                self.head("pack", f"out/final.mp4 · out/cover-16x9.jpg · out/captions.srt · out/post.md "
+                self.head("pack", f"out/final.mp4 · out/cover-9x16.jpg · out/captions.srt · out/post.md "
                                   f"(dọn {res['freed'] / 1e6:.0f} MB)")
                 return self.finish("done")
             self.s_deliver()

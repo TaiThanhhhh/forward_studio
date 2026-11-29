@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 4.3.1 — 29/11/2026 · Bìa dọc 9:16
+
+- **Bìa chuyển sang 9:16** (`out/cover-9x16.jpg`, 1080×1920; `channel.json → thumbnail.formats`, mặc định `["9x16"]` —
+  thêm `"youtube"` để xuất lại bản 16:9). `clean <slug|--all> --lean` đổi bìa cũ của dự án đã đóng gói.
+- **Bộ tạo bìa** (`vidlib/thumbs.py`): nền là khung sạch của shot code (engine dựng lại không chữ cảnh, không phụ đề);
+  `coderender.stills` dựng vài frame trong một lần mở trang và trả vị trí thật của nhân vật/bộ phận (điểm neo html) →
+  chọn frame vật chính nằm trọn, gần giữa; phóng/dịch nền để đầu nhân vật luôn nằm dưới khối chữ (chữ không đè mặt);
+  vòng đỏ khoanh đúng thứ mô tả nhắc tới ("… ice tub circled" → bồn đá, "thigh" → đùi, "two red" → vật vai `hot`;
+  `circle` trong biến thể ghi đè), mũi tên vào từ phía trống; bìa `vs` giữ cả hai vật và đặt VS giữa chúng; huy hiệu "?"
+  đặt bên còn chỗ. Shot được chọn theo nội dung biến thể (chủ thể + vật được khoanh + lời đọc), mỗi biến thể một shot.
+- `sbedit.shot_job` (job engine của một shot, dùng chung cho xem trước và bìa).
+
 ## 4.3.0 — 28/11/2026 · Vòng 23: đầu ra gọn · QA tự chặn · người nhiều góc/nhiều kiểu · giọng + tông · kịch bản giữ chân
 
 Kế hoạch `docs/ROUND23_PLAN.md`, báo cáo `docs/ROUND23_REPORT.md`.

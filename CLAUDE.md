@@ -40,7 +40,7 @@ script cài đặt; license + rà soát ở `docs/STYLE_AUDIT.md`, SHA ở `vend
   --detail` (đạo cụ chi tiết)
 - Vòng 21: `python studio.py facts <slug>` (sổ dữ kiện + điểm SEO → `qa/facts.md`) · `python scripts/parts_sheet.py [style]` · `python scripts/portal_check.py [style]` (zoom xuyên bộ phận → `qa/round21/`)
 - Vòng 23: **đầu ra gọn** (`channel.json → output.lean`, mặc định bật): qua cổng QA → chỉ giữ `out/final.mp4`,
-  `out/cover-16x9.jpg`, `out/captions.srt`, `out/post.md` (+ storyboard, lời đọc, file nhỏ trong work/) · `clean <slug|--all>
+  `out/cover-9x16.jpg`, `out/captions.srt`, `out/post.md` (+ storyboard, lời đọc, file nhỏ trong work/) · `clean <slug|--all>
   --lean` (đóng gói gọn dự án cũ) · cổng giữ chân `vidlib/retention.py` (hook / re-hook / diễn viên — chặn đỏ + linter).
 - Vòng 9: `python studio.py doctor` (kiểm môi trường) · `deliver <slug> [--platforms …|all]` (gói Shorts/Reels/TikTok/16:9) ·
   `versions <slug>` · `cost <slug>` · `clean <slug> [--yes]` · `rerender <slug> <C03>` (dựng lại MỘT shot) ·
@@ -176,7 +176,7 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
 | `vidlib/assets3d.py` | kho mô hình 3D CC0 (glTF/GLB) + icon SVG thư viện (`config/assets3d.json`, `studio.py assets`) |
 | `vidlib/motionplan.py` | bộ não motion: kho 175 cơ chế (`config/metaphors.json`), chữ ký motion, chống lặp bố cục/kiểu bay/cơ chế giữa các video |
 | `vidlib/policy.py` | rủi ro chính sách YouTube (vòng 22): khoá khung + so 10 video trước, persona sức khoẻ, số trong tiêu đề/thumbnail, giật gân, spam, Made for Kids, dòng "not medical advice" |
-| `vidlib/retention.py` / `lean.py` | vòng 23: cổng giữ chân (hook / re-hook / câu độn / xin tương tác / diễn viên đa góc, không lặp người chính) · đầu ra gọn (bìa 16:9 + post.md theo nền tảng, dọn phần còn lại) |
+| `vidlib/retention.py` / `lean.py` | vòng 23: cổng giữ chân (hook / re-hook / câu độn / xin tương tác / diễn viên đa góc, không lặp người chính) · đầu ra gọn (bìa dọc 9:16 + post.md theo nền tảng, dọn phần còn lại) |
 | `vidlib/partzoom.py` / `facts.py` / `seo.py` | zoom_through hậu kỳ + kiểm `through` · sổ dữ kiện (claims/sources, lint, chip nguồn, `qa/facts.md`) · SEO đa nền tảng + brand-safety + category/nhãn nội dung tổng hợp cho upload |
 | `vidlib/sbedit.py` | sửa `storyboard.json` & `ideas.json` có kiểm + lịch sử hoàn tác + xem trước 1 frame (`studio.py sb`, UI gọi qua job) |
 

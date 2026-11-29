@@ -1,9 +1,9 @@
 """Vòng 23 — đầu ra gọn (`channel.json → output.lean`, mặc định bật).
 
-Chủ kênh chỉ dùng: video, caption theo từng nền tảng, bìa 16:9, tag. Sau khi QA KHÔNG đỏ, mỗi dự án chỉ còn:
+Chủ kênh chỉ dùng: video, caption theo từng nền tảng, bìa dọc 9:16, tag. Sau khi QA KHÔNG đỏ, mỗi dự án chỉ còn:
 
     out/final.mp4        video 9:16 (đăng chung cho YouTube Shorts / TikTok / Reels — cùng một file)
-    out/cover-16x9.jpg   bìa 16:9 (1280×720)
+    out/cover-9x16.jpg   bìa dọc 9:16 (1080×1920) — Shorts / TikTok / Reels
     out/captions.srt     phụ đề
     out/post.md          tiêu đề / mô tả / tag / hashtag / bình luận ghim / caption theo nền tảng + nguồn + cài đặt đăng
 
@@ -21,7 +21,7 @@ from .common import channel, load_json, save_text
 SMALL = 1_000_000                       # file trong work/ nhỏ hơn mức này được giữ (state, timeline, qa.json…)
 KEEP_ROOT = {"storyboard.json", "plan.json", "idea.txt", "script.md", "ideas.json", "out", "audio", "work",
              "clips", "refs", "frames"}          # clip/ảnh Flow là đồ trả tiền/người dùng đưa → không bao giờ xoá
-KEEP_OUT = {"final.mp4", "cover-16x9.jpg", "captions.srt", "post.md", "manifest.json", "rights.json"}
+KEEP_OUT = {"final.mp4", "cover-9x16.jpg", "captions.srt", "post.md", "manifest.json", "rights.json"}
 
 
 def enabled():
@@ -44,10 +44,13 @@ def _rm(p):
 
 
 def cover(proj):
-    """Bìa 16:9: biến thể thumbnail đầu tiên (T1 = khung hook) → out/cover-16x9.jpg."""
+    """Bìa dọc 9:16: biến thể thumbnail đầu tiên (T1) → out/cover-9x16.jpg (bỏ bìa 16:9 cũ nếu còn)."""
     from PIL import Image  # noqa: PLC0415
-    out = os.path.join(proj, "out", "cover-16x9.jpg")
-    cands = sorted(glob.glob(os.path.join(proj, "thumbnails", "*_youtube.png")))
+    out = os.path.join(proj, "out", "cover-9x16.jpg")
+    old = os.path.join(proj, "out", "cover-16x9.jpg")
+    if os.path.exists(old):
+        os.remove(old)
+    cands = sorted(glob.glob(os.path.join(proj, "thumbnails", "*_9x16.png")))
     if not cands:
         return out if os.path.exists(out) else None
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -67,7 +70,7 @@ def post_md(proj, sb, verdict=None):
     alt = seo.altered_content(sb)
     title = (yt.get("titles") or [sb.get("title") or sb.get("topic") or ""])[0]
     L = [f"# {title}", "",
-         "Video `final.mp4` (dùng chung cho mọi nền tảng 9:16) · bìa `cover-16x9.jpg` · phụ đề `captions.srt`"
+         "Video `final.mp4` (dùng chung cho mọi nền tảng 9:16) · bìa `cover-9x16.jpg` · phụ đề `captions.srt`"
          + (f" · QA tự động: **{verdict}**" if verdict else ""), "",
          "## YouTube Shorts", "", "**Tiêu đề (chọn 1):**"]
     L += [f"{i + 1}. {t}" for i, t in enumerate(yt.get("titles") or [])]

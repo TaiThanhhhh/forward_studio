@@ -11,7 +11,7 @@ OUTPUTS = [  # (khoá, đường dẫn tương đối, nhãn tiếng Việt)
     ("endscreen", "out/endscreen_16x9.mp4", "End screen 16:9"),
     ("captions", "out/captions.srt", "Phụ đề .srt"),
     ("post", "out/post.md", "Bài đăng theo nền tảng (đầu ra gọn)"),
-    ("cover", "out/cover-16x9.jpg", "Bìa 16:9"),
+    ("cover", "out/cover-9x16.jpg", "Bìa 9:16"),
     ("publish", "publish.md", "Tiêu đề / mô tả / hashtag"),
     ("report", "qa/report.html", "Báo cáo QA"),
     ("look", "qa/look/sheet.jpg", "Contact sheet look-check"),
@@ -126,7 +126,7 @@ def _stage_progress(p, sb, status):
         "look": os.path.exists(os.path.join(p, "qa", "look", "sheet.jpg")),
         "render": os.path.exists(os.path.join(p, "out", "final.mp4")),
         "thumbnails": os.path.exists(os.path.join(p, "thumbnails", "contact-sheet.png"))
-        or os.path.exists(os.path.join(p, "out", "cover-16x9.jpg")),
+        or os.path.exists(os.path.join(p, "out", "cover-9x16.jpg")),
         "publish": os.path.exists(os.path.join(p, "publish.md")) or os.path.exists(os.path.join(p, "out", "post.md")),
         "qa": os.path.exists(os.path.join(p, "qa", "report.html")),
     }

@@ -243,14 +243,14 @@ def run_deliver(argv):
 
 def run_project_tool(cmd, argv):
     """versions <slug> · cost <slug> · clean <slug|--all> [--yes] (xoá file trung gian sinh lại được, giữ out/ + nguồn)
-    · clean <slug|--all> --lean (vòng 23: chỉ giữ final.mp4 + cover-16x9.jpg + captions.srt + post.md + nguồn)."""
+    · clean <slug|--all> --lean (vòng 23: chỉ giữ final.mp4 + cover-9x16.jpg + captions.srt + post.md + nguồn)."""
     import json  # noqa: PLC0415
 
     from vidlib import cost, manifest  # noqa: PLC0415
     if not argv:
         print(f"Cách dùng: python studio.py {cmd} <slug>")
         return 1
-    if cmd == "clean" and "--lean" in argv:       # vòng 23: đóng gói gọn dự án đã qua QA (bìa 16:9 + post.md) rồi dọn
+    if cmd == "clean" and "--lean" in argv:       # vòng 23: đóng gói gọn dự án đã qua QA (bìa 9:16 + post.md) rồi dọn
         from vidlib import lean  # noqa: PLC0415
         from vidlib.common import PROJECTS  # noqa: PLC0415
         targets = ([os.path.join(PROJECTS, s) for s in sorted(os.listdir(PROJECTS))
