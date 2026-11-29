@@ -18,6 +18,9 @@ Khác:
   python studio.py facts <slug>      sổ dữ kiện (claim · nguồn · hạng nguồn) + điểm SEO Shorts → qa/facts.md
   python studio.py keywords "<chủ đề>" [--check "<cụm>"]
                                      từ khoá THẬT từ gợi ý tìm kiếm YouTube (đuôi dài + câu hỏi) — không đoán lượng tìm
+  python studio.py analytics [--days 28] | --auth
+                                     báo cáo kênh từ YouTube Analytics (giữ chân, chỗ rời theo shot, nguồn view, từ khoá
+                                     người ta tìm, so sánh series/vai trò/style) → reports/analytics-<ngày>.md
   python studio.py learn "<bài học>" [--category visual|pacing|script|2d|audio|qa] | --list
                                      ghi bài học vào cẩm nang nghề brand/DIRECTOR_SKILL.md (AI tự nhớ cho video sau)
   python studio.py upload-yt <slug> [--dry-run] [--privacy private|unlisted|public] [--title-idx 1|2|3] [--comment]
@@ -511,6 +514,9 @@ def main(argv=None):
             return run_policy(rest)
         if cmd == "facts":
             return run_facts(rest)
+        if cmd == "analytics":                     # báo cáo kênh từ YouTube Analytics → reports/
+            from vidlib import analytics  # noqa: PLC0415
+            return analytics.main(rest)
         if cmd == "keywords":                      # từ khoá thật (gợi ý tìm kiếm YouTube) cho ý tưởng/tiêu đề
             from vidlib import keywords  # noqa: PLC0415
             return keywords.main(rest)
@@ -633,7 +639,8 @@ def main(argv=None):
         # dự án có sẵn thì là lệnh gõ sai (vd "stauts") → báo lỗi, không tạo dự án rác (AUD-112)
         if len(argv) == 1 and " " not in cmd and pipeline.project_for(cmd)[2]:
             import difflib  # noqa: PLC0415
-            cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "policy", "upload-yt",
+            cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
+                    "upload-yt",
                     "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
                     "perf", "sb", *LEGACY]

@@ -7,6 +7,8 @@ Channel universes:
 
 {identity_block}
 
+{performance_block}
+
 Give exactly **10** ideas. What makes an idea great for this format:
 - One surprising cause and effect you can SHOW: a belief overturned, a hidden mechanism made visible, or a
   "what happens if…" — with a physical cause you can draw.

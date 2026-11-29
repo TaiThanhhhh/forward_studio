@@ -39,10 +39,15 @@ def brief(theme):
     vals = {"channel_name": cfg["name"], "format_label": cfg["format_label"], "language_name": "English"
             if lang.language().startswith("en") else lang.language(), "locale": lang.locale(), "theme": theme,
             "min_sec": cfg["duration"]["min_sec"], "max_sec": cfg["duration"]["max_sec"], "universes": unis,
-            "recent": ", ".join(rec) or "—", "identity_block": identity.block(),
+            "recent": ", ".join(rec) or "—", "identity_block": identity.block(), "performance_block": _performance(),
             "narratives": "\n".join(f"  - `{k}` — {v['shape']}" for k, v in narratives.config()["narratives"].items())}
     text = re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl)
     return text.replace("{{", "{").replace("}}", "}")
+
+
+def _performance():
+    from . import analytics  # noqa: PLC0415 — bài học từ báo cáo YouTube Analytics gần nhất (rỗng nếu chưa có)
+    return analytics.brief_block()
 
 
 def validate(data):

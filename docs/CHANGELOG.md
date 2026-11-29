@@ -18,6 +18,11 @@ Rà 10 prompt "faceless YouTube" phổ biến, lấy phần hợp kênh Shorts (
 - **Đăng YouTube** (`upload-yt`): `--auth` (in tên kênh), `--schedule`, `--week <WEEK.md> --time HH:MM` (hẹn giờ cả
   lịch), chống đăng trùng, playlist series tự tạo, thử đặt bìa 9:16 (Shorts: chỉ kênh YPP), token hết hạn → tự đăng
   nhập lại. `idea.json` giữ lại trong đầu ra gọn.
+- **Báo cáo kênh** (`vidlib/analytics.py`, `studio.py analytics [--days 28] | --auth`): YouTube Analytics API v2 + Data
+  API → `reports/analytics-<ngày>.md/.json` (gitignored): xu hướng 28 ngày, từng video (xem TB, giữ ở giây 3 / giữa /
+  cuối, sub/1.000 view, % từ feed vs tìm kiếm), chỗ người xem rời nối về đúng shot + câu đọc, so sánh series / vai trò /
+  dạng kịch bản / style, nguồn view, từ khoá tìm kiếm thật, quốc gia, tuổi/giới, gợi ý hành động; bài học đưa vào brief
+  ý tưởng (`{performance_block}`). Quyền chỉ đọc xin thêm một lần (`ytupload.credentials` gộp scope).
 
 ## 4.3.1 — 29/11/2026 · Bìa dọc 9:16
 

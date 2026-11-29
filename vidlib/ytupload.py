@@ -180,15 +180,21 @@ def _media_upload(path, mimetype, resumable=False, chunksize=-1):
     return media_cls(path, mimetype=mimetype)
 
 
-def _authorize(client_secret=None, token_path=None, log=print):
-    """Xác thực OAuth2 Desktop và trả về client YouTube Data API v3."""
-    build, _, creds_cls, req_cls, flow_cls = _load_youtube_libs()
+def credentials(scopes=None, client_secret=None, token_path=None, log=print):
+    """OAuth2 Desktop → credentials có đủ `scopes` (mặc định SCOPES đăng video). Token thiếu quyền (vd lần đầu chạy
+    analytics) hoặc không làm mới được → mở trình duyệt xin lại, một lần, gộp cả quyền cũ."""
+    _build, _, creds_cls, req_cls, flow_cls = _load_youtube_libs()
+    need = list(dict.fromkeys(list(SCOPES) + list(scopes or [])))
     secret_path = client_secret or env("YOUTUBE_CLIENT_SECRET") or DEFAULT_CLIENT_SECRET
     tok_path = token_path or env("YOUTUBE_TOKEN_PATH") or DEFAULT_TOKEN
 
     creds = None
     if os.path.isfile(tok_path):
-        creds = creds_cls.from_authorized_user_file(tok_path, SCOPES)
+        creds = creds_cls.from_authorized_user_file(tok_path)
+        if not creds.has_scopes(need):
+            log("  · Cần thêm quyền (" + ", ".join(x.rsplit("/", 1)[-1] for x in need if x not in (creds.scopes or []))
+                + ") — đăng nhập lại một lần.")
+            creds = None
 
     if not creds or not creds.valid:
         refreshed = False
@@ -206,14 +212,19 @@ def _authorize(client_secret=None, token_path=None, log=print):
                     "Tải file OAuth Desktop Client từ Google Cloud Console, lưu thành "
                     "config/yt_client_secret.json (xem docs/YOUTUBE_UPLOAD_SETUP.md)."
                 )
-            log("  · Mở trình duyệt để đăng nhập Google / cấp quyền YouTube (chỉ 1 lần đầu)…")
-            flow = flow_cls.from_client_secrets_file(secret_path, SCOPES)
+            log("  · Mở trình duyệt để đăng nhập Google / cấp quyền YouTube…")
+            flow = flow_cls.from_client_secrets_file(secret_path, need)
             creds = flow.run_local_server(port=0)
         os.makedirs(os.path.dirname(os.path.abspath(tok_path)), exist_ok=True)
         with open(tok_path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(creds.to_json())
+    return creds
 
-    return build("youtube", "v3", credentials=creds)
+
+def _authorize(client_secret=None, token_path=None, log=print):
+    """Xác thực OAuth2 Desktop và trả về client YouTube Data API v3."""
+    build = _load_youtube_libs()[0]
+    return build("youtube", "v3", credentials=credentials(None, client_secret, token_path, log))
 
 
 def upload(
@@ -483,8 +494,17 @@ def add_to_playlist(yt, video_id, title, log=print):
             "snippet": {"title": title, "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}).execute()
         pid = r["id"]
         log(f"  ✔ Đã tạo playlist “{title}”")
-    yt.playlistItems().insert(part="snippet", body={
-        "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    import time  # noqa: PLC0415
+    body = {"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
+    for k in range(4):                                     # playlist vừa tạo đôi khi trả 409/5xx tạm thời
+        try:
+            yt.playlistItems().insert(part="snippet", body=body).execute()
+            break
+        except Exception as ex:  # noqa: BLE001
+            code = getattr(getattr(ex, "resp", None), "status", None)
+            if k == 3 or str(code) not in ("409", "500", "502", "503"):
+                raise
+            time.sleep(2 * (k + 1))
     log(f"  ✔ Đã thêm vào playlist “{title}”")
     return pid
 

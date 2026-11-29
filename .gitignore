@@ -6,6 +6,7 @@ __pycache__/
 .DS_Store
 .ruff_cache/
 .cache/
+reports/
 
 # dữ liệu dự án (clip, ảnh, render) — nặng, không đưa vào git
 projects/*

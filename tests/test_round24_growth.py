@@ -219,5 +219,61 @@ class YouTubeSchedule(unittest.TestCase):
                     ytupload.upload(tmp, service=Fake(), log=lambda *_: None)
 
 
+class Analytics(unittest.TestCase):
+    def _data(self):
+        def ret(drop_at):
+            return [{"elapsedVideoTimeRatio": k / 100, "audienceWatchRatio": 1.0 - (0.4 if k / 100 > drop_at else 0)
+                     - k / 500, "relativeRetentionPerformance": 0.5} for k in range(1, 101)]
+        seg = [{"sid": "C01", "t0": 0, "t1": 5, "beat": "hook", "vo": "Lactic acid is gone in an hour."},
+               {"sid": "C02", "t0": 5, "t1": 40, "beat": "setup", "vo": "Your fibers tore instead."}]
+        vids = []
+        for i, (series, role, pct) in enumerate([("body-myths", "search", 80), ("body-myths", "search", 70),
+                                                 ("inside-your-run", "viral", 40), ("inside-your-run", "viral", 50)]):
+            vids.append({"id": f"v{i}", "title": f"Video {i}", "published": f"2026-11-2{i}T00:00:00Z", "privacy": "public",
+                         "duration": 40, "analytics": {"views": 500 + i, "engagedViews": 400, "averageViewPercentage": pct,
+                                                       "averageViewDuration": 30, "subscribersGained": 3 + i,
+                                                       "subscribersLost": 0},
+                         "sources": [{"insightTrafficSourceType": "SHORTS", "views": 450},
+                                     {"insightTrafficSourceType": "YT_SEARCH", "views": 50}],
+                         "retention": ret(0.2 + i * 0.1),
+                         "project": {"series": series, "role": role, "hook": "Lactic acid is gone.", "segments": seg}})
+        return {"made": "2026-11-30T10:00", "days": 28, "channel": {"title": "go forward.", "subscribers": 2, "views": 9},
+                "videos": vids, "daily": [], "sources": [{"insightTrafficSourceType": "SHORTS", "views": 1800},
+                                                          {"insightTrafficSourceType": "YT_SEARCH", "views": 200}],
+                "search_terms": [{"insightTrafficSourceDetail": "why do muscles get sore", "views": 40}],
+                "countries": [], "demographics": [], "errors": {},
+                "window": {"start": "2026-11-02", "prev": "2026-10-05", "end": "2026-11-30"}}
+
+    def test_analyze_groups_drops_and_advice(self):
+        from vidlib import analytics
+        d = self._data()
+        an = analytics.analyze(d)
+        self.assertEqual(len(an["rows"]), 4)
+        self.assertEqual(an["rows"][0]["drop"]["shot"], "C02")                 # rơi ở giây ~8 → shot C02
+        self.assertEqual(an["groups"]["series"]["body-myths"]["avg_pct"], 75)
+        self.assertTrue(any("body-myths" in a for a in an["advice"]))
+        self.assertTrue(any("why do muscles get sore" in a for a in an["advice"]))
+        md = analytics.report_md(d, an)
+        self.assertIn("## Chỗ người xem rời nhiều nhất", md)
+        self.assertIn("go forward.", md)
+
+    def test_brief_block_from_latest_report(self):
+        from vidlib import analytics
+        from vidlib.common import save_json
+        d = self._data()
+        an = analytics.analyze(d)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(analytics, "REPORTS", tmp):
+            self.assertEqual(analytics.brief_block(), "")
+            save_json(os.path.join(tmp, "analytics-2026-11-30.json"), {**d, "rows": an["rows"]})
+            b = analytics.brief_block()
+        self.assertIn("WHAT WORKED", b)
+        self.assertIn("why do muscles get sore", b)
+
+    def test_iso_duration(self):
+        from vidlib import analytics
+        self.assertEqual(analytics._iso_dur("PT45S"), 45)
+        self.assertEqual(analytics._iso_dur("PT1M2S"), 62)
+
+
 if __name__ == "__main__":
     unittest.main()

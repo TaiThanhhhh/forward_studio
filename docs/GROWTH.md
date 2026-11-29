@@ -32,6 +32,17 @@ trên mỗi view).
   `playlistItems.insert` 50, `playlists.insert` 50, `videos.update` 50).
 - App OAuth ở chế độ Testing: refresh token hết hạn sau 7 ngày.
 
+## Số liệu lấy được qua API (YouTube Analytics API v2, kiểm 11/2026)
+
+- Có: views, engagedViews, phút xem, thời lượng / % xem trung bình, sub được/mất, like/share/comment theo video;
+  đường giữ chân 100 điểm/video (`audienceWatchRatio`, `relativeRetentionPerformance` — phải lọc từng video); nguồn view
+  `insightTrafficSourceType` (SHORTS = lướt feed, YT_SEARCH + từ khoá đã gõ, HASHTAGS, PLAYLIST…); `creatorContentType`
+  (SHORTS / VIDEO_ON_DEMAND); quốc gia, tuổi/giới. Quyền: `yt-analytics.readonly` (+ `youtube.readonly`).
+- Không có: "viewed vs swiped away", lượt hiển thị/CTR của Shorts (chỉ trong YouTube Studio); doanh thu cần YPP.
+- Trễ 48–72 giờ. Từ 16/11/2026 view tính cả xem chung (co-view).
+- TikTok (Display API `video.list`) và Instagram (Graph API insights Reels) cũng có số liệu cho chính tài khoản, nhưng
+  cần app nhà phát triển riêng được duyệt — chưa nối vào tool.
+
 ## Cách tool áp dụng (vòng 24)
 
 - Nhận diện kênh + series: `config/channel.json → identity`, chèn vào mọi brief (`vidlib/identity.py`).
@@ -48,6 +59,9 @@ trên mỗi view).
 - Add custom thumbnails on YouTube — https://support.google.com/youtube/answer/72431?hl=en
 - Tubefilter (24/07/2026) — https://www.tubefilter.com/?p=193294 · PPC Land —
   https://ppc.land/youtube-ends-2-year-wait-for-shorts-thumbnails-but-blocks-a-b-testing/
+- YouTube Analytics API: metrics — https://developers.google.com/youtube/analytics/metrics · dimensions —
+  https://developers.google.com/youtube/analytics/dimensions · channel reports —
+  https://developers.google.com/youtube/analytics/channel_reports
 - YouTube Data API: videos.insert — https://developers.google.com/youtube/v3/docs/videos/insert · quota —
   https://developers.google.com/youtube/v3/determine_quota_cost · audits —
   https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits

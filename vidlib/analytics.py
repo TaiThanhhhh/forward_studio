@@ -1,0 +1,429 @@
+"""Báo cáo kênh từ YouTube Analytics API v2 + Data API → reports/analytics-YYYY-MM-DD.md (+ .json).
+
+    python studio.py analytics [--days 28]     kéo số liệu, nối với dự án (series, vai trò, giọng, style, shot), viết báo cáo
+    python studio.py analytics --auth          xin thêm quyền CHỈ ĐỌC số liệu (một lần)
+
+Lấy được (đã kiểm tài liệu Google 11/2026): views, engagedViews, phút xem, thời lượng/tỉ lệ xem trung bình, sub
+được/mất, like/share/comment theo từng video; đường giữ chân (100 điểm/video: audienceWatchRatio,
+relativeRetentionPerformance); nguồn lượt xem (SHORTS = lướt feed, YT_SEARCH = tìm kiếm + từ khoá người ta gõ, …);
+quốc gia, tuổi/giới. KHÔNG có qua API: "viewed vs swiped away", lượt hiển thị/CTR của Shorts (chỉ trong YouTube Studio).
+Số liệu trễ 48–72 giờ. Cần bật "YouTube Analytics API" trong Google Cloud Console của dự án OAuth.
+
+Báo cáo lưu ngoài git (`reports/`, gitignored). `latest()` + `brief_block()` đưa bài học vào brief ý tưởng.
+"""
+import glob
+import os
+import re
+import statistics
+from datetime import date, datetime, timedelta
+
+from .common import PROJECTS, ROOT, StudioError, load_json, save_json, save_text
+
+SCOPES_READ = ["https://www.googleapis.com/auth/yt-analytics.readonly",
+               "https://www.googleapis.com/auth/youtube.readonly"]
+REPORTS = os.path.join(ROOT, "reports")
+PER_VIDEO = ("views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,comments,"
+             "shares,subscribersGained,subscribersLost")
+
+
+# ------------------------------------------------------------------ kết nối
+def services(log=print):
+    from . import ytupload  # noqa: PLC0415
+    build = ytupload._load_youtube_libs()[0]
+    creds = ytupload.credentials(SCOPES_READ, log=log)
+    return build("youtube", "v3", credentials=creds), build("youtubeAnalytics", "v2", credentials=creds)
+
+
+def _explain(ex):
+    s = str(ex)
+    if "accessNotConfigured" in s or "has not been used in project" in s or "SERVICE_DISABLED" in s:
+        return ("Dự án Google Cloud chưa bật YouTube Analytics API — mở "
+                "https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com → Enable, rồi chạy lại.")
+    if "insufficient" in s.lower() and "scope" in s.lower():
+        return "Token thiếu quyền đọc số liệu — chạy: python studio.py analytics --auth"
+    return s[:300]
+
+
+def query(ya, **kw):
+    """reports.query → [dict] theo columnHeaders (ids=channel==MINE)."""
+    r = ya.reports().query(ids="channel==MINE", **kw).execute()
+    cols = [c["name"] for c in r.get("columnHeaders") or []]
+    return [dict(zip(cols, row)) for row in r.get("rows") or []]
+
+
+def _safe(errors, key, fn):
+    try:
+        return fn()
+    except Exception as ex:  # noqa: BLE001 — một báo cáo con lỗi (ngưỡng riêng tư, dữ liệu chưa có) không chặn cả báo cáo
+        msg = _explain(ex)
+        errors[key] = msg
+        if "chưa bật YouTube Analytics API" in msg or "analytics --auth" in msg:
+            raise StudioError(msg) from ex
+        return []
+
+
+# ------------------------------------------------------------------ video + dự án
+def _iso_dur(s):
+    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", str(s or ""))
+    if not m:
+        return 0
+    d, h, mi, se = (int(x or 0) for x in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + se
+
+
+def channel_videos(yt):
+    ch = yt.channels().list(part="snippet,statistics,contentDetails", mine=True).execute()["items"][0]
+    up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, tok = [], None
+    while True:
+        r = yt.playlistItems().list(part="snippet", playlistId=up, maxResults=50, pageToken=tok).execute()
+        ids += [i["snippet"]["resourceId"]["videoId"] for i in r.get("items") or []]
+        tok = r.get("nextPageToken")
+        if not tok:
+            break
+    vids = []
+    for k in range(0, len(ids), 50):
+        r = yt.videos().list(part="snippet,contentDetails,statistics,status", id=",".join(ids[k:k + 50])).execute()
+        for v in r.get("items") or []:
+            st = v.get("status") or {}
+            vids.append({"id": v["id"], "title": v["snippet"]["title"], "published": v["snippet"]["publishedAt"],
+                         "privacy": st.get("privacyStatus"), "publish_at": st.get("publishAt"),
+                         "duration": _iso_dur((v.get("contentDetails") or {}).get("duration")),
+                         "stats": {k2: int(x) for k2, x in (v.get("statistics") or {}).items() if str(x).isdigit()}})
+    info = {"id": ch["id"], "title": ch["snippet"]["title"],
+            "subscribers": int((ch.get("statistics") or {}).get("subscriberCount", 0) or 0),
+            "views": int((ch.get("statistics") or {}).get("viewCount", 0) or 0)}
+    return info, vids
+
+
+def _norm(t):
+    return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
+
+
+def project_index():
+    """video_id → slug (out/youtube_upload.json) và tiêu đề → slug (mọi tiêu đề publish của storyboard)."""
+    by_id, by_title = {}, {}
+    for p in glob.glob(os.path.join(PROJECTS, "*", "storyboard.json")):
+        proj = os.path.dirname(p)
+        slug = os.path.basename(proj)
+        up = load_json(os.path.join(proj, "out", "youtube_upload.json"), {}) or {}
+        if up.get("video_id"):
+            by_id[up["video_id"]] = slug
+        sb = load_json(p, {}) or {}
+        pub = sb.get("publish") or {}
+        titles = list((pub.get("youtube_shorts") or {}).get("titles") or []) + list(pub.get("titles") or [])
+        for t in [*titles, sb.get("title")]:
+            if t:
+                by_title[_norm(t)] = slug
+    return by_id, by_title
+
+
+def project_meta(slug):
+    """Thông tin sản xuất của một dự án để so sánh: series, vai trò, giọng, style, dạng kịch bản, hook, bìa, shot."""
+    from . import retention  # noqa: PLC0415
+    proj = os.path.join(PROJECTS, slug)
+    sb = load_json(os.path.join(proj, "storyboard.json"), {}) or {}
+    plan = load_json(os.path.join(proj, "plan.json"), {}) or {}
+    idea = load_json(os.path.join(proj, "idea.json"), {}) or {}
+    tl = load_json(os.path.join(proj, "work", "timeline.json"), {}) or {}
+    fps = float(tl.get("fps") or 30)
+    shots = {s.get("id"): s for s in sb.get("shots") or [] if isinstance(s, dict)}
+    segs = [{"sid": g["sid"], "t0": g["start_f"] / fps, "t1": (g["start_f"] + g["n"]) / fps,
+             "beat": (shots.get(g["sid"]) or {}).get("beat"), "vo": (shots.get(g["sid"]) or {}).get("vo") or ""}
+            for g in tl.get("segments") or [] if "start_f" in g]
+    v, _ = retention.cover_pick(sb)
+    voice = plan.get("voice")
+    return {"slug": slug, "series": sb.get("series"), "role": idea.get("role"),
+            "style": plan.get("style") or sb.get("style_resolved") or sb.get("style"),
+            "voice": voice.get("name") if isinstance(voice, dict) else voice, "narrative": plan.get("narrative"),
+            "hook": next((s.get("vo") for s in sb.get("shots") or [] if s.get("vo")), ""),
+            "cover": f"{(v or {}).get('id', '')} “{(v or {}).get('text') or (v or {}).get('number') or ''}”",
+            "segments": segs}
+
+
+# ------------------------------------------------------------------ thu thập
+def collect(days=28, retention_min_views=30, log=print):
+    yt, ya = services(log=log)
+    info, vids = channel_videos(yt)
+    today = date.today()
+    pub = [v for v in vids if v["privacy"] == "public"]
+    first = min((v["published"][:10] for v in pub), default=today.isoformat())
+    start_all, end = first, today.isoformat()
+    start_win = (today - timedelta(days=days)).isoformat()
+    prev_win = (today - timedelta(days=2 * days)).isoformat()
+    errors = {}
+    log(f"  · {info['title']}: {len(pub)} video công khai, {len(vids) - len(pub)} chưa công khai/hẹn giờ")
+    per_video = _safe(errors, "per_video", lambda: query(ya, startDate=start_all, endDate=end, dimensions="video",
+                                                         metrics=PER_VIDEO, sort="-views", maxResults=200))
+    daily = _safe(errors, "daily", lambda: query(ya, startDate=prev_win, endDate=end, dimensions="day",
+                                                 metrics="views,engagedViews,estimatedMinutesWatched,subscribersGained,"
+                                                         "subscribersLost", sort="day"))
+    search = _safe(errors, "search_terms", lambda: query(
+        ya, startDate=start_all, endDate=end, dimensions="insightTrafficSourceDetail", metrics="views",
+        filters="insightTrafficSourceType==YT_SEARCH", sort="-views", maxResults=25))
+    sources = _safe(errors, "sources", lambda: query(ya, startDate=start_all, endDate=end,
+                                                     dimensions="insightTrafficSourceType", metrics="views", sort="-views"))
+    countries = _safe(errors, "countries", lambda: query(ya, startDate=start_all, endDate=end, dimensions="country",
+                                                         metrics="views", sort="-views", maxResults=10))
+    demo = _safe(errors, "demographics", lambda: query(ya, startDate=start_all, endDate=end,
+                                                       dimensions="ageGroup,gender", metrics="viewerPercentage"))
+    by_video = {r["video"]: r for r in per_video}
+    for v in pub:
+        r = by_video.get(v["id"])
+        if not r or r.get("views", 0) <= 0:
+            continue
+        v["analytics"] = r
+        v["sources"] = _safe(errors, f"sources:{v['id']}", lambda vid=v["id"]: query(
+            ya, startDate=start_all, endDate=end, dimensions="insightTrafficSourceType", metrics="views",
+            filters=f"video=={vid}", sort="-views"))
+        if r.get("views", 0) >= retention_min_views:
+            v["retention"] = _safe(errors, f"retention:{v['id']}", lambda vid=v["id"]: query(
+                ya, startDate=start_all, endDate=end, dimensions="elapsedVideoTimeRatio",
+                metrics="audienceWatchRatio,relativeRetentionPerformance", filters=f"video=={vid}"))
+    by_id, by_title = project_index()
+    for v in vids:
+        slug = by_id.get(v["id"]) or by_title.get(_norm(v["title"]))
+        if slug:
+            v["project"] = project_meta(slug)
+    return {"made": datetime.now().isoformat(timespec="minutes"), "days": days, "channel": info, "videos": vids,
+            "daily": daily, "search_terms": search, "sources": sources, "countries": countries, "demographics": demo,
+            "window": {"start": start_win, "prev": prev_win, "end": end}, "errors": errors}
+
+
+# ------------------------------------------------------------------ phân tích
+def _at(ret, ratio):
+    """audienceWatchRatio tại tỉ lệ thời lượng gần nhất."""
+    if not ret:
+        return None
+    return min(ret, key=lambda r: abs(float(r["elapsedVideoTimeRatio"]) - ratio))["audienceWatchRatio"]
+
+
+def _drop(v):
+    """Chỗ rơi người xem mạnh nhất (bỏ 5% đầu) → (giây, mức rơi, shot, câu đọc)."""
+    ret = sorted(v.get("retention") or [], key=lambda r: float(r["elapsedVideoTimeRatio"]))
+    best = None
+    for a, b in zip(ret, ret[1:]):
+        x = float(b["elapsedVideoTimeRatio"])
+        if x < 0.05:
+            continue
+        d = float(a["audienceWatchRatio"]) - float(b["audienceWatchRatio"])
+        if best is None or d > best[1]:
+            best = (x * (v.get("duration") or 0), d)
+    if not best:
+        return None
+    t, d = best
+    seg = next((s for s in (v.get("project") or {}).get("segments") or [] if s["t0"] <= t < s["t1"]), None)
+    return {"t": round(t, 1), "drop": round(d, 3), "shot": seg and seg["sid"], "beat": seg and seg["beat"],
+            "vo": seg and seg["vo"][:90]}
+
+
+def _share(src, kind):
+    tot = sum(r["views"] for r in src or [])
+    return round(sum(r["views"] for r in src or [] if r["insightTrafficSourceType"] == kind) / tot, 3) if tot else None
+
+
+def analyze(d):
+    rows = []
+    for v in d["videos"]:
+        a = v.get("analytics")
+        if not a:
+            continue
+        dur = v.get("duration") or 0
+        ret = v.get("retention") or []
+        rows.append({
+            "id": v["id"], "title": v["title"], "published": v["published"][:10], "duration": dur,
+            "views": a["views"], "engaged": a.get("engagedViews"), "avg_pct": a.get("averageViewPercentage"),
+            "avg_sec": a.get("averageViewDuration"),
+            "subs": a.get("subscribersGained", 0) - a.get("subscribersLost", 0),
+            "subs_per_1k": round(1000 * (a.get("subscribersGained", 0) - a.get("subscribersLost", 0))
+                                 / max(1, a["views"]), 2),
+            "likes": a.get("likes", 0), "shares": a.get("shares", 0), "comments": a.get("comments", 0),
+            "feed_share": _share(v.get("sources"), "SHORTS"), "search_share": _share(v.get("sources"), "YT_SEARCH"),
+            "ret_3s": _at(ret, 3 / dur) if dur else None, "ret_mid": _at(ret, 0.5), "ret_end": _at(ret, 0.98),
+            "rel_mid": (min(ret, key=lambda r: abs(float(r["elapsedVideoTimeRatio"]) - 0.5))
+                        ["relativeRetentionPerformance"] if ret else None),
+            "drop": _drop(v), **{k: (v.get("project") or {}).get(k) for k in
+                                 ("slug", "series", "role", "style", "voice", "narrative", "hook", "cover")}})
+    groups = {}
+    for key in ("series", "role", "narrative", "style"):
+        g = {}
+        for r in rows:
+            if r.get(key) and r.get("avg_pct") is not None:
+                g.setdefault(r[key], []).append(r)
+        groups[key] = {k: {"n": len(x), "avg_pct": round(statistics.median(y["avg_pct"] for y in x), 1),
+                           "views": statistics.median(y["views"] for y in x),
+                           "subs_per_1k": round(statistics.median(y["subs_per_1k"] for y in x), 2)}
+                       for k, x in g.items()}
+    w = d["window"]
+    cur = [r for r in d["daily"] if r["day"] > w["start"]]
+    prev = [r for r in d["daily"] if w["prev"] < r["day"] <= w["start"]]
+
+    def tot(xs, k):
+        return sum(int(r.get(k, 0)) for r in xs)
+    trend = {k: (tot(cur, k), tot(prev, k)) for k in ("views", "engagedViews", "subscribersGained", "subscribersLost")}
+    return {"rows": rows, "groups": groups, "trend": trend, "advice": advice(rows, groups, d)}
+
+
+def advice(rows, groups, d):
+    """Gợi ý hành động từ số liệu (thận trọng khi mẫu nhỏ)."""
+    out = []
+    views = sum(r["views"] for r in rows)
+    if len(rows) < 6 or views < 2000:
+        out.append(f"Dữ liệu còn mỏng ({len(rows)} video có số liệu, {views:,} view): coi mọi so sánh dưới đây là tín "
+                   "hiệu sớm, chưa phải kết luận. Chạy lại sau mỗi tuần.")
+    r3 = [r for r in rows if r.get("ret_3s") is not None]
+    if len(r3) >= 3:
+        med = statistics.median(r["ret_3s"] for r in r3)
+        weak = sorted((r for r in r3 if r["ret_3s"] < med * 0.85), key=lambda r: r["ret_3s"])[:3]
+        for r in weak:
+            out.append(f"Hook yếu: “{r['title']}” giữ {r['ret_3s']:.0%} người xem ở giây thứ 3 (trung vị kênh "
+                       f"{med:.0%}). Câu mở: “{(r.get('hook') or '')[:80]}”.")
+        strong = max(r3, key=lambda r: r["ret_3s"])
+        out.append(f"Hook mạnh nhất: “{strong['title']}” ({strong['ret_3s']:.0%} ở giây 3) — mở đầu: "
+                   f"“{(strong.get('hook') or '')[:80]}”. Viết hook mới theo kiểu này.")
+    beats = [r["drop"]["beat"] for r in rows if r.get("drop") and r["drop"].get("beat")]
+    if len(beats) >= 3:
+        top = max(set(beats), key=beats.count)
+        out.append(f"Người xem rời nhiều nhất ở beat `{top}` ({beats.count(top)}/{len(beats)} video) — rút ngắn hoặc "
+                   "đặt câu nối lại (re-hook) ngay trước beat đó.")
+    for key, lab in (("series", "series"), ("role", "vai trò")):
+        g = {k: x for k, x in groups.get(key, {}).items() if x["n"] >= 2}
+        if len(g) >= 2:
+            best = max(g.items(), key=lambda kv: kv[1]["avg_pct"])
+            worst = min(g.items(), key=lambda kv: kv[1]["avg_pct"])
+            out.append(f"Theo {lab}: `{best[0]}` giữ người xem tốt nhất (trung vị {best[1]['avg_pct']}% thời lượng, "
+                       f"{best[1]['subs_per_1k']} sub/1.000 view) — `{worst[0]}` kém nhất ({worst[1]['avg_pct']}%). "
+                       "Ưu tiên ý tưởng cho nhóm tốt.")
+    src = d.get("sources") or []
+    tot = sum(r["views"] for r in src)
+    if tot:
+        feed = sum(r["views"] for r in src if r["insightTrafficSourceType"] == "SHORTS") / tot
+        srch = sum(r["views"] for r in src if r["insightTrafficSourceType"] == "YT_SEARCH") / tot
+        out.append(f"Nguồn view: {feed:.0%} từ lướt feed Shorts, {srch:.0%} từ tìm kiếm. "
+                   + ("Tìm kiếm còn rất ít → giữ ≥ 40% video vai trò search (từ khoá có người gõ) để có view đều, "
+                      "không phụ thuộc feed." if srch < 0.1 else "Tìm kiếm đang mang view → tiếp tục video search."))
+    if d.get("search_terms"):
+        terms = ", ".join(f"“{r['insightTrafficSourceDetail']}”" for r in d["search_terms"][:6])
+        out.append(f"Người ta tìm thấy kênh bằng: {terms} → kiểm bằng `studio.py keywords` và làm ý tưởng quanh "
+                   "các cụm này.")
+    conv = [r for r in rows if r["views"] >= 200]
+    if len(conv) >= 3:
+        best = max(conv, key=lambda r: r["subs_per_1k"])
+        out.append(f"Video kéo sub tốt nhất: “{best['title']}” ({best['subs_per_1k']} sub/1.000 view) — chủ đề/series "
+                   f"`{best.get('series') or '—'}` đáng làm tiếp.")
+    return out
+
+
+# ------------------------------------------------------------------ báo cáo
+def _pct(x):
+    return "—" if x is None else f"{float(x):.0%}"
+
+
+def report_md(d, an):
+    ch = d["channel"]
+    L = [f"# Báo cáo kênh “{ch['title']}” — {d['made'][:10]}", "",
+         f"{ch['subscribers']:,} sub · {ch['views']:,} view tổng · số liệu YouTube Analytics trễ 48–72 giờ", ""]
+    t = an["trend"]
+    L += [f"## {d['days']} ngày gần nhất (so với {d['days']} ngày trước)", "",
+          "| | Nay | Trước |", "|---|---|---|"]
+    for k, lab in (("views", "View"), ("engagedViews", "View tương tác"), ("subscribersGained", "Sub mới"),
+                   ("subscribersLost", "Sub mất")):
+        L.append(f"| {lab} | {t[k][0]:,} | {t[k][1]:,} |")
+    L += ["", "## Gợi ý hành động", ""] + [f"- {a}" for a in an["advice"]] + [""]
+    L += ["## Từng video", "",
+          "| Ngày | Video | View | Xem TB | Giữ ở giây 3 | Giữa | Cuối | Sub/1k | Feed | Tìm kiếm | Series | Vai trò |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(an["rows"], key=lambda r: r["published"]):
+        L.append(f"| {r['published'][5:]} | {r['title'][:46]} | {r['views']:,} | "
+                 f"{'—' if r['avg_pct'] is None else str(round(r['avg_pct'])) + '%'} | {_pct(r['ret_3s'])} | "
+                 f"{_pct(r['ret_mid'])} | {_pct(r['ret_end'])} | {r['subs_per_1k']} | {_pct(r['feed_share'])} | "
+                 f"{_pct(r['search_share'])} | {r.get('series') or '—'} | {r.get('role') or '—'} |")
+    drops = [r for r in an["rows"] if r.get("drop")]
+    if drops:
+        L += ["", "## Chỗ người xem rời nhiều nhất", ""]
+        for r in drops:
+            dr = r["drop"]
+            where = f"shot {dr['shot']} ({dr['beat']}) — “{dr['vo']}”" if dr.get("shot") else "(chưa nối được với shot)"
+            L.append(f"- {r['title'][:50]}: giây {dr['t']} · {where}")
+    for key, lab in (("series", "Series"), ("role", "Vai trò search/viral"), ("narrative", "Dạng kịch bản"),
+                     ("style", "Style")):
+        g = an["groups"].get(key) or {}
+        if g:
+            L += ["", f"## Theo {lab}", "", "| Nhóm | Số video | Xem TB (trung vị) | View (trung vị) | Sub/1k |",
+                  "|---|---|---|---|---|"]
+            L += [f"| {k} | {x['n']} | {x['avg_pct']}% | {x['views']:,} | {x['subs_per_1k']} |"
+                  for k, x in sorted(g.items(), key=lambda kv: -kv[1]["avg_pct"])]
+    if d.get("sources"):
+        tot = sum(r["views"] for r in d["sources"]) or 1
+        L += ["", "## Nguồn lượt xem", ""] + [f"- {r['insightTrafficSourceType']}: {r['views'] / tot:.0%}"
+                                              for r in d["sources"][:8]]
+    if d.get("search_terms"):
+        L += ["", "## Từ khoá người ta gõ để tìm thấy kênh", ""] + [
+            f"- {r['insightTrafficSourceDetail']} ({r['views']} view)" for r in d["search_terms"]]
+    if d.get("countries"):
+        L += ["", "## Quốc gia", "", ", ".join(f"{r['country']} {r['views']:,}" for r in d["countries"])]
+    if d.get("demographics"):
+        L += ["", "## Tuổi / giới", "", ", ".join(f"{r['ageGroup'].replace('age', '')} {r['gender'][0]} "
+                                                    f"{r['viewerPercentage']:.0f}%" for r in d["demographics"]
+                                                    if r["viewerPercentage"] >= 3)]
+    sched = [v for v in d["videos"] if v.get("publish_at") and v["privacy"] != "public"]
+    if sched:
+        L += ["", f"## Đang hẹn giờ ({len(sched)})", ""] + [
+            f"- {v['publish_at'][:10]} — {v['title']}" for v in sorted(sched, key=lambda v: v["publish_at"])]
+    if d.get("errors"):
+        L += ["", "## Phần chưa lấy được", ""] + [f"- {k}: {v}" for k, v in d["errors"].items()]
+    L += ["", "_API không có: tỉ lệ lướt qua (viewed vs swiped away) và lượt hiển thị/CTR của Shorts — xem trong YouTube "
+          "Studio → Analytics._", ""]
+    return "\n".join(L)
+
+
+def latest():
+    fs = sorted(glob.glob(os.path.join(REPORTS, "analytics-*.json")))
+    return load_json(fs[-1], None) if fs else None
+
+
+def brief_block():
+    """Bài học từ báo cáo gần nhất cho brief ý tưởng (tiếng Anh; rỗng nếu chưa có báo cáo)."""
+    d = latest()
+    if not d or not d.get("rows"):
+        return ""
+    rows = [r for r in d["rows"] if r.get("avg_pct") is not None]
+    if len(rows) < 3:
+        return ""
+    top = sorted(rows, key=lambda r: -r["avg_pct"])[:3]
+    low = sorted(rows, key=lambda r: r["avg_pct"])[:2]
+    L = [f"**WHAT WORKED ON THIS CHANNEL (YouTube Analytics, {d['made'][:10]}, {len(rows)} videos — early signal):**"]
+    L += [f"- Held viewers best: “{r['title']}” ({round(r['avg_pct'])}% watched"
+          + (f", series {r['series']})" if r.get("series") else ")") for r in top]
+    L += [f"- Held viewers worst: “{r['title']}” ({round(r['avg_pct'])}% watched)" for r in low]
+    if d.get("search_terms"):
+        L.append("- Real searches that found the channel: " + ", ".join(
+            f"\"{r['insightTrafficSourceDetail']}\"" for r in d["search_terms"][:6]))
+    return "\n".join(L)
+
+
+def run(days=28, log=print):
+    d = collect(days, log=log)
+    an = analyze(d)
+    os.makedirs(REPORTS, exist_ok=True)
+    stem = os.path.join(REPORTS, f"analytics-{date.today().isoformat()}")
+    save_json(stem + ".json", {**d, "rows": an["rows"], "groups": an["groups"], "advice": an["advice"]})
+    save_text(stem + ".md", report_md(d, an))
+    return stem + ".md", an
+
+
+def main(argv):
+    import argparse  # noqa: PLC0415
+    ap = argparse.ArgumentParser(prog="studio.py analytics")
+    ap.add_argument("--days", type=int, default=28, help="cửa sổ so sánh xu hướng (mặc định 28 ngày)")
+    ap.add_argument("--auth", action="store_true", help="chỉ xin quyền đọc số liệu (một lần)")
+    a = ap.parse_args(argv)
+    if a.auth:
+        services()
+        print("✔ Đã có quyền đọc số liệu YouTube Analytics.")
+        return 0
+    path, an = run(a.days)
+    print(f"✔ Báo cáo: {os.path.relpath(path, ROOT)}")
+    for x in an["advice"]:
+        print(f"  - {x}")
+    return 0

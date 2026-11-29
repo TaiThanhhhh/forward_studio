@@ -510,6 +510,11 @@ luôn là góc search; `post.md` ghi góc cạnh từng tiêu đề + dòng **Se
 projects/WEEK_….md --time 07:00` (hẹn giờ cả tuần, tự vào playlist series, bỏ video đã đăng). Chi tiết:
 `docs/YOUTUBE_UPLOAD_SETUP.md` phần Bước 4. Số liệu YPP / bìa Shorts: `docs/GROWTH.md`.
 
+**Báo cáo kênh:** bật *YouTube Analytics API* trong Google Cloud (một lần) → `python studio.py analytics --auth` (cấp
+quyền chỉ đọc) → `python studio.py analytics` → `reports/analytics-<ngày>.md`: video nào giữ người xem tốt/kém, người
+xem rời ở shot nào (kèm câu đọc), view đến từ feed hay tìm kiếm, người ta gõ gì để tìm thấy kênh, series/vai trò nào
+kéo sub tốt, và gợi ý cho tuần sau. Chạy mỗi tuần; brief ý tưởng tự đọc báo cáo mới nhất.
+
 ## 8. Outro & thumbnail
 - Style cắt cảnh: outro Shorts 2,2s ("Next: …" + follow), frame cuối whip về frame đầu để loop. Style board: outro là
   tiêu đề đỏ glitch trên bảng rồi về đen.
