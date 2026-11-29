@@ -1,18 +1,30 @@
 # BRIEF — 10 video ideas for {channel_name}
 
-Channel: {format_label}. Audience: native {language_name} speakers ({locale}). Black-background 2D experiment shorts,
+Channel: {format_label}. Audience: native {language_name} speakers ({locale}). Black-background 2D science shorts,
 {min_sec}–{max_sec}s. Theme / seed from the creator: **{theme}**
 Channel universes:
 {universes}
 
+{identity_block}
+
 Give exactly **10** ideas. What makes an idea great for this format:
-- One surprising experiment with a physical cause and effect you can SHOW ("what happens if…").
+- One surprising cause and effect you can SHOW: a belief overturned, a hidden mechanism made visible, or a
+  "what happens if…" — with a physical cause you can draw.
 - Stakes that escalate in three steps, and a twist in the last line (ironic, set up earlier).
-- Can be drawn as flat 2D on black (Flow) or built from simple 3D lab props (code engine): glasses, balls, scales,
-  thermometers, gauges, chambers, flames, ice, a scientist character.
-- Mix across physics, chemistry, the human body, everyday objects, extreme numbers, myths.
+- Can be drawn as flat 2D on black (code engine: realistic people, detailed props, night backdrops) — glasses, balls,
+  scales, gauges, organs, muscle fibers, blood cells, chips, screens.
+- Stay inside the channel identity above: at least 7 of the 10 ideas come from the core universes.
 - Vary the narrative shape across the 10 ideas (at least 5 different shapes) and name it in `narrative`:
 {narratives}
+- **Give every idea a role** (a month needs both):
+  - `"search"` — the topic is a question people already type into YouTube, with steady demand all year (evergreen,
+    not news). `search_phrase` = the exact phrase they type, lowercase, as a question when natural ("why do muscles
+    get sore after a workout"). The video's title starts with it and the hook says it. At least **4** of the 10.
+  - `"viral"` — entertainment first: a surprising experiment or reversal that spreads by sharing, not search.
+    `search_phrase` may be empty.
+  The tool checks every `search_phrase` against real YouTube search suggestions — prefer the plain words people type
+  over clever wording. Never invent search volumes.
+- Put each idea in the recurring series it fits (`series` id from the identity block) or `""`.
 - For anything presented as true, verify the key fact with a web search first. Never present a viral myth as fact:
   label it honestly.
 - No real living people as the butt of a joke, nothing graphic, nothing political.
@@ -26,6 +38,10 @@ Return ONLY valid JSON (no prose, no ```):
     "visual": ["2–3 big visual moments (a collapse, a reveal, a chase)"],
     "truth": "True | Disputed | Hypothetical",
     "narrative": "one shape id from the list above (the title should match it: countdown → '5 things…')",
+    "universe": "one universe letter from the list above",
+    "role": "search | viral",
+    "search_phrase": "the exact phrase people type (search role), or empty",
+    "series": "series id from the identity block, or empty",
     "truth_note": "one line: what is documented / disputed / imagined",
     "sources": ["https://…"],
     "code_shots": "which moments suit the code engine (scale, thermometer, gauge, diagram…), or none",

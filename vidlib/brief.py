@@ -155,6 +155,12 @@ def _three_help():
             + "\n".join(stage) + "\n```")
 
 
+def identity_block():
+    """Vòng 24: nhận diện kênh (định vị, giọng điệu, khán giả, series) — channel.json → identity."""
+    from . import identity  # noqa: PLC0415
+    return identity.block()
+
+
 def plan_block(plan):
     """Đoạn brief nói cho LLM: style hôm nay (có Flow hay toàn code), engine, giọng — để kịch bản viết đúng loại shot."""
     from . import styles, textstyle, voices  # noqa: PLC0415
@@ -204,6 +210,17 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         with open(ij, encoding="utf-8") as f:
             d0 = json.load(f)
         extra = "\n".join(f"**{k.upper()}:** {d0[k]}" for k in ("hook", "twist", "visual", "truth") if d0.get(k))
+        if d0.get("role") == "search" and d0.get("search_phrase"):   # vòng 24: video đánh từ khoá người ta gõ
+            seen = " (confirmed in YouTube search suggestions)" if d0.get("search_seen") else ""
+            extra += (f"\n**ROLE: SEARCH** — `publish.primary_keyword` = \"{d0['search_phrase']}\"{seen}: title 1 starts "
+                      "with it, the description opens with it, and shot 1 or 2 SAYS it.")
+        elif d0.get("role") == "viral":
+            extra += "\n**ROLE: VIRAL** — entertainment first; the hook and cover carry it, search keyword second."
+        if d0.get("series"):
+            from . import identity  # noqa: PLC0415
+            sr = identity.series(d0["series"]) or {}
+            extra += (f"\n**SERIES:** set top-level `\"series\": \"{d0['series']}\"` ({sr.get('name', d0['series'])} — "
+                      f"{sr.get('premise', '')})")
     fm = flow_models()
     vm = video_model or cfg["flow"]["video_model"]
     caps = fm["video_models"][vm]
@@ -257,6 +274,7 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         # §4c motion: cơ chế cho chủ đề + không lặp video trước + verb (ngoặc nhân đôi để qua bước gộp {{ }} bên dưới)
         "motion_block": motionplan.brief_block(idea, slug, plan, proj, d0).replace("{", "{{").replace("}", "}}"),
         "director_skill_block": director_skill.brief_block().replace("{", "{{").replace("}", "}}"),
+        "identity_block": identity_block().replace("{", "{{").replace("}", "}}"),
     }
     return re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl).replace("{{", "{").replace("}}", "}")
 

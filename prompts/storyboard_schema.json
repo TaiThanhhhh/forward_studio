@@ -2,6 +2,7 @@
   "slug": "<slug>",
   "topic": "What happens if …?",
   "title": "Video title (English)",
+  "series": "series id from the CHANNEL IDENTITY block, or \"\"",
   "hook": "Hook line — a paradox stated as fact",
   "truth": "True | Disputed | Hypothetical",
   "universe": "A",
@@ -148,26 +149,41 @@
     "variants": [
       {
         "id": "T1",
-        "archetype": "before_disaster",
+        "archetype": "red_circle",
         "text": "IT WON'T TOUCH?!",
-        "scene": "English background description, no text"
+        "frame": {
+          "shot": "C02",
+          "u": 0.6
+        },
+        "circle": "ball.center",
+        "emotion": "disbelief",
+        "why": "Promises the impossible hover the hook states; the ringed gap is the mystery.",
+        "scene": "English background description, no text (Flow-backed covers only)"
       },
       {
         "id": "T2",
         "archetype": "big_number",
         "text": "",
         "number": "1,000°C",
+        "frame": {
+          "shot": "C04",
+          "u": 0.5
+        },
+        "emotion": "shock",
+        "why": "…",
         "scene": "…"
       },
       {
         "id": "T3",
-        "archetype": "red_circle",
+        "archetype": "vs",
         "text": "STILL 0°C?!",
-        "scene": "…",
-        "focus": [
-          0.55,
-          0.4
-        ]
+        "frame": {
+          "shot": "C06",
+          "u": 0.4
+        },
+        "emotion": "curiosity",
+        "why": "…",
+        "scene": "…"
       }
     ]
   },
@@ -191,6 +207,12 @@
         "Curiosity search title (≤ 60)",
         "Direct question search title (≤ 60)"
       ],
+      "title_angles": [
+        "search",
+        "curiosity",
+        "contrast"
+      ],
+      "title_why": "One sentence: why title 1 wins (searchable phrase + the promise the hook delivers).",
       "description": "Leidenfrost effect explained: hook sentence with the keyword. Keyword-rich explanation sentence. Sources: NASA (2024).",
       "hashtags": [
         "physics",

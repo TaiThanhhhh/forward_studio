@@ -74,4 +74,30 @@ python studio.py upload-yt why-ai-cant-count-the-rs-in-strawberry
   - `--title-idx 2` — chọn phương án tiêu đề số 2 hoặc số 3 trong `caption.txt`.
   - `--no-srt` — bỏ qua bước tải phụ đề `captions.srt`.
   - `--comment` — tự đăng luôn câu Seed/Pinned Comment (bạn chỉ cần bấm Pin trên Studio).
-  - `--privacy unlisted` hoặc `--privacy public` — đổi chế độ hiển thị (lưu ý: nếu dự án Google Cloud chưa qua *YouTube API Compliance Audit*, YouTube sẽ tự khóa mọi video upload qua API về `private`, nên giữ mặc định `private` rồi vào link `https://studio.youtube.com/video/<id>/edit` gạt **Public / Lên lịch** trong 5 giây là an toàn và nhanh nhất).
+  - `--privacy unlisted` hoặc `--privacy public` — đổi chế độ hiển thị. (Cập nhật 29/11/2026: tài liệu Google hiện ghi
+    rõ dự án API **chưa kiểm định không còn bị khoá private** — audit chỉ cần khi xin thêm hạn mức.)
+
+### Bước 4 (vòng 24): kiểm đúng kênh → hẹn giờ cả tuần
+
+```powershell
+python studio.py upload-yt --auth                                   # đăng nhập 1 lần, in TÊN KÊNH sẽ nhận video
+python studio.py upload-yt --week projects/WEEK_2026-11-28.md --time 07:00 --dry-run   # xem lịch, không đăng
+python studio.py upload-yt --week projects/WEEK_2026-11-28.md --time 07:00             # đăng + hẹn giờ thật
+python studio.py upload-yt <slug> --schedule "01/12 07:00"          # hẹn giờ một video
+```
+
+- Hẹn giờ = video tải lên ở **private + publishAt**; YouTube tự chuyển Public đúng giờ (giờ theo `--tz`, mặc định
+  `+07:00`). 07:00 giờ Việt Nam = 19:00 New York hôm trước (khán giả tiếng Anh).
+- Tự bỏ qua: dòng lịch đã qua giờ, video đã đăng (`out/youtube_upload.json`), slug trong `--skip a,b` (đã đăng tay).
+  Đăng lại cố ý: `--force`.
+- Tự thêm vào **playlist của series** (`storyboard.json → series`, tên playlist trong `channel.json → identity.series`;
+  chưa có thì tạo). Tắt: `--no-playlist`.
+- Thử đặt **bìa 9:16** (`out/cover-9x16.jpg`): bìa riêng cho Shorts chỉ mở cho kênh **đã vào YouTube Partner Program**
+  (07/2026) — chưa vào thì tool báo cảnh báo, bạn chọn khung hình giống bìa trong app YouTube. Tắt: `--no-cover`.
+- Bình luận ghim không đăng được lên video chưa công khai → đăng tay sau khi video lên (câu có sẵn trong `post.md`).
+- Hạn mức mặc định: 100 lượt tải video/ngày + 10.000 điểm/ngày cho lệnh khác (phụ đề 400, playlist 50) — đủ cho cả
+  lịch tuần trong một lần chạy.
+- App OAuth đang ở chế độ **Testing** (Google Auth Platform → Audience): token hết hạn sau **7 ngày** → lần chạy sau
+  tool tự mở lại trình duyệt để đăng nhập. Muốn khỏi đăng nhập lại: chuyển app sang **In production** (dùng cho chính
+  bạn thì không cần Google duyệt; màn hình đăng nhập sẽ hiện cảnh báo "Google hasn't verified this app" → Advanced →
+  tiếp tục).

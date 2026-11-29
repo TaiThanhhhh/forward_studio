@@ -223,6 +223,32 @@ def score(sb):
     return round(100 * sum(1 for _, ok, _ in rows if ok) / max(1, len(rows))), rows
 
 
+ANGLES = ("search", "curiosity", "contrast", "number", "stakes", "story")
+
+
+def title_issues(sb):
+    """Vòng 24 — 3 tiêu đề phải là 3 GÓC khác nhau (chủ kênh chọn 1): cặp trùng ≥ 60% từ nội dung → gần như một tiêu đề;
+    `title_angles` thiếu/sai nhãn; tiêu đề 1 phải là góc `search` (từ khoá người ta gõ)."""
+    yt = (_pub(sb).get("youtube_shorts") or {})
+    titles = [str(t) for t in yt.get("titles") or [] if str(t).strip()]
+    out = []
+    sets = [{_stem(w) for w in words(t)} for t in titles]
+    for i in range(len(sets)):
+        for j in range(i + 1, len(sets)):
+            a, b = sets[i], sets[j]
+            if a and b and len(a & b) / len(a | b) >= 0.6:
+                out.append(f"tiêu đề {i + 1} và {j + 1} gần như trùng nhau — viết lại thành một góc khác "
+                           f"({', '.join(ANGLES)}).")
+    ang = yt.get("title_angles")
+    if titles and ang is not None:
+        bad = [a for a in ang if a not in ANGLES]
+        if bad or len(ang) != len(titles):
+            out.append(f"title_angles phải có {len(titles)} nhãn trong {', '.join(ANGLES)} (đang {ang}).")
+        elif ang[0] != "search":
+            out.append("tiêu đề 1 nên là góc search (cụm người ta gõ, từ khoá trong 40 ký tự đầu).")
+    return out
+
+
 def lint(sb):
     """Issue {level, where, msg} cho linter.lint: tên kênh khác trong chữ khán giả thấy = LỖI (chặn); còn lại cảnh báo."""
     out = []
@@ -236,6 +262,8 @@ def lint(sb):
                     "msg": f"prompt hình nhắc \"{name}\" — tả thể loại thay vì bắt chước một kênh cụ thể."})
     if not _pub(sb):
         return out
+    for msg in title_issues(sb):
+        out.append({"level": "warn", "where": "seo tiêu đề", "msg": msg})
     for label, ok, hint in checks(sb):
         if not ok and label != "không tên kênh/thương hiệu khác":
             out.append({"level": "info" if label.startswith("có từ khoá chính") else "warn", "where": "seo",

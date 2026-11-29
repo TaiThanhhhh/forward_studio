@@ -484,6 +484,32 @@ TTS: Edge TTS (thư viện `edge-tts` gọi tính năng đọc to của trình d
 ElevenLabs gói trả phí / Azure Speech thì có. An toàn nhất trước khi bật kiếm tiền: lồng lại bằng ElevenLabs
 (`--tts-force`).
 
+## 7i. Nhận diện kênh · series · từ khoá thật · bìa khớp hook · đăng YouTube hẹn giờ (vòng 24)
+
+**Nhận diện kênh** (`config/channel.json → identity`): định vị 1 câu, 3 tính từ giọng điệu + giọng cần tránh, khán giả
+chính, tỉ lệ chủ đề lõi (A chạy bộ, B sức mạnh ≥ 75%) và 3 **series**: *Body Myths*, *Inside Your Run*, *Behind the
+Screen*. Mọi brief (ý tưởng + storyboard) đọc khối này. Đổi định hướng kênh = sửa ở đây.
+
+**Ý tưởng có vai trò:** mỗi ý tưởng là `search` (câu người ta gõ tìm đều đặn — `search_phrase`) hoặc `viral` (giải trí,
+lan bằng chia sẻ). Tool tra `search_phrase` trong **gợi ý tìm kiếm thật của YouTube** (✓ có người gõ / ⚠ chưa thấy), và
+`--auto-pick` cân lịch: thiếu video search thì ưu tiên search, chủ đề phụ (AI/máy tính) không quá 1/4.
+
+```powershell
+python studio.py keywords "sore muscles"                         # cụm + câu hỏi người ta thật sự gõ
+python studio.py keywords --check "why do muscles get sore after workout"
+```
+
+**Bìa khớp hook:** chữ trên bìa phải có trong 2 câu đầu (từ hoặc con số, kể cả dạng đọc: 0.1 ↔ "point one"). Bìa chính
+= biến thể đầu tiên khớp; không biến thể nào khớp → QA chặn. Brief giờ chỉ định cho từng biến thể shot + khoảnh khắc
+(`frame`), chi tiết cần khoanh (`circle`), cảm xúc (`emotion`).
+
+**Tiêu đề theo góc:** 3 tiêu đề khác góc (`title_angles`: search / curiosity / contrast / number / stakes), tiêu đề 1
+luôn là góc search; `post.md` ghi góc cạnh từng tiêu đề + dòng **Series → playlist**.
+
+**Đăng YouTube:** `python studio.py upload-yt --auth` (đăng nhập, in tên kênh) → `upload-yt --week
+projects/WEEK_….md --time 07:00` (hẹn giờ cả tuần, tự vào playlist series, bỏ video đã đăng). Chi tiết:
+`docs/YOUTUBE_UPLOAD_SETUP.md` phần Bước 4. Số liệu YPP / bìa Shorts: `docs/GROWTH.md`.
+
 ## 8. Outro & thumbnail
 - Style cắt cảnh: outro Shorts 2,2s ("Next: …" + follow), frame cuối whip về frame đầu để loop. Style board: outro là
   tiêu đề đỏ glitch trên bảng rồi về đen.

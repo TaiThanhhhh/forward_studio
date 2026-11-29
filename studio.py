@@ -16,10 +16,13 @@ Giao diện web (không cần gõ lệnh):
 Khác:
   python studio.py review <slug>     chấm QA video out/final.mp4 bằng Gemini đa phương thức (cần GEMINI_API_KEY)
   python studio.py facts <slug>      sổ dữ kiện (claim · nguồn · hạng nguồn) + điểm SEO Shorts → qa/facts.md
+  python studio.py keywords "<chủ đề>" [--check "<cụm>"]
+                                     từ khoá THẬT từ gợi ý tìm kiếm YouTube (đuôi dài + câu hỏi) — không đoán lượng tìm
   python studio.py learn "<bài học>" [--category visual|pacing|script|2d|audio|qa] | --list
                                      ghi bài học vào cẩm nang nghề brand/DIRECTOR_SKILL.md (AI tự nhớ cho video sau)
   python studio.py upload-yt <slug> [--dry-run] [--privacy private|unlisted|public] [--title-idx 1|2|3] [--comment]
-                                     tải video YouTube Shorts lên Draft/Private kèm SEO + captions.srt
+                                     [--schedule "DD/MM HH:MM"]   đăng YouTube Shorts kèm SEO + captions.srt + playlist
+  python studio.py upload-yt --auth  đăng nhập + in tên kênh · --week projects/WEEK_….md --time 07:00 (hẹn giờ cả tuần)
   python studio.py status <slug>     trạng thái từng cảnh
   python studio.py models            bảng capability Flow (config/flow-models.json)
   python studio.py stages            danh sách stage
@@ -195,19 +198,49 @@ def run_learn(argv):
 
 
 def run_upload_yt(argv):
-    """python studio.py upload-yt <slug> [--privacy private|unlisted|public] [--title-idx 1|2|3] [--no-srt]
-    [--comment] [--dry-run] [--client-secret PATH] — tải video lên YouTube Shorts ở chế độ Draft/Private."""
+    """python studio.py upload-yt --auth                         đăng nhập 1 lần + in tên kênh (kiểm đúng kênh)
+    python studio.py upload-yt <slug> [--schedule "DD/MM HH:MM"] [--privacy private|unlisted|public] [--title-idx 1-3]
+                                      [--no-srt] [--comment] [--force] [--no-playlist] [--no-cover] [--dry-run]
+    python studio.py upload-yt --week projects/WEEK_….md --time 07:00 [--tz +07:00] [--skip a,b] [--dry-run]
+    — đăng YouTube Shorts kèm SEO + phụ đề + playlist series; hẹn giờ để YouTube tự đăng."""
     from vidlib import ytupload  # noqa: PLC0415
-    ap = argparse.ArgumentParser(prog="studio.py upload-yt", description="Tải video lên YouTube Shorts (Draft/Private)")
-    ap.add_argument("target", help="slug dự án đã render xong")
+    ap = argparse.ArgumentParser(prog="studio.py upload-yt", description="Đăng / hẹn giờ video YouTube Shorts")
+    ap.add_argument("target", nargs="?", help="slug dự án đã render xong")
+    ap.add_argument("--auth", action="store_true", help="chỉ đăng nhập + in tên kênh sẽ nhận video")
+    ap.add_argument("--schedule", metavar="KHI", help="hẹn giờ đăng: 'DD/MM HH:MM' hoặc 'YYYY-MM-DD HH:MM' (giờ --tz)")
+    ap.add_argument("--week", metavar="FILE", help="đăng + hẹn giờ theo bảng lịch tuần (projects/WEEK_*.md)")
+    ap.add_argument("--time", default=None, help="giờ đăng mỗi ngày cho --week, vd 07:00")
+    ap.add_argument("--tz", default="+07:00", help="múi giờ của giờ hẹn (mặc định +07:00 Việt Nam)")
+    ap.add_argument("--skip", default="", help="slug bỏ qua trong --week (đã đăng tay), cách nhau bằng dấu phẩy")
     ap.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private",
-                    help="trạng thái hiển thị (mặc định: private — an toàn nhất)")
+                    help="trạng thái khi KHÔNG hẹn giờ (mặc định: private — duyệt rồi bật Public)")
     ap.add_argument("--title-idx", type=int, default=1, help="chọn phương án tiêu đề 1, 2 hoặc 3 trong publish SEO")
     ap.add_argument("--no-srt", action="store_true", help="không tự tải kèm phụ đề captions.srt")
-    ap.add_argument("--comment", action="store_true", help="tự động đăng Seed/Pinned Comment sau khi tải xong")
-    ap.add_argument("--dry-run", action="store_true", help="xem trước payload SEO & file sẽ tải, không gọi API")
+    ap.add_argument("--comment", action="store_true", help="tự động đăng Seed/Pinned Comment (video không hẹn giờ)")
+    ap.add_argument("--force", action="store_true", help="đăng lại dù out/youtube_upload.json đã có")
+    ap.add_argument("--no-playlist", action="store_true", help="không thêm vào playlist của series")
+    ap.add_argument("--no-cover", action="store_true", help="không thử đặt bìa 9:16")
+    ap.add_argument("--dry-run", action="store_true", help="xem trước payload SEO & lịch, không gọi API")
     ap.add_argument("--client-secret", help="file OAuth client_secret.json (mặc định config/yt_client_secret.json)")
     a = ap.parse_args(argv)
+    tz = ytupload.parse_tz(a.tz)
+    if a.auth:
+        c = ytupload.whoami(client_secret=a.client_secret)
+        print(f"✔ Đã đăng nhập. Video sẽ lên kênh: “{c['title']}” ({c['id']}) · {c['subscribers'] or '?'} sub · "
+              f"{c['videos'] or '?'} video")
+        return 0
+    if a.week:
+        if not a.time:
+            print("✖ --week cần --time (giờ đăng mỗi ngày, vd 07:00).")
+            return 2
+        res = ytupload.schedule_week(a.week, a.time, tz, skip={s.strip() for s in a.skip.split(",") if s.strip()},
+                                     dry_run=a.dry_run, title_idx=a.title_idx - 1, client_secret=a.client_secret)
+        n = sum(1 for _, r in res if not r.get("skipped"))
+        print(f"✔ {'(thử) ' if a.dry_run else ''}hẹn giờ {n}/{len(res)} video.")
+        return 0
+    if not a.target:
+        ap.print_help()
+        return 2
     proj, _, new = pipeline.project_for(a.target)
     if new:
         print(f"✖ Không có dự án '{a.target}'.")
@@ -220,6 +253,10 @@ def run_upload_yt(argv):
         post_comment=a.comment,
         dry_run=a.dry_run,
         client_secret=a.client_secret,
+        publish_at=ytupload.parse_when(a.schedule, tz) if a.schedule else None,
+        playlist=not a.no_playlist,
+        set_cover=not a.no_cover,
+        force=a.force,
     )
     return 0
 
@@ -474,6 +511,9 @@ def main(argv=None):
             return run_policy(rest)
         if cmd == "facts":
             return run_facts(rest)
+        if cmd == "keywords":                      # từ khoá thật (gợi ý tìm kiếm YouTube) cho ý tưởng/tiêu đề
+            from vidlib import keywords  # noqa: PLC0415
+            return keywords.main(rest)
         if cmd == "upload-yt":
             return run_upload_yt(rest)
         if cmd in ("versions", "cost", "clean"):
@@ -593,7 +633,8 @@ def main(argv=None):
         # dự án có sẵn thì là lệnh gõ sai (vd "stauts") → báo lỗi, không tạo dự án rác (AUD-112)
         if len(argv) == 1 and " " not in cmd and pipeline.project_for(cmd)[2]:
             import difflib  # noqa: PLC0415
-            cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "policy", "upload-yt", "versions",
+            cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "policy", "upload-yt",
+                    "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
                     "perf", "sb", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)

@@ -4,16 +4,21 @@ nhãn True / Disputed / Hypothetical), người dùng chọn → pipeline chạy
   python studio.py ideas "<chủ đề>"                → ideas/<slug>/brief.md, dừng need_ideas (LLM viết ideas.json)
   python studio.py ideas <slug>                    → in bảng, dừng pick_idea
   python studio.py ideas <slug> --pick 3[,7]       → tạo dự án cho ý tưởng 3 (và 7) rồi chạy /video
-  python studio.py ideas <slug> --auto-pick        → chọn điểm cao nhất (hoà: True > Disputed > Hypothetical)
+  python studio.py ideas <slug> --auto-pick        → chọn theo điểm + cân vai trò search/viral và chủ đề lõi
+                                                     (channel.json → identity) + từ khoá có thật (gợi ý YouTube)
+
+Vai trò (vòng 24): "search" = câu người ta gõ tìm đều đặn (`search_phrase`, tool kiểm bằng gợi ý tìm kiếm YouTube —
+vidlib/keywords.py) · "viral" = giải trí, lan bằng chia sẻ. Một tháng cần cả hai (identity.search_share).
 """
 import os
 import re
 
-from . import lang, narratives, styles
+from . import identity, lang, narratives, styles
 from .common import PROJECTS, PROMPTS_DIR, ROOT, StudioError, channel, load_json, save_json, slugify
 
 IDEAS_DIR = os.path.join(ROOT, "ideas")
 TRUTH = ("True", "Disputed", "Hypothetical")
+ROLES = ("search", "viral")
 EXIT = {"need_ideas": 5, "pick_idea": 6}
 
 
@@ -34,7 +39,7 @@ def brief(theme):
     vals = {"channel_name": cfg["name"], "format_label": cfg["format_label"], "language_name": "English"
             if lang.language().startswith("en") else lang.language(), "locale": lang.locale(), "theme": theme,
             "min_sec": cfg["duration"]["min_sec"], "max_sec": cfg["duration"]["max_sec"], "universes": unis,
-            "recent": ", ".join(rec) or "—",
+            "recent": ", ".join(rec) or "—", "identity_block": identity.block(),
             "narratives": "\n".join(f"  - `{k}` — {v['shape']}" for k, v in narratives.config()["narratives"].items())}
     text = re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl)
     return text.replace("{{", "{").replace("}}", "}")
@@ -56,7 +61,42 @@ def validate(data):
         n = len((it.get("title") or "").split())
         if n and not 4 <= n <= 9:
             errs.append(f"#{k}: title {n} từ (nên 5–8).")
+        role = it.get("role")
+        if role is not None and role not in ROLES:                 # lô cũ (trước vòng 24) không có role → vẫn hợp lệ
+            errs.append(f"#{k}: role phải là search | viral.")
+        if role == "search" and len(str(it.get("search_phrase") or "").split()) < 3:
+            errs.append(f"#{k}: ý tưởng vai trò search cần search_phrase ≥ 3 từ (đúng cụm người ta gõ).")
+        if it.get("series") and not identity.series(it["series"]):
+            errs.append(f"#{k}: series '{it['series']}' không có trong channel.json → identity.series.")
     return errs
+
+
+def annotate(ideas, log=print):
+    """Kiểm `search_phrase` bằng gợi ý tìm kiếm YouTube (một lần, ghi vào ý tưởng): search_seen True/False/None."""
+    from . import keywords  # noqa: PLC0415
+    changed = False
+    for it in ideas:
+        ph = str(it.get("search_phrase") or "").strip()
+        if not ph or "search_seen" in it:
+            continue
+        d = keywords.demand(ph)
+        it["search_seen"], it["search_match"] = d["seen"], d["match"]
+        changed = True
+    if changed:
+        n = sum(1 for it in ideas if it.get("search_seen") is True)
+        m = sum(1 for it in ideas if it.get("search_phrase"))
+        log(f"  · từ khoá: {n}/{m} cụm search có trong gợi ý tìm kiếm YouTube")
+    return changed
+
+
+def recent(n=5):
+    """Vai trò + universe của n dự án gần nhất (đọc idea.json; dự án cũ không có → bỏ qua)."""
+    from . import motionplan  # noqa: PLC0415
+    out = []
+    for s in sorted(motionplan.projects(), key=lambda x: motionplan.birth(x) or 0, reverse=True)[:n]:
+        it = load_json(os.path.join(PROJECTS, s, "idea.json"), {}) or {}
+        out.append({"slug": s, "role": it.get("role"), "universe": it.get("universe")})
+    return out
 
 
 def table(ideas):
@@ -64,14 +104,37 @@ def table(ideas):
     for k, it in enumerate(ideas, 1):
         vis = it["visual"] if isinstance(it["visual"], str) else " / ".join(it["visual"])
         shape = f" · {it['narrative']}" if it.get("narrative") else ""
+        if it.get("role"):
+            seen = {True: " ✓ có người gõ", False: " ⚠ chưa thấy trong gợi ý"}.get(it.get("search_seen"), "")
+            shape += f" · {it['role']}{seen}" + (f" · {it['series']}" if it.get("series") else "")
         rows.append(f"  {k:>2}. [{it.get('score', '?')}] {it['title']}  ({it['truth']}{shape})\n"
                     f"      hook : {it['hook']}\n      twist: {it['twist']}\n      hình : {vis}")
     return "\n".join(rows)
 
 
-def best(ideas):
+def pick_score(it, hist=()):
+    """Điểm chọn = score của AI + cân lịch đăng: vai trò đang thiếu so với identity.search_share (+1.5), cụm search có
+    thật trong gợi ý YouTube (+0.5) / không thấy (−2), chủ đề phụ khi 4 video gần nhất đã đủ phần phụ (−1.5)."""
+    sc = float(it.get("score") or 0)
+    roles = [h["role"] for h in hist if h.get("role")]
+    if it.get("role") in ROLES and roles:
+        share = sum(r == "search" for r in roles) / len(roles)
+        need = "search" if share < identity.search_share() else "viral"
+        sc += 1.5 if it["role"] == need else 0
+    if it.get("role") == "search":
+        sc += {True: 0.5, False: -2.0}.get(it.get("search_seen"), 0.0)
+    core = identity.core_universes()
+    if core and it.get("universe") and it["universe"] not in core:
+        sec = [h for h in list(hist)[:4] if h.get("universe") and h["universe"] not in core]
+        if len(sec) >= max(1, round(4 * (1 - identity.core_share()))):
+            sc -= 1.5
+    return sc
+
+
+def best(ideas, hist=None):
     order = {t: i for i, t in enumerate(TRUTH)}
-    return max(range(len(ideas)), key=lambda i: (float(ideas[i].get("score") or 0), -order.get(ideas[i].get("truth"), 9)))
+    hist = recent() if hist is None else hist
+    return max(range(len(ideas)), key=lambda i: (pick_score(ideas[i], hist), -order.get(ideas[i].get("truth"), 9)))
 
 
 def make_project(it):
@@ -102,6 +165,8 @@ def run(arg, pick=None, auto_pick=False, log=print, run_video=None):
     if errs:
         raise StudioError("ideas.json còn lỗi:\n  ✖ " + "\n  ✖ ".join(errs))
     ideas = data["ideas"]
+    if annotate(ideas, log=log):                         # kết quả tra gợi ý YouTube lưu lại cho lần sau
+        save_json(jp, {**data, "ideas": ideas})
     log(f"10 ý tưởng — {data.get('theme', theme)}\n" + table(ideas))
     picks = []
     if pick:
@@ -110,7 +175,9 @@ def run(arg, pick=None, auto_pick=False, log=print, run_video=None):
             raise StudioError(f"--pick phải trong 1–{len(ideas)}.")
     elif auto_pick:
         picks = [best(ideas)]
-        log(f"  → --auto-pick chọn #{picks[0] + 1}: {ideas[picks[0]]['title']} (điểm {ideas[picks[0]].get('score')})")
+        it = ideas[picks[0]]
+        log(f"  → --auto-pick chọn #{picks[0] + 1}: {it['title']} (điểm {it.get('score')}"
+            + (f", vai trò {it['role']}" if it.get("role") else "") + ")")
     if not picks:
         log("Chọn: python studio.py ideas " + os.path.basename(d) + " --pick <số>[,<số>]   (hoặc --auto-pick)")
         log(f"::stage=pick_idea project={d}")

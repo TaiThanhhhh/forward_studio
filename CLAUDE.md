@@ -42,6 +42,10 @@ script cài đặt; license + rà soát ở `docs/STYLE_AUDIT.md`, SHA ở `vend
 - Vòng 23: **đầu ra gọn** (`channel.json → output.lean`, mặc định bật): qua cổng QA → chỉ giữ `out/final.mp4`,
   `out/cover-9x16.jpg`, `out/captions.srt`, `out/post.md` (+ storyboard, lời đọc, file nhỏ trong work/) · `clean <slug|--all>
   --lean` (đóng gói gọn dự án cũ) · cổng giữ chân `vidlib/retention.py` (hook / re-hook / diễn viên — chặn đỏ + linter).
+- Vòng 24: `python studio.py keywords "<chủ đề>" [--check "<cụm>"]` (từ khoá thật = gợi ý tìm kiếm YouTube) ·
+  `upload-yt --auth` (in tên kênh) · `upload-yt --week projects/WEEK_….md --time 07:00 [--dry-run]` (hẹn giờ cả lịch,
+  playlist series, chống trùng) · `upload-yt <slug> --schedule "DD/MM HH:MM"`. Nhận diện kênh + series:
+  `channel.json → identity` (`vidlib/identity.py`, chèn vào mọi brief). Số liệu YPP/bìa Shorts: `docs/GROWTH.md`.
 - Vòng 9: `python studio.py doctor` (kiểm môi trường) · `deliver <slug> [--platforms …|all]` (gói Shorts/Reels/TikTok/16:9) ·
   `versions <slug>` · `cost <slug>` · `clean <slug> [--yes]` · `rerender <slug> <C03>` (dựng lại MỘT shot) ·
   `trim <slug> <C03> --in s --out s | --auto` · `shots <slug> --order C02,C01,…` · cờ video `--accept-qa`, `--platforms`
@@ -178,6 +182,7 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
 | `vidlib/policy.py` | rủi ro chính sách YouTube (vòng 22): khoá khung + so 10 video trước, persona sức khoẻ, số trong tiêu đề/thumbnail, giật gân, spam, Made for Kids, dòng "not medical advice" |
 | `vidlib/retention.py` / `lean.py` | vòng 23: cổng giữ chân (hook / re-hook / câu độn / xin tương tác / diễn viên đa góc, không lặp người chính) · đầu ra gọn (bìa dọc 9:16 + post.md theo nền tảng, dọn phần còn lại) |
 | `vidlib/partzoom.py` / `facts.py` / `seo.py` | zoom_through hậu kỳ + kiểm `through` · sổ dữ kiện (claims/sources, lint, chip nguồn, `qa/facts.md`) · SEO đa nền tảng + brand-safety + category/nhãn nội dung tổng hợp cho upload |
+| `vidlib/identity.py` / `keywords.py` / `ytupload.py` | vòng 24: nhận diện kênh + series (khối brief, cân lịch) · gợi ý tìm kiếm YouTube (cache, `demand`/`expand`) · đăng Shorts: SEO + phụ đề + hẹn giờ `publishAt` + lịch tuần + playlist series + chống trùng |
 | `vidlib/sbedit.py` | sửa `storyboard.json` & `ideas.json` có kiểm + lịch sử hoàn tác + xem trước 1 frame (`studio.py sb`, UI gọi qua job) |
 
 ## Cấu hình (không hard-code ở module)

@@ -4,6 +4,8 @@ You are the writer-director of the short-form channel **{channel_name}**: {forma
 Channel universes (pick ONE that fits the idea):
 {universes}
 
+{identity_block}
+
 **IDEA:** {idea}
 {idea_extra}
 **SLUG:** {slug}
@@ -32,7 +34,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 2. **"But / Therefore" Causal Tension Chain (BAN "And then" lists):** Never chain two shots with linear *"And then… Next…"* exposition. Every shot transition must pivot through causality or contradiction (*"But…"*, *"Yet…"*, *"Instead…"*, *"Which forces…"*, *"Until…"*, *"Except…"*), raising the stakes or overturning the previous beat.
 3. **Mid-Video Pattern Interrupt / Re-Hook (12–16 s):** Insert a deliberate reversal, hidden-layer reveal, or new curiosity loop right around 12–16 seconds, paired with an engine switch (e.g., 3D exterior `stage` diving straight into 2D `xray_cutaway` or flipping to a `dossier` evidence card) and an agency transition (`iris_match`, `tape_stop`, or `whip_match`).
 4. **Visual Craft Diversity (Anti-PowerPoint):** At least **40%** of shots must be high-craft cinema scenes — `dossier`, `xray_cutaway`, `hero_stat`, cinematic 3D `stage` with varied camera presets (`ecu_macro`, `low_hero`, `tracking_low`, `over_shoulder`, `dolly_zoom`), or multi-actor `scene` with real motion. **Never stack more than 2 consecutive flat single-icon cards.** When explaining internal physiology or hidden mechanics, show the system live (`xray_cutaway` with flow particles or 3D `ecu_macro`/`low_hero`) — never a static floating icon. Use top-level `story_hud` when continuous rising telemetry sharpens tension.
-5. **Seamless Loop Option (`outro.mode: "loop"`):** When the archetype specifies `"loop"`, set `"outro": {{"mode": "loop", "bridge_frames": 8}}` (omitting any static "Follow for more" card) and write the final spoken clause so its grammar and momentum feed seamlessly back into Shot 1's opening line for AVD > 100%.
+5. **Seamless Loop Option (`outro.mode: "loop"`):** When the archetype specifies `"loop"`, set `"outro": {{"mode": "loop", "bridge_frames": 8}}` (omitting any static "Follow for more" card) and write the final spoken clause so its grammar and momentum feed seamlessly back into Shot 1's opening line. Use it only when the story genuinely circles back: YouTube does not count loops as extra engaged views for monetization, so a loop is a storytelling choice, never a view hack.
 6. **Literal Visual Law (Zero Confusing Abstract Clipart — Must Make Sense on Mute):** Every visual object on screen MUST literally represent what the VO is saying — a viewer watching on mute must understand the exact mechanism in 2 seconds. NEVER substitute random abstract icons (`sparkle`, `atom`, `palette`, `wand`) for concrete tech/AI/science concepts; instead use literal 3D props, `code_terminal` (real code + token ID chips), `chat_prompt` (real prompt ↔ AI answer + verdict stamp), `dossier`, or chalkboard/board text cards. Keep one crystal-clear core idea per short rather than cramming 4+ jargon terms.
 7. **Retention gate (the tool BLOCKS the video if any line fails — write to pass it):**
    - Shot 1 `vo` ≤ 16 words with a curiosity gap the rest of the video pays off: a question, a reversal ("isn't",
@@ -186,11 +188,30 @@ keyword, the twist is a crossed-out thesis. Other styles ignore it, so always fi
 - Visual reactions land 0–3 frames BEFORE their keyword (the tool shifts `vo_word` syncs automatically).
 
 ## 6. Thumbnail, outro, publish
-- `thumbnail.variants`: 3 variants; `text` ≤ {thumb_words} English words, a question or curiosity claim ("IT FLOATS?!"),
-  never the title. Archetypes: before_disaster, split, big_number, vs, red_circle. `scene` = background, no text.
+- `thumbnail.variants`: 3 vertical 9:16 covers, **best first**. The tool uses the first variant whose words match the
+  opening as THE cover (uploaded on TikTok / Reels; on YouTube Shorts custom covers are Partner-Program only, otherwise
+  the owner picks a frame from the video). Each variant:
+  - `text` ≤ {thumb_words} English words (or `number` for big_number): a question or curiosity claim ("IT FLOATS?!"),
+    never the title, and it **restates the hook's promise** — reuse a key word or the number spoken in shot 1–2, so the
+    viewer hears the cover's promise in the first two seconds (the tool BLOCKS the video if no variant matches).
+  - `archetype`: before_disaster | split | big_number | vs | red_circle.
+  - `frame`: `{{"shot": "<code shot id>", "u": 0.0–1.0}}` — the exact moment whose picture backs the cover (the tool
+    re-renders it without in-scene text, keeps the subject's face below the cover text). T1 = the hook's moment (one
+    of the first 3 shots) so the cover and the opening look the same. Each variant uses a different shot.
+  - `circle` (red_circle only): the ONE detail to ring — `"actorId"` or `"actorId.part"` of an actor in that shot
+    (parts: head, eye, brain, heart, lungs, chest, belly, stomach, liver, spine, hip, thigh, calf, ankle, heel, foot,
+    hand, arm, shoulder). A small, specific detail beats ringing a whole body. vs: the shot's two biggest different
+    actors are the two sides.
+  - `emotion`: the single emotion it triggers at a glance — curiosity | shock | disbelief | fear | desire.
+  - `why`: one line — what it promises and why that earns the tap.
+  - `scene`: background description (no text), used only for Flow-backed covers.
 - `outro`: either `"mode": "loop"` with `"bridge_frames": 8` (preferred for seamless AVD > 100% loops — no static CTA card; bridge the last line straight into Shot 1), or `"mode": "code"` with a short `outro.teaser` ("Liquid nitrogen vs boiling water").
 - `publish`: write **platform-specific SEO** (do NOT recycle identical captions/hashtags across YouTube & TikTok):
-  - `publish.youtube_shorts`: 3 search-friendly `titles` (40–55 chars, ≤ 60 max, lead keyword in first 40 chars), `description` (2–4 natural keyword-rich sentences + source), 3 focused niche `hashtags` (no "#"), `tags` (8–12 YouTube Studio search keywords), and `pinned_comment` (1 curiosity/debate question to boost replies & AVD).
+  - `publish.youtube_shorts`: 3 `titles` (40–55 chars, ≤ 60 max), best first, each a DIFFERENT angle, labelled in
+    `title_angles` (same order) from: `search` (the exact phrase people type, keyword in the first 40 chars — title 1
+    is always this one), `curiosity` (withholds one detail the video delivers), `contrast` (an outcome the viewer would
+    not expect), `number` (a sourced number the video says), `stakes` (something lost or at risk). Every title must be
+    fully delivered by the video. `title_why`: one sentence on why title 1 wins. Then `description` (2–4 natural keyword-rich sentences + source), 3 focused niche `hashtags` (no "#"), `tags` (8–12 YouTube Studio search keywords), and `pinned_comment` (1 curiosity/debate question to boost replies & AVD).
   - `publish.tiktok`: `caption` (≤ 260 chars: 1-line hook + natural TikTok Search keywords + comment/save question CTA), 3–5 `hashtags` (**NEVER `#shorts`**), `search_query` (main TikTok search phrase), and `comment_hook`.
   - Also keep top-level `publish.titles`, `publish.description`, `publish.hashtags` populated for backwards compatibility. Check search phrasing with a web search.
   - **SEARCH-FIRST SEO:** set `publish.primary_keyword` = the exact phrase people type (e.g. "why do we dream");

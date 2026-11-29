@@ -19,7 +19,7 @@ import shutil
 from .common import channel, load_json, save_text
 
 SMALL = 1_000_000                       # file trong work/ nhỏ hơn mức này được giữ (state, timeline, qa.json…)
-KEEP_ROOT = {"storyboard.json", "plan.json", "idea.txt", "script.md", "ideas.json", "out", "audio", "work",
+KEEP_ROOT = {"storyboard.json", "plan.json", "idea.txt", "idea.json", "script.md", "ideas.json", "out", "audio", "work",
              "clips", "refs", "frames"}          # clip/ảnh Flow là đồ trả tiền/người dùng đưa → không bao giờ xoá
 KEEP_OUT = {"final.mp4", "cover-9x16.jpg", "captions.srt", "post.md", "manifest.json", "rights.json"}
 
@@ -43,9 +43,12 @@ def _rm(p):
     return n
 
 
-def cover(proj):
-    """Bìa dọc 9:16: biến thể thumbnail đầu tiên (T1) → out/cover-9x16.jpg (bỏ bìa 16:9 cũ nếu còn)."""
+def cover(proj, sb=None):
+    """Bìa dọc 9:16 → out/cover-9x16.jpg (bỏ bìa 16:9 cũ nếu còn): biến thể đầu tiên có chữ khớp câu mở đầu
+    (`retention.cover_pick` — người bấm vì bìa phải nghe đúng lời hứa đó ngay), không có thì T1."""
     from PIL import Image  # noqa: PLC0415
+
+    from . import retention  # noqa: PLC0415
     out = os.path.join(proj, "out", "cover-9x16.jpg")
     old = os.path.join(proj, "out", "cover-16x9.jpg")
     if os.path.exists(old):
@@ -53,6 +56,11 @@ def cover(proj):
     cands = sorted(glob.glob(os.path.join(proj, "thumbnails", "*_9x16.png")))
     if not cands:
         return out if os.path.exists(out) else None
+    sb = sb if sb is not None else load_json(os.path.join(proj, "storyboard.json"), {}) or {}
+    v, _hits = retention.cover_pick(sb)
+    want = os.path.join(proj, "thumbnails", f"{(v or {}).get('id', '')}_9x16.png")
+    if want in cands:
+        cands = [want] + [c for c in cands if c != want]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     Image.open(cands[0]).convert("RGB").save(out, quality=92, optimize=True)
     return out
@@ -60,7 +68,7 @@ def cover(proj):
 
 def post_md(proj, sb, verdict=None):
     """Nội dung copy-dán theo nền tảng — không bảng kiểm, không checklist (chủ kênh không đọc QA)."""
-    from . import facts, qareport, seo  # noqa: PLC0415
+    from . import facts, identity, qareport, seo  # noqa: PLC0415
     p = qareport.platform_seo(sb)
     yt, tt, ig = p["youtube_shorts"], p["tiktok"], p["instagram_reels"]
     desc = (yt.get("description") or "").strip()
@@ -71,9 +79,18 @@ def post_md(proj, sb, verdict=None):
     title = (yt.get("titles") or [sb.get("title") or sb.get("topic") or ""])[0]
     L = [f"# {title}", "",
          "Video `final.mp4` (dùng chung cho mọi nền tảng 9:16) · bìa `cover-9x16.jpg` · phụ đề `captions.srt`"
-         + (f" · QA tự động: **{verdict}**" if verdict else ""), "",
-         "## YouTube Shorts", "", "**Tiêu đề (chọn 1):**"]
-    L += [f"{i + 1}. {t}" for i, t in enumerate(yt.get("titles") or [])]
+         + (f" · QA tự động: **{verdict}**" if verdict else ""), ""]
+    sr = identity.series(sb.get("series") or "")
+    if sr:                                                 # vòng 24: series → playlist (khán giả quay lại xem tiếp)
+        L += [f"**Series:** {sr.get('name', sr['id'])} — thêm vào playlist “{sr.get('playlist', sr.get('name'))}” "
+              "(YouTube + TikTok)", ""]
+    L += ["## YouTube Shorts", "", "**Tiêu đề (chọn 1):**"]
+    raw = ((sb.get("publish") or {}).get("youtube_shorts") or {})
+    ang = raw.get("title_angles") if list(raw.get("titles") or []) == list(yt.get("titles") or []) else None
+    L += [f"{i + 1}. {t}" + (f"  _({ang[i]})_" if ang and i < len(ang) and ang[i] else "")
+          for i, t in enumerate(yt.get("titles") or [])]
+    if raw.get("title_why"):
+        L += ["", f"_Vì sao tiêu đề 1:_ {raw['title_why']}"]
     L += ["", "**Mô tả:**", "", "```", desc, "", " ".join(f"#{h}" for h in yt.get("hashtags") or []), "```", ""]
     if yt.get("tags"):
         L += ["**Tag (YouTube Studio):**", "", "```", ", ".join(yt["tags"]), "```", ""]
@@ -119,7 +136,7 @@ def prune(proj, log=print):
 
 def pack(proj, sb, verdict=None, log=print):
     """Bìa + post.md rồi dọn. Gọi SAU khi qua cổng QA."""
-    c = cover(proj)
+    c = cover(proj, sb)
     save_text(os.path.join(proj, "out", "post.md"), post_md(proj, sb, verdict))
     freed = prune(proj, log=log)
     return {"cover": c, "post": os.path.join(proj, "out", "post.md"), "freed": freed}

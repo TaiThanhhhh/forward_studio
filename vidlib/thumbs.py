@@ -401,13 +401,15 @@ def background_ex(proj, sb, v, size, trims, ingested, used=()):
     code = [s for s in sb["shots"] if (s.get("code") or {}).get("scene")]
     rank = {s["id"]: i for i, s in enumerate(shots)}
     phrase, subj = set(_circled(v.get("scene")) or ()), _subject(v.get("scene"))
+    early = {s["id"] for s in sb["shots"][:3]} if str(v.get("id", "")).upper() == "T1" else set()
 
     def fit(s):    # khớp nội dung + chủ thể có trong shot +4 + vật/bộ phận được khoanh có trong shot +6; shot đã dùng −8
-        acts = _actors(s)
+        acts = _actors(s)       # T1 (bìa chính): khoảnh khắc trong 3 shot đầu +2 → bìa giống đoạn mở đầu người ta vừa xem
         acts_t = set().union(*[_icon_toks(a) for a in acts] or [set()])
         has_rig = any(str(a.get("icon", "")).startswith("rig:") for a in acts)
         circ = any(_hit(t, acts_t) or (has_rig and t in BODY) for t in phrase)
-        return match_score(v, s) + 4 * any(_hit(t, acts_t) for t in subj) + 6 * circ - 8 * (s["id"] in used)
+        return (match_score(v, s) + 4 * any(_hit(t, acts_t) for t in subj) + 6 * circ - 8 * (s["id"] in used)
+                + 2 * (s["id"] in early))
     code.sort(key=lambda s: (-fit(s), s["id"] in used, (s.get("code") or {}).get("scene") not in VISUAL_SCENES,
                              rank.get(s["id"], 99)))
     for s in code:

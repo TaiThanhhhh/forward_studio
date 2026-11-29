@@ -5,11 +5,17 @@ từ `storyboard.json` (Title ≤ 60 ký tự, Description + 3 hashtags, Studio 
 Language `en`), đính kèm phụ đề `captions.srt` (`captions.insert`) và tuỳ chọn đăng Pinned/Seed Comment
 (`commentThreads.insert`).
 
-Mặc định luôn tải lên ở chế độ `private` để an toàn với dự án Google Cloud chưa qua Compliance Audit
-(và cho phép chủ kênh kiểm tra lại 5 giây trên YouTube Studio trước khi bấm Public / Lên lịch).
+Không hẹn giờ: mặc định `private` (chủ kênh xem lại trên YouTube Studio rồi bấm Public). Vòng 24: hẹn giờ
+(`--schedule` / `--week`: private + status.publishAt, YouTube tự đăng đúng giờ), chống đăng trùng, playlist theo series,
+thử đặt bìa 9:16, `--auth` kiểm đúng kênh. Theo tài liệu Google hiện hành (11/2026): dự án API chưa kiểm định KHÔNG bị
+khoá private; hạn mức mặc định 100 lượt videos.insert/ngày + 10.000 điểm cho lệnh khác (captions.insert 400,
+playlistItems.insert 50) — đủ cho vài chục video/ngày. App OAuth ở chế độ "Testing": token hết hạn sau 7 ngày → tool tự
+mở lại trình duyệt để đăng nhập.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import json
 import os
+import re
 
 from . import qareport, storyboard
 from .common import CONFIG_DIR, StudioError, env, save_json
@@ -185,10 +191,15 @@ def _authorize(client_secret=None, token_path=None, log=print):
         creds = creds_cls.from_authorized_user_file(tok_path, SCOPES)
 
     if not creds or not creds.valid:
+        refreshed = False
         if creds and creds.expired and creds.refresh_token:
             log("  · Đang làm mới OAuth token YouTube…")
-            creds.refresh(req_cls())
-        else:
+            try:
+                creds.refresh(req_cls())
+                refreshed = True
+            except Exception as ex:  # noqa: BLE001 — app OAuth ở chế độ "Testing": token hết hạn sau 7 ngày
+                log(f"  · Token cũ không dùng được nữa ({type(ex).__name__}) — đăng nhập lại.")
+        if not refreshed:
             if not os.path.isfile(secret_path):
                 raise StudioError(
                     f"Thiếu file OAuth client secret: {secret_path}\n"
@@ -217,15 +228,31 @@ def upload(
     category_id=None,
     service=None,
     log=print,
+    publish_at=None,
+    playlist=True,
+    set_cover=True,
+    force=False,
 ):
-    """Tải video dự án lên YouTube Shorts ở chế độ Draft/Private kèm metadata SEO + captions.srt."""
+    """Tải video dự án lên YouTube Shorts kèm metadata SEO + captions.srt.
+    Vòng 24: `publish_at` (datetime có múi giờ) = hẹn giờ (private + status.publishAt, YouTube tự đăng đúng giờ);
+    đã có out/youtube_upload.json → từ chối đăng lại (trừ `force`); video có `series` → thêm vào playlist của series
+    (tự tạo nếu chưa có); `set_cover` → thử đặt out/cover-9x16.jpg làm bìa (Shorts: chỉ kênh đã vào YPP — lỗi = cảnh báo)."""
     sb = storyboard.load(proj)
     vid = find_video(proj, sb)
     srt = find_srt(proj) if upload_srt else None
+    done = uploaded(proj)
+    if done and not force and not dry_run:
+        raise StudioError(f"{os.path.basename(proj)} đã đăng rồi (ID {done['video_id']}, {done.get('uploaded_at', '')[:10]})"
+                          " — thêm --force nếu thật sự muốn đăng lại.")
+    if publish_at is not None:
+        privacy = "private"                               # publishAt chỉ đặt được khi video đang private
     payload = build_payload(sb, title_idx=title_idx, privacy=privacy, category_id=category_id)
     body = payload["body"]
     sn = body["snippet"]
+    if publish_at is not None:
+        body["status"]["publishAt"] = rfc3339(publish_at)
     size_mb = os.path.getsize(vid) / (1024 * 1024)
+    series = _series_playlist(sb) if playlist else None
 
     if dry_run:
         log("▶ YouTube Upload [DRY-RUN — chưa gọi API]")
@@ -235,6 +262,12 @@ def upload(
             f"  · Privacy : {body['status']['privacyStatus']} · "
             f"Category: {sn['categoryId']} · Lang: {sn['defaultLanguage']}"
         )
+        if publish_at is not None:
+            log(f"  · Hẹn giờ : {publish_at.strftime('%d/%m/%Y %H:%M %z')} (publishAt {body['status']['publishAt']})")
+        if series:
+            log(f"  · Playlist: {series}")
+        if done:
+            log(f"  · ĐÃ ĐĂNG trước đó: {done['video_id']} — lần thật sẽ bị từ chối nếu không có --force")
         st = body["status"]
         log("  · Nội dung tổng hợp (containsSyntheticMedia): "
             + ("CHƯA QUYẾT — có clip Flow: ghi publish.youtube_shorts.altered_content" if payload.get("synthetic_undecided")
@@ -297,8 +330,30 @@ def upload(
             warnings.append(msg)
             log(f"  ⚠ {msg}")
 
+    in_playlist = None
+    if series:
+        try:
+            in_playlist = add_to_playlist(yt, video_id, series, log=log)
+        except Exception as ex:  # noqa: BLE001
+            msg = f"Không thêm được vào playlist “{series}”: {ex}"
+            warnings.append(msg)
+            log(f"  ⚠ {msg}")
+
+    cover_set = False
+    cover = os.path.join(proj, "out", "cover-9x16.jpg")
+    if set_cover and os.path.isfile(cover):
+        try:
+            yt.thumbnails().set(videoId=video_id, media_body=_media_upload(cover, "image/jpeg")).execute()
+            cover_set = True
+            log("  ✔ Đã đặt bìa 9:16")
+        except Exception as ex:  # noqa: BLE001 — bìa riêng cho Shorts chỉ mở cho kênh trong YPP (07/2026)
+            msg = ("Chưa đặt được bìa riêng (Shorts: chỉ kênh đã vào YouTube Partner Program) — trên app YouTube chọn "
+                   f"khung hình giống bìa. Chi tiết: {str(ex)[:120]}")
+            warnings.append(msg)
+            log(f"  ⚠ {msg}")
+
     comment_posted = False
-    if post_comment and payload["pinned_comment"]:
+    if post_comment and payload["pinned_comment"] and publish_at is None:
         try:
             yt.commentThreads().insert(
                 part="snippet",
@@ -321,6 +376,9 @@ def upload(
         "watch_url": f"https://youtube.com/shorts/{video_id}",
         "studio_url": f"https://studio.youtube.com/video/{video_id}/edit",
         "privacy": privacy,
+        "publish_at": body["status"].get("publishAt"),
+        "playlist": in_playlist,
+        "cover_set": cover_set,
         "title": sn["title"],
         "video_file": os.path.relpath(vid, proj).replace("\\", "/"),
         "captions_uploaded": captions_uploaded,
@@ -330,5 +388,143 @@ def upload(
     }
     save_json(os.path.join(proj, "out", "youtube_upload.json"), result)
     log(f"✔ Tải lên thành công! ID: {video_id}")
-    log(f"  · Mở YouTube Studio để duyệt & bật Public/Lên lịch: {result['studio_url']}")
+    if publish_at is not None:
+        log(f"  · Hẹn đăng {publish_at.strftime('%d/%m %H:%M')} — YouTube tự chuyển Public đúng giờ. "
+            f"Bình luận ghim đăng tay sau khi video lên: {payload['pinned_comment'] or '—'}")
+    else:
+        log(f"  · Mở YouTube Studio để duyệt & bật Public/Lên lịch: {result['studio_url']}")
     return result
+
+
+# ------------------------------------------------------------------ vòng 24: hẹn giờ, lịch tuần, playlist, kiểm kênh
+def uploaded(proj):
+    """Kết quả lần đăng trước (out/youtube_upload.json) hoặc None."""
+    p = os.path.join(proj, "out", "youtube_upload.json")
+    if not os.path.isfile(p):
+        return None
+    try:
+        with open(p, encoding="utf-8") as fh:
+            d = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    return d if d.get("video_id") else None
+
+
+def rfc3339(dt):
+    """datetime có múi giờ → '2026-12-01T00:00:00Z' (UTC) cho status.publishAt."""
+    if dt.tzinfo is None:
+        raise StudioError("Giờ hẹn đăng phải có múi giờ.")
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_tz(s):
+    """'+07:00' | '7' | '-05:00' → tzinfo (máy Windows không có CSDL múi giờ IANA → dùng độ lệch cố định)."""
+    m = re.fullmatch(r"([+-]?)(\d{1,2})(?::?(\d{2}))?", str(s or "+07:00").strip())
+    if not m:
+        raise StudioError(f"Múi giờ '{s}' không hợp lệ (vd +07:00).")
+    sign = -1 if m.group(1) == "-" else 1
+    return timezone(sign * timedelta(hours=int(m.group(2)), minutes=int(m.group(3) or 0)))
+
+
+def parse_when(s, tz):
+    """'2026-12-01 07:00' | '01/12/2026 07:00' | '01/12 07:00' → datetime có múi giờ."""
+    s = " ".join(str(s).split())
+    for fmt in ("%Y-%m-%d %H:%M", "%d/%m/%Y %H:%M"):
+        try:
+            return datetime.strptime(s, fmt).replace(tzinfo=tz)
+        except ValueError:
+            pass
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2})", s)
+    if m:
+        now = datetime.now(tz)
+        d = datetime(now.year, int(m.group(2)), int(m.group(1)), int(m.group(3)), int(m.group(4)), tzinfo=tz)
+        return d if d > now - timedelta(days=60) else d.replace(year=now.year + 1)
+    raise StudioError(f"Không hiểu giờ '{s}' — dùng 'YYYY-MM-DD HH:MM' hoặc 'DD/MM HH:MM'.")
+
+
+WEEK_ROW = re.compile(r"^\|\s*[^|]*?(\d{1,2})/(\d{1,2})\s*\|[^|]*?`([a-z0-9][a-z0-9-]*)`")
+
+
+def parse_week(path, at="07:00", tz=None):
+    """Lịch tuần (projects/WEEK_*.md: dòng bảng '| Thứ Hai 01/12 | **…**<br>`slug` | …') → [(slug, datetime đăng)]."""
+    tz = tz or parse_tz("+07:00")
+    hh, mm = (int(x) for x in str(at).split(":"))
+    now = datetime.now(tz)
+    out = []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            m = WEEK_ROW.match(line.strip())
+            if not m:
+                continue
+            d = datetime(now.year, int(m.group(2)), int(m.group(1)), hh, mm, tzinfo=tz)
+            if d < now - timedelta(days=60):
+                d = d.replace(year=now.year + 1)
+            out.append((m.group(3), d))
+    return out
+
+
+def _series_playlist(sb):
+    from . import identity  # noqa: PLC0415
+    sr = identity.series(sb.get("series") or "")
+    return (sr.get("playlist") or sr.get("name")) if sr else None
+
+
+def add_to_playlist(yt, video_id, title, log=print):
+    """Thêm video vào playlist tên `title` của kênh (chưa có → tạo, công khai). Trả id playlist."""
+    pid, tok = None, None
+    while pid is None:
+        r = yt.playlists().list(part="snippet", mine=True, maxResults=50, pageToken=tok).execute()
+        pid = next((p["id"] for p in r.get("items") or [] if p["snippet"]["title"].strip() == title), None)
+        tok = r.get("nextPageToken")
+        if not tok:
+            break
+    if pid is None:
+        r = yt.playlists().insert(part="snippet,status", body={
+            "snippet": {"title": title, "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}).execute()
+        pid = r["id"]
+        log(f"  ✔ Đã tạo playlist “{title}”")
+    yt.playlistItems().insert(part="snippet", body={
+        "snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+    log(f"  ✔ Đã thêm vào playlist “{title}”")
+    return pid
+
+
+def whoami(client_secret=None, log=print):
+    """Đăng nhập (mở trình duyệt nếu chưa có token) → tên + id kênh sẽ nhận video (kiểm ĐÚNG KÊNH trước khi đăng)."""
+    yt = _authorize(client_secret=client_secret, log=log)
+    r = yt.channels().list(part="snippet,statistics", mine=True).execute()
+    items = r.get("items") or []
+    if not items:
+        raise StudioError("Tài khoản Google này chưa có kênh YouTube.")
+    c = items[0]
+    return {"id": c["id"], "title": c["snippet"]["title"],
+            "subscribers": (c.get("statistics") or {}).get("subscriberCount"),
+            "videos": (c.get("statistics") or {}).get("videoCount")}
+
+
+def schedule_week(path, at="07:00", tz=None, skip=(), dry_run=False, title_idx=0, client_secret=None, log=print):
+    """Đăng + hẹn giờ cả lịch tuần: bỏ dòng đã qua giờ (+ 20 phút đệm), dự án đã đăng, `skip`. Trả [(slug, kết quả)]."""
+    from .common import PROJECTS  # noqa: PLC0415
+    tz = tz or parse_tz("+07:00")
+    rows = parse_week(path, at, tz)
+    if not rows:
+        raise StudioError(f"Không đọc được dòng lịch nào trong {path} (cần '| … dd/mm | … `slug` | …').")
+    now = datetime.now(tz)
+    yt = None
+    out = []
+    for slug, when in rows:
+        proj = os.path.join(PROJECTS, slug)
+        why = ("bỏ qua theo --skip" if slug in skip else "không có dự án" if not os.path.isdir(proj)
+               else f"đã đăng ({uploaded(proj)['video_id']})" if uploaded(proj)
+               else "giờ đăng đã qua — đăng tay hoặc chọn ngày khác" if when < now + timedelta(minutes=20) else None)
+        if why:
+            log(f"· {when.strftime('%d/%m %H:%M')} {slug}: {why}")
+            out.append((slug, {"skipped": why}))
+            continue
+        log(f"▶ {when.strftime('%d/%m %H:%M')} {slug}")
+        if not dry_run and yt is None:
+            yt = _authorize(client_secret=client_secret, log=log)
+        res = upload(proj, title_idx=title_idx, publish_at=when, dry_run=dry_run, service=yt,
+                     client_secret=client_secret, log=lambda m: log("  " + m))
+        out.append((slug, res))
+    return out

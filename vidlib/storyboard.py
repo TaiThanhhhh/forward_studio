@@ -358,9 +358,23 @@ def validate(sb):
                              f"(có: {', '.join(narratives.format_ids())}).")
     if "story_hud" in sb and sb["story_hud"] is not None and not isinstance(sb["story_hud"], (dict, bool)):
         errs.append("story_hud phải là object JSON hoặc false/null.")
+    by_id = {s.get("id"): s for s in sb.get("shots") or [] if isinstance(s, dict)}
     for v in sb.get("thumbnail", {}).get("variants", []):
         if v.get("archetype") not in ARCHETYPES:
             errs.append(f"Thumbnail {v.get('id')}: archetype '{v.get('archetype')}' không hợp lệ ({'|'.join(ARCHETYPES)}).")
+        fr = v.get("frame") if isinstance(v.get("frame"), dict) else {}
+        if fr.get("shot") and fr["shot"] not in by_id:           # vòng 24: brief chỉ định khoảnh khắc làm nền bìa
+            warns.append(f"Thumbnail {v.get('id')}: frame.shot '{fr['shot']}' không có — tool tự chọn shot.")
+        if v.get("circle") and fr.get("shot") in by_id:
+            acts = {a.get("id") for a in (((by_id[fr["shot"]].get("code") or {}).get("params") or {}).get("actors") or [])
+                    if isinstance(a, dict)}
+            if str(v["circle"]).split(".")[0] not in acts:
+                warns.append(f"Thumbnail {v.get('id')}: circle '{v['circle']}' không phải diễn viên của {fr['shot']} "
+                             f"({', '.join(sorted(x for x in acts if x)) or 'không có'}) — tool tự chọn chỗ khoanh.")
+    if sb.get("series"):
+        from . import identity  # noqa: PLC0415
+        if identity.series_list() and not identity.series(sb["series"]):
+            warns.append(f"series '{sb['series']}' không có trong channel.json → identity.series.")
     return errs, warns
 
 

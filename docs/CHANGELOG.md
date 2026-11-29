@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 4.4.0 — 29/11/2026 · Vòng 24: nhận diện kênh · từ khoá thật · bìa khớp hook · đăng YouTube hẹn giờ
+
+Rà 10 prompt "faceless YouTube" phổ biến, lấy phần hợp kênh Shorts (số liệu YPP/bìa Shorts đã kiểm: `docs/GROWTH.md`).
+- **Nhận diện kênh + series** (`channel.json → identity`, `vidlib/identity.py`): định vị, giọng điệu + giọng cần tránh,
+  khán giả, chủ đề lõi A/B ≥ 75%, 3 series (Body Myths · Inside Your Run · Behind the Screen) → chèn vào mọi brief;
+  `storyboard.series` → dòng playlist trong `post.md`; 13 video hiện có đã gắn series. `format_label` đổi theo định vị.
+- **Từ khoá thật** (`vidlib/keywords.py`, `studio.py keywords "<chủ đề>" [--check "<cụm>"]`): gợi ý tìm kiếm YouTube
+  (cache 7 ngày, lỗi mạng = không biết, không chặn) thay cho "lượng tìm kiếm" AI đoán.
+- **Ý tưởng có vai trò** `search | viral` + `search_phrase` + `universe` + `series`; tool tra cụm search trong gợi ý
+  YouTube; `--auto-pick` cân vai trò theo `identity.search_share`, giới hạn chủ đề phụ, ưu tiên cụm có người gõ.
+- **Bìa khớp hook** (`retention.cover_check`, chặn đỏ): chữ bìa phải có trong 2 câu đầu (từ hoặc số, kể cả dạng đọc);
+  bìa chính = biến thể đầu tiên khớp (`lean.cover`). Brief bìa: `frame {shot, u}`, `circle`, `emotion`, `why`; T1 ưu
+  tiên khoảnh khắc trong 3 shot đầu. Hai video đổi bìa chính (cà phê → "IT'S YOUR BRAIN", giấc ngủ → "SLEEP = GAINS?").
+- **Tiêu đề theo góc**: `title_angles` (search/curiosity/contrast/number/stakes), `title_why`; cảnh báo 2 tiêu đề gần
+  trùng; `post.md` ghi góc. Câu kết kiểu tóm tắt ("to sum up", "long story short"…) vào danh sách câu độn.
+- **Đăng YouTube** (`upload-yt`): `--auth` (in tên kênh), `--schedule`, `--week <WEEK.md> --time HH:MM` (hẹn giờ cả
+  lịch), chống đăng trùng, playlist series tự tạo, thử đặt bìa 9:16 (Shorts: chỉ kênh YPP), token hết hạn → tự đăng
+  nhập lại. `idea.json` giữ lại trong đầu ra gọn.
+
 ## 4.3.1 — 29/11/2026 · Bìa dọc 9:16
 
 - **Bìa chuyển sang 9:16** (`out/cover-9x16.jpg`, 1080×1920; `channel.json → thumbnail.formats`, mặc định `["9x16"]` —

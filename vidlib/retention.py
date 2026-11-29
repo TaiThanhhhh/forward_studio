@@ -27,7 +27,8 @@ CURIOSITY = re.compile(r"\?|\b(not|isn't|isnt|aren't|don't|doesn't|never|actuall
                        r"one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|"
                        r"hundred|thousand|million|billion|percent)\b|\d", re.I)
 FILLER = ("basically", "let's dive in", "lets dive in", "without further ado", "it's important to note", "as we all know",
-          "in conclusion", "needless to say", "at the end of the day", "fun fact:")
+          "in conclusion", "needless to say", "at the end of the day", "fun fact:", "to sum up", "to summarize",
+          "in summary", "long story short", "so, in short", "all in all")       # kết bằng tóm tắt = câu độn
 ENGAGE_BAIT = ("like and subscribe", "smash that", "hit the like", "hit subscribe", "subscribe for more",
                "comment below", "follow for more", "don't forget to like", "share this video")
 REHOOK = re.compile(r"\?|\b(but|here's the|heres the|the weird part|the twist|turns out|wait|plot twist|the catch|"
@@ -100,6 +101,68 @@ def script_check(sb, duration=None):
     return ("; ".join(probs) if probs else f"đạt ({len(sents)} câu)", not probs)
 
 
+# ------------------------------------------------------------------ bìa ↔ hook
+WEAK = {"not", "no", "yes", "same", "only", "more", "less", "real", "big", "too", "very", "all", "new", "one", "it's",
+        "isn't", "don't", "vs", "this", "that", "here", "now", "still", "even", "ever", "make", "makes"}
+NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def _variant_text(v):
+    return " ".join(str(v.get(k) or "") for k in ("text", "number")).strip()
+
+
+def _opening(sb):
+    """Lời đọc + chữ trên hình của 2 shot có lời đầu tiên (2–3 giây đầu người xem nghe/thấy)."""
+    shots = [s for s in (sb.get("shots") or []) if _vo(s)][:2]
+    return " ".join([_vo(s) for s in shots] + [str(t.get("text") or "") for s in shots for t in s.get("text_fx") or []
+                                               if isinstance(t, dict)] + [str(s.get("onscreen") or "") for s in shots])
+
+
+def cover_hits(text, pool):
+    """Từ nội dung / con số của chữ bìa có trong `pool` (số so cả dạng chữ: 80 ↔ eighty, 0.1 ↔ point one)."""
+    from . import lang, seo  # noqa: PLC0415
+    low = pool.lower()
+    stems = {seo._stem(w) for w in seo.words(pool)}
+    hits = [w for w in seo.words(text) if w not in WEAK and not NUM.fullmatch(w) and seo._stem(w) in stems]
+    for n in NUM.findall(text):
+        forms = {n, n.replace(",", "")}
+        try:
+            w = lang.number_words(n)
+            forms |= {w, w.removeprefix("zero ")}
+        except (ValueError, IndexError):
+            pass
+        if any(re.search(r"(?<![\w.])" + re.escape(f.lower()) + r"(?![\w])", low) for f in forms if f):
+            hits.append(n)
+    return hits
+
+
+def cover_pick(sb):
+    """Biến thể làm bìa chính: biến thể ĐẦU TIÊN (theo thứ tự storyboard, T1 trước) có chữ khớp câu mở đầu → (biến thể,
+    các từ khớp); không biến thể nào khớp → (biến thể đầu, [])."""
+    vs = [v for v in ((sb.get("thumbnail") or {}).get("variants") or []) if isinstance(v, dict)]
+    if not vs:
+        return None, []
+    pool = _opening(sb)
+    for v in vs:
+        h = cover_hits(_variant_text(v), pool) if _variant_text(v) else []
+        if h:
+            return v, h
+    return vs[0], []
+
+
+def cover_check(sb):
+    """Bìa phải khớp câu mở đầu: người bấm vì bìa phải nghe/thấy đúng lời hứa đó trong 2–3 giây đầu (không câu kéo lệch
+    nội dung). Đạt khi có biến thể mà một từ nội dung hoặc con số trên bìa có trong 2 câu đầu — biến thể đó làm bìa."""
+    v, hits = cover_pick(sb)
+    if v is None or not _variant_text(v):
+        return ("không có chữ bìa", True)
+    if hits:
+        return (f"đạt — bìa {v.get('id')} “{_variant_text(v)}” ↔ mở đầu có: {', '.join(hits)}", True)
+    first = next((_vo(s) for s in sb.get("shots") or [] if _vo(s)), "")
+    return (f"không biến thể bìa nào có từ/số của 2 câu đầu (T1 “{_variant_text(v)}”) — sửa chữ bìa cho khớp lời hứa "
+            f"của hook (“{first[:60]}”)", False)
+
+
 # ------------------------------------------------------------------ diễn viên
 def _humans(sb):
     """[(sid, loài, góc, trang phục)] cho mọi diễn viên rig người tả thực trong shot code."""
@@ -165,6 +228,7 @@ def checks(sb, slug=None, duration=None):
     if not english(sb):
         return {"hook 2 giây đầu (khoảng trống tò mò)": ("không áp dụng (kịch bản không phải tiếng Anh)", True)}
     return {"hook 2 giây đầu (khoảng trống tò mò)": hook_check(sb),
+            "hook ↔ bìa (chữ bìa có trong 2 câu đầu)": cover_check(sb),
             "kịch bản giữ chân (độn/xin tương tác/re-hook/kết)": script_check(sb, duration),
             "diễn viên đa dạng (góc nhìn, không lặp người chính)": cast_check(sb, slug)}
 
