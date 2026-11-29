@@ -264,6 +264,25 @@ def analyze(d):
     return {"rows": rows, "groups": groups, "trend": trend, "advice": advice(rows, groups, d)}
 
 
+def relevant_terms(d):
+    """Từ khoá tìm kiếm LIÊN QUAN tới kênh (chung ít nhất một từ với tiêu đề video, chữ Latin) — bỏ truy vấn lạc đề/rác
+    (1 view ngẫu nhiên) để không đưa vào gợi ý hay brief."""
+    from . import seo  # noqa: PLC0415
+    pool = set()
+    for v in d.get("videos") or []:
+        pool |= {seo._stem(w) for w in seo.words(v.get("title"))}
+    out = []
+    for r in d.get("search_terms") or []:
+        t = str(r.get("insightTrafficSourceDetail") or "")
+        if t.isascii() and {seo._stem(w) for w in seo.words(t)} & pool:
+            out.append(r)
+    return out
+
+
+def _hook(r):
+    return f" Câu mở: “{r['hook'][:80]}”." if r.get("hook") else ""
+
+
 def advice(rows, groups, d):
     """Gợi ý hành động từ số liệu (thận trọng khi mẫu nhỏ)."""
     out = []
@@ -271,16 +290,30 @@ def advice(rows, groups, d):
     if len(rows) < 6 or views < 2000:
         out.append(f"Dữ liệu còn mỏng ({len(rows)} video có số liệu, {views:,} view): coi mọi so sánh dưới đây là tín "
                    "hiệu sớm, chưa phải kết luận. Chạy lại sau mỗi tuần.")
-    r3 = [r for r in rows if r.get("ret_3s") is not None]
+    seen = [r for r in rows if r["views"] >= 30 and r.get("avg_pct") is not None]
+    if len(seen) >= 3:
+        med = statistics.median(r["avg_pct"] for r in seen)
+        best = max(seen, key=lambda r: r["avg_pct"])
+        if best["avg_pct"] >= med * 1.3:
+            out.append(f"Video giữ người xem tốt nhất: “{best['title']}” — xem trung bình {best['avg_pct']:.0f}% thời "
+                       f"lượng (trung vị kênh {med:.0f}%), {best['duration']} giây.{_hook(best)} Làm thêm video cùng "
+                       "chủ đề / cùng kiểu mở đầu và độ dài này.")
+        worst = min(seen, key=lambda r: r["avg_pct"])
+        if worst["avg_pct"] <= med * 0.8:
+            out.append(f"Giữ người xem kém nhất: “{worst['title']}” ({worst['avg_pct']:.0f}%, {worst['duration']} giây)."
+                       f"{_hook(worst)}")
+    drops = [r["drop"]["t"] for r in rows if r.get("drop") and r["views"] >= 30]
+    if len(drops) >= 3:
+        mt = statistics.median(drops)
+        out.append(f"Người xem rời mạnh nhất quanh giây {mt:.0f} (trung vị {len(drops)} video) — ngay sau hook, lúc vào "
+                   "phần giải thích: shot thứ hai phải có hình thay đổi mạnh + một chi tiết/con số cụ thể, không mở bằng "
+                   "câu dẫn dắt.")
+    r3 = [r for r in rows if r.get("ret_3s") is not None and r["views"] >= 50]
     if len(r3) >= 3:
-        med = statistics.median(r["ret_3s"] for r in r3)
-        weak = sorted((r for r in r3 if r["ret_3s"] < med * 0.85), key=lambda r: r["ret_3s"])[:3]
-        for r in weak:
-            out.append(f"Hook yếu: “{r['title']}” giữ {r['ret_3s']:.0%} người xem ở giây thứ 3 (trung vị kênh "
-                       f"{med:.0%}). Câu mở: “{(r.get('hook') or '')[:80]}”.")
-        strong = max(r3, key=lambda r: r["ret_3s"])
-        out.append(f"Hook mạnh nhất: “{strong['title']}” ({strong['ret_3s']:.0%} ở giây 3) — mở đầu: "
-                   f"“{(strong.get('hook') or '')[:80]}”. Viết hook mới theo kiểu này.")
+        med3 = statistics.median(r["ret_3s"] for r in r3)
+        for r in sorted((r for r in r3 if r["ret_3s"] < med3 * 0.85), key=lambda r: r["ret_3s"])[:2]:
+            out.append(f"Hook yếu: “{r['title']}” — chỉ số giữ ở giây 3 là {r['ret_3s']:.0%} (trung vị kênh {med3:.0%}; "
+                       f"tính cả lượt xem lại nên có thể > 100%).{_hook(r)}")
     beats = [r["drop"]["beat"] for r in rows if r.get("drop") and r["drop"].get("beat")]
     if len(beats) >= 3:
         top = max(set(beats), key=beats.count)
@@ -302,10 +335,19 @@ def advice(rows, groups, d):
         out.append(f"Nguồn view: {feed:.0%} từ lướt feed Shorts, {srch:.0%} từ tìm kiếm. "
                    + ("Tìm kiếm còn rất ít → giữ ≥ 40% video vai trò search (từ khoá có người gõ) để có view đều, "
                       "không phụ thuộc feed." if srch < 0.1 else "Tìm kiếm đang mang view → tiếp tục video search."))
-    if d.get("search_terms"):
-        terms = ", ".join(f"“{r['insightTrafficSourceDetail']}”" for r in d["search_terms"][:6])
-        out.append(f"Người ta tìm thấy kênh bằng: {terms} → kiểm bằng `studio.py keywords` và làm ý tưởng quanh "
-                   "các cụm này.")
+    rel = relevant_terms(d)
+    if rel:
+        terms = ", ".join(f"“{r['insightTrafficSourceDetail']}”" for r in rel[:6])
+        out.append(f"Từ khoá liên quan người ta gõ để tìm thấy kênh: {terms} → kiểm bằng `studio.py keywords` và làm ý "
+                   "tưởng quanh các cụm này.")
+    cs = d.get("countries") or []
+    if cs and sum(r["views"] for r in cs):
+        top = cs[0]
+        share = top["views"] / sum(r["views"] for r in cs)
+        if top["country"] not in ("US", "GB", "CA", "AU", "IN", "NZ", "IE", "PH", "SG", "ZA", "NG") and share >= 0.3:
+            out.append(f"{share:.0%} view đến từ {top['country']} trong khi kênh nói tiếng Anh — nếu một phần là bạn/người "
+                       "quen xem thử thì số giữ chân bị lệch; đừng tự xem/chia sẻ trong nhóm người không phải khán giả "
+                       "mục tiêu (YouTube học sai đối tượng để đề xuất).")
     conv = [r for r in rows if r["views"] >= 200]
     if len(conv) >= 3:
         best = max(conv, key=lambda r: r["subs_per_1k"])
@@ -331,13 +373,16 @@ def report_md(d, an):
         L.append(f"| {lab} | {t[k][0]:,} | {t[k][1]:,} |")
     L += ["", "## Gợi ý hành động", ""] + [f"- {a}" for a in an["advice"]] + [""]
     L += ["## Từng video", "",
-          "| Ngày | Video | View | Xem TB | Giữ ở giây 3 | Giữa | Cuối | Sub/1k | Feed | Tìm kiếm | Series | Vai trò |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| Ngày | Video | Dài | View | Xem TB | Giữ ở giây 3* | Giữa | Cuối | Sub/1k | Feed | Tìm kiếm | Series "
+          "| Vai trò |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in sorted(an["rows"], key=lambda r: r["published"]):
-        L.append(f"| {r['published'][5:]} | {r['title'][:46]} | {r['views']:,} | "
+        L.append(f"| {r['published'][5:]} | {r['title'][:46]} | {r['duration']}s | {r['views']:,} | "
                  f"{'—' if r['avg_pct'] is None else str(round(r['avg_pct'])) + '%'} | {_pct(r['ret_3s'])} | "
                  f"{_pct(r['ret_mid'])} | {_pct(r['ret_end'])} | {r['subs_per_1k']} | {_pct(r['feed_share'])} | "
                  f"{_pct(r['search_share'])} | {r.get('series') or '—'} | {r.get('role') or '—'} |")
+    L += ["", "_* Giữ ở giây 3 / giữa / cuối = số người đang xem so với lượt xem (YouTube tính cả xem lại nên có thể "
+          "> 100%). Xem TB = % thời lượng xem trung bình (không tính lặp)._"]
     drops = [r for r in an["rows"] if r.get("drop")]
     if drops:
         L += ["", "## Chỗ người xem rời nhiều nhất", ""]
@@ -358,8 +403,12 @@ def report_md(d, an):
         L += ["", "## Nguồn lượt xem", ""] + [f"- {r['insightTrafficSourceType']}: {r['views'] / tot:.0%}"
                                               for r in d["sources"][:8]]
     if d.get("search_terms"):
+        rel = relevant_terms(d)
         L += ["", "## Từ khoá người ta gõ để tìm thấy kênh", ""] + [
-            f"- {r['insightTrafficSourceDetail']} ({r['views']} view)" for r in d["search_terms"]]
+            f"- {r['insightTrafficSourceDetail']} ({r['views']} view)" for r in rel]
+        skip = len(d["search_terms"]) - len(rel)
+        if skip:
+            L.append(f"- _(+{skip} cụm không liên quan tới nội dung kênh — bỏ qua)_")
     if d.get("countries"):
         L += ["", "## Quốc gia", "", ", ".join(f"{r['country']} {r['views']:,}" for r in d["countries"])]
     if d.get("demographics"):
@@ -396,9 +445,10 @@ def brief_block():
     L += [f"- Held viewers best: “{r['title']}” ({round(r['avg_pct'])}% watched"
           + (f", series {r['series']})" if r.get("series") else ")") for r in top]
     L += [f"- Held viewers worst: “{r['title']}” ({round(r['avg_pct'])}% watched)" for r in low]
-    if d.get("search_terms"):
+    rel = relevant_terms(d)
+    if rel:
         L.append("- Real searches that found the channel: " + ", ".join(
-            f"\"{r['insightTrafficSourceDetail']}\"" for r in d["search_terms"][:6]))
+            f"\"{r['insightTrafficSourceDetail']}\"" for r in rel[:6]))
     return "\n".join(L)
 
 

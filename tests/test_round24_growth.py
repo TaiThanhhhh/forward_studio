@@ -230,7 +230,7 @@ class Analytics(unittest.TestCase):
         vids = []
         for i, (series, role, pct) in enumerate([("body-myths", "search", 80), ("body-myths", "search", 70),
                                                  ("inside-your-run", "viral", 40), ("inside-your-run", "viral", 50)]):
-            vids.append({"id": f"v{i}", "title": f"Video {i}", "published": f"2026-11-2{i}T00:00:00Z", "privacy": "public",
+            vids.append({"id": f"v{i}", "title": f"Why Sore Muscles Hurt {i}", "published": f"2026-11-2{i}T00:00:00Z", "privacy": "public",
                          "duration": 40, "analytics": {"views": 500 + i, "engagedViews": 400, "averageViewPercentage": pct,
                                                        "averageViewDuration": 30, "subscribersGained": 3 + i,
                                                        "subscribersLost": 0},
@@ -241,7 +241,8 @@ class Analytics(unittest.TestCase):
         return {"made": "2026-11-30T10:00", "days": 28, "channel": {"title": "go forward.", "subscribers": 2, "views": 9},
                 "videos": vids, "daily": [], "sources": [{"insightTrafficSourceType": "SHORTS", "views": 1800},
                                                           {"insightTrafficSourceType": "YT_SEARCH", "views": 200}],
-                "search_terms": [{"insightTrafficSourceDetail": "why do muscles get sore", "views": 40}],
+                "search_terms": [{"insightTrafficSourceDetail": "why do muscles get sore", "views": 40},
+                                 {"insightTrafficSourceDetail": "rafah", "views": 1}],
                 "countries": [], "demographics": [], "errors": {},
                 "window": {"start": "2026-11-02", "prev": "2026-10-05", "end": "2026-11-30"}}
 
@@ -254,6 +255,7 @@ class Analytics(unittest.TestCase):
         self.assertEqual(an["groups"]["series"]["body-myths"]["avg_pct"], 75)
         self.assertTrue(any("body-myths" in a for a in an["advice"]))
         self.assertTrue(any("why do muscles get sore" in a for a in an["advice"]))
+        self.assertFalse(any("rafah" in a for a in an["advice"]))              # truy vấn lạc đề bị lọc
         md = analytics.report_md(d, an)
         self.assertIn("## Chỗ người xem rời nhiều nhất", md)
         self.assertIn("go forward.", md)
