@@ -230,7 +230,8 @@ class Analytics(unittest.TestCase):
         vids = []
         for i, (series, role, pct) in enumerate([("body-myths", "search", 80), ("body-myths", "search", 70),
                                                  ("inside-your-run", "viral", 40), ("inside-your-run", "viral", 50)]):
-            vids.append({"id": f"v{i}", "title": f"Why Sore Muscles Hurt {i}", "published": f"2026-11-2{i}T00:00:00Z", "privacy": "public",
+            vids.append({"id": f"v{i}", "title": f"Why Sore Muscles Hurt {i}", "published": f"2026-11-2{i}T00:00:00Z",
+                         "privacy": "public",
                          "duration": 40, "analytics": {"views": 500 + i, "engagedViews": 400, "averageViewPercentage": pct,
                                                        "averageViewDuration": 30, "subscribersGained": 3 + i,
                                                        "subscribersLost": 0},
