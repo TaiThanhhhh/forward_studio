@@ -220,6 +220,51 @@ class YouTubeSchedule(unittest.TestCase):
                     ytupload.upload(tmp, service=Fake(), log=lambda *_: None)
 
 
+class DueComments(unittest.TestCase):
+    def test_posts_only_for_public_videos_and_marks_done(self):
+        import json
+        from vidlib import ytupload
+        posted = []
+
+        class Req:
+            def __init__(self, r):
+                self.r = r
+
+            def execute(self):
+                return self.r
+
+        class Fake:
+            def videos(self):
+                class V:
+                    def list(self, **kw):
+                        return Req({"items": [{"id": "pub1", "status": {"privacyStatus": "public"}},
+                                              {"id": "prv1", "status": {"privacyStatus": "private"}}]})
+                return V()
+
+            def commentThreads(self):
+                class C:
+                    def insert(self, **kw):
+                        posted.append(kw["body"]["snippet"])
+                        return Req({"id": "c1"})
+                return C()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for slug, vid in (("a", "pub1"), ("b", "prv1")):
+                os.makedirs(os.path.join(tmp, slug, "out"))
+                with open(os.path.join(tmp, slug, "storyboard.json"), "w", encoding="utf-8") as fh:
+                    json.dump({"title": slug, "shots": [], "publish": {"youtube_shorts": {
+                        "titles": [f"Title {slug}"], "pinned_comment": f"Question {slug}?"}}}, fh)
+                with open(os.path.join(tmp, slug, "out", "youtube_upload.json"), "w", encoding="utf-8") as fh:
+                    json.dump({"video_id": vid}, fh)
+            with mock.patch("vidlib.common.PROJECTS", tmp), mock.patch.object(ytupload, "_authorize", return_value=Fake()):
+                res = dict(ytupload.post_due_comments(log=lambda *_: None))
+                self.assertEqual(res, {"a": "đã đăng", "b": "chờ"})
+                self.assertEqual(posted[0]["videoId"], "pub1")
+                self.assertEqual(posted[0]["topLevelComment"]["snippet"]["textOriginal"], "Question a?")
+                again = dict(ytupload.post_due_comments(log=lambda *_: None))     # đã đăng → không đăng lại
+                self.assertEqual(again, {"b": "chờ"})
+
+
 class Analytics(unittest.TestCase):
     def _data(self):
         def ret(drop_at):

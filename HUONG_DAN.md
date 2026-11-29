@@ -507,7 +507,8 @@ python studio.py keywords --check "why do muscles get sore after workout"
 luôn là góc search; `post.md` ghi góc cạnh từng tiêu đề + dòng **Series → playlist**.
 
 **Đăng YouTube:** `python studio.py upload-yt --auth` (đăng nhập, in tên kênh) → `upload-yt --week
-projects/WEEK_….md --time 07:00` (hẹn giờ cả tuần, tự vào playlist series, bỏ video đã đăng). Chi tiết:
+projects/WEEK_….md --time 07:00` (hẹn giờ cả tuần, tự vào playlist series, bỏ video đã đăng) → mỗi sáng sau giờ
+đăng: `upload-yt --comments` (đăng câu bình luận ghim cho video vừa công khai; ghim tay trong app). Chi tiết:
 `docs/YOUTUBE_UPLOAD_SETUP.md` phần Bước 4. Số liệu YPP / bìa Shorts: `docs/GROWTH.md`.
 
 **Báo cáo kênh:** bật *YouTube Analytics API* trong Google Cloud (một lần) → `python studio.py analytics --auth` (cấp

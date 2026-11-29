@@ -13,6 +13,7 @@ playlistItems.insert 50) — đủ cho vài chục video/ngày. App OAuth ở ch
 mở lại trình duyệt để đăng nhập.
 """
 from datetime import datetime, timedelta, timezone
+import glob
 import json
 import os
 import re
@@ -206,6 +207,8 @@ def credentials(scopes=None, client_secret=None, token_path=None, log=print):
             except Exception as ex:  # noqa: BLE001 — app OAuth ở chế độ "Testing": token hết hạn sau 7 ngày
                 log(f"  · Token cũ không dùng được nữa ({type(ex).__name__}) — đăng nhập lại.")
         if not refreshed:
+            if env("YOUTUBE_NO_LOGIN"):                    # chạy tự động (Task Scheduler): không mở trình duyệt rồi treo
+                raise StudioError("Phiên YouTube hết hạn — chạy: python studio.py upload-yt --auth")
             if not os.path.isfile(secret_path):
                 raise StudioError(
                     f"Thiếu file OAuth client secret: {secret_path}\n"
@@ -509,6 +512,49 @@ def add_to_playlist(yt, video_id, title, log=print):
             time.sleep(2 * (k + 1))
     log(f"  ✔ Đã thêm vào playlist “{title}”")
     return pid
+
+
+def post_due_comments(client_secret=None, dry_run=False, log=print):
+    """Đăng bình luận mồi (`pinned_comment` — đúng câu trong post.md) cho mọi video tool đã đăng mà nay đã CÔNG KHAI và
+    chưa có bình luận. API YouTube không có lệnh ghim → tool nhắc ghim tay (app: bình luận → ⋮ → Ghim). Video còn hẹn
+    giờ thì để lần chạy sau. Trả [(slug, trạng thái)]."""
+    from .common import PROJECTS  # noqa: PLC0415
+    pend = []
+    for p in sorted(glob.glob(os.path.join(PROJECTS, "*", "out", "youtube_upload.json"))):
+        d = uploaded(os.path.dirname(os.path.dirname(p)))
+        if d and not d.get("comment_posted"):
+            pend.append((os.path.dirname(os.path.dirname(p)), d))
+    if not pend:
+        log("· Không còn video nào chờ bình luận.")
+        return []
+    yt = _authorize(client_secret=client_secret, log=log)
+    st = {}
+    ids = [d["video_id"] for _, d in pend]
+    for k in range(0, len(ids), 50):
+        for v in yt.videos().list(part="status", id=",".join(ids[k:k + 50])).execute().get("items") or []:
+            st[v["id"]] = v["status"].get("privacyStatus")
+    out = []
+    for proj, d in pend:
+        slug = os.path.basename(proj)
+        if st.get(d["video_id"]) != "public":
+            log(f"· {slug}: chưa công khai ({(d.get('publish_at') or '')[:10] or st.get(d['video_id'])}) — để lần sau")
+            out.append((slug, "chờ"))
+            continue
+        text = build_payload(storyboard.load(proj))["pinned_comment"]
+        if not text:
+            out.append((slug, "không có câu bình luận"))
+            continue
+        if dry_run:
+            log(f"· {slug}: SẼ đăng “{text}”")
+            out.append((slug, "thử"))
+            continue
+        r = yt.commentThreads().insert(part="snippet", body={"snippet": {
+            "videoId": d["video_id"], "topLevelComment": {"snippet": {"textOriginal": text}}}}).execute()
+        d.update({"comment_posted": True, "comment_id": r.get("id"), "comment_text": text})
+        save_json(os.path.join(proj, "out", "youtube_upload.json"), d)
+        log(f"✔ {slug}: đã đăng bình luận “{text}” — GHIM TAY: app YouTube → video → bình luận → ⋮ → Ghim")
+        out.append((slug, "đã đăng"))
+    return out
 
 
 def whoami(client_secret=None, log=print):

@@ -95,7 +95,10 @@ python studio.py upload-yt <slug> --schedule "01/12 07:00"          # hẹn gi�
 - **Bìa riêng mặc định TẮT.** Kênh chưa vào YouTube Partner Program: API vẫn nhận ảnh nhưng YouTube cất thành bìa
   ngang 16:9 và bỏ luôn ảnh bìa dọc tự động của Shorts → chỗ hiện Shorts không có ảnh (đã gặp 30/11/2026). Chưa vào
   YPP: chọn khung hình trong app YouTube (Chỉnh sửa → Hình thu nhỏ). Đã vào YPP: thêm `--cover`.
-- Bình luận ghim không đăng được lên video chưa công khai → đăng tay sau khi video lên (câu có sẵn trong `post.md`).
+- **Bình luận ghim:** video hẹn giờ (private) chưa nhận bình luận, và API YouTube không có lệnh ghim. Sau khi video
+  công khai chạy `python studio.py upload-yt --comments` (đăng đúng câu "Bình luận ghim" trong `post.md` cho mọi video
+  vừa công khai, không đăng trùng) → mở app YouTube → bình luận → ⋮ → **Ghim**. Chạy tự động (Task Scheduler): đặt
+  biến môi trường `YOUTUBE_NO_LOGIN=1` để phiên hết hạn thì báo lỗi thay vì mở trình duyệt rồi treo.
 - Hạn mức mặc định: 100 lượt tải video/ngày + 10.000 điểm/ngày cho lệnh khác (phụ đề 400, playlist 50) — đủ cho cả
   lịch tuần trong một lần chạy.
 - App OAuth đang ở chế độ **Testing** (Google Auth Platform → Audience): token hết hạn sau **7 ngày** → lần chạy sau

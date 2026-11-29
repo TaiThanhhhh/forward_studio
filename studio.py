@@ -205,11 +205,14 @@ def run_upload_yt(argv):
     python studio.py upload-yt <slug> [--schedule "DD/MM HH:MM"] [--privacy private|unlisted|public] [--title-idx 1-3]
                                       [--no-srt] [--comment] [--force] [--no-playlist] [--cover] [--dry-run]
     python studio.py upload-yt --week projects/WEEK_….md --time 07:00 [--tz +07:00] [--skip a,b] [--dry-run]
+    python studio.py upload-yt --comments [--dry-run]              đăng bình luận ghim cho video vừa công khai
     — đăng YouTube Shorts kèm SEO + phụ đề + playlist series; hẹn giờ để YouTube tự đăng."""
     from vidlib import ytupload  # noqa: PLC0415
     ap = argparse.ArgumentParser(prog="studio.py upload-yt", description="Đăng / hẹn giờ video YouTube Shorts")
     ap.add_argument("target", nargs="?", help="slug dự án đã render xong")
     ap.add_argument("--auth", action="store_true", help="chỉ đăng nhập + in tên kênh sẽ nhận video")
+    ap.add_argument("--comments", action="store_true",
+                    help="đăng bình luận mồi (câu ghim trong post.md) cho video đã công khai — ghim tay trong app")
     ap.add_argument("--schedule", metavar="KHI", help="hẹn giờ đăng: 'DD/MM HH:MM' hoặc 'YYYY-MM-DD HH:MM' (giờ --tz)")
     ap.add_argument("--week", metavar="FILE", help="đăng + hẹn giờ theo bảng lịch tuần (projects/WEEK_*.md)")
     ap.add_argument("--time", default=None, help="giờ đăng mỗi ngày cho --week, vd 07:00")
@@ -232,6 +235,11 @@ def run_upload_yt(argv):
         c = ytupload.whoami(client_secret=a.client_secret)
         print(f"✔ Đã đăng nhập. Video sẽ lên kênh: “{c['title']}” ({c['id']}) · {c['subscribers'] or '?'} sub · "
               f"{c['videos'] or '?'} video")
+        return 0
+    if a.comments:
+        res = ytupload.post_due_comments(client_secret=a.client_secret, dry_run=a.dry_run)
+        n = sum(1 for _, s in res if s == "đã đăng")
+        print(f"✔ Đã đăng {n} bình luận · {sum(1 for _, s in res if s == 'chờ')} video còn chờ công khai.")
         return 0
     if a.week:
         if not a.time:

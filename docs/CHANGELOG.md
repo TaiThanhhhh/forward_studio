@@ -23,6 +23,8 @@ Rà 10 prompt "faceless YouTube" phổ biến, lấy phần hợp kênh Shorts (
   cuối, sub/1.000 view, % từ feed vs tìm kiếm), chỗ người xem rời nối về đúng shot + câu đọc, so sánh series / vai trò /
   dạng kịch bản / style, nguồn view, từ khoá tìm kiếm thật, quốc gia, tuổi/giới, gợi ý hành động; bài học đưa vào brief
   ý tưởng (`{performance_block}`). Quyền chỉ đọc xin thêm một lần (`ytupload.credentials` gộp scope).
+- `upload-yt --comments`: đăng bình luận mồi (câu ghim trong `post.md`) cho video vừa công khai, ghi lại để không đăng
+  trùng (API không ghim được → ghim tay). Bìa riêng thành tuỳ chọn `--cover` (kênh chưa YPP: YouTube làm mất bìa dọc).
 
 ## 4.3.1 — 29/11/2026 · Bìa dọc 9:16
 
