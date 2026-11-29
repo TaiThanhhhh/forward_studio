@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 4.4.1 — 30/11/2026 · Định hướng theo số liệu thật
+
+- Số liệu kênh (Data API, gần thời gian thực): video vật lý đời thường 30 giây ≈ 780 view/ngày, AI 33 giây ≈ 250,
+  chạy bộ/gym 40–54 giây 2–47 → **sửa nhận diện**: universe mới **E** (vật lý đời thường), `identity.mix`
+  {E 40%, CD 30%, AB 30%} thay cho "AB lõi 75%", series mới *Everyday Physics Myths*, mô tả kênh trở lại
+  "what happens if…". `ideas.pick_score` cân theo nhóm chủ đề đang thừa/thiếu trong 5 video gần nhất.
+- **Độ dài**: `short` 24–36 giây (mục tiêu 30, shot 3–4,5 giây — vẫn một ý mỗi shot) là mặc định cho video viral;
+  `explainer` 30–45 giây chỉ cho vai trò search (`pipeline.make_plan` chọn theo `idea.role`).
+
 ## 4.4.0 — 29/11/2026 · Vòng 24: nhận diện kênh · từ khoá thật · bìa khớp hook · đăng YouTube hẹn giờ
 
 Rà 10 prompt "faceless YouTube" phổ biến, lấy phần hợp kênh Shorts (số liệu YPP/bìa Shorts đã kiểm: `docs/GROWTH.md`).

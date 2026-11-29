@@ -79,7 +79,7 @@ class TestRound18DeepMode(unittest.TestCase):
         short_p = duration_profile("short")
         deep_p = duration_profile("deep")
         self.assertEqual(short_p["name"], "short")
-        self.assertEqual(short_p["max_sec"], 45)
+        self.assertEqual(short_p["max_sec"], 36)                  # 30/11/2026: video viral ~30 s
         self.assertEqual(deep_p["name"], "deep")
         self.assertGreaterEqual(deep_p["min_sec"], 60)
         self.assertEqual(deep_p["target_sec"], 75)

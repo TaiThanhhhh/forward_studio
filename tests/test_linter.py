@@ -50,7 +50,7 @@ class Linter(unittest.TestCase):
         self.assertTrue(any("gen_sec" in i["msg"] and i["level"] == "error" for i in linter.lint(sb)))
 
     def test_pacing(self):
-        self.assertIn("tối đa", msgs(mini(target_sec=5.2)))
+        self.assertIn("tối đa", msgs(mini(target_sec=5.8)))       # shot_max_sec 5.5 (30/11/2026)
         self.assertIn("Hook", msgs(mini(target_sec=2.6), "warn"))
 
     def test_avoid_conflict_hint(self):

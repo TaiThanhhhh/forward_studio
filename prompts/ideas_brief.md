@@ -15,7 +15,8 @@ Give exactly **10** ideas. What makes an idea great for this format:
 - Stakes that escalate in three steps, and a twist in the last line (ironic, set up earlier).
 - Can be drawn as flat 2D on black (code engine: realistic people, detailed props, night backdrops) — glasses, balls,
   scales, gauges, organs, muscle fibers, blood cells, chips, screens.
-- Stay inside the channel identity above: at least 7 of the 10 ideas come from the core universes.
+- Follow the topic mix in the identity block across the 10 ideas, and aim each idea at about 30 seconds: one belief,
+  one visible test, one reveal.
 - Vary the narrative shape across the 10 ideas (at least 5 different shapes) and name it in `narrative`:
 {narratives}
 - **Give every idea a role** (a month needs both):

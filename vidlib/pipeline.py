@@ -305,7 +305,8 @@ class Run:
         plan.update(narratives.plan(self.idea, self.slug, want=self.want_narrative, idea=idea))
         plan.update(narratives.plan_archetype(self.idea, self.slug, want=self.want_archetype, idea=idea))
         plan.update(narratives.plan_format(self.idea, self.slug, idea=idea))
-        plan["length_profile"] = self.want_length or "short"
+        # 30/11/2026: video ~30 s dẫn đầu kênh → viral = short (24–36 s); search cần giải thích cơ chế = explainer (≤ 45 s)
+        plan["length_profile"] = self.want_length or ("explainer" if (idea or {}).get("role") == "search" else "short")
         save_json(pp, plan)
         return plan
 

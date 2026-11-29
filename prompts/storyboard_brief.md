@@ -108,8 +108,11 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
   - No frame templates repeated from recent videos (the tool blocks ≥ 40% repeated frames): every shot = its own
     mechanism, objects and place. Avoid `xray_cutaway`, `meter`, `dossier`, `hero_stat`, `compare` bars unless the
     idea truly needs them, and never twice in a row across videos.
-  - Pace: `"length_profile": "explainer"` (34–56 s, 4–6.5 s per shot, one idea per shot, ~2.8 words/s); keep on-screen
-    text to one tag + one or two short labels per shot (the tool de-overlaps and clamps them).
+  - Length (channel data, 30/11/2026: 30–33 s videos lead, 45–54 s trail): a viral idea is about **30 s**
+    (`"length_profile": "short"`, 24–36 s, 7–8 shots of 3–4.5 s, ~85 spoken words); only a search-role idea that must
+    walk through a mechanism uses `"length_profile": "explainer"` (30–45 s). Still one idea per shot, readable pace —
+    cut whole beats, never cram words. Keep on-screen text to one tag + one or two short labels per shot (the tool
+    de-overlaps and clamps them).
   - Health topics: inform, don't prescribe ("studies used…", not "you should take…"); never claim to be a doctor or
     coach. The upload adds "Educational content, not medical advice."
 - Set `"hold": true` on a shot ONLY if a deliberate freeze is wanted (QA rejects freezes ≥ 0.4 s otherwise).

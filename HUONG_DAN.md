@@ -486,9 +486,11 @@ ElevenLabs gói trả phí / Azure Speech thì có. An toàn nhất trước khi
 
 ## 7i. Nhận diện kênh · series · từ khoá thật · bìa khớp hook · đăng YouTube hẹn giờ (vòng 24)
 
-**Nhận diện kênh** (`config/channel.json → identity`): định vị 1 câu, 3 tính từ giọng điệu + giọng cần tránh, khán giả
-chính, tỉ lệ chủ đề lõi (A chạy bộ, B sức mạnh ≥ 75%) và 3 **series**: *Body Myths*, *Inside Your Run*, *Behind the
-Screen*. Mọi brief (ý tưởng + storyboard) đọc khối này. Đổi định hướng kênh = sửa ở đây.
+**Nhận diện kênh** (`config/channel.json → identity`, sửa 30/11 theo số liệu thật): phá một quan niệm sai trong
+khoảng 30 giây; tỉ lệ chủ đề `mix` — E vật lý đời thường 40% · C/D AI-công nghệ 30% · A/B cơ thể-tập luyện 30%; 4
+**series**: *Everyday Physics Myths*, *Body Myths*, *Inside Your Run*, *Behind the Screen*. Độ dài: video viral
+24–36 giây (`short`), chỉ video vai trò search cần giải thích cơ chế mới dùng `explainer` 30–45 giây. Mọi brief (ý
+tưởng + storyboard) đọc khối này. Đổi định hướng kênh = sửa ở đây.
 
 **Ý tưởng có vai trò:** mỗi ý tưởng là `search` (câu người ta gõ tìm đều đặn — `search_phrase`) hoặc `viral` (giải trí,
 lan bằng chia sẻ). Tool tra `search_phrase` trong **gợi ý tìm kiếm thật của YouTube** (✓ có người gõ / ⚠ chưa thấy), và

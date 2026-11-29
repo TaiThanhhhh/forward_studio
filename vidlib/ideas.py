@@ -119,7 +119,8 @@ def table(ideas):
 
 def pick_score(it, hist=()):
     """Điểm chọn = score của AI + cân lịch đăng: vai trò đang thiếu so với identity.search_share (+1.5), cụm search có
-    thật trong gợi ý YouTube (+0.5) / không thấy (−2), chủ đề phụ khi 4 video gần nhất đã đủ phần phụ (−1.5)."""
+    thật trong gợi ý YouTube (+0.5) / không thấy (−2), nhóm chủ đề (identity.mix) đang vượt tỉ lệ mục tiêu > 20 điểm
+    trong các video gần nhất (−1.5) hoặc đang thiếu > 20 điểm (+1)."""
     sc = float(it.get("score") or 0)
     roles = [h["role"] for h in hist if h.get("role")]
     if it.get("role") in ROLES and roles:
@@ -128,11 +129,15 @@ def pick_score(it, hist=()):
         sc += 1.5 if it["role"] == need else 0
     if it.get("role") == "search":
         sc += {True: 0.5, False: -2.0}.get(it.get("search_seen"), 0.0)
-    core = identity.core_universes()
-    if core and it.get("universe") and it["universe"] not in core:
-        sec = [h for h in list(hist)[:4] if h.get("universe") and h["universe"] not in core]
-        if len(sec) >= max(1, round(4 * (1 - identity.core_share()))):
+    ln = identity.lane(it.get("universe"))
+    seen = [h["universe"] for h in hist if h.get("universe")]
+    if ln and seen:
+        share = sum(1 for u in seen if u in ln) / len(seen)
+        target = identity.mix()[ln]
+        if share > target + 0.2:
             sc -= 1.5
+        elif share < target - 0.2:
+            sc += 1.0
     return sc
 
 

@@ -5,9 +5,13 @@
   "language": "en",
   "locale": "en-US",
   "ui_language": "vi",
-  "format_label": "myth-busting body and training science shorts (plus how AI and computers really work) — 2D night-mode animation",
-  "universe": "ABCD",
+  "format_label": "\"what happens if…\" myth-busting science shorts (everyday physics, the body, AI and tech) — 2D night-mode animation",
+  "universe": "EABCD",
   "universes": {
+    "E": [
+      "EVERYDAY PHYSICS & WEIRD SCIENCE",
+      "Vật rơi, tốc độ cuối, nóng/lạnh, áp suất, nổi/chìm, âm thanh, ánh sáng, vật liệu gãy/vỡ, điện, thời tiết — chuyện 'what happens if…' với đồ vật và tình huống hằng ngày."
+    ],
     "A": [
       "RUNNING & HUMAN PERFORMANCE",
       "Chạy bộ, 5K–42K, sức bền, pace, cadence, nhịp tim, VO2max, mệt mỏi, hệ năng lượng hiếu khí/kỵ khí, hồi phục, giấc ngủ, nước, dinh dưỡng khi chạy, chiến thuật thi đấu, nóng, phòng chấn thương."
@@ -32,29 +36,29 @@
     "fps": 30
   },
   "duration": {
-    "target_sec": 40,
-    "min_sec": 30,
-    "max_sec": 45
+    "target_sec": 30,
+    "min_sec": 24,
+    "max_sec": 36
   },
   "duration_profiles": {
     "short": {
-      "label": "Standard Short (30–45s)",
-      "target_sec": 40,
-      "min_sec": 30,
-      "max_sec": 45,
-      "shot_avg_min": 2.2,
-      "shot_avg_max": 3.8,
-      "shot_max_sec": 4.8,
-      "code_shot_max_sec": 5.5,
+      "label": "Viral Short (24–36s, một ý mỗi shot)",
+      "target_sec": 30,
+      "min_sec": 24,
+      "max_sec": 36,
+      "shot_avg_min": 3.0,
+      "shot_avg_max": 4.5,
+      "shot_max_sec": 5.5,
+      "code_shot_max_sec": 6.0,
       "board_crf": 19,
       "board_maxrate": "10M",
-      "rehooks": "1 mid-video pattern interrupt around 12–16s"
+      "rehooks": "1 mid-video re-hook around 10–14s"
     },
     "explainer": {
-      "label": "Illustrated explainer (35–55s, vòng 22: nhịp đọc được, mỗi shot một ý)",
-      "target_sec": 46,
-      "min_sec": 34,
-      "max_sec": 56,
+      "label": "Search explainer (30–45s, vai trò search cần giải thích cơ chế)",
+      "target_sec": 38,
+      "min_sec": 30,
+      "max_sec": 45,
       "shot_avg_min": 3.6,
       "shot_avg_max": 5.8,
       "shot_max_sec": 6.5,
@@ -62,7 +66,7 @@
       "hook_max_sec": 5.6,
       "board_crf": 19,
       "board_maxrate": "10M",
-      "rehooks": "1 mid-video pattern interrupt around 18–24s",
+      "rehooks": "1 mid-video re-hook around 14–18s",
       "code_change_every_sec": 99
     },
     "deep": {
@@ -592,20 +596,25 @@
     "lean": true
   },
   "identity": {
-    "_doc": "Nhận diện kênh (29/11/2026, đề xuất từ 13 video đầu: 8 khoa học thể thao, 4 công nghệ/AI) — chèn vào brief ý tưởng + storyboard (vidlib/identity.py). core_universes/core_share: tỉ lệ chủ đề lõi; search_share: tỉ lệ video vai trò 'search' (từ khoá người ta gõ đều đặn) so với 'viral'; series → playlist (không ép vào tiêu đề). Sửa ở đây là đổi định hướng cho mọi video sau.",
-    "positioning": "Night-mode science shorts for people who train: one myth or one mechanism per video — what really happens inside your body when you run, lift, sleep and recover — drawn so it makes sense on mute, with every number sourced.",
+    "_doc": "Nhận diện kênh (sửa 30/11/2026 theo số liệu thật: video vật lý đời thường 30 giây ≈ 780 view/ngày, AI ≈ 250, chạy bộ/gym 2–47) — chèn vào brief ý tưởng + storyboard (vidlib/identity.py). mix = tỉ lệ mục tiêu theo nhóm universe (ideas --auto-pick cân theo 5 video gần nhất); search_share = tỉ lệ video vai trò 'search'; series → playlist. Sửa ở đây là đổi định hướng cho mọi video sau.",
+    "positioning": "Night-mode science shorts that break one thing everyone half-believes in about 30 seconds — what really happens when things fall, burn, freeze, glitch, or when your body trains — drawn so it makes sense on mute, with every number sourced.",
     "tone": [
       "curious",
       "precise",
       "dry-witted"
     ],
     "avoid_tone": "hype and bro-science certainty (\"this one trick\", shouting, guaranteed results) — it repels evidence-minded runners and lifters and reads as health misinformation.",
-    "viewer": "Recreational runners and gym-goers, roughly 18–35, who watch Shorts between sets, on the commute or after a run. They already follow training creators and sports-science explainers and keep hearing contradictory advice, but rarely see the WHY drawn simply. They subscribe when one short overturns a belief they held — with a source.",
-    "core_universes": "AB",
-    "core_share": 0.75,
+    "viewer": "Curious viewers, roughly 16–35, who swipe Shorts for a 'wait, really?' moment and share facts that overturn something everyone believes; a large subset trains (runs, lifts) and wants the WHY behind the advice. They subscribe when a short flips a belief they held — with a source.",
     "search_share": 0.4,
-    "secondary": "universes C and D (how AI, video and computers really work) are at most 1 in 4 videos, told with the same myth-vs-mechanism shape.",
     "series": [
+      {
+        "id": "everyday-physics",
+        "name": "Everyday Physics Myths",
+        "universes": "E",
+        "premise": "Something everyone half-believes about how ordinary things fall, burn, freeze, float or break — dropped, heated or smashed on screen to show what really happens.",
+        "title_formula": "Why <everyday thing> <surprising outcome>",
+        "playlist": "Everyday Physics Myths"
+      },
       {
         "id": "body-myths",
         "name": "Body Myths",
@@ -630,6 +639,13 @@
         "title_formula": "Why <tech> <surprising behavior>",
         "playlist": "Behind the Screen: How Tech Really Works"
       }
-    ]
-  }
+    ],
+    "mix": {
+      "E": 0.4,
+      "CD": 0.3,
+      "AB": 0.3
+    },
+    "_doc_mix": "Nhóm universe → tỉ lệ mục tiêu (E vật lý đời thường · CD AI/công nghệ · AB cơ thể/tập luyện)."
+  },
+  "_doc_duration_30_11": "30/11/2026: số liệu kênh — hai video 30–33 giây dẫn đầu (≈ 780 và 250 view/ngày), video 40–54 giây chỉ 2–47 → video viral mặc định 24–36 giây; vai trò search dùng explainer 30–45 giây."
 }

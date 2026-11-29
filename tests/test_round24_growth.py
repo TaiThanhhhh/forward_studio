@@ -86,9 +86,12 @@ class IdeaRoles(unittest.TestCase):
         miss = ideas.pick_score(self._idea(role="search", search_seen=False), hist)
         self.assertLess(miss, s)
 
-    def test_secondary_universe_capped(self):
-        hist = [{"role": "viral", "universe": "C"}] + [{"role": "viral", "universe": "A"}] * 3
-        self.assertLess(ideas.pick_score(self._idea(universe="D"), hist), ideas.pick_score(self._idea(universe="A"), hist))
+    def test_topic_mix_balances_lanes(self):
+        hist = [{"role": "viral", "universe": "C"}] + [{"role": "viral", "universe": "A"}] * 3   # AB dư, E thiếu
+        a, d, e = (ideas.pick_score(self._idea(universe=u), hist) for u in ("A", "D", "E"))
+        self.assertLess(a, d)
+        self.assertGreater(e, d)
+        self.assertEqual(identity.lane("B"), "AB")
 
 
 class IdentityAndTitles(unittest.TestCase):
