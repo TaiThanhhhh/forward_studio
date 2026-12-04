@@ -97,7 +97,8 @@ def channel_videos(yt):
 
 
 def _norm(t):
-    return re.sub(r"[^a-z0-9]+", " ", str(t or "").lower()).strip()
+    """Khoá so tiêu đề: bỏ hashtag (vòng 26 gắn vào cuối tiêu đề YouTube) và dấu câu."""
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"#\w+", " ", str(t or "").lower())).strip()
 
 
 def project_index():
@@ -222,11 +223,23 @@ def _share(src, kind):
     return round(sum(r["views"] for r in src or [] if r["insightTrafficSourceType"] == kind) / tot, 3) if tot else None
 
 
+def _drop_median(rows, min_views=30):
+    """(giây trung vị nơi người xem rời mạnh nhất, số video) — None khi < 3 video đủ view."""
+    ts = [r["drop"]["t"] for r in rows if r.get("drop") and r.get("views", 0) >= min_views]
+    return (statistics.median(ts), len(ts)) if len(ts) >= 3 else None
+
+
 def analyze(d):
-    rows = []
+    rows, pending = [], []
     for v in d["videos"]:
         a = v.get("analytics")
         if not a:
+            if v.get("privacy") == "public":            # còn trong khoảng trễ 48–72 giờ: chỉ có số trực tiếp (Data API)
+                st = v.get("stats") or {}
+                pending.append({"id": v["id"], "title": v["title"], "published": v["published"][:10], "live": True,
+                                "duration": v.get("duration") or 0, "views": st.get("viewCount", 0),
+                                "likes": st.get("likeCount", 0), "comments": st.get("commentCount", 0),
+                                "series": (v.get("project") or {}).get("series")})
             continue
         dur = v.get("duration") or 0
         ret = v.get("retention") or []
@@ -239,6 +252,7 @@ def analyze(d):
                                  / max(1, a["views"]), 2),
             "likes": a.get("likes", 0), "shares": a.get("shares", 0), "comments": a.get("comments", 0),
             "feed_share": _share(v.get("sources"), "SHORTS"), "search_share": _share(v.get("sources"), "YT_SEARCH"),
+            "hashtag_share": _share(v.get("sources"), "HASHTAGS"),
             "ret_3s": _at(ret, 3 / dur) if dur else None, "ret_mid": _at(ret, 0.5), "ret_end": _at(ret, 0.98),
             "rel_mid": (min(ret, key=lambda r: abs(float(r["elapsedVideoTimeRatio"]) - 0.5))
                         ["relativeRetentionPerformance"] if ret else None),
@@ -261,7 +275,7 @@ def analyze(d):
     def tot(xs, k):
         return sum(int(r.get(k, 0)) for r in xs)
     trend = {k: (tot(cur, k), tot(prev, k)) for k in ("views", "engagedViews", "subscribersGained", "subscribersLost")}
-    return {"rows": rows, "groups": groups, "trend": trend, "advice": advice(rows, groups, d)}
+    return {"rows": rows, "pending": pending, "groups": groups, "trend": trend, "advice": advice(rows, groups, d)}
 
 
 def relevant_terms(d):
@@ -302,12 +316,19 @@ def advice(rows, groups, d):
         if worst["avg_pct"] <= med * 0.8:
             out.append(f"Giữ người xem kém nhất: “{worst['title']}” ({worst['avg_pct']:.0f}%, {worst['duration']} giây)."
                        f"{_hook(worst)}")
-    drops = [r["drop"]["t"] for r in rows if r.get("drop") and r["views"] >= 30]
-    if len(drops) >= 3:
-        mt = statistics.median(drops)
-        out.append(f"Người xem rời mạnh nhất quanh giây {mt:.0f} (trung vị {len(drops)} video) — ngay sau hook, lúc vào "
+    dm = _drop_median(rows)
+    if dm:
+        out.append(f"Người xem rời mạnh nhất quanh giây {dm[0]:.0f} (trung vị {dm[1]} video) — ngay sau hook, lúc vào "
                    "phần giải thích: shot thứ hai phải có hình thay đổi mạnh + một chi tiết/con số cụ thể, không mở bằng "
                    "câu dẫn dắt.")
+    tagged = [r for r in rows if "#" in r["title"] and r["views"] >= 30]   # vòng 26: hashtag trong tiêu đề
+    plain = [r for r in rows if "#" not in r["title"] and r["views"] >= 30]
+    if len(tagged) >= 2 and len(plain) >= 2:
+        def found(xs):                                    # view từ tìm kiếm + trang hashtag (trung vị)
+            return statistics.median((r.get("search_share") or 0) + (r.get("hashtag_share") or 0) for r in xs)
+        out.append(f"Thí nghiệm hashtag trong tiêu đề: {len(tagged)} video có hashtag lấy trung vị {found(tagged):.0%} "
+                   f"view từ tìm kiếm + trang hashtag, {len(plain)} video không hashtag {found(plain):.0%}. Mẫu còn nhỏ — "
+                   "chưa kết luận trước khi mỗi nhóm có ~10 video.")
     r3 = [r for r in rows if r.get("ret_3s") is not None and r["views"] >= 50]
     if len(r3) >= 3:
         med3 = statistics.median(r["ret_3s"] for r in r3)
@@ -373,16 +394,23 @@ def report_md(d, an):
         L.append(f"| {lab} | {t[k][0]:,} | {t[k][1]:,} |")
     L += ["", "## Gợi ý hành động", ""] + [f"- {a}" for a in an["advice"]] + [""]
     L += ["## Từng video", "",
-          "| Ngày | Video | Dài | View | Xem TB | Giữ ở giây 3* | Giữa | Cuối | Sub/1k | Feed | Tìm kiếm | Series "
-          "| Vai trò |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    for r in sorted(an["rows"], key=lambda r: r["published"]):
+          "| Ngày | Video | Dài | View | Xem TB | Giữ ở giây 3* | Giữa | Cuối | Sub/1k | Feed | Tìm kiếm | Hashtag "
+          "| Series | Vai trò |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in sorted(an["rows"] + an.get("pending", []), key=lambda r: r["published"]):
+        if r.get("live"):                                 # chưa có hàng Analytics: chỉ số view trực tiếp
+            L.append(f"| {r['published'][5:]} | {r['title'][:46]} | {r['duration']}s | {r['views']:,} ⚡ | — | — | — | — "
+                     f"| — | — | — | — | {r.get('series') or '—'} | — |")
+            continue
         L.append(f"| {r['published'][5:]} | {r['title'][:46]} | {r['duration']}s | {r['views']:,} | "
                  f"{'—' if r['avg_pct'] is None else str(round(r['avg_pct'])) + '%'} | {_pct(r['ret_3s'])} | "
                  f"{_pct(r['ret_mid'])} | {_pct(r['ret_end'])} | {r['subs_per_1k']} | {_pct(r['feed_share'])} | "
-                 f"{_pct(r['search_share'])} | {r.get('series') or '—'} | {r.get('role') or '—'} |")
+                 f"{_pct(r['search_share'])} | {_pct(r.get('hashtag_share'))} | {r.get('series') or '—'} | "
+                 f"{r.get('role') or '—'} |")
     L += ["", "_* Giữ ở giây 3 / giữa / cuối = số người đang xem so với lượt xem (YouTube tính cả xem lại nên có thể "
-          "> 100%). Xem TB = % thời lượng xem trung bình (không tính lặp)._"]
+          "> 100%). Xem TB = % thời lượng xem trung bình (không tính lặp). Hashtag = % view từ trang hashtag."
+          + (" ⚡ = số view trực tiếp (Data API) của video còn trong khoảng trễ 48–72 giờ, chưa có số giữ chân."
+             if an.get("pending") else "") + "_"]
     drops = [r for r in an["rows"] if r.get("drop")]
     if drops:
         L += ["", "## Chỗ người xem rời nhiều nhất", ""]
@@ -442,9 +470,14 @@ def brief_block():
     top = sorted(rows, key=lambda r: -r["avg_pct"])[:3]
     low = sorted(rows, key=lambda r: r["avg_pct"])[:2]
     L = [f"**WHAT WORKED ON THIS CHANNEL (YouTube Analytics, {d['made'][:10]}, {len(rows)} videos — early signal):**"]
-    L += [f"- Held viewers best: “{r['title']}” ({round(r['avg_pct'])}% watched"
+    L += [f"- Held viewers best: “{r['title']}” ({round(r['avg_pct'])}% watched, {r.get('duration') or '?'} s"
           + (f", series {r['series']})" if r.get("series") else ")") for r in top]
-    L += [f"- Held viewers worst: “{r['title']}” ({round(r['avg_pct'])}% watched)" for r in low]
+    L += [f"- Held viewers worst: “{r['title']}” ({round(r['avg_pct'])}% watched, {r.get('duration') or '?'} s)"
+          for r in low]
+    dm = _drop_median(rows)
+    if dm:
+        L.append(f"- Viewers leave most around second {dm[0]:.0f} (median of {dm[1]} videos), right after the hook: the "
+                 "second shot must pay off with a concrete number or a strong visual change, never a setup line.")
     rel = relevant_terms(d)
     if rel:
         L.append("- Real searches that found the channel: " + ", ".join(
@@ -457,7 +490,8 @@ def run(days=28, log=print):
     an = analyze(d)
     os.makedirs(REPORTS, exist_ok=True)
     stem = os.path.join(REPORTS, f"analytics-{date.today().isoformat()}")
-    save_json(stem + ".json", {**d, "rows": an["rows"], "groups": an["groups"], "advice": an["advice"]})
+    save_json(stem + ".json", {**d, "rows": an["rows"], "pending": an["pending"], "groups": an["groups"],
+                               "advice": an["advice"]})
     save_text(stem + ".md", report_md(d, an))
     return stem + ".md", an
 
