@@ -40,6 +40,7 @@ BAIT = re.compile(r"\b(sub(scribe)? ?4 ?sub|like (and|&) subscribe (for|to see)|
                   r"type ['\"]?\w+['\"]? in the comments|tag \d+ friends|share (this )?with \d+)\b", re.I)
 KIDS = re.compile(r"\b(for kids|kids'? (video|show|cartoon)|children'?s|for children|toddlers?|preschool|nursery)\b", re.I)
 NUM = re.compile(r"\d+(?:[.,]\d+)?")
+TITLE_TAGS = re.compile(r"#([A-Za-z0-9]+)")
 HEALTH_UNIVERSES = {"A", "B"}
 HEALTH_WORDS = re.compile(r"\b(muscle|heart|blood|brain|sleep|caffeine|sore|injur\w*|body|run(ning|ner)?|marathon|"
                           r"lift(ing)?|workout|diet|calorie|hormone|glycogen|lactic|endorphin|disc|spine)\b", re.I)
@@ -47,7 +48,7 @@ HEALTH_WORDS = re.compile(r"\b(muscle|heart|blood|brain|sleep|caffeine|sore|inju
 
 def cfg():
     d = {"recent": 10, "repeat_warn": 0.25, "repeat_error": 0.4, "scene_sim": 0.6, "inner_max": 2,
-         "hashtags_max": 15, "copy_sim": 0.8,
+         "hashtags_max": 15, "copy_sim": 0.8, "title_tags_window": 7, "title_tags_repeat": 3,
          "health_disclaimer": "Educational content, not medical advice."}
     d.update({k: v for k, v in (channel().get("policy") or {}).items() if not k.startswith("_")})
     return d
@@ -168,6 +169,13 @@ def _titles(sb):
     pub = _pub(sb)
     yt = pub.get("youtube_shorts") or {}
     return [t for t in (yt.get("titles") or pub.get("titles") or [sb.get("title")]) if t]
+
+
+def _title_tags(sb):
+    """frozenset hashtag (chữ thường) ở cuối tiêu đề 1 đúng như sẽ đăng — lấy từ chỗ ghép duy nhất `platform_seo`."""
+    from . import qareport  # noqa: PLC0415
+    titles = qareport.platform_seo(sb)["youtube_shorts"]["titles"]
+    return frozenset(t.lower() for t in TITLE_TAGS.findall(titles[0])) if titles else frozenset()
 
 
 def _thumb_texts(sb):
@@ -319,10 +327,17 @@ def lint(sb, slug=None, hist=None):
                         "dễ bị xếp 'off-putting'; dùng từ trung tính nếu không cần"})
     pub = _pub(sb)
     yt = pub.get("youtube_shorts") or {}
-    tags = list(yt.get("hashtags") or pub.get("hashtags") or [])
+    pair = _title_tags(sb)                                 # vòng 26: hashtag cuối tiêu đề 1 (đúng như sẽ đăng)
+    tags = {str(t).lstrip("#").lower() for t in yt.get("hashtags") or pub.get("hashtags") or []} | pair
     if len(tags) > c["hashtags_max"]:
         out.append({"level": "error", "code": "spam",
-                    "msg": f"{len(tags)} hashtag (> {c['hashtags_max']} — YouTube bỏ qua/coi là spam)"})
+                    "msg": f"{len(tags)} hashtag cả tiêu đề lẫn mô tả (> {c['hashtags_max']} — YouTube bỏ qua/coi là spam)"})
+    same = [s for s, o in hist[:max(0, c["title_tags_window"] - 1)] if pair and _title_tags(o) == pair]
+    if len(same) >= c["title_tags_repeat"]:
+        out.append({"level": "warn", "code": "template",
+                    "msg": f"hashtag tiêu đề {' '.join('#' + t for t in sorted(pair))} đã dùng ở {len(same)} video gần "
+                           f"đây ({', '.join(same[:3])}) — đổi một hashtag cụ thể hơn "
+                           "(publish.youtube_shorts.title_hashtags)"})
     texts = " ".join([_desc(sb), str(yt.get("pinned_comment") or ""), str((pub.get("tiktok") or {}).get("caption") or "")])
     for m in BAIT.finditer(texts):
         out.append({"level": "error", "code": "spam", "msg": f"câu kéo tương tác: “{m.group(0)}”"})

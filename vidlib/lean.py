@@ -76,7 +76,7 @@ def post_md(proj, sb, verdict=None):
     if block and "source" not in desc.lower():
         desc = (desc + "\n\n" + block).strip()
     alt = seo.altered_content(sb)
-    title = (yt.get("titles") or [sb.get("title") or sb.get("topic") or ""])[0]
+    title = (yt.get("base_titles") or [sb.get("title") or sb.get("topic") or ""])[0]
     L = [f"# {title}", "",
          "Video `final.mp4` (dùng chung cho mọi nền tảng 9:16) · bìa `cover-9x16.jpg` · phụ đề `captions.srt`"
          + (f" · QA tự động: **{verdict}**" if verdict else ""), ""]
@@ -86,7 +86,7 @@ def post_md(proj, sb, verdict=None):
               "(YouTube + TikTok)", ""]
     L += ["## YouTube Shorts", "", "**Tiêu đề (chọn 1):**"]
     raw = ((sb.get("publish") or {}).get("youtube_shorts") or {})
-    ang = raw.get("title_angles") if list(raw.get("titles") or []) == list(yt.get("titles") or []) else None
+    ang = raw.get("title_angles") if list(raw.get("titles") or []) == list(yt.get("base_titles") or []) else None
     L += [f"{i + 1}. {t}" + (f"  _({ang[i]})_" if ang and i < len(ang) and ang[i] else "")
           for i, t in enumerate(yt.get("titles") or [])]
     if raw.get("title_why"):

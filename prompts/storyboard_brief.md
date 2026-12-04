@@ -214,13 +214,13 @@ keyword, the twist is a crossed-out thesis. Other styles ignore it, so always fi
     `title_angles` (same order) from: `search` (the exact phrase people type, keyword in the first 40 chars — title 1
     is always this one), `curiosity` (withholds one detail the video delivers), `contrast` (an outcome the viewer would
     not expect), `number` (a sourced number the video says), `stakes` (something lost or at risk). Every title must be
-    fully delivered by the video. `title_why`: one sentence on why title 1 wins. Then `description` (2–4 natural keyword-rich sentences + source), 3 focused niche `hashtags` (no "#"), `tags` (8–12 YouTube Studio search keywords), and `pinned_comment` (1 curiosity/debate question to boost replies & AVD).
+    fully delivered by the video. `title_why`: one sentence on why title 1 wins. Then `description` (2–4 natural keyword-rich sentences + source), 3 focused niche `hashtags` (no "#", written the way they should display: `Physics`, `AIArt`, most specific first; the tool appends up to 2 of them to the end of the YouTube title, so never put "#" in a title yourself), `tags` (8–12 YouTube Studio search keywords), and `pinned_comment` (1 curiosity/debate question to boost replies & AVD).
   - `publish.tiktok`: `caption` (≤ 260 chars: 1-line hook + natural TikTok Search keywords + comment/save question CTA), 3–5 `hashtags` (**NEVER `#shorts`**), `search_query` (main TikTok search phrase), and `comment_hook`.
   - Also keep top-level `publish.titles`, `publish.description`, `publish.hashtags` populated for backwards compatibility. Check search phrasing with a web search.
   - **SEARCH-FIRST SEO:** set `publish.primary_keyword` = the exact phrase people type (e.g. "why do we dream");
     put it in the first 40 characters of title 1, in the first sentence of the YouTube description, and SAY it in the
-    VO of shot 1 or 2 (Shorts search reads the spoken transcript). 2–4 focused hashtags (the first 3 show above the
-    title). End the YouTube description with a source line ("Sources: NASA (2023); …" — links in Shorts descriptions are
+    VO of shot 1 or 2 (Shorts search reads the spoken transcript). 2–4 focused hashtags (up to 2 also end the YouTube
+    title, picked automatically). End the YouTube description with a source line ("Sources: NASA (2023); …" — links in Shorts descriptions are
     not clickable). Optional `publish.localizations` `{{"es": {{"title", "description"}}}}` for translated metadata;
     `publish.youtube_shorts.category` (education | science_tech) and `altered_content` (true only if a realistic AI
     clip shows real people/places/events).

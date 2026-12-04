@@ -178,6 +178,44 @@ def altered_content(sb):
     return None
 
 
+TITLE_TAG = re.compile(r"[A-Za-z][A-Za-z0-9]{1,29}")       # hashtag được vào tiêu đề: chữ ASCII + số, bắt đầu bằng chữ
+TITLE_MAX = 100                                             # giới hạn tiêu đề của YouTube Data API
+
+
+def title_hashtags(title, pool, override=None):
+    """Vòng 26 — tiêu đề YouTube = tiêu đề gốc + 1–2 hashtag ở cuối. Trả (tiêu đề cuối, [hashtag đã chọn]).
+
+    `pool` = hashtag của video theo thứ tự người viết; `override` = `publish.youtube_shorts.title_hashtags` (danh sách thay
+    pool; `[]`/`False` = tắt). Ưu tiên hashtag thêm được một từ CHƯA có trong tiêu đề (mở thêm một đường tìm kiếm), giữ thứ
+    tự người viết. Lọc theo danh sách cho phép (`TITLE_TAG`), bỏ #shorts và tên trong `brand_blocklist`. Hết chỗ
+    (`seo.title_hashtags.max_total_chars`) thì bớt hashtag — không bao giờ cắt tiêu đề gốc. Tiêu đề đã có '#' giữ nguyên.
+    O(len(pool) · len(brand_blocklist))."""
+    from .qareport import YT_ONLY_TAGS  # noqa: PLC0415 — một danh sách #shorts duy nhất
+    title = str(title or "").strip()
+    cfg = _cfg().get("title_hashtags") or {}
+    src = pool if override is None else (override or [])
+    if not title or "#" in title or not cfg.get("enabled", True) or not src:
+        return title, []
+    block = {re.sub(r"[^a-z0-9]", "", str(b).lower()) for b in _cfg().get("brand_blocklist") or []} - {""}
+    display = {str(k).lower(): str(v) for k, v in (cfg.get("display") or {}).items()}
+    have = {_stem(w) for w in words(title)}
+    seen, cand = set(), []
+    for raw in src:
+        tag = str(raw or "").strip().lstrip("#")
+        low = tag.lower()
+        if not TITLE_TAG.fullmatch(tag) or low in seen or low in YT_ONLY_TAGS or any(b in low for b in block):
+            continue
+        seen.add(low)
+        shown = display.get(low) or (tag[:1].upper() + tag[1:] if tag.islower() else tag)
+        cand.append((_stem(low) in have, shown))
+    cand.sort(key=lambda c: c[0])                           # sort ổn định: hashtag mang từ mới lên trước
+    tags = [t for _, t in cand][:max(0, int(cfg.get("count", 2)))]
+    limit = min(int(cfg.get("max_total_chars", 80)), TITLE_MAX)
+    while tags and len(title) + sum(len(t) + 2 for t in tags) > limit:
+        tags.pop()
+    return (f"{title} {' '.join('#' + t for t in tags)}" if tags else title), tags
+
+
 def localizations(sb):
     """{lang: {title, description}} hợp lệ từ publish.localizations (tiêu đề ≤ 100 ký tự)."""
     out = {}

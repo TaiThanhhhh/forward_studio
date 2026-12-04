@@ -409,6 +409,9 @@ def platform_seo(sb):
     if not yt_studio_tags:
         yt_studio_tags = _clean_tags(base_tags, drop=YT_ONLY_TAGS | TIKTOK_ONLY_TAGS)[:8]
     yt_pinned = (yt_raw.get("pinned_comment") or "").strip()
+    from . import seo as seomod  # noqa: PLC0415 — vòng 26: 1–2 hashtag cuối tiêu đề, ghép MỘT lần ở đây cho mọi nơi dùng
+    yt_base_titles = yt_titles
+    yt_titles = [seomod.title_hashtags(t, yt_hashtags, yt_raw.get("title_hashtags"))[0] for t in yt_base_titles]
 
     tt_cap = (tt_raw.get("caption") or base_cap or (base_titles[0] if base_titles else "")).strip()
     tt_tags_src = tt_raw.get("hashtags") if tt_raw.get("hashtags") is not None else base_tags
@@ -423,6 +426,7 @@ def platform_seo(sb):
     return {
         "youtube_shorts": {
             "titles": yt_titles,
+            "base_titles": yt_base_titles,                 # tiêu đề gốc (không hashtag) — cho các kiểm SEO/độ dài
             "description": yt_desc,
             "hashtags": yt_hashtags,
             "tags": yt_studio_tags,
@@ -446,7 +450,7 @@ def render_platform_caption(sb, preset):
     seo = platform_seo(sb)
     if preset in ("youtube_shorts", "youtube_16x9"):
         y = seo["youtube_shorts"]
-        lines = ["TITLE OPTIONS (<= 60 chars):"]
+        lines = ["TITLE OPTIONS (keyword first, hashtags last):"]
         lines += [f"{k + 1}. {t}" for k, t in enumerate(y["titles"])]
         lines += ["", "DESCRIPTION:", y["description"] or ""]
         if y["hashtags"]:
@@ -485,7 +489,7 @@ def write_publish(sb, path):
     warns = []
 
     if has_split:
-        for t in yt["titles"]:
+        for t in yt["base_titles"]:
             if len(t) > 60:
                 warns.append(f"publish(youtube_shorts): tiêu đề dài {len(t)} ký tự (> 60): {t}")
         if len(yt["titles"]) < 3:

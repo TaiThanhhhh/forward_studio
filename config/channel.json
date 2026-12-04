@@ -561,6 +561,21 @@
       "kaz documentary"
     ],
     "title_keyword_chars": 40,
+    "title_hashtags": {
+      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags (ưu tiên hashtag mang từ chưa có trong tiêu đề). Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = [].",
+      "enabled": true,
+      "count": 2,
+      "max_total_chars": 80,
+      "display": {
+        "ai": "AI",
+        "aiart": "AIArt",
+        "gps": "GPS",
+        "nasa": "NASA",
+        "dna": "DNA",
+        "cpu": "CPU",
+        "gpu": "GPU"
+      }
+    },
     "tags_max_chars": 500,
     "category": {
       "education": 27,
