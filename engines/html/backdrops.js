@@ -30,7 +30,9 @@ export function backdropItems(kind, o = {}) {
   const stars = (n, y1 = 0.45) => { for (let i = 0; i < n; i++) C(8, -0.6 + 2.2 * h1(i, seed + 40), 0.02 + y1 * h1(i, seed + 41), 0.0012 + 0.0016 * h1(i, seed + 42), 'ink', 0.1, { a: 0.35 + 0.5 * h1(i, seed + 43), twinkle: i }); };
   const moon = (x, y, z = 7) => { GLOW(z, x, y, 0.09, 'ink', 0.16); C(z, x, y, 0.026, 'ink', 0.05, { a: 0.92 }); C(z, x + 0.008, y - 0.006, 0.007, 'ink', 0.25, { a: 0.5, fine: true }); C(z, x - 0.01, y + 0.008, 0.005, 'ink', 0.25, { a: 0.5, fine: true }); };
   const floorLines = (role, tone, n = 7, z0 = 2.4) => { for (let i = 0; i <= n; i++) { const z = z0 * (1 - i / n); LN(z, [[-1.2, F], [2.2, F]], role, tone, 0.3, { a: 0.5 }); } };
-  const room = (wallRole, wallTone, z = 2.4) => { out.push({ z: 9, k: 'sky', role: 'cold', a: 0.07 }); R(z, -1.2, -0.4, 3.4, F + 0.41, wallRole, wallTone); out.push({ z, k: 'floor', y: F, role: wallRole, tone: Math.min(0.95, wallTone + 0.06) }); };
+  // tường phòng là lớp SỐNG phủ từ mép trên khung xuống tới sàn (vòng 26: tường hình chữ nhật cũ để hở dải đen ~175 px trên
+  // cùng khi camera ở vị trí gốc); z + 0.01 → vẽ trước mọi thứ treo trên tường cùng lớp z
+  const room = (wallRole, wallTone, z = 2.4) => { out.push({ z: 9, k: 'sky', role: 'cold', a: 0.07 }); out.push({ z: z + 0.01, k: 'wall', y: F, role: wallRole, tone: wallTone }); out.push({ z, k: 'floor', y: F, role: wallRole, tone: Math.min(0.95, wallTone + 0.06) }); };
 
   if (kind === 'city' || kind === 'track') {
     out.push({ z: 9, k: 'sky', role: 'cold', a: 0.14 });

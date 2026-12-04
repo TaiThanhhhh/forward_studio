@@ -1290,14 +1290,19 @@ function bdItem(c, gg, it, P2, pen, dimK) {
   }
   gg.restore();
 }
+const NO_BLEED = Object.freeze({ l: 0, r: 0, t: 0, b: 0 });
+const FX_ROLE = { smoke: 'dim', steam: 'dim' };      // khói/hơi mặc định xám (vòng 26: khói màu accent trông như lửa giả)
 function drawBackdrop(c, items, BD, cam, proj, lens, depthOn) {
   const g = c.g;
-  g.save(); g.beginPath(); g.rect(0, 0, c.W, c.H); g.clip();       // chỉ trong ô của shot (cú máy liền không tràn sang ô bên)
+  // chỉ trong ô của shot + nửa khe giữa hai ô (`c.bleed`, cú máy liền): hai ô kề nhau gặp nhau ở giữa khe → khi bay qua
+  // điểm cắt không lộ dải đen (vòng 26), nhưng không tràn đè lên ô bên
+  const B = c.bleed || NO_BLEED;
+  g.save(); g.beginPath(); g.rect(-B.l, -B.t, c.W + B.l + B.r, c.H + B.t + B.b); g.clip();
   try { drawBackdropIn(c, items, BD, cam, proj, lens, depthOn); } finally { g.restore(); }
 }
 function drawBackdropIn(c, items, BD, cam, proj, lens, depthOn) {
-  const g = c.g, dimK = BD.dim ?? 0.85, pen = BD.pen === true;
-  const live = items.filter((it) => it.k === 'sky' || it.k === 'floor' || it.twinkle !== undefined);
+  const g = c.g, dimK = BD.dim ?? 0.85, pen = BD.pen === true, B = c.bleed || NO_BLEED;
+  const live = items.filter((it) => it.k === 'sky' || it.k === 'floor' || it.k === 'wall' || it.twinkle !== undefined);
   const zs = [...new Set(items.filter((it) => !live.includes(it)).map((it) => it.z))].sort((a, b) => b - a);
   const order = [...zs.map((z) => ({ z, layer: true })), ...live].sort((a, b) => (b.z - a.z) || (a.layer ? -1 : 1));
   for (const L of order) {
@@ -1306,12 +1311,13 @@ function drawBackdropIn(c, items, BD, cam, proj, lens, depthOn) {
     if (L.k === 'sky') {
       const gr = g.createLinearGradient(0, 0, 0, c.H);
       gr.addColorStop(0, bdRgba(c.pal.bg, 1)); gr.addColorStop(0.62, bdRgba(c.mix(c.pal.bg, c.col(L.role), L.a ?? 0.1), 1)); gr.addColorStop(1, bdRgba(c.pal.bg, 1));
-      g.save(); g.fillStyle = gr; g.fillRect(0, 0, c.W, c.H); g.restore();
+      g.save(); g.fillStyle = gr; g.fillRect(-B.l, -B.t, c.W + B.l + B.r, c.H + B.t + B.b); g.restore();
       continue;
     }
-    if (L.k === 'floor') {
-      const [, yF] = proj(c, cam, 0.5, L.y, L.z), y0 = Math.max(-10, Math.min(c.H + 10, yF));
-      c.draw([{ k: 'rect', x: -20, y: y0, w: c.W + 40, h: c.H - y0 + 20, rad: 0, role: L.role, tone: L.tone }], { x: 0, y: 0, s: 1, plain: true });
+    if (L.k === 'floor' || L.k === 'wall') {             // sàn: từ đường sàn xuống đáy · tường: từ đỉnh khung xuống tới sàn
+      const [, yF] = proj(c, cam, 0.5, L.y, L.z), y0 = Math.max(-B.t - 10, Math.min(c.H + B.b + 10, yF));
+      const [top, bot] = L.k === 'floor' ? [y0, c.H + B.b + 20] : [-B.t - 20, y0 + 2];
+      if (bot > top) c.draw([{ k: 'rect', x: -B.l - 20, y: top, w: c.W + B.l + B.r + 40, h: bot - top, rad: 0, role: L.role, tone: L.tone }], { x: 0, y: 0, s: 1, plain: true });
       continue;
     }
     if (!L.layer) { g.save(); if (depthOn) g.filter = lens(cam, cam.focus + (L.z - cam.focus) * (BD.blur ?? 0.4), d); bdItem(c, g, L, (x, y, z) => proj(c, cam, x, y, z), pen, dimK); g.restore(); continue; }
@@ -1479,7 +1485,9 @@ function scene(c0, P) {
     const hx = c0.clamp(hero.x ?? 0.5, 0.3, 0.7), hy = c0.clamp(hero.y ?? 0.55, 0.35, 0.65);
     CK.push({ u: 1, x: 0.5 + (hx - 0.5) * 0.12, y: 0.5 + (hy - 0.5) * 0.12, z: 0, rot: 0, focus: 0, zoom: 1.08, ease: 'smooth' });
   }
-  const DO = { layers: true, fg: true, dof: 1, fog: 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
+  // vòng 26: vật mờ lướt tiền cảnh chỉ bật khi ghi `depth.fg: true` — mặc định cũ tự chèn vào mọi shot, kể cả hook, và
+  // khán giả khó tính đọc nó là vết bẩn bay qua chủ thể (GPS 0.7 s, cơ bắp 1/6/13.5/30 s)
+  const DO = { layers: true, fg: false, dof: 1, fog: 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
   const seed = P.seed !== undefined ? (num(P.seed) | 0) : (c0.strSeed(JSON.stringify([P.title, P.kicker, acts.map((a) => a.id || a.icon)])) >>> 0);
   const proj = (c, cam, x, y, z) => {                  // điểm thế giới (0..1 khung, z) → [x px, y px, tỉ lệ phối cảnh, độ sâu so với camera]
     const d = (z || 0) - cam.z, s = (cam.zoom || 1) / Math.max(0.12, 1 + d / 2);   // tiêu cự 2: z = 2 → nhỏ một nửa; zoom = phóng 2D về điểm nhìn
@@ -1801,7 +1809,7 @@ function scene(c0, P) {
         if (x.kind === 'splash') {                     // các giọt nhỏ bắn toả ra
           for (let i = 0; i < 7; i++) { const ang = -Math.PI * (0.1 + 0.8 * i / 6), rr = (30 + t * 14) * (depthOn ? sc : 1), gy = t * t * 0.9;
             c.icon('drop', { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr + gy, s: 18, alpha: 1 - t / 22, role: x.role || 'cold', plain: true }); }
-        } else c.icon(x.kind, { x: px, y: py, s: (60 + t * 16) * (depthOn ? Math.min(2, sc) : 1), alpha: 1 - t / 22, role: x.role || 'accent', plain: true });
+        } else c.icon(x.kind, { x: px, y: py, s: (60 + t * 16) * (depthOn ? Math.min(2, sc) : 1), alpha: 1 - t / 22, role: x.role || FX_ROLE[x.kind] || 'accent', plain: true });
       }
       if (depthOn && DO.fg && N >= 45) {               // tiền cảnh: một vật mờ lướt sát ống kính (z≈−0.5), che khuất thoáng qua
         const t = (u - fgU) / 0.26;

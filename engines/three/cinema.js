@@ -314,7 +314,9 @@ function clinicRoom(ctx, parent, { x, z, w, text }) {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, D), pmat(ctx, '#8b9495', { roughness: 0.35 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, -D / 2); floor.receiveShadow = true; g.add(floor);
   const table = new THREE.Group(); table.position.set(0.2, 0, -1.6); g.add(table);
-  const steel = pmat(ctx, '#b9c0c4', { roughness: 0.25, metalness: 0.85 });
+  // inox xước, ít phản chiếu: kim loại bóng (0.85) soi môi trường ấm của phố đêm thành mặt bàn nâu đỏ và bóng tiếp xúc
+  // dưới con mèo đọc thành vũng máu (vòng 26) — giữ bàn khám xám lạnh dưới đèn phòng khám
+  const steel = pmat(ctx, '#c4ccd1', { roughness: 0.45, metalness: 0.3, envMapIntensity: 0.45 });
   const top = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.7), steel); top.position.y = 0.88; top.castShadow = true; top.receiveShadow = true; table.add(top);
   for (const sx of [-0.6, 0.6]) for (const sz of [-0.28, 0.28]) {
     const l = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.86, 10), steel); l.position.set(sx, 0.43, sz); table.add(l);
@@ -972,13 +974,14 @@ export function lightlabel(ctx, p = {}) {
   const { THREE } = ctx;
   const root = new THREE.Group(); ctx.world.add(root);
   const h = p.size ?? 0.12, lines = (p.lines || [p.text || '']).map((l) => (Array.isArray(l) ? l : [l, p.color || 'ice']));
-  const lineMat = new THREE.MeshBasicMaterial({ color: lightCol(ctx, p.color).multiplyScalar(1.6), fog: false, transparent: true, depthWrite: false });
+  // vòng 26: lớp thông tin luôn đọc được — chữ/đường dẫn không bị vật trong cảnh che (depthTest tắt, vẽ sau cùng)
+  const lineMat = new THREE.MeshBasicMaterial({ color: lightCol(ctx, p.color).multiplyScalar(1.6), fog: false, transparent: true, depthWrite: false, depthTest: false });
   const dot = new THREE.Mesh(new THREE.SphereGeometry(h * 0.09, 12, 8), lineMat); dot.userData.ndSkip = true; root.add(dot);
   const lead = new THREE.Group(); root.add(lead);
   const textG = new THREE.Group(); root.add(textG);
   const planes = lines.map(([t, c], i) => {
     const pl = glowText(ctx, textG, t, h * (i ? 0.8 : 1), lightCol(ctx, c), p.align || 'left', i ? '400' : '600');
-    pl.position.y = -i * h * 1.15; pl.userData.full = t; return pl;
+    pl.position.y = -i * h * 1.15; pl.userData.full = t; pl.material.depthTest = false; pl.renderOrder = 7; return pl;
   });
   const S = { reveal: p.reveal ?? 1, opacity: p.opacity ?? 1 };
   const width = Math.max(...lines.map(([t], i) => String(t).length * 0.44 * h * (i ? 0.8 : 1))) + 0.2 * h;

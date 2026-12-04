@@ -372,6 +372,10 @@ def cinema_sets():
 
 
 TRUTHS = ("myth", "hypothesis", "disputed")
+# khoá keyframe mà stage.js thật sự đọc cho lớp thông tin đặt theo vật neo (placeLabel + `set` của cinema.js)
+KEY_TIMING = frozenset({"u", "t", "f", "shot", "ease", "fr"})
+PLACED_KEYS = {"lightlabel": frozenset({"at", "offset", "visible", "reveal", "opacity"}),
+               "vector": frozenset({"at", "visible", "value", "opacity"})}
 
 
 def stage_cinema_errors(params):
@@ -401,6 +405,13 @@ def stage_cinema_errors(params):
                 errs.append(f"{tag}: lightlabel cần lines [..] hoặc text.")
             if not pr.get("of") and not pr.get("at"):
                 errs.append(f"{tag}: lightlabel cần of (id prop để bám) hoặc at.")
+        if pr.get("type") in PLACED_KEYS:
+            # vòng 26: lớp thông tin (nhãn/mũi tên) đặt theo vật neo — khoá khác bị bỏ qua lặng lẽ (vd 'scale' trên vector:
+            # mũi tên đẩy lên dài hơn mũi tên trọng lượng đúng lúc VO nói "không đỡ nổi")
+            allowed = PLACED_KEYS[pr["type"]]
+            bad = sorted({k for kk in pr.get("keys") or [] if isinstance(kk, dict) for k in kk} - allowed - KEY_TIMING)
+            if bad:
+                errs.append(f"{tag}: {pr['type']} không dùng khoá {', '.join(bad)} (có: {', '.join(sorted(allowed))}).")
         if pr.get("of"):
             ref(f"prop '{pr.get('id') or i}'.of", pr["of"])
     for k in p.get("camera") or []:

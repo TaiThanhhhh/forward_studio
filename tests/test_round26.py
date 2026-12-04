@@ -228,6 +228,36 @@ class ViewerReviewToolFixes(unittest.TestCase):
         self.assertNotIn("gymtok", seo["youtube_shorts"]["hashtags"])
         self.assertIn("gymtok", seo["tiktok"]["hashtags"])
 
+    def test_calm_spine_has_no_vertical_swipes(self):
+        from vidlib import spine
+        self.assertFalse({"pan_d", "pan_u"} & set(spine.CALM))     # trượt dọc trên Shorts = người xem tưởng đã vuốt
+
+    def test_placed_info_layer_rejects_silently_ignored_keys(self):
+        from engines import adapter
+        p = {"props": [{"id": "st", "type": "hailstone"},
+                       {"id": "vW", "type": "vector", "of": "st", "keys": [{"u": 0.5, "scale": 2.0}]},
+                       {"id": "vU", "type": "vector", "of": "st", "keys": [{"u": 0.5, "value": 0.6, "opacity": 1}]},
+                       {"id": "lb", "type": "lightlabel", "of": "st", "lines": ["a"],
+                        "keys": [{"shot": "C2", "u": 0, "reveal": 1}]}]}
+        errs = [e for e in adapter.stage_cinema_errors(p) if "không dùng khoá" in e]
+        self.assertEqual(len(errs), 1)
+        self.assertIn("'vW'", errs[0])
+        self.assertIn("scale", errs[0])
+
+    @unittest.skipUnless(__import__("shutil").which("node"), "cần node")
+    def test_shake_frequency_never_above_quarter_fps(self):
+        import json
+        import subprocess
+        code = ("import { play } from './lib/motion/motion.js';"
+                "const it = [{ f: 0, verb: 'shake', dur: 2, args: { amp: 1, freq: 18 } }];"
+                "const xs = []; for (let f = 0; f < 12; f++) xs.push(play(it, f, 60, 30).x);"
+                "console.log(JSON.stringify(xs));")
+        r = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, encoding="utf-8",
+                           cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), timeout=60)
+        xs = json.loads(r.stdout)
+        flips = sum(1 for a, b in zip(xs[1:], xs[2:]) if (a > 0) != (b > 0))
+        self.assertLessEqual(flips, 6)                               # 7.5 Hz ở 30 fps: đổi chiều ≤ mỗi 2 frame
+
     def test_cover_without_image_blocks_the_gate(self):
         from vidlib import qagate, retention
         sb = {"thumbnail": {"variants": [{"id": "T1", "archetype": "big_number", "text": "600 MPH?"}]}, "shots": []}

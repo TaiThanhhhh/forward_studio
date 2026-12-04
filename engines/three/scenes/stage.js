@@ -137,6 +137,7 @@ export function build(ctx, params) {
   if (PROPS.SETS && !PROPS.SETS.includes(P.set) && !isCinSet) throw new Error(`stage: set '${P.set}' không có (có: ${PROPS.SETS.concat(Object.keys(CIN.SET_BUILDERS)).join(', ')})`);
   const SO = P.set_opts || {};
   const BASE = isCinSet ? 0 : PROPS.setBase ? PROPS.setBase(P.set, SO) : P.set === 'lab' ? 0.92 : 0;
+  const CAM_MIN_Y = P.camera_min_y ?? (isCinSet ? 0.3 : null);     // bối cảnh điện ảnh có mặt đất y = 0
   if (P.set === 'lab') PROPS.bench(ctx, { w: 3.4, d: 1.2, top: 0.92 });
 
   const deg = (v) => (v || 0) * Math.PI / 180;
@@ -367,13 +368,15 @@ export function build(ctx, params) {
     const tLand = CIN.fallTime(Math.max(0, y0 - floor), vt, g);
     return (it.fallC = { f0, vt, g, y0, floor, fLand: f0 + tLand * FPS, vLand: CIN.fallSpeed(tLand, vt, g), sfx: fl.sfx, kick: fl.kick });
   };
-  const it_flash = (fc) => items.some((it) => it.fallC === fc && it.p.fall && it.p.fall.flash);
+  // vòng 26: sinh vật rơi KHÔNG chớp trắng lúc chạm đất (đọc thành va đập bạo lực — luật kênh); vật vô tri vẫn được
+  const LIVING = new Set(['feline', 'mannequin', 'runner3d', 'lifter3d', 'hand']);
+  const it_flash = (fc) => items.some((it) => it.fallC === fc && it.p.fall && it.p.fall.flash && !it.o.creature && !LIVING.has(it.p.type));
   const fallY = (it, f) => {
     const fc = fallOf(it); if (!fc || f <= fc.f0) return null;
     return Math.max(fc.floor, fc.y0 - CIN.fallDist((f - fc.f0) / FPS, fc.vt, fc.g));
   };
 
-  const _nb = new THREE.Box3();
+  const _nb = new THREE.Box3(), _lb = new THREE.Box3(), _lv = new THREE.Vector3();
   const boxNoFx = (root, out) => {
     out.makeEmpty();
     root.traverse((o) => {
@@ -499,10 +502,24 @@ export function build(ctx, params) {
       k = (2 * dz * tanV * (it.p.screen ?? 0.031)) / (it.p.size ?? 0.12);   // vòng 25b: chữ to hơn (2.6% → 3.1% khung)
       const xN = (rel[0] * rt[0] + rel[1] * rt[1] + rel[2] * rt[2]) / (dz * tanH);
       let ox = off[0];
+      // vòng 26 (khán giả: "pea size" chỉ còn "size", "golf ball size" còn "ll size"): chữ bắt đầu NGOÀI mép vật neo —
+      // vật lớn dần (grow) không che nhãn của chính nó; `clear: false` tắt
+      if (tgt && tgt.o.g && it.p.clear !== false) {
+        tgt.o.g.updateMatrixWorld(true); boxNoFx(tgt.o.g, _lb);
+        if (!_lb.isEmpty()) { _lb.getSize(_lv); const r = Math.max(_lv.x, _lv.y, _lv.z) / 2; ox = Math.sign(ox || 1) * Math.max(Math.abs(ox), (r * 1.15) / k); }
+      }
       const wN = (Math.abs(ox) * k + (o.width || 0) * k) / (dz * tanH);
       let shift = null;
       if (it.p.side === 'left' || (it.p.side !== 'right' && ox > 0 && xN + wN > 0.92)) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
       const ow = [0, 1, 2].map((q) => (rt[q] * ox + up[q] * off[1] + fw[q] * (off[2] || 0)) * k);
+      // kẹp cả khối chữ trong khung (|x| ≤ 0.92, |y| ≤ 0.86 theo toạ độ chuẩn hoá) — không còn nhãn cụt ở mép
+      const yN = (rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2]) / (dz * tanV);
+      const txN = (Math.abs(ox) * k) / (dz * tanH), twN = ((o.width || 0) * k) / (dz * tanH);
+      const [x0, x1] = shift ? [xN - txN - twN, xN - txN] : [xN + txN, xN + txN + twN];
+      const hN = ((it.p.size ?? 0.12) * k) / (dz * tanV), nL = Math.max(1, (it.p.lines || [0]).length);
+      const yTop = yN + (off[1] * k) / (dz * tanV) + hN / 2, yBot = yTop - hN * (1 + 1.15 * (nL - 1));
+      const dxN = x1 > 0.92 ? 0.92 - x1 : x0 < -0.92 ? -0.92 - x0 : 0, dyN = yTop > 0.86 ? 0.86 - yTop : yBot < -0.86 ? -0.86 - yBot : 0;
+      for (let q = 0; q < 3; q++) ow[q] += rt[q] * dxN * dz * tanH + up[q] * dyN * dz * tanV;
       o.place(anc, [anc[0] + ow[0], anc[1] + ow[1], anc[2] + ow[2]], k, shift);
       return;
     }
@@ -510,7 +527,7 @@ export function build(ctx, params) {
   };
   const PRESENT = new Set(['reveal', 'opacity']);
   const apply = (f, env = {}) => {
-    const actors = [], byId = {};
+    const actors = [], byId = {}, labels = [];
     items.forEach((it, i) => {
       const ps = pose(it, f);
       const tr = tracks[it.id];
@@ -549,7 +566,7 @@ export function build(ctx, params) {
           const pres = PRESENT.has(k) && env.F !== undefined && TK.length;
           const v = pres ? valueAt(it.keysR, k, env.F, 'fr') : valueAt(it.keys, k, f); if (v !== undefined) fn(v);
         }
-        if (ps.vis) placeLabel(it, it.o, f, env);
+        if (ps.vis) labels.push(it);                         // vòng 26: đặt SAU khi mọi vật đã vào tư thế frame này
         return;
       }
       g.position.set(...ps.at); g.scale.set(...ps.sc);
@@ -566,6 +583,7 @@ export function build(ctx, params) {
       if (it.o.tick) it.o.tick(f, env);
       if (it.blob) placeBlob(it);
     });
+    labels.forEach((it) => placeLabel(it, it.o, f, env));
     fxItems.forEach(({ fx, inst, f0, f1 }) => {
       if (f < f0 || f > f1) { inst.g.visible = false; return; }
       inst.g.visible = true;
@@ -798,6 +816,8 @@ export function build(ctx, params) {
       const F = OFF + f, fs = S(F);
       CIN.ghostTick(fs);
       const cam = camAt(F);                                            // camera trước → nhân vật "look: camera" đúng frame
+      // vòng 26: máy không chui xuống dưới mặt đất của bối cảnh có sàn (cú quay quanh el < 0 từng lộ mặt dưới sàn)
+      if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);

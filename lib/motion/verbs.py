@@ -357,9 +357,9 @@ def _pulse(D, p, t, a):
 
 
 def _shake(D, p, t, a):
-    d = 1 - p
-    D["x"] = a["amp"] * math.sin(TAU * a["freq"] * t) * d
-    D["rot"] = 3 * math.sin(TAU * a["freq"] * t * 0.7 + 1) * d
+    fq, d = min(a["freq"], (a.get("_fps") or 30) / 4), 1 - p     # vòng 26: ≤ fps/4 (18 Hz ở 30 fps bị răng cưa)
+    D["x"] = a["amp"] * math.sin(TAU * fq * t) * d
+    D["rot"] = 3 * math.sin(TAU * fq * t * 0.7 + 1) * d
 
 
 def _squash(D, p, t, a):
@@ -694,7 +694,7 @@ def play(items, f, N, fps=30, i=0, n=1):
             t0 = float(it.get("u") or 0) * max(0, N - 1) / fps
         if it.get("stagger"):
             t0 += stagger(it["stagger"], i, n, it.get("args") or {})
-        args = {**(it.get("args") or {}), **({"dur": it["dur"]} if it.get("dur") is not None else {})}
+        args = {**(it.get("args") or {}), **({"dur": it["dur"]} if it.get("dur") is not None else {}), "_fps": fps}
         ds.append(verb(it["verb"], f / fps - t0, args))
     return compose(ds)
 

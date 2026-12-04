@@ -241,7 +241,9 @@ def _with_portals(moves, portals, pool):
     return moves
 
 
-CALM = ["pan_r", "pan_d", "pan_l", "truck_parallax", "pan_u"]     # vòng 22: explainer — bay ngang/dọc, không lao/xoáy
+# vòng 22: explainer — bay êm, không lao/xoáy · vòng 26: bỏ lia dọc (pan_d/pan_u) — trên Shorts cú trượt dọc trông y hệt
+# người xem vuốt sang video khác (khán giả khó tính: "looks like a Shorts swipe")
+CALM = ["pan_r", "truck_parallax", "pan_l"]
 
 
 def context(segments, shots, style, seed_text, is_html, entry, prefer=None, archetype=None, calm=False):

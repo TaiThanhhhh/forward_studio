@@ -616,7 +616,7 @@ function makeCtx(f, n = N, p = P) {
   cur.f = f; cur.fs = fs; cur.drawK = 1;
   return { g, W, H, N: n, FPS, f, fs, t: f / FPS, u: f / Math.max(1, n - 1), pal, L, P: p, A, SAFE, GRID, E, EASE, MO, clamp, lerp, hash, noise, strSeed,
            col, shade, mix, draw, text, later, enter, icon, fmtNum, TAU, K: lookMod, media: MEDIA, kick: cur.kick,
-           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1,
+           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1, bleed: BLEED,
            // LEAD: mọi phần tử 'vào sớm' vài frame → frame 0 của shot đã có hình (cắt cứng không lộ frame đen)
            k: (f0, dur, stepped = true) => clamp(((stepped ? fs : f) + LEAD - f0) / Math.max(1, dur)) };
 }
@@ -737,6 +737,19 @@ window.stage = 'media';                                // Lottie/Rive của acto
 const MEDIA = await loadMedia(JOB, { g, col, bg: pal.bg });
 window.stage = 'scene';
 const lookMod = LOOKS[L.look] || LOOKS.flat;
+// nửa khe giữa ô này và ô kề cùng cỡ theo từng phía (vidlib/spine.py MOVES: pan_r cách 1200 cho ô rộng 1080 → khe 120 px):
+// nền của beat tràn ra đúng nửa khe để hai ô gặp nhau ở giữa — bay qua điểm cắt không lộ dải đen (vòng 26)
+const BLEED = (() => {
+  const b = { l: 0, r: 0, t: 0, b: 0 };
+  for (const o of [JOB.spine && JOB.spine.prev, JOB.spine && JOB.spine.next]) {
+    const T = o && o.tile;
+    if (!T || T.portal || Math.abs((T.s ?? 1) - 1) > 1e-3 || Math.abs(T.r || 0) > 0.2) continue;
+    const half = (gap) => Math.min(160, Math.max(0, gap / 2));
+    if (T.x >= W) b.r = Math.max(b.r, half(T.x - W)); else if (T.x <= -W) b.l = Math.max(b.l, half(-T.x - W));
+    if (T.y >= H) b.b = Math.max(b.b, half(T.y - H)); else if (T.y <= -H) b.t = Math.max(b.t, half(-T.y - H));
+  }
+  return b;
+})();
 const beatFn = BEATS[JOB.scene] || TOOLS[JOB.scene];
 if (!beatFn) throw new Error(`engine html: không có beat '${JOB.scene}' (có: ${Object.keys(BEATS).join(', ')})`);
 const S = beatFn(makeCtx(0), P);
