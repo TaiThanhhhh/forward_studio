@@ -206,7 +206,7 @@ class TestFacts(unittest.TestCase):
         self.assertIn("NASA (2024)", facts.description_block(sb))
         chip = facts.CiteChip(sb, 1080, 1920)
         img = Image.new("RGB", (1080, 1920), (0, 0, 0))
-        out = np.asarray(chip.draw(img, sb["shots"][0], 30, 90))
+        out = np.asarray(chip.draw(img, sb["shots"][0], 100, 150))   # vòng 26: shot mở đầu chờ hết câu hook (2.5 s)
         self.assertGreater(out[chip.cy - 20:chip.cy + 20].max(), 150)    # chip nằm giữa sân khấu và phụ đề
         self.assertEqual(out[:1200].max(), 0)
         self.assertIn("## Claim", facts.report_md(sb, facts.lint(sb)))

@@ -109,6 +109,24 @@ def number_words(s):
     return int_words(int(v))
 
 
+# Vòng 26: đơn vị giữ nguyên kiểu chữ khi in hoa ("≈ 3 m" không thành "3 M" = triệu; "µs" không thành "ΜS" vỡ glyph).
+# Cùng danh sách với CASE_UNITS trong engines/html/core.js (test đối chiếu) — dài trước, phân biệt hoa/thường.
+CASE_UNITS = ["km/h", "kWh", "mAh", "kcal", "MHz", "GHz", "kHz", "µs", "μs", "µm", "μm", "mph", "min", "bpm", "Hz",
+              "kW", "dB", "km", "cm", "mm", "nm", "ms", "ns", "ml", "mL", "kg", "mg", "g", "m", "s", "h"]
+_CAPS_KEEP = re.compile(r"(?<=\d)(\s?)(" + "|".join(re.escape(u) for u in CASE_UNITS) + r")(?![A-Za-z])|[µμ]")
+
+
+def caps(text):
+    """In hoa chữ hiển thị (bìa, text_fx, outro) nhưng giữ đơn vị sau số và ký hiệu µ đúng kiểu SI."""
+    s, out, i = str(text or ""), [], 0
+    for m in _CAPS_KEEP.finditer(s):
+        out.append(s[i:m.start()].upper())
+        out.append(m.group(0))
+        i = m.end()
+    out.append(s[i:].upper())
+    return "".join(out)
+
+
 UNITS = [  # (mẫu sau số, đọc số ít, đọc số nhiều) — thứ tự quan trọng (dài trước)
     (r"°\s?C\b", "degree Celsius", "degrees Celsius"), (r"°\s?F\b", "degree Fahrenheit", "degrees Fahrenheit"),
     (r"°", "degree", "degrees"), (r"%", "percent", "percent"), (r"\s?km/h\b", "kilometer per hour", "kilometers per hour"),

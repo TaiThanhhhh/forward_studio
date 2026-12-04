@@ -24,6 +24,7 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFilter
 
+from . import lang
 from .common import channel, color, ffbin, font, glyph_safe, rgba
 
 YT = (1280, 720)
@@ -569,8 +570,8 @@ def _vertical_text(v, size):
     """Khối chữ bìa dọc, đo trước khi đặt nền → ([(chữ, box, cỡ tối đa, màu, màu glow | None)], đỉnh, đáy)."""
     w, h = size
     arch = v["archetype"]
-    text = (v.get("text") or "").upper()
-    num = (v.get("number") or "").upper() or (text if arch == "big_number" else "")
+    text = lang.caps(v.get("text") or "")
+    num = lang.caps(v.get("number") or "") or (text if arch == "big_number" else "")
     blue, white = color("accent_glow"), color("ink")
     y0 = y = channel()["thumbnail"]["title_band_9x16"][0]
     items = []
@@ -685,7 +686,7 @@ def compose(bg, v, size, geom=None):
     else:
         img = _place_bg(bg, size)
     d = ImageDraw.Draw(img)
-    text = (v.get("text") or "").upper()
+    text = lang.caps(v.get("text") or "")
     blue = color("accent_glow")
     red = color("danger")
     white = color("ink")
@@ -702,7 +703,7 @@ def compose(bg, v, size, geom=None):
         _big_text(d, "?", (cx - h * 0.3, cy - h * 0.3, cx + h * 0.3, cy + h * 0.3), int(h * 0.55), blue,
                   glow_img=img, glow_col=blue)
     elif arch == "big_number":
-        num = (v.get("number") or text or "?").upper()
+        num = lang.caps(v.get("number") or text or "?")
         box = (int(w * 0.03), int(h * 0.12), int(w * 0.7), int(h * 0.82))
         _big_text(d, num, box, int(h * 0.42), blue, glow_img=img, glow_col=blue)
         d = ImageDraw.Draw(img)

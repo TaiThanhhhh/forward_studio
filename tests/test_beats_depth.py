@@ -150,7 +150,8 @@ function makeC(f, N, P, log, MO) {
     draw: (p, o) => log.push(['draw', JSON.stringify(p).length, o && o.x, o && o.y, o && o.s, o && o.alpha]),
     text: (s, x, y, o = {}) => { if ((o.k ?? 1) > 0) log.push(['text', s, Math.round(x), Math.round(y), o.quiet || false]); return box(s, x, y, o); },
     icon: (n, o = {}) => log.push(['icon', typeof n === 'string' ? n : 'parts', o.x, o.y, o.s, o.sx, o.alpha, o.args && o.args.face]),
-    enter: (k, b, fn) => { if (k > 0) fn(k); }, fmtNum, k: (f0, dur) => clamp((f + 9 - f0) / Math.max(1, dur)) };
+    enter: (k, b, fn) => { if (k > 0) fn(k); }, fmtNum, caps: (s) => String(s).toUpperCase(),
+    k: (f0, dur) => clamp((f + 9 - f0) / Math.max(1, dur)) };
 }
 export function run(scene, P, N, frames, MO = { M: { smooth } }) {
   const c0 = makeC(0, N, P, [], MO), S = B.BEATS[scene](c0, P), logs = {};

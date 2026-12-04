@@ -163,6 +163,20 @@ def cover_check(sb):
             f"của hook (“{first[:60]}”)", False)
 
 
+def cover_image_check(sb, made):
+    """Vòng 26: bìa chính phải có HÌNH (frame/clip/ảnh), không phải nền code dự phòng chỉ có chữ — ở lưới kênh và kết quả
+    tìm kiếm, "600 MPH?" trên nền trống không cho biết video nói về gì. made = thumbs.make_all()[0]."""
+    v, _ = cover_pick(sb)
+    row = next((m for m in made or [] if v and m.get("id") == v.get("id")), None)
+    if row is None:
+        return ("chưa dựng bìa", None)
+    src = str(row.get("bg_vertical") or "")
+    if src == "code":
+        return (f"bìa {row['id']} chỉ có chữ trên nền trống — đặt `thumbnail.variants[].frame` {{shot, u}} vào khoảnh khắc "
+                "có vật chính rồi chạy lại `--from thumbnails`", False)
+    return (f"đạt — bìa {row['id']} nền {src}", True)
+
+
 # ------------------------------------------------------------------ diễn viên
 def _humans(sb):
     """[(sid, loài, góc, trang phục)] cho mọi diễn viên rig người tả thực trong shot code."""

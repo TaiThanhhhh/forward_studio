@@ -40,6 +40,16 @@ const pal = L.palette;
 const P = JOB.params || {};
 
 // ---------- số ngẫu nhiên có hạt giống + easing ----------
+// vòng 26: in hoa giữ đơn vị sau số + µ ("≈ 3 m" không thành "3 M" = triệu, "µs" không thành "ΜS") — cùng danh sách
+// CASE_UNITS với vidlib/lang.py (tests/test_round26 đối chiếu), dài trước, phân biệt hoa/thường.
+const CASE_UNITS = ['km/h', 'kWh', 'mAh', 'kcal', 'MHz', 'GHz', 'kHz', 'µs', 'μs', 'µm', 'μm', 'mph', 'min', 'bpm', 'Hz',
+  'kW', 'dB', 'km', 'cm', 'mm', 'nm', 'ms', 'ns', 'ml', 'mL', 'kg', 'mg', 'g', 'm', 's', 'h'];
+const CAPS_KEEP = new RegExp(`(?<=\\d)(\\s?)(${CASE_UNITS.join('|')})(?![A-Za-z])|[µμ]`, 'g');
+export function caps(str) {
+  const s = String(str); let out = '', i = 0;
+  for (const m of s.matchAll(CAPS_KEEP)) { out += s.slice(i, m.index).toUpperCase() + m[0]; i = m.index + m[0].length; }
+  return out + s.slice(i).toUpperCase();
+}
 export const hash = (a, b = 0, c = 0) => {
   let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
@@ -337,7 +347,7 @@ function textImpl(str, x, y, o = {}) {
     console.warn('[text] giá trị hỏng trong chữ:', s); s = s.replace(/\b(NaN|undefined|null|-?Infinity)\b/g, '').replace(/\s{2,}/g, ' ').trim();
     if (!s) return { x0: x, y0: y, x1: x, y1: y, h: 0, lines: 0 };
   }
-  if (o.upper ?? (o.font === 'mono' ? T.monoUpper : T.upper)) s = s.toUpperCase();
+  if (o.upper ?? (o.font === 'mono' ? T.monoUpper : T.upper)) s = caps(s);
   let size = pxSize(o.size || 80);
   // look căn trái (swiss) mà beat đặt chữ đúng tâm khung (x = A.cx) không ghi align → ý là căn giữa;
   // căn trái từ tâm sẽ tràn mép phải (vd số khổng lồ của counter giant)
@@ -606,7 +616,7 @@ function makeCtx(f, n = N, p = P) {
   cur.f = f; cur.fs = fs; cur.drawK = 1;
   return { g, W, H, N: n, FPS, f, fs, t: f / FPS, u: f / Math.max(1, n - 1), pal, L, P: p, A, SAFE, GRID, E, EASE, MO, clamp, lerp, hash, noise, strSeed,
            col, shade, mix, draw, text, later, enter, icon, fmtNum, TAU, K: lookMod, media: MEDIA, kick: cur.kick,
-           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, fade: cur.fade ?? 1,
+           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1,
            // LEAD: mọi phần tử 'vào sớm' vài frame → frame 0 của shot đã có hình (cắt cứng không lộ frame đen)
            k: (f0, dur, stepped = true) => clamp(((stepped ? fs : f) + LEAD - f0) / Math.max(1, dur)) };
 }

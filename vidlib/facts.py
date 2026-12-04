@@ -140,14 +140,17 @@ def tier(src):
 
 
 def short_name(src):
-    """'NASA (2023)' — tên ngắn cho chip trên màn/mô tả."""
-    name = (src.get("publisher") or "").strip()
+    """'NASA (2023)' — tên ngắn cho chip trên màn/mô tả. Vòng 26: `short` (vd "NOAA NSSL") đi trước `publisher`; tên dài
+    bỏ phần trong ngoặc rồi cắt ở ranh giới từ (không bao giờ "Journal of the American Vet…")."""
+    name = (src.get("short") or src.get("publisher") or "").strip()
     if not name:
         d = domain(src.get("url") or "")
         stem = d.split(".")[-2] if d.count(".") >= 1 else ""
         name = stem.upper() if stem and len(stem) <= 5 else (d or src.get("title") or "")
     if len(name) > 28:
-        name = name[:27].rstrip() + "…"
+        name = re.sub(r"\s*\([^)]*\)", "", name).strip() or name
+    if len(name) > 28:
+        name = name[:28].rsplit(" ", 1)[0].rstrip(" ,;:·-") + "…"
     yr = src.get("year")
     return f"{name} ({yr})" if yr else name
 
@@ -346,10 +349,12 @@ def cite_for(sb, shot):
             from . import lang  # noqa: PLC0415
             pre = lang.copy("source_prefix")
             pre = pre if pre and pre != "source_prefix" else "Source"
-            lab = " · ".join(dict.fromkeys(names))[:60]
-            if k.get("status") == "estimate":
-                lab += " · est."
-            elif k.get("status") in ("disputed", "hypothetical"):
+            lab = ""
+            for nm in dict.fromkeys(names):                  # chỉ ghép trọn tên (không cắt giữa chữ)
+                if lab and len(lab) + 3 + len(nm) > 60:
+                    break
+                lab = f"{lab} · {nm}" if lab else nm
+            if k.get("status") in ("disputed", "hypothetical"):   # vòng 26: "est." bỏ — dấu ≈ nằm trên chính con số
                 lab += f" · {k['status']}"
             return f"{pre}: {lab}"
     return None
@@ -400,11 +405,24 @@ def report_md(sb, issues):
 
 
 class CiteChip:
-    """Chip nguồn hậu kỳ (mọi engine): giữa đáy sân khấu (Zone B) và dải phụ đề (Zone C), mờ vào/ra theo shot."""
+    """Chip nguồn hậu kỳ (mọi engine): giữa đáy sân khấu (Zone B) và dải phụ đề (Zone C).
+    Vòng 26 (khán giả: chip thường trực suốt video thành dòng chữ thứ ba đè nhãn/phụ đề): mỗi chuỗi nguồn hiện MỘT lần ở
+    shot đầu tiên trích nó, ~`facts.chip_sec` giây; shot mở đầu chờ hết câu hook (`facts.chip_hook_delay`) mới hiện."""
 
     def __init__(self, sb, w=None, h=None):
-        from .common import H, W  # noqa: PLC0415
+        from .common import FPS, H, W  # noqa: PLC0415
         self.sb, self.w, self.h, self._cache = sb, w or W, h or H, {}
+        cfg = _cfg()
+        self.dur = max(12, round(float(cfg.get("chip_sec", 2.6)) * FPS))
+        self.hook_at = round(float(cfg.get("chip_hook_delay", 2.5)) * FPS)
+        shots = [s for s in (sb or {}).get("shots") or [] if isinstance(s, dict)]
+        self.hook = shots[0].get("id") if shots else None
+        self.first, seen = {}, set()
+        for s in shots:                                     # O(shot): chuỗi nguồn → shot đầu tiên trích nó
+            t = cite_for(sb, s)
+            if t and t not in seen:
+                seen.add(t)
+                self.first[s.get("id")] = t
         grid = channel().get("layout_grid") or {}
         st, cap = (grid.get("stage") or [390, 1240])[1], (grid.get("captions") or [1340, 1460])[0]
         self.cy = int((st + cap) / 2) if cap > st else st + 40
@@ -426,10 +444,12 @@ class CiteChip:
         return im
 
     def draw(self, img, shot, i, n):
-        text = cite_for(self.sb, shot)
+        text = self.first.get((shot or {}).get("id"))
         if not text or n <= 0:
             return img
-        k = min(1.0, max(0.0, (i - 6) / 8.0)) * min(1.0, max(0.0, (n - 1 - i) / 6.0))
+        s0 = max(6, self.hook_at) if shot.get("id") == self.hook else 6
+        end = min(n - 1, s0 + self.dur)
+        k = min(1.0, max(0.0, (i - s0) / 8.0)) * min(1.0, max(0.0, (end - i) / 8.0))
         if k <= 0.01:
             return img
         sp = self._sprite(text)

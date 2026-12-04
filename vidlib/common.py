@@ -370,18 +370,24 @@ def spoken_syllables(text):
     return total
 
 
-GLYPH_SUB = {"→": "-", "←": "-", "↑": "^", "×": "x", "…": "...", "—": "-", "–": "-", "“": '"', "”": '"'}
+GLYPH_SUB = {"→": "-", "←": "-", "↑": "^", "×": "x", "…": "...", "—": "-", "–": "-", "“": '"', "”": '"',
+             "μ": "µ", "µ": "u"}   # vòng 26: mu Hy Lạp → dấu micro Latin-1 → "u" nếu font thiếu
 
 
 def glyph_safe(text, fnt):
     """Thay ký tự font không có (vd '→' trong Be Vietnam Pro) để không bị hổng chữ."""
     out = []
     for ch in text or "":
-        if ch.isspace() or ch.isalnum():
+        if ch.isspace() or (ch.isascii() and ch.isalnum()):   # vòng 26: chữ ngoài ASCII (µ, Μ…) cũng phải có glyph
             out.append(ch)
             continue
-        bbox = fnt.getmask(ch).getbbox()
-        out.append(ch if bbox else GLYPH_SUB.get(ch, ""))
+        if fnt.getmask(ch).getbbox():
+            out.append(ch)
+            continue
+        sub = GLYPH_SUB.get(ch, "")
+        if len(sub) == 1 and not sub.isascii() and not fnt.getmask(sub).getbbox():
+            sub = GLYPH_SUB.get(sub, "")                         # thay thế cũng thiếu glyph → bậc kế (μ → µ → u)
+        out.append(sub)
     return "".join(out)
 
 

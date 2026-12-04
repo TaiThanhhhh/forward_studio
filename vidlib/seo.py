@@ -186,8 +186,10 @@ def title_hashtags(title, pool, override=None):
     """Vòng 26 — tiêu đề YouTube = tiêu đề gốc + 1–2 hashtag ở cuối. Trả (tiêu đề cuối, [hashtag đã chọn]).
 
     `pool` = hashtag của video theo thứ tự người viết; `override` = `publish.youtube_shorts.title_hashtags` (danh sách thay
-    pool; `[]`/`False` = tắt). Ưu tiên hashtag thêm được một từ CHƯA có trong tiêu đề (mở thêm một đường tìm kiếm), giữ thứ
-    tự người viết. Lọc theo danh sách cho phép (`TITLE_TAG`), bỏ #shorts và tên trong `brand_blocklist`. Hết chỗ
+    pool; `[]`/`False` = tắt). Giữ thứ tự người viết (cụ thể trước), hashtag chung chung (`seo.title_hashtags.generic`:
+    #Science, #Tech, #Fitness…) xuống cuối — vòng 26, khán giả khó tính: tag theo đúng chủ đề (#Hail, #Cats) khớp cái người
+    ta gõ, tag chung không mang tới trang hashtag nào. Lọc theo danh sách cho phép (`TITLE_TAG`), bỏ #shorts và tên trong
+    `brand_blocklist`. Hết chỗ
     (`seo.title_hashtags.max_total_chars`) thì bớt hashtag — không bao giờ cắt tiêu đề gốc. Tiêu đề đã có '#' giữ nguyên.
     O(len(pool) · len(brand_blocklist))."""
     from .qareport import YT_ONLY_TAGS  # noqa: PLC0415 — một danh sách #shorts duy nhất
@@ -198,7 +200,7 @@ def title_hashtags(title, pool, override=None):
         return title, []
     block = {re.sub(r"[^a-z0-9]", "", str(b).lower()) for b in _cfg().get("brand_blocklist") or []} - {""}
     display = {str(k).lower(): str(v) for k, v in (cfg.get("display") or {}).items()}
-    have = {_stem(w) for w in words(title)}
+    generic = {str(g).lower() for g in cfg.get("generic") or []}
     seen, cand = set(), []
     for raw in src:
         tag = str(raw or "").strip().lstrip("#")
@@ -207,8 +209,8 @@ def title_hashtags(title, pool, override=None):
             continue
         seen.add(low)
         shown = display.get(low) or (tag[:1].upper() + tag[1:] if tag.islower() else tag)
-        cand.append((_stem(low) in have, shown))
-    cand.sort(key=lambda c: c[0])                           # sort ổn định: hashtag mang từ mới lên trước
+        cand.append((low in generic, shown))
+    cand.sort(key=lambda c: c[0])                           # sort ổn định: tag cụ thể (theo thứ tự người viết) trước
     tags = [t for _, t in cand][:max(0, int(cfg.get("count", 2)))]
     limit = min(int(cfg.get("max_total_chars", 80)), TITLE_MAX)
     while tags and len(title) + sum(len(t) + 2 for t in tags) > limit:

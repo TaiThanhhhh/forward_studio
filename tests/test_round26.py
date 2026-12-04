@@ -15,7 +15,8 @@ def _sb(titles=("Why Does Toast Fall Butter Side Down?",), hashtags=("physics", 
 
 def _cfg(**over):
     base = {"brand_blocklist": ["veritasium", "ted ed"],
-            "title_hashtags": {"enabled": True, "count": 2, "max_total_chars": 80, "display": {"aiart": "AIArt"}}}
+            "title_hashtags": {"enabled": True, "count": 2, "max_total_chars": 80, "display": {"aiart": "AIArt"},
+                               "generic": ["science", "tech"]}}
     base["title_hashtags"].update(over)
     return base
 
@@ -26,10 +27,12 @@ class TitleHashtags(unittest.TestCase):
         with mock.patch.object(seo, "_cfg", return_value=_cfg(**over)):
             return seo.title_hashtags(title, pool, override)
 
-    def test_prefers_new_words_and_keeps_writer_order(self):
+    def test_specific_tags_first_generic_last(self):
         t, tags = self._t("Why Does Toast Fall Butter Side Down?", ["physics", "science", "toast"])
-        self.assertEqual(tags, ["Physics", "Science"])                      # "toast" đã có trong tiêu đề → xuống cuối
-        self.assertEqual(t, "Why Does Toast Fall Butter Side Down? #Physics #Science")
+        self.assertEqual(tags, ["Physics", "Toast"])                        # "science" chung chung → xuống cuối
+        self.assertEqual(t, "Why Does Toast Fall Butter Side Down? #Physics #Toast")
+        self.assertEqual(self._t("How Does Hail Form?", ["hail", "weather"])[1], ["Hail", "Weather"])   # tag theo chủ đề giữ
+        self.assertEqual(self._t("X Title", ["tech", "science"])[1], ["Tech", "Science"])   # chỉ có tag chung → vẫn dùng
 
     def test_display_case_and_camel_case_kept(self):
         _, tags = self._t("Why Can't AI Draw Hands?", ["aiart", "EverydayPhysics"])
@@ -67,10 +70,10 @@ class TitleHashtags(unittest.TestCase):
             rows = {lab: ok for lab, ok, _ in seo.checks(sb)}
             text = lean.post_md(tmp, sb)
         self.assertEqual(yt["base_titles"][0], "Why Does Toast Fall Butter Side Down?")
-        self.assertEqual(yt["titles"][0], "Why Does Toast Fall Butter Side Down? #Physics #Science")
+        self.assertEqual(yt["titles"][0], "Why Does Toast Fall Butter Side Down? #Physics #Toast")
         self.assertEqual(body["title"], yt["titles"][0])                     # upload dùng đúng tiêu đề đã ghép
         self.assertTrue(rows["tiêu đề 30–60 ký tự"])                         # kiểm SEO đo trên tiêu đề gốc
-        self.assertIn("1. Why Does Toast Fall Butter Side Down? #Physics #Science  _(search)_", text)
+        self.assertIn("1. Why Does Toast Fall Butter Side Down? #Physics #Toast  _(search)_", text)
         self.assertTrue(text.startswith("# Why Does Toast Fall Butter Side Down?\n"))   # H1 = tiêu đề gốc
 
     def test_policy_counts_title_tags_and_flags_template_pairs(self):
@@ -79,7 +82,7 @@ class TitleHashtags(unittest.TestCase):
         hist = [(f"v{i}", _sb(titles=(f"Why Thing {i} Breaks Apart",))) for i in range(6)]
         with mock.patch.object(seo, "_cfg", return_value=_cfg()):
             out = policy.lint(me, None, hist)
-            self.assertTrue(any(i["code"] == "template" for i in out))       # 6/6 video trước cùng #Physics #Science
+            self.assertTrue(any(i["code"] == "template" for i in out))       # 6/6 video trước cùng #Physics #Toast
             out = policy.lint(me, None, hist[:2])
             self.assertFalse(any(i["code"] == "template" for i in out))
             many = _sb(hashtags=[f"tag{i}" for i in range(14)] + ["physics"], title_hashtags=["Extra"])
@@ -158,6 +161,81 @@ class BoardCaptionsFile(unittest.TestCase):
             with open(os.path.join(tmp, "_parts", "captions.json"), encoding="utf-8") as fh:
                 got = json.load(fh)
         self.assertEqual(got, {"vo": {"lines": vo["lines"]}, "preset": "studio_clean", "style": "x"})
+
+
+class ViewerReviewToolFixes(unittest.TestCase):
+    """Vòng 26 — lỗi tầng tool mà người xem khó tính thấy lặp ở ≥ 2 video."""
+
+    def _chip_sb(self):
+        jav = "Journal of the American Veterinary Medical Association"
+        return {"sources": [{"id": "S1", "publisher": jav, "year": 1987},
+                            {"id": "S2", "publisher": "NOAA National Severe Storms Laboratory", "short": "NOAA NSSL"}],
+                "claims": [{"id": "K1", "text": "a", "source": "S1", "status": "estimate"},
+                           {"id": "K2", "text": "b", "source": "S2"}],
+                "shots": [{"id": "C01", "claims": ["K1"]}, {"id": "C02", "claims": ["K1"]}, {"id": "C03", "claims": ["K2"]}]}
+
+    def test_chip_once_per_source_short_and_never_cut_mid_word(self):
+        import numpy as np
+        from PIL import Image
+
+        from vidlib import facts
+        sb = self._chip_sb()
+        c1 = facts.cite_for(sb, sb["shots"][0])
+        self.assertEqual(c1, "Source: Journal of the American… (1987)")   # cắt ở ranh giới từ, không "est."
+        self.assertEqual(facts.cite_for(sb, sb["shots"][2]), "Source: NOAA NSSL")   # `short` đi trước publisher
+        chip = facts.CiteChip(sb, 1080, 1920)
+        self.assertEqual(sorted(chip.first), ["C01", "C03"])                 # C02 trích lại cùng nguồn → không hiện lại
+        black = Image.new("RGB", (1080, 1920))
+        lit = lambda shot, i, n: np.asarray(chip.draw(black, shot, i, n)).max()   # noqa: E731
+        self.assertEqual(lit(sb["shots"][0], 30, 200), 0)                    # hook: chờ hết câu mở đầu
+        self.assertGreater(lit(sb["shots"][0], 100, 200), 150)
+        self.assertEqual(lit(sb["shots"][2], 20 + chip.dur, 300), 0)         # chỉ ~2.6 s rồi tắt
+        self.assertEqual(lit(sb["shots"][1], 40, 200), 0)
+
+    def test_caps_keeps_units_in_python_and_js_lists_match(self):
+        import re
+
+        from vidlib import lang
+        self.assertEqual(lang.caps("≈ 3 m tall"), "≈ 3 m TALL")
+        self.assertEqual(lang.caps("+38 µs a day"), "+38 µs A DAY")
+        self.assertEqual(lang.caps("10.23 MHz, 4th floor, 10 minutes"), "10.23 MHz, 4TH FLOOR, 10 MINUTES")
+        with open(os.path.join("engines", "html", "core.js"), encoding="utf-8") as fh:
+            js = re.search(r"const CASE_UNITS = \[(.*?)\];", fh.read(), re.S).group(1)
+        self.assertEqual(re.findall(r"'([^']+)'", js), lang.CASE_UNITS)
+
+    def test_glyph_safe_checks_non_ascii_letters(self):
+        from vidlib.common import glyph_safe
+
+        class Font:                                         # font giả: thiếu glyph trong `missing`
+            def __init__(self, missing):
+                self.missing = set(missing)
+
+            def getmask(self, ch):
+                return mock.Mock(getbbox=lambda: None if ch in self.missing else (0, 0, 1, 1))
+        self.assertEqual(glyph_safe("38 Μs", Font({"Μ"})), "38 s")          # chữ ngoài ASCII cũng được kiểm glyph
+        self.assertEqual(glyph_safe("38 μs", Font({"μ"})), "38 µs")         # mu Hy Lạp → dấu micro Latin-1
+        self.assertEqual(glyph_safe("38 μs", Font({"μ", "µ"})), "38 us")    # cả hai thiếu → "u"
+
+    def test_reels_and_youtube_drop_tiktok_only_tags(self):
+        from vidlib import qareport
+        sb = {"title": "T", "shots": [], "publish": {
+            "youtube_shorts": {"titles": ["Why Muscles Shake"], "hashtags": ["workout", "gymtok"]},
+            "tiktok": {"caption": "Why your arm shakes #gymtok #learnontiktok",
+                       "hashtags": ["gymtok", "learnontiktok", "gym"]}}}
+        seo = qareport.platform_seo(sb)
+        self.assertNotIn("#gymtok", seo["instagram_reels"]["caption"])
+        self.assertEqual(seo["instagram_reels"]["hashtags"], ["gym"])
+        self.assertNotIn("gymtok", seo["youtube_shorts"]["hashtags"])
+        self.assertIn("gymtok", seo["tiktok"]["hashtags"])
+
+    def test_cover_without_image_blocks_the_gate(self):
+        from vidlib import qagate, retention
+        sb = {"thumbnail": {"variants": [{"id": "T1", "archetype": "big_number", "text": "600 MPH?"}]}, "shots": []}
+        val, ok = retention.cover_image_check(sb, [{"id": "T1", "bg_vertical": "code"}])
+        self.assertIs(ok, False)
+        self.assertEqual(qagate.level("hook ↔ bìa có hình (không phải nền trống)", ok), "red")
+        self.assertIs(retention.cover_image_check(sb, [{"id": "T1", "bg_vertical": "frame C05"}])[1], True)
+        self.assertIsNone(retention.cover_image_check(sb, [])[1])
 
 
 if __name__ == "__main__":

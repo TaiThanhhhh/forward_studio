@@ -361,10 +361,22 @@ def json_load(p):
 
 # ------------------------------------------------------------------ publish.md
 YT_ONLY_TAGS = frozenset({"shorts", "short", "ytshorts", "youtubeshorts"})
-TIKTOK_ONLY_TAGS = frozenset({"fyp", "foryou", "foryoupage", "tiktok", "tiktokviral"})
+TIKTOK_ONLY_TAGS = frozenset({"fyp", "foryou", "foryoupage", "tiktok", "tiktokviral", "learnontiktok"})
 
 
-def _clean_tags(raw, drop=()):
+def tiktok_only(tag):
+    """Tag chỉ có nghĩa trên TikTok: danh sách trên + họ "*tok" (#gymtok, #booktok, #learntok…). Vòng 26: caption Reels
+    chép từ TikTok từng mang #gymtok #learnontiktok sang Instagram."""
+    low = str(tag or "").lstrip("#").lower()
+    return low in TIKTOK_ONLY_TAGS or "tiktok" in low or (low.endswith("tok") and len(low) > 5)
+
+
+def _strip_tiktok_tags(text):
+    """Bỏ hashtag chỉ-TikTok nằm sẵn trong câu caption (khi Reels/YouTube mượn caption TikTok)."""
+    return re.sub(r"[ \t]*#(\w+)", lambda m: "" if tiktok_only(m.group(1)) else m.group(0), text or "").strip()
+
+
+def _clean_tags(raw, drop=(), no_tiktok=False):
     seen, out = set(), []
     drop_l = {d.lower() for d in drop}
     for t in raw or []:
@@ -372,7 +384,7 @@ def _clean_tags(raw, drop=()):
         if not s:
             continue
         low = s.lower()
-        if low in drop_l or low in seen:
+        if low in drop_l or low in seen or (no_tiktok and tiktok_only(low)):
             continue
         seen.add(low)
         out.append(s)
@@ -402,12 +414,12 @@ def platform_seo(sb):
     if _disc and _disc.lower() not in yt_desc.lower():
         yt_desc = f"{yt_desc}\n{_disc}".strip()
     yt_tags_src = yt_raw.get("hashtags") if yt_raw.get("hashtags") is not None else base_tags
-    yt_hashtags = _clean_tags(yt_tags_src, drop=TIKTOK_ONLY_TAGS)[:4]
+    yt_hashtags = _clean_tags(yt_tags_src, no_tiktok=True)[:4]
     if len(yt_hashtags) > 3 and yt_raw.get("hashtags") is None:
-        yt_hashtags = _clean_tags(base_tags, drop=YT_ONLY_TAGS | TIKTOK_ONLY_TAGS)[:3] or yt_hashtags[:3]
+        yt_hashtags = _clean_tags(base_tags, drop=YT_ONLY_TAGS, no_tiktok=True)[:3] or yt_hashtags[:3]
     yt_studio_tags = [str(x).strip() for x in (yt_raw.get("tags") or []) if str(x).strip()]
     if not yt_studio_tags:
-        yt_studio_tags = _clean_tags(base_tags, drop=YT_ONLY_TAGS | TIKTOK_ONLY_TAGS)[:8]
+        yt_studio_tags = _clean_tags(base_tags, drop=YT_ONLY_TAGS, no_tiktok=True)[:8]
     yt_pinned = (yt_raw.get("pinned_comment") or "").strip()
     from . import seo as seomod  # noqa: PLC0415 — vòng 26: 1–2 hashtag cuối tiêu đề, ghép MỘT lần ở đây cho mọi nơi dùng
     yt_base_titles = yt_titles
@@ -419,9 +431,9 @@ def platform_seo(sb):
     tt_search = (tt_raw.get("search_query") or "").strip()
     tt_comment = (tt_raw.get("comment_hook") or yt_pinned).strip()
 
-    ig_cap = (ig_raw.get("caption") or tt_cap or base_desc).strip()
+    ig_cap = _strip_tiktok_tags(ig_raw.get("caption") or tt_cap or base_desc)
     ig_tags_src = ig_raw.get("hashtags") if ig_raw.get("hashtags") is not None else tt_hashtags
-    ig_hashtags = _clean_tags(ig_tags_src, drop=YT_ONLY_TAGS | TIKTOK_ONLY_TAGS)[:5]
+    ig_hashtags = _clean_tags(ig_tags_src, drop=YT_ONLY_TAGS, no_tiktok=True)[:5]
 
     return {
         "youtube_shorts": {

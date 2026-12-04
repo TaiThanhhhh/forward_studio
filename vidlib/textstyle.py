@@ -15,6 +15,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from . import lang
 from .common import FONT_DIR, ROOT, StudioError, color, glyph_safe
 
 STYLES_DIR = os.path.join(ROOT, "styles")
@@ -152,7 +153,7 @@ def render(text, style_name, size, role="main", fill_override=None):
     sr = st.get("sfx_role") or {}
     size = int(size * (sr.get("size_mult", 1.3) if sfx else 1.0))
     fnt = style_font(st["font"], size, st.get("variation"))
-    txt = text.upper() if st.get("uppercase") else text
+    txt = lang.caps(text) if st.get("uppercase") else text
     txt = glyph_safe(txt, fnt)
     fill = color(fill_override or (sr.get("fill") if sfx and sr.get("fill") else st["fill"]))
     stroke = int(st.get("stroke") or 0)
@@ -255,7 +256,7 @@ def fit_size(text, style_name, max_w, role="main", base=None):
     st = load_style(style_name)
     size = int(base or st["size"])
     mult = (st.get("sfx_role") or {}).get("size_mult", 1.3) if role == "sfx" else 1.0
-    txt = text.upper() if st.get("uppercase") else text
+    txt = lang.caps(text) if st.get("uppercase") else text
     while size > 40:
         f = style_font(st["font"], int(size * mult), st.get("variation"))
         if f.getlength(txt) <= max_w:

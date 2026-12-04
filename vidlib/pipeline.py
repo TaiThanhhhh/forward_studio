@@ -1087,6 +1087,8 @@ class Run:
         checks.update(p_rows)
         from . import retention  # noqa: PLC0415 — vòng 23: hook / kịch bản giữ chân / diễn viên đa dạng (chặn đỏ)
         checks.update(retention.checks(self.csb, self.slug, info["duration"]))
+        checks["hook ↔ bìa có hình (không phải nền trống)"] = retention.cover_image_check(
+            self.csb, getattr(self, "thumbs", []))
         rows = qagate.classify(checks)
         self.gate = qagate.summary(rows)
         segs = [s for s in self.tl["segments"] if s["sid"] != "OUTRO"]

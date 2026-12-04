@@ -179,7 +179,7 @@ function factStamp(c0, P) {                           // câu chốt + cụm nh�
     draw(c) {
       if (P.kicker) c.text(P.kicker, c.A.cx, c.A.top + 38, { size: 32, font: 'mono', role: 'dim', k: c.k(1, 8), weight: 600, enter: 'type' });
       const topY = c.A.top + (P.kicker ? 86 : 26), botY = c.A.bottom - 44, iconH = P.icon ? 170 : 0;
-      const ef = P.em ? fitText(c, P.em.toUpperCase(), 0, [74, 62, 52], { maxW: 720, weight: 900, maxH: 130 }) : null;
+      const ef = P.em ? fitText(c, c.caps(P.em), 0, [74, 62, 52], { maxW: 720, weight: 900, maxH: 130 }) : null;
       const emReserve = ef ? ef.h + 108 : 0;
       const tf = fitText(c, P.text, c.A.cx, [96, 82, 70, 58, 48], { maxW: 860, lh: 1.08, maxH: Math.max(150, botY - topY - iconH - emReserve - 20) });
       const totalH = iconH + tf.h + emReserve, startY = topY + Math.max(0, (botY - topY - totalH) / 2);
@@ -189,7 +189,7 @@ function factStamp(c0, P) {                           // câu chốt + cụm nh�
         const k = c.k(fs0, 5, false), sc = c.lerp(2.4, 1, c.EASE.out(k)), y = Math.min(botY - ef.h / 2 - 22, b.y1 + 54 + ef.h / 2);
         if (k > 0) {
           c.g.save(); c.g.translate(c.A.cx, y); c.g.rotate(-0.1); c.g.scale(sc, sc); c.g.globalAlpha *= Math.min(1, k * 2);
-          const t = c.text(P.em.toUpperCase(), 0, -(ef.b.y0 + ef.b.y1) / 2, { size: ef.size, role: 'hot', enter: 'none', quiet: k < 1, maxW: 720, weight: 900 });
+          const t = c.text(c.caps(P.em), 0, -(ef.b.y0 + ef.b.y1) / 2, { size: ef.size, role: 'hot', enter: 'none', quiet: k < 1, maxW: 720, weight: 900 });
           c.g.strokeStyle = c.col('hot'); c.g.lineWidth = 9; c.g.strokeRect(t.x0 - 32, t.y0 - 22, t.x1 - t.x0 + 64, t.y1 - t.y0 + 42);
           c.g.restore();
         }
@@ -2138,7 +2138,7 @@ function meter(c0, P) {                               // đồng hồ vật lý:
 // ================= VÒNG 13 — 3 beat điện ảnh cao cấp (dossier · xray_cutaway · hero_stat) =================
 function wrapLinesPx(c, str, size, maxW, o = {}) {
   const g = c.g, T = c.L.type;
-  const s = (o.upper ?? (o.font === 'mono' ? T.monoUpper : T.upper)) ? String(str).toUpperCase() : String(str);
+  const s = (o.upper ?? (o.font === 'mono' ? T.monoUpper : T.upper)) ? c.caps(str) : String(str);
   g.save();
   g.font = `${o.weight || T.weight || 700} ${Math.round(size)}px "${o.font === 'mono' ? 'StyleMono' : 'StyleFont'}", sans-serif`;
   if ('letterSpacing' in g) g.letterSpacing = `${(o.track ?? (o.font === 'mono' ? 0.04 : T.track || 0)) * size}px`;
@@ -2240,7 +2240,7 @@ function dossier(c0, P) {                              // thẻ hồ sơ lưu tr
       const kHi = c.EASE.snap(c.k(fHi, 14, false));
       if (hiRaw && hiInHead && kHi > 0) {
         const wInfo = wrapLinesPx(c, headline, hf.b.size || hf.size, headMaxW, { weight: 800 });
-        const sz = hf.b.size || hf.size, lh = sz * 1.12, target = (c.L.type.upper ? hiRaw.toUpperCase() : hiRaw);
+        const sz = hf.b.size || hf.size, lh = sz * 1.12, target = (c.L.type.upper ? c.caps(hiRaw) : hiRaw);
         let drewHi = false;
         wInfo.lines.forEach((ln, li) => {
           const idx = ln.toLowerCase().indexOf(target.toLowerCase());
@@ -2312,7 +2312,7 @@ function dossier(c0, P) {                              // thẻ hồ sơ lưu tr
         const ks = c.k(fStamp, 6, false);
         if (ks > 0) {
           const isNeg = /busted|false|myth|debunk|warning|fail|danger/i.test(stamp);
-          const sRole = isNeg ? 'hot' : (P.role || 'accent'), stTxt = stamp.toUpperCase();
+          const sRole = isNeg ? 'hot' : (P.role || 'accent'), stTxt = c.caps(stamp);
           const stMaxW = (cardW - padX * 2) * 0.36;
           const sf = fitText(c, stTxt, 0, [30, 25, 21], { font: 'mono', weight: 900, maxW: stMaxW, maxH: 46 });
           const sw = (sf.b.x1 - sf.b.x0) + 34, sh = (sf.b.y1 - sf.b.y0) + 18;
@@ -2810,7 +2810,7 @@ function chat_prompt(c0, P) {
         g.beginPath(); if (g.roundRect) g.roundRect(-240, -40, 480, 80, 12); else g.rect(-240, -40, 480, 80);
         g.fill(); g.stroke();
         g.restore();
-        c.text(String(P.verdict).toUpperCase(), cx, vy + 16, { size: 46, font: 'mono', role: P.verdict_role || 'hot', k: ks, enter: 'none', weight: 900, maxW: 440 });
+        c.text(c.caps(P.verdict), cx, vy + 16, { size: 46, font: 'mono', role: P.verdict_role || 'hot', k: ks, enter: 'none', weight: 900, maxW: 440 });
         curY = vy + 66;
       }
 

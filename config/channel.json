@@ -516,6 +516,9 @@
   "facts": {
     "_doc": "Sổ dữ kiện (vòng 21, vidlib/facts.py): claims + sources có cấu trúc; lint cảnh báo số liệu không nguồn, nguồn yếu, thiếu rào đón, tỉ lệ phi thực tế. onscreen_cite = chip 'Source: …' nhỏ giữa sân khấu và phụ đề ở shot có claim. web_search = brief --ai claude bật công cụ web search/fetch (Claude API), max_searches = trần lượt tìm.",
     "onscreen_cite": true,
+    "_doc_chip": "Vòng 26: chip hiện MỘT lần cho mỗi chuỗi nguồn (shot đầu tiên trích), chip_sec giây; shot mở đầu chờ chip_hook_delay giây. sources[].short = tên ngắn cho chip (vd 'NOAA NSSL').",
+    "chip_sec": 2.6,
+    "chip_hook_delay": 2.5,
     "web_search": true,
     "max_searches": 10,
     "max_fetches": 6
@@ -562,7 +565,7 @@
     ],
     "title_keyword_chars": 40,
     "title_hashtags": {
-      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags (ưu tiên hashtag mang từ chưa có trong tiêu đề). Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = [].",
+      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags theo thứ tự người viết, tag chung chung trong `generic` xuống cuối. Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = [].",
       "enabled": true,
       "count": 2,
       "max_total_chars": 80,
@@ -574,7 +577,9 @@
         "dna": "DNA",
         "cpu": "CPU",
         "gpu": "GPU"
-      }
+      },
+      "generic": ["science", "tech", "technology", "fitness", "gym", "health", "facts", "funfacts", "didyouknow",
+                  "education", "learn", "learning", "stem", "explained", "viral", "fyp", "trending"]
     },
     "tags_max_chars": 500,
     "category": {

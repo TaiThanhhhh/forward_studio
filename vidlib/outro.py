@@ -62,7 +62,7 @@ def shorts_drawer(sb, n_frames, first_frame=None):
     f_pre = font(46, "display")
     f_teaser = font(84, "display")
     f_follow = font(50, "display")
-    lines = wrap(teaser.upper(), f_teaser, 860)[:3]
+    lines = wrap(lang.caps(teaser), f_teaser, 860)[:3]
     loop = o.get("loop", cfg["loop"]) and first_frame is not None
     n_loop = 5 if loop else 0
 
