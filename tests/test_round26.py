@@ -135,5 +135,30 @@ class AnalyticsRound26(unittest.TestCase):
         self.assertIn("Viewers leave most around second", b)
 
 
+class BoardCaptionsFile(unittest.TestCase):
+    """Smoke vòng 26: dict VO mang mảng âm thanh numpy → render board ghi captions.json phải chỉ lấy mốc từ."""
+
+    def test_render_full_writes_only_word_timings(self):
+        import json
+
+        import numpy as np
+
+        from engines.board import render as brender
+
+        class Stop(Exception):
+            pass
+
+        vo = {"audio": np.zeros((4, 2), dtype="float32"), "sr": 48000, "lines": [{"text": "hi", "words": []}]}
+        with (tempfile.TemporaryDirectory() as tmp,
+              mock.patch.object(brender, "load", return_value={"frames": 30}),
+              mock.patch.object(brender.subprocess, "Popen", side_effect=Stop)):
+            with self.assertRaises(Stop):
+                brender.render_full("b.json", os.path.join(tmp, "v.mp4"), workers=1,
+                                    captions={"vo": vo, "preset": "studio_clean", "style": "x"})
+            with open(os.path.join(tmp, "_parts", "captions.json"), encoding="utf-8") as fh:
+                got = json.load(fh)
+        self.assertEqual(got, {"vo": {"lines": vo["lines"]}, "preset": "studio_clean", "style": "x"})
+
+
 if __name__ == "__main__":
     unittest.main()

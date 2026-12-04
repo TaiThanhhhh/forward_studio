@@ -98,8 +98,10 @@ def render_full(board_path, out, workers=0, crf=19, log=print, captions=None, ma
     cap_file = None
     if isinstance(captions, dict) and captions.get("preset") and captions["preset"] != "off" and captions.get("vo"):
         cap_file = os.path.join(tmp, "captions.json")
+        # tiến trình con chỉ cần mốc từ (`vo.lines`); dict VO còn mang mảng âm thanh numpy → không ghi được JSON
+        slim = {**captions, "vo": {"lines": captions["vo"].get("lines") or []}}
         with open(cap_file, "w", encoding="utf-8") as cf:
-            json.dump(captions, cf, ensure_ascii=False)
+            json.dump(slim, cf, ensure_ascii=False)
     bounds = [round(n * k / workers) for k in range(workers + 1)]
     t0 = time.time()
     procs = []

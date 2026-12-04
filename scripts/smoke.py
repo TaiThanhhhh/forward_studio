@@ -43,8 +43,10 @@ FLOW = {
 CASES = {
     "flowday": {
         "style": "chalk",
+        "cover": "ICE WATER?",
         "shots": [
-            shot("C01", "hook", 2.4, "[excited] A red-hot ball drops into ice water, and nothing touches it.", **FLOW),
+            shot("C01", "hook", 2.4,
+                 "[excited] A red-hot ball drops into ice water, and the water never touches it.", **FLOW),
             shot(
                 "C02",
                 "setup",
@@ -71,6 +73,7 @@ CASES = {
     },
     "board": {
         "style": "board-black",
+        "cover": "11 DAYS AWAKE",
         "assembly": "auto",
         "shots": [
             shot(
@@ -99,7 +102,7 @@ CASES = {
                 "C04",
                 "payoff",
                 2.6,
-                "His brain kept taking tiny naps.",
+                "Turns out, his brain kept taking tiny naps.",
                 **code(
                     "callout", title="Microsleeps", icon="brain", labels=[{"text": "Seconds long"}, {"text": "Eyes open"}]
                 ),
@@ -116,12 +119,13 @@ CASES = {
     },
     "three": {
         "style": "toon3d-lab",
+        "cover": "FEATHER = BALL?",
         "shots": [
             shot(
                 "C01",
                 "hook",
                 2.6,
-                "[excited] In a vacuum, a feather falls like a bowling ball.",
+                "[excited] In a vacuum, a feather falls just as fast as a bowling ball.",
                 **code("vacuum", beat="air"),
             ),
             shot(
@@ -138,12 +142,13 @@ CASES = {
     },
     "manim": {
         "style": "physics-diagram-black",
+        "cover": "STEEL BALL",
         "shots": [
             shot(
                 "C01",
                 "hook",
                 2.6,
-                "[excited] A steel ball loses most of its heat in seconds.",
+                "[excited] A steel ball loses most of its heat in just two seconds.",
                 **code(
                     "graph",
                     title="Cooling",
@@ -198,12 +203,13 @@ CASES = {
     },
     "html": {
         "style": "hud-black",
+        "cover": "HEART IN SPACE",
         "shots": [
             shot(
                 "C01",
                 "hook",
                 2.4,
-                "[excited] An astronaut's heart changes shape in space.",
+                "[excited] Why does an astronaut's heart change shape in space?",
                 **code("title", title="Heart in orbit", icon="heart", icon_role="hot", sub="It gets rounder"),
             ),
             shot(
@@ -254,8 +260,9 @@ def make(name, case):
         "language": "en",
         "voice": "auto",
         "outro": {"teaser": "Next test?", "enabled": True},
-        "thumbnail": {"variants": [{"id": "T1", "archetype": "vs", "text": "TEST?!", "scene": "a lab bench"}]},
-        **{k: v for k, v in case.items()},
+        # chữ bìa khớp lời hứa của hook (cổng giữ chân vòng 23)
+        "thumbnail": {"variants": [{"id": "T1", "archetype": "vs", "text": case["cover"], "scene": "a lab bench"}]},
+        **{k: v for k, v in case.items() if k != "cover"},
     }
     save_json(os.path.join(proj, "storyboard.json"), sb)
     return proj
@@ -292,6 +299,10 @@ def run(name, proj):
     if os.path.isdir(os.path.join(proj, "work", "board")):
         engines.add("board")
     tail = [ln for ln in out.splitlines() if ln.strip().startswith(("✖", "⚠", "Traceback")) or "Error" in ln][-6:]
+    qa = os.path.join(proj, "work", "qa.json")
+    if pr.returncode == 12 and os.path.exists(qa):       # cổng đỏ: ghi rõ dòng nào chặn
+        with open(qa, encoding="utf-8") as fh:
+            tail += [f"✖ cổng: {x}" for x in (json.load(fh).get("gate") or {}).get("red_items") or []]
     return {
         "case": name,
         "exit": pr.returncode,
@@ -330,7 +341,13 @@ def main(argv):
             L += ["", f"**{r['case']}**:"] + [f"- `{x.strip()[:200]}`" for x in r["notes"]]
     with open(os.path.join(ROOT, "qa", "smoke.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
-    return 0 if all(r["exit"] == 0 and r["stage"] == "done" for r in rows) else 1
+    return 0 if all(path_ok(r) for r in rows) else 1
+
+
+def path_ok(r):
+    """Smoke kiểm ĐƯỜNG DỰNG: xong hẳn, hoặc dựng hết rồi dừng ở cổng QA (exit 12). Storyboard mẫu 10–14 s không có sổ
+    dữ kiện/SEO thật nên cổng nội dung (facts, SEO, độ dài giữ chân) luôn đỏ — dòng chặn vẫn ghi trong qa/smoke.md."""
+    return (r["exit"] == 0 and r["stage"] == "done") or (r["exit"] == 12 and r["stage"] == "qa_failed")
 
 
 if __name__ == "__main__":

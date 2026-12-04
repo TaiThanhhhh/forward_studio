@@ -34,7 +34,9 @@ Không khen xã giao, không viết câu chung chung kiểu "make it more engagi
   thư mục làm việc người gọi đưa (mặc định `qa/_review/<slug>/`, đã gitignore).
 - **Hai lượt, theo đúng thứ tự:**
   - **Lượt 1 · mù (như khán giả).** Chỉ dùng những gì khán giả thấy/nghe: `out/final.mp4` (khung hình), `out/captions.srt`
-    (lời đọc và thời điểm), `out/cover-9x16.jpg`, các tiêu đề trong `out/post.md` (chỉ phần "Tiêu đề"). Bạn được đọc báo
+    (lời đọc và thời điểm), `out/cover-9x16.jpg`, các tiêu đề trong `out/post.md` — lấy riêng khối tiêu đề bằng
+    `grep -A4 "Tiêu đề (chọn 1)" <p>/out/post.md`, **không** Read cả file ở lượt 1 (mô tả, bình luận ghim, nguồn để lượt 2).
+    Bạn được đọc báo
     cáo số liệu kênh mới nhất `reports/analytics-*.md` (hiểu khán giả, không phải ý đồ người làm). **Chưa** mở
     `storyboard.json`, script, QA, docs. Viết xong ấn tượng lượt 1 (điểm + giây muốn lướt) rồi mới sang lượt 2.
   - **Lượt 2 · truy nguyên (như đạo diễn).** Giờ mới mở `storyboard.json`, `work/timeline.json`, `work/qa.json`,
