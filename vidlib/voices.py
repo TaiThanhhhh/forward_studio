@@ -138,11 +138,25 @@ def resolve(sb, slug):
     return v, f"giọng auto → {short(v)} ({why}; {len(rec)} video gần nhất: {', '.join(rec) or '—'})"
 
 
-def adaptive_speed(raw_wps):
+def vo_cfg(sb=None):
+    """Cấu hình lời đọc = channel.json → vo, ghi đè bởi style của video (styles/<id>.json → "vo"). Vòng 25: style Measured
+    Cinema đọc chậm hơn + khoảng thở bắt buộc giữa mọi câu (chủ kênh: "nhanh, gấp quá")."""
+    vc = dict(channel()["vo"])
+    style = (sb or {}).get("style_resolved") or (sb or {}).get("style")
+    if style:
+        try:
+            from . import textstyle  # noqa: PLC0415
+            vc.update((textstyle.load_style(style) or {}).get("vo") or {})
+        except Exception:  # noqa: BLE001
+            pass
+    return vc
+
+
+def adaptive_speed(raw_wps, vc=None):
     """atempo = nhịp mục tiêu / nhịp nói thật, kẹp [speed_min, speed_max]."""
     from . import lang  # noqa: PLC0415
 
-    vc = channel()["vo"]
+    vc = vc or channel()["vo"]
     if not vc.get("speed_auto", True) or not raw_wps:
         return float(vc.get("speed") or 1.0)
     target = float(vc.get("target_wps") or lang.pace())
@@ -155,7 +169,7 @@ def tempo_for(proj, sb, base):
     đều ra cùng nhịp kênh. Video cũ: giữ vo.speed cố định (không đổi timeline của video đã đăng)."""
     from . import lang  # noqa: PLC0415
 
-    vc = channel()["vo"]
+    vc = vo_cfg(sb)
     vr = sb.get("voice_resolved") or {}
     if not (vr and not vr.get("legacy") and vc.get("speed_auto", True)):
         return base, None
@@ -166,5 +180,5 @@ def tempo_for(proj, sb, base):
     if not raw:
         return base, None
     target = float(vc.get("target_wps") or lang.pace())
-    sp = adaptive_speed(raw)
+    sp = adaptive_speed(raw, vc)
     return sp, f"atempo {sp:.3f} (giọng nói {raw:.2f} từ/giây → mục tiêu {target})"

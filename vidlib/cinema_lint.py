@@ -1,0 +1,184 @@
+"""Vòng 25 — luật ⚙ của "Measured Cinema" (docs/ROUND25_PROMPT.md mục 3.1) thành kiểm tra tự động trên storyboard.
+
+Áp cho style có `"direction": "measured_cinema"` (styles/<id>.json). Style cũ: chỉ cảnh báo (không chặn) để dự án cũ
+chạy lại y hệt. Mỗi lỗi nói rõ sửa gì (tiếng Việt). Mã luật trong ngoặc vuông khớp mục 3.1: A1…A7, B1…B9, D1…D13.
+"""
+
+import re
+
+from . import textstyle
+
+HEDGES = re.compile(r"\b(may|might|maybe|could|perhaps|possibly)\b", re.I)
+FLOAT_TEXT = ("sign", "text")
+TRUTH_GHOST = ("myth", "hypothesis", "disputed")
+
+
+def _issue(level, where, msg):
+    return {"level": level, "where": where, "msg": msg}
+
+
+def is_direction(style):
+    try:
+        return (textstyle.load_style(style) or {}).get("direction") == "measured_cinema"
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _stage_params(sb, s):
+    """Params thật của shot stage (take: params chung của storyboard.takes)."""
+    c = s.get("code") or {}
+    p = c.get("params") or {}
+    if c.get("scene", "stage") != "stage" or (c.get("engine") not in (None, "three")):
+        return None
+    if p.get("take"):
+        t = ((sb.get("takes") or {}).get(p["take"])) or {}
+        return {**t, **{k: v for k, v in p.items() if k != "take"}}
+    return p if c.get("scene") == "stage" else None
+
+
+def _key_time(k):
+    return (k.get("shot") or "", k.get("u", k.get("t", 0)))
+
+
+def lint(sb):
+    style = sb.get("style_resolved") or sb.get("style")
+    strict = is_direction(style)
+    lvl = "error" if strict else "warn"
+    out = []
+    seen_takes = set()
+    shots = sb.get("shots") or []
+    first_id = shots[0]["id"] if shots else None
+    for s in shots:
+        if s.get("mode_resolved", s.get("mode")) != "code":
+            continue
+        c = s.get("code") or {}
+        if c.get("engine") == "html" and c.get("scene") == "scene" and strict:  # 2D cùng ngữ pháp (cảnh báo, không chặn)
+            hp = c.get("params") or {}
+            if hp.get("title") or hp.get("kicker"):
+                out.append(_issue("warn", s["id"], "[D8] tiêu đề slide ở đầu khung — đưa thành nhãn bám vật (labels[].of)."))
+            for lb in hp.get("labels") or []:
+                if isinstance(lb, dict) and not lb.get("of") and not lb.get("bubble"):
+                    out.append(_issue("warn", s["id"], f"[A5] nhãn '{lb.get('text', '')}' không neo vào vật nào (thêm of)."))
+            continue
+        p = _stage_params(sb, s)
+        if p is None:
+            continue
+        tid = (((s.get("code") or {}).get("params")) or {}).get("take")
+        if tid:
+            if tid in seen_takes:
+                continue
+            seen_takes.add(tid)
+        where = f"take {tid}" if tid else s["id"]
+        props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
+        # [D1] khoảng đen trống
+        if strict and p.get("set", "black") == "black" and not p.get("void_ok"):
+            out.append(
+                _issue(
+                    lvl,
+                    where,
+                    "[D1] set 'black' = khoảng đen trống. Dùng bối cảnh đêm thật (apartment_night | rain_street |"
+                    " gym | bedroom…) hoặc ghi void_ok: true nếu đây là 'lab void' có thiết kế ánh sáng.",
+                )
+            )
+        # [A5/D2] bảng/thẻ chữ trôi nổi
+        for pr in props:
+            if pr.get("type") in FLOAT_TEXT and not pr.get("diegetic"):
+                out.append(
+                    _issue(
+                        lvl,
+                        where,
+                        f"[A5] prop '{pr.get('id') or pr['type']}' là {pr['type']} trôi nổi (bảng chữ). Dùng "
+                        "lightlabel bám vật (of) hoặc ruler; biển gắn tường thật thì ghi diegetic: true.",
+                    )
+                )
+            if pr.get("type") == "lightlabel":
+                for ln in pr.get("lines") or [pr.get("text") or ""]:
+                    t = ln[0] if isinstance(ln, list) else str(ln)
+                    if len(t.split()) > 4 and not pr.get("readout"):
+                        out.append(
+                            _issue(
+                                "warn",
+                                where,
+                                f"[A5] nhãn '{t}' > 4 từ — nhãn bám vật nên ≤ 4 từ (phụ đề đã nói phần còn lại).",
+                            )
+                        )
+        # [A1] lầm tưởng: một lần, không ở khung đầu
+        for pr in props:
+            if pr.get("truth") != "myth":
+                continue
+            ons = [k for k in pr.get("keys") or [] if k.get("visible") is True]
+            if len(ons) > 1:
+                out.append(
+                    _issue(
+                        lvl,
+                        where,
+                        f"[A1] lầm tưởng '{pr.get('id')}' hiện {len(ons)} lần — chỉ một lần "
+                        "(lặp lại làm câu sai nghe đúng hơn).",
+                    )
+                )
+            starts_visible = pr.get("visible", True) is not False
+            if starts_visible and (not tid or (s["id"] == first_id)):
+                out.append(
+                    _issue(
+                        lvl,
+                        where,
+                        f"[A1] lầm tưởng '{pr.get('id')}' hiện ngay từ đầu (khung đầu/bìa). "
+                        "Đặt visible: false rồi bật bằng khoá.",
+                    )
+                )
+        # [A3] Marey ≤ 8 bóng
+        for pr in props:
+            mp = pr.get("marey")
+            if isinstance(mp, dict) and (mp.get("n") or 6) > 8:
+                out.append(_issue("warn", where, f"[A3] marey của '{pr.get('id')}' có {mp['n']} bóng — tối đa 8, bước đều."))
+        # [B3] Time Scalpel ≤ 2 (đoạn rate ≤ 0.1)
+        tk = [k for k in p.get("time") or [] if isinstance(k, dict)]
+        frozen, inside = 0, False
+        for k in tk:
+            slow = (k.get("rate", 1) or 0) <= 0.1
+            if slow and not inside:
+                frozen += 1
+            inside = slow
+        if frozen > 2:
+            out.append(
+                _issue(lvl, where, f"[B3] {frozen} đoạn đứng/chậm sâu (rate ≤ 0.1) — tối đa 2 để giữ giá trị khoảnh khắc.")
+            )
+        # [D3] rơi tuyến tính bằng khoá
+        for pr in props:
+            if pr.get("fall") or pr.get("body"):
+                continue
+            ys = [(k, (k.get("at") or [None, None])[1]) for k in pr.get("keys") or [] if isinstance(k.get("at"), list)]
+            for (_k0, y0), (k1, y1) in zip(ys, ys[1:]):
+                if y0 is not None and y1 is not None and y0 - y1 > 1.0 and (k1.get("ease") in (None, "linear", "smooth")):
+                    out.append(
+                        _issue(
+                            lvl,
+                            where,
+                            f"[D3] '{pr.get('id')}' rơi {y0 - y1:.1f} m bằng khoá ({k1.get('ease') or 'smooth'}) — "
+                            "vật rơi phải dùng fall {v_t} (lực cản) hoặc body (vật lý).",
+                        )
+                    )
+                    break
+        # [D5] máy đứng
+        if strict and not tid and not p.get("camera") and not (p.get("frame") or {}).get("dive"):
+            out.append(
+                _issue(
+                    "warn",
+                    where,
+                    "[D5] shot 3D không có đường máy (camera tự canh = đẩy nhẹ). Viết camera kể chuyện "
+                    "(follow/orbit/look_at) hoặc dùng take.",
+                )
+            )
+    # [A2] chữ rào đón trong lời đọc
+    sents = [x for s in shots for x in re.split(r"(?<=[.!?])\s+", s.get("vo") or "") if x.strip()]
+    hedges = sum(len(HEDGES.findall(x)) for x in sents)
+    if sents and hedges > max(1, len(sents) // 3 + 1):
+        out.append(
+            _issue(
+                "warn",
+                "script",
+                f"[A2] {hedges} chữ rào đón (may/might/could…) trong {len(sents)} câu — rào đón bằng lời làm "
+                "giảm tin tưởng hơn khoảng số; giữ ~1 chữ mỗi 3 câu, phần còn lại cho hình nói (dải bất định).",
+            )
+        )
+    return out

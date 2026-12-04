@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## 4.5.2 — 02/12/2026 · Lịch tuần 13–19/12 + mưa đá 3D + nhịp đọc chậm cho cả kênh
+
+- **Nhịp đọc cả kênh** (`channel.json → vo`): mục tiêu 2.7 từ/giây (trước 2.8), khoảng thở ≥ 300 ms giữa câu, Edge chậm 6%
+  (`edge_rate_delta`), atempo xuống tới 0.88; khoảng cảnh báo nhịp trong `voice.json` = 2.3–3.3. Style cinema vẫn chậm hơn (2.55).
+- **Nhãn nội dung tổng hợp**: `channel.json → publish_defaults.altered_content = true` (chủ kênh chọn "có" cho mọi video);
+  `publish.youtube_shorts.altered_content` trong storyboard vẫn ghi đè (`seo.altered_content`).
+- **Engine 3D**: prop `hailstone` (vỏ băng trong/đục lồng nhau, `grow` lớn dần, `cut` bổ múi thấy lớp, mặt ngoài sần) ·
+  set `rain_street` thêm `cloud_layers`, `cloud_gap`, `updraft` (vệt gió bốc lên trong mây dông).
+- **Video mới** (chờ chủ kênh duyệt, `projects/WEEK_2026-12-13.md`): `why-ai-draws-extra-fingers`,
+  `why-your-muscles-shake-on-the-last-reps`, `gps-satellite-clocks-run-fast-every-day`, `why-toast-falls-butter-side-down`
+  (2D, `scripts/week_2026_12_13.py`) · `how-does-hail-form-it-falls-up-first` (3D một cú máy, `scripts/round25_hail.py` —
+  đồng hồ câu chuyện được giải đúng để cú chạm đất rơi vào đúng frame).
+
+## 4.5.1 — 02/12/2026 · Vòng 25b: nhịp chậm lại, mỗi lúc một điều mới
+
+- Chủ kênh: "hơi nhanh, visual hơi khó hiểu, gấp quá". Đo được: lời đọc Edge chạy 3.4–4.2 từ/giây (mục tiêu kênh 2.8) vì
+  giọng Edge đọc nhanh (+3/+6%) mà atempo chỉ được giảm 8%.
+- Style có khối `vo` riêng (`voices.vo_cfg`): `cinema3d-night` đọc chậm hơn ngay ở Edge (−10%), nhịp mục tiêu 2.55 từ/giây,
+  atempo xuống tới 0.84, khoảng thở bắt buộc giữa MỌI câu (`pad_all_lines`). Video style khác giữ nguyên.
+- Hai thí điểm (`scripts/round25_pace.py`): các phần tử hiện lần lượt (thước → dải → mèo ma → chữ), nhãn ≤ 2 dòng và to hơn
+  (3.1% khung), ít bóng Marey, quay vòng 40° thay vì 80°, bỏ cú lao 150 m / 60 m (bay vừa đủ rồi cắt trên chuyển động),
+  video mưa chỉ còn hai cỡ giọt (to nhất / mưa phùn).
+
+## 4.5.0 — 02/12/2026 · Vòng 25: Measured Cinema — kể chuyện bằng máy quay, một thế giới, đúng vật lý, dữ liệu viết bằng ánh sáng
+
+- **Hướng của cả kênh** (chủ kênh chốt A1–A7): Truth Material · độ bất định hiện hình · Marey · thước thật · nhãn bám vật ·
+  ngã ba dự đoán · Controlled Twin; nhóm B = chuẩn tay nghề. Luật + nguồn nghiên cứu: `docs/VISUAL_BIBLE.md`.
+- **Engine 3D** (`engines/three/cinema.js`, look `cinema`, style `cinema3d-night`): set `apartment_night` (mặt tiền nhiều
+  tầng, cửa sổ có phòng thật nhờ interior mapping, ban công, cục nóng, cửa cuốn, phòng khám 3D sau kính, phố ướt, đèn
+  natri + nón sáng, thành phố xa, trăng) · `rain_street` (mưa nhiều tầng + mây) · mèo `feline` (thân liền xoắn lệch pha =
+  phản xạ lật mình, lông vỏ) · `raindrop` (hình theo đường kính, túi dù màng mỏng, vỡ) · `hand` · `lightlabel` (cỡ cố định
+  trên màn hình, tự lật bên, số đo sống `readout`) · `ruler` · `vector` (`drag_of` = lực cản ∝ v²) · `band` · `arc`.
+- **Cảnh `stage`**: `takes` + `clock` (nhiều shot một cú máy, nối khít frame) · đồng hồ câu chuyện `time` (slow-mo,
+  bullet-time; trình bày theo giờ màn hình) · camera `follow`/`orbit`/`look_at` + đường bám làm mượt · `fall` (lực cản giải
+  tích, tiếp đất tự sinh cue/kick/chớp/bụi) · `truth` · `marey` · `twin` (render kéo đôi theo scissor + đường nối) ·
+  `lights` bám vật · `dof {of, switch}`. Dự án cũ chạy y hệt.
+- **Engine 2D** (`scene`): `truth`, `marey`, `twin` cho diễn viên.
+- **Kiểm**: `vidlib/cinema_lint.py` (luật ⚙: bảng chữ trôi, khoảng đen, lầm tưởng một lần, rơi tuyến tính, ≤ 2 đứng hình,
+  chữ rào đón…) trong `linter.lint` · `adapter.stage_cinema_errors` · `scripts/round25_metrics.py` (khoảng đen, bảng chữ,
+  tiêu đề slide, máy di chuyển rõ) · brief có khối MEASURED CINEMA · `tests/test_round25.py`.
+- **Thí điểm**: dựng lại `cats-survive-higher-falls-better-or-do-they` và `why-raindrops-don-t-kill-us` theo một take.
+
 ## 4.4.1 — 30/11/2026 · Định hướng theo số liệu thật
 
 - Số liệu kênh (Data API, gần thời gian thực): video vật lý đời thường 30 giây ≈ 780 view/ngày, AI 33 giây ≈ 250,

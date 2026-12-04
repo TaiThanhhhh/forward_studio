@@ -536,3 +536,16 @@ kéo sub tốt, và gợi ý cho tuần sau. Chạy mỗi tuần; brief ý tư�
 
 Font: Be Vietnam Pro, Montserrat, Anton, Patrick Hand… (SIL OFL); FreeMono/FreeSerif Bold (GPL + font exception);
 Caladea Bold (Apache 2.0). Chi tiết: `docs/CREDITS.md`.
+
+## Vòng 25 — Measured Cinema (hướng hình của kênh)
+
+- **Là gì:** mỗi video là một cú máy quay ban đêm đi xuyên qua một nơi chốn thật; số liệu là chữ ánh sáng bám vào vật;
+  lầm tưởng hiện thành "bóng ma" kính rồi biến thành sự thật; vật rơi theo vật lý có lực cản. Luật đầy đủ:
+  `docs/VISUAL_BIBLE.md`; phác thảo bằng hình: trang "forward. Measured Cinema" (link trong file đó).
+- **Dùng thế nào:** chủ đề rơi/bay/mưa/con vật… `styles.plan` sẽ chọn `cinema3d-night`; hoặc ép `--style cinema3d-night`.
+  Storyboard 3D viết theo một `take` (thế giới chung + đường máy); ví dụ thật: `projects/cats-survive-higher-falls-better-or-do-they`
+  và `projects/why-raindrops-don-t-kill-us` (hoặc `scripts/round25_pilots.py` — nơi hai take được viết bằng Python).
+- **Thử nhanh không cần dự án:** `python scripts/round25_frames.py qa/round25/specs/test1.json` → ảnh ở `qa/round25/...`.
+- **Linter sẽ chặn** (style Measured Cinema): bảng chữ trôi nổi, khoảng đen trống, lầm tưởng hiện > 1 lần hoặc ở khung
+  đầu, vật rơi bằng khoá tuyến tính, > 2 lần đứng hình. Cảnh báo: nhãn > 4 từ, quá nhiều chữ "may/might".
+- **Giọng Edge TTS** (khi hết quota ElevenLabs): chạy với `TTS_PROVIDER=edge` để dùng lại giọng đã có trong cache.

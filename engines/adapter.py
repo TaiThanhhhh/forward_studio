@@ -230,6 +230,7 @@ def validate_three(scene, params):
         errs += stage_creature_errors(params)
         errs += stage_hybrid_errors(params)
         errs += stage_dive_errors(params)
+        errs += stage_cinema_errors(params)
     return errs
 
 
@@ -358,7 +359,78 @@ def creature_vocab():
     ali = src.split("export const ALIASES = {", 1)[1].split("\n};", 1)[0]
     return {"species": tuple(re.findall(r"^\s{2}(\w+): \{", body, re.M)),
             "aliases": dict(re.findall(r"(\w+): '(\w+)'", ali)),
-            "gaits": arr(src, "GAITS"), "exprs": arr(src, "EXPRS"), "hairs": arr(src, "HAIRS"), "sets": arr(psrc, "SETS")}
+            "gaits": arr(src, "GAITS"), "exprs": arr(src, "EXPRS"), "hairs": arr(src, "HAIRS"),
+            "sets": arr(psrc, "SETS") + cinema_sets()}
+
+
+def cinema_sets():
+    """Bối cảnh vòng 25 (engines/three/cinema.js → SET_BUILDERS)."""
+    import re  # noqa: PLC0415
+    with open(os.path.join(THREE_DIR, "cinema.js"), encoding="utf-8") as fh:
+        m = re.search(r"export const SET_BUILDERS = \{([^}]*)\}", fh.read())
+    return tuple(re.findall(r"(\w+):", m.group(1))) if m else ()
+
+
+TRUTHS = ("myth", "hypothesis", "disputed")
+
+
+def stage_cinema_errors(params):
+    """Vòng 25 — tham chiếu và dạng dữ liệu của Measured Cinema trong cảnh stage (lỗi → crash/hỏng hình lúc render)."""
+    p, errs = params or {}, []
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
+    ids = {pr.get("id") for pr in props if pr.get("id")}
+
+    def ref(where, v):
+        if v and v not in ids:
+            have = ", ".join(sorted(i for i in ids if i)) or "—"
+            errs.append(f"stage: {where} tham chiếu prop '{v}' không có (id có: {have}).")
+    for i, pr in enumerate(props):
+        tag = f"stage: prop '{pr.get('id') or pr.get('type') or i}'"
+        if "truth" in pr and pr["truth"] not in TRUTHS:
+            errs.append(f"{tag}: truth là {' | '.join(TRUTHS)} (chất liệu ma, A1).")
+        mp = pr.get("marey")
+        if mp is not None and not (isinstance(mp, dict) and (mp.get("n") is None or (num(mp["n"]) and 1 <= mp["n"] <= 10))
+                                   and (mp.get("step") is None or (num(mp["step"]) and mp["step"] > 0))):
+            errs.append(f"{tag}: marey là {{n 1..10, step frame > 0, from u, opacity}} (A3).")
+        fl = pr.get("fall")
+        if fl is not None and not (isinstance(fl, dict) and (fl.get("v_t") is None or (num(fl["v_t"]) and fl["v_t"] > 0))):
+            errs.append(f"{tag}: fall là {{u|t, v_t m/s > 0, g, floor, sfx}} (rơi có lực cản).")
+        if pr.get("type") == "lightlabel":
+            if not (pr.get("lines") or pr.get("text")):
+                errs.append(f"{tag}: lightlabel cần lines [..] hoặc text.")
+            if not pr.get("of") and not pr.get("at"):
+                errs.append(f"{tag}: lightlabel cần of (id prop để bám) hoặc at.")
+        if pr.get("of"):
+            ref(f"prop '{pr.get('id') or i}'.of", pr["of"])
+    for k in p.get("camera") or []:
+        if not isinstance(k, dict):
+            continue
+        ob = k.get("orbit") or {}
+        ref("camera.follow", k.get("follow"))
+        ref("camera.orbit.of", ob.get("of"))
+        ref("camera.look_at", k.get("look_at"))
+        if not ((k.get("pos") and (k.get("look") or k.get("look_at"))) or k.get("follow") or ob.get("of")):
+            errs.append("stage: mỗi khoá camera cần pos+look | pos+look_at | follow | orbit{of}.")
+    for k in p.get("time") or []:
+        if not (isinstance(k, dict) and num(k.get("rate", 1)) and k.get("rate", 1) >= 0):
+            errs.append("stage: time là [{u, rate ≥ 0}] (0 = đứng hình).")
+    tw = p.get("twin")
+    if tw is not None:
+        if not isinstance(tw, dict):
+            errs.append("stage: twin là {a: [ids], b: [ids], seam: [{u, x}]}.")
+        else:
+            for side in ("a", "b"):
+                for v in tw.get(side) or []:
+                    ref(f"twin.{side}", v)
+    d = p.get("dof")
+    if isinstance(d, dict):
+        ref("dof.of", d.get("of"))
+    for L in p.get("lights") or []:
+        if isinstance(L, dict):
+            ref("lights.follow", L.get("follow"))
+            ref("lights.look_at", L.get("look_at"))
+    return errs
 
 
 def stage_creature_errors(params):

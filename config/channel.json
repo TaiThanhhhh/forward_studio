@@ -150,8 +150,8 @@
     "speed": 1.04,
     "max_silence_ms": 260,
     "keep_silence_ms": 140,
-    "pre_payoff_pause_ms": 420,
-    "line_gap_min_ms": 160,
+    "pre_payoff_pause_ms": 520,
+    "line_gap_min_ms": 300,
     "start_by_frame": 6,
     "react_lead_frames": [
       0,
@@ -159,10 +159,12 @@
     ],
     "react_lead_default": 2,
     "speed_auto": true,
-    "speed_min": 0.92,
+    "speed_min": 0.88,
     "speed_max": 1.08,
-    "target_wps": 2.8,
-    "_doc_speed_auto": "Vòng 7b/12: mỗi video một giọng → atempo tự tính = target_wps / nhịp nói thật của bản TTS, kẹp [speed_min, speed_max] (giọng chậm/nhanh đều ra cùng nhịp ~3.0 wps). Chỉ áp cho video có voice_resolved; video cũ giữ speed cố định."
+    "target_wps": 2.7,
+    "_doc_speed_auto": "Vòng 7b/12: mỗi video một giọng → atempo tự tính = target_wps / nhịp nói thật của bản TTS, kẹp [speed_min, speed_max] (giọng chậm/nhanh đều ra cùng nhịp ~3.0 wps). Chỉ áp cho video có voice_resolved; video cũ giữ speed cố định.",
+    "edge_rate_delta": -6,
+    "_doc_pace_r25": "02/12/2026 chủ kênh: 'nhanh, gấp quá' → cả kênh đọc chậm hơn (≈2.7 từ/giây, khoảng thở ≥ 300 ms giữa câu, Edge chậm 6%). Style Measured Cinema còn chậm hơn (styles/cinema3d-night.json → vo)."
   },
   "audio": {
     "_doc": "Mức SFX tính theo đỉnh VO (dB âm = nhỏ hơn VO). Không có VO thì tham chiếu -6 dBFS.",
@@ -647,5 +649,9 @@
     },
     "_doc_mix": "Nhóm universe → tỉ lệ mục tiêu (E vật lý đời thường · CD AI/công nghệ · AB cơ thể/tập luyện)."
   },
-  "_doc_duration_30_11": "30/11/2026: số liệu kênh — hai video 30–33 giây dẫn đầu (≈ 780 và 250 view/ngày), video 40–54 giây chỉ 2–47 → video viral mặc định 24–36 giây; vai trò search dùng explainer 30–45 giây."
+  "_doc_duration_30_11": "30/11/2026: số liệu kênh — hai video 30–33 giây dẫn đầu (≈ 780 và 250 view/ngày), video 40–54 giây chỉ 2–47 → video viral mặc định 24–36 giây; vai trò search dùng explainer 30–45 giây.",
+  "publish_defaults": {
+    "_doc": "Chủ kênh chốt 02/12/2026: khai báo 'Altered or synthetic content' = Có cho mọi video (storyboard publish.youtube_shorts.altered_content ghi đè).",
+    "altered_content": true
+  }
 }

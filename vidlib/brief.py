@@ -44,6 +44,7 @@ def engine_help():
                f"this video or the channel's last videos; or pick one): {layouts}.")
     out.append('A beat the style engine lacks falls back to `html`. Force an engine with `"engine": "three|html|manim"`.')
     out.append(mix_help())
+    out.append(cinema_help())
     return "\n\n".join(out).replace("{{", "{").replace("}}", "}")
 
 
@@ -411,3 +412,37 @@ def ask(provider, prompt):
             raise StudioError("Gemini không trả về nội dung văn bản — thử lại hoặc đổi GEMINI_TEXT_MODEL.")
         return text
     raise StudioError(f"--ai {provider} không hỗ trợ (dùng claude hoặc gemini).")
+
+
+def cinema_help():
+    """Vòng 25 — ngữ pháp Measured Cinema cho brief (docs/ROUND25_PROMPT.md mục 3.1; luật ⚙ kiểm ở vidlib/cinema_lint)."""
+    return (
+        "**MEASURED CINEMA — the channel's direction (styles with direction \"measured_cinema\", e.g. `cinema3d-night`; "
+        "every other style follows the same grammar in its own medium).** Write ONE world and ONE camera journey, "
+        "not slides.\n"
+        "- One take: put the shared world in top-level `takes: {{\"T1\": {{set, set_opts, props, "
+        "camera, time, lights, dof}}}}` "
+        "and give each 3D shot `\"code\": {{\"engine\": \"three\", \"scene\": \"stage\", \"params\": "
+        "{{\"take\": \"T1\"}}}}`. "
+        "Keys may say `{{\"shot\": \"C03\", \"u\": 0.4}}` (u inside that shot, synced to the voice). Shots render "
+        "separately but join frame-exact. Real places at night: `set: apartment_night | rain_street` (never `black`).\n"
+        "- Story camera: camera keys `{{u, pos, look}}` | `{{u, follow: id, offset, look_offset}}` | "
+        "`{{u, orbit: {{of, r, az, el}}}}` | `{{u, pos, look_at: id}}`; move only for a reason (follow the subject, fall "
+        "with it, crane to reveal, pass a door exactly when the idea changes). Hook: something moves TOWARD the lens in "
+        "the first second.\n"
+        "- Story clock `time: [{{u, rate}}]` (0 = freeze while the camera keeps moving = bullet time, at most 2 per video, "
+        "only on the key physical moment). Visibility/reveal keys follow screen time, motion keys follow the story clock.\n"
+        "- Real motion: falling things use `fall: {{u|shot, v_t (m/s, sourced), floor}}` (drag law, automatic impact "
+        "cue/flash), never a linear y keyframe. Cat = `feline` (channels righting 0..1, spread, reach, flex, tuck_*); "
+        "water drop = `raindrop` (d mm gives the true shape; bag, burst; shape \"tear\" only as a myth); hand = `hand`.\n"
+        "- Data written in light, bound to things: `lightlabel {{of, offset, lines of at most 4 words, "
+        "readout {{of, unit}}}}` "
+        "(live speed from the fall model), `ruler {{from, to, ticks, labels}}` (true scale plus one everyday comparison), "
+        "`vector {{of, dir, drag_of}}`, `band {{x, y}}` (uncertainty range), `arc {{points}}` (prediction branches). "
+        "No `sign`/`text` boards, no headline strips.\n"
+        "- Truth material: `truth: myth|hypothesis|disputed` = ghost glass (a myth is shown once, never on the first "
+        "frame); `marey: {{n at most 8, step}}` = chronophotograph trail; `twin: {{a, b, seam}}` = same world, ONE variable "
+        "changed, a seam sweeps across (never \"VS\").\n"
+        "- Script: at most about 1 hedge word (may/might/could) per 3 sentences; show uncertainty as a `band` or a "
+        "spread of ghosts instead."
+    )

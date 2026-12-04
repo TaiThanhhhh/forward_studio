@@ -20,6 +20,8 @@ await Promise.all((JOB.fonts || []).map(async (f) => {
   const ff = new FontFace(f.family, `url(${f.url})`); await ff.load(); document.fonts.add(ff);
 }));
 
+// vòng 25: font chữ ánh sáng (nhãn/thước) — luôn nạp, rẻ
+try { const lf = new FontFace('LabelMono', 'url(/assets/fonts/RobotoMono-Variable.ttf)'); await lf.load(); document.fonts.add(lf); } catch (e) { /* thiếu font → dùng font style */ }
 window.stage = 'gl';
 const canvas = document.getElementById('c');
 canvas.width = W; canvas.height = H;
@@ -58,6 +60,10 @@ const LOOK3D = {
   retro90: { mat: 'gouraud', facet: 10, ink_px: 0, shadows: false, post: false, blob: 0.6, spec: 0.2, shine: 14, wrap: 0.35,
     ambient: 1, res_div: 3, upscale: 'bilinear', vi_blur: 0.5, aa: true, filter: 'bilinear', tex_px: 128, color_bits: 5,
     dither: 1, wobble: 0, affine: 0, text_hd: true, grain: 0.01 },
+  // vòng 25 — "Measured Cinema": vật liệu vật lý, env map ĐÊM dựng bằng code (đèn natri + trăng + quầng thành phố),
+  // không nét ink, ACES, bloom ngưỡng cao (chỉ đèn/cửa sổ/chữ ánh sáng toả), sương mũ, grain nhân theo độ sáng (đen vẫn #000).
+  cinema: { mat: 'physical', rough: 0.7, metal: 0, env: 0.85, env_kind: 'night', tm: 1, exposure: 1.05, ink_px: 0, grain: 0.02,
+    fog_exp: 0.012, post: { smaa: true, bloom: { intensity: 0.9, threshold: 0.82, radius: 0.6 }, ca: 0.0007 } },
   psx: { mat: 'gouraud', facet: 8, ink_px: 0, shadows: false, post: false, blob: 0.55, spec: 0, wrap: 0.15, ambient: 1,
     res_div: 4, upscale: 'nearest', aa: false, filter: 'nearest', tex_px: 64, color_bits: 5, dither: 1, wobble: 1,
     affine: 0.85, text_hd: true },
@@ -215,7 +221,11 @@ const mat = (k, o) => { const key = k + JSON.stringify(o || {}); return MATS[key
 
 // ---------- ink / normal-depth contract (giữ nguyên hợp đồng của kit) ----------
 const ndMat = new THREE.ShaderMaterial({
-  vertexShader: `varying vec3 vN; varying float vD; void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
+  vertexShader: `varying vec3 vN; varying float vD; void main(){ vec4 p = vec4(position,1.); vec3 nn = normal;
+    #ifdef USE_INSTANCING
+      p = instanceMatrix * p; nn = mat3(instanceMatrix) * nn;
+    #endif
+    vN = normalize(normalMatrix*nn); vec4 mv = modelViewMatrix*p; vD = -mv.z; gl_Position = projectionMatrix*mv; }`,
   fragmentShader: `varying vec3 vN; varying float vD; void main(){ vec3 n = normalize(vN); if(!gl_FrontFacing) n = -n; gl_FragColor = vec4(n*.5+.5, vD); }`,
   side: THREE.DoubleSide,
 });
@@ -316,7 +326,8 @@ if (SKY && typeof SKY === 'object') {
   skyDome.userData.ndSkip = true; skyDome.renderOrder = -10;
   scene.add(skyDome);
 }
-scene.fog = new THREE.Fog(C(ST.fog || ST.bg || '#000000'), LK.fog_near ?? ST.fog_near ?? 30, LK.fog_far ?? ST.fog_far ?? 120);
+scene.fog = (ST.fog_exp ?? LK.fog_exp) ? new THREE.FogExp2(C(ST.fog || ST.bg || '#000000'), ST.fog_exp ?? LK.fog_exp)
+  : new THREE.Fog(C(ST.fog || ST.bg || '#000000'), LK.fog_near ?? ST.fog_near ?? 30, LK.fog_far ?? ST.fog_far ?? 120);
 if (LK.shadows === false) { renderer.shadowMap.enabled = false; key.castShadow = false; }
 // env map "studio" dựng bằng code (softbox trắng + dải rim màu accent): kim loại/nhựa/kính cần thứ để phản chiếu
 // trên sân khấu đen. Nền vẫn đen (scene.background = null).
@@ -324,15 +335,24 @@ if ((LK.env ?? 0) > 0 && (LK.mat === 'standard' || LK.mat === 'physical')) {
   const es = new THREE.Scene();
   es.add(new THREE.Mesh(new THREE.BoxGeometry(12, 12, 12), new THREE.MeshBasicMaterial({ color: 0x030303, side: THREE.BackSide })));
   const ew = LK.env_wide ?? 1;          // kim loại: softbox to hơn → phản chiếu rộng, vật không chìm vào nền
+  const night = LK.env_kind === 'night';
   const panel = (w, h, col, k, pos) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w * ew, h * ew), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
     m.position.set(...pos); m.lookAt(0, 0, 0); es.add(m);
   };
+  if (night) {                                                      // đêm phố: trời xanh đen, quầng cam thành phố, đèn natri, trăng
+    panel(14, 6, '#0b1222', 1.0, [0, 5.8, 0]);
+    panel(12, 1.4, '#ff9a4a', 0.55, [0, 0.4, -5.8]); panel(12, 1.4, '#ff9a4a', 0.4, [0, 0.4, 5.8]);
+    panel(0.7, 0.4, '#ffb066', 9.0, [-3.2, 3.6, 3.0]); panel(0.7, 0.4, '#ffb066', 7.0, [3.6, 3.2, -2.6]); panel(0.6, 0.35, '#ffb066', 6.0, [0.5, 3.8, 4.4]);
+    panel(1.0, 1.0, '#cfdcff', 2.2, [-4.0, 4.6, -3.0]);
+    panel(10, 10, '#06070a', 0.6, [0, -5.5, 0]);
+  } else {
   panel(4.8, 3.2, '#fff6eb', 2.8, [-3.6, 3.4, 3.4]);                // softbox chính ấm (trước-trái-trên kiểu Fern/Blender)
   panel(6.4, 1.4, '#eef4ff', 1.25, [0, 5.6, 0.4]);                  // đèn trần studio rộng
   panel(1.2, 7.2, C(L.rim_color || 'accent'), 3.2, [4.2, 1.2, -3.5]); // dải rim màu accent phía sau
   panel(3.2, 2.2, '#d8e6ff', 0.65, [3.2, 0.7, 4.0]);                // fill lạnh bên phải tạo tương phản ấm/lạnh
   panel(5.0, 5.0, '#18202c', 0.45, [0, -4.5, 0]);                   // phản xạ sàn mềm giữ chi tiết gầm khối 3D
+  }
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(es, 0.025).texture; pm.dispose();
 }
@@ -388,13 +408,14 @@ const inkU = {
   tm: { value: LK.tm ? 1 : 0 }, expo: { value: LK.exposure ?? 1 }, bloom: { value: LK.bloom ?? 0 },
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
   grainRes: { value: new THREE.Vector2(W, H) }, grainQ: { value: 0 },   // retro: hạt theo lưới pixel thấp (grainQ = 1)
+  seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
 if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip của ảnh màu → cần mipmap của rtColor
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
@@ -433,6 +454,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), max(flash, 0.));
+    if (seamX >= 0.) { float dx = abs(vUv.x - seamX) * res.x; c = mix(c, vec3(.93,.95,1.), clamp(1.6 - dx, 0., 1.) * .95); c += vec3(.35,.4,.55) * exp(-dx * .18) * .25; }
     if (grain > 0.) c *= 1. + (hash(grainQ > .5 ? floor(vUv*grainRes) + .5 : vUv*res) - .5)*grain*5.;   // hạt nhân theo độ sáng: nền đen vẫn đen tuyền
     gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
@@ -541,7 +563,7 @@ const swapForNd = (on) => {
 // ---------- cảnh ----------
 const ctx = { THREE: T3, MO, P, CAST, PROPS, scene, world, camera, add, group, tbox, mat, toon, flat, C, glow, textPlane, textTexture,
   job: JOB, params: JOB.params || {}, N: JOB.frames, fps: JOB.fps || 30, rx, key, rim, hemi, look3d: LK, RAPIER: null,
-  lookTex, texPx: LK.tex_px ?? 256 };
+  lookTex, texPx: LK.tex_px ?? 256, labelFont: 'LabelMono', renderer };
 if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loadRapier(); }   // Rapier chỉ nạp khi cảnh cần
 window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
@@ -601,9 +623,22 @@ window.renderFrame = (f) => {
     renderer.setRenderTarget(RETRO.q); renderer.render(RETRO.qScene, fsCam);
     renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(RETRO.upScene, fsCam);
     if (RETRO.textHd && hid.length) textHdPass();
+  } else if (st.twin && st.twin.x > 0 && st.twin.x < 1) {
+    // vòng 25 (A7): CÙNG thế giới, CÙNG camera; nửa trái thấy nhóm a, nửa phải (từ đường nối) thấy nhóm b
+    const tw = st.twin, vis = (arr, v) => (arr || []).forEach((o) => { if (o) o.visible = v; });
+    vis(tw.b, false); vis(tw.a, true);
+    renderer.setRenderTarget(rtColor); renderer.setClearColor(bgCol, 1); renderer.clear(); renderer.render(scene, camera);
+    vis(tw.a, false); vis(tw.b, true);
+    const x0 = Math.round(tw.x * W);
+    // scissor của render target (áp khi setRenderTarget); blit MSAA cũng bị scissor cắt → nửa trái giữ nguyên lượt 1
+    rtColor.scissor.set(x0, 0, W - x0, H); rtColor.scissorTest = true; renderer.setRenderTarget(rtColor);
+    renderer.clear(); renderer.render(scene, camera);
+    rtColor.scissorTest = false; renderer.setRenderTarget(rtColor);
+    vis(tw.b, false); vis(tw.a, true);
   } else {
     renderer.setRenderTarget(rtColor); renderer.setClearColor(bgCol, 1); renderer.clear(); renderer.render(scene, camera);
   }
+  inkU.seamX.value = st.twin && st.twin.x > 0 && st.twin.x < 1 && st.twin.line !== false ? st.twin.x : -1;
   const D = st.dof || { focus: 5, cinf: 0 };
   // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
   if (inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
@@ -639,14 +674,15 @@ window.textBoxes = () => {
     if (!o.isMesh || o.userData.text === undefined) return;
     let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false;
     if (!vis) return;
-    o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, behind = false;
     for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
       v.set(x, y, z).applyMatrix4(o.matrixWorld).project(camera);
+      if (v.z > 1 || v.z < -1) behind = true;               // vòng 25: góc sau lưng máy/ngoài tầm → chiếu ngược, bỏ
       const px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H; x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py);
     }
     const img = o.material && o.material.map && o.material.map.image;          // texture phẳng (canvas) của chữ
     const tex = img && img.toDataURL ? img.toDataURL('image/png') : null;
-    if (x1 > 0 && y1 > 0 && x0 < W && y0 < H) out.push({ text: String(o.userData.text), box: [x0, y0, x1, y1], tex });
+    if (!behind && x1 > 0 && y1 > 0 && x0 < W && y0 < H) out.push({ text: String(o.userData.text), box: [x0, y0, x1, y1], tex });
   });
   return out;
 };

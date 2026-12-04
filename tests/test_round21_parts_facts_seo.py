@@ -263,14 +263,21 @@ class TestSeo(unittest.TestCase):
         sb["sources"] = [{"id": "S1", "publisher": "NIH", "year": 2023, "url": "https://www.nih.gov/x"}]
         pl = ytupload.build_payload(sb)
         st, sn = pl["body"]["status"], pl["body"]["snippet"]
-        self.assertIs(st["containsSyntheticMedia"], False)               # toàn shot code → không phải cảnh thật
+        # 02/12/2026: chủ kênh chốt "Altered or synthetic content = Có" cho mọi video (channel.json → publish_defaults)
+        self.assertIs(st["containsSyntheticMedia"], True)
         self.assertEqual(sn["categoryId"], "27")                         # chủ đề não/giấc mơ → Education
         self.assertIn("Sources: NIH (2023)", sn["description"])
         self.assertEqual(pl["body"]["localizations"]["es"]["title"], "¿Por qué soñamos?")
-        sb["shots"].append({"id": "C03", "vo": "x", "mode": "auto"})     # có clip Flow → chủ kênh phải quyết
-        pl2 = ytupload.build_payload(sb)
-        self.assertNotIn("containsSyntheticMedia", pl2["body"]["status"])
-        self.assertTrue(pl2["synthetic_undecided"])
+        from unittest import mock
+
+        from vidlib import common
+        no_default = {**common.channel(), "publish_defaults": {}}
+        with mock.patch.object(seo, "channel", lambda: no_default, create=True),                 mock.patch("vidlib.common.channel", lambda: no_default):
+            self.assertIs(ytupload.build_payload(sb)["body"]["status"]["containsSyntheticMedia"], False)   # toàn code
+            sb["shots"].append({"id": "C03", "vo": "x", "mode": "auto"})  # có clip Flow → chủ kênh phải quyết
+            pl2 = ytupload.build_payload(sb)
+            self.assertNotIn("containsSyntheticMedia", pl2["body"]["status"])
+            self.assertTrue(pl2["synthetic_undecided"])
 
 
 class _Blk(types.SimpleNamespace):

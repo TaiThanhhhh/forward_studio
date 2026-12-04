@@ -168,6 +168,10 @@ def altered_content(sb):
     want = (_pub(sb).get("youtube_shorts") or {}).get("altered_content")
     if isinstance(want, bool):
         return want
+    from .common import channel  # noqa: PLC0415
+    dflt = (channel().get("publish_defaults") or {}).get("altered_content")
+    if isinstance(dflt, bool):                         # chủ kênh chốt cho mọi video (02/12/2026: "có")
+        return dflt
     shots = [s for s in sb.get("shots") or [] if isinstance(s, dict)]
     if shots and all(s.get("code") or s.get("mode") == "code" for s in shots):
         return False                                   # toàn hoạt hình dựng bằng code: không phải cảnh thật

@@ -68,6 +68,26 @@
 //           slow push-in + small orbit, never static). frame: {elev deg, azim deg, margin 1.15, push 0.08, orbit 6,
 //           headroom 0.16, footroom 0.28 = bottom Zone C kept empty for auto-captions}. Backdrop props → "frame": false
 // kicks[]: [{t|u, a≈0.07}] 7-frame impact shake · cues[]: [{t|u, sfx}] · flash[]: [{t|u, frames}] · dof: {focus, cinf}
+// VÒNG 25 — "Measured Cinema" (engines/three/cinema.js):
+//   set: "apartment_night" (chung cư 10 tầng, ban công bay 1·3, phòng khám tầng trệt nhà bên phải, phố ướt, đèn natri)
+//        set_opts {floors, bays, bay_w, lit, balcony_bays, clinic_bay, clinic_text, lamps:[x], trees:[x], rain:{box,n}}.
+//        Mặt tiền tại z = 0 hướng +z; tầng k có sàn y = 0 (k=1) | 4.2 + (k-2)·3.0; bay b ở x = (b + 0.5 − bays/2)·bay_w.
+//      | "rain_street" (phố mưa + tầng mây ở set_opts.cloud_y, mặc định 160 m)
+//   props: feline{righting 0..1, twist_front, twist_rear, bend, tuck_front, tuck_rear, reach, spread, flex, tail, head_turn,
+//          ears_back, crouch} (mèo tỉ lệ thật; aliases cat3d) · hailstone{r, layers, grow 0..1, cut 0..1 (mở múi thấy lớp)}
+//          · raindrop{r (m hiển thị), d (mm), bag 0..1, burst 0..1,
+//          shape: tear|sphere} · hand{curl, skin, sleeve} · lightlabel{of, anchor, offset, lines:[txt|[txt,color]], size, reveal}
+//          · ruler{from, to, ticks, labels{i: txt}, side, size, reveal} · band{x:[x0,x1], y:[y0,y1], z, color}
+//          · arc{points, dash, width, color, reveal}
+//   mọi prop: truth: "myth"|"hypothesis"|"disputed" (chất liệu ma, A1) · marey: {n, step (frame), from (u), opacity} (A3)
+//            · fall: {u|t, v_t m/s, g, floor, sfx} (rơi có lực cản giải tích từ khoá đó; tiếp đất tự sinh cue + kick)
+//   camera key: {u, pos, look} | {u, follow: id, offset, look_offset, lag} | {u, orbit: {of, r, az, el, look_offset}}
+//               | {u, pos, look_at: id} — trộn được, nội suy giữa các key theo ease. dof: {of: id, cinf} = tự lấy nét.
+//   time: [{u, rate}] — đồng hồ câu chuyện (rate 0 = đứng hình, máy vẫn chạy = bullet-time). Khoá u của PROP tính theo
+//         thời gian thật trên màn hình rồi đổi qua đồng hồ câu chuyện (đừng đặt khoá prop bên trong đoạn đứng hình).
+//   clock: {offset, total, shots: {sid: [start, n]}} — do tool đặt cho shot thuộc một take (storyboard.takes): mọi u/t
+//          tính trên CẢ take, key có thể ghi {shot: "C03", u} → các shot render riêng nhưng nối khít (một cú máy).
+//   twin: {a: [ids], b: [ids], seam: [{u, x 0..1}] | x, line} — A7: cùng thế giới, nửa phải đường nối thấy nhóm b.
 // sfx: whoosh pop hit boom impact thud tick click riser ding thunk rumble crash scrape ting sting creak snap splash
 //      sizzle bubbles glitch sparkle heartbeat
 // PHYSICS (optional, real rigid bodies — Rapier, deterministic): drops, bounces, throws, collisions, toppling stacks look
@@ -87,16 +107,36 @@ import { simulate } from '../physics.js';
 import * as CR from '../creatures.js';
 import * as MODELS from '../models.js';
 import * as HYBRID from '../hybrid.js';
+import * as CIN from '../cinema.js';
 
 export function build(ctx, params) {
   const { THREE, MO, PROPS, CAST } = ctx;
   const N = ctx.N, FPS = ctx.fps || 30;
   const P = { set: 'black', props: [], fx: [], kicks: [], cues: [], flash: [], frame: {}, ...params };
   const pal = ctx.job.cast_palette || {};
-  const fOf = (k) => (k.u !== undefined ? k.u * (N - 1) : (k.t ?? 0) * FPS);
-  if (PROPS.SETS && !PROPS.SETS.includes(P.set)) throw new Error(`stage: set '${P.set}' không có (có: ${PROPS.SETS.join(', ')})`);
+  // ---- vòng 25: take (một cú máy qua nhiều shot) + đồng hồ câu chuyện (time_remap)
+  const TAKE = P.clock && P.clock.total ? P.clock : null;
+  const NT = TAKE ? Math.max(1, Math.round(TAKE.total)) : N, OFF = TAKE ? Math.round(TAKE.offset || 0) : 0;
+  const realF = (k) => {                                   // frame THẬT (toàn take) của một khoá
+    if (k.shot && TAKE && TAKE.shots && TAKE.shots[k.shot]) { const [s0, n] = TAKE.shots[k.shot]; return s0 + (k.u ?? 0) * Math.max(0, n - 1); }
+    return k.u !== undefined ? k.u * (NT - 1) : (k.t ?? 0) * FPS;
+  };
+  const TK = (P.time || []).map((k) => ({ f: realF(k), rate: Math.max(0, k.rate ?? 1) })).sort((a, b) => a.f - b.f);
+  const rateAt = (F) => {
+    if (F <= TK[0].f) return TK[0].rate;
+    for (let i = 0; i < TK.length - 1; i++) { const a = TK[i], b = TK[i + 1]; if (F <= b.f) return a.rate + (b.rate - a.rate) * (F - a.f) / Math.max(1e-6, b.f - a.f); }
+    return TK[TK.length - 1].rate;
+  };
+  const STab = new Float64Array(NT + 1);
+  if (TK.length) for (let F = 1; F <= NT; F++) STab[F] = STab[F - 1] + rateAt(F - 0.5);
+  const S = (F) => { if (!TK.length) return F; const c = Math.max(0, Math.min(NT, F)), i = Math.floor(c); return i >= NT ? STab[NT] : STab[i] + (STab[i + 1] - STab[i]) * (c - i); };
+  const SInv = (sf) => { if (!TK.length) return sf; let lo = 0, hi = NT; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (S(m) < sf) lo = m; else hi = m; } return hi; };
+  const NS = TK.length ? Math.ceil(S(NT - 1)) + 1 : NT;    // số frame câu chuyện
+  const fOf = (k) => S(realF(k));                          // khoá prop/vật lý/fx → frame câu chuyện
+  const isCinSet = Boolean(CIN.SET_BUILDERS[P.set]);
+  if (PROPS.SETS && !PROPS.SETS.includes(P.set) && !isCinSet) throw new Error(`stage: set '${P.set}' không có (có: ${PROPS.SETS.concat(Object.keys(CIN.SET_BUILDERS)).join(', ')})`);
   const SO = P.set_opts || {};
-  const BASE = PROPS.setBase ? PROPS.setBase(P.set, SO) : P.set === 'lab' ? 0.92 : 0;
+  const BASE = isCinSet ? 0 : PROPS.setBase ? PROPS.setBase(P.set, SO) : P.set === 'lab' ? 0.92 : 0;
   if (P.set === 'lab') PROPS.bench(ctx, { w: 3.4, d: 1.2, top: 0.92 });
 
   const deg = (v) => (v || 0) * Math.PI / 180;
@@ -228,6 +268,17 @@ export function build(ctx, params) {
     rock: (p) => ({ g: PROPS.rock(ctx, { r: p.r ?? 0.12, color: p.color, seed: p.seed ?? 3 }).g }),
     tree: (p) => ({ g: PROPS.tree(ctx, { h: p.h ?? 1.4, color: p.color }).g }),
     bush: (p) => ({ g: PROPS.bush(ctx, { r: p.r ?? 0.22, color: p.color }).g }),
+    // vòng 25 — Measured Cinema
+    feline: (p) => CIN.feline(ctx, p),
+    cat3d: (p) => CIN.feline(ctx, p),
+    raindrop: (p) => CIN.raindrop(ctx, p),
+    hailstone: (p) => CIN.hailstone(ctx, p),
+    hand: (p) => CIN.hand(ctx, p),
+    lightlabel: (p) => CIN.lightlabel(ctx, p),
+    vector: (p) => CIN.vectorArrow(ctx, p),
+    ruler: (p) => CIN.ruler(ctx, { ...p, from: p.from && [p.from[0], p.from[1] + BASE, p.from[2]], to: p.to && [p.to[0], p.to[1] + BASE, p.to[2]] }),
+    band: (p) => CIN.band(ctx, p),
+    arc: (p) => CIN.arc(ctx, { ...p, points: (p.points || []).map((q) => [q[0], q[1] + BASE, q[2]]) }),
     // Hybrid 2D trong 3D (WP-X)
     card2d: (p) => HYBRID.makeCard2D(ctx, p),
     multiplane: (p) => HYBRID.makeMultiplane(ctx, p),
@@ -249,20 +300,36 @@ export function build(ctx, params) {
   };
 
   // ---- dựng prop + chuẩn hoá keyframe
+  const TRUTHS = ['myth', 'hypothesis', 'disputed'];
   const items = P.props.map((p, i) => {
     const make = resolveMake(p);
     if (!make) throw new Error(`stage: prop type '${p.type}' không có (có: ${Object.keys(mk).join(', ')})`);
     const o = make(p);
+    if (p.truth && TRUTHS.includes(p.truth) && o.g) o.ghost = CIN.ghostify(ctx, o.g, p.truth, { opacity: p.truth_opacity, color: p.truth_color });
     const base = { at: p.at || [0, 0, 0], rot: p.rot || [0, 0, 0], scale: p.scale ?? 1, value: p.value, hot: p.hot, heat: p.heat, tilt: p.tilt,
-      pose: p.pose, text: p.text, visible: p.visible ?? true, opacity: p.opacity, expr: p.expr, armL: p.armL, armR: p.armR };
-    const keys = [{ f: 0, ...base }, ...(p.keys || []).map((k) => ({ ...k, f: fOf(k) }))].sort((a, b) => a.f - b.f);
-    return { p, o, keys, id: p.id || `${p.type}${i}` };
+      pose: p.pose, text: p.text, visible: p.visible ?? true, opacity: p.opacity, expr: p.expr, armL: p.armL, armR: p.armR,
+      ...(p.offset ? { offset: p.offset } : {}) };
+    const keys = [{ f: 0, fr: 0, ...base }, ...(p.keys || []).map((k) => ({ ...k, f: fOf(k), fr: realF(k) }))].sort((a, b) => a.f - b.f);
+    const keysR = [...keys].sort((a, b) => a.fr - b.fr);     // kênh trình bày (hiện/ẩn, viết chữ, độ mờ) chạy theo GIỜ MÀN HÌNH
+    // A3 vệt Marey: n bản sao mờ của chính prop, mỗi bản ở frame câu chuyện lùi `step`
+    const ghosts = [];
+    if (p.marey && o.g) {
+      const n = Math.max(1, Math.min(10, p.marey.n ?? 6)), op = p.marey.opacity ?? 0.5;
+      for (let k = 1; k <= n; k++) {
+        const o2 = make(p);
+        if (p.truth && TRUTHS.includes(p.truth)) CIN.ghostify(ctx, o2.g, p.truth, { opacity: (p.truth_opacity ?? 1) * 0.7 });
+        CIN.mareyify(o2.g, op * (1 - (k - 1) / (n + 0.5)));
+        ghosts.push({ o: o2, k });
+      }
+    }
+    return { p, o, keys, keysR, ghosts, id: p.id || `${p.type}${i}` };
   });
+  const byIdItem = Object.fromEntries(items.map((it) => [it.id, it]));
 
   const lerpV = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => MO.lerp(v, Array.isArray(b) ? b[i] : b, t)) : MO.lerp(a, b, t));
   // giá trị của thuộc tính tại frame f: nội suy giữa 2 key gần nhất CÓ thuộc tính đó (số/vector); chuỗi đổi bậc
-  const valueAt = (keys, prop, f) => {
-    const ks = keys.filter((k) => k[prop] !== undefined);
+  const valueAt = (keys, prop, f, fld = 'f') => {
+    const ks = keys.filter((k) => k[prop] !== undefined).map((k) => (fld === 'f' ? k : { ...k, f: k[fld] }));
     if (!ks.length) return undefined;
     if (f <= ks[0].f) {                                   // nhiều khoá cùng frame đầu (khoá gốc của prop + khoá u:0 của
       let j = 0;                                          // kịch bản) → khoá viết SAU thắng: {u:0, visible:false} ẩn thật
@@ -287,7 +354,24 @@ export function build(ctx, params) {
     return { at: [at[0], at[1] + BASE, at[2]], rot, sc: Array.isArray(sc) ? sc : [sc, sc, sc], vis: vis !== false };
   };
   // nhân vật: bảng pha/tốc độ/hướng/dáng tính MỘT LẦN từ keyframe (hàm thuần theo frame, worker nào cũng như nhau)
-  items.forEach((it) => { if (it.o.bind) it.o.bind(it.keys, (f) => pose(it, f)); });
+  items.forEach((it) => {
+    if (it.o.bind) it.o.bind(it.keys, (f) => pose(it, f));
+    it.ghosts.forEach((gh) => { if (gh.o.bind) gh.o.bind(it.keys, (f) => pose(it, f)); });
+  });
+  // ---- rơi có lực cản (giải tích, cinema.js fallDist): từ khoá `fall` y giảm theo (v_t²/g)·ln cosh(g·t/v_t) tới `floor`
+  const fallOf = (it) => {
+    if (it.fallC !== undefined) return it.fallC;
+    const fl = it.p.fall;
+    if (!fl) return (it.fallC = null);
+    const f0 = fOf(fl), vt = fl.v_t ?? fl.vt ?? Infinity, g = fl.g ?? 9.81, y0 = pose(it, f0).at[1], floor = (fl.floor ?? 0) + BASE;
+    const tLand = CIN.fallTime(Math.max(0, y0 - floor), vt, g);
+    return (it.fallC = { f0, vt, g, y0, floor, fLand: f0 + tLand * FPS, vLand: CIN.fallSpeed(tLand, vt, g), sfx: fl.sfx, kick: fl.kick });
+  };
+  const it_flash = (fc) => items.some((it) => it.fallC === fc && it.p.fall && it.p.fall.flash);
+  const fallY = (it, f) => {
+    const fc = fallOf(it); if (!fc || f <= fc.f0) return null;
+    return Math.max(fc.floor, fc.y0 - CIN.fallDist((f - fc.f0) / FPS, fc.vt, fc.g));
+  };
 
   const _nb = new THREE.Box3();
   const boxNoFx = (root, out) => {
@@ -305,7 +389,8 @@ export function build(ctx, params) {
 
   // ---- bối cảnh black/track/stadium/diorama/meadow/tabletop/street: tự vừa vùng đặt prop (đo theo keyframe, chưa tính vật lý)
   let SET = null;
-  if (PROPS.setScene && ['black', 'track', 'stadium', 'diorama', 'meadow', 'tabletop', 'street', 'gym', 'bedroom'].includes(P.set)) {
+  if (isCinSet) SET = CIN.SET_BUILDERS[P.set](ctx, SO);
+  else if (PROPS.setScene && ['black', 'track', 'stadium', 'diorama', 'meadow', 'tabletop', 'street', 'gym', 'bedroom'].includes(P.set)) {
     const eb = new THREE.Box3(), tb = new THREE.Box3();
     for (const u of [0, 0.5, 1]) {
       const f = Math.round(u * (N - 1));
@@ -358,7 +443,7 @@ export function build(ctx, params) {
     if (!ctx.RAPIER) throw new Error('stage: physics/body cần Rapier — main.js nạp vendor/rapier khi params có physics hoặc body');
     const cards = items.filter((it) => it.p.body && !it.o.g).map((it) => it.id);
     if (cards.length) throw new Error(`stage: body không dùng được cho nhân vật card 2D (${cards.join(', ')}) — dùng mannequin`);
-    phys = simulate(ctx.RAPIER, THREE, { N, fps: FPS, set: P.set, base: BASE, fOf, opts: P.physics || {}, table: SET && SET.table,
+    phys = simulate(ctx.RAPIER, THREE, { N: NS, fps: FPS, set: P.set, base: BASE, fOf, opts: P.physics || {}, table: SET && SET.table,
       bodies: items.filter((it) => it.p.body).map((it) => ({ id: it.id, p: it.p, g: it.o.g, pose: (f) => pose(it, f) })) });
   }
   const tracks = phys ? phys.tracks : {};
@@ -367,19 +452,87 @@ export function build(ctx, params) {
   const fxItems = (P.fx || []).map((fx) => {
     const inst = PROPS.fx3d(ctx, { kind: fx.kind || fx.k || 'steam', r: fx.r ?? 0.45, color: fx.color, n: fx.n ?? 12 });
     const [u0, u1] = fx.u || [0, 1];
-    return { fx, inst, f0: u0 * (N - 1), f1: Math.max(u0 * (N - 1) + 1, u1 * (N - 1)) };
+    const a = fOf({ u: u0, shot: fx.shot }), b = fOf({ u: u1, shot: fx.shot });
+    return { fx, inst, f0: a, f1: Math.max(a + 1, b) };
   }).concat((phys ? phys.fx : []).map((h) => ({
     fx: { kind: h.kind, world: true, at: h.at },
     inst: PROPS.fx3d(ctx, { kind: h.kind, r: h.r, color: h.color, n: 14, once: true }), f0: h.f0, f1: h.f1,
   })));
 
+  /** Vị trí thật của prop ở frame câu chuyện f (khoá + vật lý + rơi giải tích) — camera bám, nhãn neo, tiêu điểm DOF. */
+  const posOf = (it, f) => {
+    const ps = pose(it, f), tr = tracks[it.id];
+    if (tr) { const j = Math.max(0, Math.min(NS - 1, Math.round(f))) * 7; return [tr[j], tr[j + 1], tr[j + 2]]; }
+    const fy = fallY(it, f);
+    return fy === null ? ps.at : [ps.at[0], fy, ps.at[2]];
+  };
+  const placeLabel = (it, o, f, env = {}) => {
+    const tgt = it.p.of && byIdItem[it.p.of];
+    const ao = it.p.anchor_offset || [0, 0, 0];
+    const a = tgt ? posOf(tgt, f) : (() => { const v = valueAt(it.keys, 'at', f); return [v[0], v[1] + BASE, v[2]]; })();
+    const anc = [a[0] + ao[0], a[1] + ao[1], a[2] + ao[2]];
+    if (o.kind === 'vector') {
+      // drag_of: độ dài = (v/v_t)² — lực cản tăng theo bình phương vận tốc, bằng trọng lực (1) khi đạt vận tốc cuối
+      const dg = it.p.drag_of && byIdItem[it.p.drag_of] && fallOf(byIdItem[it.p.drag_of]);
+      if (dg) { const v = f <= dg.f0 ? 0 : f >= dg.fLand ? 0 : CIN.fallSpeed((f - dg.f0) / FPS, dg.vt, dg.g); o.set.value(Number.isFinite(dg.vt) ? (v / dg.vt) ** 2 : 0); }
+      o.place(anc); return;
+    }
+    // số đo sống: readout {of, unit mph|kmh|ms, prefix, dec, line} — vận tốc rơi đọc từ mô hình (cùng mô hình máy dùng để vẽ)
+    const rd = it.p.readout;
+    if (rd && o.setLine && byIdItem[rd.of]) {
+      const fc = fallOf(byIdItem[rd.of]);
+      let v = 0;
+      if (fc && f > fc.f0) v = f >= fc.fLand ? 0 : CIN.fallSpeed((f - fc.f0) / FPS, fc.vt, fc.g);
+      const k2 = { mph: 2.23694, kmh: 3.6, ms: 1 }[rd.unit || 'mph'] ?? 1, un = { mph: 'mph', kmh: 'km/h', ms: 'm/s' }[rd.unit || 'mph'] || rd.unit;
+      o.setLine(rd.line ?? 0, `${rd.prefix ?? ''}${(v * k2).toFixed(rd.dec ?? 0)} ${un}`);
+    }
+    let off = (env.F !== undefined && TK.length ? valueAt(it.keysR, 'offset', env.F, 'fr') : valueAt(it.keys, 'offset', f)) || [0.35, 0.3, 0], k = 1;
+    if (it.p.screen !== false && env.cam) {
+      // chữ ánh sáng giữ CỠ TRÊN MÀN HÌNH (mặc định 2.6% chiều cao khung); offset tính theo trục MÀN HÌNH (phải/lên/sâu của
+      // máy) và co theo cùng tỉ lệ; nhãn sắp tràn mép phải → tự lật sang trái (chữ canh phải tại điểm dẫn).
+      const c = env.cam.pos, lk = env.cam.look;
+      const fw = [lk[0] - c[0], lk[1] - c[1], lk[2] - c[2]], fl = Math.hypot(...fw) || 1; fw.forEach((v, i) => { fw[i] = v / fl; });
+      let rt = [fw[2] * 0 - fw[1] * 0, 0, 0]; rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map((v) => v / rl);
+      const up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+      const rel = [anc[0] - c[0], anc[1] - c[1], anc[2] - c[2]], dz = Math.max(0.05, rel[0] * fw[0] + rel[1] * fw[1] + rel[2] * fw[2]);
+      const tanV = Math.tan(((env.cam.fov || 38) * Math.PI / 180) / 2), tanH = tanV * (ctx.job.width || 1080) / (ctx.job.height || 1920);
+      k = (2 * dz * tanV * (it.p.screen ?? 0.031)) / (it.p.size ?? 0.12);   // vòng 25b: chữ to hơn (2.6% → 3.1% khung)
+      const xN = (rel[0] * rt[0] + rel[1] * rt[1] + rel[2] * rt[2]) / (dz * tanH);
+      let ox = off[0];
+      const wN = (Math.abs(ox) * k + (o.width || 0) * k) / (dz * tanH);
+      let shift = null;
+      if (it.p.side === 'left' || (it.p.side !== 'right' && ox > 0 && xN + wN > 0.92)) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
+      const ow = [0, 1, 2].map((q) => (rt[q] * ox + up[q] * off[1] + fw[q] * (off[2] || 0)) * k);
+      o.place(anc, [anc[0] + ow[0], anc[1] + ow[1], anc[2] + ow[2]], k, shift);
+      return;
+    }
+    o.place(anc, [anc[0] + off[0], anc[1] + off[1], anc[2] + off[2]], k);
+  };
+  const PRESENT = new Set(['reveal', 'opacity']);
   const apply = (f, env = {}) => {
     const actors = [], byId = {};
     items.forEach((it, i) => {
       const ps = pose(it, f);
       const tr = tracks[it.id];
-      if (tr) { const j = Math.max(0, Math.min(N - 1, Math.round(f))) * 7; ps.at = [tr[j], tr[j + 1], tr[j + 2]]; ps.q = [tr[j + 3], tr[j + 4], tr[j + 5], tr[j + 6]]; }
+      if (tr) { const j = Math.max(0, Math.min(NS - 1, Math.round(f))) * 7; ps.at = [tr[j], tr[j + 1], tr[j + 2]]; ps.q = [tr[j + 3], tr[j + 4], tr[j + 5], tr[j + 6]]; }
+      else { const fy = fallY(it, f); if (fy !== null) ps.at = [ps.at[0], fy, ps.at[2]]; }
+      if (env.F !== undefined && TK.length) {                  // vòng 25: hiện/ẩn theo giờ màn hình (đứng hình vẫn hiện/ẩn được)
+        const vr = valueAt(it.keysR, 'visible', env.F, 'fr'); if (vr !== undefined) ps.vis = vr !== false;
+      }
       byId[it.id] = ps;
+      // A3: bản sao Marey ở các frame lùi `step`
+      it.ghosts.forEach((gh) => {
+        const mp = it.p.marey, step = mp.step ?? Math.round(FPS * 0.12), fk = f - gh.k * step;
+        const from = mp.from !== undefined ? fOf({ u: mp.from, shot: mp.shot }) : 0;
+        const to = mp.to !== undefined ? fOf({ u: mp.to, shot: mp.shot }) : Infinity;
+        const gg = gh.o.g;
+        if (fk < from || f > to || !ps.vis) { gg.visible = false; return; }
+        const q = pose(it, fk); const fy = fallY(it, fk);
+        gg.visible = q.vis; gg.position.set(q.at[0], fy === null ? q.at[1] : fy, q.at[2]); gg.scale.set(...q.sc);
+        gg.rotation.set(deg(q.rot[0]), deg(q.rot[1]), deg(q.rot[2]));
+        for (const [kk, fn] of Object.entries(gh.o.set || {})) { const v = valueAt(it.keys, kk, fk); if (v !== undefined) fn(v); }
+        if (gh.o.tick) gh.o.tick(fk, env);
+      });
       if (it.o.card) {
         if (!ps.vis) return;
         const id = MO.idle(f, i + 2), s = ps.sc[0] * (it.p.s ?? 0.8);
@@ -391,11 +544,19 @@ export function build(ctx, params) {
         return;
       }
       const g = it.o.g; g.visible = ps.vis;
+      if (it.o.place) {                                    // chữ ánh sáng: toạ độ thế giới tuyệt đối (neo theo vật)
+        for (const [k, fn] of Object.entries(it.o.set || {})) {
+          const pres = PRESENT.has(k) && env.F !== undefined && TK.length;
+          const v = pres ? valueAt(it.keysR, k, env.F, 'fr') : valueAt(it.keys, k, f); if (v !== undefined) fn(v);
+        }
+        if (ps.vis) placeLabel(it, it.o, f, env);
+        return;
+      }
       g.position.set(...ps.at); g.scale.set(...ps.sc);
       if (ps.q) g.quaternion.set(...ps.q); else g.rotation.set(deg(ps.rot[0]), deg(ps.rot[1]), deg(ps.rot[2]));
       // WP-X: nối động từ chuyển động (`do: [{u|t|f, verb, dur, args}]`) từ lib/motion vào prop 3D
       if (Array.isArray(it.p.do) && it.p.do.length && typeof MO.play === 'function' && typeof MO.threeDelta === 'function') {
-        const vd = MO.threeDelta(MO.play(it.p.do, f, N, FPS, i, items.length), it.p.h || 1);
+        const vd = MO.threeDelta(MO.play(it.p.do, f, NS, FPS, i, items.length), it.p.h || 1);
         g.position.x += vd.dx; g.position.y += vd.dy; g.position.z += vd.dz;
         g.scale.x *= vd.sx; g.scale.y *= vd.sy; g.scale.z *= vd.sz;
         g.rotation.z += vd.rotZ;
@@ -420,13 +581,15 @@ export function build(ctx, params) {
   let camDist = 3, camFov = 38;
   let keys;
   if (P.camera && P.camera.length) {
-    keys = P.camera.map((k) => ({ ...k, f: fOf(k), pos: [k.pos[0], k.pos[1] + BASE, k.pos[2]], look: [k.look[0], k.look[1] + BASE, k.look[2]],
+    keys = P.camera.map((k) => ({ ...k, f: realF(k), pos: k.pos && [k.pos[0], k.pos[1] + BASE, k.pos[2]], look: k.look && [k.look[0], k.look[1] + BASE, k.look[2]],
       fov: k.fov ?? 38, path: k.path && k.path.map((q) => [q[0], q[1] + BASE, q[2]]) })).sort((a, b) => a.f - b.f);
-    camDist = Math.hypot(...keys[0].pos.map((v, i) => v - keys[0].look[i])); camFov = keys[0].fov;
+    const k0 = keys[0];
+    camDist = k0.pos && k0.look ? Math.hypot(...k0.pos.map((v, i) => v - k0.look[i])) : (k0.orbit ? k0.orbit.r ?? 2 : Math.hypot(...(k0.offset || [0, 0.3, 1.5])));
+    camFov = k0.fov;
   } else {
     const box = new THREE.Box3(), tmp = new THREE.Box3(), cards = [];
     const samples = physOn ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];      // vật lý: vật bay/nảy giữa shot cũng phải lọt khung
-    for (const f of samples.map((s) => Math.round(s * (N - 1)))) {
+    for (const f of samples.map((s) => S(OFF + Math.round(s * (N - 1))))) {
       apply(f).forEach((a) => cards.push(a));
       ctx.world.updateMatrixWorld(true);
       items.forEach((it) => { if (it.p.frame !== false && it.o.g && it.o.g.visible) { boxNoFx(it.o.g, tmp); if (!tmp.isEmpty()) box.union(tmp); } });
@@ -497,15 +660,15 @@ export function build(ctx, params) {
     const c1 = followIt ? new THREE.Vector3(...pose(followIt, N - 1).at).setY(c.y - sz.y * 0.02) : new THREE.Vector3(c.x, c.y - sz.y * 0.02, c.z);
     const at = (center, az, dd) => [center.x + dd * Math.sin(deg(az)) * Math.cos(deg(F.elev)), center.y + dd * Math.sin(deg(F.elev)), center.z + dd * Math.cos(deg(az)) * Math.cos(deg(F.elev))];
     const fovEnd = F.fovEnd !== undefined ? F.fovEnd : (F.fov - 1);
-    keys = [{ f: 0, pos: at(c0, F.azim - F.orbit / 2, d), look: [c0.x, c0.y, c0.z], fov: F.fov },
-      { f: N - 1, pos: at(c1, F.azim + F.orbit / 2, d * (1 - F.push)), look: [c1.x, c1.y, c1.z], fov: fovEnd, ease: 'smooth' }];
+    keys = [{ f: OFF, pos: at(c0, F.azim - F.orbit / 2, d), look: [c0.x, c0.y, c0.z], fov: F.fov },
+      { f: OFF + N - 1, pos: at(c1, F.azim + F.orbit / 2, d * (1 - F.push)), look: [c1.x, c1.y, c1.z], fov: fovEnd, ease: 'smooth' }];
     camDist = d; camFov = F.fov;
     // ---- vòng 21: frame.dive {of, part, u, dist, fov} — từ u camera lao vào một bộ phận của prop (nối `zoom_through`)
     const DV = F.dive;
     const diveIt = DV && DV.of ? items.find((it) => it.id === DV.of) : null;
     if (diveIt && diveIt.o.g) {
-      const fEnd = N - 1, fStart = Math.round(Math.max(0.05, Math.min(0.95, DV.u ?? 0.62)) * (N - 1));
-      apply(fEnd); ctx.world.updateMatrixWorld(true);
+      const fEnd = OFF + N - 1, fStart = OFF + Math.round(Math.max(0.05, Math.min(0.95, DV.u ?? 0.62)) * (N - 1));
+      apply(S(fEnd)); ctx.world.updateMatrixWorld(true);
       const bb = new THREE.Box3(); boxNoFx(diveIt.o.g, bb);
       if (!bb.isEmpty() && fEnd > fStart) {
         const part = DV.part || 'head', cc = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
@@ -527,22 +690,130 @@ export function build(ctx, params) {
       }
     }
   }
-  const kicks = P.kicks.map((k) => ({ f: Math.round(fOf(k)), a: k.a ?? 0.07 })).concat(phys ? phys.kicks : []);
-  const flashes = P.flash.map((k) => ({ f: Math.round(fOf(k)), n: k.frames ?? 2 }));
+  // kick/flash/cue theo frame THẬT; vật lý + tiếp đất (frame câu chuyện) đổi ngược qua SInv. Cue trả về theo frame CỦA SHOT
+  // (take: chỉ giữ cue nằm trong shot này).
+  const fallLands = items.map((it) => fallOf(it)).filter((fc) => fc && fc.y0 - fc.floor > 0.2);
+  items.forEach((it) => {                                    // bụi/nước bắn tại chỗ tiếp đất (fall.fx), toạ độ thế giới
+    const fc = fallOf(it); if (!fc || !it.p.fall.fx) return;
+    const at = pose(it, fc.fLand).at;
+    fxItems.push({ fx: { kind: it.p.fall.fx, world: true, at: [at[0], fc.floor - (it.p.fall.fx_drop ?? 0.2), at[2]] },
+      inst: PROPS.fx3d(ctx, { kind: it.p.fall.fx, r: it.p.fall.fx_r ?? 0.6, n: 16, once: true }), f0: fc.fLand, f1: fc.fLand + FPS * 0.9 });
+  });
+  const kicks = P.kicks.map((k) => ({ f: Math.round(realF(k)), a: k.a ?? 0.07 }))
+    .concat((phys ? phys.kicks : []).map((k) => ({ ...k, f: Math.round(SInv(k.f)) })))
+    .concat(fallLands.filter((fc) => fc.kick !== false).map((fc) => ({ f: Math.round(SInv(fc.fLand)), a: Math.min(0.12, 0.03 + fc.vLand * 0.004) })));
+  const flashes = P.flash.map((k) => ({ f: Math.round(realF(k)) - OFF, n: k.frames ?? 2 }))
+    .concat(items.map((it) => fallOf(it)).filter((fc) => fc && fc.y0 - fc.floor > 0.2 && it_flash(fc)).map((fc) => ({ f: Math.round(SInv(fc.fLand)) - OFF, n: 2 })));
   const texts = P.props.filter((p) => p.type === 'sign' || p.type === 'text' || (p.type === 'card2d' && p.text))
-    .map((p) => p.text).concat((P.overlay2d || []).map((o) => o.text)).filter(Boolean);
+    .map((p) => p.text).concat((P.overlay2d || []).map((o) => o.text))
+    .concat(P.props.filter((p) => p.type === 'lightlabel').flatMap((p) => (p.lines || [p.text]).map((l) => (Array.isArray(l) ? l[0] : l))))
+    .filter(Boolean);
+  const inShot = (c) => c.f >= 0 && c.f <= N - 1;
+  const cuesAll = P.cues.map((k) => ({ f: Math.round(realF(k)) - OFF, name: k.sfx || k.name }))
+    .concat((phys ? phys.cues : []).map((c) => ({ ...c, f: Math.round(SInv(c.f)) - OFF })))
+    .concat(fallLands.filter((fc) => fc.sfx !== false).map((fc) => ({ f: Math.round(SInv(fc.fLand)) - OFF, name: fc.sfx || 'thud' })));
+  // ---- đèn của cảnh (vòng 25): point/spot cố định hoặc BÁM vật (đèn phụ như quay phim thật — nhân vật đọc được trong đêm)
+  const LIGHTS = (P.lights || []).map((L) => {
+    const col = ctx.C(L.color || '#ffd2a0');
+    const lt = L.type === 'spot' ? new THREE.SpotLight(col, L.intensity ?? 30, L.distance ?? 0, deg(L.angle ?? 35), L.penumbra ?? 0.7, 2)
+      : new THREE.PointLight(col, L.intensity ?? 4, L.distance ?? 0, 2);
+    lt.castShadow = Boolean(L.shadow); if (lt.castShadow) { lt.shadow.mapSize.set(1024, 1024); lt.shadow.bias = -0.0005; }
+    ctx.world.add(lt); if (lt.target) ctx.world.add(lt.target);
+    return { L, lt };
+  });
+  const placeLights = (fs) => {
+    for (const { L, lt } of LIGHTS) {
+      const o = L.offset || [0, 0, 0];
+      const p0 = L.follow && byIdItem[L.follow] ? add3(posOf(byIdItem[L.follow], fs), o) : [(L.at || [0, 2, 0])[0], (L.at || [0, 2, 0])[1] + BASE, (L.at || [0, 2, 0])[2]];
+      lt.position.set(...p0);
+      if (lt.target) {
+        const t = L.look_at && byIdItem[L.look_at] ? posOf(byIdItem[L.look_at], fs) : L.follow && byIdItem[L.follow] ? posOf(byIdItem[L.follow], fs) : [p0[0], p0[1] - 1, p0[2]];
+        lt.target.position.set(...t);
+      }
+    }
+  };
+  // ---- camera kể chuyện (vòng 25): khoá bám/quay quanh vật + đường bám làm mượt (lag giây) tính sẵn theo frame thật
+  const storyCam = Boolean(TAKE || TK.length || (P.camera || []).some((k) => k.follow || k.orbit || k.look_at));
+  const trackCache = {};
+  const tgtPos = (id, F, lag = 0.1) => {
+    const it = byIdItem[id];
+    if (!it) throw new Error(`stage: camera/dof tham chiếu prop '${id}' không có`);
+    const key = `${id}|${lag}`;
+    if (!trackCache[key]) {
+      const arr = new Float64Array(NT * 3), a = lag > 0 ? 1 - Math.exp(-1 / (lag * FPS)) : 1;
+      let pv = null;
+      for (let FF = 0; FF < NT; FF++) {
+        const r = posOf(it, S(FF));
+        pv = pv ? [pv[0] + (r[0] - pv[0]) * a, pv[1] + (r[1] - pv[1]) * a, pv[2] + (r[2] - pv[2]) * a] : [...r];
+        arr.set(pv, FF * 3);
+      }
+      trackCache[key] = arr;
+    }
+    const arr = trackCache[key], c = Math.max(0, Math.min(NT - 1, F)), i = Math.floor(c), j = Math.min(NT - 1, i + 1), t = c - i;
+    return [0, 1, 2].map((q) => arr[i * 3 + q] + (arr[j * 3 + q] - arr[i * 3 + q]) * t);
+  };
+  const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const resolveKey = (k, F) => {
+    let pos, look;
+    if (k.orbit) {
+      const ob = k.orbit, c = add3(tgtPos(ob.of, F, ob.lag ?? 0.08), ob.look_offset || [0, 0, 0]);
+      const az = deg(ob.az ?? 0), el = deg(ob.el ?? 10), r = ob.r ?? 2;
+      pos = [c[0] + r * Math.sin(az) * Math.cos(el), c[1] + r * Math.sin(el), c[2] + r * Math.cos(az) * Math.cos(el)]; look = c;
+    } else if (k.follow) {
+      const c = tgtPos(k.follow, F, k.lag ?? 0.1);
+      pos = add3(c, k.offset || [0, 0.3, 1.5]); look = add3(c, k.look_offset || [0, 0, 0]);
+    } else {
+      pos = k.pos; look = k.look_at ? add3(tgtPos(k.look_at, F, k.lag ?? 0.12), k.look_offset || [0, 0, 0]) : k.look;
+    }
+    return { f: k.f, pos, look, fov: k.fov ?? 38, roll: k.roll || 0, ease: k.ease, path: k.path };
+  };
+  const camAt = (F) => {
+    if (!storyCam) return MO.camFromKeys(keys, F, { creep: 0.0015, kicks });
+    let i = keys.findIndex((k) => k.f > F); if (i === -1) i = keys.length;
+    const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)];
+    if (a !== b && a.orbit && b.orbit && a.orbit.of === b.orbit.of) {
+      const t = (MO.M[b.ease || 'smooth'] || MO.M.smooth)((F - a.f) / Math.max(1e-6, b.f - a.f)), L = (x, y, d) => (x ?? d) + ((y ?? d) - (x ?? d)) * t;
+      const ob = { of: a.orbit.of, r: L(a.orbit.r, b.orbit.r, 2), az: L(a.orbit.az, b.orbit.az, 0), el: L(a.orbit.el, b.orbit.el, 10),
+        lag: a.orbit.lag, look_offset: [0, 1, 2].map((q) => L((a.orbit.look_offset || [0, 0, 0])[q], (b.orbit.look_offset || [0, 0, 0])[q], 0)) };
+      return MO.camFromKeys([{ ...resolveKey({ orbit: ob, fov: L(a.fov, b.fov, 38), roll: L(a.roll, b.roll, 0) }, F), f: F }], F, { creep: 0, kicks });
+    }
+    return MO.camFromKeys(a === b ? [resolveKey(a, F)] : [resolveKey(a, F), resolveKey(b, F)], F, { creep: 0, kicks });
+  };
+  const twinSeam = (F) => {
+    const tw = P.twin; if (!tw) return null;
+    const ks = (tw.seam || [{ u: 0, x: tw.x ?? 0.5 }]).map((k) => ({ f: realF(k), x: k.x })).sort((a, b) => a.f - b.f);
+    if (F <= ks[0].f) return ks[0].x;
+    for (let i = 0; i < ks.length - 1; i++) { const a = ks[i], b = ks[i + 1]; if (F <= b.f) return a.x + (b.x - a.x) * MO.M.smooth((F - a.f) / Math.max(1e-6, b.f - a.f)); }
+    return ks[ks.length - 1].x;
+  };
+  const objsOf = (ids) => (ids || []).flatMap((id) => { const it = byIdItem[id]; return it ? [it.o.g, ...it.ghosts.map((g) => g.o.g)] : []; })
+    .filter((o) => o && o.visible);
   return {
-    cues: P.cues.map((k) => ({ f: Math.round(fOf(k)), name: k.sfx || k.name })).concat(phys ? phys.cues : []),
+    cues: cuesAll.filter(inShot),
     physics: phys ? phys.info : null,
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
     overlay2d: P.overlay2d || null,
     texts,
     frame(f) {
-      const cam = MO.camFromKeys(keys, f, { creep: 0.0015, kicks });   // camera trước → nhân vật "look: camera" đúng frame
-      const actors = apply(f, { cam });
+      const F = OFF + f, fs = S(F);
+      CIN.ghostTick(fs);
+      const cam = camAt(F);                                            // camera trước → nhân vật "look: camera" đúng frame
+      const actors = apply(fs, { cam, F });
+      if (SET && SET.tick) SET.tick(fs);
+      placeLights(fs);
       let flash = 0;
       for (const k of flashes) { const d = f - k.f; if (d >= 0 && d < k.n) flash = 0.9; else if (d >= k.n && d < k.n + 3) flash = Math.max(flash, 0.6 * (1 - (d - k.n + 1) / 4)); }
-      return { cam, actors, flash, dof: P.dof || { focus: camDist, cinf: 0 }, shadowAt: cam.look, shadowExt: Math.max(3, camDist) };
+      let dof = P.dof || { focus: camDist, cinf: 0 };
+      let dofOf = P.dof && P.dof.of;
+      if (P.dof && Array.isArray(P.dof.switch)) for (const sw of P.dof.switch) if (realF(sw) <= F) dofOf = sw.of;
+      if (dofOf) {                                                     // tự lấy nét theo vật (máy bám → nét bám); switch đổi vật theo shot
+        const tp = tgtPos(dofOf, F, 0.05);
+        dof = { ...P.dof, focus: Math.max(0.05, Math.hypot(cam.pos[0] - tp[0], cam.pos[1] - tp[1], cam.pos[2] - tp[2])) };
+      }
+      const sx = twinSeam(F);
+      const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
+      return { cam, actors, flash, dof, twin, shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
+        shadowExt: P.shadow_ext ?? Math.max(3, camDist) };
     },
   };
 }

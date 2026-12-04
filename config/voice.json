@@ -63,8 +63,8 @@
     "supercooled": "super-cooled",
     "Mpemba": "em-PEM-bah"
   },
-  "min_words_per_sec": 3.2,
-  "max_words_per_sec": 4.3,
+  "min_words_per_sec": 2.3,
+  "max_words_per_sec": 3.3,
   "measured": {
     "eleven_v3": {
       "Liam": 3.23,
@@ -641,5 +641,6 @@
       "rate": -2,
       "pitch": -1
     }
-  }
+  },
+  "_doc_words_per_sec": "Khoảng nhịp nói hợp lệ (sau atempo, bỏ khoảng ngừng). 02/12/2026: kênh đọc chậm hơn (mục tiêu 2.7, cinema 2.55) theo góp ý chủ kênh."
 }

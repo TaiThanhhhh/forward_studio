@@ -132,8 +132,10 @@ def build(sb, vo=None, beats=None, outro_sec=0.0):
         scale = dur / max(float(s["target_sec"]), 1e-6)
         code_every = prof.get("code_change_every_sec") if s.get("mode_resolved", s.get("mode")) == "code" else None
         punches, na = punch_plan(s, dur, scale, i, every=code_every)
-        autos += na
         base = 1.0 if i % 2 == 0 else 1.04
+        if (((s.get("code") or {}).get("params")) or {}).get("take"):   # vòng 25: shot thuộc một take = một cú máy liền →
+            punches, na, base = [], 0, 1.0                                # không zoom số/không đổi mức zoom ở điểm nối
+        autos += na
         continuing = i > 0 and (s.get("start_frame", {}).get("seed_from") or trans[i] == "match")
         if continuing:  # shot nối liền: giữ đúng mức zoom cuối của shot trước, không nhảy khung
             prev = segs[-1]

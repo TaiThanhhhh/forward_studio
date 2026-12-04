@@ -251,7 +251,36 @@ def job_for(proj, sb, shot, n_frames, style, spine=None):
     return adapter.get(spec.engine).job(spec)
 
 
-SPINE_ENGINES = ("html", "manim")   # engine đi được trong "một cú máy liền" (manim: hậu kỳ affine, xem spine.travel_matrix)
+SPINE_ENGINES = ("html", "manim")
+
+
+def take_shot(sb, shot, segs):
+    """Vòng 25 — "một cú máy": shot có code.params.take = "<id>" lấy params chung ở storyboard.takes[id] (cùng thế giới,
+    cùng đường máy; khoá có thể ghi {shot: "C03", u}) + `clock` {offset, total, shots} theo timeline → các shot render
+    riêng nhưng nối khít frame. Trả về bản sao shot (không sửa storyboard)."""
+    import copy  # noqa: PLC0415
+
+    p = ((shot.get("code") or {}).get("params")) or {}
+    tid = p.get("take")
+    if not tid:
+        return shot
+    takes = (sb or {}).get("takes") or {}
+    if tid not in takes:
+        raise StudioError(f"{shot['id']}: take '{tid}' không có trong storyboard.takes (có: {', '.join(takes) or '—'}).")
+    members = [s for s in sb["shots"]
+               if (((s.get("code") or {}).get("params")) or {}).get("take") == tid and s["id"] in segs]
+    if not members or shot["id"] not in segs:
+        return shot
+    t0 = min(int(segs[m["id"]]["start_f"]) for m in members)
+    shots = {m["id"]: [int(segs[m["id"]]["start_f"]) - t0, int(segs[m["id"]]["n"])] for m in members}
+    total = max(a + n for a, n in shots.values())
+    merged = copy.deepcopy(takes[tid])
+    merged.update({k: v for k, v in p.items() if k != "take"})
+    merged["clock"] = {"offset": shots[shot["id"]][0], "total": total, "shots": shots}
+    out = copy.deepcopy(shot)
+    out.setdefault("code", {})["params"] = merged
+    out["code"].setdefault("scene", "stage")
+    return out   # engine đi được trong "một cú máy liền" (manim: hậu kỳ affine, xem spine.travel_matrix)
 
 
 def assign_layouts(sb, style, extra=None, history=None):

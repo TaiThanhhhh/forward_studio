@@ -297,7 +297,8 @@ def _raw_words(proj, src, raw, sr, lines, log):
 
 def process(proj, sb, sr=None, log=print):
     """Trả về dict {audio (N,2), duration, lines:[{text,start,end,shots,words}], source, timing, notes} hoặc None."""
-    cfg = channel()["vo"]
+    from .voices import vo_cfg  # noqa: PLC0415
+    cfg = vo_cfg(sb)
     sr = sr or channel()["audio"]["sample_rate"]
     lines = vo_lines(sb)
     if not lines:
@@ -340,8 +341,8 @@ def process(proj, sb, sr=None, log=print):
             want_gap = boundary_pause(prev_beat, next_beat, cfg)
             key = (prev_end, next_start) if next_start > prev_end else (prev_end + next_start) / 2
             keep_at[key] = max(keep_at.get(key, 0.0), want_gap)
-            if next_beat in ("payoff", "twist") and prev_beat != next_beat:
-                pad_at[key] = max(pad_at.get(key, 0.0), want_gap)
+            if cfg.get("pad_all_lines") or (next_beat in ("payoff", "twist") and prev_beat != next_beat):
+                pad_at[key] = max(pad_at.get(key, 0.0), want_gap)     # vòng 25: style có thể bắt khoảng thở ở MỌI câu
         mono, warp = compress(raw, sr, max_sil, gap, keep_at, pad_at=pad_at)
         words_by_line = [[{"w": w["w"], "start": warp(w["start"]), "end": warp(w["end"])}
                           for w in words if w["line"] == k] for k in range(len(lines))]

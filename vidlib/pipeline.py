@@ -640,7 +640,8 @@ class Run:
             self.log("  ⚠ không có ELEVENLABS_API_KEY và chưa có audio/vo.* → dựng không có lời đọc")
             return
         ap = tts.synthesize(self.proj, [{"text": ln["raw"], "beat": ln["beat"]} for ln in lines], log=self.log,
-                            force=self.tts_force, voice=self.csb.get("voice_resolved"))
+                            force=self.tts_force, voice=self.csb.get("voice_resolved"),
+                            rate_delta=voices.vo_cfg(self.csb).get("edge_rate_delta", 0))
         a = load_json(ap, {})
         who = (f"Edge Neural TTS {a.get('provider_voice')} (dự phòng, thay giọng {voices.short(a.get('voice') or {})})"
                if a.get("provider") == "edge_tts" else
@@ -747,7 +748,8 @@ class Run:
         for s in self.code_shots():
             seg = segs.get(s["id"])
             if seg:
-                self.code_jobs[s["id"]] = codeshot.job_for(self.proj, self.csb, s, seg["n"], style,
+                s_job = codeshot.take_shot(self.csb, s, segs)          # vòng 25: shot thuộc một take → params chung + clock
+                self.code_jobs[s["id"]] = codeshot.job_for(self.proj, self.csb, s_job, seg["n"], style,
                                                            self.html_spine.get(s["id"]))
         if oshot:
             self.code_jobs["OUTRO"] = codeshot.job_for(self.proj, self.csb, oshot, segs["OUTRO"]["n"], style,

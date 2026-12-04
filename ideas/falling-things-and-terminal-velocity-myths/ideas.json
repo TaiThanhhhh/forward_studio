@@ -1,0 +1,242 @@
+{
+  "theme": "falling things and terminal velocity myths",
+  "ideas": [
+    {
+      "title": "Why Raindrops Don't Kill Us",
+      "hook": "A raindrop falls four kilometers and still hits you slower than a bicycle.",
+      "twist": "And the biggest drops never get faster: they tear themselves apart first.",
+      "visual": [
+        "a drop leaving a night cloud and speeding up, then holding a steady speed",
+        "the drop flattening into a hamburger-bun shape",
+        "a fat drop stretching into a parachute and bursting into small drops"
+      ],
+      "truth": "True",
+      "narrative": "journey",
+      "universe": "E",
+      "role": "search",
+      "search_phrase": "why raindrops do not kill us",
+      "series": "everyday-physics",
+      "truth_note": "NASA GPM: largest drops reach about 10 m/s (≈ 20 mph); drops over ~4.5 mm distort and break apart; the no-air speed is a v = √(2gh) estimate.",
+      "sources": [
+        "https://gpm.nasa.gov/resources/faq/how-fast-do-raindrops-fall",
+        "https://gpm.nasa.gov/science/anatomy-of-a-raindrop",
+        "https://wxguys.ssec.wisc.edu/2018/07/16/raindrop-speed"
+      ],
+      "code_shots": "speed counter while the drop falls, drop-shape cross-section, breakup scene",
+      "score": 8.5,
+      "why": "Real searches: 'why raindrops do not kill us', 'how fast does rain fall'. Everyone has felt rain; the 'it should hit like a bullet' math is a perfect wait-really moment.",
+      "search_seen": true,
+      "search_match": "why raindrops do not kill us"
+    },
+    {
+      "title": "Cats Survive Higher Falls Better, Or Do They",
+      "hook": "Cats that fell from higher floors came to the vet with fewer injuries.",
+      "twist": "The cats that didn't survive never reached the vet, so nobody counted them.",
+      "visual": [
+        "a cat twisting in mid-air to land feet-first",
+        "a chart where injuries drop above about seven floors",
+        "the chart's missing column: the cats that never arrived"
+      ],
+      "truth": "Disputed",
+      "narrative": "mystery",
+      "universe": "E",
+      "role": "viral",
+      "search_phrase": "why do cats survive falls",
+      "series": "everyday-physics",
+      "truth_note": "1987 JAVMA study: 132 cats, 90% of treated cats survived; the higher-falls-fewer-injuries pattern is reported but survivorship bias is a standing criticism.",
+      "sources": [
+        "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3692980%20AND%20SRC:MED&resultType=core&format=json",
+        "https://www.petmd.com/cat/conditions/traumatic/high-rise-syndrome-cats",
+        "https://en.wikipedia.org/wiki/High-rise_syndrome"
+      ],
+      "code_shots": "cat righting reflex scene, injuries-by-floor chart, the missing-data reveal",
+      "score": 8.5,
+      "why": "Cats plus a statistics twist: the reveal flips the whole video, and the comment section will argue about it.",
+      "search_seen": true,
+      "search_match": "why do cats survive high falls"
+    },
+    {
+      "title": "A Mouse Can Survive Falling Down a Mine Shaft",
+      "hook": "Drop a mouse down a thousand-yard mine shaft and it walks away.",
+      "twist": "Size isn't a disadvantage when you fall. It's a parachute.",
+      "visual": [
+        "a mouse and a horse on the edge of a deep shaft",
+        "surface area shrinking slower than weight as the animal shrinks",
+        "the mouse landing and walking off"
+      ],
+      "truth": "True",
+      "narrative": "versus",
+      "universe": "E",
+      "role": "viral",
+      "search_phrase": "",
+      "series": "everyday-physics",
+      "truth_note": "Haldane, 'On Being the Right Size' (1926): air resistance scales with surface, weight with volume; the mine shaft is his thought experiment.",
+      "sources": [
+        "https://www.cs.utexas.edu/~witchel/S25-380L/papers/right-size.html"
+      ],
+      "code_shots": "scale comparison of surface vs weight, side-by-side falls",
+      "score": 7.5,
+      "why": "Absurd-sounding but true physics; small vs big is instantly visual."
+    },
+    {
+      "title": "Why Toast Lands Butter-Side Down",
+      "hook": "Toast landing butter-side down isn't bad luck. It's the height of your table.",
+      "twist": "To land it butter-side up, you'd need a table about three meters tall.",
+      "visual": [
+        "toast sliding off a table edge and starting to rotate",
+        "the half-turn finishing just as it hits the floor",
+        "a giant table that would give it time to flip back"
+      ],
+      "truth": "True",
+      "narrative": "myth_fact",
+      "universe": "E",
+      "role": "viral",
+      "search_phrase": "why does toast land butter side down",
+      "series": "everyday-physics",
+      "truth_note": "Robert Matthews (1995, European Journal of Physics) — verify the table-height figure before production.",
+      "sources": [],
+      "code_shots": "rotation arc with angle readout",
+      "score": 7,
+      "why": "A universal annoyance with a clean physics answer and a funny twist.",
+      "search_seen": true,
+      "search_match": "why does toast fall butter side down"
+    },
+    {
+      "title": "Skydivers Fall Faster Head First",
+      "hook": "Point your head at the ground and you fall almost twice as fast.",
+      "twist": "Your speed isn't set by gravity. It's set by your shape.",
+      "visual": [
+        "a belly-down skydiver with a speed readout",
+        "the same person tucking head-down and accelerating",
+        "air drag arrows shrinking"
+      ],
+      "truth": "True",
+      "narrative": "versus",
+      "universe": "E",
+      "role": "search",
+      "search_phrase": "how fast do skydivers fall",
+      "series": "everyday-physics",
+      "truth_note": "Belly-to-earth vs head-down terminal speeds — verify numbers before production.",
+      "sources": [],
+      "code_shots": "speed counters, drag arrows",
+      "score": 7,
+      "why": "Searchable, visual, one variable changes everything.",
+      "search_seen": false,
+      "search_match": null
+    },
+    {
+      "title": "A Feather and a Hammer Fall Together",
+      "hook": "Drop a hammer and a feather together and they land at the same instant.",
+      "twist": "The feather was never slow. Our air was just in the way.",
+      "visual": [
+        "hammer and feather dropped side by side with no air",
+        "the same drop in air, feather drifting",
+        "air molecules pushing the feather"
+      ],
+      "truth": "True",
+      "narrative": "classic",
+      "universe": "E",
+      "role": "search",
+      "search_phrase": "do heavier objects fall faster",
+      "series": "everyday-physics",
+      "truth_note": "Apollo 15 demonstration (1971) and NASA Glenn: all objects free-fall with the same acceleration in a vacuum.",
+      "sources": [
+        "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/free-fall-without-air-resistance/"
+      ],
+      "code_shots": "split-screen drop with and without air",
+      "score": 6.5,
+      "why": "The oldest myth in physics, a clean visual.",
+      "search_seen": true,
+      "search_match": "do heavier objects fall faster"
+    },
+    {
+      "title": "Why AI Draws Extra Fingers",
+      "hook": "An AI that paints faces perfectly still miscounts fingers.",
+      "twist": "It never learned what a hand is. It learned what hands usually look like.",
+      "visual": [
+        "a generated hand gaining a sixth finger",
+        "training images where fingers overlap and hide",
+        "the model guessing the hidden count"
+      ],
+      "truth": "Disputed",
+      "narrative": "mystery",
+      "universe": "C",
+      "role": "viral",
+      "search_phrase": "",
+      "series": "behind-the-screen",
+      "truth_note": "Mechanism (occlusion, pattern statistics) is a common explanation, not a single proven cause; newer models improved.",
+      "sources": [],
+      "code_shots": "finger-count overlay, training-image grid",
+      "score": 7,
+      "why": "Same lane as the strawberry video that is pulling views."
+    },
+    {
+      "title": "Your GPS Would Drift Without Einstein",
+      "hook": "Without Einstein, your phone's map would drift by kilometers every day.",
+      "twist": "Every time you check your location, you're using relativity.",
+      "visual": [
+        "satellite clocks ticking slightly faster than ground clocks",
+        "a map pin sliding away day by day",
+        "the correction snapping it back"
+      ],
+      "truth": "True",
+      "narrative": "chain_reaction",
+      "universe": "D",
+      "role": "search",
+      "search_phrase": "how does gps use relativity",
+      "series": "behind-the-screen",
+      "truth_note": "GPS clock correction for special + general relativity — verify the per-day figure before production.",
+      "sources": [],
+      "code_shots": "clock comparison, drifting map pin",
+      "score": 7,
+      "why": "Tech everyone uses with a famous name in the twist.",
+      "search_seen": false,
+      "search_match": null
+    },
+    {
+      "title": "Why Your Stomach Drops on a Roller Coaster",
+      "hook": "That stomach-drop feeling is your organs floating for a split second.",
+      "twist": "You don't feel falling. You feel the floor stop pushing.",
+      "visual": [
+        "a rider cresting a hill, organs lifting slightly",
+        "the seat pushing less as the car drops",
+        "a scale reading near zero"
+      ],
+      "truth": "True",
+      "narrative": "escalation",
+      "universe": "A",
+      "role": "viral",
+      "search_phrase": "",
+      "series": "body-myths",
+      "truth_note": "Reduced normal force / apparent weightlessness — verify physiology wording before production.",
+      "sources": [],
+      "code_shots": "x-ray rider with organs, weight readout",
+      "score": 6.5,
+      "why": "Body lane with a physics core; universal sensation."
+    },
+    {
+      "title": "Hail Grows By Falling Up",
+      "hook": "A hailstone gets bigger every time the storm throws it back up.",
+      "twist": "The heaviest hail is the one the storm couldn't hold anymore.",
+      "visual": [
+        "an updraft lifting a small ice pellet",
+        "layers of ice added on each trip",
+        "the stone finally dropping"
+      ],
+      "truth": "True",
+      "narrative": "rewind",
+      "universe": "E",
+      "role": "viral",
+      "search_phrase": "",
+      "series": "everyday-physics",
+      "truth_note": "Updraft growth of hail — verify sizes/speeds before production.",
+      "sources": [],
+      "code_shots": "storm cross-section with layered stone",
+      "score": 6.5,
+      "why": "Weather plus a counterintuitive mechanism."
+    }
+  ],
+  "picked": [
+    2
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "name": "Cinema 3D Night (Measured Cinema)",
+  "description": "Vòng 25 — Measured Cinema: nơi chốn thật lúc đêm (chung cư, phố mưa) dựng bằng code, vật liệu vật lý, đèn natri + trăng, phố ướt phản chiếu, sương mũ. Máy quay kể chuyện (bám, rơi cùng, quay quanh khoảnh khắc đông cứng); số liệu viết bằng ánh sáng bám vật; lầm tưởng là chất liệu ma; vật rơi theo vật lý có lực cản.",
+  "source": {
+    "repo": "studio — engine three.js (look3d cinema + engines/three/cinema.js)",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "from": "engines/three/main.js → LOOK3D.cinema · engines/three/cinema.js (bối cảnh, mèo, giọt nước, chữ ánh sáng)",
+    "how": "toàn bộ bằng code; docs/VISUAL_BIBLE.md là luật hình"
+  },
+  "code_only": true,
+  "direction": "measured_cinema",
+  "vo": {
+    "_doc": "Vòng 25 — chủ kênh: 'nhanh, gấp quá'. Đọc chậm hơn (Edge −10%), nhịp mục tiêu 2.55 từ/giây, khoảng thở bắt buộc ở mọi câu để hình kịp kể.",
+    "edge_rate_delta": -10,
+    "target_wps": 2.55,
+    "speed_min": 0.84,
+    "line_gap_min_ms": 420,
+    "beat_transition_pause_ms": 620,
+    "pre_payoff_pause_ms": 760,
+    "pad_all_lines": true
+  },
+  "black_min": 0.35,
+  "voice_persona": "người kể chuyện điềm tĩnh, tò mò, như phim tài liệu đêm",
+  "thumbnail": "một khoảnh khắc vật lý đông cứng giữa phố đêm: vật thật sắc nét, một con số viết bằng ánh sáng hổ phách bám vào nó, nền bokeh đèn natri",
+  "font": "Inter-Bold.otf",
+  "size": 104,
+  "uppercase": false,
+  "fill": "#F2F4F8",
+  "stroke": 8,
+  "stroke_color": "#000000",
+  "shadow": {
+    "offset": [
+      0,
+      6
+    ],
+    "color": "#000000"
+  },
+  "intro": "fade",
+  "intro_frames": 8,
+  "boil": {
+    "px": 0,
+    "every": 2
+  },
+  "number_fill": "#F2A33A",
+  "sfx_role": {
+    "size_mult": 1.2,
+    "rotate": 0,
+    "fill": "#F2A33A"
+  },
+  "tags": [
+    "fall",
+    "falling",
+    "gravity",
+    "drop",
+    "rain",
+    "raindrop",
+    "weather",
+    "cat",
+    "animal",
+    "terminal velocity",
+    "physics",
+    "speed",
+    "impact",
+    "city",
+    "night",
+    "height",
+    "storm",
+    "collision",
+    "survive"
+  ],
+  "voice_tags": [
+    "calm",
+    "curious",
+    "storyteller",
+    "warm"
+  ],
+  "palette": {
+    "ink": "#F2F4F8",
+    "a": "#F2A33A",
+    "b": "#9FB4FF",
+    "c": "#E8EEFF",
+    "bg": "#000000"
+  },
+  "pacing": {
+    "fps": "full",
+    "easing": "mượt, có quán tính",
+    "bounce": false,
+    "camera": "máy kể chuyện: bám/rơi cùng vật, cẩu, lùi để lộ, quay quanh khoảnh khắc đông cứng",
+    "cut_rule": "một cú máy; cắt chỉ trên chuyển động hoặc đi xuyên cửa ở ranh giới ý"
+  },
+  "marks": {
+    "arrow": "đường dẫn sáng mảnh",
+    "circle": "vòng sáng mảnh",
+    "label": "chữ ánh sáng bám vật (LabelMono)"
+  },
+  "transitions": [
+    "cut",
+    "zoom_through"
+  ],
+  "sfx_pack": {
+    "pop": "tick",
+    "hit": "thud",
+    "whoosh": "whoosh",
+    "tick": "tick",
+    "ding": "ting"
+  },
+  "music": {
+    "mood": "low cinematic pulse, soft piano, distant rain ambience",
+    "bpm": 84
+  },
+  "flow": {
+    "is_3d": true,
+    "medium": "Cinematic 3D render, night city",
+    "look": "Realistic physically based night scene: wet asphalt reflecting sodium streetlights, apartment facades with warm lit windows, light fog, shallow depth of field, deep blacks",
+    "motion": "motivated camera moves: follow, crane, slow orbit around a frozen moment"
+  },
+  "world": {
+    "_doc": "Look 3D 'cinema' (engines/three/main.js → LOOK3D.cinema). Bối cảnh: set apartment_night | rain_street (cinema.js).",
+    "bg": "#020307",
+    "fog": "#05070d",
+    "fog_exp": 0.011,
+    "shadows": true,
+    "sky": {
+      "top": "#02040a",
+      "horizon": "#151b2a",
+      "bottom": "#040509"
+    },
+    "colors": {
+      "white": "#F2F4F8",
+      "grey": "#6E7887",
+      "water": "#9FC6F2",
+      "accent": "#F2A33A",
+      "accent_hi": "#FFD27A",
+      "accent_glow": "#F2A33A",
+      "danger": "#FF6B5E",
+      "iron": "#2A2D33",
+      "metal": "#9AA6B8",
+      "glass_line": "#D8E8FF",
+      "ink_text": "#0B0E13",
+      "chalk": "#F2F4F8",
+      "board": "#161C24",
+      "label": "#E8EEFF",
+      "dial": "#F2F4F8",
+      "bench": "#2B3440",
+      "bench_seam": "#11161C",
+      "bench_leg": "#1E252E",
+      "wall": "#161D26",
+      "feather": "#F2F4F8",
+      "orange": "#FFD27A"
+    },
+    "lights": {
+      "hemi": 0.28,
+      "hemi_sky": "#5a6b9a",
+      "hemi_ground": "#1a1410",
+      "key": 0.55,
+      "key_color": "#9fb4ff",
+      "key_dir": [
+        -0.4,
+        1.0,
+        0.55
+      ],
+      "rim": 0.35,
+      "rim_color": "#ffb066",
+      "rim_dir": [
+        0.5,
+        0.4,
+        -1.0
+      ]
+    },
+    "ink": {
+      "color": "#000000",
+      "px": 0,
+      "rim": "#000000",
+      "rim_px": 0,
+      "crease": 0
+    },
+    "grade": {
+      "sat": 1.0,
+      "vig": 0.3
+    },
+    "character_style": "editorial",
+    "look3d": "cinema"
+  },
+  "cast_palette": {
+    "body": "#E8EEFF",
+    "shade": "#9AA0AA",
+    "ink": "#0B0E13",
+    "rim": "#E8EEFF",
+    "accent": "#F2A33A",
+    "strap": "#5A6270"
+  },
+  "html": {
+    "look": "flat",
+    "font": "Inter-Bold.otf",
+    "palette": {
+      "bg": "#03050A",
+      "ink": "#E8EEFF",
+      "a": "#F2A33A",
+      "b": "#9FB4FF",
+      "c": "#E8EEFF"
+    },
+    "roles": {
+      "hot": "a",
+      "cold": "b",
+      "accent": "a"
+    },
+    "type": {
+      "weight": 700,
+      "upper": false
+    }
+  },
+  "not": [
+    "không bảng/thẻ chữ trôi nổi — số liệu là chữ ánh sáng bám vật",
+    "không khoảng đen trống — luôn có nơi chốn đêm",
+    "không đồ chơi low-poly, không ma-nơ-canh",
+    "không máy đứng — máy kể chuyện có lý do"
+  ],
+  "code_engine": "three"
+}

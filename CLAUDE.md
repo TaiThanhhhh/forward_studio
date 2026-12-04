@@ -126,6 +126,12 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
   vào/ra bằng iris, outro = TITLE_GLITCH · `cuts` — cắt cứng như cũ, shot board render thành frame riêng.
   Style board-* (`board-black`, `lab-notebook-black`, `chalk-case-black`, `silent-film-black`) mặc định `board_spine`.
 - Nối Flow ↔ code: `start_frame.seed_from` / `end_frame.seed_from` = id shot code → xuất frame của shot code làm ảnh Flow.
+- **Vòng 25 — Measured Cinema** (hướng của cả kênh, `docs/VISUAL_BIBLE.md`; luật ⚙ ở `vidlib/cinema_lint.py`, chặn với style
+  có `"direction": "measured_cinema"`): style `cinema3d-night` (look 3D `cinema`) · `engines/three/cinema.js` (set
+  `apartment_night`/`rain_street`, `feline`, `raindrop`, `hand`, `lightlabel`, `ruler`, `vector`, `band`, `arc`, chất liệu ma,
+  Marey) · `hailstone` (vỏ băng lồng nhau, `grow`, `cut`) · set `rain_street` + `updraft`/`cloud_layers` · `stage`: `takes`+`clock` (một cú máy qua nhiều shot — `codeshot.take_shot`), `time` (đồng hồ câu chuyện; trình bày
+  theo giờ màn hình), camera `follow|orbit|look_at`, `fall`, `truth`, `marey`, `twin`, `lights`, `dof.switch` · html `scene`:
+  `truth`, `marey`, `twin` · thử nhanh: `python scripts/round25_frames.py <spec.json>` · đo: `scripts/round25_metrics.py`.
 - **Vòng 22 — hình nhận ra được, có chiều sâu, không lặp**: đạo cụ chi tiết `engines/html/icons_detail.js` (path SVG →
   poly, tô bóng bằng `tone`; ghi đè icon đơn giản cùng tên) · người tả thực `engines/html/rig_human.js` (bộ xương `human`:
   athlete/marathoner/runnerf/lifter/casual/casualf + vòng 23 coach/lifterf/bigguy/elder/student/office/cyclist/medic/

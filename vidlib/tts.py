@@ -115,7 +115,7 @@ def _tone_segments(lines, cfg):
     return segs
 
 
-def _synth_edge(lines, cfg, log=print, voice=None):
+def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
     """Tổng hợp giọng Neural miễn phí qua `edge-tts` kèm mốc từng từ (`WordBoundary`). Vòng 23: tông theo vai câu
     (`voice.json → edge_tone`: hook nhanh/sáng hơn, payoff chậm/trầm lại) — đọc từng đoạn cùng vai rồi nối."""
     import asyncio  # noqa: PLC0415
@@ -129,6 +129,7 @@ def _synth_edge(lines, cfg, log=print, voice=None):
 
     clean_cfg = {**cfg, "audio_tags": {"enabled": False}}
     spec = edge_spec(cfg, voice)
+    spec["rate"] += int(rate_delta)
     tones = cfg.get("edge_tone") or {}
     segs = _tone_segments(lines, cfg)
     total_chars = len(build_text(lines, clean_cfg)[0])
@@ -368,7 +369,7 @@ def _synth_chunked(adir, chunks, cfg, api_key, log=print):
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def synthesize(proj, lines, log=print, force=False, voice=None):
+def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
     """Tạo audio/vo.mp3 + audio/vo_alignment.json nếu chưa có hoặc lời/giọng đã đổi. Trả về đường dẫn alignment.
     voice: giọng của video này (storyboard.voice_resolved, vidlib/voices.py); None = giọng mặc định trong voice.json."""
     cfg = voice_cfg()
@@ -382,8 +383,10 @@ def synthesize(proj, lines, log=print, force=False, voice=None):
         provider_pref = "edge"                     # giọng chỉ có trên Edge (vòng 23)
     key = cache_key(text, cfg)
     if provider_pref == "edge":                    # đổi giọng/tông Edge → đọc lại (khoá cache gồm cả tông theo vai)
-        key = hashlib.sha1(json.dumps({"k": key, "edge": edge_spec(cfg, voice), "tone": cfg.get("edge_tone")},
-                                      sort_keys=True).encode()).hexdigest()[:16]
+        kk = {"k": key, "edge": edge_spec(cfg, voice), "tone": cfg.get("edge_tone")}
+        if rate_delta:
+            kk["rate_delta"] = int(rate_delta)     # vòng 25: style đọc chậm hơn → khoá cache khác (video cũ giữ nguyên)
+        key = hashlib.sha1(json.dumps(kk, sort_keys=True).encode()).hexdigest()[:16]
     adir = os.path.join(proj, "audio")
     os.makedirs(adir, exist_ok=True)
     mp3, ap = os.path.join(adir, "vo.mp3"), os.path.join(adir, "vo_alignment.json")
@@ -413,13 +416,13 @@ def synthesize(proj, lines, log=print, force=False, voice=None):
         return raw_audio, raw_wt, raw_dur
 
     if provider_pref == "edge":
-        audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice)
+        audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice, rate_delta=rate_delta)
         used_provider, used_model, used_voice_name = "edge_tts", ev, ev
     elif not api_key:
         if provider_pref == "elevenlabs":
             raise StudioError("Chưa có ELEVENLABS_API_KEY (biến môi trường hoặc file .env ở gốc repo).")
         log("  ⚠ Không có ELEVENLABS_API_KEY → chuyển tự động sang Edge Neural TTS (miễn phí).")
-        audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice)
+        audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice, rate_delta=rate_delta)
         used_provider, used_model, used_voice_name = "edge_tts", ev, ev
     else:
         try:
@@ -427,7 +430,7 @@ def synthesize(proj, lines, log=print, force=False, voice=None):
         except StudioError as ex:
             if provider_pref != "elevenlabs" and _is_elevenlabs_quota_err(ex):
                 log(f"  ⚠ ElevenLabs hết quota/giới hạn ({ex}) → chuyển tự động sang Edge Neural TTS (miễn phí).")
-                audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice)
+                audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice, rate_delta=rate_delta)
                 used_provider, used_model, used_voice_name = "edge_tts", ev, ev
             else:
                 raise

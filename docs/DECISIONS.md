@@ -87,3 +87,55 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
   dự án Atlas dở → `_e2e-partial-glass-run1` (ẩn, không xoá); nhãn phân biệt chuyển lên ĐẦU ý tưởng.
 - Ghi chú cho tool: tạo hai video cùng câu hỏi sẽ dùng chung dự án — đúng ý đồ "một ý tưởng một dự án", nhưng UI nên báo
   "dự án đã có" trước khi chạy (ROADMAP).
+
+## D-025-1 · Vòng 25 chạy không người, tự qua hai cổng duyệt
+- Bối cảnh: chủ kênh "treo máy", giao toàn quyền (02/12/2026). Prompt vòng 25 có cổng 1 (look/camera) và cổng 2 (bản cuối).
+- Đã chọn: tự xem ảnh/khung hình ở mỗi cổng, sửa tới khi đạt rồi đi tiếp; không đăng/hẹn giờ YouTube, không commit.
+- Vì sao: đúng ý chủ kênh; hai việc không đảo ngược được (đăng, commit) vẫn để chủ kênh làm.
+
+## D-025-2 · Mở rộng cảnh `stage`, không viết cảnh mới
+- Lựa chọn: cảnh three.js mới "cinema" · mở rộng `stage`.
+- Đã chọn: mở rộng `stage` + module `engines/three/cinema.js` (bối cảnh, mèo, giọt nước, chữ ánh sáng, chất liệu ma).
+- Vì sao: một schema cho mọi video 3D; dự án cũ chạy y hệt (không `time`/`clock` → đồng hồ câu chuyện = đồng hồ thật).
+
+## D-025-3 · "Một cú máy" bằng `takes` + `clock`, không render một file dài
+- Đã chọn: storyboard `takes.T1` chứa thế giới chung; mỗi shot `{take: "T1"}`; tool gắn `clock {offset, total, shots}` theo
+  timeline. Shot vẫn render riêng/song song/RESUME, frame nối khít vì cùng hàm thuần theo frame toàn cục.
+- Hệ quả: `timeline` tắt punch-in và mức zoom xen kẽ (1.0/1.04) cho shot thuộc take.
+
+## D-025-4 · Đồng hồ câu chuyện: chuyển động theo câu chuyện, trình bày theo màn hình
+- Bối cảnh: khi `rate = 0` (đứng hình), mọi khoá trong đoạn đó dồn về một frame câu chuyện → không bật/tắt nhãn được.
+- Đã chọn: `at/rot/kênh dáng/vật lý` theo đồng hồ câu chuyện; `visible/reveal/opacity/offset` theo giờ màn hình.
+
+## D-025-5 · Mèo 3D mới (`feline`) thay cho creature cat trong look cinema
+- Bối cảnh: chủ kênh nói mèo cũ "ok" nhưng cú rơi không thật; creature cũ là một khối thân cứng, không xoắn được.
+- Đã chọn: thân là một ống liền biến dạng mỗi frame (xoắn nửa trước/nửa sau lệch pha + gập eo = phản xạ lật mình), lông vỏ
+  6 lớp, chân thon. Creature cũ giữ nguyên cho mọi look khác.
+
+## D-025-6 · Vận tốc cuối của mèo 27 m/s và claim "khoảng 7 tầng"
+- Bối cảnh: với v_t = 27 m/s (≈ 60 mph, nguồn thú y), vật lý cho thấy mèo vẫn còn tăng tốc sau 7 tầng; lời đọc nói "may stop
+  speeding up" (claim tranh cãi).
+- Đã chọn: không hiện số đo vận tốc sống trong video mèo; thể hiện claim bằng **dải bất định** (A2) tầng 13→9 + mèo ma +
+  "studies disagree". Cú rơi vẫn dùng mô hình lực cản thật.
+- Vì sao: không để hình mâu thuẫn lời đọc, cũng không bóp vật lý cho khớp claim.
+
+## D-025-7 · Bước `pack` dọn file lạ trong dự án
+- Bối cảnh: bản sao lưu `storyboard.before-r25.json` đặt trong thư mục dự án bị `pack` (đầu ra gọn) xoá; `final.mp4` cũ của
+  video mèo bị đè.
+- Đã chọn: mọi bản "trước" để ở `qa/round25/before/raw/` (ngoài dự án). Bằng chứng "trước" của video mèo còn ở contact sheet
+  + số đo (`qa/round25/before/`).
+
+## D-025-8 · Nhãn "Altered or synthetic content" = Có cho mọi video
+- Bối cảnh: chủ kênh (02/12/2026): "mục video AI thì cứ chọn là có nhé".
+- Đã chọn: mặc định cấp kênh `publish_defaults.altered_content = true`; storyboard vẫn ghi đè được. Trước đây video toàn code
+  mặc định "Không".
+
+## D-025-9 · Cả kênh đọc chậm hơn
+- Bối cảnh: góp ý "nhanh, gấp quá" trên hai thí điểm áp dụng cho mọi video mới.
+- Đã chọn: `vo.target_wps` 2.7, khoảng thở ≥ 300 ms, Edge chậm 6%; style cinema riêng 2.55. Video đã đăng/đã hẹn giờ không dựng lại.
+
+## D-025-10 · Video `hud-black` quá tối → đổi style
+- Bối cảnh: video AI dựng bằng `hud-black` bị cổng QA chặn vì độ sáng 7.2/255 (ngưỡng 8), tăng sáng nền không đủ (nét mảnh
+  trên nền đen).
+- Đã chọn: dùng `sticker-explainer-black` cho video đó. Style `hud-black` cần thêm mảng sáng trước khi dùng lại.
+

@@ -1651,6 +1651,13 @@ function scene(c0, P) {
     draw(c) {
       const yb = (P.title || P.kicker) ? drawHeader(c, P, c.k(1, 10), true) : c.A.top;
       const u = c.clamp(c.f / Math.max(1, N - 1)), at = {}, AN = {}, g = c.g;
+      const twinX = (() => {                           // vòng 25: vị trí đường nối twin (px) theo khoá seam [{u, x}]
+        if (!P.twin) return null;
+        const ks = (P.twin.seam || [{ u: 0, x: P.twin.x ?? 0.5 }]).slice().sort((p, q) => (p.u ?? 0) - (q.u ?? 0));
+        let x = ks[0].x;
+        for (let i = 0; i < ks.length - 1; i++) { const a = ks[i], b = ks[i + 1]; if (u >= (a.u ?? 0) && u <= (b.u ?? 0)) x = c.lerp(a.x, b.x, c.clamp((u - a.u) / Math.max(1e-6, b.u - a.u))); else if (u > (b.u ?? 0)) x = b.x; }
+        return x * c.W;
+      })();
       // ctx cũ/giả (test node, công cụ ngoài) có thể thiếu hàm neo → dự phòng: không đăng ký, bộ phận = tâm vật
       const regA = c.anchor || (() => {}), pick = c.pickPart || ((an, p) => an[p] || an.center || null);
       const icA = c.iconAnchors || ((n, o) => ({ center: [o.x ?? 0, o.y ?? 0, (o.s ?? 1) * 0.8] }));
@@ -1733,7 +1740,27 @@ function scene(c0, P) {
         if (depthOn) g.filter = lens(cam, o.z, o.d, vm.blur);
         else if (vm.blur > 0.6) g.filter = `blur(${vm.blur.toFixed(1)}px)`;
         if ((a.role === 'hot' && s < 400) || vm.glow > 0.05) c.K.halo(c, x, y, s * (1 + 0.3 * vm.glow));
-        const alpha = q.alpha * kout * vm.alpha;
+        let alpha = q.alpha * kout * vm.alpha;
+        // vòng 25 — A7 Controlled Twin: nhóm a chỉ hiện bên trái đường nối, nhóm b bên phải (cùng cảnh, cùng đồng hồ)
+        if (P.twin && twinX !== null) {
+          const inA = (P.twin.a || []).includes(id), inB = (P.twin.b || []).includes(id);
+          if (inA || inB) { g.beginPath(); if (inA) g.rect(0, 0, twinX, c.H); else g.rect(twinX, 0, c.W - twinX, c.H); g.clip(); }
+        }
+        // A1 chất liệu sự thật: lầm tưởng/giả định = ma (mờ, khử màu, sáng); tranh cãi = như ma + nhấp nháy tất định
+        if (a.truth === 'myth' || a.truth === 'hypothesis' || a.truth === 'disputed') {
+          g.filter = `${g.filter && g.filter !== 'none' ? g.filter + ' ' : ''}grayscale(1) brightness(1.7) contrast(0.8)`;
+          alpha *= a.truth === 'disputed' ? 0.3 + 0.12 * Math.sin(c.f * 0.5) : 0.34;
+        }
+        // A3 vệt Marey: bản mờ của chính diễn viên ở các thời điểm trước (bước đều), mờ dần về quá khứ
+        if (a.marey && !a.lottie_url && !a.rive_url) {
+          const mp = a.marey, nM = Math.min(8, mp.n ?? 5), st = mp.step ?? 4, from = mp.from ?? a.in ?? 0;
+          for (let k = nM; k >= 1; k--) {
+            const uk = u - (k * st) / Math.max(1, N - 1); if (uk < from) continue;
+            const qk = pose(id, uk, c), zk = qk.z, [xk, yk, sk] = proj(c, cam, qk.x, qk.y, zk);
+            c.icon(a.icon || 'dot', { x: xk, y: yk, s: qk.size / 2 * sk, role: a.role, p: qk.p, rot: (qk.rot - (depthOn ? cam.rot : 0)) * Math.PI / 180,
+              alpha: alpha * (mp.opacity ?? 0.5) * (1 - (k - 1) / (nM + 0.5)), heat: qk.heat, seed: i + 3, args: ACT[id].args, z: zk });
+          }
+        }
         if (a.lottie_url || a.rive_url) {                   // media actor: Lottie/Rive chạy theo frame (engines/html/media.js)
           c.enter(kin, [x - s, y - s, 2 * s, 2 * s], () => c.media.draw(a, x, y, s, c.f - uf(a.in ?? 0), c.FPS, alpha, rot));
         } else {
@@ -1756,6 +1783,10 @@ function scene(c0, P) {
           }
         }
         g.restore();
+      }
+      if (P.twin && twinX !== null && twinX > 1 && twinX < c.W - 1) {   // đường nối sáng của twin
+        g.save(); g.globalAlpha = 0.25; g.fillStyle = c.col('ink'); g.fillRect(twinX - 5, 0, 10, c.H);
+        g.globalAlpha = 0.95; g.fillRect(twinX - 1, 0, 2, c.H); g.restore();
       }
       for (const ar of arrs) {
         const A = ref(ar.from), B = ref(ar.to); if (!A || !B) continue;
