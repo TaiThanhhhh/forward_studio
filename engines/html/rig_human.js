@@ -85,6 +85,7 @@ function tremorize(P, deg, t) {
   const k = deg * D, j = Math.sin(t * 6.3 * TAU) * 0.6 + Math.sin(t * 7.1 * TAU + 1.3) * 0.4;
   P.elb = [P.elb[0] + k * j, P.elb[1] + k * j * 0.8];
   P.sh = [P.sh[0] + k * j * 0.35, P.sh[1] + k * j * 0.3];
+  P.tremor_x = (deg / 4) * j * 0.032;
   return P;
 }
 function posePlan(A, t, ph, cycU) {
@@ -524,20 +525,19 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
     else if (A === 'wave' && s > 0) { const k = Math.sin((t * 2.2 + ph) * TAU); el = [S0[0] + 0.2, S0[1] - 0.16]; hd = [el[0] + 0.05 + k * 0.06, el[1] - 0.24]; }
     else if (A === 'cheer' || A === 'jump') { const k = Math.abs(Math.sin((t * (A === 'jump' ? 0.85 : 1.8) + ph) * PI)); el = [S0[0] + s * 0.16, S0[1] - 0.24 - k * 0.04]; hd = [el[0] + s * 0.1, el[1] - 0.26 - k * 0.03]; }
     else {
-      const phi = P.sh[i] + lean, psi = phi + P.elb[i], abd = A === 'curl' ? 0.04 : A === 'run' ? 0.06 : 0.1;
-      el = [S0[0] + s * (0.02 + abd * 0.5), S0[1] + LEN.upper * Math.cos(phi)];
-      hd = [el[0] - s * 0.05 * Math.sin(Math.max(0, P.elb[i])), el[1] + LEN.fore * Math.cos(psi)];
+      const phi = P.sh[i] + lean, psi = phi + P.elb[i], abd = A === 'curl' ? 0.04 : A === 'run' ? 0.06 : 0.1, tx = P.tremor_x || 0;
+      el = [S0[0] + s * (0.02 + abd * 0.5) + tx * 0.55, S0[1] + LEN.upper * Math.cos(phi)];
+      hd = [el[0] - s * 0.05 * Math.sin(Math.max(0, P.elb[i])) + tx, el[1] + LEN.fore * Math.cos(psi)];
     }
     const sleeve = outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat' ? 1.0 : outfit === 'tee' || outfit === 'jersey' ? 0.42 : 0;
     const armRole = outfit === 'labcoat' ? 'ink' : top;
     arms.push(limb(S0, el, sc([0.046, 0.05, 0.046, 0.04, 0.034], bd), sc([0.046, 0.05, 0.046, 0.04, 0.034], bd), sleeve >= 1 ? armRole : skin, { tone: tn(s) }));
     arms.push(limb(el, hd, sc([0.034, 0.038, 0.032, 0.026, 0.022], bd), sc([0.034, 0.038, 0.032, 0.026, 0.022], bd), sleeve >= 1 ? armRole : skin, { tone: tn(s) + 0.04 }));
     if (sleeve > 0 && sleeve < 1) arms.push(limb(S0, [lerp(S0[0], el[0], sleeve), lerp(S0[1], el[1], sleeve)], sc([0.058, 0.06, 0.058], bd), sc([0.058, 0.06, 0.058], bd), top, { tone: tn(s) }));
-    if (bare) arms.push(E(S0[0], S0[1], 0.055 * bd, 0.05 * bd, skin, { tone: tn(s) }));
     arms.push(E(hd[0], hd[1], 0.04 * bd, 0.044 * bd, skin, { tone: tn(s) + 0.06 }));
     if (A === 'curl') {
       arms.push(PG([[hd[0] - 0.075, hd[1] - 0.012], [hd[0] + 0.075, hd[1] - 0.012], [hd[0] + 0.075, hd[1] + 0.012], [hd[0] - 0.075, hd[1] + 0.012]], 'dim', { tone: 0.3 }));
-      for (const d of [-1, 1]) arms.push(PG([[hd[0] + d * 0.06, hd[1] - 0.05], [hd[0] + d * 0.1, hd[1] - 0.05], [hd[0] + d * 0.1, hd[1] + 0.05], [hd[0] + d * 0.06, hd[1] + 0.05]], 'dim', { tone: 0.12 }));
+      for (const d of [-1, 1]) arms.push(E(hd[0] + d * 0.08, hd[1], 0.026, 0.055, 'dim', { tone: 0.12 }));
     }
     const near = (s > 0) !== back;
     arms.push(MK(near ? 'hand' : 'hand_far', hd[0], hd[1], 0.05), MK(near ? 'elbow' : 'elbow_far', el[0], el[1], 0.04));

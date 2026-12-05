@@ -184,11 +184,15 @@ def apply_transition_in(img, prev, kind, i, target=None):
 
 
 def apply_loop_bridge(img, first_frame, k):
-    """k ∈ [0, 1]: cầu nối cross-motion/zoom mượt ở cuối shot cuối nối thẳng về frame 0 shot đầu (seamless_loop)."""
+    """k ∈ [0, 1]: cầu nối mượt ở cuối shot cuối về frame 0 shot đầu (seamless_loop).
+    Vòng 26: khi frame cuối đã được căn khớp với frame 0 (chênh trung bình < 28/255), hoà 1:1 không co giãn để tránh
+    bóng ma hai đầu người do lệch zoom +12% / -6%."""
     s = _smoothstep(k)
     if s <= 1e-4 or first_frame is None:
         return img
     target = first_frame if first_frame.size == img.size else first_frame.resize(img.size, Image.BICUBIC)
+    if float(np.abs(np.asarray(img, dtype=np.int16) - np.asarray(target, dtype=np.int16)).mean()) < 28.0:
+        return Image.blend(img, target, s)
     a = _scale_center(img, 1.0 + 0.12 * s)
     b = _scale_center(target, 0.94 + 0.06 * s)
     return Image.blend(a, b, s)

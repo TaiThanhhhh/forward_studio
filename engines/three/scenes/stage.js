@@ -310,6 +310,7 @@ export function build(ctx, params) {
     const base = { at: p.at || [0, 0, 0], rot: p.rot || [0, 0, 0], scale: p.scale ?? 1, value: p.value, hot: p.hot, heat: p.heat, tilt: p.tilt,
       pose: p.pose, text: p.text, visible: p.visible ?? true, opacity: p.opacity, expr: p.expr, armL: p.armL, armR: p.armR,
       ...(p.offset ? { offset: p.offset } : {}) };
+    for (const k of Object.keys(o.set || {})) if (p[k] !== undefined && base[k] === undefined) base[k] = p[k];
     const keys = [{ f: 0, fr: 0, ...base }, ...(p.keys || []).map((k) => ({ ...k, f: fOf(k), fr: realF(k) }))].sort((a, b) => a.f - b.f);
     const keysR = [...keys].sort((a, b) => a.fr - b.fr);     // kênh trình bày (hiện/ẩn, viết chữ, độ mờ) chạy theo GIỜ MÀN HÌNH
     // A3 vệt Marey: n bản sao mờ của chính prop, mỗi bản ở frame câu chuyện lùi `step`

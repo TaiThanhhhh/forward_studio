@@ -253,6 +253,33 @@ class ViewerReviewToolFixes(unittest.TestCase):
               "fx": [{"kind": "burst", "u": 0.5, "sfx": "thud", "kick": 0.5}]}
         self.assertEqual(html._scene_errors(ok), [])
 
+    def test_cinema_lint_blocks_titled_html_card_in_measured_cinema(self):
+        from vidlib import cinema_lint
+        sb = {"style": "cinema3d-night", "shots": [
+            {"id": "C02", "mode": "code", "code": {"engine": "html", "scene": "units", "params": {"title": "132 CATS"}}}
+        ]}
+        errs = [i for i in cinema_lint.lint(sb) if i["level"] == "error"]
+        self.assertEqual(len(errs), 1)
+        self.assertIn("D2/D8", errs[0]["msg"])
+
+    def test_spine_breaks_around_twin_shots(self):
+        from vidlib import spine
+        segs = [{"sid": "C01", "n": 90}, {"sid": "C02", "n": 90}, {"sid": "C03", "n": 90}]
+        shots = {"C01": {"id": "C01", "p": {}}, "C02": {"id": "C02", "p": {"twin": {"a": ["x"], "b": ["y"]}}},
+                 "C03": {"id": "C03", "p": {}}}
+        ctx = spine.context(segs, shots, "flat-vector-black", "t", lambda _s: True,
+                            lambda s: {"scene": "scene", "params": s["p"]}, calm=True)
+        self.assertEqual(ctx, {})                                  # shot twin đứng riêng, không kéo vách cắt sang shot kề
+
+    def test_matched_loop_bridge_does_not_zoom_warp(self):
+        from PIL import Image, ImageDraw
+
+        from vidlib.render import apply_loop_bridge
+        im = Image.new("RGB", (200, 200), (0, 0, 0))
+        ImageDraw.Draw(im).rectangle([80, 80, 120, 120], fill=(240, 240, 240))
+        out = apply_loop_bridge(im, im.copy(), 0.5)
+        self.assertEqual(list(out.getdata()), list(im.getdata()))  # hai khung khớp nhau → hoà 1:1, không phình +12%/-6%
+
     def test_placed_info_layer_rejects_silently_ignored_keys(self):
         from engines import adapter
         p = {"props": [{"id": "st", "type": "hailstone"},

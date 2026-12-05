@@ -749,9 +749,10 @@ export function feline(ctx, p = {}) {
     tailM.geometry.dispose(); tailM.geometry = g; tipM.position.copy(curve.getPointAt(1));
   };
 
-  // ---- trạng thái + áp dáng
-  const S = { righting: null, twist_front: 0, twist_rear: 0, bend: 0, tuck_front: 0, tuck_rear: 0, reach: 0, spread: 0, flex: 0,
-    tail: 0.6, tail_swing: 0, head_turn: 0, ears_back: 0, crouch: 0 };
+  // ---- trạng thái + áp dáng (đọc giá trị khởi tạo từ tham số prop p: spread, crouch, reach… hoạt động ngay từ frame 0)
+  const S = { righting: p.righting ?? null, twist_front: p.twist_front ?? 0, twist_rear: p.twist_rear ?? 0, bend: p.bend ?? 0,
+    tuck_front: p.tuck_front ?? 0, tuck_rear: p.tuck_rear ?? 0, reach: p.reach ?? 0, spread: p.spread ?? 0, flex: p.flex ?? 0,
+    tail: p.tail ?? 0.6, tail_swing: p.tail_swing ?? 0, head_turn: p.head_turn ?? 0, ears_back: p.ears_back ?? 0, crouch: p.crouch ?? 0 };
   const apply = () => {
     let { twist_front: tf, twist_rear: tr, bend, tuck_front: tkf, tuck_rear: tkr, reach, spread, flex, tail, tail_swing: tsw } = S;
     let reachF = reach, reachR = reach, ears = S.ears_back;
@@ -905,14 +906,18 @@ export function hailstone(ctx, p = {}) {
   };
   const tick = () => {
     const sN = clamp(S.grow) * n;
+    let topVis = 0;
     shells.forEach((sh, i) => {
       geo(sh, i, S.cut);
       const prevR = i ? shells[i - 1].R : r * 0.08;
       const fr = clamp(sN - i);                                            // 0 = chưa có lớp này, 1 = đủ
       sh.m.visible = fr > 0.001 || i === 0;
+      if (sh.m.visible) topVis = i;
       const rr = i === 0 ? Math.max(r * 0.05, sh.R * Math.max(0.3, fr)) : prevR + (sh.R - prevR) * fr;
       sh.m.scale.setScalar(rr);
     });
+    // vòng 26: khi chưa bổ múi (cut ≈ 0), vỏ đang lộ ngoài cùng luôn là băng đục sần (không nhấp nháy trắng/thuỷ tinh như mắt kính)
+    shells.forEach((sh, i) => { sh.m.material = S.cut < 0.02 && i === topVis ? milky : ((n - 1 - i) % 2 ? clear : milky); });
   };
   tick();
   return { g: root, set: { grow: (v) => { S.grow = v; }, cut: (v) => { S.cut = v; } }, tick };
@@ -941,7 +946,7 @@ export function hand(ctx, p = {}) {
   const th = new THREE.Group(); th.position.set(-0.05, 0.0, 0.012); th.rotation.set(0.2, 0.75, 0.15); root.add(th);
   const tg = new THREE.CapsuleGeometry(0.017, 0.05, 6, 14); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -0.03);
   th.add(new THREE.Mesh(tg, skin));
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.4, 24), sleeve); arm.rotation.x = Math.PI / 2; arm.position.set(0, -0.01, 0.27); root.add(arm);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.068, 1.1, 24), sleeve); arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055, 0.61); root.add(arm);
   const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.08, 20), skin); wrist.rotation.x = Math.PI / 2; wrist.position.set(0, -0.004, 0.07); root.add(wrist);
   return { g: root };
 }

@@ -260,7 +260,7 @@ def context(segments, shots, style, seed_text, is_html, entry, prefer=None, arch
     runs, cur = [], []
     for seg in segments:
         sh = shots.get(seg["sid"])
-        if sh is not None and is_html(sh):
+        if sh is not None and is_html(sh) and not ((entry(sh).get("params") or {}).get("twin")):
             cur.append((seg, sh))
         else:
             if cur:

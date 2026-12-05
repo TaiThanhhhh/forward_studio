@@ -60,6 +60,15 @@ def lint(sb):
                 if isinstance(lb, dict) and not lb.get("of") and not lb.get("bubble"):
                     out.append(_issue("warn", s["id"], f"[A5] nhãn '{lb.get('text', '')}' không neo vào vật nào (thêm of)."))
             continue
+        if c.get("engine") == "html" and c.get("scene") not in ("scene", "outro") and strict:
+            hp = c.get("params") or {}
+            if hp.get("title") or hp.get("kicker"):
+                out.append(_issue(
+                    lvl, s["id"],
+                    f"[D2/D8] thẻ html '{c.get('scene')}' có tiêu đề đầu khung trong measured_cinema — "
+                    "dựng trong thế giới thật (stage + lightlabel) hoặc bỏ tiêu đề slide.",
+                ))
+            continue
         p = _stage_params(sb, s)
         if p is None:
             continue
