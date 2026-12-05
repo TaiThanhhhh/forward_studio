@@ -17,22 +17,69 @@ def _ts(t):
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
+_CLAUSE_END = (".", "!", "?", ",", ";", ":")
+_GLUE_PREV = frozenset({
+    "a", "an", "the", "my", "your", "its", "our", "their", "this", "that", "these", "those",
+    "to", "of", "in", "on", "at", "by", "for", "from", "into", "over", "under", "about", "around", "nearly", "almost",
+    "no", "not", "more", "less", "than", "every", "each", "one", "two", "three", "four", "five", "six", "seven",
+    "eight", "nine", "ten", "eleven", "twelve", "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "million",
+})
+
+
+def _srt_text(ws):
+    return " ".join(x["w"] for x in ws)
+
+
+def _glue_break(prev_w):
+    """True nếu từ cuối cụm trước là mạo từ/giới từ/số (tránh cắt 'three | meters', 'the | table')."""
+    t = prev_w.strip("'\"").lower().rstrip("-")
+    return bool(t) and (t in _GLUE_PREV or any(ch.isdigit() for ch in t))
+
+
+def srt_chunks(words, max_words=7, max_chars=42):
+    """Vòng 26: cụm phụ đề của MỘT câu VO — ngắt ở dấu câu trước, vế dài chia ĐỀU (không để 1–2 từ mồ côi giữa câu,
+    tránh cắt giữa số|đơn vị hay mạo từ|danh từ), vế ≤ 2 từ gộp vào cụm kề nếu vẫn trong giới hạn. O(số từ)."""
+    clauses, cur = [], []
+    for w in words:
+        cur.append(w)
+        if w["w"].endswith(_CLAUSE_END):
+            clauses.append(cur)
+            cur = []
+    if cur:
+        clauses.append(cur)
+    out = []
+    for cl in clauses:
+        n = len(cl)
+        k = max(1, -(-n // max_words), -(-len(_srt_text(cl)) // max_chars))
+        k = min(k, max(1, n // 3))                      # mỗi cụm ≥ 3 từ khi chia được
+        i = 0
+        for rem in range(k, 0, -1):
+            if rem == 1:
+                out.append(cl[i:])
+                break
+            cut = i + -(-(n - i) // rem)
+            if _glue_break(cl[cut - 1]["w"]):
+                for alt in (cut - 1, cut + 1):
+                    if alt - i >= 2 and n - alt >= 2 * (rem - 1) and alt - i <= max_words \
+                            and len(_srt_text(cl[i:alt])) <= max_chars and not _glue_break(cl[alt - 1]["w"]):
+                        cut = alt
+                        break
+            out.append(cl[i:cut])
+            i = cut
+    merged = []
+    for c in out:
+        if merged and min(len(c), len(merged[-1])) <= 2:
+            j = merged[-1] + c
+            if len(j) <= max_words and len(_srt_text(j)) <= max_chars:
+                merged[-1] = j
+                continue
+        merged.append(c)
+    return merged
+
+
 def write_srt(vo, path, max_words=7, max_chars=42):
     """Cụm ≤ max_words từ / ≤ max_chars ký tự, ngắt ở dấu câu — từ mốc từng từ của lời đọc."""
-    cues = []
-    for ln in vo["lines"]:
-        cur = []
-        for w in ln["words"]:
-            txt = " ".join(x["w"] for x in cur + [w])
-            if cur and (len(cur) >= max_words or len(txt) > max_chars):
-                cues.append(cur)
-                cur = []
-            cur.append(w)
-            if w["w"].endswith((".", "!", "?", ",", ";", ":")) and len(cur) >= 3:
-                cues.append(cur)
-                cur = []
-        if cur:
-            cues.append(cur)
+    cues = [c for ln in vo["lines"] for c in srt_chunks(ln["words"], max_words, max_chars)]
     out = []
     for k, c in enumerate(cues):
         end = c[-1]["end"] if k + 1 == len(cues) else min(c[-1]["end"] + 0.25, cues[k + 1][0]["start"])

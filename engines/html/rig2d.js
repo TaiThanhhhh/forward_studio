@@ -634,7 +634,7 @@ function build(name, o) {
     species: sp, hair: a.hair || r.hair, skin: a.colors?.skin, pants: a.colors?.pants,
     hairRole: a.colors?.hair, editorial, heat, cycle: a.cycle, gaze: a.gaze, talk: a.talk,
     ...(S.plan === 'human' ? { xray: a.xray, organs: Array.isArray(a.organs) ? a.organs : a.organs ? [a.organs] : [], p: a.p, bpm: a.bpm, sweat: a.sweat,
-      view: a.view || r.view, outfit: a.outfit, bottom: a.bottom, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
+      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit, bottom: a.bottom, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
   });
   const faceDir = a.face === 'editorial' ? r.face : (a.face || r.face);
   if (faceDir === 'left') prims = mirror(prims);

@@ -48,6 +48,8 @@ PARAMS = {
         "\"id.part\" — part: head|eye|brain|mouth|ear|nose|neck|chest|heart|lungs|belly|stomach|hand|hand_far|foot|back|"
         "tail|wing|center|top (plain icons: center|top|bottom|left|right|screen|window|core); actor xray 0..1 (keyable: "
         "the body turns see-through) + organs [brain|heart|lungs|stomach|skeleton] (heart beats at `bpm`, lungs breathe), "
+        "tremor 0..8 (degrees, keyable: the human rig's arms shake, feet stay planted — use it instead of verb shake "
+        "on a person; still shakes under `freeze`), seed (motion phase; twin copies with the same seed move in step), "
         "focus \"<part>\" (pulsing glow ring, keyable), hold \"<icon>\" (prop in the hand / in an animal's mouth), "
         "talk true|[[u0,u1]] (mouth moves), look_at \"<id>[.part]\" (eyes follow it); walk/run legs auto-sync to the "
         "distance travelled (no foot sliding). PART ZOOM: camera key {u, at: \"hero.eye\", zoom: 12} dives INTO that part "
@@ -440,6 +442,8 @@ def _living_errors(a, tag, ids):
     for k in [a, *keys]:
         if "xray" in k and not (_n(k["xray"]) and 0 <= k["xray"] <= 1):
             errs.append(f"{tag}: xray là số 0..1 (0 = thân đặc, 1 = trong suốt lộ cơ quan).")
+        if "tremor" in k and not (_n(k["tremor"]) and 0 <= k["tremor"] <= 8):
+            errs.append(f"{tag}: tremor là số độ 0..8 (run ở khớp tay của nhân vật người; 2–4 = run mỏi thấy rõ).")
         fp = k.get("focus")
         if fp is not None and fp is not False and fp not in part_names():
             errs.append(f"{tag}: focus '{fp}' không phải bộ phận (có: {'|'.join(part_names())}).")
@@ -498,11 +502,18 @@ def _scene_errors(p):
                 e = ref_error(ar.get(key), ids, f"arrows[{ai}].{key}")
                 if e:
                     errs.append(e)
+    sfx_names = None
     for fi, fx in enumerate(p.get("fx") or []):
         if isinstance(fx, dict) and fx.get("at") is not None:
             e = ref_error(fx["at"], ids, f"fx[{fi}].at")
             if e:
                 errs.append(e)
+        if isinstance(fx, dict) and fx.get("sfx"):
+            if sfx_names is None:
+                from vidlib import sfx as sfxlib  # noqa: PLC0415 — chỉ nạp khi có fx.sfx
+                sfx_names = set(sfxlib.available())
+            if sfxlib.split_name(str(fx["sfx"]))[0] not in sfx_names:
+                errs.append(f"fx[{fi}].sfx '{fx['sfx']}' không có trong thư viện âm (studio.py sfx).")
     for ci, k in enumerate(p.get("camera") or [] if isinstance(p.get("camera"), list) else []):
         if not isinstance(k, dict):
             continue

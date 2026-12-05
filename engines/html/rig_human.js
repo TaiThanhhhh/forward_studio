@@ -78,6 +78,15 @@ const SHOE_LOW = [[-0.056, 0.078], [0.07, 0.078], [0.198, 0.078]];
 const FOOT_BARE = [[-0.04, -0.05], [0.04, -0.04], [0.17, 0.02], [0.205, 0.05], [0.19, 0.075], [-0.055, 0.075], [-0.07, 0.02]];
 
 /** pose theo hành động → góc khớp (rad) + thân. */
+/** vòng 26: run cơ ở tay (`tremor` = biên độ độ, keyframe được) — hai sin 6.3/7.1 Hz < fps/4 nên không răng cưa ở 30 fps,
+ *  tất định theo t (đồng hồ thật, không theo `freeze` — tư thế đứng hình vẫn run); chỉ khớp vai/khuỷu nên tạ run theo tay. */
+function tremorize(P, deg, t) {
+  if (!(deg > 0)) return P;
+  const k = deg * D, j = Math.sin(t * 6.3 * TAU) * 0.6 + Math.sin(t * 7.1 * TAU + 1.3) * 0.4;
+  P.elb = [P.elb[0] + k * j, P.elb[1] + k * j * 0.8];
+  P.sh = [P.sh[0] + k * j * 0.35, P.sh[1] + k * j * 0.3];
+  return P;
+}
 function posePlan(A, t, ph, cycU) {
   const u = cycU !== undefined && cycU !== null ? ((cycU % 1) + 1) % 1 : null;
   const breath = Math.sin((t * 0.32 + ph) * TAU);
@@ -146,7 +155,7 @@ function placeIcon(name, cx, cy, half, args = {}, o = {}) {
 export function human(S, A, X, t, ph, body, blink, o = {}) {
   const view = o.view || S.view || 'side';                                       // vòng 23: góc nhìn side | front | back
   if ((view === 'front' || view === 'back') && FRONT_ACTIONS.includes(A)) return humanFront(S, A, X, t, ph, body, blink, o, view === 'back');
-  const P = posePlan(A, t, ph, o.cycle), bd = o.build || S.build || 1, ground = 0.9;
+  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9;
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = body, bottom = o.pants || S.pants || 'dim';
   const shoeRole = S.shoe || 'accent', style = o.hair || S.style || 'short';
   const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23
@@ -428,7 +437,7 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
 
 /** người nhìn chính diện (back = sau lưng). S = loài, A = hành động (FRONT_ACTIONS), o như human(). */
 export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
-  const P = posePlan(A, t, ph, o.cycle), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
+  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = body, bottom = o.pants || S.pants || 'dim';
   const style = o.hair || S.style || 'short', outfit = o.outfit || S.top || 'tee', lower = o.bottom || S.bottom || 'shorts';
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];

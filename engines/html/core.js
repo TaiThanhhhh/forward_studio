@@ -611,12 +611,22 @@ function iconBox(name, o = {}) {
   if (key) BOXC.set(key, b);
   return b;
 }
+const ZERO_BLEED = Object.freeze({ l: 0, r: 0, t: 0, b: 0 });
+// tràn nền theo CẶP ô đang lia cùng cỡ (`win.same`): 3 phía ngoài tràn 380 px phủ hết cú chùng zoom 16% của interp(),
+// phía giáp ô kề tràn đúng nửa khe + 2 px để hai ô gặp nhau khít ở giữa mà không bao giờ đè vào khung của nhau (vòng 26)
+function pairBleed(T) {
+  if (!T || T.portal || Math.abs((T.s ?? 1) - 1) > 1e-3 || Math.abs(T.r || 0) > 0.2) return ZERO_BLEED;
+  const b = { l: 380, r: 380, t: 380, b: 380 }, seam = (gap) => Math.max(0, Math.ceil(gap / 2) + 2);
+  if (T.x >= W) b.r = Math.min(b.r, seam(T.x - W)); else if (T.x <= -W) b.l = Math.min(b.l, seam(-T.x - W));
+  if (T.y >= H) b.b = Math.min(b.b, seam(T.y - H)); else if (T.y <= -H) b.t = Math.min(b.t, seam(-T.y - H));
+  return b;
+}
 function makeCtx(f, n = N, p = P) {
   const step = L.motion.step || 1, fs = Math.floor(f / step) * step;
   cur.f = f; cur.fs = fs; cur.drawK = 1;
   return { g, W, H, N: n, FPS, f, fs, t: f / FPS, u: f / Math.max(1, n - 1), pal, L, P: p, A, SAFE, GRID, E, EASE, MO, clamp, lerp, hash, noise, strSeed,
            col, shade, mix, draw, text, later, enter, icon, fmtNum, TAU, K: lookMod, media: MEDIA, kick: cur.kick,
-           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1, bleed: BLEED,
+           anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1, bleed: cur.bleed || ZERO_BLEED,
            // LEAD: mọi phần tử 'vào sớm' vài frame → frame 0 của shot đã có hình (cắt cứng không lộ frame đen)
            k: (f0, dur, stepped = true) => clamp(((stepped ? fs : f) + LEAD - f0) / Math.max(1, dur)) };
 }
@@ -737,19 +747,6 @@ window.stage = 'media';                                // Lottie/Rive của acto
 const MEDIA = await loadMedia(JOB, { g, col, bg: pal.bg });
 window.stage = 'scene';
 const lookMod = LOOKS[L.look] || LOOKS.flat;
-// nửa khe giữa ô này và ô kề cùng cỡ theo từng phía (vidlib/spine.py MOVES: pan_r cách 1200 cho ô rộng 1080 → khe 120 px):
-// nền của beat tràn ra đúng nửa khe để hai ô gặp nhau ở giữa — bay qua điểm cắt không lộ dải đen (vòng 26)
-const BLEED = (() => {
-  const b = { l: 0, r: 0, t: 0, b: 0 };
-  for (const o of [JOB.spine && JOB.spine.prev, JOB.spine && JOB.spine.next]) {
-    const T = o && o.tile;
-    if (!T || T.portal || Math.abs((T.s ?? 1) - 1) > 1e-3 || Math.abs(T.r || 0) > 0.2) continue;
-    const half = (gap) => Math.min(160, Math.max(0, gap / 2));
-    if (T.x >= W) b.r = Math.max(b.r, half(T.x - W)); else if (T.x <= -W) b.l = Math.max(b.l, half(-T.x - W));
-    if (T.y >= H) b.b = Math.max(b.b, half(T.y - H)); else if (T.y <= -H) b.t = Math.max(b.t, half(-T.y - H));
-  }
-  return b;
-})();
 const beatFn = BEATS[JOB.scene] || TOOLS[JOB.scene];
 if (!beatFn) throw new Error(`engine html: không có beat '${JOB.scene}' (có: ${Object.keys(BEATS).join(', ')})`);
 const S = beatFn(makeCtx(0), P);
@@ -840,7 +837,7 @@ function worldDots(cam) {                             // lưới chấm mờ tro
   for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) g.fillRect(i * step - r, j * step - r, 2 * r, 2 * r);
   g.restore();
 }
-function drawTile(T, beat, lf, ln, lp, cam, kk, alpha, fill, isSelf, clipR = 0, fade = 1) {
+function drawTile(T, beat, lf, ln, lp, cam, kk, alpha, fill, isSelf, clipR = 0, fade = 1, bleed = ZERO_BLEED) {
   if (alpha <= 0.005) return;
   g.save(); applyCam(cam, kk); applyTile(T);
   if (clipR > 0) { g.beginPath(); g.arc(W / 2, H / 2, clipR, 0, TAU); g.clip(); }   // portal: cảnh trong chỉ lộ qua lỗ bộ phận
@@ -851,9 +848,9 @@ function drawTile(T, beat, lf, ln, lp, cam, kk, alpha, fill, isSelf, clipR = 0, 
   }
   g.globalAlpha = alpha;
   recordBoxes = isSelf;
-  cur.fade = fade;
+  cur.fade = fade; cur.bleed = bleed;
   if (beat) beat.draw(makeCtx(lf, ln, lp));
-  cur.fade = 1;
+  cur.fade = 1; cur.bleed = ZERO_BLEED;
   recordBoxes = true;
   g.restore();
 }
@@ -917,13 +914,16 @@ window.renderFrame = (f0) => {
         else { nbAlpha = fadeOut; selfAlpha = fadeIn; }
         if (o.tile.s < 1) nbFill = fadeIn * 0.92; else selfFill = fadeIn * 0.92;
       }
-      tiles.push({ T: o.tile, beat: o.S, lf, ln: o.n, lp: o.p, self: false, clip: clipNb, fade: PORTAL && PORTAL.inner === 'self' ? fadeOuter : 1 });
+      const samePan = win.same && !(PORTAL && o.tile.portal);
+      tiles.push({ T: o.tile, beat: o.S, lf, ln: o.n, lp: o.p, self: false, clip: clipNb,
+                   fade: PORTAL && PORTAL.inner === 'self' ? fadeOuter : 1, bleed: samePan ? pairBleed(invTile(o.tile)) : ZERO_BLEED });
       tiles[0].clip = clipSelf;
       tiles[0].fade = PORTAL && PORTAL.inner === 'next' && o.tile.portal ? fadeOuter : 1;
+      tiles[0].bleed = samePan ? pairBleed(o.tile) : ZERO_BLEED;
     }
     tiles.sort((a, b) => b.T.s - a.T.s);              // ô lớn vẽ trước, ô nhỏ (cổng) đè lên
     for (const t of tiles) {
-      drawTile(t.T, t.beat, t.lf, t.ln, t.lp, cam, t.self ? kk : 0, t.self ? selfAlpha : nbAlpha, t.self ? selfFill : nbFill, t.self, t.clip || 0, t.fade ?? 1);
+      drawTile(t.T, t.beat, t.lf, t.ln, t.lp, cam, t.self ? kk : 0, t.self ? selfAlpha : nbAlpha, t.self ? selfFill : nbFill, t.self, t.clip || 0, t.fade ?? 1, t.bleed || ZERO_BLEED);
     }
     makeCtx(f);
   }

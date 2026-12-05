@@ -230,7 +230,28 @@ class ViewerReviewToolFixes(unittest.TestCase):
 
     def test_calm_spine_has_no_vertical_swipes(self):
         from vidlib import spine
-        self.assertFalse({"pan_d", "pan_u"} & set(spine.CALM))     # trượt dọc trên Shorts = người xem tưởng đã vuốt
+        self.assertEqual(spine.CALM, ["pan_r", "pan_l"])           # chỉ lia ngang phẳng: không trượt dọc, không nghiêng sàn
+
+    def test_srt_chunks_splits_clauses_evenly_without_orphans_or_unit_breaks(self):
+        from vidlib import qareport
+        ws = lambda s: [{"w": w, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, w in enumerate(s.split())]  # noqa: E731
+        got = [" ".join(x["w"] for x in c) for c in qareport.srt_chunks(
+            ws("To spin all the way back, your table would need to be about three meters tall.")
+        )]
+        self.assertEqual(got[0], "To spin all the way back,")
+        self.assertTrue(all(len(c.split()) >= 3 for c in got))     # không cụm mồ côi 1–2 từ
+        self.assertTrue(any("three meters" in c for c in got))     # số + đơn vị đi cùng nhau
+
+    def test_html_scene_validates_tremor_and_fx_sfx(self):
+        from engines import html
+        bad = {"actors": [{"id": "a", "icon": "rig:lifter:curl", "tremor": 12}],
+               "fx": [{"kind": "burst", "u": 0.5, "sfx": "not_a_real_sfx"}]}
+        errs = html._scene_errors(bad)
+        self.assertTrue(any("tremor" in e for e in errs))
+        self.assertTrue(any("not_a_real_sfx" in e for e in errs))
+        ok = {"actors": [{"id": "a", "icon": "rig:lifter:curl", "tremor": 3, "keys": [{"u": 1, "tremor": 4}]}],
+              "fx": [{"kind": "burst", "u": 0.5, "sfx": "thud", "kick": 0.5}]}
+        self.assertEqual(html._scene_errors(ok), [])
 
     def test_placed_info_layer_rejects_silently_ignored_keys(self):
         from engines import adapter

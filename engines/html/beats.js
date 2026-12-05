@@ -1159,15 +1159,17 @@ function outro(c0, P) {
 //          .riv, animation | state_machine, artboard), speed, loop, start (giây), x, y (0..1 của khung), size (px, mặc định 170), role, rot (độ), p,
 //          z (chiều sâu: 0 = mặt phẳng nét, > 0 xa dần, < 0 sát ống kính), action/expr/face (nhân vật "rig:<loài>"),
 //          verb + args (động từ chạy suốt đời diễn viên), in (u xuất hiện, mặc định 0), out (u biến mất),
+//          tempo (nhịp của icon động như kim đồng hồ: 1 = thường, 2 = nhanh gấp đôi; không áp cho rig),
 //          keys:[{u, x, y, size, rot, p, alpha, z, ease, action, expr, verb, dur (u), args}]}],
 //          labels:[{text, x, y, z, u, size, role, of (id actor: nhãn đi theo vật)}], arrows:[{from, to, u}],
-//          fx:[{kind: burst|shockwave|smoke|splash|sparkle, x, y, z | at (id actor), u}],
+//          fx:[{kind: burst|shockwave|smoke|splash|sparkle, x, y, z | at (id actor), u, sfx (tên âm, ghi đè), kick (0..1)}],
 //          camera:[{u, x, y (điểm nhìn 0..1), z (dolly: + là tiến vào), rot (độ, máy nghiêng), focus (độ sâu nét), ease}],
 //          depth: false | true | {layers, fg, dof, fog}, seed}
 // Vòng 21 — bộ phận sống & zoom xuyên bộ phận: mọi tham chiếu (labels.of, arrows.from/to, fx.at, camera.at, look_at)
 //          nhận "id.part" (part: head|eye|brain|mouth|ear|nose|neck|chest|heart|lungs|belly|stomach|hand|hand_far|foot|
 //          foot_far|back|tail|wing|center|top; icon thường: center|top|bottom|left|right|screen|window|core).
-//          actor: xray 0..1 (key được) + organs [brain|heart|lungs|stomach|skeleton] + bpm · focus "<part>" (vầng sáng nhịp,
+//          actor: seed (pha chuyển động riêng; hai bản sao cùng seed = cùng nhịp — twin) · tremor (độ 0..8, key được: run ở
+//          khớp tay người, chân đứng yên; vẫn run khi freeze) · xray 0..1 (key được) + organs [brain|heart|lungs|stomach|skeleton] + bpm · focus "<part>" (vầng sáng nhịp,
 //          key được) · hold "<icon>" (gắn bàn tay, thú cầm ở miệng) · talk true | [[u0,u1],…] (miệng nói) ·
 //          look_at "<id>[.part]" (mắt nhìn theo) · slide true (tắt chống trượt chân: chu kỳ bước = quãng đường đi thật).
 //          camera key: at "<id>[.part]" (bám đúng bộ phận ở từng frame) + zoom 0.5..40 (phóng 2D vector, vẫn sắc nét).
@@ -1431,9 +1433,9 @@ function scene(c0, P) {
   const N = c0.N, acts = P.actors || [], labs = P.labels || [], arrs = P.arrows || [], fxs = P.fx || [], lensList = (P.lenses || []).slice(0, 2);
   const uf = (u) => Math.round(c0.clamp(u ?? 0) * (N - 1));
   const FXSFX = { burst: 'hit', shockwave: 'boom', smoke: 'whoosh_soft', splash: 'splash', sparkle: 'sparkle' };
-  const DK = ['x', 'y', 'size', 'rot', 'p', 'alpha', 'z', 'heat', 'xray'];
+  const DK = ['x', 'y', 'size', 'rot', 'p', 'alpha', 'z', 'heat', 'xray', 'tremor'];
   const keysOf = (a) => {                              // keyframe đã sắp theo u, thuộc tính thiếu lấy từ key trước
-    const ks = [{ u: a.in ?? 0, x: a.x ?? 0.5, y: a.y ?? 0.55, size: a.size ?? 170, rot: a.rot ?? 0, p: a.p ?? 0.6, alpha: 1, z: a.z ?? 0, heat: a.heat ?? 0, xray: a.xray ?? 0 },
+    const ks = [{ u: a.in ?? 0, x: a.x ?? 0.5, y: a.y ?? 0.55, size: a.size ?? 170, rot: a.rot ?? 0, p: a.p ?? 0.6, alpha: 1, z: a.z ?? 0, heat: a.heat ?? 0, xray: a.xray ?? 0, tremor: a.tremor ?? 0 },
       ...(a.keys || []).map((k) => ({ ...k }))].sort((p, q) => (p.u ?? 0) - (q.u ?? 0));
     for (let i = 1; i < ks.length; i++) for (const key of DK) if (ks[i][key] === undefined) ks[i][key] = ks[i - 1][key];
     return ks;
@@ -1503,7 +1505,8 @@ function scene(c0, P) {
   const BDI = BD && BACKDROPS.includes(BD.kind) ? backdropItems(BD.kind, { seed: seed % 997, ...BD }).sort((p, q) => q.z - p.z) : [];
   const DUST = Array.from({ length: 26 }, (_, i) => ({ x: -1.2 + c0.hash(i, seed, 1) * 3.4, y: -0.3 + c0.hash(i, seed, 2) * 1.6, z: 1.6 + c0.hash(i, seed, 3) * 4.4, r: 5 + c0.hash(i, seed, 4) * 12, k: i % 3 }));
   const fgU = c0.hash(seed, 7, 1) < 0.5 ? 0.06 + c0.hash(seed, 7, 2) * 0.22 : 0.56 + c0.hash(seed, 7, 3) * 0.12;   // né u≈0.5 và cuối shot (frame OCR)
-  const cues = [...fxs.map((x) => ({ f: uf(x.u), name: FXSFX[x.kind] || 'pop', kick: x.kind === 'burst' || x.kind === 'shockwave' ? 0.7 : 0 })),
+  // fx.sfx / fx.kick ghi đè âm + rung của hiệu ứng (vòng 26: bánh mì chạm sàn = 'thud' đúng frame chạm, không phải 'boom')
+  const cues = [...fxs.map((x) => ({ f: uf(x.u), name: x.sfx || FXSFX[x.kind] || 'pop', kick: x.kick ?? (x.kind === 'burst' || x.kind === 'shockwave' ? 0.7 : 0) })),
                 ...acts.filter((a) => (a.in ?? 0) > 0.02).map((a) => ({ f: uf(a.in), name: 'pop' })),
                 ...(depthOn && DO.fg && N >= 45 ? [{ f: uf(fgU + 0.1), name: 'whoosh_soft' }] : [])];
   // ---- vòng 23: nhãn né VẬT (trước chỉ né nhãn khác/kính). Chỗ đặt chọn MỘT LẦN cho cả đời nhãn, từ quỹ đạo keyframe (hàm
@@ -1678,7 +1681,9 @@ function scene(c0, P) {
         const args = { action: discrete(a, id, u, 'action'), expr: discrete(a, id, u, 'expr'), face, hair: a.hair, colors: a.colors, heat: q.heat, t0: uf(a.in ?? 0) / c.FPS,
           view: discrete(a, id, u, 'view'), outfit: a.outfit, bottom: a.bottom, beard: a.beard, glasses: a.glasses, build: a.build };   // vòng 23: góc nhìn (đổi theo key) + ngoại hình
         if (a.freeze !== undefined) args.freeze_f = uf(a.freeze);          // vòng 22: đứng hình (camera lao vào bộ phận không thấy chân còn chạy)
+        if (a.tempo !== undefined && !rig) args.f = c.fs * num(a.tempo);  // vòng 26: icon động (kim đồng hồ…) chạy nhanh/chậm hơn — twin so nhịp
         if (rig) {
+          if (q.tremor > 0.01) args.tremor = q.tremor;     // vòng 26: run ở khớp tay (độ), không rung cả người
           if (q.xray > 0.01 && a.organs) { args.xray = q.xray; args.organs = a.organs; if (a.bpm) args.bpm = a.bpm; }
           const tk = talkAt(a, u, c.f / c.FPS, i);
           if (tk > 0) args.talk = tk;
@@ -1728,7 +1733,7 @@ function scene(c0, P) {
         at[id] = [x, y, r];
         regA(id, x, y, r);
         if (!a.lottie_url && !a.rive_url) {
-          AN[id] = icA(a.icon || 'dot', { x, y, s: r, sx: vm.sx, sy: vm.sy, rot, seed: i + 3, args: ACT[id].args });
+          AN[id] = icA(a.icon || 'dot', { x, y, s: r, sx: vm.sx, sy: vm.sy, rot, seed: a.seed ?? i + 3, args: ACT[id].args });
           for (const [pn, v] of Object.entries(AN[id])) regA(`${id}.${pn}`, v[0], v[1], v[2]);
         }
         return { a, i, id, q, vm, z, d, x, y, r, rot };
@@ -1766,7 +1771,7 @@ function scene(c0, P) {
             const uk = u - (k * st) / Math.max(1, N - 1); if (uk < from) continue;
             const qk = pose(id, uk, c), zk = qk.z, [xk, yk, sk] = proj(c, cam, qk.x, qk.y, zk);
             c.icon(a.icon || 'dot', { x: xk, y: yk, s: qk.size / 2 * sk, role: a.role, p: qk.p, rot: (qk.rot - (depthOn ? cam.rot : 0)) * Math.PI / 180,
-              alpha: alpha * (mp.opacity ?? 0.5) * (1 - (k - 1) / (nM + 0.5)), heat: qk.heat, seed: i + 3, args: ACT[id].args, z: zk });
+              alpha: alpha * (mp.opacity ?? 0.5) * (1 - (k - 1) / (nM + 0.5)), heat: qk.heat, seed: a.seed ?? i + 3, args: ACT[id].args, z: zk });
           }
         }
         if (a.lottie_url || a.rive_url) {                   // media actor: Lottie/Rive chạy theo frame (engines/html/media.js)
@@ -1778,7 +1783,7 @@ function scene(c0, P) {
             const T = ref(a.look_at), E0 = pick(AN[id] || {}, 'eye') || [x, y];
             if (T) { const dx = T[0] - E0[0], dy = T[1] - E0[1], dd = Math.hypot(dx, dy) || 1; args.gaze = [dx / dd * 0.85 * (args.face === 'left' ? -1 : 1), dy / dd * 0.6]; }
           }
-          c.enter(kin, [x - s, y - s, 2 * s, 2 * s], () => c.icon(a.icon || 'dot', { x, y, s, sx: vm.sx, sy: vm.sy, role: a.role, p: q.p, rot, alpha, heat: q.heat, seed: i + 3, args, k: vm.reveal, z: o.z }));
+          c.enter(kin, [x - s, y - s, 2 * s, 2 * s], () => c.icon(a.icon || 'dot', { x, y, s, sx: vm.sx, sy: vm.sy, role: a.role, p: q.p, rot, alpha, heat: q.heat, seed: a.seed ?? i + 3, args, k: vm.reveal, z: o.z }));
           if (a.hold && AN[id] && kin > 0.3) {          // đạo cụ cầm tay (thú: ngậm ở miệng)
             const hp = pick(AN[id], ACT[id].rig ? 'hand' : 'right');
             c.icon(a.hold, { x: hp[0] + s * 0.06 * (args.face === 'left' ? -1 : 1), y: hp[1] - s * 0.1, s: s * 0.2 * (a.hold_size || 1), role: a.hold_role, rot: rot * 0.5, alpha, seed: i + 41, p: q.p });
