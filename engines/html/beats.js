@@ -1747,7 +1747,7 @@ function scene(c0, P) {
       if (depthOn) order.sort((p, q) => q.d - p.d || p.i - q.i);   // xa vẽ trước (painter)
       for (const o of order) {
         const { a, i, id, q, vm, x, y, r, rot } = o, s = r;
-        const kin = c.k(uf(a.in ?? 0), 8, false), kout = a.out !== undefined ? 1 - c.k(uf(a.out), 6, false) : 1;
+        const kin = (a.in ?? 0) <= 0.001 ? 1 : c.k(uf(a.in), 8, false), kout = a.out !== undefined ? 1 - c.k(uf(a.out), 6, false) : 1;
         if (kin <= 0 || kout <= 0 || o.d < -1.76) continue;
         g.save();
         if (depthOn) g.filter = lens(cam, o.z, o.d, vm.blur);
@@ -1797,9 +1797,12 @@ function scene(c0, P) {
         }
         g.restore();
       }
-      if (P.twin && twinX !== null && twinX > 1 && twinX < c.W - 1) {   // đường nối sáng của twin
-        g.save(); g.globalAlpha = 0.25; g.fillStyle = c.col('ink'); g.fillRect(twinX - 5, 0, 10, c.H);
-        g.globalAlpha = 0.95; g.fillRect(twinX - 1, 0, 2, c.H); g.restore();
+      if (P.twin && twinX !== null && twinX > 1 && twinX < c.W - 1) {   // đường nối sáng của twin: dừng trên dải phụ đề, mờ ở đầu/cuối chặng bay spine
+        const twK = sm01(0, 0.08, u) * sm01(1, 0.92, u), y0 = yb, hT = Math.max(0, c.A.bottom - y0);
+        if (twK > 0.01 && hT > 0) {
+          g.save(); g.globalAlpha = 0.25 * twK; g.fillStyle = c.col('ink'); g.fillRect(twinX - 5, y0, 10, hT);
+          g.globalAlpha = 0.95 * twK; g.fillRect(twinX - 1, y0, 2, hT); g.restore();
+        }
       }
       for (const ar of arrs) {
         const A = ref(ar.from), B = ref(ar.to); if (!A || !B) continue;

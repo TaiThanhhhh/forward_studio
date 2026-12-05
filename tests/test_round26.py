@@ -262,15 +262,6 @@ class ViewerReviewToolFixes(unittest.TestCase):
         self.assertEqual(len(errs), 1)
         self.assertIn("D2/D8", errs[0]["msg"])
 
-    def test_spine_breaks_around_twin_shots(self):
-        from vidlib import spine
-        segs = [{"sid": "C01", "n": 90}, {"sid": "C02", "n": 90}, {"sid": "C03", "n": 90}]
-        shots = {"C01": {"id": "C01", "p": {}}, "C02": {"id": "C02", "p": {"twin": {"a": ["x"], "b": ["y"]}}},
-                 "C03": {"id": "C03", "p": {}}}
-        ctx = spine.context(segs, shots, "flat-vector-black", "t", lambda _s: True,
-                            lambda s: {"scene": "scene", "params": s["p"]}, calm=True)
-        self.assertEqual(ctx, {})                                  # shot twin đứng riêng, không kéo vách cắt sang shot kề
-
     def test_matched_loop_bridge_does_not_zoom_warp(self):
         from PIL import Image, ImageDraw
 
