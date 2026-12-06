@@ -232,7 +232,7 @@ def _geom(an, shot, v):
     rigs = [a for a in vis if str(a.get("icon", "")).startswith("rig:")]
     hero = rigs[0] if rigs else vis[0]
     hid = _aid(hero, acts)
-    group = [hero] if rigs else [a for a in vis if a.get("icon") == hero.get("icon")]
+    group = [hero] if rigs else [a for a in vis if float(a.get("size", 170)) >= float(hero.get("size", 170)) * 0.35]
     pair = None
     if v.get("archetype") == "vs":                         # hai vật lớn nhất khác loại
         second = next((a for a in vis if a is not hero and a.get("icon") != hero.get("icon")), None)
@@ -534,10 +534,6 @@ def _vertical_place(bg, v, size, geom, text_bottom):
     big = img.resize((round(w * z), round(h * z)), Image.LANCZOS) if z > 1.001 else img
     crop = big.crop((int(ox), int(oy), int(ox) + w, int(oy) + h - pad))
     out = Image.new("RGB", size, color("bg"))
-    if pad:
-        strip = crop.crop((0, 0, w, min(pad, crop.height))).transpose(Image.FLIP_TOP_BOTTOM).resize((w, pad))
-        strip = Image.blend(strip.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", (w, pad), color("bg")), 0.55)
-        out.paste(strip, (0, 0))
     out.paste(crop, (0, pad))
 
     def mp(x, y):

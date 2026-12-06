@@ -113,18 +113,28 @@ def build_chunks(vo, max_words=3, max_chars=22):
     chunks = []
     for ln in vo["lines"]:
         words = [w for w in (ln.get("words") or []) if str(w.get("w") or "").strip()]
-        cur = []
+        line_chunks, cur = [], []
         for w in words:
             txt = " ".join(x["w"] for x in cur + [w])
             if cur and (len(cur) >= max_words or len(txt) > max_chars):
-                chunks.append(cur)
+                line_chunks.append(cur)
                 cur = []
             cur.append({"w": str(w["w"]).strip(), "start": float(w["start"]), "end": float(w["end"])})
             if cur[-1]["w"].endswith((".", "!", "?", ",", ";", ":")) and len(cur) >= 2:
-                chunks.append(cur)
+                line_chunks.append(cur)
                 cur = []
         if cur:
-            chunks.append(cur)
+            line_chunks.append(cur)
+        # Vòng 26: chống từ mồ côi 1 chữ ở cuối câu ('day.', 'light.', 'kilometers.') gây nháy phụ đề vụn
+        prev_end = line_chunks[-2][-1]["w"] if len(line_chunks) >= 2 else "."
+        if len(line_chunks) >= 2 and len(line_chunks[-1]) == 1 and not prev_end.endswith((".", "!", "?", ";", ":")):
+            comb = line_chunks[-2] + line_chunks[-1]
+            if len(" ".join(x["w"] for x in comb)) <= max_chars + 6 and len(comb) <= max_words:
+                line_chunks[-2:] = [comb]
+            elif len(comb) >= 4:
+                mid = len(comb) // 2
+                line_chunks[-2:] = [comb[:mid], comb[mid:]]
+        chunks.extend(line_chunks)
     out = []
     for i, c in enumerate(chunks):
         t0 = c[0]["start"]

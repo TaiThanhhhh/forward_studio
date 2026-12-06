@@ -125,7 +125,9 @@ def build(sb, vo=None, beats=None, outro_sec=0.0):
     trans, dropped = guard_flashes(trans, [f / FPS for f in fb[:-1]])
     if dropped:
         notes.append(f"Bỏ {len(dropped)} flash để không vượt {channel()['transitions']['max_flashes_per_sec']} flash/giây.")
+    seamless_loop = is_seamless_loop(sb)
     segs, autos = [], 0
+    n_shots = len(sb["shots"])
     for i, s in enumerate(sb["shots"]):
         n = fb[i + 1] - fb[i]
         dur = n / FPS
@@ -135,6 +137,8 @@ def build(sb, vo=None, beats=None, outro_sec=0.0):
         base = 1.0 if i % 2 == 0 else 1.04
         if (((s.get("code") or {}).get("params")) or {}).get("take"):   # vòng 25: shot thuộc một take = một cú máy liền →
             punches, na, base = [], 0, 1.0                                # không zoom số/không đổi mức zoom ở điểm nối
+        elif seamless_loop and i == n_shots - 1:                          # vòng 26: shot cuối khớp zoom 1.0 shot đầu
+            punches, na, base = [], 0, 1.0
         autos += na
         continuing = i > 0 and (s.get("start_frame", {}).get("seed_from") or trans[i] == "match")
         if continuing:  # shot nối liền: giữ đúng mức zoom cuối của shot trước, không nhảy khung
@@ -145,7 +149,6 @@ def build(sb, vo=None, beats=None, outro_sec=0.0):
                      "transition": trans[i], "punches": punches, "zoom_base": round(base, 4),
                      "shake": s.get("beat") in ("payoff",) and trans[i] == "flash"})
     total_f = fb[-1]
-    seamless_loop = is_seamless_loop(sb)
     bridge_frames = int(((sb or {}).get("outro") or {}).get("bridge_frames") or 8) if seamless_loop else 0
     if outro_sec > 0 and not seamless_loop:
         n = int(round(outro_sec * FPS))

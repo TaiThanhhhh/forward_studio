@@ -42,7 +42,8 @@ KIND_TIER = {"gov": "A", "journal": "A", "dataset": "A", "org": "B", "book": "B"
              "other": "C"}
 
 HEDGE = re.compile(r"\b(if|imagine|could|might|may|would|some|estimated?|estimates?|about|roughly|around|nearly|almost|"
-                   r"up to|as (much|many) as|likely|probably|possibly|think|believe|suggests?|disputed|debated?|unclear|"
+                   r"up to|as (much|many) as|likely|probably|possibly|think|believe|guessed?|rarely|seldom|reported(ly)?|"
+                   r"seemed|appeared|suggests?|disputed|debated?|unclear|"
                    r"nobody knows|no one knows|hypothetical(ly)?|in theory|theoretically|perhaps|maybe|"
                    r"scientists? (think|suspect)|(leading |one )?(idea|theory|hypothes[ie]s)|proposed?|unproven)\b",
                    re.I)

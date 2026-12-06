@@ -306,6 +306,18 @@ class ViewerReviewToolFixes(unittest.TestCase):
         self.assertIs(retention.cover_image_check(sb, [{"id": "T1", "bg_vertical": "frame C05"}])[1], True)
         self.assertIsNone(retention.cover_image_check(sb, [])[1])
 
+    def test_autocaptions_rebalances_trailing_single_word_orphan(self):
+        from vidlib import autocaptions
+        vo = {"lines": [{"words": [
+            {"w": "thirty-eight", "start": 0.0, "end": 0.3},
+            {"w": "microseconds", "start": 0.3, "end": 0.6},
+            {"w": "fast,", "start": 0.6, "end": 0.9},
+            {"w": "every", "start": 1.0, "end": 1.2},
+            {"w": "day.", "start": 1.2, "end": 1.5},
+        ]}]}
+        ch = autocaptions.build_chunks(vo, max_words=4, max_chars=26)
+        self.assertTrue(all(len(c["words"]) >= 2 for c in ch))
+
 
 if __name__ == "__main__":
     unittest.main()
