@@ -830,15 +830,17 @@ export function raindrop(ctx, p = {}) {
   const { THREE } = ctx;
   const root = new THREE.Group(); ctx.world.add(root);
   const r = p.r ?? 0.1;
-  const water = pmat(ctx, 'water', isCinema(ctx) ? { color: new THREE.Color('#ffffff'), roughness: 0.03, transmission: 1, ior: 1.333,
-    thickness: r * 1.6, attenuationColor: new THREE.Color('#bfe0ff'), attenuationDistance: r * 6, clearcoat: 1, clearcoatRoughness: 0.02,
-    envMapIntensity: 2.4, specularIntensity: 1, side: THREE.DoubleSide, iridescence: 0, emissive: new THREE.Color('#071220') } : {});
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), water); mesh.castShadow = false; root.add(mesh);
+  const water = pmat(ctx, 'water', isCinema(ctx) ? { color: new THREE.Color('#d9eeff'), roughness: 0.04, transmission: 0.72, ior: 1.333,
+    thickness: r * 1.6, attenuationColor: new THREE.Color('#9cd3ff'), attenuationDistance: r * 5, clearcoat: 1, clearcoatRoughness: 0.02,
+    sheen: 0.85, sheenColor: new THREE.Color('#a8dcff'), envMapIntensity: 3.2, specularIntensity: 1, side: THREE.DoubleSide,
+    iridescence: 0, emissive: new THREE.Color('#19446e'), emissiveIntensity: 0.65 } : {});
+  const domeMat = water.clone ? water.clone() : water;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), domeMat); mesh.castShadow = false; root.add(mesh);
   const kids = [];
-  for (let i = 0; i < 12; i++) {
-    const kr = r * (0.12 + 0.14 * hsh(i, 3));
-    const m = new THREE.Mesh(new THREE.SphereGeometry(kr, 18, 12), water); m.visible = false; root.add(m);
-    kids.push({ m, a: (i / 12) * Math.PI * 2 + hsh(i, 1) * 0.4, v: 0.9 + hsh(i, 2) * 0.8, dy: hsh(i, 5) });
+  for (let i = 0; i < 28; i++) {
+    const fine = i >= 14, kr = r * (fine ? 0.05 + 0.05 * hsh(i, 4) : 0.11 + 0.12 * hsh(i, 3));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(kr, 16, 12), water); m.visible = false; root.add(m);
+    kids.push({ m, fine, a: ((i % 14) / 14) * Math.PI * 2 + hsh(i, 1) * 0.45, v: (fine ? 1.35 : 0.85) + hsh(i, 2) * 0.85, dy: hsh(i, 5) });
   }
   const S = { d: p.d ?? 2, bag: p.bag ?? 0, burst: p.burst ?? 0, shape: p.shape || null, wobble: p.wobble ?? 0 };
   let key = '';
@@ -851,19 +853,21 @@ export function raindrop(ctx, p = {}) {
   };
   const tick = (f) => {
     rebuild();
-    if (isCinema(ctx) && water.isMeshPhysicalMaterial) {             // túi phồng = màng nước mỏng (ánh giao thoa)
-      water.thickness = r * (1.6 - 1.45 * clamp(S.bag)); water.iridescence = 0.85 * clamp(S.bag); water.iridescenceIOR = 1.33;
-    }
     const b = clamp(S.burst);
-    mesh.visible = b < 0.04;
-    const wob = S.wobble ? 1 + 0.04 * S.wobble * Math.sin(f * 0.9) : 1;
-    mesh.scale.set(wob, 2 - wob, wob);
+    if (isCinema(ctx) && domeMat.isMeshPhysicalMaterial) {             // túi phồng = màng nước mỏng; vỡ dần 0..0.32 thay vì tắt phụp 1 frame
+      domeMat.thickness = r * (1.6 - 1.45 * clamp(S.bag)); domeMat.iridescence = 0.85 * clamp(S.bag); domeMat.iridescenceIOR = 1.33;
+      domeMat.transparent = true; domeMat.opacity = 1 - sstep(0.02, 0.32, b);
+    }
+    mesh.visible = b < 0.32;
+    const wob = S.wobble ? 1 + 0.04 * S.wobble * Math.sin(f * 0.9) : 1, str = 1 + b * 1.25;
+    mesh.scale.set(wob * str, (2 - wob) * (1 + b * 0.45), wob * str);
     const ring = r * (1.15 + 0.9 * clamp(S.bag + 0.5));
-    kids.forEach((k, i) => {
-      k.m.visible = b >= 0.04;
+    kids.forEach((k) => {
+      k.m.visible = b >= 0.03;
       if (!k.m.visible) return;
-      const rr = ring * (1 + 1.6 * b * k.v);
-      k.m.position.set(Math.cos(k.a) * rr, -r * (0.2 + 2.2 * b * b * (0.6 + k.dy)), Math.sin(k.a) * rr);
+      const rr = ring * ((k.fine ? 0.45 : 1.0) + 1.8 * b * k.v);
+      const yOff = k.fine ? r * (0.9 - 2.6 * b * (0.4 + k.dy)) : -r * (0.18 + 2.0 * b * b * (0.55 + k.dy));
+      k.m.position.set(Math.cos(k.a) * rr, yOff, Math.sin(k.a) * rr);
     });
   };
   tick(0);
@@ -927,25 +931,26 @@ export function hailstone(ctx, p = {}) {
 export function hand(ctx, p = {}) {
   const { THREE } = ctx;
   const root = new THREE.Group(); ctx.world.add(root);
-  const skin = pmat(ctx, p.skin || '#c99476', { roughness: 0.52, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffd7c2') });
-  const sleeve = pmat(ctx, p.sleeve || '#1f2a38', { roughness: 0.9, sheen: 0.5 });
-  const palm = new THREE.SphereGeometry(1, 40, 24); palm.scale(0.045, 0.016, 0.052);
+  const skin = pmat(ctx, p.skin || '#b98368', { roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.2, sheen: 0.45, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffd7c2') });
+  const sleeve = pmat(ctx, p.sleeve || '#182230', { roughness: 0.88, sheen: 0.4 });
+  const palm = new THREE.SphereGeometry(1, 40, 24); palm.scale(0.044, 0.013, 0.05);
   const pm = new THREE.Mesh(palm, skin); pm.castShadow = true; pm.receiveShadow = true; root.add(pm);
-  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), skin); heel.position.set(0, -0.004, 0.038); heel.scale.set(1.3, 0.6, 1); root.add(heel);
-  const fingers = [[-0.03, 0.06, 0.016, 0.85], [-0.011, 0.068, 0.017, 1], [0.009, 0.066, 0.0165, 0.96], [0.027, 0.058, 0.0145, 0.8]];
-  const curl = p.curl ?? 0.25;
-  fingers.forEach(([x, z0, r, k]) => {
-    let parent = root, z = -z0 + 0.012;
-    const lens = [0.042 * k, 0.026 * k, 0.02 * k];
+  const heel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 16), skin); heel.position.set(0, -0.004, 0.036); heel.scale.set(1.35, 0.55, 1); root.add(heel);
+  const fingers = [[-0.032, 0.052, 0.0088, 0.84, 0.06], [-0.011, 0.058, 0.0094, 1, 0.02], [0.01, 0.056, 0.0092, 0.95, -0.02], [0.029, 0.048, 0.008, 0.78, -0.06]];
+  const curl = p.curl ?? 0.28;
+  fingers.forEach(([x, z0, r, k, sp]) => {
+    let parent = root, z = -z0 + 0.008;
+    const lens = [0.036 * k, 0.024 * k, 0.017 * k];
     for (let j = 0; j < 3; j++) {
-      const jg = new THREE.Group(); jg.position.set(j ? 0 : x, j ? 0 : 0.004, j ? -lens[j - 1] : z); jg.rotation.x = curl * (0.25 + 0.25 * j); parent.add(jg);
-      const gg = new THREE.CapsuleGeometry(r * (1 - 0.1 * j), lens[j], 6, 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
+      const jg = new THREE.Group(); jg.position.set(j ? 0 : x, j ? 0 : 0.002, j ? -lens[j - 1] : z);
+      jg.rotation.set(curl * (0.22 + 0.24 * j), j ? 0 : sp, 0); parent.add(jg);
+      const gg = new THREE.CapsuleGeometry(r * (1 - 0.12 * j), lens[j], 6, 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
       const me = new THREE.Mesh(gg, skin); me.castShadow = true; jg.add(me); parent = jg;
     }
   });
-  const th = new THREE.Group(); th.position.set(-0.05, 0.0, 0.012); th.rotation.set(0.2, 0.75, 0.15); root.add(th);
-  const tg = new THREE.CapsuleGeometry(0.017, 0.05, 6, 14); tg.rotateX(Math.PI / 2); tg.translate(0, 0, -0.03);
-  th.add(new THREE.Mesh(tg, skin));
+  const th = new THREE.Group(); th.position.set(-0.042, -0.002, 0.018); th.rotation.set(0.28, 0.62, 0.18); root.add(th);
+  const tBase = new THREE.CapsuleGeometry(0.012, 0.028, 6, 14); tBase.rotateX(Math.PI / 2); tBase.translate(0, 0, -0.016); th.add(new THREE.Mesh(tBase, skin));
+  const tTip = new THREE.CapsuleGeometry(0.0095, 0.024, 6, 14); tTip.rotateX(Math.PI / 2); tTip.translate(0, 0.004, -0.044); th.add(new THREE.Mesh(tTip, skin));
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.068, 1.1, 24), sleeve); arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055, 0.61); root.add(arm);
   const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.08, 20), skin); wrist.rotation.x = Math.PI / 2; wrist.position.set(0, -0.004, 0.07); root.add(wrist);
   return { g: root };
