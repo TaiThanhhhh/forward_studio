@@ -239,6 +239,13 @@ def _geom(an, shot, v):
         if second is not None:
             group, pair = [hero, second], [hid, _aid(second, acts)]
     box = _union([_actor_box(an, _aid(a, acts)) for a in group])
+    p_raw = ((shot or {}).get("code") or {}).get("params") or {}
+    if p_raw.get("lenses"):
+        lboxes = [[float(L.get("x", 0.5)) * 1080 - float(L.get("r", 0.22)) * 1080,
+                   float(L.get("y", 0.5)) * 1920 - float(L.get("r", 0.22)) * 1080,
+                   float(L.get("x", 0.5)) * 1080 + float(L.get("r", 0.22)) * 1080,
+                   float(L.get("y", 0.5)) * 1920 + float(L.get("r", 0.22)) * 1080] for L in p_raw["lenses"]]
+        box = _union([box] + lboxes)
     heads = [_head(an, _aid(a, acts), _actor_box(an, _aid(a, acts))) for a in group
              if str(a.get("icon", "")).startswith("rig:")]
     head = min(heads, key=lambda b: b[1]) if heads else None

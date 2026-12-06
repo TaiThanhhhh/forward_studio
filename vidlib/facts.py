@@ -153,7 +153,7 @@ def short_name(src):
     if len(name) > 28:
         name = name[:28].rsplit(" ", 1)[0].rstrip(" ,;:·-") + "…"
     yr = src.get("year")
-    return f"{name} ({yr})" if yr else name
+    return f"{name} ({yr})" if yr and str(yr) not in str(name) else name
 
 
 # ------------------------------------------------------------------ số liệu trong shot

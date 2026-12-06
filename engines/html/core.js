@@ -529,13 +529,13 @@ const icon = (name, o = {}) => {
     return;
   }
   if (isRig(name)) {                                  // nhân vật hoạt hình 2D "rig:<loài>[:hành động][:biểu cảm]" (rig2d.js)
-    const seed = o.seed ?? strSeed(name);
+    const seed = o.seed ?? strSeed(name), fUse = o.f !== undefined ? o.f : cur.fs;
     const args = { editorial: DEFAULT_EDITORIAL, heat, ...(o.p !== undefined ? { p: o.p } : {}), ...(o.args || {}) };
-    draw(applyHeat(rigPrims(name, { f: cur.fs, fps: FPS, seed, role: o.role, args })), { ...o, seed });
+    draw(applyHeat(rigPrims(name, { f: fUse, fps: FPS, seed, role: o.role, args })), { ...o, seed });
     return;
   }
   const fn = ICONS[iconFor(name)] || ICONS.dot;
-  draw(applyHeat(fn({ f: cur.fs, p: o.p ?? 0, role: o.role, heat, hash, ...o.args })), { ...o, seed: o.seed ?? strSeed(name) });
+  draw(applyHeat(fn({ f: o.f !== undefined ? o.f : cur.fs, p: o.p ?? 0, role: o.role, heat, hash, ...o.args })), { ...o, seed: o.seed ?? strSeed(name) });
 };
 // ---------- điểm neo bộ phận (vòng 21): beat đăng ký → nhãn/camera/zoom_through/portal dùng ----------
 // ANCH[id] = {l: [x, y, r] toạ độ của beat (ô), s: [X, Y, R] toạ độ màn hình qua ma trận canvas lúc đăng ký}
@@ -798,12 +798,14 @@ const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const tEase = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };   // in-out cubic
 function rest(T, lf, ln) {                            // tư thế camera khi đứng trên ô T (tính trong toạ độ của ô)
   // trôi nhẹ + "khung lại" giữa shot: đẩy về phía vật chính (FOCUS) như người quay nhấn vào chủ thể (motion.reframe)
-  const u = lf / Math.max(1, ln - 1), rf = (L.motion.reframe ?? 0.11) * sm(0.22, 0.62, u);
-  const dx = Math.sin(lf * 0.021 + 1.3) * 16, dy = Math.cos(lf * 0.017) * 20 + 150 * rf / 0.11 * 0.6;
+  const u = lf / Math.max(1, ln - 1), lk = SP && SP.loop_tail && T === ID_TILE ? 1 - sm(0.72, 0.96, u) : 1;
+  const rf = (L.motion.reframe ?? 0.11) * sm(0.22, 0.62, u) * lk;
+  const dx0 = Math.sin(1.3) * 16, dy0 = 20;
+  const dx = lerp(dx0, Math.sin(lf * 0.021 + 1.3) * 16, lk), dy = lerp(dy0, Math.cos(lf * 0.017) * 20 + 150 * rf / 0.11 * 0.6, lk);
   const cr = Math.cos(T.r), sr = Math.sin(T.r);
   return { cx: T.x + T.s * (dx * cr - dy * sr), cy: T.y + T.s * (dx * sr + dy * cr),
-           z: (1 / T.s) * (1 + (L.motion.creep ?? 0.025) * u + rf + Math.sin(lf * 0.03) * 0.006),
-           rot: T.r + Math.sin(lf * 0.013) * 0.008 + rf * 0.12 * (hash(Math.round(T.x), Math.round(T.y)) > 0.5 ? 1 : -1) };
+           z: (1 / T.s) * (1 + ((L.motion.creep ?? 0.025) * u + Math.sin(lf * 0.03) * 0.006) * lk + rf),
+           rot: T.r + (Math.sin(lf * 0.013) * 0.008 + rf * 0.12 * (hash(Math.round(T.x), Math.round(T.y)) > 0.5 ? 1 : -1)) * lk };
 }
 function interp(a, b, e, same) {
   const lz = Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * e, z = Math.exp(lz);

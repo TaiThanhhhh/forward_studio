@@ -510,16 +510,21 @@ export function build(ctx, params) {
         if (!_lb.isEmpty()) { _lb.getSize(_lv); const r = Math.max(_lv.x, _lv.y, _lv.z) / 2; ox = Math.sign(ox || 1) * Math.max(Math.abs(ox), (r * 1.15) / k); }
       }
       const wN = (Math.abs(ox) * k + (o.width || 0) * k) / (dz * tanH);
+      const tw = P.twin, twA = new Set(tw ? tw.a || [] : []), twB = new Set(tw ? tw.b || [] : []);
+      const inA = tw && (twA.has(it.id) || (it.p.of && twA.has(it.p.of))), inB = tw && (twB.has(it.id) || (it.p.of && twB.has(it.p.of)));
+      const seamX = (inA || inB) && tw ? ((tw.seam && tw.seam.length ? tw.seam[tw.seam.length - 1].x : tw.x) ?? 0.5) : null;
+      const minXN = inB && seamX !== null ? seamX * 2 - 1 + 0.05 : -0.92;
+      const maxXN = inA && seamX !== null ? seamX * 2 - 1 - 0.05 : 0.92;
       let shift = null;
-      if (it.p.side === 'left' || (it.p.side !== 'right' && ox > 0 && xN + wN > 0.92)) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
+      if (it.p.side === 'left' || (it.p.side !== 'right' && ox > 0 && xN + wN > maxXN && xN - wN >= minXN)) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
       const ow = [0, 1, 2].map((q) => (rt[q] * ox + up[q] * off[1] + fw[q] * (off[2] || 0)) * k);
-      // kẹp cả khối chữ trong khung (|x| ≤ 0.92, |y| ≤ 0.86 theo toạ độ chuẩn hoá) — không còn nhãn cụt ở mép
+      // kẹp cả khối chữ trong khung (và trong nửa scissor của twin) — không còn nhãn cụt ở mép hay đường nối twin
       const yN = (rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2]) / (dz * tanV);
       const txN = (Math.abs(ox) * k) / (dz * tanH), twN = ((o.width || 0) * k) / (dz * tanH);
       const [x0, x1] = shift ? [xN - txN - twN, xN - txN] : [xN + txN, xN + txN + twN];
       const hN = ((it.p.size ?? 0.12) * k) / (dz * tanV), nL = Math.max(1, (it.p.lines || [0]).length);
       const yTop = yN + (off[1] * k) / (dz * tanV) + hN / 2, yBot = yTop - hN * (1 + 1.15 * (nL - 1));
-      const dxN = x1 > 0.92 ? 0.92 - x1 : x0 < -0.92 ? -0.92 - x0 : 0, dyN = yTop > 0.86 ? 0.86 - yTop : yBot < -0.86 ? -0.86 - yBot : 0;
+      const dxN = x1 > maxXN ? maxXN - x1 : x0 < minXN ? minXN - x0 : 0, dyN = yTop > 0.86 ? 0.86 - yTop : yBot < -0.86 ? -0.86 - yBot : 0;
       for (let q = 0; q < 3; q++) ow[q] += rt[q] * dxN * dz * tanH + up[q] * dyN * dz * tanV;
       o.place(anc, [anc[0] + ow[0], anc[1] + ow[1], anc[2] + ow[2]], k, shift);
       return;
@@ -805,8 +810,11 @@ export function build(ctx, params) {
     for (let i = 0; i < ks.length - 1; i++) { const a = ks[i], b = ks[i + 1]; if (F <= b.f) return a.x + (b.x - a.x) * MO.M.smooth((F - a.f) / Math.max(1e-6, b.f - a.f)); }
     return ks[ks.length - 1].x;
   };
-  const objsOf = (ids) => (ids || []).flatMap((id) => { const it = byIdItem[id]; return it ? [it.o.g, ...it.ghosts.map((g) => g.o.g)] : []; })
-    .filter((o) => o && o.visible);
+  const objsOf = (ids) => {
+    const s = new Set(ids || []);
+    return items.filter((it) => s.has(it.id) || (it.p.of && s.has(it.p.of)))
+      .flatMap((it) => [it.o.g, ...it.ghosts.map((g) => g.o.g)]).filter((o) => o && o.visible);
+  };
   return {
     cues: cuesAll.filter(inShot),
     physics: phys ? phys.info : null,

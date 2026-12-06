@@ -331,9 +331,12 @@ def spine_context(sb, tl, style, extra=None):
         return {"scene": sh["code"]["scene"], "params": p}
 
     from .common import duration_profile  # noqa: PLC0415
-    return spine.context(tl["segments"], shots, style, sb.get("slug") or sb.get("topic", ""), in_run, entry,
-                         narratives.moves(sb.get("narrative_resolved")),
-                         calm=duration_profile(sb).get("name") == "explainer")
+    ctx = spine.context(tl["segments"], shots, style, sb.get("slug") or sb.get("topic", ""), in_run, entry,
+                        narratives.moves(sb.get("narrative_resolved")),
+                        calm=duration_profile(sb).get("name") == "explainer")
+    if tl.get("seamless_loop") and ids and ids[-1] in ctx:
+        ctx[ids[-1]]["loop_tail"] = True
+    return ctx
 
 
 def _job_engine(job_path):

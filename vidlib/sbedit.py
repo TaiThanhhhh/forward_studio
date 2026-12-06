@@ -495,6 +495,8 @@ def strip_text(params):
         p.pop(k, None)
     if p.get("lenses"):
         p["lenses"] = [{k: v for k, v in L.items() if k not in ("title", "labels")} for L in p["lenses"]]
+    if p.get("props"):
+        p["props"] = [pr for pr in p["props"] if pr.get("type") != "lightlabel"]
     return p
 
 
@@ -520,11 +522,19 @@ def shot_job(proj, sid, no_text=False):
         raise SbError(f"{shot['id']} không phải shot code (three/html/manim) — shot Flow xem ảnh khung ở Generate; shot "
                       "board xem bằng Render lại.")
     codeshot.assign_layouts(sb, style)
-    if no_text and (shot.get("code") or {}).get("params") is not None:
-        shot = {**shot, "code": {**shot["code"], "params": strip_text(shot["code"]["params"])}}
     tl = load_json(os.path.join(proj, "work", "timeline.json"), {}) if os.path.exists(
         os.path.join(proj, "work", "timeline.json")) else {}
-    seg = next((x for x in tl.get("segments") or [] if x.get("sid") == shot["id"]), None)
+    segs = {x["sid"]: x for x in tl.get("segments") or [] if x.get("sid")}
+    if not segs and (((shot.get("code") or {}).get("params")) or {}).get("take"):
+        cur_f = 0
+        for s0 in sb.get("shots") or []:
+            nf = max(2, round(float(s0.get("target_sec") or 2) * FPS))
+            segs[s0["id"]] = {"sid": s0["id"], "start_f": cur_f, "n": nf}
+            cur_f += nf
+    shot = codeshot.take_shot(sb, shot, segs)
+    if no_text and (shot.get("code") or {}).get("params") is not None:
+        shot = {**shot, "code": {**shot["code"], "params": strip_text(shot["code"]["params"])}}
+    seg = segs.get(shot["id"])
     n = int(seg["n"]) if seg and seg.get("n") else max(2, round(float(shot.get("target_sec") or 2) * FPS))
     spec = codeshot.spec_for(proj, sb, shot, n, style)
     spec.work = os.path.join(proj, "work", "preview", shot["id"] + ("_clean" if no_text else ""))

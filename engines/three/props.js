@@ -992,7 +992,8 @@ export function fx3d(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, kind = 'ste
     tr.rotation.x = Math.PI / 2;
     meshes.push(tr);
   } else {
-    const geo = kind === 'sparks' || kind === 'burst' ? new THREE.ConeGeometry(0.035, 0.14, 8) : new THREE.SphereGeometry(0.055, 14, 10);
+    const dropR = kind === 'splash' || kind === 'drops' ? Math.min(0.038, Math.max(0.004, r * 0.12)) : 0.055;
+    const geo = kind === 'sparks' || kind === 'burst' ? new THREE.ConeGeometry(0.035, 0.14, 8) : new THREE.SphereGeometry(dropR, 14, 10);
     for (let i = 0; i < n; i++) meshes.push(ctx.add(geo, col, 0, 0, 0, g, { cast: false }));
   }
   const update = (f = 0, u = null) => {

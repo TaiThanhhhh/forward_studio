@@ -1768,10 +1768,11 @@ function scene(c0, P) {
         if (a.marey && !a.lottie_url && !a.rive_url) {
           const mp = a.marey, nM = Math.min(8, mp.n ?? 5), st = mp.step ?? 4, from = mp.from ?? a.in ?? 0;
           for (let k = nM; k >= 1; k--) {
-            const uk = u - (k * st) / Math.max(1, N - 1); if (uk < from) continue;
+            const fk = Math.max(0, c.f - k * st), uk = u - (k * st) / Math.max(1, N - 1); if (uk < from) continue;
             const qk = pose(id, uk, c), zk = qk.z, [xk, yk, sk] = proj(c, cam, qk.x, qk.y, zk);
-            c.icon(a.icon || 'dot', { x: xk, y: yk, s: qk.size / 2 * sk, role: a.role, p: qk.p, rot: (qk.rot - (depthOn ? cam.rot : 0)) * Math.PI / 180,
-              alpha: alpha * (mp.opacity ?? 0.5) * (1 - (k - 1) / (nM + 0.5)), heat: qk.heat, seed: a.seed ?? i + 3, args: ACT[id].args, z: zk });
+            const ak = ACT[id].rig ? { ...ACT[id].args, tremor_t: fk / c.FPS } : ACT[id].args;
+            c.icon(a.icon || 'dot', { x: xk, y: yk, s: qk.size / 2 * sk, f: fk, role: a.role, p: qk.p, rot: (qk.rot - (depthOn ? cam.rot : 0)) * Math.PI / 180,
+              alpha: alpha * (mp.opacity ?? 0.5) * (1 - (k - 1) / (nM + 0.5)), heat: qk.heat, seed: a.seed ?? i + 3, args: ak, z: zk });
           }
         }
         if (a.lottie_url || a.rive_url) {                   // media actor: Lottie/Rive chạy theo frame (engines/html/media.js)

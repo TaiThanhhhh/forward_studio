@@ -318,6 +318,12 @@ class ViewerReviewToolFixes(unittest.TestCase):
         ch = autocaptions.build_chunks(vo, max_words=4, max_chars=26)
         self.assertTrue(all(len(c["words"]) >= 2 for c in ch))
 
+    def test_short_name_does_not_duplicate_year_and_strip_text_drops_lightlabels(self):
+        from vidlib import facts, sbedit
+        self.assertEqual(facts.short_name({"short": "Buchthal 1961", "year": 1961}), "Buchthal 1961")
+        p = sbedit.strip_text({"props": [{"id": "d", "type": "raindrop"}, {"id": "lb", "type": "lightlabel"}]})
+        self.assertEqual([x["id"] for x in p["props"]], ["d"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -337,10 +337,16 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
           O.push(PG([[bx - 0.022, dyy + 0.002], [bx + 0.02, dyy + 0.002], [bx + 0.02, dyy + dh], [bx - 0.022, dyy + dh]].map(tor), 'cold', { alpha: al, organ: 1, tone: 0.1 * sq }));
         }
       } else if (nm === 'muscles') {
-        for (const [i, far] of [[1, true], [0, false]]) {
+        if (A === 'curl') {
+          for (const [i, far] of [[1, true], [0, false]]) {
+            const S0 = tor([-0.008, -0.47]), ua = P.sh[i] + P.lean, el = along(S0, LEN.upper, ua), wr = along(el, LEN.fore * 0.82, ua + P.elb[i]);
+            O.push(limb(along(S0, 0.03, ua), el, sc([0.038, 0.056, 0.052, 0.034], bd), sc([0.038, 0.056, 0.052, 0.034], bd), 'hot', { alpha: al * 0.92, tone: tone(far), organ: 1 }));
+            O.push(limb(along(el, 0.02, ua + P.elb[i]), wr, sc([0.032, 0.04, 0.028], bd), sc([0.032, 0.04, 0.028], bd), 'hot', { alpha: al * 0.85, tone: tone(far) + 0.06, organ: 1 }));
+          }
+        } else for (const [i, far] of [[1, true], [0, false]]) {
           const Lg = legs[i], hp2 = T(Lg.hip), kn = T(Lg.knee), an = T(Lg.ank);
           O.push(limb(along(hp2, 0.05, Lg.th), along(hp2, LEN.thigh * 0.92, Lg.th), sc([0.05, 0.07, 0.072, 0.06, 0.04], bd), sc([0.05, 0.07, 0.075, 0.066, 0.045], bd), 'hot', { alpha: al * 0.9, tone: tone(far), organ: 1 }));
-          O.push(limb(along(kn, 0.04, Lg.sh), along(kn, LEN.shank * 0.7, Lg.sh), sc([0.04, 0.058, 0.05, 0.03], bd), sc([0.02, 0.022, 0.02, 0.016], bd), 'hot', { alpha: al * 0.9, tone: tone(far) + 0.08, organ: 1 }));
+          O.push(limb(along(kn, 0.04, Lg.sh), along(kn, LEN.shank * 0.7, Lg.sh), sc([0.04, 0.058, 0.05, 0.03], bd), sc([0.04, 0.058, 0.05, 0.03], bd), 'hot', { alpha: al * 0.9, tone: tone(far) + 0.08, organ: 1 }));
           if (!far) for (let k = 0; k < 4; k++) O.push(LN([along(hp2, 0.1, Lg.th), along(hp2, 0.36, Lg.th)].map((q) => add(q, [Math.cos(Lg.th) * (k - 1.5) * 0.022, -Math.sin(Lg.th) * (k - 1.5) * 0.022])), 'bg', 0.2, { fine: true, alpha: al * 0.4, organ: 1 }));
           void an;
         }
@@ -562,7 +568,15 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
           O.push(PG([[-0.022, yy], [0.022, yy], [0.022, yy + 0.034], [-0.022, yy + 0.034]], 'ink', { alpha: al, organ: 1, tone: 0.1 }), PG([[-0.02, yy + 0.034], [0.02, yy + 0.034], [0.02, yy + 0.044], [-0.02, yy + 0.044]], 'cold', { alpha: al, organ: 1 }));
         }
       } else if (nm === 'muscles' || nm === 'fuel') {
-        for (const Lg of legs) {
+        if (nm === 'muscles' && A === 'curl') {
+          for (const i of [0, 1]) {
+            const s = i ? -1 : 1, S0 = [s * sw, ysh + 0.025], phi = P.sh[i] + lean, psi = phi + P.elb[i], tx = P.tremor_x || 0;
+            const el = [S0[0] + s * 0.04 + tx * 0.55, S0[1] + LEN.upper * Math.cos(phi)];
+            const hd = [el[0] - s * 0.05 * Math.sin(Math.max(0, P.elb[i])) + tx, el[1] + LEN.fore * Math.cos(psi)];
+            O.push(limb([lerp(S0[0], el[0], 0.14), lerp(S0[1], el[1], 0.14)], el, sc([0.036, 0.054, 0.05, 0.034], bd), sc([0.036, 0.054, 0.05, 0.034], bd), 'hot', { alpha: al * 0.92, organ: 1 }));
+            O.push(limb(el, [lerp(el[0], hd[0], 0.8), lerp(el[1], hd[1], 0.8)], sc([0.03, 0.038, 0.026], bd), sc([0.03, 0.038, 0.026], bd), 'hot', { alpha: al * 0.82, organ: 1 }));
+          }
+        } else for (const Lg of legs) {
           const hpJ = [Lg.s * hipW, hy], kn = [Lg.kx, hy + Lg.ky], lv = nm === 'fuel' ? clamp(o.p ?? 1) : 1;
           const a0 = [lerp(hpJ[0], kn[0], 0.12), lerp(hpJ[1], kn[1], 0.12)], a1 = [lerp(hpJ[0], kn[0], 0.9), lerp(hpJ[1], kn[1], 0.9)];
           O.push(limb(a0, a1, sc([0.04, 0.06, 0.062, 0.05, 0.035], bd), sc([0.04, 0.06, 0.062, 0.05, 0.035], bd), nm === 'fuel' ? (lv > 0.2 ? 'accent' : 'dim') : 'hot', { alpha: al * (nm === 'fuel' ? 0.25 + 0.75 * lv : 0.9), organ: 1 }));

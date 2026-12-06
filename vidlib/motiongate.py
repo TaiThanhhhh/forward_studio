@@ -31,9 +31,11 @@ def measure(path, fps=12, width=320):
     cut = d > 60
     n = max(1, (~cut).sum())
     bright = float(fr.mean())
-    # vòng 23: ngưỡng "chuyển động nhanh" theo độ sáng của video — look tối (HUD, halftone) chuyển động thật vẫn có độ
-    # lệch trung bình nhỏ vì phần lớn khung là đen; 9 mức xám ở video sáng ~25 → hạ tỉ lệ, sàn 3.
-    thr = max(3.0, min(9.0, 9.0 * bright / 25.0))
+    # vòng 23 + 26: đo năng lượng chủ thể nổi trên nền tĩnh (trên nền #000 thì phân vị 40 = 0, giữ nguyên công thức cũ;
+    # trên tường đêm mờ ~15/255 thì trừ nền tĩnh để look nét mảnh như boil không bị phạt oan thành slide)
+    bg_floor = np.percentile(fr, 40, axis=(1, 2), keepdims=True)
+    fg = float(np.maximum(0, fr - bg_floor).mean())
+    thr = max(4.2, min(9.0, 9.0 * fg / 22.0))
     rapid = float(((d >= thr) & ~cut).sum() / n)
     still = float((((dd > 20).mean(axis=(1, 2)) < 0.002) & ~cut).sum() / n)   # cặp khung gần như không đổi điểm ảnh nào
     return {"rapid": round(rapid, 3), "median_diff": round(float(np.median(d)), 2), "frames": int(len(fr)),
