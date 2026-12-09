@@ -324,6 +324,60 @@ class ViewerReviewToolFixes(unittest.TestCase):
         p = sbedit.strip_text({"props": [{"id": "d", "type": "raindrop"}, {"id": "lb", "type": "lightlabel"}]})
         self.assertEqual([x["id"] for x in p["props"]], ["d"])
 
+    def test_burned_captions_share_srt_phrase_rules(self):
+        from vidlib import autocaptions, lang
+        line = ("But from that height, it only has time for about half a turn. "
+                "A table is only about seventy-five centimeters tall.")
+        vo = {"lines": [{"words": [{"w": w, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, w in enumerate(line.split())]}]}
+        got = [" ".join(x["w"] for x in c["words"]) for c in autocaptions.build_chunks(vo, max_words=3, max_chars=22)]
+        self.assertFalse(any("." in c[:-1] for c in got))                       # không dính qua dấu chấm câu
+        self.assertTrue(all(len(c.split()) >= 2 for c in got))                   # không mồ côi 1 từ
+        self.assertTrue(any("seventy-five centimeters" in c for c in got))      # số + đơn vị đi cùng nhau
+        self.assertFalse(any(c.split()[-1].lower() in ("a", "an", "the", "on", "of") for c in got))  # không kết bằng mạo từ
+        self.assertTrue(lang.glue_break("on") and lang.glue_break("seventy-five") and not lang.glue_break("tall."))
+
+    def test_encyclopedia_chip_has_no_access_year(self):
+        from vidlib import facts
+        self.assertEqual(facts.short_name({"publisher": "Wikipedia", "year": 2026, "kind": "encyclopedia"}), "Wikipedia")
+        self.assertEqual(facts.short_name({"short": "JAVMA", "year": 1987, "kind": "journal"}), "JAVMA (1987)")
+
+    def test_seo_stem_folds_final_e_on_both_sides(self):
+        from vidlib import seo
+        for a, b in (("muscle", "muscles"), ("shake", "shaking"), ("race", "races"), ("brain", "brains")):
+            self.assertEqual(seo._stem(a), seo._stem(b), (a, b))
+        self.assertTrue(seo.covers("muscle shaking", "Why Your Muscles Shake on the Last Reps"))
+        self.assertFalse(seo.covers("muscle shaking", "Why Toast Falls Butter Side Down"))
+
+    def test_scene_actor_sx_sy_validated_and_interpolated_in_js(self):
+        from engines import html as eh
+        act = lambda **k: {"actors": [{"id": "a", "icon": "dot", "keys": [{"u": 0, **k}]}]}   # noqa: E731
+        self.assertFalse([e for e in eh.validate("scene", act(sx=0.14)) if "sx" in e])
+        self.assertTrue([e for e in eh.validate("scene", act(sx=0)) if "sx" in e])
+        self.assertTrue([e for e in eh.validate("scene", act(sy="flat")) if "sy" in e])
+        js = open(os.path.join(os.path.dirname(eh.__file__), "beats.js"), encoding="utf-8").read()
+        self.assertIn("'tremor', 'sx', 'sy']", js)                           # nội suy theo key như size/rot
+
+    def test_cover_number_uses_style_warm_accent(self):
+        from vidlib import thumbs
+        self.assertEqual(thumbs.number_accent({"style_resolved": "sticker-explainer-black"}), "#FF5A36")
+        self.assertIsNone(thumbs.number_accent({"style": "no-such-style"}))
+        self.assertIsNone(thumbs.number_accent({}))
+
+    def test_scene_fx_size_factor_validated_and_applied(self):
+        from engines import html as eh
+        fx = lambda s: {"actors": [{"id": "a", "icon": "dot"}], "fx": [{"kind": "smoke", "u": 0.5, "s": s}]}   # noqa: E731
+        self.assertFalse([e for e in eh.validate("scene", fx(0.3)) if "fx[0].s" in e])
+        self.assertTrue([e for e in eh.validate("scene", fx(0)) if "fx[0].s" in e])
+        self.assertTrue([e for e in eh.validate("scene", fx("big")) if "fx[0].s" in e])
+        js = open(os.path.join(os.path.dirname(eh.__file__), "beats.js"), encoding="utf-8").read()
+        self.assertIn("const fs = Math.max(0.05, x.s ?? 1);", js)
+        self.assertIn("* fs, alpha: 1 - t / 22", js)                          # khói/burst nhân hệ số cỡ
+
+    def test_apartment_set_can_drop_the_opposite_row(self):
+        from vidlib.common import ROOT
+        js = open(os.path.join(ROOT, "engines", "three", "cinema.js"), encoding="utf-8").read()
+        self.assertIn("if (o.opposite !== false) {", js)                     # mặc định giữ dãy đối diện
+
 
 if __name__ == "__main__":
     unittest.main()

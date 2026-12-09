@@ -1162,7 +1162,8 @@ function outro(c0, P) {
 //          tempo (nhịp của icon động như kim đồng hồ: 1 = thường, 2 = nhanh gấp đôi; không áp cho rig),
 //          keys:[{u, x, y, size, rot, p, alpha, z, ease, action, expr, verb, dur (u), args}]}],
 //          labels:[{text, x, y, z, u, size, role, of (id actor: nhãn đi theo vật)}], arrows:[{from, to, u}],
-//          fx:[{kind: burst|shockwave|smoke|splash|sparkle, x, y, z | at (id actor), u, sfx (tên âm, ghi đè), kick (0..1)}],
+//          fx:[{kind: burst|shockwave|smoke|splash|sparkle, x, y, z | at (id actor), u, sfx (tên âm, ghi đè), kick (0..1),
+//              s (hệ số cỡ, mặc định 1 — nhỏ lại khi camera đang zoom sát)}],
 //          camera:[{u, x, y (điểm nhìn 0..1), z (dolly: + là tiến vào), rot (độ, máy nghiêng), focus (độ sâu nét), ease}],
 //          depth: false | true | {layers, fg, dof, fog}, seed}
 // Vòng 21 — bộ phận sống & zoom xuyên bộ phận: mọi tham chiếu (labels.of, arrows.from/to, fx.at, camera.at, look_at)
@@ -1433,9 +1434,9 @@ function scene(c0, P) {
   const N = c0.N, acts = P.actors || [], labs = P.labels || [], arrs = P.arrows || [], fxs = P.fx || [], lensList = (P.lenses || []).slice(0, 2);
   const uf = (u) => Math.round(c0.clamp(u ?? 0) * (N - 1));
   const FXSFX = { burst: 'hit', shockwave: 'boom', smoke: 'whoosh_soft', splash: 'splash', sparkle: 'sparkle' };
-  const DK = ['x', 'y', 'size', 'rot', 'p', 'alpha', 'z', 'heat', 'xray', 'tremor'];
+  const DK = ['x', 'y', 'size', 'rot', 'p', 'alpha', 'z', 'heat', 'xray', 'tremor', 'sx', 'sy'];
   const keysOf = (a) => {                              // keyframe đã sắp theo u, thuộc tính thiếu lấy từ key trước
-    const ks = [{ u: a.in ?? 0, x: a.x ?? 0.5, y: a.y ?? 0.55, size: a.size ?? 170, rot: a.rot ?? 0, p: a.p ?? 0.6, alpha: 1, z: a.z ?? 0, heat: a.heat ?? 0, xray: a.xray ?? 0, tremor: a.tremor ?? 0 },
+    const ks = [{ u: a.in ?? 0, x: a.x ?? 0.5, y: a.y ?? 0.55, size: a.size ?? 170, rot: a.rot ?? 0, p: a.p ?? 0.6, alpha: 1, z: a.z ?? 0, heat: a.heat ?? 0, xray: a.xray ?? 0, tremor: a.tremor ?? 0, sx: a.sx ?? 1, sy: a.sy ?? 1 },
       ...(a.keys || []).map((k) => ({ ...k }))].sort((p, q) => (p.u ?? 0) - (q.u ?? 0));
     for (let i = 1; i < ks.length; i++) for (const key of DK) if (ks[i][key] === undefined) ks[i][key] = ks[i - 1][key];
     return ks;
@@ -1607,7 +1608,9 @@ function scene(c0, P) {
     const l = labs[li], m = labMeasure(c, li), T = span(l.u ?? 0.2, l.out ?? 1), OB = T.map((t) => obstaclesAt(c, t, yb, li));
     const posAt = (cand, t) => {
       if (l.of) { const A = anchorAt(c, l.of, t); if (!A) return null; const [x, y] = sidePos(A, cand, m); return clampLab(c, x, y, m, minY); }
-      return clampLab(c, (l.x ?? 0.5) * c.W + cand[0], (l.y ?? 0.8) * c.H + cand[1], m, minY);
+      // vòng 26: nhãn có `z` đi theo camera khi vẽ → đo chỗ (và QA đè hình) cũng qua cùng phép chiếu
+      const B = depthOn && l.z !== undefined ? proj(c, camAt(t, c, worldAt(c, t)), l.x ?? 0.5, l.y ?? 0.8, l.z) : [(l.x ?? 0.5) * c.W, (l.y ?? 0.8) * c.H];
+      return clampLab(c, B[0] + cand[0], B[1] + cand[1], m, minY);
     };
     const cands = l.fixed ? [l.of ? 'below' : [0, 0]] : l.of ? SIDES : FREE;
     let best = cands[0], bestS = Infinity, bestO = 0;
@@ -1726,7 +1729,8 @@ function scene(c0, P) {
         }
       }
       const order = acts.map((a, i) => {
-        const id = a.id || `a${i}`, q = ACT[id].q, vm = verbDelta(c, VI[id], i, acts.length, q.size) || VID;
+        const id = a.id || `a${i}`, q = ACT[id].q, vd = verbDelta(c, VI[id], i, acts.length, q.size) || VID;
+        const vm = q.sx !== 1 || q.sy !== 1 ? { ...vd, sx: vd.sx * q.sx, sy: vd.sy * q.sy } : vd;   // vòng 26: co giãn theo key (tờ ảnh 2D xoay nghiêng → dẹt)
         const z = q.z - vm.z * q.size / c.H, [x0, y0, s, d] = proj(c, cam, q.x, q.y, z);
         const r = q.size / 2 * s, x = x0 + vm.x * s, y = y0 + vm.y * s;
         const rot = (q.rot - (depthOn ? cam.rot : 0)) * Math.PI / 180 + vm.rot;
@@ -1815,10 +1819,11 @@ function scene(c0, P) {
         const f0 = uf(x.u), t = c.f - f0; if (t < 0 || t > 22) continue;
         const A = x.at && ref(x.at), pp = A ? null : depthOn ? proj(c, cam, x.x ?? 0.5, x.y ?? 0.5, x.z ?? 0) : [(x.x ?? 0.5) * c.W, (x.y ?? 0.5) * c.H, 1];
         const px = A ? A[0] : pp[0], py = A ? A[1] : pp[1], sc = A ? Math.max(0.3, A[2] / 85) : pp[2];
+        const fs = Math.max(0.05, x.s ?? 1);            // vòng 26: hệ số cỡ — khói không trùm kín khung khi máy zoom 2–3×
         if (x.kind === 'splash') {                     // các giọt nhỏ bắn toả ra
-          for (let i = 0; i < 7; i++) { const ang = -Math.PI * (0.1 + 0.8 * i / 6), rr = (30 + t * 14) * (depthOn ? sc : 1), gy = t * t * 0.9;
-            c.icon('drop', { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr + gy, s: 18, alpha: 1 - t / 22, role: x.role || 'cold', plain: true }); }
-        } else c.icon(x.kind, { x: px, y: py, s: (60 + t * 16) * (depthOn ? Math.min(2, sc) : 1), alpha: 1 - t / 22, role: x.role || FX_ROLE[x.kind] || 'accent', plain: true });
+          for (let i = 0; i < 7; i++) { const ang = -Math.PI * (0.1 + 0.8 * i / 6), rr = (30 + t * 14) * (depthOn ? sc : 1) * fs, gy = t * t * 0.9 * fs;
+            c.icon('drop', { x: px + Math.cos(ang) * rr, y: py + Math.sin(ang) * rr + gy, s: 18 * fs, alpha: 1 - t / 22, role: x.role || 'cold', plain: true }); }
+        } else c.icon(x.kind, { x: px, y: py, s: (60 + t * 16) * (depthOn ? Math.min(2, sc) : 1) * fs, alpha: 1 - t / 22, role: x.role || FX_ROLE[x.kind] || 'accent', plain: true });
       }
       if (depthOn && DO.fg && N >= 45) {               // tiền cảnh: một vật mờ lướt sát ống kính (z≈−0.5), che khuất thoáng qua
         const t = (u - fgU) / 0.26;
@@ -1836,7 +1841,8 @@ function scene(c0, P) {
       labs.forEach((l, li) => { if (!l.bubble) chooseSpot(c, li, yb, minYOf(l)); });   // vòng 23: chọn chỗ cho MỌI nhãn theo thứ tự (kể cả nhãn chưa hiện)
       for (let li = 0; li < labs.length; li++) {
         const l = labs[li];
-        const A = l.of && ref(l.of), k = c.k(uf(l.u ?? 0.2), 8, false) * kz * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
+        const A = l.of && ref(l.of);
+        let k = c.k(uf(l.u ?? 0.2), 8, false) * kz * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
         if (k <= 0) continue;
         if (l.bubble && A) { bubble(c, l, A, k, yb); continue; }
         // nhãn bám vật: kẹp trong vùng an toàn theo bề rộng chữ (đo bằng k=0, không vẽ). Viên nhãn mỗi look một kiểu
@@ -1845,6 +1851,13 @@ function scene(c0, P) {
           : c.text(l.text, 0, 0, { size: l.size || 54, k: 0, maxW: 760 });
         const hw = b ? Math.min((c.A.x1 - c.A.x0) / 2, (b.x1 - b.x0) / 2 + (l.tag ? 40 : 20)) : 0;
         const Lp = !A && depthOn && l.z !== undefined ? proj(c, cam, l.x ?? 0.5, l.y ?? 0.8, l.z) : null;
+        // vòng 26: neo (vật hoặc điểm có z) trôi ra ngoài khung theo camera → nhãn mờ dần, không bị kẹp lệch khỏi neo
+        // (thước '0 km' đứng sai chỗ khi máy lia); trong khung giữ nguyên như trước
+        const P0 = A || Lp;
+        if (P0) {
+          const out = Math.max(-P0[0], P0[0] - c.W, 0) + Math.max(-P0[1], P0[1] - c.H, 0);
+          if (out > 0) { const kf = Math.max(0, 1 - out / 90); if (kf <= 0) continue; k *= kf; }
+        }
         const bm = b || (l.tag ? tagBox(c, l.text) : c.text(l.text, 0, 0, { size: l.size || 54, k: 0, maxW: 760 }));
         const hwAll = Math.min((c.A.x1 - c.A.x0) / 2, (bm.x1 - bm.x0) / 2 + (l.tag ? 40 : 20));      // vòng 22: mọi nhãn kẹp trong vùng an toàn
         const minLabY = minYOf(l), sp = chooseSpot(c, li, yb, minLabY);   // vòng 23: phía/độ dời đã chọn để né vật
@@ -1855,7 +1868,7 @@ function scene(c0, P) {
         // sót (vd camera bay làm nhãn bám vật trôi vào nhau), cùng hình hộp với chooseSpot (tâm chữ, đệm 10 px), dời ≤ 160 px.
         const lw2 = Math.min((c.A.x1 - c.A.x0) / 2, (bm.x1 - bm.x0) / 2 + (l.tag ? 40 : 20)), lh = (bm.y1 - bm.y0) + 20, cy0 = (bm.y0 + bm.y1) / 2;
         const y00 = y;
-        for (let pass = 0; pass < 4; pass++) {
+        for (let pass = 0; !l.fixed && pass < 4; pass++) {   // vòng 26: `fixed` = giữ đúng chỗ người viết đặt, không bị đẩy
           const hit = placed.find((q) => Math.abs(q.x - x) < q.w + lw2 - 4 && Math.abs(q.y - (y + cy0)) < (q.h + lh) / 2 - 4);
           if (!hit) break;
           const down = hit.y + (hit.h + lh) / 2 + 6 - cy0, up = hit.y - (hit.h + lh) / 2 - 6 - cy0;

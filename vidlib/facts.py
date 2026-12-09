@@ -153,6 +153,8 @@ def short_name(src):
     if len(name) > 28:
         name = name[:28].rsplit(" ", 1)[0].rstrip(" ,;:·-") + "…"
     yr = src.get("year")
+    if str(src.get("kind") or "").lower() == "encyclopedia" or "wikipedia" in name.lower():
+        yr = None                                         # vòng 26: năm truy cập bách khoa đọc như "nghiên cứu năm 2026"
     return f"{name} ({yr})" if yr and str(yr) not in str(name) else name
 
 

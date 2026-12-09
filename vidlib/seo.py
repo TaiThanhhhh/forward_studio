@@ -30,10 +30,13 @@ def words(text):
 
 
 def _stem(w):
+    """Gốc từ thô, cùng một quy tắc cho mọi phía so khớp. Bỏ thêm 'e' cuối (vòng 26) để muscle/muscles,
+    shake/shaking, race/races về cùng một gốc."""
     for suf in ("ing", "ies", "es", "s", "ed"):
         if len(w) > len(suf) + 2 and w.endswith(suf):
-            return w[: -len(suf)]
-    return w
+            w = w[: -len(suf)]
+            break
+    return w[:-1] if len(w) > 3 and w.endswith("e") else w
 
 
 def covers(keyword, text, need=0.7):

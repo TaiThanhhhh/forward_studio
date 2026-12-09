@@ -25,7 +25,7 @@ import subprocess
 from PIL import Image, ImageDraw, ImageFilter
 
 from . import lang
-from .common import channel, color, ffbin, font, glyph_safe, rgba
+from .common import StudioError, channel, color, ffbin, font, glyph_safe, rgba
 
 YT = (1280, 720)
 VT = (1080, 1920)
@@ -525,9 +525,10 @@ def _vertical_place(bg, v, size, geom, text_bottom):
         top = fmap(0, geom["head"][1])[1] if geom.get("head") else y0
         avail_top, avail_bot = text_bottom + 44, h * 0.84
         z = max(1.0, min(ZMAX, (avail_bot - avail_top) / max(1.0, y1 - top)))
-        z = min(z, max(1.0, w * 0.94 / max(1.0, x1 - x0)))     # nhóm vật rộng (hàng giày) không bị cắt mép
-        if top * z < avail_top and geom.get("head"):            # người: phóng thêm để mặt xuống dưới chữ
-            z = max(z, min(ZMAX, avail_top / max(1.0, top)))
+        zw = max(1.0, w * 0.94 / max(1.0, x1 - x0))
+        z = min(z, zw)                                          # nhóm vật rộng (hàng giày, người + kính) không bị cắt mép
+        if top * z < avail_top and geom.get("head"):            # người: phóng thêm để mặt xuống dưới chữ — nhưng không
+            z = max(z, min(ZMAX, zw, avail_top / max(1.0, top)))   # quá bề ngang hộp (vòng 26: kính lúp bị cắt); thiếu → pad
         ox = min(w * z - w, max(0.0, (x0 + x1) / 2 * z - w / 2))
         oy = top * z - avail_top
         if oy < 0:
@@ -541,6 +542,10 @@ def _vertical_place(bg, v, size, geom, text_bottom):
     big = img.resize((round(w * z), round(h * z)), Image.LANCZOS) if z > 1.001 else img
     crop = big.crop((int(ox), int(oy), int(ox) + w, int(oy) + h - pad))
     out = Image.new("RGB", size, color("bg"))
+    if pad > 0:                                              # vòng 26: kéo dài mép trên nền (mờ + tối) thay vì dải đen cứng
+        edge = crop.crop((0, 0, w, min(crop.height, 6))).resize((w, pad + 24), Image.BILINEAR)
+        edge = Image.blend(edge.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", edge.size, color("bg")), 0.35)
+        out.paste(edge, (0, 0))
     out.paste(crop, (0, pad))
 
     def mp(x, y):
@@ -575,7 +580,7 @@ def _vertical_text(v, size):
     arch = v["archetype"]
     text = lang.caps(v.get("text") or "")
     num = lang.caps(v.get("number") or "") or (text if arch == "big_number" else "")
-    blue, white = color("accent_glow"), color("ink")
+    blue, white = color(v.get("accent") or "accent_glow"), color("ink")
     y0 = y = channel()["thumbnail"]["title_band_9x16"][0]
     items = []
     if arch == "big_number":
@@ -708,7 +713,8 @@ def compose(bg, v, size, geom=None):
     elif arch == "big_number":
         num = lang.caps(v.get("number") or text or "?")
         box = (int(w * 0.03), int(h * 0.12), int(w * 0.7), int(h * 0.82))
-        _big_text(d, num, box, int(h * 0.42), blue, glow_img=img, glow_col=blue)
+        nc = color(v.get("accent") or "accent_glow")
+        _big_text(d, num, box, int(h * 0.42), nc, glow_img=img, glow_col=nc)
         d = ImageDraw.Draw(img)
         draw_text = bool(text) and text != num             # chữ trùng con số → không vẽ hai lần
         if text and text != num:
@@ -757,12 +763,33 @@ def formats():
     return list(channel()["thumbnail"].get("formats") or ["9x16"])
 
 
+_HEX = re.compile(r"#[0-9A-Fa-f]{6}")
+
+
+def number_accent(sb):
+    """Vòng 26: màu con số lớn trên bìa = màu nóng `palette.a` của style (cùng tông vật nhấn trong video, vd ngón thừa
+    đỏ), không phải xanh thương hiệu cố định; style không có palette hợp lệ → None (giữ `accent_glow`)."""
+    from . import textstyle  # noqa: PLC0415
+    name = (sb or {}).get("style_resolved") or (sb or {}).get("style")
+    if not isinstance(name, str) or not name:
+        return None
+    try:
+        pal = textstyle.load_style(name).get("palette") or {}
+    except (StudioError, OSError, ValueError):            # style lạ/hỏng: bìa vẫn dựng bằng màu thương hiệu
+        return None
+    a = pal.get("a")
+    return a if isinstance(a, str) and _HEX.fullmatch(a) else None
+
+
 def make_all(proj, sb, trims, ingested):
     out_dir = os.path.join(proj, "thumbnails")
     os.makedirs(out_dir, exist_ok=True)
     fm, made, used = formats(), [], set()
     _STILLS.clear()
+    accent = number_accent(sb)
     for v in sb.get("thumbnail", {}).get("variants", []):
+        if accent and not (isinstance(v.get("accent"), str) and _HEX.fullmatch(v["accent"])):
+            v = {**v, "accent": accent}                    # ghi đè từng bìa: variant.accent "#RRGGBB"
         files, yt, src_y = [], None, None
         if "youtube" in fm:
             bg_y, src_y, _g = background_ex(proj, sb, v, YT, trims, ingested, used)

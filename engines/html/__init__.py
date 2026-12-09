@@ -34,11 +34,12 @@ PARAMS = {
         ("actors",),
         "kicker, title, actors[{id, icon | lottie | rive (user assets), x, y (0..1 of the frame), size (px), role, rot, "
         "heat (0..1 grounded thermal glow), in, out (u 0..1), "
-        "keys[{u, x, y, size, rot, p, alpha, heat, ease}]}], "
+        "keys[{u, x, y, size, rot, p, alpha, heat, sx, sy, ease}]}] (sx/sy 0.05..3: squash a flat card edge-on), "
         "labels[{text, x, y | of (actor id), u, tag, fixed}] (labels auto-dodge props/people/lenses: the engine "
         "picks the clearest spot near where you put them, once per label; fixed true = keep the exact spot), "
         "arrows[{from, to, u}], "
-        "fx[{kind: burst|shockwave|smoke|splash|sparkle, x, y | at (actor id), u}] — FREE STAGING: several props/characters "
+        "fx[{kind: burst|shockwave|smoke|splash|sparkle, x, y | at (actor id), u, s (size factor, 1 = default)}] — "
+        "FREE STAGING: several props/characters "
         "moving and interacting (use it for the story's key moments, not only one centred icon). DEPTH: actor/key `z` "
         "(0 = in focus, 1–4 = far: smaller, parallax, depth-of-field blur, fades into the dark; -0.5 = right at the lens), "
         "camera[{u, x, y, z (dolly in), rot (roll °), focus (z in focus → rack focus)}], "
@@ -444,6 +445,9 @@ def _living_errors(a, tag, ids):
             errs.append(f"{tag}: xray là số 0..1 (0 = thân đặc, 1 = trong suốt lộ cơ quan).")
         if "tremor" in k and not (_n(k["tremor"]) and 0 <= k["tremor"] <= 8):
             errs.append(f"{tag}: tremor là số độ 0..8 (run ở khớp tay của nhân vật người; 2–4 = run mỏi thấy rõ).")
+        for ax in ("sx", "sy"):
+            if ax in k and not (_n(k[ax]) and 0.05 <= k[ax] <= 3):
+                errs.append(f"{tag}: {ax} là hệ số co giãn 0.05..3 (1 = nguyên cỡ; sx nhỏ = tờ ảnh nghiêng thành cạnh).")
         fp = k.get("focus")
         if fp is not None and fp is not False and fp not in part_names():
             errs.append(f"{tag}: focus '{fp}' không phải bộ phận (có: {'|'.join(part_names())}).")
@@ -508,6 +512,9 @@ def _scene_errors(p):
             e = ref_error(fx["at"], ids, f"fx[{fi}].at")
             if e:
                 errs.append(e)
+        if isinstance(fx, dict) and fx.get("s") is not None and (
+                isinstance(fx["s"], bool) or not isinstance(fx["s"], (int, float)) or not 0.05 <= fx["s"] <= 4):
+            errs.append(f"fx[{fi}].s là hệ số cỡ 0.05–4 (1 = mặc định).")
         if isinstance(fx, dict) and fx.get("sfx"):
             if sfx_names is None:
                 from vidlib import sfx as sfxlib  # noqa: PLC0415 — chỉ nạp khi có fx.sfx

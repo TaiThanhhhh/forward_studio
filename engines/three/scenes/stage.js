@@ -70,7 +70,8 @@
 // kicks[]: [{t|u, a≈0.07}] 7-frame impact shake · cues[]: [{t|u, sfx}] · flash[]: [{t|u, frames}] · dof: {focus, cinf}
 // VÒNG 25 — "Measured Cinema" (engines/three/cinema.js):
 //   set: "apartment_night" (chung cư 10 tầng, ban công bay 1·3, phòng khám tầng trệt nhà bên phải, phố ướt, đèn natri)
-//        set_opts {floors, bays, bay_w, lit, balcony_bays, clinic_bay, clinic_text, lamps:[x], trees:[x], rain:{box,n}}.
+//        set_opts {floors, bays, bay_w, lit, balcony_bays, clinic_bay, clinic_text, lamps:[x], trees:[x], rain:{box,n},
+//        opposite: false (bỏ dãy nhà đối diện sau lưng máy — góc lùi xa nhìn trọn mặt tiền)}.
 //        Mặt tiền tại z = 0 hướng +z; tầng k có sàn y = 0 (k=1) | 4.2 + (k-2)·3.0; bay b ở x = (b + 0.5 − bays/2)·bay_w.
 //      | "rain_street" (phố mưa + tầng mây ở set_opts.cloud_y, mặc định 160 m)
 //   props: feline{righting 0..1, twist_front, twist_rear, bend, tuck_front, tuck_rear, reach, spread, flex, tail, head_turn,
@@ -520,6 +521,13 @@ export function build(ctx, params) {
       const ow = [0, 1, 2].map((q) => (rt[q] * ox + up[q] * off[1] + fw[q] * (off[2] || 0)) * k);
       // kẹp cả khối chữ trong khung (và trong nửa scissor của twin) — không còn nhãn cụt ở mép hay đường nối twin
       const yN = (rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2]) / (dz * tanV);
+      // vòng 26 (khán giả hail-r2 F4): neo ra ngoài khung / sau máy → nhãn mờ dần rồi ẩn, KHÔNG kẹp vào mép (dây chỉ ra ngoài)
+      if (o.set && o.set.opacity) {
+        const dzRaw = rel[0] * fw[0] + rel[1] * fw[1] + rel[2] * fw[2];
+        const outN = dzRaw <= 0.05 ? 1 : Math.max(Math.abs(xN) - 1, Math.abs(yN) - 1, 0);
+        const base = (env.F !== undefined && TK.length ? valueAt(it.keysR, 'opacity', env.F, 'fr') : valueAt(it.keys, 'opacity', f)) ?? it.p.opacity ?? 1;
+        o.set.opacity(base * Math.max(0, Math.min(1, 1 - outN / 0.15)));
+      }
       const txN = (Math.abs(ox) * k) / (dz * tanH), twN = ((o.width || 0) * k) / (dz * tanH);
       const [x0, x1] = shift ? [xN - txN - twN, xN - txN] : [xN + txN, xN + txN + twN];
       const hN = ((it.p.size ?? 0.12) * k) / (dz * tanV), nL = Math.max(1, (it.p.lines || [0]).length);

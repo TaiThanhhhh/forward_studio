@@ -492,8 +492,11 @@ export function apartmentNight(ctx, o = {}) {
   const st = street(ctx, root, { x0: -60, x1: 60, z: 0, lamps: o.lamps || [-15, -2, 11, 24, 37], trees: o.trees || [-9, 6, 30], seed: o.seed ?? 5 });
   skyline(ctx, root, { z: -70, seed: 8 });
   // dãy nhà đối diện (sau lưng máy khi quay ngược) — thấp hơn, tối hơn
-  const opp = facade(ctx, root, { x: 0, z: 14.5, floors: 6, bays: 12, bay_w: 3.5, seed: 21, lit: 0.3, balcony_bays: [], fog: o.fog, storefront: true });
-  opp.root.rotation.y = Math.PI; opp.root.position.set(0, 0, 14.5 * 2 + 0.0);
+  // vòng 26: `opposite: false` bỏ dãy đối diện — cho góc lùi xa nhìn trọn mặt tiền (dãy này luôn sau lưng máy, chỉ che)
+  if (o.opposite !== false) {
+    const opp = facade(ctx, root, { x: 0, z: 14.5, floors: 6, bays: 12, bay_w: 3.5, seed: 21, lit: 0.3, balcony_bays: [], fog: o.fog, storefront: true });
+    opp.root.rotation.y = Math.PI; opp.root.position.set(0, 0, 14.5 * 2 + 0.0);
+  }
   const rain = o.rain ? rainField(ctx, root, { box: o.rain.box || [[-12, 0, -1], [12, 32, 12]], n: o.rain.n ?? 2600, speed: 9, len: 0.5, opacity: o.rain.opacity ?? 0.32 }) : null;
   const info = { floorY: main.floorY, bayX: main.bayX, height: main.H, W, clinic: right.clinic };
   return { root, base: 0, info, tick: (f) => { if (rain) rain.update(f); }, frame: { elev: 6, margin: 1.1 } };
@@ -885,8 +888,9 @@ export function hailstone(ctx, p = {}) {
   const r = p.r ?? 0.1, n = Math.max(2, Math.min(9, p.layers ?? 6));
   const clear = pmat(ctx, '#e9f3ff', isCinema(ctx) ? { roughness: 0.12, transmission: 0.92, ior: 1.31, thickness: r * 0.5, clearcoat: 1,
     clearcoatRoughness: 0.08, envMapIntensity: 2.0, side: THREE.DoubleSide, emissive: new THREE.Color('#0a1424') } : {});
-  const milky = pmat(ctx, '#f3f6ff', isCinema(ctx) ? { roughness: 0.55, transmission: 0.18, thickness: r * 0.4, sheen: 0.6,
-    sheenColor: new THREE.Color('#ffffff'), envMapIntensity: 1.3, side: THREE.DoubleSide, emissive: new THREE.Color('#1a2233') } : {});
+  // vòng 26 (khán giả hail-r2 F7): lớp đục phải TRẮNG ĐỤC thật (không truyền sáng) để mặt cắt đọc ra vòng đục/trong như lát hành
+  const milky = pmat(ctx, '#f6f8ff', isCinema(ctx) ? { roughness: 0.9, transmission: 0.0, sheen: 0.8,
+    sheenColor: new THREE.Color('#ffffff'), envMapIntensity: 0.9, side: THREE.DoubleSide, emissive: new THREE.Color('#2e3545') } : {});
   const shells = [];
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), (n - 1 - i) % 2 ? clear : milky); m.castShadow = i === n - 1; root.add(m);
@@ -994,7 +998,7 @@ export function lightlabel(ctx, p = {}) {
     pl.position.y = -i * h * 1.15; pl.userData.full = t; pl.material.depthTest = false; pl.renderOrder = 7; return pl;
   });
   const S = { reveal: p.reveal ?? 1, opacity: p.opacity ?? 1 };
-  const width = Math.max(...lines.map(([t], i) => String(t).length * 0.44 * h * (i ? 0.8 : 1))) + 0.2 * h;
+  const width = Math.max(...lines.map(([t], i) => String(t).length * 0.56 * h * (i ? 0.8 : 1))) + 0.3 * h;   // vòng 26: ước bề rộng chữ thật (mono) — kẹp mép đủ, không cụt
   let leadKey = '';
   const place = (anchor, labelAt, sc = 1, shift = null) => {
     dot.position.set(...anchor); textG.position.set(...labelAt); textG.scale.setScalar(sc); dot.scale.setScalar(sc);

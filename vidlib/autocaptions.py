@@ -112,29 +112,12 @@ def build_chunks(vo, max_words=3, max_chars=22):
         return []
     chunks = []
     for ln in vo["lines"]:
-        words = [w for w in (ln.get("words") or []) if str(w.get("w") or "").strip()]
-        line_chunks, cur = [], []
-        for w in words:
-            txt = " ".join(x["w"] for x in cur + [w])
-            if cur and (len(cur) >= max_words or len(txt) > max_chars):
-                line_chunks.append(cur)
-                cur = []
-            cur.append({"w": str(w["w"]).strip(), "start": float(w["start"]), "end": float(w["end"])})
-            if cur[-1]["w"].endswith((".", "!", "?", ",", ";", ":")) and len(cur) >= 2:
-                line_chunks.append(cur)
-                cur = []
-        if cur:
-            line_chunks.append(cur)
-        # Vòng 26: chống từ mồ côi 1 chữ ở cuối câu ('day.', 'light.', 'kilometers.') gây nháy phụ đề vụn
-        prev_end = line_chunks[-2][-1]["w"] if len(line_chunks) >= 2 else "."
-        if len(line_chunks) >= 2 and len(line_chunks[-1]) == 1 and not prev_end.endswith((".", "!", "?", ";", ":")):
-            comb = line_chunks[-2] + line_chunks[-1]
-            if len(" ".join(x["w"] for x in comb)) <= max_chars + 6 and len(comb) <= max_words:
-                line_chunks[-2:] = [comb]
-            elif len(comb) >= 4:
-                mid = len(comb) // 2
-                line_chunks[-2:] = [comb[:mid], comb[mid:]]
-        chunks.extend(line_chunks)
+        words = [{"w": str(w["w"]).strip(), "start": float(w["start"]), "end": float(w["end"])}
+                 for w in (ln.get("words") or []) if str(w.get("w") or "").strip()]
+        # vòng 26: cùng bộ tách với .srt — không cắt 'three | meters' / 'on | purpose', luôn ngắt ở dấu chấm câu,
+        # cụm < 0.4 s hoặc 1 từ mồ côi gộp vào cụm kề (cho phép vượt max_words 1 từ, chữ tự co theo bề ngang)
+        chunks.extend(lang.phrase_chunks(words, max_words, max_chars, min_words=2, slack=1, stop_merge=False,
+                                         min_sec=0.4))
     out = []
     for i, c in enumerate(chunks):
         t0 = c[0]["start"]

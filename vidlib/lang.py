@@ -205,3 +205,92 @@ def word_count(text):
 def pace():
     """Nhịp đọc mục tiêu: channel.json → script.words_per_sec (kit: ~3.7 từ/giây)."""
     return float(channel().get("script", {}).get("words_per_sec", 3.7))
+
+
+# ------------------------------------------------------------------ tách cụm phụ đề (vòng 26: .srt + chữ cháy dùng chung)
+CLAUSE_END = (".", "!", "?", ",", ";", ":")
+_STOP = (".", "!", "?")
+_NUM_WORDS = frozenset({
+    "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+    "fifteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand",
+    "million", "billion", "half", "quarter",
+})
+GLUE_PREV = _NUM_WORDS | frozenset({
+    "a", "an", "the", "my", "your", "its", "our", "their", "this", "that", "these", "those",
+    "to", "of", "in", "on", "at", "by", "for", "from", "into", "over", "under", "with", "per", "about", "around",
+    "nearly", "almost", "no", "not", "more", "less", "than", "every", "each",
+})
+
+
+def glue_break(prev_w):
+    """True nếu cắt SAU từ này là xấu: mạo từ/giới từ/số (tránh 'three | meters', 'the | table', 'on | purpose')."""
+    t = str(prev_w).strip("'\"").lower().rstrip("-")
+    if not t or t.endswith(CLAUSE_END):
+        return False
+    return t in GLUE_PREV or any(ch.isdigit() for ch in t) or any(p in _NUM_WORDS for p in t.split("-"))
+
+
+def _numeric(w):
+    t = str(w).strip("'\"").lower().rstrip("-")
+    return any(ch.isdigit() for ch in t) or any(p in _NUM_WORDS for p in t.split("-"))
+
+
+def _ctext(ws):
+    return " ".join(x["w"] for x in ws)
+
+
+def phrase_chunks(words, max_words=7, max_chars=42, min_words=3, slack=0, stop_merge=True, min_sec=0.0):
+    """Cụm phụ đề của MỘT câu VO: ngắt ở dấu câu trước, rồi mỗi vế chia bằng quy hoạch động (ít cụm, đều, phạt nặng
+    cắt sau mạo từ/giới từ/số, phạt cụm < min_words); `slack` cho phép vượt max_words thêm vài từ khi cần giữ cụm.
+    Cụm ngắn (≤ min_words−1 từ hoặc < min_sec giây) gộp vào cụm trước nếu vừa; `stop_merge=False` = không gộp qua
+    dấu chấm câu (chữ cháy luôn ngắt ở '.', '?', '!'). O(số từ × max_words)."""
+    words = [w for w in words if str(w.get("w") or "").strip()]
+    clauses, cur = [], []
+    for w in words:
+        cur.append(w)
+        if str(w["w"]).endswith(CLAUSE_END):
+            clauses.append(cur)
+            cur = []
+    if cur:
+        clauses.append(cur)
+    hard_w, hard_c = max_words + slack, max_chars + 8 * slack
+    out = []
+    for cl in clauses:
+        n = len(cl)
+        best = [0.0] + [float("inf")] * n
+        back = [0] * (n + 1)
+        for j in range(1, n + 1):
+            for i in range(max(0, j - hard_w), j):
+                if best[i] == float("inf"):
+                    continue
+                size, chars = j - i, len(_ctext(cl[i:j]))
+                if size > 1 and chars > hard_c:
+                    continue
+                cost = 10.0 + 0.5 * size * size + 6.0 * max(0, size - max_words) + 2.0 * max(0, chars - max_chars)
+                if j < n and glue_break(cl[j - 1]["w"]):
+                    cost += 40.0 if _numeric(cl[j - 1]["w"]) else 25.0     # số | đơn vị tệ hơn mạo từ | danh từ
+                if size < min_words and n >= min_words:
+                    cost += 20.0 if size == 1 else 8.0                  # một từ mồ côi ('tall.', 'day.') là tệ nhất
+                if best[i] + cost < best[j]:
+                    best[j], back[j] = best[i] + cost, i
+        parts, j = [], n
+        while j > 0:
+            parts.append(cl[back[j]:j])
+            j = back[j]
+        out.extend(reversed(parts))
+
+    def dur(c):
+        return float(c[-1]["end"]) - float(c[0]["start"])
+
+    merged = []
+    for c in out:
+        if merged:
+            prev = merged[-1]
+            small = min(len(c), len(prev)) <= max(1, min_words - 1) or (min_sec and min(dur(c), dur(prev)) < min_sec)
+            j = prev + c
+            if small and (stop_merge or not str(prev[-1]["w"]).endswith(_STOP)) \
+                    and len(j) <= hard_w and len(_ctext(j)) <= hard_c:
+                merged[-1] = j
+                continue
+        merged.append(c)
+    return merged
