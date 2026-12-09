@@ -1842,9 +1842,12 @@ function scene(c0, P) {
       for (let li = 0; li < labs.length; li++) {
         const l = labs[li];
         const A = l.of && ref(l.of);
-        let k = c.k(uf(l.u ?? 0.2), 8, false) * kz * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
-        if (k <= 0) continue;
-        if (l.bubble && A) { bubble(c, l, A, k, yb); continue; }
+        // vòng 26: k = nhịp viết chữ (vào/ra); fa = độ mờ (camera phóng sâu, neo ra ngoài khung) — trước đây fa nhân vào k
+        // nên chữ bị CỤT ("rep 12" → "rep 1", "full turn" → "FULL T") thay vì mờ đi
+        const k = c.k(uf(l.u ?? 0.2), 8, false) * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
+        let fa = kz;
+        if (k <= 0 || fa <= 0.01) continue;
+        if (l.bubble && A) { bubble(c, l, A, k * fa, yb); continue; }
         // nhãn bám vật: kẹp trong vùng an toàn theo bề rộng chữ (đo bằng k=0, không vẽ). Viên nhãn mỗi look một kiểu
         // (mono IN HOA + ngoặc ở hud…) → đo bản rộng nhất (mono, in hoa, có ngoặc) cho chắc, thừa thì nhãn chỉ lùi vào trong.
         const b = !A ? null : l.tag ? tagBox(c, l.text)
@@ -1856,7 +1859,7 @@ function scene(c0, P) {
         const P0 = A || Lp;
         if (P0) {
           const out = Math.max(-P0[0], P0[0] - c.W, 0) + Math.max(-P0[1], P0[1] - c.H, 0);
-          if (out > 0) { const kf = Math.max(0, 1 - out / 90); if (kf <= 0) continue; k *= kf; }
+          if (out > 0) { const kf = Math.max(0, 1 - out / 90); if (kf <= 0) continue; fa *= kf; }
         }
         const bm = b || (l.tag ? tagBox(c, l.text) : c.text(l.text, 0, 0, { size: l.size || 54, k: 0, maxW: 760 }));
         const hwAll = Math.min((c.A.x1 - c.A.x0) / 2, (bm.x1 - bm.x0) / 2 + (l.tag ? 40 : 20));      // vòng 22: mọi nhãn kẹp trong vùng an toàn
@@ -1879,10 +1882,12 @@ function scene(c0, P) {
         placed.push({ x, y: y + cy0, w: lw2, h: lh });
         if (!l.tag && (LOV[li] || 0) > 0.08) {          // vòng 23: không còn chỗ trống → lót nền tối mờ (đọc được, như thẻ chú thích)
           const m = labMeasure(c, li), pw = m.hw - 6, x0 = x - pw, y0 = y + m.y0 - 14, h = m.y1 - m.y0 + 28;
-          c.later(() => { g.save(); g.globalAlpha *= 0.74 * k; g.fillStyle = (c.pal && c.pal.bg) || '#000'; g.beginPath();
+          c.later(() => { g.save(); g.globalAlpha *= 0.74 * k * fa; g.fillStyle = (c.pal && c.pal.bg) || '#000'; g.beginPath();
             if (g.roundRect) g.roundRect(x0, y0, 2 * pw, h, 16); else g.rect(x0, y0, 2 * pw, h); g.fill(); g.restore(); });
         }
+        g.save(); g.globalAlpha *= Math.min(1, fa);     // chữ hoãn vẽ ghi lại globalAlpha lúc gọi → mờ đúng cả khi replay
         if (l.tag) c.K.tag(c, l.text, x, y, k, l.role || 'accent'); else c.K.label(c, l.text, x, y, k, { align: 'center', size: l.size || 54, role: l.role, maxW: 760 });
+        g.restore();
       }
     },
   };

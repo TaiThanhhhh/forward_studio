@@ -378,6 +378,13 @@ class ViewerReviewToolFixes(unittest.TestCase):
         js = open(os.path.join(ROOT, "engines", "three", "cinema.js"), encoding="utf-8").read()
         self.assertIn("if (o.opposite !== false) {", js)                     # mặc định giữ dãy đối diện
 
+    def test_scene_label_fades_instead_of_truncating_when_camera_zooms(self):
+        from engines import html as eh
+        js = open(os.path.join(os.path.dirname(eh.__file__), "beats.js"), encoding="utf-8").read()
+        self.assertIn("const k = c.k(uf(l.u ?? 0.2), 8, false) * (l.out", js)   # nhịp viết chữ không nhân kz
+        self.assertIn("let fa = kz;", js)
+        self.assertIn("g.globalAlpha *= Math.min(1, fa);", js)               # mờ bằng alpha, chữ vẫn đủ
+
 
 if __name__ == "__main__":
     unittest.main()
