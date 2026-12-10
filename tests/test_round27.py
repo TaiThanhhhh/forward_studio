@@ -146,5 +146,18 @@ class VoiceBreath(unittest.TestCase):
         self.assertEqual(retention.drawn_hands(sb), [("C1", "h5")])
 
 
+class CoverTopic(unittest.TestCase):
+    def _sb(self, cover):
+        return {"title": "How Fast Raindrops Fall", "shots": [{"id": "C01", "vo": "Rain with no air would hit at 600 mph."}],
+                "publish": {"youtube_shorts": {"hashtags": ["Physics", "Rain"]}},
+                "thumbnail": {"variants": [{"id": "T1", "text": cover}]}}
+
+    def test_cover_needs_topic_word(self):
+        from vidlib import retention
+        self.assertEqual(retention.cover_topic(self._sb("x")), "Rain")
+        self.assertFalse(retention.cover_check(self._sb("NO AIR 600 MPH?"))[1])
+        self.assertTrue(retention.cover_check(self._sb("RAIN AT 600 MPH?"))[1])
+
+
 if __name__ == "__main__":
     unittest.main()

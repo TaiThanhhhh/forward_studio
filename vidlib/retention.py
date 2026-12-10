@@ -150,12 +150,31 @@ def cover_pick(sb):
     return vs[0], []
 
 
+def cover_topic(sb):
+    """Vòng 27: từ chủ đề bìa phải có = hashtag YouTube đầu tiên (không chung chung) xuất hiện trong tiêu đề — "Rain" cho
+    "How Fast Raindrops Fall", "GPS", "Cats", "Hail". None nếu không hashtag nào nằm trong tiêu đề."""
+    from .seo import _cfg as seo_cfg  # noqa: PLC0415
+    pub = sb.get("publish") or {}
+    yt = pub.get("youtube_shorts") or {}
+    title = str(sb.get("title") or (pub.get("titles") or [""])[0]).lower()
+    generic = {str(g).lower() for g in (seo_cfg().get("title_hashtags") or {}).get("generic") or []}
+    for tag in list(yt.get("hashtags") or []) + list(pub.get("hashtags") or []):
+        tg = str(tag).lstrip("#").strip()
+        if len(tg) >= 2 and tg.lower() not in generic and re.search(r"\b" + re.escape(tg.lower()), title):
+            return tg
+    return None
+
+
 def cover_check(sb):
     """Bìa phải khớp câu mở đầu: người bấm vì bìa phải nghe/thấy đúng lời hứa đó trong 2–3 giây đầu (không câu kéo lệch
     nội dung). Đạt khi có biến thể mà một từ nội dung hoặc con số trên bìa có trong 2 câu đầu — biến thể đó làm bìa."""
     v, hits = cover_pick(sb)
     if v is None or not _variant_text(v):
         return ("không có chữ bìa", True)
+    topic = cover_topic(sb)
+    if topic and topic.lower() not in _variant_text(v).lower():
+        return (f"chữ bìa “{_variant_text(v)}” thiếu từ chủ đề “{topic.upper()}” — người lướt ở cỡ bìa nhỏ phải biết video "
+                f"nói về cái gì (vòng 27: harsh-viewer chấm bìa không có RAIN / GPS / CATS)", False)
     if hits:
         return (f"đạt — bìa {v.get('id')} “{_variant_text(v)}” ↔ mở đầu có: {', '.join(hits)}", True)
     first = next((_vo(s) for s in sb.get("shots") or [] if _vo(s)), "")
