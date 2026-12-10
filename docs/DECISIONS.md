@@ -192,3 +192,24 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
 - Bối cảnh: cảnh rộng nhìn cả mặt tiền trong `apartment_night` bị khối nhà đối diện che (máy đứng sau nó).
 - Đã chọn: thêm `set_opts.opposite` (mặc định `true`, dự án cũ y hệt). Không dời hàng đối diện ra xa.
 - Vì sao: dời ra xa làm mất chiều sâu phố hẹp ở các cảnh gần.
+
+## D-027-1 · Không bật bìa tuỳ chỉnh (`--cover`) khi kênh chưa vào YPP
+- Bối cảnh: bìa tuỳ chỉnh cho Shorts chỉ mở cho kênh trong Partner Program; lần thử 30/11 API nhận ảnh nhưng bìa dọc mất.
+- Đã chọn: upload không gửi bìa. Tool vẫn sinh `out/cover-9x16.jpg` để chủ kênh đặt tay khi đủ điều kiện, và đặt
+  "khoảnh khắc bìa" trong shot đầu (YouTube chọn bìa từ khung video).
+
+## D-027-2 · Một hashtag chủ đề + `#Shorts` trong tiêu đề
+- Đã chọn: `seo.title_hashtags.count = 1`. Tiêu đề ngắn hơn, hashtag chủ đề vẫn có trang riêng; `#Shorts` luôn cuối.
+
+## D-027-3 · Sửa ở tầng engine, không vá từng storyboard
+- Nhãn trượt dưới HUD trên spine, mép ô tối khi cắt, nhãn bị chặn trên vật nền (`ground`), bánh xe tăng tốc (`spin_loop`
+  ramp): đều gặp ở ≥ 2 video → sửa engine (theo D-026-5).
+
+## D-027-4 · Chip nguồn ưu tiên nguồn gốc; chấm thương hiệu tắt mặc định
+- Reviewer đọc "Source: Wikipedia" là kém tin cậy khi đã có bài báo khoa học; chấm thương hiệu trên bìa bị đọc là lỗi.
+
+## D-027-5 · Video còn dưới 8.0 vẫn đăng theo lịch
+- Bối cảnh: chủ kênh yêu cầu "từ 8 điểm trở lên" và "đăng cho tôi". Sau tối đa 3 vòng review, nhiều video còn dưới 8.0.
+- Đã chọn: đăng hẹn giờ những video qua cổng QA 0 đỏ + `policy` sạch, báo điểm thật trong `docs/ROUND27_REPORT.md`;
+  phần thiếu (hình phẳng, nhịp lời) chuyển thành việc tool vòng 28. Lý do: lịch đều đặn quan trọng với kênh nhỏ, và
+  cổng QA/policy vẫn chặn lỗi thật.

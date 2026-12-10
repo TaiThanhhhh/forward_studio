@@ -210,7 +210,8 @@ VERB_DOC = {
     "wag": "tail-wag rotation at `freq` Hz",
     "shiver": "tiny high-frequency shiver (cold, fear, strain)",
     "bob": "walking/running bob at `spm` steps per minute (data-driven cadence)",
-    "spin_loop": "continuous rotation at `rpm` (wheels, fans, planets); `rpm_to` + `ramp` s = steady speed-up",
+    "spin_loop": ("continuous rotation at `rpm` (> 0 = clockwise on screen; wheels, fans, planets); "
+                  "`rpm_to` + `ramp` s = steady speed-up"),
     "tick": "steps like a clock hand: `step` degrees, `rate` ticks per second",
 }
 STAGGERS = ("cascade", "reverse", "center_out", "edges_in", "wave", "random", "diagonal")

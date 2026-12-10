@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 4.7.0 — 11/12/2026 · Vòng 27: ngưỡng 8.0, nghiên cứu Shorts viral, sửa engine theo review
+
+- **Nghiên cứu + master prompt**: `docs/RESEARCH_VIRAL_SHORTS.md` (SEO, bìa Shorts, hook, khoảng trống tò mò, chuyển động;
+  mỗi phát hiện có nguồn + luật tool) · `docs/ROUND27_MASTER_PROMPT.md`. `harsh-viewer` chỉ cho SHIP khi overall ≥ 8.0.
+- **Giữ chân** (`vidlib/retention.py`): chặn "đoạn chết" (> 3.5 s không sự kiện hình), chữ bìa phải có từ chủ đề (hashtag
+  đầu tiên có trong tiêu đề), hook ≤ 16 từ có khoảng trống tò mò.
+- **Tiêu đề YouTube**: một hashtag chủ đề + `#Shorts` (`seo.title_hashtags.count = 1`).
+- **Engine html**:
+  - Nhãn dưới HUD câu chuyện tính cả độ zoom nghỉ của spine (`hudTileTop`) → nhãn không trượt dưới đồng hồ.
+  - Ô spine có nền mờ dần (blur) thay vì mép tối cứng lúc cắt.
+  - Actor `ground: true` = phông/sàn: nhãn được phép nằm lên (trọng số né 0.12).
+  - Bàn tay `hand` đếm được ngón (`args.fingers`, `mark_extra`).
+- **Chuyển động**: `spin_loop` có `rpm_to` + `ramp` (tăng tốc đều, JS và Python khớp); `rpm > 0` = chiều kim đồng hồ trên
+  màn hình (ghi trong `VERB_DOC`).
+- **Storyboard**: `spine: false` tắt một cú máy liền cho cả video.
+- **Sổ dữ kiện**: chip nguồn trên màn hình ưu tiên nguồn gốc (journal/magazine) hơn bách khoa.
+- **Bìa**: chấm thương hiệu thành tuỳ chọn (`thumbnail.brand_dot`, mặc định tắt).
+- **Giọng Edge**: câu hỏi đọc chậm thành đoạn riêng, nghỉ trước cú twist (`voice.json → edge_pause`).
+
 ## 4.6.0 — 10/12/2026 · Vòng 26: người xem khó tính duyệt video · hashtag tiêu đề · sửa lỗi engine hàng loạt
 
 - **Người xem khó tính** (`.claude/agents/harsh-viewer.md`): subagent chỉ đọc. Mỗi lần chấm một video đã dựng, chia hai lượt:
