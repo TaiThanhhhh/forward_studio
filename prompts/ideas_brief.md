@@ -13,6 +13,9 @@ Give exactly **10** ideas. What makes an idea great for this format:
 - One surprising cause and effect you can SHOW: a belief overturned, a hidden mechanism made visible, or a
   "what happens if…" — with a physical cause you can draw.
 - Stakes that escalate in three steps, and a twist in the last line (ironic, set up earlier).
+- **A violated expectation you can SHOW in the first 2 seconds** (round 27 research: demo first, explain after).
+  Start from a belief most viewers hold, then let the picture break it. If the surprise only exists in words,
+  drop the idea. The cover word is the topic noun the viewer would type (RAIN, CATS, GPS) plus ≤ 3 more words.
 - Can be drawn as flat 2D on black (code engine: realistic people, detailed props, night backdrops) — glasses, balls,
   scales, gauges, organs, muscle fibers, blood cells, chips, screens.
 - Follow the topic mix in the identity block across the 10 ideas, and aim each idea at about 30 seconds: one belief,

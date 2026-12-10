@@ -75,6 +75,14 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
      stopping) landing on the key word, then loop.
    - **Cover:** the subject large and unblocked; ≤ 4 words that include the topic word ("RAIN", "GPS", "CATS");
      text never sits on the subject.
+   - **Misconception first, then break it on screen** (research behind it: `docs/RESEARCH_VIRAL_SHORTS.md`): shot 1–2
+     act out what most people believe; by shot 3 the picture shows it failing. A correct-only explanation makes
+     viewers more sure of their wrong idea.
+   - **Demo first, explain after:** the surprising result happens in the first 2 s; the mechanism comes after.
+   - **Motion that feels premium:** every impact has anticipation (a small wind-up) and follow-through (overshoot,
+     settle); camera moves ease in and out; only free fall is linear. Restraint beats busyness: one move per shot.
+   - **Title:** the search phrase first, ≤ 60 characters before the tool's hashtags (phones show ~40); the tool
+     appends 1–2 topic hashtags and `#Shorts`.
 
 - Sentences of about 8–15 words. Contractions ("it's", "don't", "won't"). Plain spoken English.
 - **Numbers as words in the VO** ("one thousand degrees", not "1,000°C"). Digits belong in `text_fx`.

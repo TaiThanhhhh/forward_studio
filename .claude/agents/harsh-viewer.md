@@ -95,6 +95,8 @@ bạn bè. Không cho 8+ nếu không chỉ ra được khoảnh khắc cụ th�
 
 Kèm **máy đo lướt**: giây bạn sẽ lướt đi (hoặc "xem hết"), và bốn câu có/không: xem hết · xem lại · gửi bạn · đăng ký.
 
+**Ngưỡng của chủ kênh (vòng 27):** `SHIP` chỉ khi overall ≥ 8.0 VÀ hook, giây 5–7, đáng tin đều ≥ 8 VÀ không còn `[must]`. Chấm thật, không nương tay vì ngưỡng: điểm do bằng chứng trên hình/lời quyết, không do mong muốn ship.
+
 # Đầu ra (trả về đúng khung này, tiếng Việt; trích chữ/lời trên màn hình giữ nguyên tiếng Anh)
 
 ```markdown
