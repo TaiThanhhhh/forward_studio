@@ -100,7 +100,7 @@ class TestRound17YoutubeUpload(unittest.TestCase):
         st = pl["body"]["status"]
 
         # vòng 26: 1–2 hashtag ở cuối tiêu đề (cụ thể trước, tag chung chung như #Tech xuống cuối; vòng 27: + #Shorts)
-        self.assertEqual(sn["title"], "The Weird Reason AI Fails This 2-Second Test #AI #Tech #Shorts")
+        self.assertEqual(sn["title"], "The Weird Reason AI Fails This 2-Second Test #AI #Shorts")
         self.assertIn("#ai #tech #shorts", sn["description"])
         self.assertEqual(sn["categoryId"], "28")
         self.assertEqual(sn["defaultLanguage"], "en")

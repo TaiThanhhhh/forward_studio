@@ -34,6 +34,7 @@ PARAMS = {
         ("actors",),
         "kicker, title, actors[{id, icon | lottie | rive (user assets), x, y (0..1 of the frame), size (px), role, rot, "
         "heat (0..1 grounded thermal glow), in, out (u 0..1), "
+        "ground (true = a set piece filling the frame, e.g. a planet cut-away: labels may sit on it on a dark plate), "
         "keys[{u, x, y, size, rot, p, alpha, heat, sx, sy, ease}]}] (sx/sy 0.05..3: squash a flat card edge-on), "
         "labels[{text, x, y | of (actor id), u, tag, fixed}] (labels auto-dodge props/people/lenses: the engine "
         "picks the clearest spot near where you put them, once per label; fixed true = keep the exact spot), "

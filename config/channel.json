@@ -566,9 +566,9 @@
     ],
     "title_keyword_chars": 40,
     "title_hashtags": {
-      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags theo thứ tự người viết, tag chung chung trong `generic` xuống cuối. Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = []. Vòng 27: `always` = hashtag luôn ở CUỐI mọi tiêu đề (mặc định #Shorts), không tính vào `count`, không bị `title_hashtags: []` tắt; thiếu chỗ thì bớt tag chủ đề trước.",
+      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags theo thứ tự người viết, tag chung chung trong `generic` xuống cuối. Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = []. Vòng 27: `always` = hashtag luôn ở CUỐI mọi tiêu đề (mặc định #Shorts), không tính vào `count`, không bị `title_hashtags: []` tắt; thiếu chỗ thì bớt tag chủ đề trước. Vòng 27b: count 1 → tiêu đề = gốc + 1 tag chủ đề + #Shorts (người xem chê 3 hashtag).",
       "enabled": true,
-      "count": 2,
+      "count": 1,
       "max_total_chars": 90,
       "display": {
         "ai": "AI",

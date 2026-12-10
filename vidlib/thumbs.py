@@ -40,6 +40,13 @@ FRAME_PICK = {  # archetype → (beat ưu tiên, vị trí trong cửa sổ trim
 }
 
 
+
+def _brand_dot():
+    """Vòng 27: chấm brand góc trên trái — người xem đọc nó là vết lỗi trên bìa → tắt, bật lại bằng
+    `channel.json → thumbnail.brand_dot: true`."""
+    from .common import channel  # noqa: PLC0415
+    return bool((channel().get("thumbnail") or {}).get("brand_dot", False))
+
 def _fit(img, size):
     w, h = size
     s = max(w / img.width, h / img.height)
@@ -677,8 +684,9 @@ def _compose_vertical(bg, v, size, geom=None):
     for s, box, ms, fill, glow in items:
         _big_text(d, s, box, ms, fill, glow_img=img if glow else None, glow_col=glow)
         d = ImageDraw.Draw(img)
-    r = int(w * 0.018)                                     # dấu brand: chấm xanh nhỏ góc trên trái
-    d.ellipse([r * 2, r * 2, r * 4, r * 4], fill=color("accent"))
+    if _brand_dot():                                       # dấu brand: chấm nhỏ góc trên trái (tắt mặc định — vòng 27)
+        r = int(w * 0.018)
+        d.ellipse([r * 2, r * 2, r * 4, r * 4], fill=color("accent"))
     return img
 
 
@@ -744,8 +752,9 @@ def compose(bg, v, size, geom=None):
         d = ImageDraw.Draw(img)
         _big_text(d, text, tbox, int(h * 0.2), white)
     # dấu brand: chấm xanh nhỏ góc trên trái (không đụng góc phải dưới — nhãn thời lượng)
-    r = int(min(w, h) * 0.018)
-    d.ellipse([r * 2, r * 2, r * 4, r * 4], fill=color("accent"))
+    if _brand_dot():
+        r = int(min(w, h) * 0.018)
+        d.ellipse([r * 2, r * 2, r * 4, r * 4], fill=color("accent"))
     return img
 
 

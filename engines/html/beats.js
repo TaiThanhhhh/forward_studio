@@ -1535,6 +1535,9 @@ function scene(c0, P) {
     const q = pose(id, t, c); if ((q.alpha ?? 1) < 0.3) return null;
     const [X, Y, sc] = proj(c, camAt(t, c, worldAt(c, t)), q.x, q.y, q.z), r = q.size / 2 * sc, U = unitAnch(c, id);   // toạ độ MÀN HÌNH qua camera
     const box = [X + U.x0 * r, Y + U.y0 * r, X + U.x1 * r, Y + U.y1 * r, (U.x1 - U.x0) * r > 0.8 * c.W ? 0.6 : 1];   // vật rộng cả khung (dải phim, mạch máu): nhẹ hơn
+    // vòng 27: `ground: true` = vật làm nền cho cả cảnh (mặt cắt Trái Đất, bản đồ, mặt bàn lấp khung) — nhãn được phép nằm
+    // trên nó (nhẹ: chữ vẫn có lót nền tối khi đè), thay vì bị đẩy ra mép rồi chui dưới HUD/phụ đề
+    if (a.ground) { box[4] = 0.12; return box; }
     if (U.parts) box.parts = U.parts.map((p) => [X + p[0] * r - 4, Y + p[1] * r - 4, X + p[2] * r + 4, Y + p[3] * r + 4]);
     return box;
   };

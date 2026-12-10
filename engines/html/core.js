@@ -475,9 +475,17 @@ const STAGE_BOTTOM = CAPTIONS_ON
   ? Math.min(H - SAFE.bottom - 20, (GRID.stage && GRID.stage[1]) || 1240)
   : H - SAFE.bottom - 20;
 const BASE_TOP = SAFE.top + 20;
+// vòng 27: HUD vẽ theo toạ độ MÀN HÌNH, còn chữ của beat nằm trên ô spine — camera nghỉ trên ô (rest(): creep + reframe
+// đẩy về FOCUS) phóng ~1.14× và kéo nội dung lên ~110 px → nhãn kẹp ở mép trên vùng an toàn trôi vào dưới thanh HUD.
+// Đổi mép trên cần thấy trên màn hình sang toạ độ ô theo tư thế nghỉ xấu nhất.
+const hudTileTop = (screenTop) => {
+  if (!JOB.spine) return screenTop;
+  const rf = L.motion.reframe ?? 0.11, z = 1 + (L.motion.creep ?? 0.025) + 0.006 + rf, dy = 20 + 90 * rf / 0.11;
+  return Math.max(screenTop, Math.round(H / 2 + dy + (screenTop - H / 2) / z));
+};
 const A = {
   x0: Math.max(84, SAFE.left + 24), x1: W - Math.max(84, SAFE.left + 24),
-  top: STORY_HUD ? Math.max(BASE_TOP, HUD_BOX.y1 + 92) : BASE_TOP,
+  top: STORY_HUD ? Math.max(BASE_TOP, HUD_BOX.y1 + 92, hudTileTop(HUD_BOX.y1 + 40)) : BASE_TOP,
   bottom: STAGE_BOTTOM, stageBottom: STAGE_BOTTOM,
   stageTop: (GRID.stage && GRID.stage[0]) || 390,
   header: GRID.header || [250, 370], captions: GRID.captions || [1340, 1460],
@@ -846,7 +854,10 @@ function drawTile(T, beat, lf, ln, lp, cam, kk, alpha, fill, isSelf, clipR = 0, 
   if (fill > 0) {                                     // ô nhỏ chuyển tiếp: nền đặc mềm không vẽ khung chữ nhật cứng đè chữ
     g.globalAlpha = fill; g.fillStyle = pal.bg;
     if (clipR > 0) g.fillRect(-W * 4, -H * 4, W * 9, H * 9);   // lỗ tròn: nền phủ hết lỗ (lỗ có thể rộng hơn ô)
-    else g.fillRect(-30, -30, W + 60, H + 60);
+    else {                                            // vòng 27: mép mềm — nền đặc mép cứng lộ thành "ô chữ nhật tối" giữa chặng bay
+      const fb = Math.max(8, 90 * Math.abs(cam.z * T.s));
+      g.filter = `blur(${fb.toFixed(1)}px)`; g.fillRect(40, 40, W - 80, H - 80); g.filter = 'none';
+    }
   }
   g.globalAlpha = alpha;
   recordBoxes = isSelf;

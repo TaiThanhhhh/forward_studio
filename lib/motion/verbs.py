@@ -145,7 +145,7 @@ VERBS = {
     "wag": _v("idle", None, freq=2.5, deg=18),
     "shiver": _v("idle", None, amp=0.02),
     "bob": _v("idle", None, spm=120, amp=0.06),
-    "spin_loop": _v("idle", None, rpm=10),
+    "spin_loop": _v("idle", None, rpm=10, rpm_to=None, ramp=4),
     "tick": _v("idle", None, rate=1, step=6),
 }
 VERB_ALIASES = {"pop_in": "pop", "drop": "drop_bounce", "fade_in": "fade_up", "fade_out": "dissolve", "draw": "draw_on",
@@ -210,7 +210,7 @@ VERB_DOC = {
     "wag": "tail-wag rotation at `freq` Hz",
     "shiver": "tiny high-frequency shiver (cold, fear, strain)",
     "bob": "walking/running bob at `spm` steps per minute (data-driven cadence)",
-    "spin_loop": "continuous rotation at `rpm` (wheels, fans, planets)",
+    "spin_loop": "continuous rotation at `rpm` (wheels, fans, planets); `rpm_to` + `ramp` s = steady speed-up",
     "tick": "steps like a clock hand: `step` degrees, `rate` ticks per second",
 }
 STAGGERS = ("cascade", "reverse", "center_out", "edges_in", "wave", "random", "diagonal")
@@ -596,7 +596,12 @@ def _bob(D, p, t, a):
 
 
 def _spin_loop(D, p, t, a):
-    D["rot"] = -360 * a["rpm"] / 60 * t
+    if a.get("rpm_to") is None:
+        D["rot"] = -360 * a["rpm"] / 60 * t
+        return
+    T, r0, r1 = max(1e-3, a.get("ramp", 4)), a["rpm"], a["rpm_to"]
+    tt = min(t, T)
+    D["rot"] = -360 * (r0 * tt + (r1 - r0) * tt * tt / (2 * T) + r1 * max(0.0, t - T)) / 60
 
 
 def _tick(D, p, t, a):

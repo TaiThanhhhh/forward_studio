@@ -331,6 +331,9 @@ def lint(sb, proj=None):
 
 
 # ------------------------------------------------------------------ chip nguồn + publish
+ENCYCLOPEDIC = {"encyclopedia", "wiki", "wikipedia"}
+
+
 def cite_for(sb, shot):
     """Chuỗi chip nguồn của shot ("Source: NASA (2023)") hoặc None."""
     if not _cfg().get("onscreen_cite", True) or not isinstance(shot, dict):
@@ -346,7 +349,10 @@ def cite_for(sb, shot):
         k = cid.get(r)
         if not k:
             continue
-        names = [short_name(sid[s]) for s in k["source"] if s in sid]
+        srcs = [sid[s] for s in k["source"] if s in sid]
+        # vòng 27: chip trên màn ưu tiên nguồn gốc — bách khoa (Wikipedia…) chỉ hiện khi claim không có nguồn nào khác
+        prim = [x for x in srcs if str(x.get("kind", "")).lower() not in ENCYCLOPEDIC]
+        names = [short_name(x) for x in (prim or srcs)]
         names = [n for n in names if n]
         if names:
             from . import lang  # noqa: PLC0415

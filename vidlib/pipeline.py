@@ -717,7 +717,10 @@ class Run:
         arch_id = self.csb.get("archetype_resolved") or (
             self.csb.get("archetype") if self.csb.get("archetype") not in (None, "", "auto") else None
         )
-        if arch_id:
+        if self.csb.get("spine") is False:
+            # vòng 27: cả video là MỘT thế giới (vd mặt cắt Trái Đất) → cắt cứng, không bay giữa các ô (lộ mép ô)
+            self.html_spine = {}
+        elif arch_id:
             extra_map = {"OUTRO": oshot} if oshot else {}
             all_shots = {s["id"]: s for s in self.csb.get("shots", [])}
             all_shots.update(extra_map)

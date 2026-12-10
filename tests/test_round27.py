@@ -159,5 +159,39 @@ class CoverTopic(unittest.TestCase):
         self.assertTrue(retention.cover_check(self._sb("RAIN AT 600 MPH?"))[1])
 
 
+class SpinRampAndChips(unittest.TestCase):
+    """Vòng 27b: bánh xe tăng tốc đều, chip nguồn ưu tiên nguồn gốc, chấm brand tắt, switch spine."""
+
+    def test_spin_ramp_integrates_speed(self):
+        from lib.motion import verbs
+        D = {}
+        verbs._spin_loop(D, {}, 2.0, {"rpm": 60})
+        self.assertAlmostEqual(D["rot"], -720.0)
+        verbs._spin_loop(D, {}, 4.0, {"rpm": 0, "rpm_to": 60, "ramp": 4})
+        self.assertAlmostEqual(D["rot"], -720.0)          # trung bình 30 rpm × 4 s = 2 vòng
+        verbs._spin_loop(D, {}, 5.0, {"rpm": 0, "rpm_to": 60, "ramp": 4})
+        self.assertAlmostEqual(D["rot"], -1080.0)         # thêm 1 s ở 60 rpm
+        self.assertEqual(verbs.verb_errors([{"u": 0, "verb": "spin_loop", "args": {"rpm": 1, "rpm_to": 2, "ramp": 3}}]), [])
+
+    def test_chip_prefers_primary_source(self):
+        from vidlib import facts
+        sb = {"sources": [{"id": "S1", "kind": "encyclopedia", "publisher": "Wikipedia", "url": "https://w", "title": "W"},
+                          {"id": "S2", "kind": "journal", "short": "Klotz", "year": 2015, "url": "https://a", "title": "A"}],
+              "claims": [{"id": "K1", "text": "x", "source": ["S1", "S2"], "status": "established"},
+                         {"id": "K2", "text": "y", "source": ["S1"], "status": "established"}]}
+        c1 = facts.cite_for(sb, {"claims": ["K1"]})
+        self.assertIn("Klotz", c1)
+        self.assertNotIn("Wikipedia", c1)
+        self.assertIn("Wikipedia", facts.cite_for(sb, {"claims": ["K2"]}))   # chỉ có bách khoa → vẫn ghi
+
+    def test_brand_dot_off_by_default(self):
+        from vidlib import thumbs
+        self.assertFalse(thumbs._brand_dot())
+
+    def test_spine_switch_off(self):
+        from vidlib import codeshot
+        self.assertEqual(codeshot.spine_context({"spine": False, "shots": []}, {"segments": []}, "forward"), {})
+
+
 if __name__ == "__main__":
     unittest.main()

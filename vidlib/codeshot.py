@@ -314,6 +314,8 @@ def spine_context(sb, tl, style, extra=None):
     """{sid: spine} — các shot html (và manim) liền nhau thành một cú máy liền (vidlib/spine.py). extra: shot ngoài
     storyboard (vd OUTRO) để chuỗi nối luôn vào thẻ kết. Shot manim là "ô ma" với hàng xóm html: camera vẫn bay qua,
     html không vẽ lại nội dung Manim (khác nét) — Manim tự bay camera trên khung của nó."""
+    if sb.get("spine") is False:      # vòng 27: storyboard tắt cú máy liền → cắt cứng
+        return {}
     from . import narratives, spine  # noqa: PLC0415
     shots = {s["id"]: s for s in sb.get("shots", [])}
     shots.update(extra or {})
