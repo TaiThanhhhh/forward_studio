@@ -434,7 +434,8 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                 if bridge_n and i >= seg["n"] - bridge_n and first_rendered is not None:
                     k_br = (i - (seg["n"] - bridge_n) + 1) / (bridge_n + 1)
                     if loop_aligned is None:                 # quyết một lần ở frame đầu cầu nối, không đổi giữa chừng
-                        loop_aligned = loop_alignment(clean, first_frame if first_frame is not None else first_rendered) >= LOOP_BLEND_MIN
+                        ref = first_frame if first_frame is not None else first_rendered
+                        loop_aligned = loop_alignment(clean, ref) >= LOOP_BLEND_MIN
                     img = apply_loop_bridge(img, first_rendered, k_br, loop_aligned)
                 elif n_loop and i >= seg["n"] - n_loop and first_frame is not None:
                     img = _whip_to(img, first_frame, (i - (seg["n"] - n_loop) + 1) / (n_loop + 1))
