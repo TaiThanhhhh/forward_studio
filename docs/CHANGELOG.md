@@ -1,5 +1,47 @@
 # CHANGELOG
 
+## 4.6.0 — 10/12/2026 · Vòng 26: người xem khó tính duyệt video · hashtag tiêu đề · sửa lỗi engine hàng loạt
+
+- **Người xem khó tính** (`.claude/agents/harsh-viewer.md`): subagent chỉ đọc. Mỗi lần chấm một video đã dựng, chia hai lượt:
+  - **Lượt 1 mù**: chỉ khung hình, phụ đề, bìa và khối tiêu đề của `post.md`. Điểm được khoá vào `pass1_lock.txt`.
+  - **Lượt 2 truy nguyên**: mở `storyboard.json` + `prev.json`, kiểm từng mục đã sửa trên hình/tiếng.
+  - Chấm 9 tiêu chí, có thước "lướt ở giây nào". Phát hiện chia `must` / `should` / `wow`, gắn tầng `video` | `tool` và đòn bẩy sửa.
+  - Tối đa 3 vòng mỗi video.
+- **Hashtag cuối tiêu đề YouTube** (`seo.title_hashtags`, `channel.json → seo.title_hashtags`):
+  - Thêm 1–2 tag theo chủ đề, tag chung chung xuống cuối, viết hoa kiểu CamelCase (`display`).
+  - Không bao giờ cắt tiêu đề gốc. Ghép **một lần** ở `qareport.platform_seo` (dùng cho upload, `post.md`, `deliver`).
+  - Kiểm SEO/độ dài vẫn chạy trên tiêu đề gốc. Tắt từng video: `publish.youtube_shorts.title_hashtags = []`.
+  - `policy` đếm hashtag ở cả tiêu đề + mô tả, cảnh báo khi một cặp tag lặp ở > 3/7 video gần nhất.
+- **Analytics**:
+  - Video còn trong khoảng trễ 48–72 h hiện view trực tiếp (`⚡`).
+  - Thêm cột % view từ trang hashtag và dòng so sánh tiêu đề có / không hashtag.
+  - `brief_block` mang thêm độ dài video và giây người xem rời.
+- **Phụ đề**: `lang.phrase_chunks` là bộ chia cụm dùng chung cho `.srt` và phụ đề cháy.
+  - Không cụm nào vắt qua dấu chấm. Số + đơn vị dính nhau.
+  - Không kết cụm bằng mạo từ/giới từ. Cụm mồ côi được cân lại.
+- **Engine html**:
+  - Nhãn `scene` đặt theo phép chiếu camera.
+  - Nhãn mờ dần theo alpha khi máy zoom hoặc vật ra khỏi khung. Trước đây nhãn bị mất chữ: "rep 12" → "rep 1".
+  - Tường phòng phủ kín tới sàn. Ô spine tràn nền vào khe nên lia máy không lộ dải đen.
+  - Thêm `fx.s` (hệ số cỡ hạt), `sx`/`sy` cho diễn viên. Diễn viên ở khung 0 hiện đủ.
+  - Rung tay theo cơ chế mới; tần số rung kẹp ≤ fps/4 (cả JS lẫn Python).
+  - Chữ hoa giữ đơn vị ("3 m", "µs").
+- **Engine 3D / cinema**:
+  - `lightlabel` đặt sau khi mọi prop đã vào tư thế, nằm ngoài bóng vật, kẹp trong khung, mờ khi vật rời khung.
+  - Nước giọt mưa thấu quang. Túi dù vỡ mờ dần. Bàn tay ướt thon hơn. Vỏ mưa đá ngoài màu trắng đục.
+  - Bàn phòng khám bằng thép mờ. Máy quay không xuống dưới mặt đất. Sinh vật không bị chớp trắng khi chạm đất.
+  - `apartment_night` thêm `set_opts.opposite = false` cho cảnh toàn mặt tiền.
+  - Bìa lấy khung thật của take (`shot_job`). Twin cắt scissor đúng khung. `loop_tail` nghỉ đúng, loop khớp 1:1.
+- **Bìa / QA / dữ kiện**:
+  - Bìa có độ đệm dùng dải mờ thay vì phản chiếu, zoom giữ đủ người, số dùng màu accent ấm.
+  - Cổng QA "hook ↔ bìa có hình" chặn bìa rơi về nền code trống. `motiongate` có ngưỡng sàn.
+  - Chip nguồn: mỗi nguồn hiện một lần, không đè hook, chip bách khoa không ghi năm truy cập.
+  - Tag chỉ dành cho TikTok không lọt sang Reels/YouTube.
+  - Smoke: fixture qua được cổng giữ chân. Board worker chỉ nhận mốc phụ đề.
+- **7 video tuần 13–19/12** dựng lại qua 2–3 vòng duyệt, render thật (Edge TTS), QA 0 đỏ, `policy` 0 lỗi.
+  - Điểm và quyết định ở `docs/ROUND26_REPORT.md`.
+  - Lịch đăng ở `projects/WEEK_2026-12-13.md` (gitignore).
+
 ## 4.5.2 — 02/12/2026 · Lịch tuần 13–19/12 + mưa đá 3D + nhịp đọc chậm cho cả kênh
 
 - **Nhịp đọc cả kênh** (`channel.json → vo`): mục tiêu 2.7 từ/giây (trước 2.8), khoảng thở ≥ 300 ms giữa câu, Edge chậm 6%

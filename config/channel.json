@@ -586,7 +586,11 @@
         "everydayphysics": "EverydayPhysics",
         "behindthescreen": "BehindTheScreen",
         "bodymyths": "BodyMyths",
-        "insideyourrun": "InsideYourRun"
+        "insideyourrun": "InsideYourRun",
+        "runningscience": "RunningScience",
+        "runnershigh": "RunnersHigh",
+        "doms": "DOMS",
+        "hiit": "HIIT"
       },
       "generic": ["science", "tech", "technology", "fitness", "gym", "health", "facts", "funfacts", "didyouknow",
                   "education", "learn", "learning", "stem", "explained", "viral", "fyp", "trending"]

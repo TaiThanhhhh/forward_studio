@@ -549,3 +549,28 @@ Caladea Bold (Apache 2.0). Chi tiết: `docs/CREDITS.md`.
 - **Linter sẽ chặn** (style Measured Cinema): bảng chữ trôi nổi, khoảng đen trống, lầm tưởng hiện > 1 lần hoặc ở khung
   đầu, vật rơi bằng khoá tuyến tính, > 2 lần đứng hình. Cảnh báo: nhãn > 4 từ, quá nhiều chữ "may/might".
 - **Giọng Edge TTS** (khi hết quota ElevenLabs): chạy với `TTS_PROVIDER=edge` để dùng lại giọng đã có trong cache.
+
+## Vòng 26 — người xem khó tính duyệt video · hashtag cuối tiêu đề
+
+- **Gọi người xem khó tính** sau khi video qua cổng QA, trước khi đăng. Trong Claude Code, nói:
+  "gọi harsh-viewer review `<slug>` vòng r1".
+  - Mỗi video một subagent. Chạy song song được.
+  - Subagent chỉ đọc. Nó ghi ảnh/âm tạm vào `qa/_review/<slug>/<vòng>/` và trả báo cáo.
+  - Agent chính lưu báo cáo ở `qa/round26/review/<slug>-<vòng>.md`.
+- **Cách chấm:**
+  - Lượt 1 mù: chỉ xem video, phụ đề, bìa và tiêu đề như người lướt. Điểm khoá vào `pass1_lock.txt`.
+  - Lượt 2 truy nguyên: mở `storyboard.json` và `prev.json` (danh sách đã sửa từ vòng trước) để kiểm từng mục.
+- **Đọc kết quả:**
+  - Đạt khi verdict `SHIP`, không còn `must`, `hook ≥ 7`, `hold_5_7s ≥ 7`, `overall ≥ 7.5`.
+  - Mỗi phát hiện có tầng: `video` thì sửa storyboard, `tool` thì sửa engine cho mọi video sau.
+  - Tối đa 3 vòng. Sau vòng 3 chỉ sửa chỗ sai sự thật.
+- **Hashtag cuối tiêu đề YouTube** (`config/channel.json → seo.title_hashtags`):
+  - `enabled`: bật/tắt cả kênh.
+  - `count`: số tag (1–2).
+  - `max_total_chars`: hết chỗ thì bớt tag, không cắt tiêu đề.
+  - `generic`: tag chung chung bị xếp xuống cuối.
+  - `display`: cách viết hoa, ví dụ `ai` → `AI`.
+  - Tag lấy từ `publish.youtube_shorts.hashtags` của video, theo thứ tự người viết.
+  - Tắt riêng một video: `publish.youtube_shorts.title_hashtags: []`. Ép tag riêng: ghi danh sách vào đó.
+  - Xem trước tiêu đề cuối: `python studio.py upload-yt --week projects/WEEK_….md --time 07:00 --dry-run`.
+  - Đo hiệu quả: `python studio.py analytics`, cột "Hashtag" (% view từ trang hashtag).

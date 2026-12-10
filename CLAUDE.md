@@ -48,6 +48,10 @@ script cài đặt; license + rà soát ở `docs/STYLE_AUDIT.md`, SHA ở `vend
   `channel.json → identity` (`vidlib/identity.py`, chèn vào mọi brief). Số liệu YPP/bìa Shorts: `docs/GROWTH.md`.
   `python studio.py analytics [--days 28] | --auth` → `reports/analytics-<ngày>.md` (YouTube Analytics: giữ chân theo
   shot, nguồn view, từ khoá tìm thật, so sánh series/vai trò/style; bài học vào brief ý tưởng).
+- Vòng 26: subagent `harsh-viewer` (`.claude/agents/harsh-viewer.md`, chỉ đọc; lượt mù → truy nguyên; ≤ 3 vòng/video,
+  báo cáo `qa/round26/review/<slug>-rN.md`) · hashtag cuối tiêu đề YouTube `channel.json → seo.title_hashtags` (ghép một
+  lần ở `qareport.platform_seo`; tắt từng video `publish.youtube_shorts.title_hashtags: []`) · phụ đề chia cụm chung
+  `lang.phrase_chunks` · `apartment_night` `set_opts.opposite: false` · html `fx.s` · kết quả: `docs/ROUND26_REPORT.md`.
 - Vòng 9: `python studio.py doctor` (kiểm môi trường) · `deliver <slug> [--platforms …|all]` (gói Shorts/Reels/TikTok/16:9) ·
   `versions <slug>` · `cost <slug>` · `clean <slug> [--yes]` · `rerender <slug> <C03>` (dựng lại MỘT shot) ·
   `trim <slug> <C03> --in s --out s | --auto` · `shots <slug> --order C02,C01,…` · cờ video `--accept-qa`, `--platforms`

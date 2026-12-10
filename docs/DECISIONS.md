@@ -139,3 +139,56 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
   trên nền đen).
 - Đã chọn: dùng `sticker-explainer-black` cho video đó. Style `hud-black` cần thêm mảng sáng trước khi dùng lại.
 
+
+## D-026-1 · Hashtag tiêu đề ghép một chỗ: `qareport.platform_seo`
+- Bối cảnh: tiêu đề đi vào ba nơi (payload upload, `post.md`, gói `deliver`). Nếu mỗi nơi tự ghép thì dễ lệch nhau.
+- Đã chọn: `seo.title_hashtags` là hàm thuần. Chỉ `platform_seo` gọi nó và trả thêm `base_titles` (tiêu đề gốc).
+  Kiểm độ dài, từ khoá, nhãn góc tiêu đề và đề mục `post.md` vẫn chạy trên tiêu đề gốc.
+- Vì sao: một nguồn sự thật. Tắt cấp kênh (`enabled`) hoặc từng video (`title_hashtags: []`) không phải sửa ba chỗ.
+
+## D-026-2 · `harsh-viewer` chấm hai lượt: mù trước, truy nguyên sau
+- Bối cảnh: bản đầu đọc storyboard trước khi xem nên chấm theo ý định, không theo cái khán giả thấy. Bản hiệu chỉnh
+  thử trên video bánh mì.
+- Đã chọn: lượt 1 chỉ xem khung hình, phụ đề, bìa, khối tiêu đề và khoá điểm vào `pass1_lock.txt`. Lượt 2 mới mở
+  `storyboard.json` + `prev.json` để chỉ ra shot và đòn bẩy sửa. Subagent chỉ đọc; agent chính lưu báo cáo.
+- Vì sao: điểm lượt 1 gần với người lướt Shorts thật. Lượt 2 biến lời chê thành việc làm được.
+
+## D-026-3 · Từ chối gợi ý bỏ hashtag tiêu đề (gps-r2 F9)
+- Bối cảnh: reviewer đề nghị bỏ `#Einstein #Relativity` khỏi tiêu đề vì kênh gần như không có view từ trang hashtag.
+- Đã chọn: giữ. Hashtag tiêu đề là thí nghiệm có đo lường của chủ kênh (WP-1). Báo cáo `analytics` đã có cột % view từ
+  hashtag và dòng so sánh tiêu đề có/không hashtag để quyết sau 2–3 tuần.
+- Vì sao: một reviewer không thay được số đo thật. Ghi lại để vòng 27 đọc số rồi quyết.
+
+## D-026-4 · Từ chối sửa lời "Your biceps runs" và "teams drop out" (muscles-r3 F6)
+- Đã chọn: giữ nguyên. "Biceps" là danh từ số ít trong tiếng Anh chuẩn ("bicep" chỉ là cách nói tắt), nên "runs"
+  đúng. "Drop out" đúng như nguồn đã trích (Scientific American) và câu đã rào đón.
+- Vì sao: đổi lời đọc kéo theo dựng lại giọng + nhịp mà không sửa lỗi sự thật nào.
+
+## D-026-5 · Lỗi lặp ở ≥ 2 video sửa ở engine, không vá lẻ storyboard
+- Bối cảnh: các vòng review lặp lại cùng loại lỗi:
+  - nhãn mất chữ khi zoom;
+  - nhãn ra khỏi khung;
+  - phụ đề cắt số;
+  - dải đen khi lia;
+  - bìa rơi về nền trống;
+  - đơn vị viết hoa sai;
+  - chip nguồn đè hook.
+- Đã chọn: sửa ở `engines/*`, `vidlib/lang.py`, `vidlib/thumbs.py`, `vidlib/facts.py`, `vidlib/qagate.py`, kèm test
+  trong `tests/test_round26.py`. Storyboard chỉ sửa khi lỗi thuộc riêng nội dung video.
+- Vì sao: video tuần sau tự hưởng. Dự án cũ không đổi vì các tham số mới đều có mặc định cũ.
+
+## D-026-6 · Trần 3 vòng review: sau `r3` chỉ sửa sự thật
+- Bối cảnh: không video nào đạt ngưỡng (`overall ≥ 7.5`, `hook ≥ 7`, `hold_5_7s ≥ 7`) sau 3 vòng. Phần thiếu chủ yếu
+  nằm ở cấu trúc: đoạn giữa đứng yên, hook bằng vật đồ chơi, giọng TTS dự phòng.
+- Đã chọn: sau `r3` chỉ sửa chỗ hình/lời/chữ sai sự thật hoặc mâu thuẫn, rồi dựng lại, QA 0 đỏ và `policy` sạch. Các
+  việc cấu trúc chuyển sang vòng 27. Chủ kênh đã cho đăng sau khi duyệt xong (10/12/2026).
+- Vì sao: luật vòng 26 "sự thật thắng wow". Thêm vòng review không đổi được các phần cần sửa ở tầng tool.
+
+## D-026-7 · Không đổi tiêu đề các video đã đăng / đã hẹn giờ (05–12/12)
+- Đã chọn: chỉ sinh bảng đề xuất tiêu đề có hashtag trong `projects/WEEK_2026-12-13.md`. Không gọi `videos.update`.
+- Vì sao: đây là thao tác ghi công khai lên YouTube. Chủ kênh tự quyết.
+
+## D-026-8 · Bỏ hàng nhà đối diện cho cảnh toàn mặt tiền (`opposite: false`)
+- Bối cảnh: cảnh rộng nhìn cả mặt tiền trong `apartment_night` bị khối nhà đối diện che (máy đứng sau nó).
+- Đã chọn: thêm `set_opts.opposite` (mặc định `true`, dự án cũ y hệt). Không dời hàng đối diện ra xa.
+- Vì sao: dời ra xa làm mất chiều sâu phố hẹp ở các cảnh gần.
