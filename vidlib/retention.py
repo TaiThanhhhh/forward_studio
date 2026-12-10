@@ -237,6 +237,87 @@ def cast_check(sb, slug=None):
     return ("; ".join(probs) if probs else f"đạt — {len(shots)} shot người, góc {', '.join(sorted(all_views))}", not probs)
 
 
+# ------------------------------------------------------------------ vòng 27: đoạn chết (không có gì đổi trên hình)
+DEAD_MAX = 3.5          # giây liền không có sự kiện hình nào (vật/nhãn/hạt/ánh sáng đổi) → người xem lướt
+WALL_T = (4.5, 8.0)     # vách 5–7 s (analytics: người xem rời nhiều nhất quanh giây 6)
+WALL_MAX = 2.0          # trong vách, khoảng trống dài nhất cho phép
+_SKIP = {"camera", "time", "cues", "dof", "spine", "backdrop"}
+_EVENT_SCENES = {"scene", "stage"}      # beat khác (counter, graph, process…) tự chuyển động suốt shot
+STILL_ACTS = {"idle", "stand", "still", "sit", "pose", "rest"}
+
+
+def _shot_secs(sb, slug=None):
+    """{sid: (t0, dur)} — ưu tiên work/timeline.json (độ dài thật theo VO), không có thì target_sec/gen_sec."""
+    out = {}
+    tp = os.path.join(PROJECTS, slug, "work", "timeline.json") if slug else ""
+    tl = load_json(tp) if tp and os.path.exists(tp) else None
+    if isinstance(tl, dict) and tl.get("segments"):
+        fps = float(tl.get("fps") or 30)
+        for s in tl["segments"]:
+            out[s["sid"]] = (s["start_f"] / fps, s["n"] / fps)
+        return out
+    t = 0.0
+    for s in sb.get("shots") or []:
+        d = float(s.get("target_sec") or s.get("gen_sec") or 0) or 4.0
+        out[s["id"]] = (t, d)
+        t += d
+    return out
+
+
+def _us(node, sid=None, take=False, acc=None):
+    """Mọi mốc u (0…1) của sự kiện hình trong cây params (bỏ camera/thời gian/âm). Với take: chỉ khoá có shot == sid."""
+    acc = [] if acc is None else acc
+    if isinstance(node, dict):
+        mine = (not take) or node.get("shot") == sid
+        for k in ("u", "out", "from", "to", "at_u"):
+            v = node.get(k)
+            if mine and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1 and \
+                    (k != "from" and k != "to" or "shot" in node):
+                acc.append(float(v))
+        for k, v in node.items():
+            if k not in _SKIP:
+                _us(v, sid, take, acc)
+    elif isinstance(node, list):
+        for v in node:
+            _us(v, sid, take, acc)
+    return acc
+
+
+def dead_air(sb, slug=None):
+    """[(sid, t0_abs, t1_abs, trong_vách)] — các khoảng không có sự kiện hình, chỉ cho shot dàn cảnh (html `scene`,
+    three.js `stage`): máy chỉ bám theo vật (`follow`) không tính là sự kiện — vật nằm giữa khung đứng yên trên màn."""
+    secs, out = _shot_secs(sb, slug), []
+    takes = sb.get("takes") or {}
+    for s in sb.get("shots") or []:
+        code = s.get("code") or {}
+        if str(s.get("mode") or "") != "code" or code.get("scene") not in _EVENT_SCENES or s["id"] not in secs:
+            continue
+        p = code.get("params") or {}
+        take = p.get("take") if isinstance(p.get("take"), str) else None
+        us = _us(takes.get(take) or {}, s["id"], True) if take else _us(p)
+        for a in ([] if take else p.get("actors") or []):     # rig đang làm động tác = chuyển động liên tục tới `freeze`
+            act = str(a.get("icon") or "").split(":")
+            if len(act) == 3 and act[0] == "rig" and act[2] not in STILL_ACTS:
+                end = float(a["freeze"]) if isinstance(a.get("freeze"), (int, float)) and a["freeze"] > 0 else 1.0
+                us += [i / 10 for i in range(int(end * 10) + 1)]
+        t0, d = secs[s["id"]]
+        marks = sorted({0.0, 1.0} | {round(u, 4) for u in us})
+        for a, b in zip(marks, marks[1:]):
+            g0, g1 = t0 + a * d, t0 + b * d
+            wall = max(0.0, min(g1, WALL_T[1]) - max(g0, WALL_T[0]))
+            if g1 - g0 > DEAD_MAX or wall > WALL_MAX:
+                out.append((s["id"], round(g0, 1), round(g1, 1), wall > WALL_MAX))
+    return out
+
+
+def dead_air_check(sb, slug=None):
+    gaps = dead_air(sb, slug)
+    if not gaps:
+        return ("đạt — mọi shot dàn cảnh đổi hình ít nhất mỗi 3.5 s, vách 5–7 s ≤ 2 s trống", True)
+    txt = "; ".join(f"{sid} {a:.1f}–{b:.1f}s{' (vách 5–7 s)' if w else ''}" for sid, a, b, w in gaps[:4])
+    return (f"{len(gaps)} đoạn không có gì đổi trên hình: {txt} — thêm khoá vật/nhãn/hạt (máy bám vật không tính)", False)
+
+
 def checks(sb, slug=None, duration=None):
     """Dòng QA cho pipeline (nhãn bắt đầu bằng tiền tố chặn trong qa.blocking)."""
     if not english(sb):
@@ -244,12 +325,32 @@ def checks(sb, slug=None, duration=None):
     return {"hook 2 giây đầu (khoảng trống tò mò)": hook_check(sb),
             "hook ↔ bìa (chữ bìa có trong 2 câu đầu)": cover_check(sb),
             "kịch bản giữ chân (độn/xin tương tác/re-hook/kết)": script_check(sb, duration),
-            "diễn viên đa dạng (góc nhìn, không lặp người chính)": cast_check(sb, slug)}
+            "diễn viên đa dạng (góc nhìn, không lặp người chính)": cast_check(sb, slug),
+            "đoạn chết (hình không đổi > 3.5 s / vách 5–7 s)": dead_air_check(sb, slug)}
+
+
+HAND_WORDS = re.compile(r"(^|[_\-\s])(hand|hands|finger|fingers|palm|fist)s?($|[_\-\s\d])", re.I)
+
+
+def drawn_hands(sb):
+    """Vòng 27: bàn tay tự vẽ bằng `parts` trong storyboard đếm sai ngón (ai-hands r3: tay "chuẩn" 6 ngón ở 4 shot).
+    → [(sid, actor id)] để linter nhắc dùng icon `hand` (+ `args.fingers`, `args.mark_extra`)."""
+    out = []
+    for s in sb.get("shots") or []:
+        for a in ((s.get("code") or {}).get("params") or {}).get("actors") or []:
+            if isinstance(a.get("icon"), dict) and a["icon"].get("parts") and \
+                    (HAND_WORDS.search(str(a.get("id") or "")) or HAND_WORDS.search(str(a.get("name") or ""))
+                     or sum(1 for p in a["icon"]["parts"]
+                            if p.get("k") == "rect" and p.get("h", 0) > 2.5 * p.get("w", 1)) >= 4):
+                out.append((s["id"], a.get("id")))
+    return out
 
 
 def lint(sb, slug=None):
     """Cho linter trước khi render (tiếng Việt, cùng nội dung với QA): [{level, where, msg}]."""
-    out = []
+    out = [{"level": "warn", "where": sid, "msg": f"diễn viên '{aid}' là bàn tay tự vẽ bằng parts — dùng icon \"hand\" "
+            "(args.fingers = số ngón trừ ngón cái, mặc định 4; args.mark_extra = tô ngón thừa) để đếm ngón luôn đúng"}
+           for sid, aid in drawn_hands(sb)]
     for label, (val, ok) in checks(sb, slug).items():
         if ok is False:
             out.append({"level": "error", "where": "retention", "msg": f"{label}: {val}"})

@@ -1683,6 +1683,7 @@ function scene(c0, P) {
         const face = a.face || (rig && !/:(left|right)\b/.test(a.icon) && dx < -1e-4 ? 'left' : undefined);
         const args = { action: discrete(a, id, u, 'action'), expr: discrete(a, id, u, 'expr'), face, hair: a.hair, colors: a.colors, heat: q.heat, t0: uf(a.in ?? 0) / c.FPS,
           view: discrete(a, id, u, 'view'), outfit: a.outfit, bottom: a.bottom, beard: a.beard, glasses: a.glasses, build: a.build };   // vòng 23: góc nhìn (đổi theo key) + ngoại hình
+        if (a.args && typeof a.args === 'object' && !Array.isArray(a.args)) Object.assign(args, a.args);   // vòng 27: tham số icon (hand.fingers…)
         if (a.freeze !== undefined) args.freeze_f = uf(a.freeze);          // vòng 22: đứng hình (camera lao vào bộ phận không thấy chân còn chạy)
         if (a.tempo !== undefined && !rig) args.f = c.fs * num(a.tempo);  // vòng 26: icon động (kim đồng hồ…) chạy nhanh/chậm hơn — twin so nhịp
         if (rig) {

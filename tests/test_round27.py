@@ -85,5 +85,66 @@ class TitleShortsTag(unittest.TestCase):
         self.assertNotIn("shorts", policy._title_tags(sb))
 
 
+class DeadAir(unittest.TestCase):
+    def _sb(self, labels, actors=None):
+        sh = [{"id": "C01", "mode": "code", "target_sec": 4.5, "vo": "x", "code": {"scene": "title", "params": {}}},
+              {"id": "C02", "mode": "code", "target_sec": 5.0, "vo": "y",
+               "code": {"scene": "scene", "params": {"actors": actors or [{"id": "a", "icon": "drop"}],
+                                                      "labels": labels, "camera": [{"u": 0.5, "zoom": 2}]}}}]
+        return {"shots": sh}
+
+    def test_wall_gap_flagged_and_camera_ignored(self):
+        from vidlib import retention
+        gaps = retention.dead_air(self._sb([{"text": "a", "u": 0.05}]))
+        self.assertTrue(gaps and gaps[0][0] == "C02" and gaps[0][3], gaps)
+
+    def test_events_every_two_seconds_pass(self):
+        from vidlib import retention
+        lab = [{"text": str(i), "u": u} for i, u in enumerate((0.1, 0.35, 0.6, 0.85))]
+        self.assertEqual(retention.dead_air(self._sb(lab)), [])
+
+    def test_rig_action_counts_as_motion_until_freeze(self):
+        from vidlib import retention
+        act = [{"id": "l", "icon": "rig:lifter:curl"}]
+        self.assertEqual(retention.dead_air(self._sb([], act)), [])
+        act[0]["freeze"] = 0.2
+        self.assertTrue(retention.dead_air(self._sb([], act)))
+
+    def test_take_only_counts_keys_of_its_own_shot(self):
+        from vidlib import retention
+        sb = {"shots": [{"id": "C01", "mode": "code", "target_sec": 6, "vo": "x", "code": {"scene": "stage",
+                                                                                         "params": {"take": "T1"}}}],
+              "takes": {"T1": {"props": [{"id": "p", "keys": [{"shot": "C09", "u": 0.5}]}],
+                               "camera": [{"shot": "C01", "u": 0.5}]}}}
+        self.assertTrue(retention.dead_air(sb))
+
+
+class VoiceBreath(unittest.TestCase):
+    CFG = {"edge_tone": {"question": {"rate": -15}, "setup": {}, "twist": {}},
+           "edge_pause": {"before_twist": 0.3, "after_question": 0.25}}
+    LINES = [{"text": "Cats fell.", "beat": "setup"}, {"text": "They landed.", "beat": "setup"},
+             {"text": "Who brings a cat to a vet?", "beat": "setup"}, {"text": "Only survivors.", "beat": "twist"}]
+
+    def test_question_is_its_own_segment(self):
+        from vidlib import tts
+        segs = tts._tone_segments(self.LINES, self.CFG)
+        self.assertEqual([s[2] for s in segs], ["setup", "question", "twist"])
+
+    def test_gaps_after_question_and_before_twist(self):
+        from vidlib import tts
+        segs = tts._tone_segments(self.LINES, self.CFG)
+        self.assertEqual(tts._edge_gap(self.CFG, segs, 0), 0.0)
+        self.assertAlmostEqual(tts._edge_gap(self.CFG, segs, 2), 0.3)
+
+    def test_hand_icon_and_drawn_hand_lint(self):
+        import re
+        src = open("engines/html/icons.js", encoding="utf-8").read()
+        self.assertTrue(re.search(r"hand: \(\{ role, fingers = 4, mark_extra", src))
+        from vidlib import retention
+        rect = {"k": "rect", "w": 0.17, "h": 0.7}
+        sb = {"shots": [{"id": "C1", "code": {"params": {"actors": [{"id": "h5", "icon": {"parts": [rect] * 5}}]}}}]}
+        self.assertEqual(retention.drawn_hands(sb), [("C1", "h5")])
+
+
 if __name__ == "__main__":
     unittest.main()

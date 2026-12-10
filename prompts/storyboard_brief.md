@@ -53,6 +53,28 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
    "view": "front"}}` turns the person to camera). Gym lifts read best `front` (barbell across the shoulders /
    in front of the thighs); cycling reads best `side`; running alternates side tracking shots and `front` shots
    running at the camera.
+9. **The 7.5 bar (round 27) — a strict viewer scored 7 shorts 4.4–5.7/10; every rule below is a point they lost:**
+   - **Frame 0 shows the hero, big and moving** (≥ ¼ of the frame height, not a speck, not an empty sky). The picture
+     acts out the hook at the same moment it is spoken: if the VO says "falls up", the object moves UP on screen.
+   - **Shot 2 (the 5–7 s wall) is a new picture with a number ON the object**: new subject, scale or place; something
+     changes state; the key number appears as a label/readout attached to that object within 1 s. Never a dark
+     establishing shot, a label pointing at empty space, or a recap of shot 1.
+   - **No dead air (the tool BLOCKS it):** in every `scene`/`stage` shot an actor/prop key, a label or an `fx` starts at
+     least every 2 s, and at least every 2 s inside 4.5–8 s. A camera that just follows a falling object does NOT
+     count — on screen that object stands still. Make it cross the frame, change shape/state, or pass a ruler.
+   - **Visual truth beats wow:** whatever the VO counts or measures is literally right in the picture. Hands have
+     five fingers — use the `hand` prop (`"args": {{"fingers": 5, "mark_extra": true}}` for an AI six-finger hand);
+     never hand-draw anatomy or familiar objects with `parts` when a prop or `rig:*` exists. Keep real proportions
+     against a person/table/ruler (a toast slice ≈ ⅛ of a person's height). A falling thing never looks parked on a
+     ledge; a rising thing never drifts down.
+   - **Labels:** beside the object, never on it, never in the bottom 30% (captions live there); ≤ 2 on screen; ≤ 3
+     words each; the anchor object is in frame for the whole time the label shows.
+   - **Voice that breathes:** ≤ 3.0 words/s in every sentence, questions ≤ 2.6 words/s; a full stop at least every
+     12 s of narration; a `[short pause]` right before the twist line.
+   - **Payoff is an event:** the last 3 s show the answer as a physical event (a burst, a landing, a snap, a counter
+     stopping) landing on the key word, then loop.
+   - **Cover:** the subject large and unblocked; ≤ 4 words that include the topic word ("RAIN", "GPS", "CATS");
+     text never sits on the subject.
 
 - Sentences of about 8–15 words. Contractions ("it's", "don't", "won't"). Plain spoken English.
 - **Numbers as words in the VO** ("one thousand degrees", not "1,000°C"). Digits belong in `text_fx`.

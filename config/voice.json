@@ -640,7 +640,16 @@
     "outro": {
       "rate": -2,
       "pitch": -1
+    },
+    "question": {
+      "rate": -15,
+      "pitch": 1
     }
   },
-  "_doc_words_per_sec": "Khoảng nhịp nói hợp lệ (sau atempo, bỏ khoảng ngừng). 02/12/2026: kênh đọc chậm hơn (mục tiêu 2.7, cinema 2.55) theo góp ý chủ kênh."
+  "_doc_words_per_sec": "Khoảng nhịp nói hợp lệ (sau atempo, bỏ khoảng ngừng). 02/12/2026: kênh đọc chậm hơn (mục tiêu 2.7, cinema 2.55) theo góp ý chủ kênh.",
+  "edge_pause": {
+    "_doc": "Vòng 27: giây lặng chèn giữa các đoạn Edge — trước câu twist/payoff và sau câu hỏi (≤ 0.8 s).",
+    "before_twist": 0.3,
+    "after_question": 0.25
+  }
 }

@@ -380,7 +380,8 @@
       "hook",
       "diễn viên",
       "kịch bản giữ chân",
-      "độ sáng video"
+      "độ sáng video",
+      "đoạn chết"
     ],
     "_doc_blocking": "Cổng QA (vidlib/qagate.py): dòng kiểm không đạt mà nhãn bắt đầu bằng một mục ở đây → ĐỎ, chặn publish/deliver, exit 12. Còn lại → VÀNG. · Vòng 23: chủ kênh không đọc báo cáo QA → mọi lỗi chất lượng thấy được đều chặn: chữ đè hình, video như slide, chữ khó đọc (OCR < 80%), số liệu thiếu nguồn, SEO < 70, hook yếu, một diễn viên/góc lặp cả video, kịch bản giữ chân kém.",
     "true_peak_max": -1.0,

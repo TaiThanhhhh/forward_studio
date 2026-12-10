@@ -123,8 +123,20 @@ export const ICONS = {
                         LN([[0.62, -0.28], [0.38, -0.1], [0.52, 0.12], [0.3, 0.26]], 'bg', { w: 0.6 })],
   bone: () => [R(-0.6, -0.12, 1.2, 0.24, 0.1, 'ink'), C(-0.65, -0.15, 0.17, 'ink'), C(-0.65, 0.15, 0.17, 'ink'), C(0.65, -0.15, 0.17, 'ink'), C(0.65, 0.15, 0.17, 'ink')],
   eye: ({ f = 0 }) => [{ k: 'circle', x: 0, y: 0, r: 1, rx: 0.92, ry: 0.5, role: 'ink' }, C(Math.sin(f * 0.05) * 0.15, 0, 0.36, 'cold'), C(Math.sin(f * 0.05) * 0.15, 0, 0.16, 'bg')],
-  hand: ({ role }) => [R(-0.42, -0.1, 0.84, 0.85, 0.3, role || 'ink'), ...[-0.32, -0.1, 0.12, 0.34].map((x, i) => R(x - 0.08, -0.75 + (i % 3) * 0.06, 0.18, 0.75, 0.09, role || 'ink')),
-                       R(-0.72, -0.05, 0.4, 0.18, 0.09, role || 'ink')],
+  // vòng 27: bàn tay đếm được — `args.fingers` = số ngón KHÔNG kể ngón cái (mặc định 4 → tay người 5 ngón), dài ngắn như
+  // tay thật (út ngắn nhất, giữa dài nhất); `args.mark_extra: true` tô ngón thứ 5+ bằng vai 'hot' (cảnh "AI vẽ 6 ngón");
+  // `args.thumb: false` giấu ngón cái. Không tự vẽ tay bằng `parts` — tay vẽ tay là nguồn lỗi "6 ngón" của vòng 26.
+  hand: ({ role, fingers = 4, mark_extra = false, thumb = true }) => {
+    const n = Math.max(1, Math.min(8, Math.round(fingers))), base = role || 'ink';
+    const L = [0.62, 0.72, 0.68, 0.52], w = Math.min(0.2, 0.84 / n - 0.03), gap = (0.84 - n * w) / (n + 1);
+    const fing = Array.from({ length: n }, (_, i) => {
+      const h = n === 4 ? L[i] : 0.5 + 0.22 * Math.sin(Math.PI * (i + 0.5) / n), x = -0.42 + gap + i * (w + gap);
+      return R(x, -0.1 - h, w, h + 0.12, w / 2, mark_extra && i >= 4 ? 'hot' : base);
+    });
+    return [R(-0.42, -0.12, 0.84, 0.86, 0.26, base), ...fing,
+            ...(thumb ? [PG([[-0.4, 0.42], [-0.74, 0.08], [-0.7, -0.04], [-0.6, -0.06], [-0.36, 0.16]], base)] : []),
+            ...fing.map((_, i) => LN([[-0.42 + gap + i * (w + gap) + w * 0.2, -0.14], [-0.42 + gap + i * (w + gap) + w * 0.8, -0.14]], 'bg', { w: 0.35 }))];
+  },
   tooth: () => [PG([[-0.6, -0.42], [-0.48, -0.72], [-0.18, -0.74], [0, -0.62], [0.18, -0.74], [0.48, -0.72], [0.6, -0.42], [0.55, 0.08],
                       [0.42, 0.82], [0.24, 0.85], [0.12, 0.3], [-0.12, 0.3], [-0.24, 0.85], [-0.42, 0.82], [-0.55, 0.08]], 'ink'),
                   LN([[-0.32, -0.5], [-0.22, -0.58]], 'bg', { w: 0.6 })],

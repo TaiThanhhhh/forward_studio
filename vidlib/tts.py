@@ -104,15 +104,32 @@ def edge_spec(cfg, voice=None):
 
 
 def _tone_segments(lines, cfg):
-    """Câu liền nhau cùng vai (beat) → một đoạn đọc cùng tông. [(chỉ số câu đầu, [câu], beat)]."""
-    segs = []
+    """Câu liền nhau cùng vai (beat) → một đoạn đọc cùng tông. [(chỉ số câu đầu, [câu], beat)].
+    Vòng 27: câu hỏi luôn là một đoạn riêng có vai "question" (đọc chậm lại — harsh-viewer: "Who brings a cat to a
+    vet?" 5.5 từ/giây) nếu `edge_tone.question` có trong cấu hình."""
+    segs, tones = [], cfg.get("edge_tone") or {}
     for i, ln in enumerate(lines):
         b = ln.get("beat") or "setup"
-        if segs and segs[-1][2] == b:
+        if "question" in tones and strip_tags(ln.get("text") or "").rstrip().endswith("?"):
+            segs.append((i, [ln], "question"))
+            continue
+        if segs and segs[-1][2] == b and segs[-1][2] != "question":
             segs[-1][1].append(ln)
         else:
             segs.append((i, [ln], b))
     return segs
+
+
+def _edge_gap(cfg, segs, k):
+    """Giây lặng chèn TRƯỚC đoạn k: `voice.json → edge_pause` {before_twist, after_question} (vòng 27)."""
+    if k == 0:
+        return 0.0
+    p = cfg.get("edge_pause") or {}
+    g = float(p.get("before_twist", 0)) if segs[k][2] in ("twist", "payoff") and \
+        segs[k - 1][2] not in ("twist", "payoff") else 0.0
+    if segs[k - 1][2] == "question":
+        g = max(g, float(p.get("after_question", 0)))
+    return max(0.0, min(0.8, g))
 
 
 def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
@@ -157,6 +174,16 @@ def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
             audio, bounds = asyncio.run(_one(text, rate, pitch))
             if not audio:
                 raise StudioError("Edge Neural TTS không trả về dữ liệu âm thanh.")
+            gap = _edge_gap(cfg, segs, k)
+            if gap > 0:                                     # vòng 27: lấy hơi trước câu twist / sau câu hỏi
+                sil = os.path.join(tmp, f"gap_{k:02d}.mp3")
+                run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono", "-t",
+                     f"{gap:.3f}", "-c:a", "libmp3lame", "-b:a", "48k", sil], "ffmpeg (edge tts gap)")
+                parts.append(sil)
+                try:
+                    offset += float(probe(sil)["duration"])
+                except Exception:  # noqa: BLE001
+                    offset += gap
             pth = os.path.join(tmp, f"seg_{k:02d}.mp3")
             with open(pth, "wb") as fh:
                 fh.write(audio)
@@ -383,7 +410,7 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
         provider_pref = "edge"                     # giọng chỉ có trên Edge (vòng 23)
     key = cache_key(text, cfg)
     if provider_pref == "edge":                    # đổi giọng/tông Edge → đọc lại (khoá cache gồm cả tông theo vai)
-        kk = {"k": key, "edge": edge_spec(cfg, voice), "tone": cfg.get("edge_tone")}
+        kk = {"k": key, "edge": edge_spec(cfg, voice), "tone": cfg.get("edge_tone"), "pause": cfg.get("edge_pause")}
         if rate_delta:
             kk["rate_delta"] = int(rate_delta)     # vòng 25: style đọc chậm hơn → khoá cache khác (video cũ giữ nguyên)
         key = hashlib.sha1(json.dumps(kk, sort_keys=True).encode()).hexdigest()[:16]
