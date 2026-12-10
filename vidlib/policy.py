@@ -175,7 +175,9 @@ def _title_tags(sb):
     """frozenset hashtag (chữ thường) ở cuối tiêu đề 1 đúng như sẽ đăng — lấy từ chỗ ghép duy nhất `platform_seo`."""
     from . import qareport  # noqa: PLC0415
     titles = qareport.platform_seo(sb)["youtube_shorts"]["titles"]
-    return frozenset(t.lower() for t in TITLE_TAGS.findall(titles[0])) if titles else frozenset()
+    from . import seo  # noqa: PLC0415 — tag `always` (#Shorts) có ở mọi video, không tính là "cặp lặp"
+    keep = {str(a).lstrip("#").lower() for a in (seo._cfg().get("title_hashtags") or {}).get("always") or []}
+    return frozenset(t.lower() for t in TITLE_TAGS.findall(titles[0]) if t.lower() not in keep) if titles else frozenset()
 
 
 def _thumb_texts(sb):

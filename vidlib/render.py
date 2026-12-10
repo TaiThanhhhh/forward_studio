@@ -183,19 +183,39 @@ def apply_transition_in(img, prev, kind, i, target=None):
     return fx.transition(img, prev, kind, i)
 
 
-def apply_loop_bridge(img, first_frame, k):
-    """k ∈ [0, 1]: cầu nối mượt ở cuối shot cuối về frame 0 shot đầu (seamless_loop).
-    Vòng 26: khi frame cuối đã được căn khớp với frame 0 (chênh trung bình < 28/255), hoà 1:1 không co giãn để tránh
-    bóng ma hai đầu người do lệch zoom +12% / -6%."""
+def loop_alignment(img, target):
+    """Vòng 27: độ khớp CẤU TRÚC giữa frame cuối và frame 0 — tương quan bản đồ cạnh ở 90×160 (−1…1). Chênh trung bình
+    điểm ảnh đánh lừa trên nền tối (toast 6.7/255 nhưng hai bố cục khác hẳn) nên không dùng để quyết định hoà hình."""
+    import cv2  # noqa: PLC0415
+
+    def edges(im):
+        g = cv2.cvtColor(np.asarray(im.convert("RGB")), cv2.COLOR_RGB2GRAY)
+        g = cv2.GaussianBlur(cv2.resize(g, (90, 160), interpolation=cv2.INTER_AREA).astype(np.float32), (3, 3), 0)
+        return np.sqrt(cv2.Sobel(g, cv2.CV_32F, 1, 0) ** 2 + cv2.Sobel(g, cv2.CV_32F, 0, 1) ** 2)
+
+    ea, eb = edges(img), edges(target)
+    return float(((ea - ea.mean()) * (eb - eb.mean())).mean() / (ea.std() * eb.std() + 1e-6))
+
+
+LOOP_BLEND_MIN = 0.6
+
+
+def apply_loop_bridge(img, first_frame, k, aligned=None):
+    """k ∈ [0, 1]: cầu nối ở cuối shot cuối về frame 0 shot đầu (seamless_loop).
+    Vòng 27: chỉ HOÀ hai hình khi bố cục thật sự khớp (`loop_alignment` ≥ 0.6). Lệch bố cục mà hoà là ra bóng ma hai
+    đầu người / hai bàn tay (harsh-viewer gps, ai-hands, muscles) → thay bằng đẩy máy nhẹ + tối dần 4 frame cuối rồi cắt
+    thẳng về frame 0 (vòng lặp của Shorts là một cú cắt, không chồng hình)."""
     s = _smoothstep(k)
     if s <= 1e-4 or first_frame is None:
         return img
     target = first_frame if first_frame.size == img.size else first_frame.resize(img.size, Image.BICUBIC)
-    if float(np.abs(np.asarray(img, dtype=np.int16) - np.asarray(target, dtype=np.int16)).mean()) < 36.0:
+    if aligned is None:
+        aligned = loop_alignment(img, target) >= LOOP_BLEND_MIN
+    if aligned:
         return Image.blend(img, target, s)
-    a = _scale_center(img, 1.0 + 0.03 * s)
-    b = _scale_center(target, 0.98 + 0.02 * s)
-    return Image.blend(a, b, s)
+    out = _scale_center(img, 1.0 + 0.05 * s)
+    dim = max(0.0, (k - 0.5) / 0.5)
+    return Image.eval(out, lambda v: int(v * (1.0 - 0.35 * dim))) if dim > 0 else out
 
 
 class ClipSource:
@@ -339,7 +359,7 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                                 *encode.video_args("master", FPS), "-r", str(FPS), *encode.mux_args(), tmp],
                                stdin=subprocess.PIPE)
     kinds, samples, stills = {}, [], []
-    prev_clean, first_frame, first_rendered = None, None, None
+    prev_clean, first_frame, first_rendered, loop_aligned = None, None, None, None
     from . import facts  # noqa: PLC0415
     cite = facts.CiteChip(sb)
     outro_dir = codeshot.frames_dir(proj, "OUTRO")
@@ -413,7 +433,9 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                     first_rendered = img.copy()
                 if bridge_n and i >= seg["n"] - bridge_n and first_rendered is not None:
                     k_br = (i - (seg["n"] - bridge_n) + 1) / (bridge_n + 1)
-                    img = apply_loop_bridge(img, first_rendered, k_br)
+                    if loop_aligned is None:                 # quyết một lần ở frame đầu cầu nối, không đổi giữa chừng
+                        loop_aligned = loop_alignment(clean, first_frame if first_frame is not None else first_rendered) >= LOOP_BLEND_MIN
+                    img = apply_loop_bridge(img, first_rendered, k_br, loop_aligned)
                 elif n_loop and i >= seg["n"] - n_loop and first_frame is not None:
                     img = _whip_to(img, first_frame, (i - (seg["n"] - n_loop) + 1) / (n_loop + 1))
                 if i < 3:

@@ -235,6 +235,49 @@ def _numeric(w):
     return any(ch.isdigit() for ch in t) or any(p in _NUM_WORDS for p in t.split("-"))
 
 
+_NUM_LINK = frozenset({"and", "a", "an", "point", "in", "out", "of"})
+_APPROX = frozenset({"about", "over", "under", "nearly", "almost", "around", "roughly", "only", "just", "some"})
+_RATE_LEAD = frozenset({"a", "an", "per", "each", "every"})
+_RATE_UNIT = frozenset({"second", "minute", "hour", "day", "week", "month", "year", "rep", "floor", "story"})
+
+
+def _bare(w):
+    return str(w).strip("'\"").lower().rstrip("-").rstrip(".,;:!?")
+
+
+def number_spans(ws):
+    """Vòng 27: khối số KHÔNG được cắt trên phụ đề — 'two and a half miles', 'six hundred miles an hour',
+    'seventy-five centimeters', '38 microseconds a day'. Trả [(i, j)] (j loại trừ), mỗi khối ≤ 7 từ."""
+    out, i, n = [], 0, len(ws)
+    while i < n:
+        if not _numeric(ws[i]["w"]) or str(ws[i]["w"]).endswith(CLAUSE_END):
+            i += 1
+            continue
+        j = i + 1
+        while j < n and not str(ws[j - 1]["w"]).endswith(CLAUSE_END):
+            b = _bare(ws[j]["w"])
+            if _numeric(ws[j]["w"]):
+                j += 1
+            elif b in _NUM_LINK and j + 1 < n and not str(ws[j]["w"]).endswith(CLAUSE_END) \
+                    and (_numeric(ws[j + 1]["w"]) or _bare(ws[j + 1]["w"]) in _NUM_LINK
+                         or (b in ("a", "an") and _bare(ws[j - 1]["w"]) in ("half", "quarter"))):
+                j += 1                                                  # two and a half / nine in ten / one out of
+            else:
+                break
+        if j < n and not str(ws[j - 1]["w"]).endswith(CLAUSE_END):
+            b = _bare(ws[j]["w"])
+            if b.isalpha() and b not in GLUE_PREV and b not in ("and", "or", "but", "so", "is", "are", "was", "were"):
+                j += 1                                                  # đơn vị: miles, cats, floors…
+                if j + 1 < n and not str(ws[j - 1]["w"]).endswith(CLAUSE_END) and _bare(ws[j]["w"]) in _RATE_LEAD \
+                        and _bare(ws[j + 1]["w"]).rstrip("s") in _RATE_UNIT:
+                    j += 2                                              # 'an hour', 'a day', 'per second'
+        a = i - 1 if i > 0 and _bare(ws[i - 1]["w"]) in _APPROX and not str(ws[i - 1]["w"]).endswith(CLAUSE_END) else i
+        if j - a >= 2:
+            out.append((a, min(j, a + 7)))
+        i = j
+    return out
+
+
 def _ctext(ws):
     return " ".join(x["w"] for x in ws)
 
@@ -259,16 +302,24 @@ def phrase_chunks(words, max_words=7, max_chars=42, min_words=3, slack=0, stop_m
         n = len(cl)
         best = [0.0] + [float("inf")] * n
         back = [0] * (n + 1)
+        spans = number_spans(cl)
+        inside = set()                                       # vòng 27: cấm cắt giữa khối số + đơn vị
+        for a, b in spans:
+            inside.update(range(a + 1, b))
+        span_w = max([hard_w] + [b - a + 1 for a, b in spans])
         for j in range(1, n + 1):
-            for i in range(max(0, j - hard_w), j):
+            if j < n and j in inside:
+                continue
+            for i in range(max(0, j - span_w), j):
                 if best[i] == float("inf"):
                     continue
                 size, chars = j - i, len(_ctext(cl[i:j]))
-                if size > 1 and chars > hard_c:
-                    continue
+                over = size > hard_w or (size > 1 and chars > hard_c)
+                if over and not any(a >= i and b <= j and (b - a) >= size - 1 for a, b in spans):
+                    continue                                 # chỉ vượt trần khi cụm gần như chỉ gồm một khối số
                 cost = 10.0 + 0.5 * size * size + 6.0 * max(0, size - max_words) + 2.0 * max(0, chars - max_chars)
                 if j < n and glue_break(cl[j - 1]["w"]):
-                    cost += 40.0 if _numeric(cl[j - 1]["w"]) else 25.0     # số | đơn vị tệ hơn mạo từ | danh từ
+                    cost += 40.0 if _numeric(cl[j - 1]["w"]) else 30.0     # số | đơn vị tệ hơn mạo từ | danh từ
                 if size < min_words and n >= min_words:
                     cost += 20.0 if size == 1 else 8.0                  # một từ mồ côi ('tall.', 'day.') là tệ nhất
                 if best[i] + cost < best[j]:
@@ -288,8 +339,9 @@ def phrase_chunks(words, max_words=7, max_chars=42, min_words=3, slack=0, stop_m
             prev = merged[-1]
             small = min(len(c), len(prev)) <= max(1, min_words - 1) or (min_sec and min(dur(c), dur(prev)) < min_sec)
             j = prev + c
+            lone = len(c) == 1 and str(c[-1]["w"]).endswith(CLAUSE_END)   # vòng 27: từ cuối câu mồ côi ('tall.')
             if small and (stop_merge or not str(prev[-1]["w"]).endswith(_STOP)) \
-                    and len(j) <= hard_w and len(_ctext(j)) <= hard_c:
+                    and len(j) <= hard_w + lone and len(_ctext(j)) <= hard_c + 12 * lone:
                 merged[-1] = j
                 continue
         merged.append(c)

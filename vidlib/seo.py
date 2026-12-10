@@ -192,14 +192,15 @@ def title_hashtags(title, pool, override=None):
     pool; `[]`/`False` = tắt). Giữ thứ tự người viết (cụ thể trước), hashtag chung chung (`seo.title_hashtags.generic`:
     #Science, #Tech, #Fitness…) xuống cuối — vòng 26, khán giả khó tính: tag theo đúng chủ đề (#Hail, #Cats) khớp cái người
     ta gõ, tag chung không mang tới trang hashtag nào. Lọc theo danh sách cho phép (`TITLE_TAG`), bỏ #shorts và tên trong
-    `brand_blocklist`. Hết chỗ
+    `brand_blocklist` (vòng 27: #Shorts chỉ vào qua `seo.title_hashtags.always`, luôn ở cuối). Hết chỗ
     (`seo.title_hashtags.max_total_chars`) thì bớt hashtag — không bao giờ cắt tiêu đề gốc. Tiêu đề đã có '#' giữ nguyên.
     O(len(pool) · len(brand_blocklist))."""
     from .qareport import YT_ONLY_TAGS  # noqa: PLC0415 — một danh sách #shorts duy nhất
     title = str(title or "").strip()
     cfg = _cfg().get("title_hashtags") or {}
     src = pool if override is None else (override or [])
-    if not title or "#" in title or not cfg.get("enabled", True) or not src:
+    always = [str(a).strip().lstrip("#") for a in cfg.get("always") or [] if TITLE_TAG.fullmatch(str(a).strip().lstrip("#"))]
+    if not title or "#" in title or not cfg.get("enabled", True) or not (src or always):
         return title, []
     block = {re.sub(r"[^a-z0-9]", "", str(b).lower()) for b in _cfg().get("brand_blocklist") or []} - {""}
     display = {str(k).lower(): str(v) for k, v in (cfg.get("display") or {}).items()}
@@ -216,8 +217,13 @@ def title_hashtags(title, pool, override=None):
     cand.sort(key=lambda c: c[0])                           # sort ổn định: tag cụ thể (theo thứ tự người viết) trước
     tags = [t for _, t in cand][:max(0, int(cfg.get("count", 2)))]
     limit = min(int(cfg.get("max_total_chars", 80)), TITLE_MAX)
-    while tags and len(title) + sum(len(t) + 2 for t in tags) > limit:
+    # vòng 27: `always` (mặc định #Shorts) luôn đứng CUỐI, không tính vào `count`; thiếu chỗ thì bớt tag chủ đề trước
+    tail = [a for a in always if a.lower() not in {x.lower() for x in tags}]
+    while tags and len(title) + sum(len(t) + 2 for t in tags + tail) > limit:
         tags.pop()
+    while tail and len(title) + sum(len(t) + 2 for t in tags + tail) > TITLE_MAX:
+        tail.pop()
+    tags = tags + tail
     return (f"{title} {' '.join('#' + t for t in tags)}" if tags else title), tags
 
 
