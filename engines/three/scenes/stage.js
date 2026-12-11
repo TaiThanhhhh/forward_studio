@@ -60,7 +60,16 @@
 //   keys:  [{t (s) | u (0..1 of the shot — preferred, shots are re-timed to the voice), at, rot, scale, value, hot, heat,
 //            tilt, pose, text, visible, opacity, expr, armL, armR, ease: smooth|easeOut|easeIn|back|anticip|linear|spring
 //            |bounceOut|elastic|expoOut|circOut|sine|backIn|steps}]
-// fx[]:    [{kind: steam|smoke|sparks|burst|splash|bubbles|shockwave|fire, at:[x,y,z], of:"propId", u:[u0,u1], r, color}]
+// fx[]:    [{kind: steam|smoke|sparks|burst|splash|bubbles|shockwave|fire|dust_motes|strands|air_jet|debris|drip,
+//           at:[x,y,z], of:"propId", u:[u0,u1], start_at, end_at, r, n, color, detail, seed, dir, size, spread, once}]
+// VÒNG 28 — PBR + Hero + Light Rigs + Macro Optics + Instanced Physics:
+//   props[].detail: far|mid|macro · props[].material: rubber_new|rubber_worn|rubber_hair|asphalt_wet|steel_brushed|chrome
+//                   |plastic_matte|glass|ice|water|skin|fabric|paper|muscle_tissue|bone_ivory
+//   hero types: tire · bolt · coin · phone · bulb · ice_cube · water_drop · muscle_fiber · bone_section
+//   light_rig: three_point|rim_macro|product_soft|practical_night|silhouette · light_sweep: {u:[u0,u1], color, width, intensity}
+//   void_ok: bool · idle: bool · explode: {of, axis: x|y|z, u:[u0,u1], spread, hold, stagger_sec, reassemble, labels:[{text,part,color}]}
+//   camera (dict hoặc key): {move: push_in|pull_out|orbit_slow|crane_down|rack|macro_slide, of, lens (mm), aperture (f-stop), focus, dolly_zoom}
+//   focus_pull[]: [{u|at, focus, ease}] · body.count (≤ 200 instanced rigid bodies, spread, r, seed)
 // frame.dive: {of: propId, part: head|eye|brain|top|chest|heart|belly|center|thigh|feet, u (start 0.05..0.95, default 0.62),
 //           dist m, fov} — the auto camera DIVES into that part from u to the end (pair with the next shot's
 //           transition_in "zoom_through" for a seamless "fly into the head/eye/chest" cut). Ignored with explicit camera[].
@@ -110,6 +119,7 @@ import * as MODELS from '../models.js';
 import * as HYBRID from '../hybrid.js';
 import * as CIN from '../cinema.js';
 import { buildLightRig } from '../lightrigs.js';
+import { getMaterial } from '../materials.js';
 
 export function build(ctx, params) {
   const { THREE, MO, PROPS, CAST } = ctx;
@@ -469,6 +479,26 @@ export function build(ctx, params) {
   };
 
   // ---- vật lý (Rapier, engines/three/physics.js): mô phỏng MỘT LẦN ở đây → quỹ đạo từng frame; frame(f) chỉ đọc lại
+  const instPhysProps = [];
+  for (const it of items) {
+    if (it.p.body && typeof it.p.body === 'object' && Number(it.p.body.count) > 1 && it.o.g) {
+      const cnt = Math.min(200, Math.max(2, Math.round(Number(it.p.body.count))));
+      const r0 = Math.max(0.008, Number(it.p.body.r ?? 0.035));
+      const shape = it.p.body.shape || 'box';
+      const geo = shape === 'ball' ? new THREE.SphereGeometry(r0, 12, 10)
+        : shape === 'cylinder' ? new THREE.CylinderGeometry(r0 * 0.8, r0 * 0.8, r0 * 2, 10)
+          : new THREE.BoxGeometry(r0 * 2, r0 * 1.7, r0 * 2);
+      const mat = it.p.material ? getMaterial(ctx, it.p.material, { color: it.p.color }) : ctx.toon(it.p.color || 'accent');
+      const im = new THREE.InstancedMesh(geo, mat, cnt);
+      im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+      it.o.g.clear();
+      it.o.g.add(im);
+      it.o.instMesh = im;
+      const p0 = pose(it, 0);
+      instPhysProps.push({ id: it.id, mesh: im, count: cnt, body: it.p.body, origin: p0.at });
+    }
+  }
+  const instIds = new Set(instPhysProps.map((x) => x.id));
   const physOn = Boolean(P.physics) || items.some((it) => it.p.body);
   let phys = null;
   if (physOn) {
@@ -476,14 +506,22 @@ export function build(ctx, params) {
     const cards = items.filter((it) => it.p.body && !it.o.g).map((it) => it.id);
     if (cards.length) throw new Error(`stage: body không dùng được cho nhân vật card 2D (${cards.join(', ')}) — dùng mannequin`);
     phys = simulate(ctx.RAPIER, THREE, { N: NS, fps: FPS, set: P.set, base: BASE, fOf, opts: P.physics || {}, table: SET && SET.table,
-      bodies: items.filter((it) => it.p.body).map((it) => ({ id: it.id, p: it.p, g: it.o.g, pose: (f) => pose(it, f) })) });
+      bodies: items.filter((it) => it.p.body && !instIds.has(it.id)).map((it) => ({ id: it.id, p: it.p, g: it.o.g, pose: (f) => pose(it, f) })),
+      instanced: instPhysProps });
   }
   const tracks = phys ? phys.tracks : {};
+  const instTracks = phys && phys.instTracks ? phys.instTracks : {};
+  const _instDum = new THREE.Object3D();
 
   // ---- hệ hạt / FX 3D cấp cảnh (P.fx[]) + hạt lúc va chạm do vật lý sinh (toạ độ thế giới, một đợt)
   const fxItems = (P.fx || []).map((fx) => {
-    const inst = PROPS.fx3d(ctx, { kind: fx.kind || fx.k || 'steam', r: fx.r ?? 0.45, color: fx.color, n: fx.n ?? 12 });
-    const [u0, u1] = fx.u || [0, 1];
+    const kind = fx.kind || fx.type || fx.k || 'steam';
+    const inst = PROPS.fx3d(ctx, {
+      kind, r: fx.r ?? 0.45, color: fx.color, n: fx.n ?? 12, once: Boolean(fx.once),
+      detail: fx.detail || 'mid', seed: fx.seed ?? 1, dir: fx.dir, size: fx.size, spread: fx.spread,
+    });
+    const u0 = fx.start_at !== undefined ? fx.start_at : (fx.at !== undefined && typeof fx.at === 'number' ? fx.at : (fx.u ? fx.u[0] : 0));
+    const u1 = fx.end_at !== undefined ? fx.end_at : (fx.u ? fx.u[1] : 1);
     const a = fOf({ u: u0, shot: fx.shot }), b = fOf({ u: u1, shot: fx.shot });
     return { fx, inst, f0: a, f1: Math.max(a + 1, b) };
   }).concat((phys ? phys.fx : []).map((h) => ({
@@ -604,6 +642,22 @@ export function build(ctx, params) {
         return;
       }
       const g = it.o.g; g.visible = ps.vis;
+      if (it.o.instMesh && instTracks[it.id]) {
+        const itrk = instTracks[it.id];
+        const fi = Math.max(0, Math.min(NS - 1, Math.round(f)));
+        const baseOff = fi * itrk.count * 7;
+        g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1);
+        for (let k = 0; k < itrk.count; k++) {
+          const j = baseOff + k * 7;
+          _instDum.position.set(itrk.data[j], itrk.data[j + 1], itrk.data[j + 2]);
+          _instDum.quaternion.set(itrk.data[j + 3], itrk.data[j + 4], itrk.data[j + 5], itrk.data[j + 6]);
+          _instDum.scale.set(1, 1, 1);
+          _instDum.updateMatrix();
+          it.o.instMesh.setMatrixAt(k, _instDum.matrix);
+        }
+        it.o.instMesh.instanceMatrix.needsUpdate = true;
+        return;
+      }
       if (it.o.place) {                                    // chữ ánh sáng: toạ độ thế giới tuyệt đối (neo theo vật)
         for (const [k, fn] of Object.entries(it.o.set || {})) {
           const pres = PRESENT.has(k) && env.F !== undefined && TK.length;

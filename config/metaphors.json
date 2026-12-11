@@ -10145,6 +10145,93 @@
       },
       "avoid": "a countdown card",
       "general": true
+    },
+    {
+      "id": "vent_escape",
+      "area": "everyday",
+      "keywords": [
+        "vent",
+        "vent hole",
+        "escape",
+        "trapped air",
+        "mold",
+        "molding",
+        "pressure release",
+        "extrude",
+        "squeeze through",
+        "spew",
+        "pinhole"
+      ],
+      "mechanism": "Trapped air is forced out through microscopic vent holes under pressure, then the soft liquid/rubber follows into each tiny hole and cures into a protruding strand.",
+      "recipe": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "void_ok": true,
+          "light_rig": "rim_macro",
+          "props": [
+            {
+              "id": "cavity",
+              "type": "<hero_or_plate>",
+              "detail": "macro",
+              "material": "<material_id>"
+            }
+          ],
+          "fx": [
+            {
+              "kind": "air_jet",
+              "detail": "macro",
+              "dir": [0, 1, 0],
+              "r": 0.45,
+              "n": 160,
+              "u": [0.05, 0.55]
+            },
+            {
+              "kind": "strands",
+              "detail": "macro",
+              "once": true,
+              "r": 0.32,
+              "n": 140,
+              "u": [0.45, 0.95]
+            },
+            {
+              "kind": "dust_motes",
+              "detail": "macro",
+              "r": 0.9,
+              "n": 700,
+              "u": [0.0, 1.0]
+            }
+          ],
+          "camera": {
+            "move": "macro_slide",
+            "of": "cavity",
+            "lens": 85,
+            "aperture": 2.4
+          }
+        }
+      },
+      "verbs": [
+        "pop",
+        "burst_out",
+        "float"
+      ],
+      "depth": {
+        "far": "drifting dust_motes catching warm rim light in dark void",
+        "mid": "cutaway mold wall and pressurized air_jet escaping the pinhole",
+        "near": "soft extruded strands pushing out into macro DOF"
+      },
+      "known_pitfalls": [
+        "Air particles too big look like snow — keep detail='macro' so particle size scales down.",
+        "Without dust_motes + rim_macro, the black void feels flat instead of volumetric.",
+        "Start strands growth right on the exact keyword ('escaped'/'squeezed') via at.word."
+      ],
+      "self_check": [
+        "Can you see air escaping BEFORE the material extrudes through the vent?",
+        "Is the macro DOF visibly softening the foreground and background?"
+      ],
+      "avoid": "a static labeled cross-section diagram with arrows",
+      "general": true
     }
   ]
 }

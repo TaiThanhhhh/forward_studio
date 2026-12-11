@@ -7,6 +7,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _strip_js_comments(src):
+    return re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", src)
+
+
 class TestWP1MaterialsAndHero(unittest.TestCase):
     REQUIRED_MATERIALS = (
         "rubber_new",
@@ -407,6 +411,29 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         # Đảm bảo weight_split bị giữ ngoài 30% đáy (vùng phụ đề)
         c = textfx._clamp_safe((540, H * 0.90), 400, 120, above_captions=True)
         self.assertLessEqual(c[1] + 60, H * 0.70 + 1)
+
+    # ---- WP-5: close-up particles, instanced Rapier physics, vent_escape recipe ----
+    def test_wp5_particles_physics_and_vent_recipe(self):
+        with open(os.path.join(ROOT, "engines", "three", "props.js"), encoding="utf-8") as fh:
+            props_js = fh.read()
+        with open(os.path.join(ROOT, "engines", "three", "physics.js"), encoding="utf-8") as fh:
+            phys_js = fh.read()
+        for kind in ("dust_motes", "strands", "air_jet", "debris", "drip"):
+            self.assertIn(f"kind === '{kind}'", props_js)
+        self.assertIn("export function curlNoise3", props_js)
+        self.assertIn("instTracks", phys_js)
+        self.assertIn("Math.min(200", phys_js)
+        # Không Math.random() trong phần code mới
+        self.assertNotIn("Math.random(", _strip_js_comments(props_js))
+        self.assertNotIn("Math.random(", _strip_js_comments(phys_js))
+
+        with open(os.path.join(ROOT, "config", "metaphors.json"), encoding="utf-8") as fh:
+            meta = json.load(fh)
+        vent = next((m for m in meta["metaphors"] if m["id"] == "vent_escape"), None)
+        self.assertIsNotNone(vent)
+        self.assertTrue(vent.get("general"))
+        self.assertTrue(vent.get("known_pitfalls"))
+        self.assertTrue(vent.get("self_check"))
 
 
 if __name__ == "__main__":

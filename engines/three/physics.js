@@ -341,14 +341,81 @@ export function simulate(R, THREE, o) {
     hits.filter((h) => h.mom >= PH.kick_min).sort((x, y) => y.mom - x.mom).slice(0, 3)
       .forEach((h) => kicks.push({ f: h.f, a: clamp(0.025 + 0.015 * Math.log1p(h.mom), 0.025, 0.09) }));
   }
+  const tBuild0 = typeof performance !== 'undefined' ? performance.now() : 0;
+  // ---- vòng 28 (WP-5): thân vật lý instanced nhỏ (≤ 200 vật, tất định 100%)
+  const instTracks = {};
+  const instGroups = (o.instanced || []).filter((it) => it && it.mesh && it.count > 0);
+  if (instGroups.length) {
+    const _h = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453123; return x - Math.floor(x); };
+    const iWorld = new R.World(V(grav));
+    iWorld.numSolverIterations = Math.min(6, PH.iterations);
+    if (PH.floor !== false) {
+      iWorld.createCollider(R.ColliderDesc.cuboid(60, 0.5, 60).setTranslation(0, -0.5, 0)
+        .setFriction(PH.floor_friction).setRestitution(PH.floor_bounce));
+    }
+    const tb2 = o.table || (o.set === 'lab' ? { w: 3.4, d: 1.2, x: 0, z: 0 } : null);
+    if (tb2 && PH.bench !== false) {
+      iWorld.createCollider(R.ColliderDesc.cuboid(tb2.w / 2, 0.04, tb2.d / 2).setTranslation(tb2.x || 0, o.base - 0.04, tb2.z || 0)
+        .setFriction(PH.floor_friction).setRestitution(PH.floor_bounce));
+    }
+    const active = instGroups.map((grp, gi) => {
+      const cnt = Math.min(200, Math.max(1, Math.round(grp.count)));
+      const b0 = grp.body || {};
+      const mat = MATERIALS[b0.material] ? MATERIALS[b0.material] : MATERIALS.rubber;
+      const r0 = Math.max(0.008, Number(b0.r ?? 0.035));
+      const sp = Array.isArray(b0.spread) && b0.spread.length === 3 ? b0.spread : [0.35, 0.35, 0.35];
+      const v0 = vec3(b0.v, [0, 0, 0]);
+      const org = grp.origin || [0, o.base + 0.6, 0];
+      const seed = Number(b0.seed ?? (gi + 1) * 17);
+      const rbs = [];
+      for (let i = 0; i < cnt; i++) {
+        const px = org[0] + (_h(i, seed + 1) - 0.5) * sp[0];
+        const py = org[1] + _h(i, seed + 2) * sp[1];
+        const pz = org[2] + (_h(i, seed + 3) - 0.5) * sp[2];
+        const desc = R.RigidBodyDesc.dynamic()
+          .setTranslation(px, py, pz)
+          .setLinvel(v0[0] + (_h(i, seed + 4) - 0.5) * 0.6, v0[1] + (_h(i, seed + 5) - 0.5) * 0.4, v0[2] + (_h(i, seed + 6) - 0.5) * 0.6)
+          .setAngvel({ x: (_h(i, seed + 7) - 0.5) * 4, y: (_h(i, seed + 8) - 0.5) * 4, z: (_h(i, seed + 9) - 0.5) * 4 })
+          .setLinearDamping(b0.drag ?? 0.08).setAngularDamping(b0.angular_drag ?? 0.12);
+        const rb = iWorld.createRigidBody(desc);
+        const shape = b0.shape || 'box';
+        const cd = shape === 'ball' ? R.ColliderDesc.ball(r0)
+          : shape === 'cylinder' ? R.ColliderDesc.cylinder(r0, r0 * 0.8)
+            : R.ColliderDesc.cuboid(r0, r0 * 0.85, r0);
+        cd.setFriction(b0.friction ?? mat.friction).setRestitution(b0.bounce ?? mat.bounce).setDensity(b0.density ?? mat.density);
+        iWorld.createCollider(cd, rb);
+        rbs.push(rb);
+      }
+      return { id: grp.id, cnt, rbs, data: new Float32Array(N * cnt * 7) };
+    });
+    const sub = 2;
+    iWorld.timestep = 1 / fps / sub;
+    for (let f = 0; f < N; f++) {
+      if (f > 0) for (let st = 0; st < sub; st++) iWorld.step();
+      for (const ag of active) {
+        const baseOff = f * ag.cnt * 7;
+        for (let i = 0; i < ag.cnt; i++) {
+          const t = ag.rbs[i].translation(), q = ag.rbs[i].rotation();
+          const j = baseOff + i * 7;
+          ag.data[j] = t.x; ag.data[j + 1] = t.y; ag.data[j + 2] = t.z;
+          ag.data[j + 3] = q.x; ag.data[j + 4] = q.y; ag.data[j + 5] = q.z; ag.data[j + 6] = q.w;
+        }
+      }
+    }
+    iWorld.free();
+    for (const ag of active) instTracks[ag.id] = { count: ag.cnt, data: ag.data };
+  }
+  const buildMs = typeof performance !== 'undefined' ? Math.round((performance.now() - tBuild0) * 10) / 10 : 0;
+
   const tracks = {};
   B.forEach((bd, i) => { tracks[bd.id] = res.tracks[i]; });
   return {
-    tracks, cues, kicks, fx,
+    tracks, instTracks, cues, kicks, fx,
     info: {
       bodies: B.map((bd) => ({ id: bd.id, kind: bd.b.kind, shape: bd.spec.k, material: bd.b.material, mass: +bd.mass.toFixed(3) })),
+      instanced: Object.fromEntries(Object.entries(instTracks).map(([id, v]) => [id, v.count])),
       impacts: hits.map((h) => ({ f: h.f, id: h.bd.id, speed: +h.speed.toFixed(2) })),
-      aligned, start: res.fStart, warn,
+      aligned, start: res.fStart, build_ms: buildMs, warn,
     },
   };
 }
