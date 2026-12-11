@@ -24,7 +24,7 @@ from vidlib import textstyle  # noqa: E402
 from vidlib.common import PROJECTS, channel, ffbin, load_json, save_json  # noqa: E402
 
 
-def run_style(sb_path, style, log=print):
+def run_style(sb_path, style, log=print, sample=False):
     slug = f"cmp-{style}"
     proj = os.path.join(PROJECTS, slug)
     os.makedirs(proj, exist_ok=True)
@@ -43,8 +43,11 @@ def run_style(sb_path, style, log=print):
         os.makedirs(adir, exist_ok=True)
         for f in ("vo.mp3", "vo_alignment.json"):
             shutil.copyfile(os.path.join(shared, f), os.path.join(adir, f))
+    cmd = [sys.executable, "studio.py", "video", slug, "--yes", "--look-ok", "--no-open"]
+    if sample:
+        cmd.append("--sample")
     pr = subprocess.run(
-        [sys.executable, "studio.py", "video", slug, "--yes", "--look-ok", "--no-open"],
+        cmd,
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -54,10 +57,11 @@ def run_style(sb_path, style, log=print):
     )
     tail = "\n".join((pr.stdout + pr.stderr).strip().splitlines()[-14:])
     log(f"── {style}: exit {pr.returncode}\n{tail}")
-    if pr.returncode == 0 and not os.path.exists(os.path.join(shared, "vo_alignment.json")):
+    if pr.returncode in (0, 14) and not os.path.exists(os.path.join(shared, "vo_alignment.json")):
         os.makedirs(shared, exist_ok=True)
         for f in ("vo.mp3", "vo_alignment.json"):
-            shutil.copyfile(os.path.join(adir, f), os.path.join(shared, f))
+            if os.path.exists(os.path.join(adir, f)):
+                shutil.copyfile(os.path.join(adir, f), os.path.join(shared, f))
     return proj, pr.returncode
 
 
@@ -185,6 +189,7 @@ def main(argv=None):
     ap.add_argument("--styles", required=True)
     ap.add_argument("--out", default=os.path.join(ROOT, "qa", "style-compare.mp4"))
     ap.add_argument("--skip-render", action="store_true")
+    ap.add_argument("--sample", action="store_true", help="so sánh nhanh shot hook (--sample, ≤ 6s) trên nhiều style")
     a = ap.parse_args(argv)
     styles = [s for s in a.styles.split(",") if s]
     rows, finals = [], []
@@ -192,10 +197,10 @@ def main(argv=None):
         proj = os.path.join(PROJECTS, f"cmp-{st}")
         rc = 0
         if not a.skip_render:
-            proj, rc = run_style(a.storyboard, st)
-        final = os.path.join(proj, "out", "final.mp4")
+            proj, rc = run_style(a.storyboard, st, sample=a.sample)
+        final = os.path.join(proj, "out", "sample_hook.mp4" if a.sample else "final.mp4")
         if not os.path.exists(final):
-            rows.append({"style": st, "error": f"không có final.mp4 (exit {rc})"})
+            rows.append({"style": st, "error": f"không có {os.path.basename(final)} (exit {rc})"})
             continue
         m = measure(final, st)
         csb = load_json(os.path.join(proj, "storyboard.json"), {})

@@ -32,6 +32,13 @@ Hoạt hình vẽ tay từng khung trên nền đen: nét kem 'sôi' (vẽ lại
 - **boil:** 2.2 px đổi mỗi 2 frame
 - **cut_rule:** cắt cứng ngay trên smear
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên nét tay rung

@@ -143,5 +143,17 @@
       "weight": 400,
       "upper": true
     }
+  },
+  "motion": {
+    "ease_family": "easeOut",
+    "stagger_sec": 0.18,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "crane_down"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "smaa_only",
+    "accent_colors_max": 2
   }
 }

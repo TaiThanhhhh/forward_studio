@@ -36,6 +36,13 @@ Giải thích bằng thang kích thước: vật phẳng đặc trên nền đê
 - **never_moves:** phụ đề đã đáp và vị trí dải thang
 - **cut_rule:** không cắt giữa các bậc: zoom liên tục
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** đường ngắm chấm

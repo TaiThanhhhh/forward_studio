@@ -33,6 +33,13 @@ Infographic quy trình phẳng bản tối: băng tiêu đề hổ phách chữ 
 - **rule:** một màn hình chỉ một chủ thể + một hộp chú giải
 - **cut_rule:** cắt khi sang trạm kế
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** vòng cung gradient: đuôi trong suốt → đầu hổ phách

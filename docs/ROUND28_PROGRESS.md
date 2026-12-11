@@ -16,7 +16,7 @@
 | **WP-5** | Hạt cận cảnh (`strands`, `dust_motes`, `air_jet`, `debris`, `drip`, curl noise), Rapier instanced ≤ 200, recipe `vent/escape` | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `motionplan check`: OK (176 mục) · `test_round28`: 15/15 OK · Rapier 120 vật = **204.3 ms** · `qa/round28/wp5/wp5-particles-physics.jpg` | xem git log |
 | **WP-R** | Engine thứ năm Remotion (`engines/remotion/`, `adapter.py`, `kinetic_words`, `lift3d`, ≥ 3 thẻ công thức Apache-2.0, `rights/ledger.json`) | ✅ Xong (12/12/2026) | `tsc --noEmit` 0 lỗi · `ruff` 0 lỗi · `test_remotion_engine` 6/6 OK · `doctor` 0 FAIL · `smoke remotion` exit 0 · 30f `kinetic_words` = **0.258 s/f** · `qa/round28/wp-r/remotion-beats.jpg` | xem git log |
 | **WP-5a** | Video 55–60 s (profile `long`, ≤ 3 thế giới, phân hạng A/B/C, stage `animatic`, `dispose()`, đồng nhất ánh sáng/ống kính) | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 16/16 OK · `retention.long_gate_check` + `cinema_lint` `[M1]`–`[M4]` + `disposeScene` / `renderer.info.memory` + `--animatic` (exit 13) | xem git log |
-| **WP-5b** | Style `motion` block, `--sample` (hook có tiếng + tờ tiếp xúc 3×4), `scripts/contact_sheet.py` | ⬜ Chưa | — | — |
+| **WP-5b** | Style `motion` block, `--sample` (hook có tiếng + tờ tiếp xúc 3×4), `scripts/contact_sheet.py` | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 17/17 OK · 84 `styles/*.json` có khối `motion` + đã sinh lại `styles/*.md` | xem git log |
 | **WP-6** | Backlog vòng 27 (#1, #2, #4, #5, #6, #7) | ⬜ Chưa | — | — |
 | **DỪNG 2** | Một video 30 s hoàn chỉnh có giọng Edge + chữ khớp từng từ — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
 | **WP-7** | Benchmark A/B (`bench-tire-hairs`, bài 2 băng trơn, bài 3 55–60 s) + `qa/round28/ab.mp4` + chấm mù (đóng vai `harsh-viewer`) | ⬜ Chưa | — | — |
@@ -82,3 +82,7 @@
 - Thêm profile `long` (50–62 s, 12–16 shot, shot 3.5–5 s) vào `config/channel.json` + cổng đỏ `long_gate_check` trong `vidlib/retention.py` cho video > 45 s (yêu cầu `length_profile: "long"`, `long_reason`, đổi hình ≤ 5 s, re-hook mỗi ~15 s).
 - Thêm luật `[M1]`–`[M4]` vào `vidlib/cinema_lint.py` (≤ 3 thế giới/set, coverage đổi cỡ/trục máy giữa shot liền nhau, phân hạng `assets: {A,B,C}` với A ≤ 2 & macro chỉ dùng A/B, ≤ 3 light_rig & ≤ 3 lens) + `measure_shot_consistency` trong `vidlib/lightcheck.py` nối vào `pipeline.py`.
 - Nâng `engines/three/main.js` thêm `ANIMATIC` (vật liệu phẳng, tắt post/shadow/DOF), `window.disposeScene()` và ghi `renderer.info.memory` vào `window.meta`; thêm `--animatic` (exit 13) và `--sample` (exit 14) vào `pipeline.py` & `studio.py`. `ruff` 0 lỗi, `test_round28` 16/16 OK.
+
+### WP-5b (12/12/2026)
+- Bổ sung khối `motion` (`ease_family`, `stagger_sec`, `camera_pref`, `default_light_rig`, `bloom_fog`, `accent_colors_max`) cho toàn bộ 84 file `styles/*.json` + cập nhật `vidlib/styles.py` (`card_md`) và chạy `python studio.py styles --cards` sinh lại `styles/*.md`.
+- Tạo `scripts/contact_sheet.py` (tờ tiếp xúc 3×4 / 12 khung hình kèm mốc giây cho `harsh-viewer` giảm token), thêm cờ `--sample` cho `scripts/style_compare.py` (so nhanh shot hook ≤ 6 s trên nhiều style), giữ nguyên luồng `--look-ok`. `ruff` 0 lỗi, `test_round28` 17/17 OK.

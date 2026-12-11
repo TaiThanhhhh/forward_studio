@@ -500,6 +500,23 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         self.assertIn("renderer.info.memory", main_js)
         self.assertIn("ANIMATIC", main_js)
 
+    # ---- WP-5b: style motion block, --sample, 3x4 contact sheet ----
+    def test_wp5b_style_motion_block_and_contact_sheet(self):
+        from scripts import contact_sheet
+        from vidlib import pipeline, styles, textstyle
+
+        for sid in ("cinema3d-night", "toon3d-lab", "hud-black", "clay3d-black"):
+            st = textstyle.load_style(sid)
+            mo = st.get("motion") or {}
+            for k in ("ease_family", "stagger_sec", "camera_pref", "default_light_rig", "bloom_fog", "accent_colors_max"):
+                self.assertIn(k, mo, f"{sid}.motion thiếu {k}")
+        md = styles.card_md("cinema3d-night")
+        self.assertIn("motion", md)
+        self.assertIn("rim_macro", md)
+        self.assertEqual(pipeline.EXIT["animatic_check"], 13)
+        self.assertEqual(pipeline.EXIT["sample_check"], 14)
+        self.assertTrue(callable(contact_sheet.make_contact_sheet))
+
 
 if __name__ == "__main__":
     unittest.main()

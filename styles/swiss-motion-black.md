@@ -35,6 +35,13 @@ Kiểu chữ quốc tế (Swiss) bản đảo: nền đen, chữ và khối tr�
 - **beat:** snap bắt đầu sớm một nốt và ĐÁP đúng nhịp
 - **cut_rule:** lia cứng đúng một cột/một trang
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `expoOut` · **stagger:** 0.15 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `product_soft` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** kẻ mảnh 1–2 px vẽ tuyến tính

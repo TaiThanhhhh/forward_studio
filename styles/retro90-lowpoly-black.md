@@ -34,6 +34,13 @@
 - **camera:** camera bám nhân vật kiểu game 3D thời 90: orbit chậm + đẩy vào nhẹ
 - **cut_rule:** cắt khi nhân vật xong một hành động nhỏ (hít, nhảy, vẫy đuôi)
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối đa giác màu vàng

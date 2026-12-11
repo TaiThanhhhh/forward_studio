@@ -36,6 +36,13 @@ Biến thể dark-stage của style #18 "Voxel" (Bộ lọc trên 3D) trong 3D S
 - **camera:** long lens at ~26°, wide aperture miniature look, slow arc and pull-back
 - **cut_rule:** cắt khi khối lắp xong
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên đa giác

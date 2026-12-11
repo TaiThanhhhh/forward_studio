@@ -36,6 +36,13 @@ Biến thể dark-stage của style #35 "Hero Icon" (Sản phẩm và màn hình
 - **camera:** near square-on long lens, slow push, then a pull-back with a sideways track
 - **cut_rule:** cắt ở pha bật nảy
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên nhựa 3D bo tròn

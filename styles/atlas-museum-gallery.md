@@ -36,6 +36,13 @@ Biến thể dark-stage của style #24 "Museum Gallery" (Không gian và hành 
 - **camera:** low never-stopping dolly, focus pulled exhibit to exhibit
 - **cut_rule:** cắt ở pha bật nảy
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên nhựa 3D bo tròn

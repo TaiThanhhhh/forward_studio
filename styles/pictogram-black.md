@@ -33,6 +33,13 @@ Phim pictogram kiểu nhận diện truyền hình: mỗi thẻ = một pictogra
 - **type:** trượt lên từ mặt nạ: tiêu đề trước, dòng hai sau ~0.08 s
 - **cut_rule:** chuyển cảnh bám lưới: hàng trượt, cột rơi, lật ô
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** thanh bo tròn dày

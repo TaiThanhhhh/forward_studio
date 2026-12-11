@@ -32,6 +32,13 @@ Tranh lồng khung: cảnh thí nghiệm được chấm lại bằng nét cọ 
 - **bounce:** không
 - **cut_rule:** cắt chậm, như bước sang bức kế trong phòng tranh
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** không mũi tên trong tranh — chỉ nhãn bảo tàng

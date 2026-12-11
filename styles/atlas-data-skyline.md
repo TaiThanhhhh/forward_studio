@@ -36,6 +36,13 @@ Biến thể dark-stage của style #19 "Data Skyline" (Sơ đồ có chiều s�
 - **camera:** ground-level dolly along the row, tilt up past the tallest, crane out to the full set
 - **cut_rule:** cắt đúng pha va chạm hoặc khoảnh khắc mô hình biến dạng
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối 3D nổi hoặc nét trắng dày

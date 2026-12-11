@@ -36,6 +36,13 @@ Biến thể dark-stage của style #02 "Paper Pop-Up" (Thế giới chất li�
 - **camera:** long lens down the book gutter (~25°), slow lateral drift, a breath per page turn
 - **cut_rule:** cắt khi trang mở xong
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên giấy cắt

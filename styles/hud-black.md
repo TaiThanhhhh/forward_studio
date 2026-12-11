@@ -33,6 +33,13 @@ Giao diện khoa học viễn tưởng: nét xanh cyan mảnh phát sáng, lư�
 - **type:** gõ máy chữ + con trỏ nháy
 - **cut_rule:** cắt trên tiếng beep khoá mục tiêu
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `expoOut` · **stagger:** 0.15 s
+- **Camera ưa dùng:** push_in, rack, crane_down
+- **Light rig mặc định:** `silhouette` · **bloom/fog:** bloom_crisp
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** đường dẫn mảnh gấp khúc 90°

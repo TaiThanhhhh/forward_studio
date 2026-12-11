@@ -34,6 +34,13 @@ Thế giới thu nhỏ 2.5D trên sân khấu tối: sàn lưới đẳng trục
 - **camera:** trượt song song, thị sai 1 : 0.8 : 0.6, không xoay
 - **cut_rule:** cắt khi sóng ô sàn lật qua
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên nằm trên mặt sàn đẳng trục

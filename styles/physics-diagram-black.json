@@ -156,5 +156,16 @@
     "calm",
     "deep",
     "wise"
-  ]
+  ],
+  "motion": {
+    "ease_family": "smooth",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "push_in",
+      "crane_down"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "none",
+    "accent_colors_max": 2
+  }
 }

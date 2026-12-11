@@ -216,5 +216,18 @@
     "không đồ chơi low-poly, không ma-nơ-canh",
     "không máy đứng — máy kể chuyện có lý do"
   ],
-  "code_engine": "three"
+  "code_engine": "three",
+  "motion": {
+    "ease_family": "sine",
+    "stagger_sec": 0.22,
+    "camera_pref": [
+      "macro_slide",
+      "push_in",
+      "rack",
+      "orbit_slow"
+    ],
+    "default_light_rig": "rim_macro",
+    "bloom_fog": "bloom_subtle + fog_exp_0.04",
+    "accent_colors_max": 2
+  }
 }

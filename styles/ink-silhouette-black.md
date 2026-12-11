@@ -33,6 +33,13 @@ Rối bóng / bóng mực: mọi diễn viên là bóng đen đặc trước m�
 - **cut_rule:** cắt khi bóng rời khỏi đĩa sáng
 - **rule:** mọi vật là bóng đen; chỉ nguồn sáng có màu
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên bóng đen viền sáng

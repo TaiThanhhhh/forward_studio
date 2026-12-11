@@ -36,6 +36,13 @@ Biến thể dark-stage của style #37 "Monument Type" (Không gian và hành t
 - **camera:** single drone move, deep focus, eye height to low over the water
 - **cut_rule:** cắt đúng pha va chạm hoặc khoảnh khắc mô hình biến dạng
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối 3D nổi hoặc nét trắng dày

@@ -33,6 +33,13 @@ Pixel art 16-bit: cả khung hạ về lưới 1/5, lượng tử về bảng �
 - **cut_rule:** cắt như qua màn chơi: khung mới trượt vào
 - **rule:** không vật nào lệch khỏi lưới pixel
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên pixel

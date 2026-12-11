@@ -197,5 +197,17 @@
     "không phải photorealistic CGI hay ảnh chụp thật",
     "không có môi trường nền phức tạp (nền luôn đen tuyền #000000)",
     "không phẳng 2D (mọi vật thể có khối 3D tròn trịa, bóng đổ và rim light)"
-  ]
+  ],
+  "motion": {
+    "ease_family": "smooth",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "orbit_slow",
+      "push_in",
+      "pull_out"
+    ],
+    "default_light_rig": "product_soft",
+    "bloom_fog": "soft_rim",
+    "accent_colors_max": 2
+  }
 }

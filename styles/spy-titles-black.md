@@ -34,6 +34,13 @@ Phim mở đầu điệp viên thập niên 60 bản tối: mảng giấy cắt 
 - **stop_time:** ở cú kèn: cả khung đứng 2 nhịp trong im lặng rồi chạy tiếp (đặt hold: true)
 - **cut_rule:** kèn đồng là điểm cắt; cảnh vỡ thành dải song song trượt chéo
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên giấy cắt

@@ -191,5 +191,17 @@
     "playful",
     "hype",
     "character"
-  ]
+  ],
+  "motion": {
+    "ease_family": "sine",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "macro_slide"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "subtle",
+    "accent_colors_max": 2
+  }
 }

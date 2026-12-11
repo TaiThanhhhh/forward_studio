@@ -32,6 +32,13 @@ Trang sổ nghiên cứu vẽ tay bản tối: nét bút trắng ngà đứng y�
 - **camera:** trôi đọc từ trên xuống, không zoom
 - **cut_rule:** cắt như lật trang
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** đường dẫn mảnh, đầu có chấm đặc

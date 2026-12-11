@@ -35,6 +35,13 @@ Sơ đồ vật lý/toán kiểu bảng đen số: nền đen tuyệt đối, ch
 - **hold:** khi giữ chỉ còn camera trôi rất nhẹ
 - **cut_rule:** ưu tiên biến đổi (Transform) thay cho cắt
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `smooth` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, crane_down
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** vector mảnh đầu nhọn, màu theo khái niệm

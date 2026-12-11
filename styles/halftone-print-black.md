@@ -34,6 +34,13 @@ In tram trên sân khấu đen: mỗi vật là một mảnh giấy in 4 màu CM
 - **cut_rule:** cắt như lật trang báo: một mảng in mới trượt vào
 - **rule:** mỗi vật là một mảnh in phẳng
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên mực đặc

@@ -36,6 +36,13 @@ Biến thể dark-stage của style #07 "Neon Sign" (Nội dung phẳng thành v
 - **camera:** long-lens crane, oblique start, follows the lit section down the sign
 - **cut_rule:** cắt bằng glitch
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `rim_macro` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên dây sáng

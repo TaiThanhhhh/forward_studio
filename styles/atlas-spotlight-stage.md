@@ -36,6 +36,13 @@ Biến thể dark-stage của style #06 "Spotlight Stage" (Không gian và hành
 - **camera:** stalls-seat point of view, slow continuous move with each scene change
 - **cut_rule:** cắt khi trang mở xong
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên giấy cắt

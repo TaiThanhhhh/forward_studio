@@ -36,6 +36,13 @@ Biến thể dark-stage của style #15 "Glass and Light" (Thế giới chất l
 - **camera:** slow dolly from wide on the bottles to close on the mixing jar
 - **cut_rule:** cắt lúc ánh sáng loé qua cạnh kính
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** tia sáng mảnh

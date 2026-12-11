@@ -33,6 +33,13 @@ Thập niên 80: lưới phối cảnh hồng lao về phía camera, mặt trờ
 - **glow:** hai lớp: sát 6 px + toả 30 px
 - **cut_rule:** cắt trên snare gated-reverb
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên neon hai lớp glow

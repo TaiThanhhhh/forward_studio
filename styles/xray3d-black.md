@@ -32,6 +32,13 @@ Quét X-quang 3D trên nền đen: vật thể bán trong suốt chỉ sáng ở
 - **camera:** quét xuyên lớp
 - **cut_rule:** cắt theo nhịp tim
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên sáng mảnh

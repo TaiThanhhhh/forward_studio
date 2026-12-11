@@ -33,6 +33,13 @@ Hoạt hình 3D đất sét / mô hình thu nhỏ (stylized 3D clay diorama) tr�
 - **camera:** orbit nhẹ quanh mô hình + push-in chậm tạo chiều sâu 3D
 - **cut_rule:** cắt đúng pha va chạm hoặc khoảnh khắc mô hình biến dạng
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `smooth` · **stagger:** 0.2 s
+- **Camera ưa dùng:** orbit_slow, push_in, pull_out
+- **Light rig mặc định:** `product_soft` · **bloom/fog:** soft_rim
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối 3D nổi hoặc nét trắng dày

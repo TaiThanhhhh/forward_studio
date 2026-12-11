@@ -91,5 +91,16 @@
       "cold": "ink",
       "accent": "a"
     }
+  },
+  "motion": {
+    "ease_family": "easeOut",
+    "stagger_sec": 0.18,
+    "camera_pref": [
+      "push_in",
+      "rack"
+    ],
+    "default_light_rig": "practical_night",
+    "bloom_fog": "vignette_only",
+    "accent_colors_max": 2
   }
 }

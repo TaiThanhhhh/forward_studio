@@ -36,6 +36,13 @@ Biến thể dark-stage của style #33 "Studio Product" (Sản phẩm và màn 
 - **camera:** slider long lens: two macro detail passes, pull-back, slow push
 - **cut_rule:** cắt ở va chạm kim loại
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên thép

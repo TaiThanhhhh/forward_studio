@@ -230,6 +230,17 @@ def card_md(name):
           f" · vào bằng `{st.get('intro')}` ({st.get('intro_frames')} frame) · số `{st.get('number_fill')}`", ""]
     if pc:
         L += ["## Luật nhịp", ""] + [f"- **{k}:** {'có' if v is True else 'không' if v is False else v}" for k, v in pc.items()] + [""]
+    mo = st.get("motion") or {}
+    if mo:
+        L += [
+            "## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)",
+            "",
+            f"- **Họ easing:** `{mo.get('ease_family', 'sine')}` · **stagger:** {mo.get('stagger_sec', 0.2)} s",
+            f"- **Camera ưa dùng:** {', '.join(mo.get('camera_pref') or ['push_in', 'macro_slide'])}",
+            f"- **Light rig mặc định:** `{mo.get('default_light_rig', 'three_point')}` · **bloom/fog:** {mo.get('bloom_fog', 'subtle')}",
+            f"- **Số màu nhấn tối đa:** {mo.get('accent_colors_max', 2)}",
+            "",
+        ]
     if mk:
         L += ["## Dấu (mũi tên / vòng / nhãn)", ""] + [f"- **{k}:** {v}" for k, v in mk.items()] + [""]
     L += ["## Chuyển cảnh · âm thanh · giọng · thumbnail", "", f"- chuyển cảnh: {', '.join(st.get('transitions') or []) or '—'}",

@@ -36,6 +36,13 @@ Vector phẳng trên nền đen: khối màu đặc không viền, hình học h
 - **cut_rule:** cắt theo vật: một vật bay ra kéo theo cảnh mới
 - **rule:** một lúc chỉ một vật chính chuyển động
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên đặc bo tròn, vọt ra rồi nảy

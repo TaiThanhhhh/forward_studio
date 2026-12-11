@@ -33,6 +33,13 @@ Vòng 25 — Measured Cinema: nơi chốn thật lúc đêm (chung cư, phố m�
 - **camera:** máy kể chuyện: bám/rơi cùng vật, cẩu, lùi để lộ, quay quanh khoảnh khắc đông cứng
 - **cut_rule:** một cú máy; cắt chỉ trên chuyển động hoặc đi xuyên cửa ở ranh giới ý
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.22 s
+- **Camera ưa dùng:** macro_slide, push_in, rack, orbit_slow
+- **Light rig mặc định:** `rim_macro` · **bloom/fog:** bloom_subtle + fog_exp_0.04
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** đường dẫn sáng mảnh

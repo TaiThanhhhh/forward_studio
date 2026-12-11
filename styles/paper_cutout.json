@@ -84,5 +84,16 @@
       "upper": true,
       "jaunty": 2
     }
+  },
+  "motion": {
+    "ease_family": "easeOut",
+    "stagger_sec": 0.16,
+    "camera_pref": [
+      "push_in",
+      "pull_out"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "none",
+    "accent_colors_max": 2
   }
 }

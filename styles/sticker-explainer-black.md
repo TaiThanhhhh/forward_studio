@@ -33,6 +33,13 @@ Giải thích 'cứng' kiểu nhãn dán: mọi vật có viền trắng dày + 
 - **charts:** cột mọc đúng tỉ lệ, số đếm lên
 - **cut_rule:** ít cắt: một camera nối nhiều điểm
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** đường dẫn mảnh + chấm đầu

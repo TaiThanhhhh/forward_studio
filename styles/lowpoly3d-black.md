@@ -32,6 +32,13 @@ Low-poly đa giác phẳng 3D trên nền đen: khối ít mặt, đổ bóng ph
 - **camera:** orbit chậm kiểu diorama
 - **cut_rule:** cắt khi khối lắp xong
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên đa giác

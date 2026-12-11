@@ -106,5 +106,16 @@
     "steady",
     "calm",
     "british"
-  ]
+  ],
+  "motion": {
+    "ease_family": "expoOut",
+    "stagger_sec": 0.15,
+    "camera_pref": [
+      "push_in",
+      "pull_out"
+    ],
+    "default_light_rig": "product_soft",
+    "bloom_fog": "none",
+    "accent_colors_max": 2
+  }
 }

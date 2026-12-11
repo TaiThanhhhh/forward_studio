@@ -33,6 +33,13 @@ Sprite 8-bit kiểu máy console đời đầu: lưới 1/10, bảng 16 màu, m�
 - **cut_rule:** cắt cứng như đổi màn
 - **rule:** ≤ 4 màu mỗi vật
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối

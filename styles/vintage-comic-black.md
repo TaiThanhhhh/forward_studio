@@ -34,6 +34,13 @@ Truyện tranh cũ: một khung tranh giấy ngả vàng giữa sân khấu đen
 - **cut_rule:** cắt theo khung tranh: mỗi beat là một khung mới
 - **rule:** nhãn kết luôn trong bóng thoại
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên khối mập viền mực

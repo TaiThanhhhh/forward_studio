@@ -36,6 +36,13 @@ Biến thể dark-stage của style #05 "Blueprint Build" (Sơ đồ có chiều
 - **camera:** crane from straight-down plan view tipping to three-quarter as height appears
 - **cut_rule:** cắt bằng glitch
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên dây sáng

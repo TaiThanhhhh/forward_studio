@@ -33,6 +33,13 @@ Cắt giấy 2D nhiều lớp: mép xé răng cưa có lõi giấy trắng, vân
 - **cut_rule:** cắt khi một lớp giấy trượt che khung
 - **rule:** mọi vật là mảnh giấy có độ sâu lớp
 
+## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
+
+- **Họ easing:** `sine` · **stagger:** 0.2 s
+- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Số màu nhấn tối đa:** 2
+
 ## Dấu (mũi tên / vòng / nhãn)
 
 - **arrow:** mũi tên giấy xé

@@ -240,5 +240,17 @@
   "thumbnail": "một vật chủ đạo kiểu 3d scene drawn as a graphite sketch nổi giữa nền đen, accent red pencil trên chi tiết sắp xảy ra chuyện",
   "code_engine": "three",
   "_generated": "vidlib/atlas.py từ config/atlas.json — sửa ở đó rồi chạy python scripts/atlas_import.py",
-  "_base": "toon3d-lab"
+  "_base": "toon3d-lab",
+  "motion": {
+    "ease_family": "sine",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "macro_slide"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "subtle",
+    "accent_colors_max": 2
+  }
 }
