@@ -125,6 +125,29 @@ function posePlan(A, t, ph, cycU) {
   } else if (A === 'cycle') {
     const w = u ?? (t * 1.45 + ph) % 1;
     P.cycle = w * TAU; P.lean = 44 * D; P.head = 0.22; P.flat = [0, 0];
+  } else if (A === 'crunch') {
+    const k = 0.5 - 0.5 * Math.cos((t * 0.65 + ph) * TAU);
+    P.lie = 1; P.lean = -(18 + 38 * k) * D; P.hip = [68 * D, 64 * D]; P.knee = [96 * D, 94 * D];
+    P.sh = [132 * D, 128 * D]; P.elb = [118 * D, 114 * D]; P.head = -0.25 * k;
+  } else if (A === 'leg_ext') {
+    const k = 0.5 - 0.5 * Math.cos((t * 0.55 + ph) * TAU);
+    P.hip = [88 * D, 86 * D]; P.knee = [(92 - 84 * k) * D, (92 - 84 * k) * D];
+    P.sh = [14 * D, 10 * D]; P.elb = [42 * D, 38 * D]; P.lean = -6 * D; P.flat = [0, 0];
+  } else if (A === 'plug_ears') {
+    const k = 0.5 + 0.5 * Math.sin((t * 1.1 + ph) * TAU);
+    P.sh = [138 * D, 136 * D]; P.elb = [126 * D, 124 * D]; P.head = (k - 0.5) * 0.14; P.lean = 4 * D;
+  } else if (A === 'talk') {
+    const g1 = Math.sin((t * 2.4 + ph) * TAU), g2 = Math.cos((t * 1.7 + ph) * TAU);
+    P.sh = [(48 + g1 * 22) * D, (32 + g2 * 18) * D]; P.elb = [(78 + g2 * 24) * D, (66 + g1 * 20) * D];
+    P.head = g1 * 0.08; P.lean = 2 * D; P.talking = 1;
+  } else if (A === 'skate') {
+    const w = u ?? (t * 1.05 + ph) % 1, s = Math.sin(w * TAU);
+    P.lean = 22 * D; P.hip = [(28 + s * 36) * D, (28 - s * 36) * D]; P.knee = [(34 - s * 16) * D, (34 + s * 16) * D];
+    P.sh = [(-22 - s * 42) * D, (-22 + s * 42) * D]; P.elb = [46 * D, 46 * D]; P.flat = [0, 0];
+  } else if (A === 'slip') {
+    const k = clamp(t / 0.65), s = k * k * (3 - 2 * k);
+    P.whole = -PI * 0.36 * s; P.hip = [(72 * s) * D, (38 * s) * D]; P.knee = [16 * D, 44 * D];
+    P.sh = [(128 * s) * D, (98 * s) * D]; P.elb = [24 * D, 32 * D]; P.flat = [0, 0];
   } else if (A === 'fall') { const k = clamp(t / 0.75); P.whole = -PI * 0.5 * k * k * (3 - 2 * k); P.sh = [130 * D, 110 * D]; P.knee = [30 * D, 40 * D]; }
   return P;
 }
@@ -160,7 +183,8 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = body, bottom = o.pants || S.pants || 'dim';
   const shoeRole = S.shoe || 'accent', style = o.hair || S.style || 'short';
   const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23
-  const xr = clamp(Number(o.xray) || 0), organs = o.organs || [], fade = (al) => al * (1 - 0.66 * xr);
+  const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
+  const fade = (al, isSkin = false) => al * (1 - (isSkin ? 0.36 : 0.66) * xr);
   // ---- chân trong khung hông (hông = gốc), tìm điểm thấp nhất để đặt lên mặt đất ----
   const legs = [0, 1].map((i) => {
     const th = P.hip[i], sh = th - P.knee[i], hip = [0.012 * (i ? -1 : 1), 0];
@@ -315,7 +339,7 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
   const bk = bike ? [...bike.prims, bike.crank(1)] : [], bkNear = bike ? [bike.crank(0)] : [];
   let L = [...plateBack, ...arm(1, true), ...leg(1, true), ...bk, ...torso, ...bkNear, ...leg(0, false), ...head, ...bar, ...arm(0, false)];
   if (A === 'curl') L = [...plateBack, ...arm(1, true), ...leg(1, true), ...torso, ...leg(0, false), ...head, ...arm(0, false), ...bar];
-  if (xr > 0.01) L = L.map((p) => (p.fine || p.anchor ? p : { ...p, alpha: fade(p.alpha ?? 1) }));
+  if (xr > 0.01) L = L.map((p) => (p.fine || p.anchor ? p : { ...p, alpha: fade(p.alpha ?? 1, p.role === skin || p.role === 'skin') }));
 
   // ---- cơ quan (x-ray) ----
   if (xr > 0.01 && organs.length) {
@@ -327,6 +351,15 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
       else if (nm === 'liver') O.push(...orgAt('liver', [0.025, -0.27], 0.085));
       else if (nm === 'stomach') { const q = tor([0.05, -0.235]); O.push(E(q[0], q[1], 0.05, 0.034, 'accent', { alpha: al, organ: 1, rot: P.lean - 0.5 })); }
       else if (nm === 'brain') { const q = rot(add(hc, [-0.05 * hr, -0.25 * hr]), nTop, ha); O.push(...xf(placeIcon('brain', q[0], q[1], hr * 0.82, { f }, { alpha: al }), q, ha)); }
+      else if (nm === 'skull') {
+        const q = rot(add(hc, [0, -0.08 * hr]), nTop, ha);
+        O.push(E(q[0], q[1], hr * 0.96, hr * 0.88, 'ink', { alpha: al * 0.88, fill: false, w: 0.7, organ: 1 }));
+        O.push(E(q[0] + hr * 0.28, q[1] + hr * 0.04, hr * 0.2, hr * 0.16, 'bg', { alpha: al * 0.8, organ: 1 }));
+      } else if (nm === 'inner_ear') {
+        const q = rot(add(hc, [-0.42 * hr, 0.06 * hr]), nTop, ha);
+        O.push(E(q[0], q[1], hr * 0.26, hr * 0.26, 'accent', { alpha: al * 0.95, fill: false, w: 0.65, organ: 1 }));
+        O.push(E(q[0], q[1], hr * 0.12, hr * 0.12, 'hot', { alpha: al * 0.95, organ: 1 }));
+      }
       else if (nm === 'spine' || nm === 'skeleton') {
         const sq = clamp(Number(o.p) || 0), segs = 9;
         for (let k = 0; k < segs; k++) {
@@ -380,7 +413,7 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
 // mặt phẳng dọc) rồi CHIẾU lên mặt phẳng trán: đoạn chi gập về phía máy quay ngắn lại theo cos(góc) — đùi đưa ra trước
 // khi chạy ngắn đi, bàn chân nhấc lên; thân nghiêng (squat/deadlift) thấp và ngắn lại. Tạ đòn nằm ngang qua vai (squat)
 // hay trước đùi (deadlift) với bánh tạ nhìn cạnh ở hai đầu — kiểu nhìn quen thuộc trong phòng gym.
-export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit'];
+export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit', 'plug_ears', 'talk', 'skate', 'slip'];
 
 function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
   const H = [], rx = hr * 0.84, ry = hr * 1.04, hp = (pts) => pts.map(([x, y]) => [hc[0] + x * rx, hc[1] + y * ry]);

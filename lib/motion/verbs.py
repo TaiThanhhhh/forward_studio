@@ -145,7 +145,7 @@ VERBS = {
     "wag": _v("idle", None, freq=2.5, deg=18),
     "shiver": _v("idle", None, amp=0.02),
     "bob": _v("idle", None, spm=120, amp=0.06),
-    "spin_loop": _v("idle", None, rpm=10, rpm_to=None, ramp=4),
+    "spin_loop": _v("idle", None, rpm=10, rpm_to=None, ramp=4, hold_at=0, rpm_keys=None),
     "tick": _v("idle", None, rate=1, step=6),
 }
 VERB_ALIASES = {"pop_in": "pop", "drop": "drop_bounce", "fade_in": "fade_up", "fade_out": "dissolve", "draw": "draw_on",
@@ -597,12 +597,35 @@ def _bob(D, p, t, a):
 
 
 def _spin_loop(D, p, t, a):
+    rkeys = a.get("rpm_keys")
+    if isinstance(rkeys, (list, tuple)) and len(rkeys) >= 2:
+        ks = sorted((float(x[0]), float(x[1])) for x in rkeys)
+        rev, prev_t, prev_r = 0.0, 0.0, ks[0][1]
+        for kt, kr in ks:
+            if t <= prev_t:
+                break
+            seg_end = min(t, kt)
+            if seg_end > prev_t:
+                dt = seg_end - prev_t
+                span = max(1e-6, kt - prev_t)
+                r_end = prev_r + (kr - prev_r) * (dt / span)
+                rev += 0.5 * (prev_r + r_end) * dt / 60.0
+            prev_t, prev_r = kt, kr
+        if t > prev_t:
+            rev += prev_r * (t - prev_t) / 60.0
+        D["rot"] = -360.0 * rev
+        return
     if a.get("rpm_to") is None:
         D["rot"] = -360 * a["rpm"] / 60 * t
         return
+    hold = max(0.0, float(a.get("hold_at") or 0.0))
     T, r0, r1 = max(1e-3, a.get("ramp", 4)), a["rpm"], a["rpm_to"]
-    tt = min(t, T)
-    D["rot"] = -360 * (r0 * tt + (r1 - r0) * tt * tt / (2 * T) + r1 * max(0.0, t - T)) / 60
+    if t <= hold:
+        D["rot"] = -360 * r0 / 60 * t
+        return
+    t2 = t - hold
+    tt = min(t2, T)
+    D["rot"] = -360 * (r0 * hold + r0 * tt + (r1 - r0) * tt * tt / (2 * T) + r1 * max(0.0, t2 - T)) / 60
 
 
 def _tick(D, p, t, a):

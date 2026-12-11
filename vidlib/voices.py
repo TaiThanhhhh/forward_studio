@@ -181,4 +181,9 @@ def tempo_for(proj, sb, base):
         return base, None
     target = float(vc.get("target_wps") or lang.pace())
     sp = adaptive_speed(raw, vc)
+    # Vòng 28 (WP-6 #5): trần tốc độ lời 2.8 từ/giây cho Edge TTS (tránh nói gấp như 4+ từ/giây)
+    edge_cap = float(vc.get("edge_max_wps", 2.8))
+    if a.get("provider") == "edge_tts" and raw * sp > edge_cap:
+        sp = round(max(0.72, min(sp, edge_cap / float(raw))), 3)
+        return sp, f"atempo {sp:.3f} (trần Edge {edge_cap} từ/giây; giọng gốc {raw:.2f} từ/giây)"
     return sp, f"atempo {sp:.3f} (giọng nói {raw:.2f} từ/giây → mục tiêu {target})"

@@ -121,12 +121,13 @@ def _tone_segments(lines, cfg):
 
 
 def _edge_gap(cfg, segs, k):
-    """Giây lặng chèn TRƯỚC đoạn k: `voice.json → edge_pause` {before_twist, after_question} (vòng 27)."""
+    """Giây lặng chèn TRƯỚC đoạn k: `voice.json → edge_pause` {before_twist, after_question} (vòng 27+28 WP-6 #5:
+    tối thiểu 0.3 s trước twist/payoff cho Edge)."""
     if k == 0:
         return 0.0
     p = cfg.get("edge_pause") or {}
-    g = float(p.get("before_twist", 0)) if segs[k][2] in ("twist", "payoff") and \
-        segs[k - 1][2] not in ("twist", "payoff") else 0.0
+    is_twist = segs[k][2] in ("twist", "payoff") and segs[k - 1][2] not in ("twist", "payoff")
+    g = max(0.3, float(p.get("before_twist", 0.3))) if is_twist else 0.0
     if segs[k - 1][2] == "question":
         g = max(g, float(p.get("after_question", 0)))
     return max(0.0, min(0.8, g))

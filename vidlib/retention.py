@@ -54,6 +54,49 @@ def english(sb):
     return not letters or sum(ord(ch) > 127 for ch in letters) / len(letters) < 0.03
 
 
+ACTIVE_VERBS = re.compile(
+    r"\b(runs?|running|sprints?|sprinting|jumps?|jumping|lifts?|lifting|crunch(?:es|ing)?|kicks?|kicking|"
+    r"skates?|skating|slips?|slipping|falls?|falling|spins?|spinning|throws?|throwing|climbs?|climbing|"
+    r"swims?|swimming|cycles?|cycling|squats?|squatting|curls?|curling|pushes?|pushing|pulls?|pulling)\b",
+    re.I,
+)
+
+
+def hook_motion_check(sb):
+    """Vòng 28 (WP-6 #2): chặn hook khi nhân vật 2D chỉ đứng/thở (`idle`/`stand`/`still`) mà lời có động từ vận động."""
+    shots = sb.get("shots") or []
+    if not shots:
+        return ("không có shot", True)
+    s0 = shots[0]
+    vo0 = _vo(s0)
+    m = ACTIVE_VERBS.search(vo0)
+    if not m:
+        return ("đạt", True)
+    code = s0.get("code") or {}
+    if code.get("scene") != "scene":
+        return ("đạt", True)
+    actors = ((code.get("params") or {}).get("actors") or [])
+    rigs = [a for a in actors if isinstance(a, dict) and str(a.get("icon") or "").startswith("rig:")]
+    if not rigs:
+        return ("đạt", True)
+    for a in rigs:
+        parts = str(a.get("icon") or "").split(":")
+        act0 = (a.get("action") or (parts[2] if len(parts) >= 3 else "idle")).lower()
+        key_acts = {
+            str(k.get("action") or "").lower()
+            for k in (a.get("keys") or [])
+            if isinstance(k, dict) and k.get("action")
+        }
+        all_acts = ({act0} | key_acts) - {""}
+        if all_acts and all_acts <= STILL_ACTS:
+            return (
+                f"hook nói động từ vận động “{m.group(0)}” nhưng nhân vật '{a.get('id') or a.get('icon')}' chỉ "
+                f"đứng/thở ({', '.join(sorted(all_acts))}) — đổi sang động tác khớp lời (run/crunch/skate/slip…)",
+                False,
+            )
+    return ("đạt", True)
+
+
 def hook_check(sb):
     shots = [s for s in (sb.get("shots") or []) if _vo(s)]
     if not shots:
@@ -68,6 +111,9 @@ def hook_check(sb):
         probs.append(f"{n} từ (> 16)")
     if not CURIOSITY.search(first):
         probs.append("không có khoảng trống tò mò (câu hỏi/đảo ngược/con số)")
+    hm_msg, hm_ok = hook_motion_check(sb)
+    if hm_ok is False:
+        probs.append(hm_msg)
     return (("; ".join(probs) + f" — “{first[:70]}”") if probs else f"đạt — “{first[:60]}”", not probs)
 
 

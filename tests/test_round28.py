@@ -517,6 +517,56 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         self.assertEqual(pipeline.EXIT["sample_check"], 14)
         self.assertTrue(callable(contact_sheet.make_contact_sheet))
 
+    # ---- WP-6: backlog vòng 27 (#1, #2, #4, #5, #6, #7) ----
+    def test_wp6_backlog_fixes(self):
+        import lib.motion as M
+        from engines.html import rig2d
+        from vidlib import motiongate, retention, tts, voices
+
+        # (#1) rig actions & organs & x-ray skin tint
+        with open(os.path.join(ROOT, "engines", "html", "rig2d.js"), encoding="utf-8") as fh:
+            rig_js = fh.read()
+        for act in ("crunch", "leg_ext", "plug_ears", "talk", "skate", "slip"):
+            self.assertIn(f"'{act}'", rig_js)
+        for org in ("skull", "inner_ear"):
+            self.assertIn(f"'{org}'", rig_js)
+        self.assertIsNone(rig2d.check("rig:athlete:crunch"))
+        self.assertIsNone(rig2d.check("rig:athlete:skate"))
+
+        # (#2) hook motion lint blocks standing character with active verb
+        sb_still = {
+            "language": "en",
+            "shots": [{
+                "id": "C01",
+                "vo": "Why does an athlete slip on ice so easily?",
+                "code": {"engine": "html", "scene": "scene", "params": {
+                    "actors": [{"id": "a", "icon": "rig:athlete:idle"}],
+                }},
+            }],
+        }
+        msg, ok = retention.hook_motion_check(sb_still)
+        self.assertFalse(ok)
+        self.assertIn("slip", msg.lower())
+
+        # (#4) spin_loop hold_at & rpm_keys
+        d_hold = M.verb("spin_loop", 1.0, {"rpm": 60, "rpm_to": 120, "ramp": 2.0, "hold_at": 1.0})
+        self.assertAlmostEqual(d_hold["rot"], -360.0, places=3)
+        d_keys = M.verb("spin_loop", 2.0, {"rpm_keys": [[0, 60], [2, 120]]})
+        self.assertAlmostEqual(d_keys["rot"], -1080.0, places=3)
+
+        # (#5) Edge 0.3s pre-twist pause & 2.8 wps speed cap
+        segs = [(0, [{"text": "Wait"}], "setup"), (1, [{"text": "Twist!"}], "twist")]
+        self.assertGreaterEqual(tts._edge_gap({}, segs, 1), 0.3)
+        with open(os.path.join(ROOT, "config", "voice.json"), encoding="utf-8") as fh:
+            vc = json.load(fh)
+        self.assertGreaterEqual(vc["edge_pause"]["before_twist"], 0.3)
+        self.assertTrue(hasattr(voices, "tempo_for"))
+
+        # (#7) motiongate yellow when < 10% rapid frames
+        msg7, ok7 = motiongate.verdict({"rapid": 0.075, "still": 0.05})
+        self.assertIsNone(ok7)
+        self.assertIn("10%", msg7)
+
 
 if __name__ == "__main__":
     unittest.main()

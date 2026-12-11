@@ -614,15 +614,15 @@
   "edge_tone": {
     "_doc": "Vòng 23 — tông theo vai câu (cộng vào tông gốc của giọng): Edge tổng hợp từng đoạn có cùng vai rồi nối. rate %, pitch Hz.",
     "hook": {
-      "rate": 6,
-      "pitch": 2
+      "rate": -4,
+      "pitch": 1
     },
     "setup": {
-      "rate": 2,
+      "rate": -8,
       "pitch": 0
     },
     "escalate": {
-      "rate": 4,
+      "rate": -5,
       "pitch": 1
     },
     "twist": {

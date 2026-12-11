@@ -1793,6 +1793,17 @@ function scene(c0, P) {
             if (T) { const dx = T[0] - E0[0], dy = T[1] - E0[1], dd = Math.hypot(dx, dy) || 1; args.gaze = [dx / dd * 0.85 * (args.face === 'left' ? -1 : 1), dy / dd * 0.6]; }
           }
           c.enter(kin, [x - s, y - s, 2 * s, 2 * s], () => c.icon(a.icon || 'dot', { x, y, s, sx: vm.sx, sy: vm.sy, role: a.role, p: q.p, rot, alpha, heat: q.heat, seed: a.seed ?? i + 3, args, k: vm.reveal, z: o.z }));
+          // Vòng 28 (WP-6 #6): actor `ground: true` (hoặc id/icon='ground') kéo kín xuống tận mép dưới khung (hết dải nổi lơ lửng)
+          if (a.ground || id === 'ground' || a.icon === 'ground') {
+            const gTop = Math.min(c.H, Math.max(0, y + s * 0.45));
+            if (gTop < c.H - 1) {
+              g.save();
+              g.globalAlpha = Math.max(0.4, alpha * 0.92);
+              g.fillStyle = c.col(a.role || 'dim');
+              g.fillRect(0, gTop, c.W, c.H - gTop + 2);
+              g.restore();
+            }
+          }
           if (a.hold && AN[id] && kin > 0.3) {          // đạo cụ cầm tay (thú: ngậm ở miệng)
             const hp = pick(AN[id], ACT[id].rig ? 'hand' : 'right');
             c.icon(a.hold, { x: hp[0] + s * 0.06 * (args.face === 'left' ? -1 : 1), y: hp[1] - s * 0.1, s: s * 0.2 * (a.hold_size || 1), role: a.hold_role, rot: rot * 0.5, alpha, seed: i + 41, p: q.p });
@@ -1843,12 +1854,28 @@ function scene(c0, P) {
       lensList.forEach((L, Li) => placed.push(...drawLens(c, L, ref, u, uf, yb, lensSide(c, Li, yb))));       // vòng 22: nhãn không chồng nhau — nhãn sau né nhãn trước (dời xuống/lên)
       const minYOf = (l) => Math.max(c.A.top + 70, yb + (l.tag ? 76 : 48));
       labs.forEach((l, li) => { if (!l.bubble) chooseSpot(c, li, yb, minYOf(l)); });   // vòng 23: chọn chỗ cho MỌI nhãn theo thứ tự (kể cả nhãn chưa hiện)
+      // Vòng 28 (WP-6 #4): nhãn có `at: "alias_zero"` / `u: "alias_zero"` tự tính đúng thời điểm spin_loop chạm ngưỡng wagon-wheel aliasing
+      const resolveLabelU = (l) => {
+        const raw = l.at === 'alias_zero' ? 'alias_zero' : l.u;
+        if (raw !== 'alias_zero') return l.u ?? 0.2;
+        const target = (l.of && acts.find((a) => a.id === l.of)) || acts.find((a) => (a.do || []).some((d) => d.verb === 'spin_loop'));
+        const sp = target && (target.do || []).find((d) => d.verb === 'spin_loop');
+        if (!sp || !sp.args) return 0.5;
+        const r0 = Number(sp.args.rpm ?? 10), r1 = Number(sp.args.rpm_to ?? r0), hold = Number(sp.args.hold_at ?? 0), ramp = Math.max(0.01, Number(sp.args.ramp ?? 4));
+        const spokes = Number(l.spokes ?? sp.args.spokes ?? 5), targetRpm = (c.FPS * 60) / Math.max(1, spokes);
+        const durSec = N / Math.max(1, c.FPS);
+        if (r1 !== r0 && ((r0 <= targetRpm && targetRpm <= r1) || (r1 <= targetRpm && targetRpm <= r0))) {
+          const tHit = hold + ramp * ((targetRpm - r0) / (r1 - r0));
+          return c.clamp(tHit / Math.max(0.1, durSec));
+        }
+        return c.clamp((hold + ramp * 0.5) / Math.max(0.1, durSec));
+      };
       for (let li = 0; li < labs.length; li++) {
         const l = labs[li];
         const A = l.of && ref(l.of);
         // vòng 26: k = nhịp viết chữ (vào/ra); fa = độ mờ (camera phóng sâu, neo ra ngoài khung) — trước đây fa nhân vào k
         // nên chữ bị CỤT ("rep 12" → "rep 1", "full turn" → "FULL T") thay vì mờ đi
-        const k = c.k(uf(l.u ?? 0.2), 8, false) * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
+        const k = c.k(uf(resolveLabelU(l)), 8, false) * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
         let fa = kz;
         if (k <= 0 || fa <= 0.01) continue;
         if (l.bubble && A) { bubble(c, l, A, k * fa, yb); continue; }

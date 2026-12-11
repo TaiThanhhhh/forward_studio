@@ -56,7 +56,7 @@ export const PLANS = ['quad', 'bird', 'fish', 'frog', 'biped', 'human'];
 // bộ phận đó → lùi theo PART_FALLBACK cho tới 'center' (mọi bộ xương đều có). Neo = [x, y, r] trong toạ độ đơn vị.
 export const PARTS = ['head', 'eye', 'brain', 'mouth', 'ear', 'nose', 'neck', 'chest', 'heart', 'lungs', 'belly', 'stomach', 'hand', 'hand_far', 'foot', 'foot_far', 'back', 'tail', 'wing', 'center', 'top',
   'knee', 'knee_far', 'thigh', 'calf', 'heel', 'ankle', 'sole', 'sole_far', 'elbow', 'elbow_far', 'shoulder', 'arm', 'liver', 'spine', 'hip'];
-export const ORGANS = ['brain', 'heart', 'lungs', 'stomach', 'skeleton', 'liver', 'spine', 'muscles', 'vessels', 'fuel'];
+export const ORGANS = ['brain', 'heart', 'lungs', 'stomach', 'skeleton', 'liver', 'spine', 'muscles', 'vessels', 'fuel', 'skull', 'inner_ear'];
 const PART_FALLBACK = { knee: 'foot', knee_far: 'knee', thigh: 'center', calf: 'foot', heel: 'foot', ankle: 'foot', sole: 'foot', sole_far: 'sole', elbow: 'hand', elbow_far: 'elbow',
   shoulder: 'chest', arm: 'hand', liver: 'belly', spine: 'back', hip: 'center', eye: 'head', brain: 'head', mouth: 'head', ear: 'head', nose: 'mouth', top: 'head', head: 'center', neck: 'chest', heart: 'chest', lungs: 'chest', chest: 'center', stomach: 'belly', belly: 'center', hand: 'mouth', hand_far: 'hand', foot: 'center', foot_far: 'foot', back: 'center', tail: 'back', wing: 'back' };
 /** [x, y, r] của bộ phận (lùi theo PART_FALLBACK nếu loài không có). */
@@ -75,7 +75,7 @@ export function strideOf(name, action) {
   if (S.plan === 'bird') return run ? 0.7 : 0.45;
   return 1.2;
 }
-export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift'];
+export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip'];
 export const EXPRS = ['neutral', 'happy', 'sad', 'angry', 'shock', 'sleepy', 'sniff', 'love'];
 export const HAIRS = ['short', 'long', 'bun', 'curly', 'cap', 'bald', 'pony', 'afro', 'buzz', 'helmet'];
 export const OUTFITS = ['singlet', 'tank', 'tee', 'jersey', 'hoodie', 'shirt', 'labcoat'];

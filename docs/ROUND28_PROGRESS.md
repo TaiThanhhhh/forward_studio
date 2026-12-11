@@ -17,7 +17,7 @@
 | **WP-R** | Engine thứ năm Remotion (`engines/remotion/`, `adapter.py`, `kinetic_words`, `lift3d`, ≥ 3 thẻ công thức Apache-2.0, `rights/ledger.json`) | ✅ Xong (12/12/2026) | `tsc --noEmit` 0 lỗi · `ruff` 0 lỗi · `test_remotion_engine` 6/6 OK · `doctor` 0 FAIL · `smoke remotion` exit 0 · 30f `kinetic_words` = **0.258 s/f** · `qa/round28/wp-r/remotion-beats.jpg` | xem git log |
 | **WP-5a** | Video 55–60 s (profile `long`, ≤ 3 thế giới, phân hạng A/B/C, stage `animatic`, `dispose()`, đồng nhất ánh sáng/ống kính) | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 16/16 OK · `retention.long_gate_check` + `cinema_lint` `[M1]`–`[M4]` + `disposeScene` / `renderer.info.memory` + `--animatic` (exit 13) | xem git log |
 | **WP-5b** | Style `motion` block, `--sample` (hook có tiếng + tờ tiếp xúc 3×4), `scripts/contact_sheet.py` | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 17/17 OK · 84 `styles/*.json` có khối `motion` + đã sinh lại `styles/*.md` | xem git log |
-| **WP-6** | Backlog vòng 27 (#1, #2, #4, #5, #6, #7) | ⬜ Chưa | — | — |
+| **WP-6** | Backlog vòng 27 (#1, #2, #4, #5, #6, #7) | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_motion_lib` + `test_round27`: 41/41 OK | xem git log |
 | **DỪNG 2** | Một video 30 s hoàn chỉnh có giọng Edge + chữ khớp từng từ — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
 | **WP-7** | Benchmark A/B (`bench-tire-hairs`, bài 2 băng trơn, bài 3 55–60 s) + `qa/round28/ab.mp4` + chấm mù (đóng vai `harsh-viewer`) | ⬜ Chưa | — | — |
 | **WP-8** | Cập nhật SKILL, brief, CLAUDE.md, HUONG_DAN, CHANGELOG (4.8.0), DECISIONS, STYLE_AUDIT, ARCHITECTURE, `docs/ROUND28_REPORT.md` | ⬜ Chưa | — | — |
@@ -86,3 +86,11 @@
 ### WP-5b (12/12/2026)
 - Bổ sung khối `motion` (`ease_family`, `stagger_sec`, `camera_pref`, `default_light_rig`, `bloom_fog`, `accent_colors_max`) cho toàn bộ 84 file `styles/*.json` + cập nhật `vidlib/styles.py` (`card_md`) và chạy `python studio.py styles --cards` sinh lại `styles/*.md`.
 - Tạo `scripts/contact_sheet.py` (tờ tiếp xúc 3×4 / 12 khung hình kèm mốc giây cho `harsh-viewer` giảm token), thêm cờ `--sample` cho `scripts/style_compare.py` (so nhanh shot hook ≤ 6 s trên nhiều style), giữ nguyên luồng `--look-ok`. `ruff` 0 lỗi, `test_round28` 17/17 OK.
+
+### WP-6 (12/12/2026)
+- (#1) `engines/html/rig2d.js` + `rig_human.js`: thêm 6 động tác (`crunch`, `leg_ext`, `plug_ears`, `talk`, `skate`, `slip`), 2 cơ quan (`skull`, `inner_ear`), giữ sắc da khi x-ray (`fade` giảm mờ da 0.36× thay vì 0.66×).
+- (#2) `vidlib/retention.py`: thêm `hook_motion_check` chặn hook khi nhân vật 2D chỉ đứng/thở mà lời có động từ vận động.
+- (#4) `lib/motion/motion.js` + `verbs.py` + `engines/html/beats.js`: thêm `hold_at` và `rpm_keys` cho `spin_loop` (khớp đối chiếu JS↔Python) + nhãn `at: "alias_zero"` tự tính đúng frame aliasing.
+- (#5) `vidlib/tts.py` + `vidlib/voices.py` + `config/voice.json`: trần tốc độ lời **2.8 từ/giây** cho Edge TTS + nghỉ tối thiểu **0.3 s** trước twist/payoff.
+- (#6) `engines/html/beats.js`: actor `ground` kéo kín xuống tận mép dưới khung.
+- (#7) `vidlib/motiongate.py` + `config/channel.json`: nâng ngưỡng cảnh báo vàng `motion_yellow = 0.10` (< 10% khung chuyển động nhanh trả `None` → vàng thật trên cổng QA). `ruff` 0 lỗi, 41/41 test OK.

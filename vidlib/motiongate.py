@@ -51,14 +51,14 @@ def brightness_verdict(m):
 
 
 def verdict(m):
-    """(nhãn, đạt?) — đỏ → không đạt; vàng → đạt kèm cảnh báo."""
+    """(nhãn, đạt?) — đỏ → không đạt (False); vàng (< 10% khung chuyển động nhanh) → cảnh báo (None); xanh → True."""
     q = channel().get("qa", {})
-    red, yellow = float(q.get("motion_red", 0.035)), float(q.get("motion_yellow", 0.06))
+    red, yellow = float(q.get("motion_red", 0.045)), float(q.get("motion_yellow", 0.10))
     r = m["rapid"]
     if m.get("still", 0) > 0.25:
         return f"{m['still']:.0%} cặp khung đứng yên — như slide", False
     if r < red:
         return f"{r:.1%} — như slide (< {red:.1%})", False
     if r < yellow:
-        return f"{r:.1%} — hơi tĩnh (< {yellow:.1%})", True
+        return f"{r:.1%} — hơi tĩnh (< {yellow:.0%})", None
     return f"{r:.1%}", True
