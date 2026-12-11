@@ -300,10 +300,12 @@ def validate(sb):
         from . import textfx  # noqa: PLC0415 — chữ trong cảnh: behavior/anchor/layer/vật tham chiếu hợp lệ
         errs += textfx.validate_fx(s, textfx.shot_objects(sb, s))
         if s.get("code") and s["code"].get("scene"):
+            from engines import adapter  # noqa: PLC0415
+
             from . import codeshot  # noqa: PLC0415
             eng = s["code"].get("engine")
-            if eng and eng not in ("three", "html", "manim", "board"):
-                errs.append(f"{tag}: code.engine '{eng}' không hợp lệ (three|html|manim|board).")
+            if eng and eng not in adapter.ENGINE_NAMES:
+                errs.append(f"{tag}: code.engine '{eng}' không hợp lệ ({'|'.join(adapter.ENGINE_NAMES)}).")
             else:
                 eng = codeshot.engine_of(s, sb.get("style_resolved") or sb.get("style"))
                 if s["code"]["scene"] not in codeshot.scenes(eng):

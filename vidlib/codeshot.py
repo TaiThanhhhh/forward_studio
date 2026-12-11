@@ -56,29 +56,41 @@ def _looks_html(scene, params):
 
 
 def engine_of(shot, style=None):
-    """Engine dựng một shot code: `code.engine` tường minh → engine đó; không ghi → three nếu cảnh có trong
-    engines/three/scenes, ngược lại engine của style (`code_engine` trong styles/<style>.json); beat mà engine đó không
-    có → html. Cảnh trùng tên ở three và html (scale, outro) → theo params (xem _looks_html)."""
+    """Engine dựng một shot code: `code.engine` tường minh → engine đó (riêng `remotion` tự rơi về `html` nếu thiếu
+    Node/remotion hoặc beat không có trong Remotion); không ghi → three nếu cảnh có trong engines/three/scenes, ngược
+    lại engine của style (`code_engine` trong styles/<style>.json); beat mà engine đó không có → html."""
+    from engines import remotion as rem_eng  # noqa: PLC0415
+
     c = shot.get("code") or {}
+    sc = c.get("scene")
     e = c.get("engine")
+    if e == "remotion":
+        if rem_eng.available() and sc in scenes("remotion"):
+            return "remotion"
+        return "html" if sc in scenes("html") else "remotion"
     if e in adapter.ENGINE_NAMES:
         return e
-    sc = c.get("scene")
     if not sc:
         return None
     pref = None
     if style and style != "auto":
         with contextlib.suppress(Exception):
             pref = textstyle.load_style(style).get("code_engine")
-    if pref in ("html", "manim"):                     # style dựng bằng engine mới: beat trùng tên (outro, scale) thuộc về nó
+    if pref == "remotion" and rem_eng.available() and sc in scenes("remotion"):
+        return "remotion"
+    if pref in ("html", "manim", "remotion"):         # style dựng bằng engine mới: beat trùng tên (outro, scale) thuộc về nó
         for cand in (pref, "html"):
+            if cand == "remotion" and not rem_eng.available():
+                continue
             if sc in scenes(cand):
                 return cand
     if sc in scenes("three"):
         if sc in scenes("html") and _looks_html(sc, c.get("params") or {}):
             return "html"                             # video trộn engine: `scale` kiểu thang kích thước (items) là html
         return "three"
-    for cand in ("html", "manim"):
+    for cand in ("html", "manim", "remotion"):
+        if cand == "remotion" and not rem_eng.available():
+            continue
         if sc in scenes(cand):
             return cand
     return "three"
@@ -266,7 +278,7 @@ def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word
     return adapter.get(spec.engine).job(spec)
 
 
-SPINE_ENGINES = ("html", "manim")
+SPINE_ENGINES = ("html", "manim", "remotion")
 
 
 def take_shot(sb, shot, segs):

@@ -243,6 +243,46 @@ CASES = {
             ),
         ],
     },
+    "remotion": {
+        "style": "cinema3d-night",
+        "cover": "TIRE HAIRS?",
+        "shots": [
+            shot(
+                "C01",
+                "hook",
+                2.2,
+                "Why do new tires have tiny hairs that escaped the mold?",
+                anchor_word="escaped",
+                mode="code",
+                code={
+                    "engine": "remotion",
+                    "scene": "kinetic_words",
+                    "params": {
+                        "kicker": "MOLD VENT",
+                        "weight_split": [["that", "light"], ["escaped.", "bold"]],
+                    },
+                },
+            ),
+            shot(
+                "C02",
+                "twist",
+                2.4,
+                "They are not for grip at all — they are mold vents.",
+                anchor_word="vents",
+                mode="code",
+                code={
+                    "engine": "remotion",
+                    "scene": "lift3d",
+                    "params": {
+                        "badge": "THE TWIST",
+                        "title": "Not for grip —",
+                        "highlight": "vent escape.",
+                        "at": {"word": "vents"},
+                    },
+                },
+            ),
+        ],
+    },
 }
 
 

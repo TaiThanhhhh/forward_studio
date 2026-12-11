@@ -1,0 +1,20 @@
+{
+  "name": "forward-studio-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fifth code-shot engine for forward_studio (D-028-0): word-synced kinetic typography, 2.5D CSS-3D lifts, and motion recipe cards.",
+  "scripts": {
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.286",
+    "@remotion/renderer": "4.0.286",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.286"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "typescript": "5.7.3"
+  }
+}

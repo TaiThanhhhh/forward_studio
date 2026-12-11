@@ -169,6 +169,27 @@ def bench_hyperframes(frames=90, beat="drop", style="hud-black"):
     }
 
 
+def bench_remotion(frames=60, beat="kinetic_words", style="cinema3d-night"):
+    from engines import remotion as rem  # noqa: PLC0415
+
+    if not rem.available():
+        return None
+    eng = adapter.get("remotion")
+    spec = adapter.ShotSpec(
+        sid="PERF_REMOTION",
+        engine="remotion",
+        scene=beat,
+        params={"weight_split": [["that", "light"], ["escaped.", "bold"]]},
+        frames=frames,
+        style=style,
+        work=os.path.join(TEST, "work", "code", "PERF_REMOTION"),
+    )
+    job = eng.job(spec)
+    shutil.rmtree(os.path.join(spec.work, "frames"), ignore_errors=True)
+    return {"beat": beat, "style": style, "frames": frames,
+            **eng.render(job, os.path.join(spec.work, "frames"), log=lambda m: None)}
+
+
 def perf_engines(frames=90):
     from .tools import _cpu, write_perf_md  # noqa: PLC0415
 
@@ -176,6 +197,7 @@ def perf_engines(frames=90):
         "meta": {"date": f"{datetime.date.today():%d/%m/%Y}", "cpu": _cpu(), "cores": os.cpu_count() or 2, "frames": frames},
         "html": bench_html(frames),
         "manim": bench_manim(frames),
+        "remotion": bench_remotion(min(frames, 60)),
         "hyperframes": bench_hyperframes(frames),
     }
     with open(os.path.join(ROOT, "docs", "perf_engines.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -204,8 +226,16 @@ def perf_section():
         f"| html (harness của tool: Playwright + Edge) | {r['workers']} | {r['sec']} | {r['sec_per_frame']} |"
         for r in h["rows"]
     ]
+    rem = d.get("remotion")
     L += [
         f"| manim CE (Cairo, 1 tiến trình; beat `{mn['beat']}`) | 1 | {mn['sec']} | {mn['sec_per_frame']} |",
+    ]
+    if rem:
+        L.append(
+            f"| remotion (Chromium headless; beat `{rem['beat']}`, {rem['frames']}f) | {rem.get('workers', 2)} "
+            f"| {rem['sec']} | {rem['sec_per_frame']} |"
+        )
+    L += [
         "",
         f"- html nhanh nhất: {best['workers']} worker → **{best['sec_per_frame']} s/frame**. Canvas 2D chạy trên CPU của tiến trình "
         "trình duyệt, nhưng shot ngắn (60–150 frame) thì thời gian mở trình duyệt chiếm phần lớn → ít worker nhanh hơn. "

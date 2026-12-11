@@ -348,6 +348,7 @@
     "_doc": "Engine code-shot (three.js trong Edge/Chromium headless). Đo trên máy này (docs/PERF.md): GPU rời + 2 worker nhanh nhất (~0.03 s/frame); nhiều worker hơn chỉ tranh GPU. gpu: high (ép card rời, không có thì dùng card sẵn) | auto | off (swiftshader CPU). workers 0 = 2.",
     "browser_channel": "msedge",
     "workers": 0,
+    "remotion_workers": 2,
     "gpu": "high",
     "resume": true,
     "jpeg_quality": 0.95

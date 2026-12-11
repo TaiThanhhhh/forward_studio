@@ -8,7 +8,8 @@
     "atlas_commercial": "pending",
     "cartoon_short_kit_license": "unknown",
     "brand_avatar_origin": "unknown",
-    "edge_tts": "unknown"
+    "edge_tts": "unknown",
+    "remotion_license": "pending"
   },
   "assets": [
     {
@@ -339,6 +340,14 @@
       "license": "không có giấy phép thương mại công khai cho cách gọi này",
       "commercial": "decision:edge_tts",
       "note": "dịch vụ đọc to của trình duyệt Edge, không phải API thương mại (Azure Speech mới có điều khoản thương mại) — chủ kênh tự quyết; an toàn nhất: lồng tiếng lại bằng ElevenLabs gói trả phí (`--tts-force`) trước khi bật kiếm tiền"
+    },
+    {
+      "id": "lib:remotion",
+      "path": "engines/remotion/",
+      "source": "remotion-dev/remotion (D-028-0)",
+      "license": "Remotion License (miễn phí cá nhân / tổ chức ≤ 3 người; công ty > 3 người cần license trả phí)",
+      "commercial": "decision:remotion_license",
+      "note": "chờ chủ kênh xác nhận quy mô (≤ 3 người → đổi decisions.remotion_license thành yes; không tự mua/đăng ký)"
     }
   ]
 }

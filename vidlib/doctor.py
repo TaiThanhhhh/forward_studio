@@ -46,6 +46,7 @@ def checks(browser=True):
     out.append(_row("OK" if enc else "FAIL", "ffmpeg có libx264", "có" if enc else "thiếu libx264"))
     if browser:
         out.append(_browser())
+    out.extend(_remotion())
     from . import ocr  # noqa: PLC0415
     out.append(_row("OK" if ocr.available() else "WARN", "Tesseract + tessdata (OCR trong QA)",
                     ocr.tesseract() or "không có → QA bỏ kiểm OCR (cài Tesseract-OCR)"))
@@ -99,6 +100,32 @@ def _browser():
     except Exception as e:  # noqa: BLE001
         return _row("FAIL", "Trình duyệt headless (Edge/Chromium cho engine three/html)",
                     str(e).splitlines()[0][:120] + " — cài Microsoft Edge hoặc: python -m playwright install chromium")
+
+
+def _remotion():
+    """Kiểm Node ≥ 22, `engines/remotion/node_modules`, và trình duyệt cho engine Remotion (WP-R)."""
+    from engines import remotion as rem  # noqa: PLC0415
+
+    nv = rem.node_version()
+    rows = []
+    rows.append(_row(
+        "OK" if (nv and nv[0] >= 22) else "WARN",
+        "Node.js ≥ 22 (engine remotion)",
+        f"v{nv[0]}.{nv[1]}.{nv[2]}" if nv else "chưa có → shot remotion tự rơi về html",
+    ))
+    nm_ok = os.path.exists(rem.CLI_JS)
+    rows.append(_row(
+        "OK" if nm_ok else "WARN",
+        "Remotion cục bộ (engines/remotion/node_modules)",
+        "đã cài" if nm_ok else "chưa cài — chạy: cd engines/remotion && npm ci",
+    ))
+    bexe = rem.browser_executable()
+    rows.append(_row(
+        "OK" if bexe else "WARN",
+        "Trình duyệt cho Remotion",
+        bexe or "chưa thấy Edge/Chrome — Remotion sẽ tự dùng headless shell",
+    ))
+    return rows
 
 
 def _fonts():

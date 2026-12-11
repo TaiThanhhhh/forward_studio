@@ -52,3 +52,8 @@ vendor/3d-style-atlas/cards/
 # vòng 10: kho mô hình 3D glTF & SVG thư viện (dựng lại bằng `studio.py assets fetch`)
 assets/lib/3d/
 assets/lib/svg/phosphor/
+
+# vòng 28 (WP-R, D-028-0): engine Remotion — cài cục bộ trong engines/remotion/
+engines/remotion/node_modules/
+engines/remotion/out/
+engines/remotion/public/fonts/

@@ -93,7 +93,7 @@ class TestHtmlEngine(unittest.TestCase):
 
 class TestAdapter(unittest.TestCase):
     def test_four_engines_one_interface(self):
-        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "manim", "board"})
+        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "manim", "board", "remotion"})
         for name in adapter.ENGINE_NAMES:
             e = adapter.get(name)
             for attr in ("scenes", "rev", "job", "render", "meta", "text_crops"):
@@ -101,7 +101,7 @@ class TestAdapter(unittest.TestCase):
             self.assertTrue(e.scenes())
             self.assertRegex(e.rev(), r"^[0-9a-f]{12}$")
         with self.assertRaises(ValueError):
-            adapter.get("remotion")
+            adapter.get("unknown_engine")
 
     def test_engine_of_follows_style_then_falls_back(self):
         sh = lambda sc, **kw: {"id": "C01", "code": {"scene": sc, **kw}}  # noqa: E731
