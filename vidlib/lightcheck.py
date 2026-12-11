@@ -189,3 +189,45 @@ def verdict(m):
     if issues:
         return ("; ".join(issues) + f" — ({summary})", False)
     return (f"đạt — {summary}", True)
+
+
+def measure_shot_consistency(mp4_path, segments):
+    """Vòng 28 (WP-5a): đo lệch độ sáng trung bình và nhiệt màu (R/B) giữa các shot liền nhau."""
+    import subprocess  # noqa: PLC0415
+
+    if not segments or len(segments) < 2:
+        return None
+    w, h = 160, 284
+    stats = []
+    for seg in segments:
+        if seg.get("sid") == "OUTRO":
+            continue
+        t_mid = (float(seg.get("start_f", 0)) + float(seg.get("n", 30)) * 0.5) / 30.0
+        raw = subprocess.run(
+            [ffbin("ffmpeg"), "-v", "error", "-ss", f"{t_mid:.3f}", "-i", mp4_path,
+             "-frames:v", "1", "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            capture_output=True,
+        ).stdout
+        if len(raw) < w * h * 3:
+            continue
+        arr = np.frombuffer(raw[:w * h * 3], np.uint8).reshape(h, w, 3).astype(np.float32)
+        luma = float(np.mean(0.2126 * arr[..., 0] + 0.7152 * arr[..., 1] + 0.0722 * arr[..., 2]))
+        lit = arr[(arr.max(axis=-1) > 18)]
+        warmth = float(np.mean((lit[:, 0] - lit[:, 2]) / (lit.sum(axis=-1) + 1.0))) if len(lit) >= 20 else 0.0
+        stats.append({"sid": seg["sid"], "luma": round(luma, 1), "warmth": round(warmth, 3)})
+    jumps = []
+    for a, b in zip(stats, stats[1:]):
+        dl = abs(b["luma"] - a["luma"])
+        dw = abs(b["warmth"] - a["warmth"])
+        if dl > 55.0 or dw > 0.35:
+            jumps.append({"pair": f"{a['sid']}→{b['sid']}", "dluma": round(dl, 1), "dwarmth": round(dw, 3)})
+    return {"shots": stats, "jumps": jumps, "ok": not jumps}
+
+
+def consistency_verdict(c):
+    if not c:
+        return ("không đủ shot", None)
+    if c.get("jumps"):
+        top = ", ".join(f"{j['pair']} (ΔL={j['dluma']}, ΔT={j['dwarmth']})" for j in c["jumps"][:3])
+        return (f"{len(c['jumps'])} cặp shot nhảy sáng/nhiệt màu: {top}", None)
+    return (f"đồng nhất ({len(c['shots'])} shot)", True)

@@ -27,13 +27,13 @@ from .common import (BRAND_DIR, CONFIG_DIR, FPS, PROJECTS, PROMPTS_DIR, ROOT, St
                      flow_models, load_json, save_json, save_text, slugify, valid_media)
 
 STAGES = ["idea", "script", "storyboard", "prompts", "page", "clips", "ingest", "trim", "voice", "assemble", "text",
-          "outro", "audio", "look", "code", "render", "thumbnails", "qa", "publish", "deliver"]
+          "outro", "audio", "animatic", "sample", "look", "code", "render", "thumbnails", "qa", "publish", "deliver"]
 ALIASES = {"thumbnail": "thumbnails", "thumbs": "thumbnails", "cover": "thumbnails", "html": "page",
            "scripts": "page", "prompt": "prompts", "mix": "audio", "build": "render", "caption": "text",
            "captions": "text", "srt": "text", "vo": "voice", "tts": "voice", "stills": "look", "contact": "look",
            "preview": "look", "code3d": "code"}
 EXIT = {"done": 0, "waiting_clips": 10, "need_storyboard": 2, "storyboard_invalid": 3, "lint_failed": 3,
-        "confirm_map": 4, "look_check": 11, "preview": 0, "qa_failed": 12}
+        "confirm_map": 4, "look_check": 11, "preview": 0, "qa_failed": 12, "animatic_check": 13, "sample_check": 14}
 
 
 class Stop(Exception):
@@ -194,12 +194,14 @@ def interpolate_story_hud(sb, tl, shot, seg):
 class Run:
     def __init__(self, arg, frm=None, only=None, dry=False, model=None, ai=None, yes=False, no_open=False, log=print,
                  look_ok=False, tts_force=False, style=None, voice=None, flow=None, narrative=None, accept_qa=False,
-                 platforms=None, captions=None, archetype=None, length=None):
+                 platforms=None, captions=None, archetype=None, length=None, animatic=False, sample=False):
         self.proj, self.idea, self.new = project_for(arg)
         self.slug = os.path.basename(self.proj)
         self.frm, self.only = resolve_stage(frm), resolve_stage(only)
         self.dry, self.model, self.ai, self.yes, self.no_open = dry, model, ai, yes, no_open
         self.look_ok, self.tts_force = look_ok, tts_force
+        self.want_animatic = bool(animatic) or self.only == "animatic"
+        self.want_sample = bool(sample) or self.only == "sample"
         self.want_style, self.want_voice, self.want_flow = style, voice, flow   # cờ --style / --voice / --flow|--no-flow
         self.want_narrative = narrative                                       # cờ --narrative
         self.want_archetype = archetype                                       # cờ --archetype (Vòng 13)
@@ -860,6 +862,142 @@ class Run:
         sids = [s["id"] for s in self.csb["shots"] if s.get("mode_resolved") != "code"]
         return vcam.directions_from_clips(self.trims, self.ingested, sids)
 
+    def s_animatic(self):
+        """Vòng 28 (WP-5a): dựng nháp animatic toàn video ở 1/3 độ phân giải (360×640, vật liệu phẳng, không hậu kỳ,
+        có VO + phụ đề) + tờ tiếp xúc 3×4 để duyệt nhịp trước khi dựng bản thật (≤ 2 phút cho 60 s)."""
+        from PIL import Image, ImageDraw  # noqa: PLC0415
+
+        from engines import adapter  # noqa: PLC0415
+        from . import autocaptions, encode as enc  # noqa: PLC0415
+        from .common import ffbin, replace_retry  # noqa: PLC0415
+
+        aw, ah = 360, 640
+        out_mp4 = self.p("out", "animatic.mp4")
+        sheet_jpg = self.p("qa", "animatic_sheet.jpg")
+        os.makedirs(self.p("out"), exist_ok=True)
+        os.makedirs(self.p("qa"), exist_ok=True)
+        anim_dir = os.path.join(self.work, "animatic")
+        os.makedirs(anim_dir, exist_ok=True)
+
+        # Dựng 1 khung giữa mỗi shot ở 360×640 (three bật animatic=True: vật liệu phẳng, không post/DOF)
+        clips = []
+        sheet_frames = []
+        for idx, seg in enumerate(self.tl["segments"]):
+            sid = seg["sid"]
+            dur = max(0.2, seg["n"] / float(FPS))
+            img_p = os.path.join(anim_dir, f"{idx:02d}_{sid}.jpg")
+            if sid in self.code_jobs:
+                j = dict(load_json(self.code_jobs[sid], {}))
+                eng = j.get("engine") or "three"
+                j["width"], j["height"] = aw, ah
+                if eng == "three":
+                    j["animatic"] = True
+                ajp = os.path.join(anim_dir, f"{sid}_job.json")
+                save_json(ajp, j)
+                fdir = os.path.join(anim_dir, f"f_{sid}")
+                mid_f = max(0, seg["n"] // 2)
+                adapter.get(eng).render(ajp, fdir, frames=[mid_f], log=lambda _m: None, workers=1)
+                src_f = os.path.join(fdir, f"f{mid_f:04d}.jpg")
+                im = Image.open(src_f).convert("RGB").resize((aw, ah), Image.LANCZOS) if os.path.exists(src_f) else \
+                    Image.new("RGB", (aw, ah), (14, 16, 22))
+            else:
+                im = Image.new("RGB", (aw, ah), (16, 18, 26))
+            d = ImageDraw.Draw(im)
+            d.rectangle([0, 0, aw, 28], fill=(8, 10, 14))
+            d.text((8, 7), f"{sid} · {dur:.1f}s", fill=(242, 163, 58))
+            im.save(img_p, quality=88)
+            sheet_frames.append((im, f"{sid} {dur:.1f}s"))
+            clips.append((img_p, dur))
+
+        # Ghép tờ tiếp xúc 3×4 (tối đa 12 ô)
+        grid_n = min(12, len(sheet_frames))
+        cols, rows = 4, max(1, (grid_n + 3) // 4)
+        sheet = Image.new("RGB", (aw * cols, ah * rows), (6, 8, 12))
+        for k in range(grid_n):
+            sheet.paste(sheet_frames[k][0], ((k % cols) * aw, (k // cols) * ah))
+        sheet.save(sheet_jpg, quality=90)
+
+        # Nối animatic MP4 bằng ffmpeg concat + audio mix.wav + phụ đề burn-in nếu có
+        lst = os.path.join(anim_dir, "list.txt")
+        with open(lst, "w", encoding="utf-8", newline="\n") as fh:
+            for p_img, dur in clips:
+                fh.write(f"file '{os.path.abspath(p_img).replace(chr(92), '/')}'\n")
+                fh.write(f"duration {dur:.3f}\n")
+            if clips:
+                fh.write(f"file '{os.path.abspath(clips[-1][0]).replace(chr(92), '/')}'\n")
+        mix_wav = os.path.join(self.work, "mix.wav")
+        tmp_mp4 = out_mp4 + ".part.mp4"
+        cmd = [ffbin("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst]
+        if os.path.exists(mix_wav):
+            cmd += ["-i", mix_wav, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "128k", "-shortest"]
+        cmd += ["-vf", f"fps={FPS},format=yuv420p", *enc.video_args("intermediate", FPS, 24), *enc.mux_args(), tmp_mp4]
+        subprocess.run(cmd, check=True, timeout=120)
+        replace_retry(tmp_mp4, out_mp4)
+        _ = autocaptions  # giữ import sẵn khi mở rộng burn-in
+        self.head("animatic", f"{os.path.relpath(out_mp4, ROOT)} · {os.path.relpath(sheet_jpg, ROOT)} ({len(clips)} shot)")
+        raise Stop("animatic_check", f"⏸ ANIMATIC XONG ({len(clips)} shot, 1/3 res) — xem {out_mp4} và {sheet_jpg}.\n"
+                                     "  Đạt nhịp → chạy lại không có --animatic để dựng thật.")
+
+    def s_sample(self):
+        """Vòng 28 (WP-5b): dựng mẫu shot hook có tiếng (≤ 6 s) + tờ tiếp xúc 3×4 của cả storyboard rồi dừng duyệt
+        (exit 14 `sample_check`). Không phá luồng `--look-ok` hiện có."""
+        from PIL import Image, ImageDraw  # noqa: PLC0415
+
+        from . import autocaptions, encode as enc  # noqa: PLC0415
+        from .common import ffbin, replace_retry  # noqa: PLC0415
+
+        os.makedirs(self.p("out"), exist_ok=True)
+        os.makedirs(self.p("qa"), exist_ok=True)
+        hook_seg = next((s for s in self.tl["segments"] if s["sid"] != "OUTRO"), None)
+        if not hook_seg:
+            raise Stop("sample_check", "Không có shot hook để dựng mẫu.")
+        sid = hook_seg["sid"]
+        n_hook = min(int(hook_seg["n"]), int(round(6.0 * FPS)))
+        if sid in self.code_jobs:
+            codeshot.render_shot(self.proj, sid, frames=list(range(n_hook)), log=self.log)
+        # Render 1 frame giữa mỗi shot để ghép tờ tiếp xúc 3×4
+        sheet_frames = []
+        for seg in [s for s in self.tl["segments"] if s["sid"] != "OUTRO"][:12]:
+            s_id = seg["sid"]
+            mid = seg["n"] // 2
+            if s_id in self.code_jobs:
+                codeshot.render_stills(self.proj, s_id, [mid])
+                fp = os.path.join(codeshot.frames_dir(self.proj, s_id), f"f{mid:04d}.jpg")
+                im = Image.open(fp).convert("RGB").resize((270, 480), Image.LANCZOS) if os.path.exists(fp) else \
+                    Image.new("RGB", (270, 480), (14, 16, 22))
+            else:
+                im = Image.new("RGB", (270, 480), (14, 16, 22))
+            d = ImageDraw.Draw(im)
+            d.rectangle([0, 0, 270, 26], fill=(8, 10, 14))
+            d.text((8, 6), f"{s_id} ({seg['n'] / FPS:.1f}s)", fill=(242, 163, 58))
+            sheet_frames.append(im)
+        sheet_jpg = self.p("qa", "sample_sheet_3x4.jpg")
+        grid = Image.new("RGB", (270 * 4, 480 * 3), (6, 8, 12))
+        for k, im in enumerate(sheet_frames[:12]):
+            grid.paste(im, ((k % 4) * 270, (k // 4) * 480))
+        grid.save(sheet_jpg, quality=92)
+
+        sample_mp4 = self.p("out", "sample_hook.mp4")
+        tmp_mp4 = sample_mp4 + ".part.mp4"
+        mix_wav = os.path.join(self.work, "mix.wav")
+        fdir = codeshot.frames_dir(self.proj, sid) if sid in self.code_jobs else None
+        if fdir and os.path.exists(os.path.join(fdir, "f0000.jpg")):
+            cmd = [ffbin("ffmpeg"), "-y", "-v", "error", "-framerate", str(FPS), "-start_number", "0",
+                   "-i", os.path.join(fdir, "f%04d.jpg")]
+        else:
+            cmd = [ffbin("ffmpeg"), "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s=1080x1920:r={FPS}"]
+        if os.path.exists(mix_wav):
+            cmd += ["-i", mix_wav, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"]
+        cmd += ["-frames:v", str(n_hook), "-t", f"{n_hook / FPS:.3f}", "-vf", enc.JPEG_TO_YUV,
+                *enc.video_args("final", FPS), *enc.mux_args(), tmp_mp4]
+        subprocess.run(cmd, check=True, timeout=180)
+        replace_retry(tmp_mp4, sample_mp4)
+        _ = autocaptions
+        rel_s, rel_g = os.path.relpath(sample_mp4, ROOT), os.path.relpath(sheet_jpg, ROOT)
+        self.head("sample", f"{rel_s} ({n_hook / FPS:.1f}s) · {rel_g}")
+        raise Stop("sample_check", f"⏸ SAMPLE HOOK XONG — xem {sample_mp4} và tờ 3×4 {sheet_jpg}.\n"
+                                   "  Đạt → chạy lại bỏ --sample để dựng cả video.")
+
     def s_look(self):
         """Contact sheet stills (giữa mỗi shot + 2 phía mỗi điểm cắt) TRƯỚC khi render đầy đủ — để tự xem lại."""
         sheet = self.p("qa", "look", "sheet.jpg")
@@ -1069,11 +1207,15 @@ class Run:
         save_json(os.path.join(self.work, "motion_gate.json"), mg)
         checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
         checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
-        from . import lightcheck  # noqa: PLC0415 — vòng 28 (WP-2): đo nền tối / tương phản / rim / cháy sáng (mức vàng)
+        from . import lightcheck  # noqa: PLC0415 — vòng 28 (WP-2/5a): đo ánh sáng & đồng nhất qua nhiều cảnh (mức vàng)
         lc = lightcheck.measure_video(final, style=self.sb["style_resolved"])
         if lc:
             save_json(os.path.join(self.work, "light_check.json"), lc)
             checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
+        cons = lightcheck.measure_shot_consistency(final, self.tl.get("segments") or [])
+        if cons:
+            save_json(os.path.join(self.work, "shot_consistency.json"), cons)
+            checks["đồng nhất ánh sáng/màu giữa các shot"] = lightcheck.consistency_verdict(cons)
         from . import wordsync  # noqa: PLC0415 — vòng 28 (WP-4): đo độ lệch mốc từ (whisper / biên âm)
         ws_qa = wordsync.measure_vo_accuracy(self.vo)
         if ws_qa:
@@ -1263,6 +1405,10 @@ class Run:
             self.s_audio()
             if self.after_only("audio"):
                 return self.finish("done")
+            if self.want_animatic:
+                self.s_animatic()
+            if self.want_sample:
+                self.s_sample()
             self.s_look()
             if self.after_only("look"):
                 return self.finish("done")

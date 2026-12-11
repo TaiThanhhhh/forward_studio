@@ -435,6 +435,71 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         self.assertTrue(vent.get("known_pitfalls"))
         self.assertTrue(vent.get("self_check"))
 
+    # ---- WP-5a: long 55-60s profile, retention gate, multi-scene lint, dispose/memory ----
+    def test_wp5a_long_profile_and_retention_gate(self):
+        from vidlib import cinema_lint, retention
+        from vidlib.common import channel
+
+        profs = channel().get("duration_profiles") or {}
+        self.assertIn("long", profs)
+        self.assertEqual(profs["long"]["min_sec"], 50)
+        self.assertEqual(profs["long"]["max_sec"], 62)
+
+        # > 45 s thiếu length_profile + long_reason + re-hook → đỏ
+        bad_long = {
+            "language": "en",
+            "shots": [{"id": f"C{i:02d}", "target_sec": 4.5, "vo": "Plain explanation step."} for i in range(1, 13)],
+        }
+        msg_bad, ok_bad = retention.long_gate_check(bad_long)
+        self.assertFalse(ok_bad)
+        self.assertIn("length_profile", msg_bad)
+        self.assertIn("long_reason", msg_bad)
+
+        # > 45 s đủ profile + lý do + re-hook mỗi ~15 s → đạt
+        shots_ok = []
+        for i in range(1, 13):
+            vo = "But wait — here's the weird part!" if i in (4, 8, 11) else "Step explaining the mold pressure."
+            shots_ok.append({"id": f"C{i:02d}", "target_sec": 4.6, "vo": vo})
+        good_long = {
+            "language": "en",
+            "length_profile": "long",
+            "long_reason": "Mechanism has 5 sequential stages requiring 55s.",
+            "shots": shots_ok,
+        }
+        _, ok_good = retention.long_gate_check(good_long)
+        self.assertTrue(ok_good)
+
+        # Multi-scene lint [M1]-[M4]
+        multi_bad = {
+            "assets": {"A": ["tire", "bolt", "coin"], "C": ["bg_rock"]},
+            "shots": [
+                {"id": "C01", "mode": "code", "code": {"scene": "stage", "params": {
+                    "set": "black", "light_rig": "rim_macro", "camera": {"move": "macro_slide", "lens": 85, "aperture": 2.4},
+                    "props": [{"id": "bg_rock", "type": "rock", "detail": "macro"}]}}},
+                {"id": "C02", "mode": "code", "code": {"scene": "stage", "params": {
+                    "set": "black", "light_rig": "three_point",
+                    "camera": {"move": "macro_slide", "lens": 85, "aperture": 2.4},
+                    "props": [{"id": "t", "type": "tire", "detail": "macro"}]}}},
+                {"id": "C03", "mode": "code", "code": {"scene": "stage", "params": {
+                    "set": "lab", "light_rig": "product_soft", "camera": {"move": "push_in", "lens": 50}}}},
+                {"id": "C04", "mode": "code", "code": {"scene": "stage", "params": {
+                    "set": "street", "light_rig": "silhouette", "camera": {"move": "orbit_slow", "lens": 35}}}},
+                {"id": "C05", "mode": "code", "code": {"scene": "stage", "params": {
+                    "set": "meadow", "light_rig": "practical_night", "camera": {"move": "pull_out", "lens": 24}}}},
+            ],
+        }
+        m_msgs = "\n".join(i["msg"] for i in cinema_lint.lint(multi_bad))
+        self.assertIn("[M1]", m_msgs)  # > 3 sets
+        self.assertIn("[M2]", m_msgs)  # C01->C02 same set+lens+move
+        self.assertIn("[M3]", m_msgs)  # tier A > 2 and macro on tier C
+        self.assertIn("[M4]", m_msgs)  # > 3 rigs & > 3 lenses
+
+        with open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8") as fh:
+            main_js = fh.read()
+        self.assertIn("window.disposeScene", main_js)
+        self.assertIn("renderer.info.memory", main_js)
+        self.assertIn("ANIMATIC", main_js)
+
 
 if __name__ == "__main__":
     unittest.main()

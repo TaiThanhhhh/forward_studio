@@ -544,7 +544,8 @@ const textHdPass = () => {
 //                     bloom: {intensity, threshold, radius} (bloom mipmap mềm hơn bloom theo mip của ink pass)}
 // Mọi hiệu ứng ở đây tất định (không nhiễu theo thời gian).
 // Mặc định {smaa: true} cho MỌI look (mép nét ink mượt hơn, nền không đổi); style tắt bằng "post": false.
-const POST = LK.post === false ? null : { smaa: true, ...(typeof LK.post === 'object' ? LK.post : {}) };
+const ANIMATIC = Boolean(JOB.animatic);
+const POST = (ANIMATIC || LK.post === false) ? null : { smaa: true, ...(typeof LK.post === 'object' ? LK.post : {}) };
 let PPC = null;
 if (POST) {
   window.stage = 'post';
@@ -601,7 +602,36 @@ if (POST2D || OVERLAY2D) {
 window.outCanvas = compCanvas || canvas;
 
 window.meta = { cues: S.cues || [], texts: S.texts || [], frames: JOB.frames, scene: JOB.scene, physics: S.physics || null,
+  animatic: ANIMATIC,
+  memory: renderer && renderer.info && renderer.info.memory ? {
+    geometries: renderer.info.memory.geometries,
+    textures: renderer.info.memory.textures,
+  } : null,
   hybrid: { post2d: POST2D ? POST2D.info : null, overlay2d: Boolean(OVERLAY2D) } };
+// Vòng 28 (WP-5a): dọn GPU memory khi đổi set / kết thúc take (ý tưởng từ iart-ai/webgl-animation-skills/threejs-animation, MIT)
+window.disposeScene = () => {
+  scene.traverse((o) => {
+    if (o.geometry && typeof o.geometry.dispose === 'function') o.geometry.dispose();
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of mats) {
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap']) {
+        if (m[k] && typeof m[k].dispose === 'function') m[k].dispose();
+      }
+      if (typeof m.dispose === 'function') m.dispose();
+    }
+  });
+  return renderer && renderer.info && renderer.info.memory
+    ? { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }
+    : { geometries: 0, textures: 0 };
+};
+if (ANIMATIC) {
+  renderer.shadowMap.enabled = false;
+  scene.traverse((o) => {
+    if (!o.isMesh || o.userData.text !== undefined) return;
+    const c = o.material && o.material.color ? o.material.color.clone() : new THREE.Color(0x8892a4);
+    o.material = new THREE.MeshLambertMaterial({ color: c });
+  });
+}
 window.renderFrame = (f) => {
   const st = S.frame(f) || {};
   const c = st.cam;
@@ -669,7 +699,7 @@ window.renderFrame = (f) => {
     renderer.setRenderTarget(rtColor); renderer.setClearColor(bgCol, 1); renderer.clear(); renderer.render(scene, camera);
   }
   inkU.seamX.value = st.twin && st.twin.x > 0 && st.twin.x < 1 && st.twin.line !== false ? st.twin.x : -1;
-  const D = st.dof || { focus: 5, cinf: 0 };
+  const D = ANIMATIC ? { focus: 5, cinf: 0 } : (st.dof || { focus: 5, cinf: 0 });
   // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
   if (inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
     const fog = scene.fog; scene.fog = null; const sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = false;

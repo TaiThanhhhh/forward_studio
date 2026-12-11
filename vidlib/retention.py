@@ -337,6 +337,60 @@ def dead_air_check(sb, slug=None):
     return (f"{len(gaps)} đoạn không có gì đổi trên hình: {txt} — thêm khoá vật/nhãn/hạt (máy bám vật không tính)", False)
 
 
+def long_gate_check(sb, slug=None, duration=None):
+    """Vòng 28 (WP-5a): cổng đỏ cho video > 45 s (dữ liệu kênh 30–33 s dẫn đầu → > 45 s là ngoại lệ có lý do).
+    Chỉ qua khi: length_profile='long' + có lý do (long_reason) + mỗi đoạn ≤ 5 s có đổi hình + re-hook mỗi ~15 s."""
+    secs = _shot_secs(sb, slug)
+    total = float(duration) if duration is not None else sum(d for _, d in secs.values())
+    if total <= 45.0:
+        return (f"không áp dụng ({total:.1f}s ≤ 45s)", True)
+    probs = []
+    lp = str(sb.get("length_profile") or sb.get("duration_profile") or "").strip().lower()
+    if lp not in ("long", "deep"):
+        probs.append("thời lượng > 45s nhưng chưa khai báo `length_profile: \"long\"`")
+    reason = str(sb.get("long_reason") or sb.get("length_reason") or "").strip()
+    if len(reason) < 10:
+        probs.append("thiếu `long_reason` giải thích vì sao cần > 45s (cơ chế ≥ 4 bước)")
+    shots = sb.get("shots") or []
+    # Kiểm đổi hình mỗi ≤ 5 s: shot dài > 5.2 s phải có keyframe/đổi trạng thái bên trong
+    long_static = []
+    for s in shots:
+        sid = s.get("id", "?")
+        if sid not in secs:
+            continue
+        _t0, d = secs[sid]
+        if d > 5.2:
+            p = (s.get("code") or {}).get("params") or {}
+            us = _us(p)
+            if not any(0.15 < u < 0.85 for u in us):
+                long_static.append(f"{sid} ({d:.1f}s)")
+    if long_static:
+        probs.append(f"shot > 5s không có thay đổi hình giữa cảnh: {', '.join(long_static[:3])}")
+    # Kiểm re-hook mỗi ~15 s (cửa sổ 10–23 s, 25–39 s, và 40–54 s nếu total ≥ 52 s)
+    windows = [(10.0, 23.0), (25.0, 39.0)]
+    if total >= 52.0:
+        windows.append((40.0, 54.0))
+    miss_win = []
+    for w0, w1 in windows:
+        if w0 >= total - 4.0:
+            continue
+        has_rh = False
+        for s in shots:
+            sid = s.get("id")
+            if sid not in secs:
+                continue
+            t0, d = secs[sid]
+            mid = t0 + d * 0.5
+            if w0 <= mid <= w1 and (REHOOK.search(_vo(s)) or s.get("beat") in ("twist", "rehook")):
+                has_rh = True
+                break
+        if not has_rh:
+            miss_win.append(f"{int(w0)}–{int(w1)}s")
+    if miss_win:
+        probs.append(f"thiếu re-hook ở cửa sổ {', '.join(miss_win)} (yêu cầu mỗi ~15 s)")
+    return ("; ".join(probs) if probs else f"đạt ({total:.1f}s, profile {lp}, đủ re-hook ~15s)", not probs)
+
+
 def checks(sb, slug=None, duration=None):
     """Dòng QA cho pipeline (nhãn bắt đầu bằng tiền tố chặn trong qa.blocking)."""
     if not english(sb):
@@ -344,6 +398,7 @@ def checks(sb, slug=None, duration=None):
     return {"hook 2 giây đầu (khoảng trống tò mò)": hook_check(sb),
             "hook ↔ bìa (chữ bìa có trong 2 câu đầu)": cover_check(sb),
             "kịch bản giữ chân (độn/xin tương tác/re-hook/kết)": script_check(sb, duration),
+            "kịch bản giữ chân — cổng video dài (> 45s)": long_gate_check(sb, slug, duration),
             "diễn viên đa dạng (góc nhìn, không lặp người chính)": cast_check(sb, slug),
             "đoạn chết (hình không đổi > 3.5 s / vách 5–7 s)": dead_air_check(sb, slug)}
 

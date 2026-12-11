@@ -69,6 +69,21 @@
       "rehooks": "1 mid-video re-hook around 14–18s",
       "code_change_every_sec": 99
     },
+    "long": {
+      "label": "Long Multi-Scene Short (50–62s · ngoại lệ có lý do, cơ chế ≥ 4 bước, 12–16 shot)",
+      "target_sec": 56,
+      "min_sec": 50,
+      "max_sec": 62,
+      "shots_min": 12,
+      "shots_max": 16,
+      "shot_avg_min": 3.5,
+      "shot_avg_max": 5.0,
+      "shot_max_sec": 5.2,
+      "code_shot_max_sec": 5.5,
+      "board_crf": 20,
+      "board_maxrate": "8M",
+      "rehooks": "re-hook every ~15s (15s, 30s, 45s) + visual change ≤ 5s"
+    },
     "deep": {
       "label": "Mini Deep-Dive (65–90s · TikTok Creator Rewards 1min+ & YT Extended Shorts)",
       "target_sec": 75,

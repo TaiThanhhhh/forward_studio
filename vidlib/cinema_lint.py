@@ -282,4 +282,99 @@ def lint(sb):
                 "giảm tin tưởng hơn khoảng số; giữ ~1 chữ mỗi 3 câu, phần còn lại cho hình nói (dải bất định).",
             )
         )
+    # ---- vòng 28 (WP-5a): video dài & nhiều cảnh (≤ 3 thế giới, coverage, phân hạng A/B/C, đồng nhất đèn/ống kính)
+    sets_used, rigs_used, lenses_used = set(), set(), set()
+    prev_sig = None
+    assets = sb.get("assets") if isinstance(sb.get("assets"), dict) else {}
+    tier_a = [str(x) for x in (assets.get("A") or [])]
+    tier_c = {str(x).lower() for x in (assets.get("C") or [])}
+    if len(tier_a) > 2:
+        out.append(
+            _issue(
+                "warn",
+                "assets",
+                f"[M3] Hạng A (hero) có {len(tier_a)} vật (> 2/video) — không đủ công look-dev, hạ bớt sang hạng B.",
+            )
+        )
+    for s in shots:
+        c = s.get("code") or {}
+        if c.get("scene") != "stage" or c.get("engine") not in (None, "three"):
+            prev_sig = None
+            continue
+        p = c.get("params") or {}
+        st_name = str(p.get("set") or "black")
+        sets_used.add(st_name)
+        if p.get("light_rig"):
+            rigs_used.add(str(p["light_rig"]))
+        cam = p.get("camera")
+        cam_lens = None
+        cam_move = None
+        if isinstance(cam, dict):
+            cam_lens = cam.get("lens")
+            cam_move = cam.get("move")
+        elif isinstance(cam, list) and cam and isinstance(cam[0], dict):
+            cam_lens = cam[0].get("lens")
+        if cam_lens is not None:
+            lenses_used.add(float(cam_lens))
+        # [M2] shot liền nhau cùng set không thuộc take phải đổi cỡ cảnh/ống kính hoặc hướng move (tránh nhảy hình)
+        sig = (st_name, cam_lens, cam_move, bool(p.get("take")))
+        if prev_sig and not sig[3] and not prev_sig[3] and sig[:3] == prev_sig[:3] and cam_lens is not None:
+            out.append(
+                _issue(
+                    "warn",
+                    s.get("id", "?"),
+                    f"[M2] Shot liền nhau cùng set '{st_name}' và cùng cỡ/ống kính ({cam_lens}mm, {cam_move}) — "
+                    "đổi cỡ cảnh (toàn/trung/macro) hoặc trục máy để tránh nhảy hình.",
+                )
+            )
+        prev_sig = sig
+        # [M3] shot macro không được dùng asset hạng C
+        if tier_c:
+            is_macro = (
+                any(isinstance(pr, dict) and pr.get("detail") == "macro" for pr in (p.get("props") or []))
+                or cam_move == "macro_slide"
+                or (isinstance(cam_lens, (int, float)) and cam_lens >= 85)
+            )
+            if is_macro:
+                for pr in p.get("props") or []:
+                    if not isinstance(pr, dict):
+                        continue
+                    pid = str(pr.get("id") or "").lower()
+                    ptype = str(pr.get("type") or "").lower()
+                    if pid in tier_c or ptype in tier_c:
+                        out.append(
+                            _issue(
+                                "warn",
+                                s.get("id", "?"),
+                                f"[M3] Shot macro dùng asset hạng C ('{pr.get('id') or pr.get('type')}') — "
+                                "macro chỉ nên dùng asset hạng A hoặc B.",
+                            )
+                        )
+    if len(sets_used) > 3:
+        out.append(
+            _issue(
+                "warn",
+                "sets",
+                f"[M1] Video dùng {len(sets_used)} thế giới/set ({', '.join(sorted(sets_used))}) > 3 — "
+                "giữ tối đa 3 thế giới và đổi góc máy (coverage).",
+            )
+        )
+    if len(rigs_used) > 3:
+        out.append(
+            _issue(
+                "warn",
+                "light",
+                f"[M4] Video dùng {len(rigs_used)} preset light_rig ({', '.join(sorted(rigs_used))}) > 3 — "
+                "giữ 1 preset gốc + tối đa 2 biến thể để đồng nhất.",
+            )
+        )
+    if len(lenses_used) > 3:
+        out.append(
+            _issue(
+                "warn",
+                "lens",
+                f"[M4] Video dùng {len(lenses_used)} tiêu cự lens ({sorted(lenses_used)}) > 3 — "
+                "khóa bộ 2–3 ống kính cố định (vd 24/50/85 mm).",
+            )
+        )
     return out
