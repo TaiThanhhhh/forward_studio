@@ -91,6 +91,25 @@ Viết lại từ `cartoon-short-kit` (vendor/cartoon-short-kit/SKILL.md) cho h�
   `"rive": "<tên>"` (animation dựng sẵn thay cho icon, `colors: palette` để hợp style). Hậu kỳ 3D theo style:
   `world.look3d.post` {smaa, ca, bloom}. Easing thêm: bounceOut, elastic, expoOut, circOut, sine, backIn, steps.
 
+## Nâng cấp Keyframe-Grade (vòng 28) — 5 quy tắc dựng đạt chất lượng cận cảnh
+1. **Chia phân cảnh (1 ý / shot, tối đa 3 thế giới):** video 30 s dùng `length_profile: "short"` (7–8 shot); bài cơ chế sâu 50–62 s dùng `length_profile: "long"` + `long_reason` (12–16 shot, ≤ 3 `set`/thế giới, đổi cỡ/trục máy giữa hai shot liền nhau, đặt `assets: {A, B, C}` với tối đa 2 hero nhóm A và chạy `--animatic` duyệt nhịp trước khi render nặng).
+2. **Ánh sáng 3 điểm & 5 preset `light_rig`:** mỗi shot 3D `stage` chọn 1 preset theo vai (`rim_macro` 8:1 cho hook/macro, `three_point` 4:1 cho cơ chế, `product_soft` 3:1 cho sản phẩm sạch, `practical_night` 6:1 cho hiện trường đêm, `silhouette` 12:1 cho reveal), thêm `light_sweep` tuyến tính 1 lần để tạo vệt bóng chạy qua bề mặt. QA `lightcheck` đo nền đen, tương phản, rim và vùng cháy sáng.
+3. **Vật liệu PBR & hero 3 mức chi tiết:** 15 vật liệu trong `config/materials3d.json` (`rubber_new`, `rubber_hair`, `steel_brushed`, `chrome`, `glass`, `ice`, `water`, `muscle_tissue`, `bone_ivory`…) sinh normal/roughness tất định theo seed; 9 vật hero (`tire`, `bolt`, `coin`, `phone`, `bulb`, `ice_cube`, `water_drop`, `muscle_fiber`, `bone_section`) nhận `detail: "far" | "mid" | "macro"`.
+4. **Hạt cận cảnh & Rapier instanced:** `fx[]` hỗ trợ 5 hệ hạt curl-noise (`dust_motes`, `strands`, `air_jet`, `debris`, `drip`); prop có `body.count ≤ 200` mô phỏng cứng tất định bằng `InstancedMesh` (≤ 250 ms/shot).
+5. **Nhịp camera, keyframe theo từ (`at.word`) & engine Remotion:** dùng `lens` (mm) + `aperture` (f-stop) + `focus` (`prop:<id>`) + `focus_pull` và 6 `camera.move` (`push_in`, `pull_out`, `orbit_slow`, `crane_down`, `rack`, `macro_slide`) + `explode` (≤ 4 nhãn). Mọi biến cố hình gắn `"at": {"word": "<từ trong VO>", "offset_frames": -2}` (fail-fast exit 3 nếu sai từ); chữ nổi trong cảnh dùng `weight_split` (khóa ngoài 30% đáy); chữ động/thẻ công thức dùng `"engine": "remotion"` (`kinetic_words`, `lift3d`, `stat_card`, `recipe:sheen_sweep`, `recipe:spotlight_hero`, `recipe:depth_layers`).
+
+Ví dụ `stage` đã chạy kiểm thử thật (hook cận cảnh lốp xe):
+```json
+{"code": {"engine": "three", "scene": "stage", "params": {
+  "set": "black", "void_ok": true, "light_rig": "rim_macro", "light_sweep": true,
+  "lens": 85, "aperture": 2.4, "focus": "prop:t",
+  "props": [{"id": "t", "type": "tire", "detail": "macro", "material": "rubber_new",
+    "at": [0, 0.25, 0], "keys": [{"u": 0, "rot": [0, -14, 0]}, {"at": {"word": "hairs"}, "rot": [0, 12, 0]}]}],
+  "fx": [{"kind": "dust_motes", "detail": "mid", "at": [0, 0.3, 0], "u": [0, 1]}],
+  "camera": {"move": "macro_slide", "target": "prop:t"}
+}}}
+```
+
 ## Trộn engine trong một video (mặc định nên làm khi chủ đề có cả hành động lẫn số liệu)
 - Mỗi shot chọn engine mạnh nhất cho ý đó: hook/va chạm/cơ thể/payoff → `stage` (3D, nhân vật `runner3d`… + `fx`);
   con số → `counter`/`graph`/`compare`/`scale` (html, `scale` cần `items`); cơ chế → `scene`/`process`/`callout`;

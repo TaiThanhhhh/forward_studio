@@ -198,7 +198,7 @@ export const RecipeDepthLayers: React.FC<BaseShotProps> = (props) => {
       >
         {items.map((item, idx) => {
           const rank = idx - (items.length - 1) / 2;
-          const yOff = rank * lerp(52, 186, split) + Math.sin(prog * Math.PI * 2 + idx) * 8;
+          const yOff = rank * lerp(136, 186, split) + Math.sin(prog * Math.PI * 2 + idx) * 8;
           const zOff = rank * lerp(14, 82, split);
           const enter = 0.55 + 0.45 * easeOut(clamp((frame - idx * 3) / 10));
           const borderCol = idx === 2 ? theme.accent : idx === 1 ? theme.cold : theme.cardBorder;

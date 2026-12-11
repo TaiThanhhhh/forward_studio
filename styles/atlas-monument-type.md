@@ -38,9 +38,9 @@ Biến thể dark-stage của style #37 "Monument Type" (Không gian và hành t
 
 ## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
 
-- **Họ easing:** `sine` · **stagger:** 0.2 s
-- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
-- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Họ easing:** `smooth` · **stagger:** 0.2 s
+- **Camera ưa dùng:** orbit_slow, push_in, pull_out
+- **Light rig mặc định:** `product_soft` · **bloom/fog:** soft_rim
 - **Số màu nhấn tối đa:** 2
 
 ## Dấu (mũi tên / vòng / nhãn)

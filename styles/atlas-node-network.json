@@ -201,6 +201,18 @@
     "không có phông nền sáng hay đường chân trời — sân khấu luôn đen",
     "không để AI vẽ chữ hay số: chữ do text_fx / engine thêm sau"
   ],
+  "motion": {
+    "ease_family": "sine",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "macro_slide"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "subtle",
+    "accent_colors_max": 2
+  },
   "atlas": {
     "number": 27,
     "id": "node-network",
@@ -240,17 +252,5 @@
   ],
   "code_engine": "three",
   "_generated": "vidlib/atlas.py từ config/atlas.json — sửa ở đó rồi chạy python scripts/atlas_import.py",
-  "_base": "plastic-toy3d-black",
-  "motion": {
-    "ease_family": "sine",
-    "stagger_sec": 0.2,
-    "camera_pref": [
-      "push_in",
-      "orbit_slow",
-      "macro_slide"
-    ],
-    "default_light_rig": "three_point",
-    "bloom_fog": "subtle",
-    "accent_colors_max": 2
-  }
+  "_base": "plastic-toy3d-black"
 }

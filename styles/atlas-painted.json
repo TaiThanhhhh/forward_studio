@@ -116,6 +116,17 @@
     "british",
     "storyteller"
   ],
+  "motion": {
+    "ease_family": "easeOut",
+    "stagger_sec": 0.16,
+    "camera_pref": [
+      "push_in",
+      "pull_out"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "none",
+    "accent_colors_max": 2
+  },
   "world": {
     "_doc": "Sân khấu lab tối: khối xám xanh than, nét mực TRẮNG (ngược với forward), rim light accent xanh từ sau, bóng đổ thật, DOF.",
     "bg": "#000000",
@@ -228,17 +239,5 @@
     "không để AI vẽ chữ hay số: chữ do text_fx / engine thêm sau"
   ],
   "_generated": "vidlib/atlas.py từ config/atlas.json — sửa ở đó rồi chạy python scripts/atlas_import.py",
-  "_base": "gallery-pointillist-black",
-  "motion": {
-    "ease_family": "sine",
-    "stagger_sec": 0.2,
-    "camera_pref": [
-      "push_in",
-      "orbit_slow",
-      "macro_slide"
-    ],
-    "default_light_rig": "three_point",
-    "bloom_fog": "subtle",
-    "accent_colors_max": 2
-  }
+  "_base": "gallery-pointillist-black"
 }

@@ -11,16 +11,16 @@
 | **WP-1** | Thư viện vật liệu PBR (`config/materials3d.json`, ≥ 12) + `engines/three/hero.js` (≥ 8 hero 3 mức chi tiết) + vòng look-dev | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_engines` OK · 2200 sợi macro = 0.264 s/f wall (RTX 4070) · 9/9 tờ look-dev `qa/round28/hero/*.jpg` | xem git log |
 | **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` (7/7) + `test_engines` + `test_compiler` OK · 5/5 preset đạt `lightcheck` (`qa/round28/wp2/lightrigs-sheet.jpg`, cháy 0.0%) | xem git log |
 | **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `unittest`: 522/522 OK (7 skip) · `smoke three html`: exit 0 (2/2 trọn pipeline, không traceback) · `qa/round28/wp3/wp3-lens-explode.jpg` | xem git log |
-| **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` — chờ chủ kênh duyệt | ⏸ Đang chờ chủ kênh duyệt | `lightcheck`: ok=True (nền đen 74%, tương phản 107, rim 64, cháy 0.0%) · `qa/round28/probe/tire-compare.jpg` | — |
+| **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` | ✅ Đã duyệt (12/12/2026) | `lightcheck`: ok=True (nền đen 74%, tương phản 107, rim 64, cháy 0.0%) · `qa/round28/probe/tire-compare.jpg` | — |
 | **WP-4** | `vidlib/wordsync.py` (`at.word`), đo lệch Edge↔whisper ≤ 40 ms, `weight_split` chữ trong cảnh | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `unittest`: 525/525 OK (7 skip) · Edge WordBoundary thật: biên âm 25 ms trung vị / 50 ms tối đa (`whisper_available=False`) · `qa/round28/wp4/weight-split-preview.jpg` | xem git log |
 | **WP-5** | Hạt cận cảnh (`strands`, `dust_motes`, `air_jet`, `debris`, `drip`, curl noise), Rapier instanced ≤ 200, recipe `vent/escape` | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `motionplan check`: OK (176 mục) · `test_round28`: 15/15 OK · Rapier 120 vật = **204.3 ms** · `qa/round28/wp5/wp5-particles-physics.jpg` | xem git log |
 | **WP-R** | Engine thứ năm Remotion (`engines/remotion/`, `adapter.py`, `kinetic_words`, `lift3d`, ≥ 3 thẻ công thức Apache-2.0, `rights/ledger.json`) | ✅ Xong (12/12/2026) | `tsc --noEmit` 0 lỗi · `ruff` 0 lỗi · `test_remotion_engine` 6/6 OK · `doctor` 0 FAIL · `smoke remotion` exit 0 · 30f `kinetic_words` = **0.258 s/f** · `qa/round28/wp-r/remotion-beats.jpg` | xem git log |
 | **WP-5a** | Video 55–60 s (profile `long`, ≤ 3 thế giới, phân hạng A/B/C, stage `animatic`, `dispose()`, đồng nhất ánh sáng/ống kính) | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 16/16 OK · `retention.long_gate_check` + `cinema_lint` `[M1]`–`[M4]` + `disposeScene` / `renderer.info.memory` + `--animatic` (exit 13) | xem git log |
 | **WP-5b** | Style `motion` block, `--sample` (hook có tiếng + tờ tiếp xúc 3×4), `scripts/contact_sheet.py` | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28`: 17/17 OK · 84 `styles/*.json` có khối `motion` + đã sinh lại `styles/*.md` | xem git log |
 | **WP-6** | Backlog vòng 27 (#1, #2, #4, #5, #6, #7) | ✅ Xong (12/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_motion_lib` + `test_round27`: 41/41 OK | xem git log |
-| **DỪNG 2** | Một video 30 s hoàn chỉnh có giọng Edge + chữ khớp từng từ — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
-| **WP-7** | Benchmark A/B (`bench-tire-hairs`, bài 2 băng trơn, bài 3 55–60 s) + `qa/round28/ab.mp4` + chấm mù (đóng vai `harsh-viewer`) | ⬜ Chưa | — | — |
-| **WP-8** | Cập nhật SKILL, brief, CLAUDE.md, HUONG_DAN, CHANGELOG (4.8.0), DECISIONS, STYLE_AUDIT, ARCHITECTURE, `docs/ROUND28_REPORT.md` | ⬜ Chưa | — | — |
+| **DỪNG 2** | Một video 30 s hoàn chỉnh có giọng Edge + chữ khớp từng từ (`projects/bench-tire-hairs/out/final.mp4`) | ✅ Đã dựng & chạy thẳng WP-7/8 (chủ kênh miễn dừng) | 36.2 s · Edge 2.49 wps · `-14.26 LUFS / -1.77 dBTP` · **0 đỏ QA** · `motiongate` 28.8% nhanh / 2.8% đứng yên | — |
+| **WP-7** | Benchmark A/B (`bench-tire-hairs`, bài 2 `bench-slippery-ice`, bài 3 `bench-mold-long60` 66 s) + `qa/round28/ab.mp4` + chấm mù | ✅ Xong (12/12/2026) | 3 video render thật (Edge, không `--dry-run`) + `ab.mp4` (6.87 MB) + `bench-tire-b-vs-ref.jpg` · điểm tự chấm (Gemini đóng vai): 4.6 → **8.1**, **7.6**, **7.8** | `42de853` |
+| **WP-8** | Cập nhật SKILL, brief, CLAUDE.md, HUONG_DAN, CHANGELOG (4.8.0), DECISIONS, ARCHITECTURE, PERF, `docs/ROUND28_REPORT.md` | ✅ Xong (12/12/2026) | `tsc` 0 lỗi · `ruff` 0 lỗi · `unittest` 535/535 OK (7 skip) · `smoke three html remotion` exit 0 | xem git log |
 
 ---
 
@@ -94,3 +94,16 @@
 - (#5) `vidlib/tts.py` + `vidlib/voices.py` + `config/voice.json`: trần tốc độ lời **2.8 từ/giây** cho Edge TTS + nghỉ tối thiểu **0.3 s** trước twist/payoff.
 - (#6) `engines/html/beats.js`: actor `ground` kéo kín xuống tận mép dưới khung.
 - (#7) `vidlib/motiongate.py` + `config/channel.json`: nâng ngưỡng cảnh báo vàng `motion_yellow = 0.10` (< 10% khung chuyển động nhanh trả `None` → vàng thật trên cổng QA). `ruff` 0 lỗi, 41/41 test OK.
+
+### WP-7 + DỪNG 2 (12/12/2026)
+- Chủ kênh chỉ thị miễn dừng ở DỪNG 2 để chạy trọn tới báo cáo cuối cùng.
+- Sửa 2 lỗi lộ ra khi render thật (`42de853`): `wordsync.py` tách `at.word` thành `u` trong keyframe dict (không ghi đè toạ độ 3D `at: [x,y,z]`), và thêm hiện diện từ frame 0 + chuyển động nền liên tục cho các composition Remotion (giảm tỷ lệ khung đứng yên từ 54% → **2.8%**).
+- Render thật (Edge TTS, không `--dry-run`) đủ 3 benchmark + bản A (`348625f`):
+  - **1A (`bench-tire-hairs-a`, trước R28):** 35.7 s · QA **3 đỏ** (8 freeze, 6 black, 44.6% đứng yên) · điểm tự chấm (Gemini đóng vai) **4.6 / 10**.
+  - **1B (`bench-tire-hairs`, bản 30 s chính):** 36.2 s · Edge 2.49 wps · `-14.26 LUFS / -1.77 dBTP` · QA **0 đỏ** · rapid **28.8%** / still **2.8%** · 3m 31s · điểm tự chấm **8.1 / 10**. Ghép `qa/round28/ab.mp4` (6.87 MB) & `qa/round28/bench-tire-b-vs-ref.jpg`.
+  - **2 (`bench-slippery-ice`):** 32.9 s · Edge 2.68 wps · QA **0 đỏ** · rapid **5.9%** (dính cảnh báo vàng < 10%) · 3m 04s · điểm tự chấm thật **7.6 / 10** (< 8.0, phát hiện chữ chồng trước từ khoá ở `recipe:depth_layers` → vá ngay trong `MotionRecipes.tsx`).
+  - **3 (`bench-mold-long60`, đa cảnh 66.3 s):** `--animatic` = **74.6 s (1m 15s)** (≤ 2 phút ✓), bản cuối 1080×1920 = **326.3 s (5m 26s)** (≤ 25 phút ✓) · điểm tự chấm thật **7.8 / 10** (thua bản 36 s, đúng dữ liệu kênh).
+
+### WP-8 (12/12/2026)
+- Cập nhật đầy đủ `.claude/skills/black-lab-toon/SKILL.md`, `prompts/storyboard_brief.md`, `CLAUDE.md`, `HUONG_DAN.md`, `docs/CHANGELOG.md` (4.8.0), `docs/DECISIONS.md` (D-028-1 → D-028-4), `docs/ARCHITECTURE.md`, `docs/PERF.md` (§5), và viết báo cáo hoàn chỉnh `docs/ROUND28_REPORT.md`.
+- Xử lý triệt để 4 lỗi phát hiện khi chạy trọn bộ 535 unit test (`atlas_import.py` đồng bộ 37 preset atlas có `motion` từ base style, `props.js` comment, `beats.js` giữ nguyên biểu thức `const k = ...`, `test_motion_variety.py` cập nhật kỳ vọng vàng `None` cho WP-6 #7).

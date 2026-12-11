@@ -72,3 +72,21 @@ Cùng nội dung (90 frame của engine html), HyperFrames 0.9.45 chụp + mã h
 
 - **Quyết định: GIỮ harness của tool** — HyperFrames chậm hơn trên cùng nội dung; ngoài ra nó cần Node ≥ 22 lúc chạy (tool hiện không cần Node), ~120 MB node_modules, mặc định bật telemetry và tải GSAP/font từ CDN lúc render, và không có RESUME theo frame.
 - Giá trị giữ lại từ HyperFrames: hợp đồng 'trang tua được theo thời gian' (engine html dùng cùng ý tưởng) và catalog component để tham khảo khi viết beat mới (`vendor/hyperframes/registry`).
+
+## 5. Vòng 28 — PBR macro, Rapier instanced, Remotion & video đa cảnh 60 s (11–12/12/2026)
+
+Đo thật trên cùng máy (i7-13620H, RTX 4070 Laptop GPU, Node v22.16.0, Python 3.13.5, 1080×1920, Edge TTS, không `--dry-run`):
+
+| Tác vụ | Quy mô | Worker | Tổng (s) | s/frame (wall) | Ghi chú |
+|---|---|---:|---:|---:|---|
+| three.js `tire` macro (2.200 sợi instanced + PBR + DOF 64 mẫu) | 30 frame | 2 | 7.92 | **0.264** | Đạt ngân sách macro |
+| three.js `stage` shot thực trong benchmark (PBR + light_rig + DOF) | 120–160 f/shot | 2 | ~4–6 / shot | **0.030–0.041** | Giữ ngang tốc độ vòng 7 |
+| Rapier instanced (`body.count = 120`, 60 frame, tất định) | 120 vật | 1 (build) | **0.204** | — | 204.3 ms mô phỏng 1 lần lúc build |
+| Remotion `kinetic_words` (lẻ 1 s, gồm khởi tạo Chrome) | 30 frame | 2 | 7.75 | **0.258** | `engines/remotion/` (`@remotion/cli@4.0.286`) |
+| Remotion shot thực trong benchmark (`kinetic_words` / `lift3d` / `stat_card` / `recipe:*`) | 127–179 f/shot | 2 | ~15–23 / shot | **0.117–0.141** | Nhanh hơn Manim ~4× |
+| `bench-tire-hairs` (36.2 s, 7 shot: 5 three + 2 Remotion) | trọn pipeline | 2 | **211 (3m 31s)** | — | Gồm VO Edge + mix + QA |
+| `bench-slippery-ice` (32.9 s, 7 shot: 5 three + 2 Remotion) | trọn pipeline | 2 | **184 (3m 04s)** | — | Gồm VO Edge + mix + QA |
+| `bench-mold-long60` **`--animatic`** (66.3 s, 13 shot, 1/3 phân giải + VO/nhạc) | trọn animatic | 2 | **74.6 (1m 15s)** | — | Ngân sách ≤ 2 phút (**ĐẠT**) |
+| `bench-mold-long60` **đầy đủ 1080×1920** (66.3 s, 13 shot: 10 three + 3 Remotion) | trọn pipeline | 2 | **326.3 (5m 26s)** | — | Ngân sách ≤ 25 phút (**ĐẠT**) |
+
+- **Kết luận hiệu năng vòng 28:** thêm vật liệu PBR + ánh sáng 3 điểm + DOF 64 mẫu không làm vỡ ngân sách GPU (shot 3D thực vẫn ~0.035 s/f); Remotion ở 2 worker đạt **0.117–0.141 s/f** trên shot dài 4–6 s, nên dựng trọn video đa cảnh 66.3 s chỉ hết **5 phút 26 giây** (và `--animatic` duyệt nhịp chỉ mất **1 phút 15 giây**).

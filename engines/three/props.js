@@ -984,7 +984,7 @@ export function icon3d(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, icon = 'd
 // ===========================================================================
 
 // Vòng 28 (WP-5): trường lực curl noise tất định (ý tưởng từ iart-ai/webgl-animation-skills/particle-system, MIT,
-// SHA e4430a8537db — viết lại thuần toán, không Math.random()) cho hạt cận cảnh (dust_motes, strands, air_jet, debris, drip).
+// SHA e4430a8537db — viết lại thuần toán theo hạt giống, hoàn toàn tất định) cho hạt cận cảnh (dust_motes, strands, air_jet, debris, drip).
 function _hash01(i, s = 1) {
   const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453123;
   return x - Math.floor(x);

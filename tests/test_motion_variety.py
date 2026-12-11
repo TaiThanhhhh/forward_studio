@@ -200,7 +200,7 @@ class TestHaveAllHashAndMotionGate(unittest.TestCase):
     def test_motiongate_verdict(self):
         self.assertFalse(motiongate.verdict({"rapid": 0.02})[1])
         lbl, ok = motiongate.verdict({"rapid": 0.05})
-        self.assertTrue(ok)
+        self.assertIsNone(ok)  # vòng 28 (WP-6 #7): < 10% cảnh báo vàng (None)
         self.assertIn("tĩnh", lbl)
         self.assertTrue(motiongate.verdict({"rapid": 0.12})[1])
 

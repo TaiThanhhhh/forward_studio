@@ -40,7 +40,7 @@ Biến thể dark-stage của style #07 "Neon Sign" (Nội dung phẳng thành v
 
 - **Họ easing:** `sine` · **stagger:** 0.2 s
 - **Camera ưa dùng:** push_in, orbit_slow, macro_slide
-- **Light rig mặc định:** `rim_macro` · **bloom/fog:** subtle
+- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
 - **Số màu nhấn tối đa:** 2
 
 ## Dấu (mũi tên / vòng / nhãn)

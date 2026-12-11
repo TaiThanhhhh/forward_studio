@@ -10,7 +10,7 @@
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. Pipeline        vidlib/  — stage idea → … → qa, idempotent theo dấu vân tay (work/state.json) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. Engine dựng     engines/adapter.py → three · html · manim · board   (+ clip Google Flow)     │
+│ 3. Engine dựng     engines/adapter.py → three · html · manim · board · remotion (+ Google Flow) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 4. Dữ liệu/cấu hình config/ · styles/ · prompts/ · brand/ · assets/   (một nguồn sự thật)         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -33,11 +33,12 @@ studio/
 ├── vidlib/                PIPELINE (Python) — storyboard, compiler prompt Flow, timeline, giọng, âm thanh, render, QA
 ├── engines/               ENGINE DỰNG SHOT CODE — chung một giao diện engines/adapter.py
 │   ├── adapter.py         ShotSpec → Clip; chọn engine; hash mã engine cho RESUME
-│   ├── three/             three.js trong Edge headless: main.js (look 3D: toon/clay/plastic/glass/chrome/lowpoly/
-│   │                      paper/holo/xray), props.js (đạo cụ 3D), cast.js, scenes/*.js (stage = cảnh dữ liệu)
-│   ├── html/              motion graphics 2D Canvas: 13 look × 11 beat × 190 đạo cụ
+│   ├── three/             three.js trong Edge headless: main.js (look 3D + DOF 64 mẫu + ANIMATIC), materials.js (15 PBR),
+│   │                      hero.js (9 hero 3 mức), lightrigs.js (5 preset), props.js (curl fx3d), physics.js, scenes/*.js
+│   ├── html/              motion graphics 2D Canvas: 20 look × 15 beat × 190 đạo cụ
 │   ├── manim/             sơ đồ Manim CE (đồ thị, vector, phương trình)
-│   └── board/             evidence board + phim câm (Python/OpenCV)
+│   ├── board/             evidence board + phim câm (Python/OpenCV)
+│   └── remotion/          engine thứ năm (Node 22 + Remotion, D-028-0): chữ động khớp từ, lift3d, stat_card, recipe:*
 ├── lib/motion/            thư viện chuyển động dùng chung JS + Python (cùng API, test đối chiếu)
 │
 ├── config/                channel.json (kênh, nhịp, QA…), voice.json, mix.json, narratives.json, flow-models.json
@@ -77,5 +78,6 @@ payoff bằng 3D. Shot 2D liền nhau bay liền một cú máy (`vidlib/spine.p
 | Look 3D | một mục trong `LOOK3D` (`engines/three/main.js`) → `world.look3d` của style | `scripts/props3d_sheet.py` |
 | Đạo cụ 3D | hàm trong `engines/three/props.js` + mục `mk` trong `scenes/stage.js` | `scripts/props3d_sheet.py` |
 | Beat 2D | hàm trong `engines/html/beats.js` + `PARAMS` trong `engines/html/__init__.py` | `scripts/html_sheet.py` |
+| Beat Remotion | composition trong `engines/remotion/src/compositions/` + đăng ký `Root.tsx` & `engines/remotion/__init__.py` | `npx tsc --noEmit` + `tests/test_remotion_engine.py` |
 | Màn hình UI | `ui/web/app/features/<tên>/view.js` + `define()` trong `main.js` | `tests/test_ui.py` |
 | API UI | hàm `@route` trong `ui/server/app.py`, logic ở `ui/server/services/` | `tests/test_ui.py` |

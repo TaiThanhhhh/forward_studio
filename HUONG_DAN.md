@@ -574,3 +574,29 @@ Caladea Bold (Apache 2.0). Chi tiết: `docs/CREDITS.md`.
   - Tắt riêng một video: `publish.youtube_shorts.title_hashtags: []`. Ép tag riêng: ghi danh sách vào đó.
   - Xem trước tiêu đề cuối: `python studio.py upload-yt --week projects/WEEK_….md --time 07:00 --dry-run`.
   - Đo hiệu quả: `python studio.py analytics`, cột "Hashtag" (% view từ trang hashtag).
+
+## Vòng 28 — Keyframe-grade · Remotion · duyệt nhanh `--animatic` & `--sample` · video 55–60 s
+
+- **Cài đặt Remotion (một lần, tuỳ chọn cho engine thứ năm):**
+  ```powershell
+  cd engines/remotion
+  npm ci
+  ```
+  Không có Node/Remotion thì các shot Remotion tự rơi về `html` để pipeline không gãy. Lưu ý license Remotion (D-028-0): miễn phí cho cá nhân/đội ≤ 3 người; trạng thái nằm trong `rights/ledger.json` (`remotion_license`).
+- **Duyệt nhịp trước khi render nặng (`--animatic`, exit 13):**
+  ```powershell
+  python studio.py video <slug> --animatic --yes --no-open
+  ```
+  Dựng bản 1/3 phân giải + vật liệu phẳng + đủ giọng đọc & nhạc (`out/animatic.mp4` và `qa/animatic_sheet.jpg`) trong ~1 phút cho video 60 s để kiểm tra nhịp kể, cỡ máy và chữ trước khi render 1080×1920 đầy đủ.
+- **Thử nhanh hook có tiếng (`--sample`, exit 14):**
+  ```powershell
+  python studio.py video <slug> --sample --yes --no-open
+  python scripts/style_compare.py --styles cinema3d-night,hud-black --sample
+  ```
+  Chỉ render shot đầu + âm thanh thật kèm tờ tiếp xúc 3×4 để chọn style/ánh sáng trước khi dựng trọn bài.
+- **Tờ tiếp xúc 3×4 cho review nhanh:**
+  ```powershell
+  python scripts/contact_sheet.py projects/<slug>/out/final.mp4 -o qa/sheet-3x4.jpg
+  ```
+- **Video giải thích sâu 50–62 giây:** đặt `"length_profile": "long"` và `"long_reason"` trong `storyboard.json` (hoặc chạy `--length long` khi tạo dự án); tool tự kiểm ≤ 3 thế giới (`set`), tối đa 2 hero hạng A, đổi cỡ/trục máy giữa shot liền nhau và re-hook mỗi ~15 s.
+- **Đồng bộ đúng từng từ (`at.word` & `weight_split`):** gắn `"at": {"word": "solid", "offset_frames": -2}` vào keyframe/nhãn/hiệu ứng 3D hoặc Remotion; chữ nổi trong cảnh hỗ trợ `weight_split` (nhạt + đậm trên hai dòng, tự né 30% đáy phụ đề). Chi tiết kết quả vòng 28: `docs/ROUND28_REPORT.md`.

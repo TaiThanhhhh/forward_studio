@@ -151,6 +151,18 @@
       "upper": true
     }
   },
+  "motion": {
+    "ease_family": "easeOut",
+    "stagger_sec": 0.18,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "crane_down"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "smaa_only",
+    "accent_colors_max": 2
+  },
   "transitions": [
     "cut",
     "whip"
@@ -241,17 +253,5 @@
   "thumbnail": "một vật chủ đạo kiểu 3d scene in 1-bit dithering nổi giữa nền đen, accent paper cream trên chi tiết sắp xảy ra chuyện",
   "code_engine": "three",
   "_generated": "vidlib/atlas.py từ config/atlas.json — sửa ở đó rồi chạy python scripts/atlas_import.py",
-  "_base": "toon3d-lab",
-  "motion": {
-    "ease_family": "sine",
-    "stagger_sec": 0.2,
-    "camera_pref": [
-      "push_in",
-      "orbit_slow",
-      "macro_slide"
-    ],
-    "default_light_rig": "three_point",
-    "bloom_fog": "subtle",
-    "accent_colors_max": 2
-  }
+  "_base": "toon3d-lab"
 }

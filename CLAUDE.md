@@ -53,6 +53,7 @@ script cài đặt; license + rà soát ở `docs/STYLE_AUDIT.md`, SHA ở `vend
   báo cáo `qa/round26/review/<slug>-rN.md`) · hashtag cuối tiêu đề YouTube `channel.json → seo.title_hashtags` (ghép một
   lần ở `qareport.platform_seo`; tắt từng video `publish.youtube_shorts.title_hashtags: []`) · phụ đề chia cụm chung
   `lang.phrase_chunks` · `apartment_night` `set_opts.opposite: false` · html `fx.s` · kết quả: `docs/ROUND26_REPORT.md`.
+- Vòng 28 (keyframe-grade): 15 vật liệu PBR (`config/materials3d.json`, `engines/three/materials.js`) + 9 vật hero 3 mức chi tiết (`engines/three/hero.js`) · 5 preset ánh sáng (`engines/three/lightrigs.js`, `vidlib/lightcheck.py`) · ngữ pháp ống kính (`lens`/`aperture`/DOF 64 mẫu/`focus_pull`/`camera.move`/`explode`, `cinema_lint` `[L1]`–`[L6]` & `[M1]`–`[M4]`) · đồng bộ theo từ `vidlib/wordsync.py` (`at.word`, `weight_split`) · hạt cận cảnh curl-noise + Rapier instanced ≤ 200 · engine thứ năm **Remotion** trong `engines/remotion/` (`kinetic_words`, `lift3d`, `stat_card`, `recipe:*`) · profile `long` (50–62 s), `--animatic` (exit 13), `--sample` (exit 14), `scripts/contact_sheet.py`, khối `motion` cho 84 style, và dọn đủ 7 mục backlog vòng 27 · kết quả: `docs/ROUND28_REPORT.md`.
 - Vòng 9: `python studio.py doctor` (kiểm môi trường) · `deliver <slug> [--platforms …|all]` (gói Shorts/Reels/TikTok/16:9) ·
   `versions <slug>` · `cost <slug>` · `clean <slug> [--yes]` · `rerender <slug> <C03>` (dựng lại MỘT shot) ·
   `trim <slug> <C03> --in s --out s | --auto` · `shots <slug> --order C02,C01,…` · cờ video `--accept-qa`, `--platforms`
@@ -73,7 +74,8 @@ look → [CHỜ XEM SHEET: --look-ok] → code → render → thumbnails → qa 
 có Flow / toàn code và khung kể của video — `config/narratives.json`, không lặp 3 video gần nhất).
 Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines/board/*.py`). Exit code: 0 done ·
 2 need_storyboard · 3 storyboard_invalid/lint_failed · 4 confirm_map · 5 need_ideas · 6 pick_idea · 10 waiting_clips ·
-11 look_check · 12 qa_failed (cổng QA đỏ: `config/channel.json → qa.blocking`). Trường do tool sinh bị ghi đè mỗi lần chạy (`*.prompt`, `video_prompt`, `mode_resolved`, `gen_sec`,
+11 look_check · 12 qa_failed (cổng QA đỏ: `config/channel.json → qa.blocking`) · 13 animatic_check (`--animatic`) ·
+14 sample_check (`--sample`). Trường do tool sinh bị ghi đè mỗi lần chạy (`*.prompt`, `video_prompt`, `mode_resolved`, `gen_sec`,
 `assembly_resolved`…); sửa tay bằng `override.*`.
 
 ## Các đường dựng (bản đồ thư mục + các tầng: `docs/ARCHITECTURE.md`)
@@ -159,11 +161,12 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
 | Module | Việc |
 |---|---|
 | `lib/motion/` | **thư viện chuyển động dùng chung**: `motion.js` (engine) + `__init__.py` (hậu kỳ), cùng API, test đối chiếu |
-| `engines/three/` | `main.js` (look 3D `LOOK3D` gồm `retro90`/`psx` Gouraud theo đỉnh, ink normal/depth + rim, DOF, grade, ACES/bloom/grain, card), `creatures.js` (22 loài con vật + người 3D thủ tục), `models.js` (nạp glTF/GLB CC0), `hybrid.js` (2D trong 3D `card2d`/`multiplane`, `overlay2d` bám prop 3D, hậu kỳ 3D theo look 2D), `cast.js`, `props.js` (đạo cụ 3D, mannequin, icon3d, fx3d, bối cảnh `meadow`/`tabletop`/`street`), `physics.js` (Rapier), `paint.js`, `scenes/*.js` |
+| `engines/three/` | `main.js` (look 3D `LOOK3D`, ink + rim, DOF Vogel 64 mẫu, `ANIMATIC`, `disposeScene`, ACES/bloom/grain), `materials.js` (15 vật liệu PBR thủ tục), `hero.js` (9 hero `far`/`mid`/`macro`), `lightrigs.js` (5 preset + `light_sweep`), `creatures.js`, `models.js`, `hybrid.js`, `cast.js`, `props.js` (đạo cụ 3D, curl-noise `fx3d`), `physics.js` (Rapier + instanced ≤ 200), `paint.js`, `scenes/*.js` |
 | `ui/server/` | `app.py` (HTTP: /api, /api/v2/projects/<slug>/sb/*, /api/v2/env, /api/v2/catalog/schema, SSE log job, file có Range, chốt Host/CSRF) · `services/` projects, catalog, jobs (hàng đợi + làn nhẹ `LIGHT`, danh sách trắng lệnh, huỷ cây tiến trình), files (chặn traversal), system, workspace |
 | `ui/web/` | `styles/tokens.css` (design token) · `components.css` · `app/core` (api, dom, icons, format) · `app/ui/` (kit, media, overlays) · `app/pages/*` (projects, script, board, generate, edit, review, deliver, library, design) |
 | `engines/board/` | engine board: `color.py` (hex → BGR, KHÔNG nhập BGR tay), `fonts.py` (mono/serif/hand + dự phòng từng ký tự), `camera.py`, `sprites.py` (thẻ, giấy, nhãn băng dính, con dấu), `draw.py` (warp ROI, nét đỏ), `surface.py` (mặt bảng + grain/phim), `vintage.py` (phim câm), `scene.py` (board.json → frame), `render.py` (CLI, chia đoạn + concat) |
-| `engines/adapter.py` | **giao diện chung 4 engine** (three, html, manim, board): job, render, meta, text_crops, `render_clip`, validate physics/creatures/hybrid |
+| `engines/remotion/` | **engine thứ năm (Node 22 + Remotion, vòng 28 D-028-0)**: `__init__.py` (adapter), `src/motion.ts` (14 easing khớp `lib/motion`), `src/theme.ts` (font cục bộ), `src/compositions/` (`kinetic_words`, `lift3d`, `stat_card`, `recipe:sheen_sweep`, `recipe:spotlight_hero`, `recipe:depth_layers`) |
+| `engines/adapter.py` | **giao diện chung 5 engine** (three, html, manim, board, remotion): job, render, meta, text_crops, `render_clip`, validate physics/creatures/hybrid/lightrigs/lens |
 | `engines/html/` | `core.js` (bút vẽ theo look, chữ + khung OCR, hậu kỳ), `post2d.js` (WebGL2 halftone/comic/pixel/paper), `rig2d.js` / `rig2d.py` (17 loài nhân vật 2D), `looks.js` (20 look), `beats.js` (15 beat + 29 biến thể `layout` + chiều sâu 2D + công cụ nội bộ `catalog`), `icons.js` + `icons_channel.js` = 190 đạo cụ kênh (+ 926 SVG Phosphor MIT), `parts` tự ghép, `demo.json` |
 | `engines/manim/` | `scenes.py` (lớp `Shot`, beat `b_*`), `run.py` (tiến trình con), `__init__.py` (job, render → frame, meta, boxes OCR) |
 | `vidlib/enginebench.py` | benchmark html/manim/HyperFrames (`perf engines`) · `styles_gallery` |
@@ -173,7 +176,8 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
 | `vidlib/boardplan.py` / `boardqa.py` | storyboard → board.json (bố cục, camera, dấu đỏ theo từ khoá, cue SFX, frame media) · QA board (lệch frame, thời gian đọc, glyph, màu, đứng hình, OCR) |
 | `vidlib/compiler.py` / `linter.py` | prompt Flow + tự chọn mode code · lint prompt + quy tắc script tiếng Anh |
 | `vidlib/brief.py` / `ideas.py` | brief LLM (`prompts/storyboard_brief.md`, schema) · 10 ý tưởng (`prompts/ideas_brief.md`) |
-| `vidlib/tts.py` / `vo.py` / `timing.py` | ElevenLabs (timestamp ký tự, cache) · xử lý VO · mốc từ: ElevenLabs → whisper → khoảng lặng |
+| `vidlib/tts.py` / `vo.py` / `timing.py` / `wordsync.py` | ElevenLabs + Edge TTS (trần 2.8 wps + nghỉ trước twist) · xử lý VO · mốc từ · giải `at.word` thành frame/u trước `job.json` + đo lệch biên âm |
+| `vidlib/lightcheck.py` | vòng 28: đo ánh sáng 4 chỉ số (nền đen, tương phản, rim trên mặt nạ hero, vùng cháy sáng) + độ đồng nhất ánh sáng liên cảnh |
 | `vidlib/timeline.py` | thời lượng theo VO, cắt sớm 0–3 frame trước câu, punch-in, chặn flash |
 | `vidlib/textfx.py` / `textstyle.py` / `track.py` | chữ trong thế giới phim (Tầng 1, neo vật, occlusion, behavior) · kiểu chữ theo style · bám vật |
 | `vidlib/vcam.py` | camera ảo: creep, kick 7 frame ở SFX hit, quán tính qua điểm cắt, payoff push+roll, ≤112% không lộ mép |

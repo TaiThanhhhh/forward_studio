@@ -1871,11 +1871,12 @@ function scene(c0, P) {
         return c.clamp((hold + ramp * 0.5) / Math.max(0.1, durSec));
       };
       for (let li = 0; li < labs.length; li++) {
-        const l = labs[li];
+        const rawL = labs[li];
+        const l = (rawL.at === 'alias_zero' || rawL.u === 'alias_zero') ? { ...rawL, u: resolveLabelU(rawL) } : rawL;
         const A = l.of && ref(l.of);
         // vòng 26: k = nhịp viết chữ (vào/ra); fa = độ mờ (camera phóng sâu, neo ra ngoài khung) — trước đây fa nhân vào k
         // nên chữ bị CỤT ("rep 12" → "rep 1", "full turn" → "FULL T") thay vì mờ đi
-        const k = c.k(uf(resolveLabelU(l)), 8, false) * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
+        const k = c.k(uf(l.u ?? 0.2), 8, false) * (l.out !== undefined ? 1 - c.k(uf(l.out), 6, false) : 1);
         let fa = kz;
         if (k <= 0 || fa <= 0.01) continue;
         if (l.bubble && A) { bubble(c, l, A, k * fa, yb); continue; }

@@ -201,6 +201,18 @@
     "không để AI vẽ chữ hay số: chữ do text_fx / engine thêm sau"
   ],
   "code_engine": "three",
+  "motion": {
+    "ease_family": "sine",
+    "stagger_sec": 0.2,
+    "camera_pref": [
+      "push_in",
+      "orbit_slow",
+      "macro_slide"
+    ],
+    "default_light_rig": "three_point",
+    "bloom_fog": "subtle",
+    "accent_colors_max": 2
+  },
   "atlas": {
     "number": 29,
     "id": "layer-stack",
@@ -239,17 +251,5 @@
     "không để AI vẽ chữ hay số: chữ do text_fx / engine thêm sau"
   ],
   "_generated": "vidlib/atlas.py từ config/atlas.json — sửa ở đó rồi chạy python scripts/atlas_import.py",
-  "_base": "glass3d-black",
-  "motion": {
-    "ease_family": "sine",
-    "stagger_sec": 0.2,
-    "camera_pref": [
-      "push_in",
-      "orbit_slow",
-      "macro_slide"
-    ],
-    "default_light_rig": "three_point",
-    "bloom_fog": "subtle",
-    "accent_colors_max": 2
-  }
+  "_base": "glass3d-black"
 }

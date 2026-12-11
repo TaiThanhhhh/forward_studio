@@ -38,9 +38,9 @@ Biến thể dark-stage của style #30 "Dithered" (Bộ lọc trên 3D) trong 3
 
 ## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
 
-- **Họ easing:** `sine` · **stagger:** 0.2 s
-- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
-- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Họ easing:** `easeOut` · **stagger:** 0.18 s
+- **Camera ưa dùng:** push_in, orbit_slow, crane_down
+- **Light rig mặc định:** `three_point` · **bloom/fog:** smaa_only
 - **Số màu nhấn tối đa:** 2
 
 ## Dấu (mũi tên / vòng / nhãn)

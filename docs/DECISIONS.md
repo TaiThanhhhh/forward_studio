@@ -223,3 +223,32 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
   tự động hoá $0.01/lần dựng, tối thiểu $100/tháng — remotion.dev/docs/license, đọc 11/12/2026). Chủ kênh xác nhận
   quy mô trước khi dựng video đăng thật.
 - Vẫn giữ: không cài skill/plugin từ repo ngoài; HyperFrames/Blender không vào pipeline.
+
+## D-028-1 · Giải `at.word` thành `u`/frame ở tầng Python trước khi ghi `job.json` (fail-fast exit 3)
+- Bối cảnh: engine three.js và Remotion cần hàm thuần theo số frame (tất định trên mọi worker, hỗ trợ RESUME); nếu chuyển
+  chữ/mốc từ xuống JS sẽ làm gãy ranh giới kiến trúc và khó báo lỗi sớm.
+- Đã chọn: `vidlib/wordsync.py` phân giải toàn bộ `at: {"word": ...}` ngay ở bước `linter` và `codeshot` thành `u` (trong
+  `keys[]`/`focus_pull[]`/`camera[]`/`labels[]` — tách biệt hoàn toàn với `at: [x,y,z]` toạ độ 3D của `stage.js`) hoặc
+  frame tuyệt đối cho Remotion. Không tìm thấy từ trong `vo` → báo lỗi `WordSyncError` (exit 3), tuyệt đối không âm thầm
+  rơi về mốc cứng.
+
+## D-028-2 · Video 50–62 giây là ngoại lệ có lý do (`length_profile: "long"` + `--animatic`)
+- Bối cảnh: dữ liệu kênh (30/11/2026) cho thấy video ~30–36 s vẫn dẫn đầu về giữ chân, nhưng một số chủ đề cơ chế sâu cần
+  nhiều cảnh hơn và chủ kênh muốn pipeline hỗ trợ mạch 55–60 s ổn định bộ nhớ + nhanh duyệt nhịp.
+- Đã chọn: giữ `short` (24–36 s) làm mặc định. Mọi video > 45 s bắt buộc khai `length_profile: "long"` + `long_reason`,
+  qua cổng đỏ `long_gate_check` + luật `[M1]`–`[M4]` (≤ 3 thế giới, ≤ 2 hero hạng A, đổi cỡ/trục máy giữa hai shot liền),
+  và hỗ trợ `--animatic` (1/3 phân giải + âm thanh thật trong ~75 s) trước khi render 1080×1920.
+
+## D-028-3 · Không có Whisper trên máy → báo trung thực + đo biên âm thực, không bịa số
+- Bối cảnh: môi trường Python trên máy hiện không cài `faster-whisper` hay `openai-whisper`.
+- Đã chọn: `vidlib/wordsync.measure_vo_accuracy` trả về `whisper_available: False` rõ ràng trong `qa/report.md`, đồng thời
+  chạy đối chiếu độc lập bằng phát hiện biên năng lượng RMS đầu câu (đo thật trên Edge TTS: trung vị 25 ms, tối đa 50 ms).
+  Khi chủ kênh cài `faster-whisper`, hàm tự kích hoạt đối chiếu từng từ mà không cần đổi mã.
+
+## D-028-4 · Ghi nhận điểm benchmark trung thực (36 s thắng 66 s; ghi rõ chỗ chưa đạt 8.0)
+- Bối cảnh: kết quả tự chấm mù đóng vai `harsh-viewer` trên 3 bài benchmark render thật (Edge TTS):
+  `bench-tire-hairs` (36.2 s, B vs A: **8.1** vs **4.6**), `bench-slippery-ice` (32.9 s: **7.6**), `bench-mold-long60`
+  (66.3 s: **7.8**).
+- Đã chọn: báo nguyên điểm thật trong `docs/ROUND28_REPORT.md` và sửa ngay nguyên nhân kỹ thuật đã lộ ra ở tầng engine
+  (`MotionRecipes.tsx` tách chữ `recipe:depth_layers` tránh đè nhau trước từ khoá). Không đẩy điểm ảo lên 8.0; chờ chủ kênh
+  chạy lại subagent `harsh-viewer` thật trong Claude Code để đối chiếu độc lập.

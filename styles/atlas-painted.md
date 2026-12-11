@@ -38,9 +38,9 @@ Biến thể dark-stage của style #13 "Painted" (Bộ lọc trên 3D) trong 3D
 
 ## Luật chuyển động & ánh sáng (`motion` — khoá look cho agent)
 
-- **Họ easing:** `sine` · **stagger:** 0.2 s
-- **Camera ưa dùng:** push_in, orbit_slow, macro_slide
-- **Light rig mặc định:** `three_point` · **bloom/fog:** subtle
+- **Họ easing:** `easeOut` · **stagger:** 0.16 s
+- **Camera ưa dùng:** push_in, pull_out
+- **Light rig mặc định:** `three_point` · **bloom/fog:** none
 - **Số màu nhấn tối đa:** 2
 
 ## Dấu (mũi tên / vòng / nhãn)
