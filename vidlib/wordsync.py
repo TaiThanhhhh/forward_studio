@@ -225,13 +225,19 @@ def resolve_shot_params(params, shot, marks, *, fps=FPS):
         for k in list(node.keys()):
             v = node[k]
             sub = f"{path}.{k}" if path else k
-            if k in ("at", "start_at", "end_at", "release", "from_at", "to_at", "hold_at", "t_in") and is_word_at(v):
+            if k in ("at", "u", "start_at", "end_at", "release", "from_at", "to_at", "hold_at", "t_in") and is_word_at(v):
                 sfx_name = v.get("sfx") or node.get("sfx")
                 at_spec = dict(v)
                 if sfx_name and not at_spec.get("sfx"):
                     at_spec["sfx"] = sfx_name
-                as_frame = k == "frame"
-                node[k] = _conv(at_spec, sub, as_frame=as_frame, clamp_read=is_label)
+                u_val = _conv(at_spec, sub, as_frame=False, clamp_read=is_label)
+                # `keys[].at` trong stage/html là vị trí [x,y,z], còn thời điểm là `u` (0..1) → đổi sang `u`.
+                in_key_like = any(tok in path for tok in (".keys[", ".focus_pull[", ".camera[", ".labels["))
+                if k == "at" and in_key_like:
+                    node.pop("at", None)
+                    node["u"] = u_val
+                else:
+                    node[k] = u_val
             elif k == "frame" and is_word_at(v):
                 node[k] = _conv(v, sub, as_frame=True, clamp_read=is_label)
             else:
@@ -253,7 +259,7 @@ def has_word_at(obj):
 
 
 # ------------------------------------------------------------------ Linter tĩnh (chạy ở stage prompts → exit 3)
-_WORD_AT_KEYS = ("at", "start_at", "end_at", "release", "from_at", "to_at", "hold_at", "t_in", "frame")
+_WORD_AT_KEYS = ("at", "u", "start_at", "end_at", "release", "from_at", "to_at", "hold_at", "t_in", "frame")
 
 
 def _collect_word_refs(obj, path=""):

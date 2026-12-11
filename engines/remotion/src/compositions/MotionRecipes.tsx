@@ -163,8 +163,10 @@ export const RecipeDepthLayers: React.FC<BaseShotProps> = (props) => {
           { title: 'Microscopic vent', tag: 'ESCAPE', role: 'mid' as const },
           { title: 'Soft rubber strand', tag: 'RESULT', role: 'near' as const },
         ];
+  const prog = frame / Math.max(1, durationInFrames - 1);
   const fSplit = typeof p.at === 'number' ? Math.round(p.at * Math.max(1, durationInFrames - 1)) : Math.round(durationInFrames * 0.25);
-  const split = sine(clamp((frame - fSplit) / 20));
+  const split = sine(clamp((frame - Math.max(0, fSplit - 8)) / 24));
+  const rotY = lerp(-8, 8, prog);
   const bg = p.transparent || theme.transparent ? 'transparent' : theme.bg;
 
   return (
@@ -178,12 +180,27 @@ export const RecipeDepthLayers: React.FC<BaseShotProps> = (props) => {
         perspective: 1200,
       }}
     >
-      <div style={{ position: 'relative', width: 780, height: 640, transformStyle: 'preserve-3d' }}>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(circle 500px at ${(38 + 24 * prog).toFixed(1)}% 42%, ${theme.cold}33 0%, ${theme.accent}1a 45%, transparent 72%)`,
+        }}
+      />
+      <div
+        style={{
+          position: 'relative',
+          width: 780,
+          height: 640,
+          transformStyle: 'preserve-3d',
+          transform: `rotateY(${rotY.toFixed(2)}deg) scale(${lerp(0.95, 1.05, prog).toFixed(4)})`,
+        }}
+      >
         {items.map((item, idx) => {
           const rank = idx - (items.length - 1) / 2;
-          const yOff = rank * lerp(40, 178, split);
-          const zOff = rank * lerp(10, 75, split);
-          const enter = easeOut(clamp((frame - idx * 4) / 10));
+          const yOff = rank * lerp(52, 186, split) + Math.sin(prog * Math.PI * 2 + idx) * 8;
+          const zOff = rank * lerp(14, 82, split);
+          const enter = 0.55 + 0.45 * easeOut(clamp((frame - idx * 3) / 10));
           const borderCol = idx === 2 ? theme.accent : idx === 1 ? theme.cold : theme.cardBorder;
           return (
             <div

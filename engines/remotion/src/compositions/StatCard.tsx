@@ -23,16 +23,20 @@ export const StatCard: React.FC<BaseShotProps> = (props) => {
     transparent?: boolean;
   };
 
+  const prog = frame / Math.max(1, durationInFrames - 1);
   const startF = typeof p.at === 'number' ? Math.round(p.at * Math.max(1, durationInFrames - 1)) : 4;
   const fromVal = Number(p.from ?? 0);
   const toVal = Number(p.to ?? p.value ?? 100);
-  const tCount = expoOut(clamp((frame - startF) / 22));
+  const tCount = expoOut(clamp((frame - Math.max(0, startF - 14)) / Math.max(24, durationInFrames * 0.55)));
   const cur = fromVal + (toVal - fromVal) * tCount;
   const isInt = Number.isInteger(toVal) && Number.isInteger(fromVal);
   const formatted = isInt ? Math.round(cur).toLocaleString('en-US') : cur.toFixed(1);
 
-  const cardIn = back(clamp(frame / 12), 1.3);
-  const barRatio = clamp(Number(p.ratio ?? 0.78)) * easeOut(clamp((frame - startF - 4) / 20));
+  const cardIn = back(clamp((frame + 3) / 12), 1.3);
+  const creep = 0.96 + 0.08 * prog;
+  const driftY = Math.sin(prog * Math.PI * 2) * 10;
+  const glowX = 35 + 30 * prog;
+  const barRatio = clamp(Number(p.ratio ?? 0.78)) * easeOut(clamp((frame + 2) / Math.max(24, durationInFrames * 0.75)));
   const bg = p.transparent || theme.transparent ? 'transparent' : theme.bg;
 
   return (
@@ -47,13 +51,21 @@ export const StatCard: React.FC<BaseShotProps> = (props) => {
     >
       <div
         style={{
+          position: 'absolute',
+          inset: 0,
+          background: `radial-gradient(circle 520px at ${glowX.toFixed(1)}% 38%, ${theme.accent}38 0%, ${theme.cold}18 45%, transparent 72%)`,
+        }}
+      />
+      <div
+        style={{
+          position: 'relative',
           width: 840,
           borderRadius: 36,
           padding: '62px 64px',
           background: theme.cardBg,
           border: `2px solid ${theme.cardBorder}`,
-          transform: `scale(${(0.86 + 0.14 * cardIn).toFixed(4)})`,
-          opacity: clamp(frame / 7),
+          transform: `translateY(${driftY.toFixed(1)}px) scale(${((0.88 + 0.12 * cardIn) * creep).toFixed(4)})`,
+          opacity: 0.55 + 0.45 * clamp(frame / 6),
           boxShadow: '0 24px 70px rgba(0,0,0,0.65)',
         }}
       >

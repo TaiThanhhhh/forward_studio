@@ -334,11 +334,13 @@ def _us(node, sid=None, take=False, acc=None):
     acc = [] if acc is None else acc
     if isinstance(node, dict):
         mine = (not take) or node.get("shot") == sid
-        for k in ("u", "out", "from", "to", "at_u"):
+        for k in ("u", "out", "from", "to", "at_u", "at", "start_at"):
             v = node.get(k)
             if mine and isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1 and \
                     (k != "from" and k != "to" or "shot" in node):
                 acc.append(float(v))
+            elif mine and k in ("at", "start_at") and isinstance(v, dict) and v.get("word"):
+                acc.append(0.45)
         for k, v in node.items():
             if k not in _SKIP:
                 _us(v, sid, take, acc)

@@ -371,11 +371,12 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
             ROOT, sb, sb["shots"][0], 90, "cinema3d-night",
             vo=vo_mock, seg={"start_f": 0, "n": 90, "dur": 3.0}, word_events=evs,
         )
-        # Engine chỉ thấy số (không còn dict word trong params)
+        # Engine chỉ thấy số (không còn dict word trong params); keyframe đổi `at.word` → `u` (không hỏng vị trí `at`)
         self.assertFalse(wordsync.has_word_at(spec.params))
-        k1_at = spec.params["props"][0]["keys"][1]["at"]
-        self.assertIsInstance(k1_at, float)
-        self.assertGreater(k1_at, 0.1)
+        k1_u = spec.params["props"][0]["keys"][1]["u"]
+        self.assertIsInstance(k1_u, float)
+        self.assertGreater(k1_u, 0.1)
+        self.assertNotIn("at", spec.params["props"][0]["keys"][1])
         self.assertTrue(any(e.get("sfx") == "pop" for e in evs))
 
         # Linter tĩnh bắt lỗi từ không có trong VO

@@ -29,15 +29,19 @@ export const Lift3D: React.FC<BaseShotProps> = (props) => {
         ? Math.round(p.at * Math.max(1, durationInFrames - 1))
         : Math.round(durationInFrames * 0.28);
 
-  const enterT = easeOut(clamp(frame / 12));
+  const prog = frame / Math.max(1, durationInFrames - 1);
+  const enterT = 0.45 + 0.55 * easeOut(clamp(frame / 10));
   const liftT = sine(clamp((frame - liftFrame) / 18));
   const popT = back(clamp((frame - liftFrame) / 14), 1.35);
-  const drift = Math.sin((frame / Math.max(1, durationInFrames)) * Math.PI) * 3.5;
+  const driftX = Math.sin(prog * Math.PI * 2) * 5.5;
+  const driftY = Math.cos(prog * Math.PI * 1.5) * 3.8;
+  const creepScale = lerp(0.95, 1.055, prog);
+  const sheenPos = lerp(-30, 130, (prog * 1.4) % 1);
 
-  const rotX = lerp(0, 22, liftT);
-  const rotY = lerp(0, -14, liftT) + drift * liftT;
-  const rotZ = lerp(0, 2.5, liftT);
-  const liftZ = lerp(0, 95, liftT);
+  const rotX = lerp(4, 22, liftT) + driftY * 0.4;
+  const rotY = lerp(-4, -14, liftT) + driftX;
+  const rotZ = lerp(-0.5, 2.5, liftT);
+  const liftZ = lerp(12, 95, liftT);
   const bg = p.transparent || theme.transparent ? 'transparent' : theme.bg;
   const layers = Array.isArray(p.layers) && p.layers.length ? p.layers.slice(0, 3) : [];
 
@@ -52,17 +56,17 @@ export const Lift3D: React.FC<BaseShotProps> = (props) => {
         perspective: 1400,
       }}
     >
-      {/* Subtle rim glow behind lifted plane */}
+      {/* Subtle rim glow behind lifted plane (continuous drift prevents static-frame freeze) */}
       <div
         style={{
           position: 'absolute',
-          width: 760,
-          height: 520,
+          width: 820,
+          height: 580,
           borderRadius: 48,
-          background: `radial-gradient(circle, ${theme.accent}44 0%, transparent 70%)`,
-          opacity: 0.25 + 0.55 * liftT,
-          transform: `translateY(${lerp(-140, -100, liftT)}px) scale(${lerp(0.85, 1.15, liftT)})`,
-          filter: 'blur(36px)',
+          background: `radial-gradient(circle, ${theme.accent}55 0%, ${theme.cold}22 45%, transparent 72%)`,
+          opacity: 0.42 + 0.45 * liftT,
+          transform: `translate(${(driftX * 14).toFixed(1)}px, ${(lerp(-140, -90, liftT) + driftY * 8).toFixed(1)}px) scale(${lerp(0.92, 1.18, prog).toFixed(4)})`,
+          filter: 'blur(38px)',
         }}
       />
 
@@ -73,7 +77,7 @@ export const Lift3D: React.FC<BaseShotProps> = (props) => {
           width: 820,
           transformStyle: 'preserve-3d',
           opacity: enterT,
-          transform: `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translateZ(${liftZ.toFixed(1)}px) scale(${lerp(0.92, 1.0, enterT).toFixed(4)})`,
+          transform: `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) translateZ(${liftZ.toFixed(1)}px) scale(${creepScale.toFixed(4)})`,
         }}
       >
         {/* Back depth shadow plate */}
@@ -93,14 +97,23 @@ export const Lift3D: React.FC<BaseShotProps> = (props) => {
         <div
           style={{
             position: 'relative',
+            overflow: 'hidden',
             borderRadius: 34,
             padding: '54px 58px',
-            background: theme.cardBg,
+            background: `linear-gradient(125deg, rgba(22,28,42,0.96) 0%, rgba(12,16,26,0.96) 100%)`,
             border: `2px solid ${theme.cardBorder}`,
             boxShadow: `0 ${Math.round(20 + 44 * liftT)}px ${Math.round(40 + 50 * liftT)}px rgba(0,0,0,0.72)`,
             transformStyle: 'preserve-3d',
           }}
         >
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              background: `linear-gradient(112deg, transparent ${sheenPos - 18}%, rgba(255,255,255,0.09) ${sheenPos}%, transparent ${sheenPos + 18}%)`,
+            }}
+          />
           {p.badge ? (
             <div
               style={{

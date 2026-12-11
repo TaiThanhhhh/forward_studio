@@ -45,6 +45,7 @@ export const KineticWords: React.FC<BaseShotProps> = (props) => {
     ];
   }
 
+  const prog = frame / Math.max(1, durationInFrames - 1);
   const easeFn = easeByName(theme.easeFamily);
   const bg = p.transparent || theme.transparent ? 'transparent' : theme.bg;
   // Keep typography safely inside upper/middle stage (outside bottom 30% captions zone)
@@ -65,8 +66,8 @@ export const KineticWords: React.FC<BaseShotProps> = (props) => {
     }
   };
 
-  const kickerAlpha = p.kicker ? easeOut(clamp(frame / 10)) : 0;
-  const subAlpha = p.sub ? easeOut(clamp((frame - 16) / 10)) : 0;
+  const kickerAlpha = p.kicker ? 0.5 + 0.5 * easeOut(clamp(frame / 10)) : 0;
+  const subAlpha = p.sub ? easeOut(clamp((frame - 10) / 10)) : 0;
 
   return (
     <AbsoluteFill
@@ -80,6 +81,15 @@ export const KineticWords: React.FC<BaseShotProps> = (props) => {
         paddingRight: 84,
       }}
     >
+      {!(p.transparent || theme.transparent) ? (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: `radial-gradient(circle 520px at ${(40 + 20 * prog).toFixed(1)}% 38%, ${theme.accent}2e 0%, ${theme.cold}14 48%, transparent 72%)`,
+          }}
+        />
+      ) : null}
       {p.kicker ? (
         <div
           style={{
