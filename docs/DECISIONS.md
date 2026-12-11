@@ -213,3 +213,13 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
 - Đã chọn: đăng hẹn giờ những video qua cổng QA 0 đỏ + `policy` sạch, báo điểm thật trong `docs/ROUND27_REPORT.md`;
   phần thiếu (hình phẳng, nhịp lời) chuyển thành việc tool vòng 28. Lý do: lịch đều đặn quan trọng với kênh nhỏ, và
   cổng QA/policy vẫn chặn lỗi thật.
+
+## D-028-0 · Đổi luật: nhận Remotion làm engine thứ năm
+- Bối cảnh: chủ kênh xem gói skill trả phí làm explainer bằng Remotion (chữ khớp từng từ, cảnh nhấc 3D đúng chữ) và
+  quyết định đổi luật "không Remotion, không Node lúc chạy" (11/12/2026).
+- Đã chọn: Remotion vào pipeline như engine thứ năm, **chỉ trong `engines/remotion/`**, gọi qua `engines/adapter.py`
+  (`ShotSpec` → `Clip`), Node 22 + `package.json` khoá phiên bản. 4 engine cũ giữ nguyên, không chuyển sang Remotion.
+- License: miễn phí cho cá nhân / tổ chức ≤ 3 người; vượt ngưỡng phải mua license công ty (từ $25/chỗ/tháng hoặc gói
+  tự động hoá $0.01/lần dựng, tối thiểu $100/tháng — remotion.dev/docs/license, đọc 11/12/2026). Chủ kênh xác nhận
+  quy mô trước khi dựng video đăng thật.
+- Vẫn giữ: không cài skill/plugin từ repo ngoài; HyperFrames/Blender không vào pipeline.

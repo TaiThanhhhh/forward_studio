@@ -1,7 +1,8 @@
 # CLAUDE.md — studio (kênh "forward.")
 
 Tool sản xuất short "thí nghiệm" phong cách **darkmode** (nền tối — đen `#000` hoặc nền tối sâu có chiều sâu môi trường/bầu trời đêm tuỳ style, không nhất thiết đen tuyền 100%). Python 3.10+ · Pillow · numpy · OpenCV · ffmpeg · Playwright (điều khiển
-Edge/Chromium headless cho engine code-shot; không Node lúc chạy, không Remotion).
+Edge/Chromium headless cho engine code-shot) · **Node 22 + Remotion chỉ trong `engines/remotion/`** (engine thứ năm, từ vòng
+28 — D-028-0; ngoài thư mục đó vẫn không Node).
 **Kênh tiếng Anh**: mọi thứ khán giả THẤY/NGHE (VO, text_fx, nhãn trên bảng, outro, thumbnail, tiêu đề, mô tả, hashtag,
 .srt) viết tiếng Anh tự nhiên. **Giao diện cho người làm** (trả lời, scripts.html, log, báo cáo QA) viết **tiếng Việt**.
 Prompt Flow: tiếng Anh. Skill làm video: `.claude/skills/black-lab-toon/SKILL.md`. Hướng dẫn người dùng: `HUONG_DAN.md`.
@@ -124,7 +125,11 @@ Idempotent nhờ dấu vân tay trong `work/state.json` (gồm hash mã `engines
   3D cho hook/va chạm/payoff, chart html cho số liệu, `scene`/`process`/Manim cho cơ chế; mọi engine lấy màu/font của style
   (three.js không có `world` → suy từ palette html; Manim không có token → palette html, màu tối được nâng sáng).
   Brief có khối **MOTION MIX** sinh từ danh sách cảnh thật (`brief.mix_help`). Mọi engine đi qua **`engines/adapter.py`** (`ShotSpec` → `Clip`: frame đủ + MP4 đúng thời lượng + frame
-  đầu/cuối); không thêm engine thứ năm (Remotion/HyperFrames/Blender không vào pipeline — xem `docs/STYLE_AUDIT.md`).
+  đầu/cuối). **Engine thứ năm = Remotion** (vòng 28, D-028-0): `engines/remotion/` (dự án Remotion riêng, `package.json`
+  khoá phiên bản, `@remotion/three` khi cần 3D), gọi từ Python qua `adapter.py` như 4 engine kia; dùng cho chữ động khớp
+  từng từ, khoảnh khắc 2.5D/CSS-3D, thẻ công thức chuyển động. Không chuyển engine cũ sang Remotion. License: miễn phí khi
+  chủ kênh là cá nhân/đội ≤ 3 người — vượt ngưỡng phải mua license công ty. HyperFrames/Blender vẫn không vào pipeline
+  (`docs/STYLE_AUDIT.md`).
 - **Cách ghép** `storyboard.assembly` (`auto` = theo style): `board_spine` — CẢ video là một camera chạy liên tục trên bảng
   đen; clip Flow/cảnh three.js là thẻ ghim (camera đẩy vào tới khi lấp khung → chiếu toàn màn hình → kéo ra), phim câm
   vào/ra bằng iris, outro = TITLE_GLITCH · `cuts` — cắt cứng như cũ, shot board render thành frame riêng.

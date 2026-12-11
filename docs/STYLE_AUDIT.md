@@ -17,7 +17,7 @@ plugin đã cài (`~/.claude/plugins`): **không nguồn nào trong danh sách �
 | **A3 Huashu Art Motion** `alchaincyf/huashu-art-motion` | chưa | `14681965` (09/11/2026) | 6.890 | MIT; ảnh nhân vật Huashu, frame library, clip Clawd **ngoài MIT** | `17_ink`, `34_shadowpuppet`, `33_rubberhose` gần ink / silent-film đã có | grammar t1 (kiểu 3Blue1Brown) và y1 (đi giữa các thang); ý tưởng cổng QA `film_gate`; "era = một hàm vẽ" | **Lấy 2 grammar + 1 art style lồng khung**; không dùng tài sản nhân vật |
 | **A4 Dashi AnimationStyle** `chuspeeism/dashi-animationstyle` | chưa | `aa620f3b` (13/10/2026) · 8 style | 195 | **MIT** (đã có LICENSE; file giọng mẫu ngoài license) | `手绘笔记` gần lab-notebook-black (board) và chalk; `黑底科技`, `霓虹赛博` gần hud/neon | flowchart phẳng; sổ tay vẽ tay (nét đứng yên + hatching, khác line boil) | **Lấy 2 style** (bản tối, bỏ xử lý chữ Trung, 9:16) |
 | **B5 HyperFrames** `heygen-com/hyperframes` | chưa | `ff9c3b76` (14/11/2026) · npm 0.9.45 | 84.143 | Apache-2.0 | harness render HTML → frame: tool đã có `vidlib/coderender.py` (Playwright + Edge, song song, RESUME) | catalog component để tham khảo | **Không đưa vào pipeline** — xem mục 4 và `docs/PERF.md` mục 4 |
-| B6 Remotion | chưa | — | — | license riêng (công ty vượt ngưỡng phải mua) | — | — | **Bỏ** (không có sẵn trong repo; đúng yêu cầu) |
+| B6 Remotion | vòng 28 | — | — | license riêng: miễn phí cá nhân / tổ chức ≤ 3 người; vượt ngưỡng từ $25/chỗ/tháng (remotion.dev/docs/license, đọc 11/12/2026) | — | — | **Nhận làm engine thứ năm** (chủ kênh đổi luật 11/12/2026, D-028-0) — chỉ trong `engines/remotion/` |
 | B7 three.js | **có** | r160 (`vendor/three`, vòng 5) | — | MIT | engine `engines/three/` | — | giữ nguyên |
 | B8 GSAP | chưa | — | — | đã kiểm tra gsap.com/community/standard-license (hiệu lực 30/04/2025, sửa 30/05/2025): "Standard 'No Charge' GSAP License" của Webflow — miễn phí cả thương mại và mọi plugin, nhưng là license độc quyền (không phải mã nguồn mở), cấm dùng cho công cụ dựng animation trực quan cạnh tranh với Webflow, Webflow được sửa điều khoản bất kỳ lúc nào | `lib/motion` (easing, spring, spline) đã đủ cho engine html | — | **Không dùng** — engine html tự tính easing; không thêm phụ thuộc có điều khoản riêng |
 | **B9 Manim CE** | chưa | pip `manim 0.22.1` | — | MIT | không | đồ thị, vector, phương trình | **Lấy** làm engine thứ tư (không cần LaTeX) |
@@ -132,7 +132,7 @@ Câu hỏi của chủ kênh: tool đã có các repo này chưa. Tiêu chí: to
 |---|---|
 | Three.js, FFmpeg | **Đã có** (r160 vendor; ffmpeg 9.0.2). Nâng three.js không đem lại gì rõ cho video, lại làm lệch golden QA. |
 | GSAP, Anime.js, Motion (+ GSAP Skills, Motion AI Kit) | Không nhúng thư viện (chạy theo đồng hồ thật, trùng `lib/motion`; GSAP license độc quyền Webflow). **Đã lấy phần giá trị** (vòng 10b): bộ easing chuẩn cùng tên/hình (bounceOut, elastic, expoOut, circOut, sine, backIn, steps) viết lại trong `lib/motion` (JS = Python, test đối chiếu). Motion AI Kit: skill cho UI web, phần mạnh là gói Motion+ trả phí. |
-| Remotion (+ Remotion Skills), Motion Canvas | Engine thứ năm cần Node + build; Remotion có license công ty (mục 1). |
+| Remotion (+ Remotion Skills), Motion Canvas | Motion Canvas: không lấy. **Remotion: nhận từ vòng 28** (D-028-0) — engine thứ năm trong `engines/remotion/`. Remotion Skills (`remotion-dev/skills`): chỉ đọc, không cài. |
 | React Three Fiber, Drei | Bọc React cho three.js, cần build; cảnh của tool là dữ liệu storyboard. Không lấy. |
 | **React Postprocessing → lấy lõi pmndrs/postprocessing** | **Đã lấy** (vòng 10b) bản 6.38.3 (mới nhất còn hợp three r160), không lớp React: `world.look3d.post` {smaa, ca, bloom} tuỳ chọn theo style; SMAA chờ nạp ảnh tra cứu trước khi render; bloom mặc định giữ nền #000. |
 | **SVGO** | **Đã lấy** (bản browser 4.1.0): `studio.py svg` nhập icon SVG → `parts` có vai màu + lỗ (mọi look html, ép khối 3D). |
@@ -140,3 +140,16 @@ Câu hỏi của chủ kênh: tool đã có các repo này chưa. Tiêu chí: to
 | Howler.js, Mediabunny | Phát/ghi media trong trình duyệt; tool mix offline (`vidlib/mix.py`) và encode bằng ffmpeg (`vidlib/encode.py`). |
 | **dotLottie, Rive** | **Đã lấy** (dotLottie 0.82.0, Rive canvas-advanced 2.49.0): actor `lottie`/`rive` của beat `scene`. Lệch palette: đổi màu Lottie JSON theo vai; Rive chạy lưới bước cố định từ 0 nên tất định (frame render lẻ = frame render liền, sai khác 0). Bản quyền theo từng file: linter nhắc khi thiếu ghi chú. |
 | **React Three Rapier → lấy lõi Rapier** | **Đã lấy** (vòng này): engine three.js chưa có vật lý; kênh "thí nghiệm" cần rơi/va chạm thật. Bản tất định đa nền tảng, mô phỏng một lần lúc build, nên giữ được hàm thuần theo frame. Không dùng lớp React. Xem CHANGELOG 3.7.0. |
+
+## 8. Rà soát repo vòng 28 (11/12/2026 — WP-0)
+
+Chỉ đọc trực tiếp qua GitHub API / `raw.githubusercontent.com`, không clone cài skill/plugin nào, không chạy script cài đặt. Danh sách đầy đủ + 18 best practice xem `docs/research/ROUND28_OPEN_SOURCE.md`.
+
+| Repo | ★ | License đã xác minh | SHA (`main`) | Quyết định & giới hạn |
+|---|---|---|---|---|
+| `cumalibilgic/cinematic-3d-video` | 23 | MIT | `78c664d7fb69` | Được lấy **số liệu** 4 dark look (đèn, env, bloom, fog, FOV) viết lại trong `lightrigs.js`, ghi nguồn MIT. |
+| `iart-ai/webgl-animation-skills` | 86 | MIT | `e4430a8537db` | Được lấy **thuật toán** curl noise tất định + `dispose()` viết lại bằng mã của mình, ghi nguồn MIT. |
+| `Vincentwei1021/video-shotcraft` | 26.492 | Apache-2.0 | `24243efc76d8` | Được port **ý tưởng + công thức** (`explode`, `light_sweep`, `spotlight-sweep`, `graze-face-tour`) sang `stage`/`engines/remotion/`, ghi nguồn Apache-2.0. |
+| `SunandBean/paper2video` | 64 | MIT | `e16e5e65f548` | Chỉ tham khảo nguyên tắc viết cảnh cơ chế (`mechanism-scenes.md`), không lấy mã/TTS. |
+| `Vincentwei1021/video-talkcraft` | ~2.8k | **PolyForm Noncommercial** | xác minh 11/12/2026 | **Cấm chép mã/asset** (kênh có kiếm tiền). Chỉ học ý tưởng (đồng bộ theo từ, 1 đường cong camera, tắt idle thở, tờ tiếp xúc 3×4, làm mẫu trước). |
+| `lumtekvn/lumreels`, `GODGOD126/opus-5-5-86-styles-in-motion`, `WoYun520/codefilm-studio` | 85–729 | **Không ghi license** | xác minh 11/12/2026 | **Cấm chép mã/asset**. Chỉ học ý tưởng (style là file luật chữ, làm mẫu duyệt trước). |
