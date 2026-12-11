@@ -8,8 +8,8 @@
 | WP | Nội dung | Trạng thái | Kiểm tra (ruff / unittest / smoke) | Commit |
 |---|---|---|---|---|
 | **WP-0** | Nghiên cứu bổ sung + bản đồ khoảng trống `docs/ROUND28_GAP.md` + nhánh mới | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `unittest`: 511 OK (7 skip) · `smoke`: exit 0 (5/5 ca chạy trọn pipeline dry-run) | xem git log |
-| **WP-1** | Thư viện vật liệu PBR (`config/materials3d.json`, ≥ 12) + `engines/three/hero.js` (≥ 8 hero 3 mức chi tiết) + vòng look-dev | ⬜ Chờ duyệt kế hoạch | — | — |
-| **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | ⬜ Chưa | — | — |
+| **WP-1** | Thư viện vật liệu PBR (`config/materials3d.json`, ≥ 12) + `engines/three/hero.js` (≥ 8 hero 3 mức chi tiết) + vòng look-dev | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_engines` OK · 2200 sợi macro = 0.264 s/f wall (RTX 4070) · 9/9 tờ look-dev `qa/round28/hero/*.jpg` | xem git log |
+| **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | 🔄 Đang làm | — | — |
 | **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | ⬜ Chưa | — | — |
 | **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
 | **WP-4** | `vidlib/wordsync.py` (`at.word`), đo lệch Edge↔whisper ≤ 40 ms, `weight_split` chữ trong cảnh | ⬜ Chưa | — | — |
@@ -38,3 +38,11 @@
 - **Phát hiện kỹ thuật quan trọng từ mã nguồn:** trong `engines/three/main.js:463–466`, pass DOF đĩa Vogel 48 mẫu tính `cinf` theo **pixel** và early-return khi `c0 < 0.6`. File thử `qa/round28/probe/tire-probe.json` đặt `cinf: 0.6` nên `c0` luôn < 0.6 → **0 pixel bị nhoè**. WP-3 sẽ quy đổi vật lý `lens` (mm) + `aperture` (f-stop) sang `cinf` pixel để macro DOF hoạt động thật.
 - Đã viết `docs/ROUND28_GAP.md` (12 dòng khoảng trống kèm `file:dòng`, luật nghiên cứu và phụ lục nguồn).
 - Baseline: `python -m ruff check .` = 0 lỗi · `python -m unittest discover -s tests -t .` = 511/511 OK (7 skip) · `python scripts/smoke.py` = exit 0 (5/5 ca dry-run hoàn tất dựng `flowday`, `board`, `three`, `manim`, `html`). Môi trường máy: Python 3.13.5, Node v22.16.0.
+
+### WP-1 (11/12/2026)
+- Tạo `config/materials3d.json` (15 vật liệu PBR có nguồn `physicallybased.info`: `rubber_new`, `rubber_worn`, `rubber_hair`, `asphalt_wet`, `steel_brushed`, `chrome`, `plastic_matte`, `glass`, `ice`, `water`, `skin`, `fabric`, `paper`, `muscle_tissue`, `bone_ivory`) + `engines/three/materials.js` sinh normalMap + roughnessMap thủ tục tất định theo seed (không `Math.random()`).
+- Tạo `engines/three/hero.js` (nạp từ `props.js`, đăng ký trong `stage.js`, kiểm dữ liệu trong `engines/adapter.py`):
+  - 5 hình học dùng chung: `strand` (sợi thon cong đầu tròn bán cầu, instanced ≥ 2.000 sợi), `lathe` (có hàn pháp tuyến đường nối kinh tuyến), `pattern` (InstancedMesh), `bevel` (bo cạnh + chuẩn hoá UV 0..1), `wear` (biến dạng vi mô theo seed).
+  - 9 vật hero (`tire`, `bolt`, `coin`, `phone`, `bulb`, `ice_cube`, `water_drop`, `muscle_fiber`, `bone_section`) đều có 3 mức `far`/`mid`/`macro` và vai màu `hot`/`cold`/`ink`.
+- Chạy vòng look-dev 2 lượt (`scripts/hero_lookdev.py` → `qa/round28/hero/<tên>.jpg`): phát hiện và sửa 7 lỗi hình thật (scale âm đảo mặt gai lốp, khối băng tách cạnh chuyển sang hộp bo tròn liên tục, bầu kính bóng đèn dùng kính Fresnel mỏng thấy rõ dây tóc, cắt mở ống xương hướng về camera, chuẩn hoá UV khối bevel, hàn seam lathe, thân sau điện thoại mờ).
+- Benchmark thật `tire` macro **2.200 sợi instanced**: 30 frame 1080×1920 trong 7.92 s (**0.264 s/frame** wall trên RTX 4070, trong ngân sách `docs/PERF.md`).

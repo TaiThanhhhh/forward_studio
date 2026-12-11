@@ -7,6 +7,7 @@ import * as MO from '../../lib/motion/motion.js';
 import * as P from './paint.js';
 import * as CAST from './cast.js';
 import * as PROPS from './props.js';
+import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 
@@ -564,6 +565,7 @@ const swapForNd = (on) => {
 const ctx = { THREE: T3, MO, P, CAST, PROPS, scene, world, camera, add, group, tbox, mat, toon, flat, C, glow, textPlane, textTexture,
   job: JOB, params: JOB.params || {}, N: JOB.frames, fps: JOB.fps || 30, rx, key, rim, hemi, look3d: LK, RAPIER: null,
   lookTex, texPx: LK.tex_px ?? 256, labelFont: 'LabelMono', renderer };
+ctx.pbr = (name, o = {}) => getMaterial(ctx, name, o);
 if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loadRapier(); }   // Rapier chỉ nạp khi cảnh cần
 window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);

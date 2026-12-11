@@ -236,7 +236,8 @@ export function build(ctx, params) {
     server: wrapVal(PROPS.server),
     bug: wrapVal(PROPS.bug),
     database: wrapVal(PROPS.database),
-    phone: wrapVal(PROPS.phone),
+    phone: (p) => ((p.detail || p.material || p.hero) ? PROPS.HERO.phone(ctx, p) : wrapVal(PROPS.phone)(p)),
+    hero_phone: (p) => PROPS.HERO.phone(ctx, p),
     battery: wrapVal(PROPS.battery),
     chip: wrapVal(PROPS.chip),
     cpu: wrapVal(PROPS.chip),
@@ -284,6 +285,15 @@ export function build(ctx, params) {
     // Hybrid 2D trong 3D (WP-X)
     card2d: (p) => HYBRID.makeCard2D(ctx, p),
     multiplane: (p) => HYBRID.makeMultiplane(ctx, p),
+    // Vòng 28 (WP-1) — vật hero thủ tục chi tiết cao cho macro (detail: far|mid|macro, material: tên trong materials3d.json)
+    tire: (p) => PROPS.HERO.tire(ctx, p),
+    bolt: (p) => PROPS.HERO.bolt(ctx, p),
+    coin: (p) => PROPS.HERO.coin(ctx, p),
+    bulb: (p) => PROPS.HERO.bulb(ctx, p),
+    ice_cube: (p) => PROPS.HERO.ice_cube(ctx, p),
+    water_drop: (p) => PROPS.HERO.water_drop(ctx, p),
+    muscle_fiber: (p) => PROPS.HERO.muscle_fiber(ctx, p),
+    bone_section: (p) => PROPS.HERO.bone_section(ctx, p),
   };
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });
@@ -307,6 +317,16 @@ export function build(ctx, params) {
     const make = resolveMake(p);
     if (!make) throw new Error(`stage: prop type '${p.type}' không có (có: ${Object.keys(mk).join(', ')})`);
     const o = make(p);
+    // Vòng 28 (WP-1): prop thường có `"material": "<tên>"` → áp vật liệu PBR từ config/materials3d.json
+    const isHeroType = Boolean(PROPS.HERO && PROPS.HERO.HEROES && (PROPS.HERO.HEROES[p.type] || p.type === 'hero_phone'));
+    if (p.material && !isHeroType && o.g && ctx.pbr) {
+      const pm = ctx.pbr(p.material, { ...(p.color ? { color: p.color } : {}), ...(p.role ? { role: p.role } : {}), seed: p.seed ?? i + 7 });
+      o.g.traverse((ch) => {
+        if (ch.isMesh && !ch.userData.ndSkip && !ch.userData.billboard && ch.userData.text === undefined) {
+          ch.material = pm;
+        }
+      });
+    }
     if (p.truth && TRUTHS.includes(p.truth) && o.g) o.ghost = CIN.ghostify(ctx, o.g, p.truth, { opacity: p.truth_opacity, color: p.truth_color });
     const base = { at: p.at || [0, 0, 0], rot: p.rot || [0, 0, 0], scale: p.scale ?? 1, value: p.value, hot: p.hot, heat: p.heat, tilt: p.tilt,
       pose: p.pose, text: p.text, visible: p.visible ?? true, opacity: p.opacity, expr: p.expr, armL: p.armL, armR: p.armR,

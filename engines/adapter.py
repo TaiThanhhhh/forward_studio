@@ -185,6 +185,7 @@ class ThreeEngine(BrowserEngine):
             "shot": spec.sid,
             "beat": spec.beat,
             "engine_rev": self.rev(spec.scene),
+            **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 
@@ -231,6 +232,45 @@ def validate_three(scene, params):
         errs += stage_hybrid_errors(params)
         errs += stage_dive_errors(params)
         errs += stage_cinema_errors(params)
+        errs += stage_hero_errors(params)
+    return errs
+
+
+MATERIALS3D_PATH = os.path.join(ROOT, "config", "materials3d.json")
+HERO_DETAIL_LEVELS = ("far", "mid", "macro")
+
+
+def materials3d_library():
+    """Tải bảng vật liệu PBR (config/materials3d.json) — bỏ trường _doc/source khi nhúng vào job.json."""
+    if not os.path.exists(MATERIALS3D_PATH):
+        return {}
+    with open(MATERIALS3D_PATH, encoding="utf-8") as fh:
+        raw = json.load(fh).get("materials") or {}
+    return {k: {mk: mv for mk, mv in v.items() if mk != "source" and not mk.startswith("_")}
+            for k, v in raw.items() if isinstance(v, dict)}
+
+
+def materials3d_vocab():
+    return tuple(sorted(materials3d_library().keys()))
+
+
+def stage_hero_errors(params):
+    """Vòng 28 (WP-1) — kiểm `material` (trong config/materials3d.json) và `detail` (far|mid|macro) trên prop stage."""
+    p, errs = params or {}, []
+    mats = set(materials3d_vocab())
+    for i, pr in enumerate(p.get("props") or []):
+        if not isinstance(pr, dict):
+            continue
+        tag = f"stage: prop '{pr.get('id') or pr.get('type') or i}'"
+        m = pr.get("material")
+        if isinstance(m, str) and mats and m not in mats:
+            errs.append(f"{tag}: material '{m}' không có trong config/materials3d.json (có: {', '.join(sorted(mats))}).")
+        hm = pr.get("hair_material")
+        if isinstance(hm, str) and mats and hm not in mats:
+            errs.append(f"{tag}: hair_material '{hm}' không có trong config/materials3d.json.")
+        d = pr.get("detail")
+        if d is not None and d not in HERO_DETAIL_LEVELS:
+            errs.append(f"{tag}: detail '{d}' không hợp lệ (có: {' | '.join(HERO_DETAIL_LEVELS)}).")
     return errs
 
 

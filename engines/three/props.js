@@ -2,6 +2,8 @@
 // Màu là token palette của style (white/grey/accent/danger/iron/...) → shot code khớp palette shot Flow cạnh nó.
 // Kính trong suốt KHÔNG che nét của vật bên trong: thành kính ndSkip, đường viền kính dựng bằng ống (giống nét vẽ).
 import { ICONS, iconFor } from '../html/icons.js';
+import * as HERO from './hero.js';
+export { HERO };
 
 const ring = (ctx, r, tube, parent, y, m = 'white') => {
   const me = ctx.add(new ctx.THREE.TorusGeometry(r, tube, 10, 64), m, 0, y, 0, parent); me.rotation.x = Math.PI / 2; return me;
