@@ -109,6 +109,7 @@ import * as CR from '../creatures.js';
 import * as MODELS from '../models.js';
 import * as HYBRID from '../hybrid.js';
 import * as CIN from '../cinema.js';
+import { buildLightRig } from '../lightrigs.js';
 
 export function build(ctx, params) {
   const { THREE, MO, PROPS, CAST } = ctx;
@@ -784,6 +785,10 @@ export function build(ctx, params) {
       }
     }
   };
+  // ---- vòng 28 (WP-2): preset ánh sáng có tên (light_rig) + dải sáng quét (light_sweep)
+  const LIGHT_RIG = (P.light_rig || P.light_sweep) ? buildLightRig(ctx, P.light_rig, P.light_sweep) : null;
+  const rigTargetItem = LIGHT_RIG && LIGHT_RIG.targetId ? byIdItem[LIGHT_RIG.targetId] : (items.find((it) => it.o.g && it.p.frame !== false) || null);
+  const _rigBox = new THREE.Box3(), _rigSz = new THREE.Vector3(), _rigCen = new THREE.Vector3();
   // ---- camera kể chuyện (vòng 25): khoá bám/quay quanh vật + đường bám làm mượt (lag giây) tính sẵn theo frame thật
   const storyCam = Boolean(TAKE || TK.length || (P.camera || []).some((k) => k.follow || k.orbit || k.look_at));
   const trackCache = {};
@@ -858,6 +863,22 @@ export function build(ctx, params) {
       const actors = apply(fs, { cam, F });
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);
+      let lightRig = null;
+      if (LIGHT_RIG) {
+        let tPos = cam.look || [0, BASE, 0], tRad = 0.45;
+        if (rigTargetItem && rigTargetItem.o.g) {
+          rigTargetItem.o.g.updateMatrixWorld(true);
+          boxNoFx(rigTargetItem.o.g, _rigBox);
+          if (!_rigBox.isEmpty()) {
+            _rigBox.getSize(_rigSz);
+            _rigBox.getCenter(_rigCen);
+            tRad = Math.max(0.12, Math.max(_rigSz.x, _rigSz.y, _rigSz.z) * 0.5);
+            // Nếu camera đang nhìn vào một phần cụ thể của vật lớn (macro trên đỉnh lốp), đặt tâm đèn quanh điểm camera đang nhìn
+            tPos = cam.look || [_rigCen.x, _rigCen.y, _rigCen.z];
+          }
+        }
+        lightRig = LIGHT_RIG.update(cam, tPos, f / Math.max(1, N - 1), tRad);
+      }
       let flash = 0;
       for (const k of flashes) { const d = f - k.f; if (d >= 0 && d < k.n) flash = 0.9; else if (d >= k.n && d < k.n + 3) flash = Math.max(flash, 0.6 * (1 - (d - k.n + 1) / 4)); }
       let dof = P.dof || { focus: camDist, cinf: 0 };
@@ -869,7 +890,7 @@ export function build(ctx, params) {
       }
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
-      return { cam, actors, flash, dof, twin, shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
+      return { cam, actors, flash, dof, twin, lightRig, shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
         shadowExt: P.shadow_ext ?? Math.max(3, camDist) };
     },
   };

@@ -114,5 +114,59 @@ class TestWP1MaterialsAndHero(unittest.TestCase):
             self.assertIn(f"'{name}'", hsrc, f"hero.js thiếu hero {name}")
 
 
+class TestWP2LightRigsAndLightCheck(unittest.TestCase):
+    REQUIRED_RIGS = ("three_point", "rim_macro", "product_soft", "practical_night", "silhouette")
+
+    def test_adapter_validates_light_rig(self):
+        from engines import adapter
+
+        for rig in self.REQUIRED_RIGS:
+            self.assertEqual(adapter.validate_three("stage", {"light_rig": rig}), [])
+            self.assertEqual(adapter.validate_three("stage", {"light_rig": {"name": rig, "exposure": 0.9}}), [])
+        bad = adapter.validate_three("stage", {"light_rig": "disco_strobe"})
+        self.assertTrue(any("disco_strobe" in e for e in bad))
+
+    def test_lightrigs_js_deterministic_and_complete(self):
+        p = os.path.join(ROOT, "engines", "three", "lightrigs.js")
+        with open(p, encoding="utf-8") as fh:
+            raw = fh.read()
+        no_blk = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
+        code_only = "\n".join(ln.split("//", 1)[0] for ln in no_blk.splitlines())
+        self.assertNotIn("Math.random", code_only)
+        for rig in self.REQUIRED_RIGS:
+            self.assertIn(f"{rig}:", code_only)
+
+    def test_lightcheck_measure_and_verdict(self):
+        import numpy as np
+        from PIL import Image
+
+        from vidlib import lightcheck, qagate
+
+        # Ảnh tổng hợp: nền tối #06080e, vật hero tối vừa ở giữa, viền rim sáng ấm
+        arr = np.full((240, 135, 3), [6, 8, 14], dtype=np.uint8)
+        mask = np.zeros((240, 135), dtype=np.uint8)
+        mask[70:170, 35:100] = 255
+        arr[70:170, 35:100] = [48, 52, 60]
+        # Viền rim sáng dọc rìa vật hero
+        arr[70:76, 35:100] = [210, 135, 65]
+        arr[70:170, 94:100] = [210, 135, 65]
+        m = lightcheck.measure_frame(Image.fromarray(arr), mask=Image.fromarray(mask), black_min=0.35)
+        self.assertEqual(m["mask_source"], "id_pass")
+        self.assertGreaterEqual(m["bg_black_ratio"], 0.4)
+        self.assertGreater(m["rim_luma"], m["hero_luma_median"])
+        self.assertGreater(m["rim_lift"], 10.0)
+        msg, ok = lightcheck.verdict(m)
+        self.assertTrue(ok, msg)
+
+        # Kiểm mức QA: lightcheck nằm mức VÀNG (không chặn đỏ)
+        self.assertEqual(qagate.level("ánh sáng & tách viền (lightcheck)", False), "yellow")
+
+        # Ảnh cháy sáng toàn khung → báo không đạt (vàng)
+        blown = np.full((240, 135, 3), 255, dtype=np.uint8)
+        m2 = lightcheck.measure_frame(Image.fromarray(blown), mask=Image.fromarray(mask), black_min=0.35)
+        _, ok2 = lightcheck.verdict(m2)
+        self.assertFalse(ok2)
+
+
 if __name__ == "__main__":
     unittest.main()

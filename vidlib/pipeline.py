@@ -1054,6 +1054,11 @@ class Run:
         save_json(os.path.join(self.work, "motion_gate.json"), mg)
         checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
         checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
+        from . import lightcheck  # noqa: PLC0415 — vòng 28 (WP-2): đo nền tối / tương phản / rim / cháy sáng (mức vàng)
+        lc = lightcheck.measure_video(final, style=self.style())
+        if lc:
+            save_json(os.path.join(self.work, "light_check.json"), lc)
+            checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
         bq = None
         if self.spine() and getattr(self, "board", None):  # QA board trên frame GIẢI MÃ từ video cuối
             vf = boardqa.VideoFrames(final, boardqa.frames_needed(self.board), self.board["width"], self.board["height"])

@@ -593,6 +593,16 @@ window.renderFrame = (f) => {
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);
   rim.position.copy(focus).add(new THREE.Vector3(...rd).normalize().multiplyScalar(20)); rim.target.position.copy(focus);
+  // Vòng 28 (WP-2): preset ánh sáng có tên (light_rig) ghi đè exposure / fog / hemi / đèn gốc của style
+  if (st.lightRig) {
+    const lr = st.lightRig;
+    if (lr.suppressGlobalKey) { key.intensity = 0; rim.intensity = 0; }
+    if (lr.hemi) { hemi.color.set(C(lr.hemi.sky)); hemi.groundColor.set(C(lr.hemi.ground)); hemi.intensity = lr.hemi.intensity; }
+    if (lr.exposure !== undefined) inkU.expo.value = lr.exposure;
+    if (lr.fogExp !== undefined && lr.fogExp > 0) {
+      scene.fog = new THREE.FogExp2(C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
+    }
+  }
   const sc = key.shadow.camera, ext = st.shadowExt || 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 60; sc.updateProjectionMatrix();
   // sau khi đặt camera CỦA FRAME NÀY: billboard + nhóm "facing" (cạnh kính vẽ bằng ống) quay về camera.
   // (Gọi trong scene.frame() thì dùng camera của frame trước → frame đầu mỗi worker sai.)
@@ -667,6 +677,30 @@ window.renderFrame = (f) => {
       compCtx.drawImage(front, 0, 0);
     }
   }
+  return true;
+};
+// Vòng 28 (WP-2): pass mặt nạ màu phẳng cho vật hero (dùng bởi vidlib/lightcheck.py để đo độ sáng viền rim chính xác)
+const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+window.renderMask = (f) => {
+  const st = S.frame(f) || {};
+  const c = st.cam;
+  camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
+  camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  const swap = [];
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    swap.push([o, o.material, o.visible]);
+    if (o.userData.ndSkip || o.userData.billboard || o.userData.text !== undefined || !o.visible) o.visible = false;
+    else o.material = maskMat;
+  });
+  const fog = scene.fog; scene.fog = null;
+  const sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
+  renderer.setRenderTarget(null);
+  renderer.setClearColor(0x000000, 1);
+  renderer.clear();
+  renderer.render(scene, camera);
+  scene.fog = fog; renderer.shadowMap.enabled = sm;
+  for (const [o, m, v] of swap) { o.material = m; o.visible = v; }
   return true;
 };
 /** Khung bao trên màn hình của mọi chữ trong cảnh (mesh có userData.text + overlay2d) sau renderFrame — cho QA OCR. */

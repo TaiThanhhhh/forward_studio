@@ -238,6 +238,7 @@ def validate_three(scene, params):
 
 MATERIALS3D_PATH = os.path.join(ROOT, "config", "materials3d.json")
 HERO_DETAIL_LEVELS = ("far", "mid", "macro")
+LIGHT_RIG_NAMES = ("three_point", "rim_macro", "product_soft", "practical_night", "silhouette")
 
 
 def materials3d_library():
@@ -255,9 +256,14 @@ def materials3d_vocab():
 
 
 def stage_hero_errors(params):
-    """Vòng 28 (WP-1) — kiểm `material` (trong config/materials3d.json) và `detail` (far|mid|macro) trên prop stage."""
+    """Vòng 28 (WP-1/WP-2) — kiểm `material`, `detail` (far|mid|macro), và `light_rig` trên cảnh stage."""
     p, errs = params or {}, []
     mats = set(materials3d_vocab())
+    lr = p.get("light_rig")
+    if lr is not None:
+        lr_name = lr if isinstance(lr, str) else (lr.get("name") if isinstance(lr, dict) else None)
+        if not lr_name or lr_name not in LIGHT_RIG_NAMES:
+            errs.append(f"stage: light_rig '{lr_name}' không hợp lệ (có: {' | '.join(LIGHT_RIG_NAMES)}).")
     for i, pr in enumerate(p.get("props") or []):
         if not isinstance(pr, dict):
             continue

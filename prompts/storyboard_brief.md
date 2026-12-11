@@ -175,6 +175,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
   `continues_from: "Cxx"` → start frame extracted from Cxx; `refs` for recurring characters). A Flow shot right after a
   code shot can set `"start_frame": {{"seed_from": "<code shot id>"}}` to start exactly on the code shot's last frame.
 - Never text-to-video.
+- **3D `stage` Lighting Rig (`light_rig`):** Every 3D `stage` shot picks a named lighting preset by shot role (optional `light_sweep` for a single specular sheen across the hero): hook/macro = `"rim_macro"` (8:1 dark charcoal + warm backlit rim), mechanism explanation = `"three_point"` (4:1 key:fill + dual rims) or `"product_soft"` (3:1 clean hardware), payoff/reveal = `"silhouette"` or `"practical_night"`.
 
 ## 4b. Evidence-board grammar (`beat_recipe` + `board`) — fill it on EVERY shot
 Board styles (board-black, lab-notebook-black, chalk-case-black, silent-film-black) build the whole video as ONE camera

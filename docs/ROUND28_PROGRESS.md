@@ -9,8 +9,8 @@
 |---|---|---|---|---|
 | **WP-0** | Nghiên cứu bổ sung + bản đồ khoảng trống `docs/ROUND28_GAP.md` + nhánh mới | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `unittest`: 511 OK (7 skip) · `smoke`: exit 0 (5/5 ca chạy trọn pipeline dry-run) | xem git log |
 | **WP-1** | Thư viện vật liệu PBR (`config/materials3d.json`, ≥ 12) + `engines/three/hero.js` (≥ 8 hero 3 mức chi tiết) + vòng look-dev | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_engines` OK · 2200 sợi macro = 0.264 s/f wall (RTX 4070) · 9/9 tờ look-dev `qa/round28/hero/*.jpg` | xem git log |
-| **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | 🔄 Đang làm | — | — |
-| **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | ⬜ Chưa | — | — |
+| **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` (7/7) + `test_engines` + `test_compiler` OK · 5/5 preset đạt `lightcheck` (`qa/round28/wp2/lightrigs-sheet.jpg`, cháy 0.0%) | xem git log |
+| **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | 🔄 Đang làm | — | — |
 | **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
 | **WP-4** | `vidlib/wordsync.py` (`at.word`), đo lệch Edge↔whisper ≤ 40 ms, `weight_split` chữ trong cảnh | ⬜ Chưa | — | — |
 | **WP-5** | Hạt cận cảnh (`strands`, `dust_motes`, `air_jet`, `debris`, `drip`, curl noise), Rapier instanced ≤ 200, recipe `vent/escape` | ⬜ Chưa | — | — |
@@ -46,3 +46,9 @@
   - 9 vật hero (`tire`, `bolt`, `coin`, `phone`, `bulb`, `ice_cube`, `water_drop`, `muscle_fiber`, `bone_section`) đều có 3 mức `far`/`mid`/`macro` và vai màu `hot`/`cold`/`ink`.
 - Chạy vòng look-dev 2 lượt (`scripts/hero_lookdev.py` → `qa/round28/hero/<tên>.jpg`): phát hiện và sửa 7 lỗi hình thật (scale âm đảo mặt gai lốp, khối băng tách cạnh chuyển sang hộp bo tròn liên tục, bầu kính bóng đèn dùng kính Fresnel mỏng thấy rõ dây tóc, cắt mở ống xương hướng về camera, chuẩn hoá UV khối bevel, hàn seam lathe, thân sau điện thoại mờ).
 - Benchmark thật `tire` macro **2.200 sợi instanced**: 30 frame 1080×1920 trong 7.92 s (**0.264 s/frame** wall trên RTX 4070, trong ngân sách `docs/PERF.md`).
+
+### WP-2 (11/12/2026)
+- Tạo `engines/three/lightrigs.js` (5 preset có tên: `three_point` 4:1, `rim_macro` 8:1, `product_soft` 3:1, `practical_night` 6:1, `silhouette` 12:1 + `light_sweep` tuyến tính 1 lần) đặt vị trí tương đối theo trục camera + vật hero, tự chuẩn hoá cường độ theo `dist²`, 2 rim màu bù quay chậm theo `u`, kèm nguồn MIT (`cinematic-3d-video`) và Apache-2.0 (`video-shotcraft`).
+- Nối `light_rig` + `light_sweep` vào `stage.js`, `main.js` (kèm pass mặt nạ phẳng `window.renderMask`), `adapter.py` và `prompts/storyboard_brief.md`.
+- Tạo `vidlib/lightcheck.py` đo 4 chỉ số (nền đen so với `black_min`, tương phản vật/nền, độ sáng viền rim trên mặt nạ hero `id_pass`/`auto`, vùng cháy sáng) nối vào `vidlib/pipeline.py` ở mức QA VÀNG.
+- Contact sheet thật `qa/round28/wp2/lightrigs-sheet.jpg`: cả 5/5 preset đều `ok=True` (nền đen 60–74%, tương phản 43–64, rim 38–76, cháy sáng 0.0%).
