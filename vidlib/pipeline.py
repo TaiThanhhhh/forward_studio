@@ -632,7 +632,10 @@ class Run:
             fakes.make_vo(self.p("audio", "vo.wav"), [ln["text"] for ln in lines])
             self.log("  · dry-run: sinh lời đọc giả → audio/vo.wav (không gọi ElevenLabs)")
             return
-        if not env(tts.voice_cfg().get("api_key_env", "ELEVENLABS_API_KEY")):
+        provider_pref = (env("TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or "elevenlabs").strip().lower()
+        voice_id = str((self.csb.get("voice_resolved") or {}).get("id") or "")
+        use_edge = provider_pref == "edge" or voice_id.startswith("edge:")
+        if not use_edge and not env(tts.voice_cfg().get("api_key_env", "ELEVENLABS_API_KEY")):
             if made_by_tts:
                 self.log("  ⚠ không có ELEVENLABS_API_KEY — giữ audio/vo.mp3 cũ (có thể lệch lời mới)")
                 return
@@ -748,12 +751,24 @@ class Run:
         for s in self.csb["shots"]:
             s["spine_html"] = s["id"] in self.html_spine
         shots_by_id = {s["id"]: s for s in self.csb["shots"]}
+        from . import wordsync  # noqa: PLC0415
+        word_events = []
         for s in self.code_shots():
             seg = segs.get(s["id"])
             if seg:
                 s_job = codeshot.take_shot(self.csb, s, segs)          # vòng 25: shot thuộc một take → params chung + clock
-                self.code_jobs[s["id"]] = codeshot.job_for(self.proj, self.csb, s_job, seg["n"], style,
-                                                           self.html_spine.get(s["id"]))
+                try:
+                    self.code_jobs[s["id"]] = codeshot.job_for(
+                        self.proj, self.csb, s_job, seg["n"], style,
+                        self.html_spine.get(s["id"]), vo=self.vo, seg=seg, word_events=word_events,
+                    )
+                except wordsync.WordSyncError as ex:
+                    raise Stop("lint_failed", str(ex)) from ex
+        for ev in word_events:
+            if ev.get("sfx"):
+                self.code_cues.append((round(ev["t_abs"], 3), ev["sfx"]))
+        if word_events:
+            save_json(os.path.join(self.work, "word_sync.json"), word_events)
         if oshot:
             self.code_jobs["OUTRO"] = codeshot.job_for(self.proj, self.csb, oshot, segs["OUTRO"]["n"], style,
                                                        self.html_spine.get("OUTRO"))
@@ -1059,6 +1074,11 @@ class Run:
         if lc:
             save_json(os.path.join(self.work, "light_check.json"), lc)
             checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
+        from . import wordsync  # noqa: PLC0415 — vòng 28 (WP-4): đo độ lệch mốc từ (whisper / biên âm)
+        ws_qa = wordsync.measure_vo_accuracy(self.vo)
+        if ws_qa:
+            save_json(os.path.join(self.work, "word_sync_qa.json"), ws_qa)
+            checks["độ lệch mốc từ (wordsync)"] = wordsync.verdict(ws_qa)
         bq = None
         if self.spine() and getattr(self, "board", None):  # QA board trên frame GIẢI MÃ từ video cuối
             vf = boardqa.VideoFrames(final, boardqa.frames_needed(self.board), self.board["width"], self.board["height"])

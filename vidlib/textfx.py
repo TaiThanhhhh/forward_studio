@@ -40,6 +40,9 @@ NUM_RE = re.compile(r"(\d[\d.,]*)")
 # ------------------------------------------------------------------ schema
 def _norm_fx(fx):
     fx = dict(fx)
+    ws = fx.get("weight_split")
+    if isinstance(ws, list) and ws and not fx.get("text"):
+        fx["text"] = " ".join(str(p[0]).strip() for p in ws if p and str(p[0]).strip())
     fx.setdefault("text", "")
     fx["tier"] = int(fx.get("tier") or 1)
     fx.setdefault("role", "main")
@@ -50,6 +53,8 @@ def _norm_fx(fx):
     fx.setdefault("t_in", 0.2)
     fx.setdefault("t_out", None)
     fx.setdefault("sync", None)
+    fx.setdefault("at", None)
+    fx.setdefault("weight_split", ws if isinstance(ws, list) and ws else None)
     fx.setdefault("style_override", None)
     fx.setdefault("pos", None)
     return fx
@@ -83,7 +88,7 @@ def shot_fx(shot):
     raw = shot.get("text_fx")
     if raw is None:
         raw = legacy_onscreen(shot.get("onscreen"))
-    return [_norm_fx(f) for f in raw if (f or {}).get("text")]
+    return [_norm_fx(f) for f in raw if (f or {}).get("text") or (f or {}).get("weight_split")]
 
 
 def validate_fx(shot, objects):
@@ -178,7 +183,7 @@ def resolve_sync(spec, shot_idx, seg, vo, profile):
 
 # ------------------------------------------------------------------ sự kiện
 class Event:
-    def __init__(self, idx, fx, shot, seg, style, t_in, t_out, sync_used, impacts_abs, stage):
+    def __init__(self, idx, fx, shot, seg, style, t_in, t_out, sync_used, impacts_abs, stage, word_times=None):
         self.idx = idx
         self.fx = fx
         self.shot = shot
@@ -193,8 +198,10 @@ class Event:
         self.b = set(fx["behavior"])
         self.role = fx["role"]
         self.layer = fx["layer"]
+        self.weight_split = fx.get("weight_split") or None
+        self.word_times = list(word_times) if word_times else None
         maxw = (stage["w"] * W if stage else W * 0.78) if self.role != "tag" else W * 0.62
-        size = fx.get("size") or (self.st["size"] * (0.5 if self.role == "tag" else 1.0))
+        size = fx.get("size") or (self.st["size"] * (0.5 if self.role == "tag" else (0.72 if self.weight_split else 1.0)))
         self.size = textstyle.fit_size(self._display(1.0), self.style, maxw, self.role, size)
         self.offset = None
         self.rel = False
@@ -317,7 +324,15 @@ class Event:
         tau = t - self.t_in
         D = self.t_out - self.t_in
         f = tau * FPS
-        art = textstyle.render(self.text_at(tau), self.style, self.size, self.role)
+        if self.weight_split:
+            alphas = []
+            for k in range(len(self.weight_split)):
+                tw = self.word_times[k] if (self.word_times and k < len(self.word_times)) else (self.t_in + k * 0.22)
+                dt_w = (t - tw) * FPS
+                alphas.append(0.0 if dt_w < 0 else clamp(dt_w / 4.0))
+            art = textstyle.render_weight_split(self.weight_split, self.style, self.size, self.role, word_alphas=alphas)
+        else:
+            art = textstyle.render(self.text_at(tau), self.style, self.size, self.role)
         lag = 5 if "follow_path" in self.b else 0
         A = self.anchor_point(trackers, lag)
         if self.offset is None:
@@ -330,10 +345,13 @@ class Event:
             C = self.offset
         self.last_c = C
         bw, bh = art.box[2] - art.box[0], art.box[3] - art.box[1]
-        C = _clamp_safe(C, bw, bh)
+        C = _clamp_safe(C, bw, bh, above_captions=bool(self.weight_split))
         img = art.img
-        intro = self._intro_kind()
-        img = self._apply_intro(img, art, intro, f)
+        if not self.weight_split:
+            intro = self._intro_kind()
+            img = self._apply_intro(img, art, intro, f)
+        else:
+            intro = "none"
         sx = sy = 1.0
         rot = 0.0
         dx = dy = 0.0
@@ -580,12 +598,13 @@ def _bounce(f):
 
 
 # ------------------------------------------------------------------ hình học
-def _clamp_safe(c, bw, bh):
+def _clamp_safe(c, bw, bh, above_captions=False):
     sz = channel()["safe_zone"]
     x, y = c
     right = sz["right_icons_x"] if y + bh / 2 > sz["right_icons_from_y"] else W - sz["left"]
     x = clamp(x, sz["left"] + bw / 2, right - bw / 2) if bw < right - sz["left"] else W / 2
-    y = clamp(y, sz["top"] + bh / 2, H - sz["bottom"] - bh / 2)
+    max_y = min(H - sz["bottom"], int(H * 0.70)) if above_captions else (H - sz["bottom"])
+    y = clamp(y, sz["top"] + bh / 2, max_y - bh / 2)
     return x, y
 
 
@@ -601,6 +620,8 @@ def _rect_overlap(mask_small, c, bw, bh):
 
 # ------------------------------------------------------------------ lớp chữ cho render
 def build_events(sb, tl, vo, analyses, trims, style):
+    from . import wordsync  # noqa: PLC0415
+
     segs = {s["sid"]: s for s in tl["segments"]}
     ev = []
     for idx, shot in enumerate(sb["shots"]):
@@ -610,15 +631,48 @@ def build_events(sb, tl, vo, analyses, trims, style):
         prof = motion_profile((analyses or {}).get(shot["id"]), (trims or {}).get(shot["id"]), seg["dur"])
         t0 = seg["start_f"] / FPS
         imps = [t0 + t for t in impacts(prof, 0.1)]
+        shot_ctx = dict(shot)
+        shot_ctx["shot_idx"] = idx
+        shot_ctx["seg"] = seg
         for fx in shot_fx(shot):
             if fx["tier"] != 1:
                 continue
-            ts, used = resolve_sync(fx.get("sync"), idx, seg, vo, prof)
+            ws_times = None
+            ts, used = None, None
+            if wordsync.is_word_at(fx.get("at")):
+                f_at = wordsync.resolve(fx["at"], shot_ctx, vo, fps=FPS, clamp_read=True)
+                ts, used = f_at / float(FPS), f"word:{fx['at']['word']}"
+            elif fx.get("weight_split") and vo:
+                # Mỗi từ trong weight_split hiện đúng mốc từ đó trong lời đọc (sớm 0–3 frame)
+                resolved_ws = []
+                for p in fx["weight_split"]:
+                    w_str = str(p[0]).strip()
+                    try:
+                        fw = wordsync.resolve({"word": w_str}, shot_ctx, vo, fps=FPS, clamp_read=False)
+                        resolved_ws.append(t0 + fw / float(FPS))
+                    except wordsync.WordSyncError:
+                        resolved_ws.append(None)
+                if any(x is not None for x in resolved_ws):
+                    first = next(x for x in resolved_ws if x is not None)
+                    ws_times = []
+                    cur = first
+                    for x in resolved_ws:
+                        if x is not None:
+                            cur = max(cur, x)
+                        else:
+                            cur = cur + 0.22
+                        ws_times.append(cur)
+                    ts = clamp(first - t0, 0.0, max(0.0, seg["dur"] - 0.7))
+                    used = "weight_split:" + " ".join(str(p[0]) for p in fx["weight_split"])
+            if ts is None:
+                ts, used = resolve_sync(fx.get("sync"), idx, seg, vo, prof)
             t_in = ts if ts is not None else float(fx["t_in"]) * seg["scale"]
-            t_in = clamp(t_in, 0.0, max(0.0, seg["dur"] - 0.5))
+            min_read = 0.7 if (used or fx.get("weight_split")) else 0.5
+            t_in = clamp(t_in, 0.0, max(0.0, seg["dur"] - min_read))
             t_out = float(fx["t_out"]) * seg["scale"] if fx.get("t_out") else seg["dur"]
-            t_out = clamp(t_out, t_in + 0.5, seg["dur"])
-            ev.append(Event(len(ev), fx, shot, seg, style, t0 + t_in, t0 + t_out, used, imps, shot.get("text_stage")))
+            t_out = clamp(t_out, t_in + min_read, seg["dur"])
+            ev.append(Event(len(ev), fx, shot, seg, style, t0 + t_in, t0 + t_out, used, imps,
+                            shot.get("text_stage"), word_times=ws_times))
     return ev
 
 

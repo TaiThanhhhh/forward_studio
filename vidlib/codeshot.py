@@ -226,8 +226,12 @@ def code_dir(proj, sid):
     return os.path.join(proj, "work", "code", sid)
 
 
-def spec_for(proj, sb, shot, n_frames, style, spine=None):
-    """Shot trong storyboard → ShotSpec của adapter chung (engines/adapter.py)."""
+def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):
+    """Shot trong storyboard → ShotSpec của adapter chung (engines/adapter.py).
+
+    Vòng 28 (WP-4): nếu `params` có mốc dạng từ `at: {"word": ...}`, `wordsync.resolve_shot_params`
+    sẽ đổi sang `u`/frame TRƯỚC khi ghi `job.json` (không để mốc từ lọt vào engine).
+    """
     if not is_3d(shot):
         raise StudioError(f"{shot['id']}: shot code cần 'code': {{'scene': …}} (có: {', '.join(scenes())}).")
     eng = engine_of(shot, style)
@@ -235,19 +239,30 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None):
     if scene not in scenes(eng):
         raise StudioError(f"{shot['id']}: engine {eng} không có cảnh/beat '{scene}' (có: {', '.join(scenes(eng))}).")
     ids = [s["id"] for s in (sb or {}).get("shots", [])]
-    index = [ids.index(shot["id"]) + 1, len(ids)] if shot["id"] in ids else None
-    return adapter.ShotSpec(sid=shot["id"], engine=eng, scene=scene, params=shot["code"].get("params") or {},
+    shot_idx = ids.index(shot["id"]) if shot["id"] in ids else None
+    index = [shot_idx + 1, len(ids)] if shot_idx is not None else None
+    params = shot["code"].get("params") or {}
+    from . import wordsync  # noqa: PLC0415
+    if wordsync.has_word_at(params):
+        shot_ctx = dict(shot)
+        shot_ctx["shot_idx"] = shot_idx
+        shot_ctx["seg"] = dict(seg or {"n": int(n_frames), "dur": int(n_frames) / float(FPS)})
+        params, evs = wordsync.resolve_shot_params(params, shot_ctx, vo, fps=FPS)
+        if word_events is not None:
+            word_events.extend(evs)
+    return adapter.ShotSpec(sid=shot["id"], engine=eng, scene=scene, params=params,
                             frames=int(n_frames), fps=FPS, width=W, height=H, style=style,
                             work=code_dir(proj, shot["id"]), beat=shot.get("beat"), index=index, spine=spine)
 
 
-def job_for(proj, sb, shot, n_frames, style, spine=None):
-    """Ghi work/code/<sid>/job.json (engine three | html | manim). Trả về đường dẫn. spine: xem vidlib/spine.py."""
+def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):
+    """Ghi work/code/<sid>/job.json (three | html | manim | remotion). Trả về đường dẫn."""
     eng = engine_of(shot, style) if is_3d(shot) else None
     if eng == "manim" and spine:     # Manim chỉ cần vị trí ô hàng xóm để bay camera (nội dung hàng xóm không đổi hash)
         spine = {k: v for k, v in spine.items() if k not in ("prev", "next")} | {
             side: {"n": spine[side]["n"], "tile": spine[side]["tile"]} for side in ("prev", "next") if spine.get(side)}
-    spec = spec_for(proj, sb, shot, n_frames, style, spine=spine if eng in SPINE_ENGINES else None)
+    spec = spec_for(proj, sb, shot, n_frames, style, spine=spine if eng in SPINE_ENGINES else None,
+                    vo=vo, seg=seg, word_events=word_events)
     return adapter.get(spec.engine).job(spec)
 
 

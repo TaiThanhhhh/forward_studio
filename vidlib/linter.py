@@ -392,8 +392,9 @@ def lint(sb, proj=None):
     out += lint_motion(sb)
     out += lint_viral(sb)
     out += lint_facts(sb, proj)
-    from . import cinema_lint  # noqa: PLC0415  (vòng 25: luật ⚙ Measured Cinema)
+    from . import cinema_lint, wordsync  # noqa: PLC0415  (vòng 25: Measured Cinema; vòng 28 WP-4: wordsync)
     out += cinema_lint.lint(sb)
+    out += wordsync.lint_storyboard(sb)
     return out
 
 

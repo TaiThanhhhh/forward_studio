@@ -84,6 +84,7 @@ class Art:
     text: str = ""
     size: int = 100
     glow: dict = None
+    words: list = field(default_factory=list)  # [(RGBA, x, y, word_text, weight)] cho weight_split (WP-4)
 
 
 def seed(*parts):
@@ -249,6 +250,94 @@ def decorate(base, art):
     if rot:
         out = out.rotate(rot, resample=Image.BICUBIC, expand=False)
     return out
+
+
+def _weight_font(style_name, size, weight):
+    """Chọn font tương phản độ đậm thật cho `weight_split` (WP-4): light/regular dùng Montserrat Light/Regular,
+    bold/black dùng Montserrat Bold/ExtraBold (giữ cùng họ chữ, không ép nét giả)."""
+    st = load_style(style_name)
+    w = str(weight or "regular").strip().lower()
+    var_map = {
+        "thin": "Thin",
+        "extralight": "ExtraLight",
+        "light": "Light",
+        "regular": "Regular",
+        "medium": "Medium",
+        "semibold": "SemiBold",
+        "bold": "Bold",
+        "extrabold": "ExtraBold",
+        "heavy": "ExtraBold",
+        "black": "Black",
+    }
+    var_name = var_map.get(w, "Regular")
+    mont = os.path.join(FONT_DIR, "Montserrat-Variable.ttf")
+    if os.path.exists(mont):
+        return style_font("Montserrat-Variable.ttf", size, var_name)
+    return style_font(st["font"], size, st.get("variation"))
+
+
+def render_weight_split(pairs, style_name, size, role="main", fill_override=None, reveal_count=None, word_alphas=None):
+    """Vòng 28 (WP-4): chữ trong cảnh tương phản độ đậm, ví dụ `[["that", "light"], ["escaped.", "bold"]]`.
+
+    - Mỗi phần tử là `(word, weight)` hoặc `(word, weight, color_hex)`.
+    - Giữ nguyên hoa/thường theo đúng chuỗi brief (tương phản light/bold rõ nhất ở chữ thường).
+    - `word_alphas`: danh sách alpha [0..1] cho từng từ để hiện đúng mốc từ của lời đọc.
+    """
+    st = load_style(style_name)
+    pairs = [tuple(p) for p in (pairs or []) if p and str(p[0]).strip()]
+    if not pairs:
+        return render("", style_name, size, role, fill_override)
+    base_fill = color(fill_override or st.get("fill") or "#FFFFFF")
+    light_fill = tuple(int(round(c * 0.78)) for c in base_fill)
+    shadow = st.get("shadow") or {"offset": [0, 4], "color": "#000000"}
+    pad = 44
+    items = []
+    max_asc, max_desc = 0, 0
+    for idx, p in enumerate(pairs):
+        wtxt = str(p[0])
+        wt = str(p[1] if len(p) > 1 else "regular").lower()
+        col = color(p[2]) if len(p) > 2 and p[2] else (light_fill if wt in ("thin", "extralight", "light") else base_fill)
+        fnt = _weight_font(style_name, size, wt)
+        wtxt_safe = glyph_safe(wtxt, fnt)
+        asc, desc = fnt.getmetrics()
+        max_asc, max_desc = max(max_asc, asc), max(max_desc, desc)
+        wlen = float(fnt.getlength(wtxt_safe))
+        sp_w = float(fnt.getlength(" ")) * 1.05
+        items.append((wtxt_safe, wt, col, fnt, wlen, sp_w, idx))
+
+    total_text_w = sum(it[4] for it in items) + sum(it[5] for it in items[:-1])
+    total_w = max(2, int(math.ceil(total_text_w)) + 2 * pad)
+    total_h = max(2, int(max_asc + max_desc) + 2 * pad)
+    base = Image.new("RGBA", (total_w, total_h), (0, 0, 0, 0))
+    word_parts = []
+    cx = float(pad)
+    for wtxt, wt, col, fnt, wlen, sp_w, idx in items:
+        a_mult = 1.0
+        if reveal_count is not None and idx >= reveal_count:
+            a_mult = 0.0
+        if word_alphas is not None and idx < len(word_alphas):
+            a_mult = float(max(0.0, min(1.0, word_alphas[idx])))
+        lw = max(4, int(math.ceil(wlen)) + 28)
+        im = Image.new("RGBA", (lw, total_h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        asc, _ = fnt.getmetrics()
+        baseline_y = pad + max_asc - asc
+        if shadow:
+            ox, oy = int(shadow["offset"][0]), int(shadow["offset"][1])
+            d.text((14 + ox, baseline_y + oy), wtxt, font=fnt, fill=(*color(shadow["color"]), 150))
+        d.text((14, baseline_y), wtxt, font=fnt, fill=(*col, 255))
+        if a_mult < 0.999:
+            im.putalpha(im.getchannel("A").point(lambda v, m=a_mult: int(round(v * m))))
+        px = int(round(cx - 14))
+        word_parts.append((im, px, 0, wtxt, wt))
+        if a_mult > 0.01:
+            base.alpha_composite(im, (max(0, px), 0))
+        cx += wlen + sp_w
+
+    box = (pad, pad, total_w - pad, total_h - pad)
+    full_txt = " ".join(it[0] for it in items)
+    return Art(img=base, letters=[], box=box, fill=base_fill, style=style_name, role=role,
+               text=full_txt, size=size, glow=None, words=word_parts)
 
 
 def fit_size(text, style_name, max_w, role="main", base=None):

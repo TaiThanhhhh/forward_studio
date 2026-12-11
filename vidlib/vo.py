@@ -267,7 +267,8 @@ def _raw_words(proj, src, raw, sr, lines, log):
         toks = [(k, t) for k, ln in enumerate(lines) for t in ln["text"].split()]
         aw = al.get("words") or []
         if len(aw) == len(toks) and all(a["w"] == t for a, (_, t) in zip(aw, toks)):
-            return [dict(w, line=k) for w, (k, _) in zip(aw, toks)], "ElevenLabs timestamps", notes
+            src_label = "Edge TTS WordBoundary timestamps" if al.get("provider") == "edge_tts" else "ElevenLabs timestamps"
+            return [dict(w, line=k) for w, (k, _) in zip(aw, toks)], src_label, notes
         notes.append("vo_alignment.json không khớp lời hiện tại (đã sửa vo sau khi tạo giọng?) — bỏ qua.")
     ww, why = timing.whisper_words(raw, sr, write_wav)
     if ww:

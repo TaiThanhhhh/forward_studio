@@ -292,6 +292,122 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         self.assertIn("chữ không bị cắt mép", chk)
         self.assertFalse(chk["chữ không bị cắt mép"][1])
 
+    # ---- WP-4: wordsync + weight_split ----
+    def test_wordsync_resolve_and_missing_word_raises(self):
+        from vidlib import wordsync
+
+        shot = {"id": "C01", "seg": {"start_f": 0, "n": 90, "dur": 3.0}}
+        marks = [
+            {"w": "Rubber", "start": 0.10, "end": 0.45},
+            {"w": "that", "start": 0.50, "end": 0.70},
+            {"w": "escaped", "start": 0.80, "end": 1.30},
+            {"w": "that", "start": 1.50, "end": 1.70},
+        ]
+        # default lead = 2 frames -> 0.80s (f=24) - 2 = 22
+        f_start = wordsync.resolve({"word": "escaped"}, shot, marks)
+        self.assertEqual(f_start, 22)
+        # edge="end", lead=0 -> 1.30s = 39
+        f_end = wordsync.resolve({"word": "escaped", "edge": "end"}, shot, marks)
+        self.assertEqual(f_end, 39)
+        # nth=2 + offset -> 1.50s (f=45) - 2 + 0.10s (+3) = 46
+        f_nth2 = wordsync.resolve({"word": "that", "nth": 2, "offset": 0.10}, shot, marks)
+        self.assertEqual(f_nth2, 46)
+        # thiếu từ -> ném WordSyncError, không âm thầm rơi về u
+        with self.assertRaises(wordsync.WordSyncError):
+            wordsync.resolve({"word": "nonexistent"}, shot, marks)
+
+    def test_wordsync_codeshot_and_linter(self):
+        from vidlib import codeshot, wordsync
+
+        vo_mock = {
+            "lines": [
+                {
+                    "text": "Rubber that escaped the mold.",
+                    "shots": [0],
+                    "words": [
+                        {"w": "Rubber", "start": 0.05, "end": 0.35},
+                        {"w": "that", "start": 0.40, "end": 0.60},
+                        {"w": "escaped", "start": 0.65, "end": 1.15},
+                        {"w": "the", "start": 1.20, "end": 1.32},
+                        {"w": "mold.", "start": 1.35, "end": 1.80},
+                    ],
+                }
+            ]
+        }
+        sb = {
+            "style": "cinema3d-night",
+            "shots": [
+                {
+                    "id": "C01",
+                    "mode": "code",
+                    "beat": "hook",
+                    "vo": "Rubber that escaped the mold.",
+                    "code": {
+                        "scene": "stage",
+                        "params": {
+                            "props": [
+                                {
+                                    "id": "t",
+                                    "type": "tire",
+                                    "keys": [
+                                        {"at": 0.0, "rot": [0, 0, 0]},
+                                        {"at": {"word": "escaped", "sfx": "pop"}, "rot": [0, 1.5, 0]},
+                                    ],
+                                    "body": {"kind": "box", "release": {"word": "mold"}},
+                                }
+                            ],
+                            "fx": [{"type": "sparks", "start_at": {"word": "escaped", "edge": "start"}}],
+                        },
+                    },
+                }
+            ],
+        }
+        evs = []
+        spec = codeshot.spec_for(
+            ROOT, sb, sb["shots"][0], 90, "cinema3d-night",
+            vo=vo_mock, seg={"start_f": 0, "n": 90, "dur": 3.0}, word_events=evs,
+        )
+        # Engine chỉ thấy số (không còn dict word trong params)
+        self.assertFalse(wordsync.has_word_at(spec.params))
+        k1_at = spec.params["props"][0]["keys"][1]["at"]
+        self.assertIsInstance(k1_at, float)
+        self.assertGreater(k1_at, 0.1)
+        self.assertTrue(any(e.get("sfx") == "pop" for e in evs))
+
+        # Linter tĩnh bắt lỗi từ không có trong VO
+        bad_sb = {
+            "shots": [
+                {
+                    "id": "C01",
+                    "vo": "Rubber that escaped.",
+                    "code": {
+                        "scene": "stage",
+                        "params": {"props": [{"id": "t", "type": "tire", "keys": [{"at": {"word": "missing"}}]}]},
+                    },
+                }
+            ]
+        }
+        iss = wordsync.lint_storyboard(bad_sb)
+        self.assertTrue(any(i["level"] == "error" and "missing" in i["msg"] for i in iss))
+
+    def test_weight_split_rendering_and_above_captions(self):
+        from vidlib import textfx, textstyle
+        from vidlib.common import H
+
+        art_full = textstyle.render_weight_split([["that", "light"], ["escaped.", "bold"]], "cinema3d-night", 84)
+        self.assertEqual(len(art_full.words), 2)
+        self.assertEqual(art_full.text, "that escaped.")
+        # Chỉ hiện từ đầu tiên (alpha = [1, 0]) phải khác ảnh hiện cả 2 từ
+        art_one = textstyle.render_weight_split(
+            [["that", "light"], ["escaped.", "bold"]], "cinema3d-night", 84, word_alphas=[1.0, 0.0],
+        )
+        self.assertEqual(art_full.img.size, art_one.img.size)  # giữ cùng kích thước → chữ không nhảy ngang!
+        self.assertNotEqual(art_full.img.tobytes(), art_one.img.tobytes())
+
+        # Đảm bảo weight_split bị giữ ngoài 30% đáy (vùng phụ đề)
+        c = textfx._clamp_safe((540, H * 0.90), 400, 120, above_captions=True)
+        self.assertLessEqual(c[1] + 60, H * 0.70 + 1)
+
 
 if __name__ == "__main__":
     unittest.main()
