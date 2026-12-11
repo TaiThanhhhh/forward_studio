@@ -1865,6 +1865,10 @@ function scene(c0, P) {
           const out = Math.max(-P0[0], P0[0] - c.W, 0) + Math.max(-P0[1], P0[1] - c.H, 0);
           if (out > 0) { const kf = Math.max(0, 1 - out / 90); if (kf <= 0) continue; fa *= kf; }
         }
+        if (l.fixed && c.travelFade !== undefined && c.travelFade < 0.999) {
+          fa *= c.travelFade;
+          if (fa <= 0.02) continue;
+        }
         const bm = b || (l.tag ? tagBox(c, l.text) : c.text(l.text, 0, 0, { size: l.size || 54, k: 0, maxW: 760 }));
         const hwAll = Math.min((c.A.x1 - c.A.x0) / 2, (bm.x1 - bm.x0) / 2 + (l.tag ? 40 : 20));      // vòng 22: mọi nhãn kẹp trong vùng an toàn
         const minLabY = minYOf(l), sp = chooseSpot(c, li, yb, minLabY);   // vòng 23: phía/độ dời đã chọn để né vật

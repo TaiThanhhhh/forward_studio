@@ -1055,7 +1055,7 @@ class Run:
         checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
         checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
         from . import lightcheck  # noqa: PLC0415 — vòng 28 (WP-2): đo nền tối / tương phản / rim / cháy sáng (mức vàng)
-        lc = lightcheck.measure_video(final, style=self.style())
+        lc = lightcheck.measure_video(final, style=self.sb["style_resolved"])
         if lc:
             save_json(os.path.join(self.work, "light_check.json"), lc)
             checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)

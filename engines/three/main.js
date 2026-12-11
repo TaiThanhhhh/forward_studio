@@ -461,15 +461,33 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near; varying vec2 vUv;
-  float coc(vec2 uv){ float d = texture2D(nd, uv).a; if (d <= 0.) d = 400.; float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.4); }
+  float depthAt(vec2 uv){ float d = texture2D(nd, uv).a; return d <= 0. ? 400. : d; }
+  float cocOf(float d){ float k = 1. - focus/d; return k > 0. ? cinf*k : min(-k*cinf*near, cinf*1.35); }
   void main(){
-    float c0 = coc(vUv);
-    if (cinf < .5 || c0 < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
-    vec3 acc = vec3(0.); float wsum = 0.;
-    for (int i=0;i<48;i++){ float fi = float(i); float r = sqrt((fi+.5)/48.); float a = fi*2.39996;
-      vec2 o = vec2(cos(a), sin(a))*r*c0/res; float cs = coc(vUv+o);
-      float w = smoothstep(r*c0-1.5, r*c0+.5, cs + .5);
-      acc += texture2D(src, vUv+o).rgb*w; wsum += w; }
+    if (cinf < .5) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
+    float d0 = depthAt(vUv), c0 = cocOf(d0);
+    // Kiểm nhanh vùng mờ tiền cảnh lân cận để sợi/mép gần không bị cắt cứng vào hậu cảnh
+    float maxC = c0;
+    if (c0 < 1.2) {
+      float probeR = min(cinf * .65, 18.);
+      for (int j=0;j<8;j++){
+        float a = float(j) * .785398;
+        float ds = depthAt(vUv + vec2(cos(a), sin(a)) * probeR / res);
+        if (ds < focus) maxC = max(maxC, cocOf(ds));
+      }
+    }
+    if (maxC < .6) { gl_FragColor = linearToOutputTexel(vec4(texture2D(src, vUv).rgb, 1.)); return; }
+    float rad = max(c0, maxC * .82);
+    vec3 acc = texture2D(src, vUv).rgb * .30; float wsum = .30;
+    for (int i=0;i<64;i++){
+      float fi = float(i); float r = sqrt((fi+.5)/64.); float a = fi*2.39996;
+      vec2 uvS = vUv + vec2(cos(a), sin(a))*r*rad/res;
+      float ds = depthAt(uvS), cs = cocOf(ds);
+      float distPx = r * rad;
+      float w = smoothstep(distPx - 1.8, distPx + 1.4, cs + 1.0) * exp(-r * r * 1.15);
+      if (ds > d0 + .02 && c0 < 1.5) w *= .12;          // hậu cảnh mờ không tràn ngược vào chủ thể đang nét
+      acc += texture2D(src, uvS).rgb * w; wsum += w;
+    }
     gl_FragColor = linearToOutputTexel(vec4(acc/max(wsum,1e-3), 1.)); }` }));
 
 // ---------- hậu kỳ retro (look có res_div > 1 hoặc color_bits — retro90/psx) ----------

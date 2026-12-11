@@ -10,8 +10,8 @@
 | **WP-0** | Nghiên cứu bổ sung + bản đồ khoảng trống `docs/ROUND28_GAP.md` + nhánh mới | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `unittest`: 511 OK (7 skip) · `smoke`: exit 0 (5/5 ca chạy trọn pipeline dry-run) | xem git log |
 | **WP-1** | Thư viện vật liệu PBR (`config/materials3d.json`, ≥ 12) + `engines/three/hero.js` (≥ 8 hero 3 mức chi tiết) + vòng look-dev | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` + `test_engines` OK · 2200 sợi macro = 0.264 s/f wall (RTX 4070) · 9/9 tờ look-dev `qa/round28/hero/*.jpg` | xem git log |
 | **WP-2** | `engines/three/lightrigs.js` (5 preset + `light_sweep`) + `vidlib/lightcheck.py` | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `test_round28` (7/7) + `test_engines` + `test_compiler` OK · 5/5 preset đạt `lightcheck` (`qa/round28/wp2/lightrigs-sheet.jpg`, cháy 0.0%) | xem git log |
-| **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | 🔄 Đang làm | — | — |
-| **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` — chờ chủ kênh duyệt | ⏸ Bắt buộc | — | — |
+| **WP-3** | Ngữ pháp ống kính (`lens`, `focus_pull`, `move`, `explode`, sửa DOF `cinf`), `cinema_lint`, sửa `spine.py` (vòng 27 #3) | ✅ Xong (11/12/2026) | `ruff`: 0 lỗi · `unittest`: 522/522 OK (7 skip) · `smoke three html`: exit 0 (2/2 trọn pipeline, không traceback) · `qa/round28/wp3/wp3-lens-explode.jpg` | xem git log |
+| **DỪNG 1** | Dựng lại `qa/round28/probe/tire-probe-after.jpg` đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg` — chờ chủ kênh duyệt | ⏸ Đang chờ chủ kênh duyệt | `lightcheck`: ok=True (nền đen 74%, tương phản 107, rim 64, cháy 0.0%) · `qa/round28/probe/tire-compare.jpg` | — |
 | **WP-4** | `vidlib/wordsync.py` (`at.word`), đo lệch Edge↔whisper ≤ 40 ms, `weight_split` chữ trong cảnh | ⬜ Chưa | — | — |
 | **WP-5** | Hạt cận cảnh (`strands`, `dust_motes`, `air_jet`, `debris`, `drip`, curl noise), Rapier instanced ≤ 200, recipe `vent/escape` | ⬜ Chưa | — | — |
 | **WP-R** | Engine thứ năm Remotion (`engines/remotion/`, `adapter.py`, `kinetic_words`, `lift3d`, ≥ 3 thẻ công thức Apache-2.0, `rights/ledger.json`) | ⬜ Chưa | — | — |
@@ -52,3 +52,12 @@
 - Nối `light_rig` + `light_sweep` vào `stage.js`, `main.js` (kèm pass mặt nạ phẳng `window.renderMask`), `adapter.py` và `prompts/storyboard_brief.md`.
 - Tạo `vidlib/lightcheck.py` đo 4 chỉ số (nền đen so với `black_min`, tương phản vật/nền, độ sáng viền rim trên mặt nạ hero `id_pass`/`auto`, vùng cháy sáng) nối vào `vidlib/pipeline.py` ở mức QA VÀNG.
 - Contact sheet thật `qa/round28/wp2/lightrigs-sheet.jpg`: cả 5/5 preset đều `ok=True` (nền đen 60–74%, tương phản 43–64, rim 38–76, cháy sáng 0.0%).
+
+### WP-3 + DỪNG 1 (11/12/2026)
+- `engines/three/scenes/stage.js` + `engines/three/main.js`:
+  - `lens` (mm → FOV 9:16 theo cảm biến dọc 24 mm), `aperture` (f-stop → `cinf` pixel vật lý), `focus` (`prop:<id>` hoặc mét), `focus_pull` (kéo nét theo keyframe dùng easing `lib/motion`).
+  - Nâng cấp shader DOF `dofScene` lên đĩa Vogel 64 mẫu mềm có xử lý tiền cảnh mờ (hết lỗi vệt chấm và hết early-return `cinf < 0.6`).
+  - 6 `camera.move` có tên (`push_in`, `pull_out`, `orbit_slow`, `crane_down`, `rack`, `macro_slide`) dùng easing `sine` (`inOutSine`); move `explode` (tách lớp theo trục + tối đa 4 nhãn leader line ở 2 bên); tắt thở idle cho card trong look cinema/khi `idle: false`.
+- `vidlib/cinema_lint.py` + `engines/adapter.py`: thêm luật `[L1]`–`[L6]` (FOV > 55°, ≤ 4 khoá camera/cảnh, cấm đổi `lens` giữa shot trừ `dolly_zoom`, macro phải có DOF, luật easing #8, `explode` ≤ 4 nhãn).
+- Sửa backlog vòng 27 #3: `vidlib/spine.py` ngắt chuỗi khi `camera.z` lệch ≥ 0.35 và không `dive`/zoom xuyên actor tiền cảnh lớn; `engines/html/core.js` + `beats.js` ẩn mượt nhãn `fixed` trước khi bay + nền ô blur tràn liền mạch; `vidlib/qareport.py` kiểm `chữ không bị cắt mép`.
+- **DỪNG 1:** dựng `qa/round28/probe/tire-probe-after.jpg` + `qa/round28/probe/tire-compare.jpg` (đặt cạnh `tire-probe-now.jpg` và `reference-ad.jpg`). `lightcheck`: **ok=True** (nền đen 74%, tương phản 107, rim 64, cháy sáng 0.0%). Chờ chủ kênh duyệt rồi mới làm WP-4 → WP-6.

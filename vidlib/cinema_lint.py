@@ -4,6 +4,7 @@
 chạy lại y hệt. Mỗi lỗi nói rõ sửa gì (tiếng Việt). Mã luật trong ngoặc vuông khớp mục 3.1: A1…A7, B1…B9, D1…D13.
 """
 
+import math
 import re
 
 from . import textstyle
@@ -11,6 +12,12 @@ from . import textstyle
 HEDGES = re.compile(r"\b(may|might|maybe|could|perhaps|possibly)\b", re.I)
 FLOAT_TEXT = ("sign", "text")
 TRUTH_GHOST = ("myth", "hypothesis", "disputed")
+
+
+def lens_to_fov(mm):
+    """Đổi tiêu cự ống kính mm (chuẩn cảm biến dọc 24 mm) sang FOV dọc độ — khớp stage.js."""
+    f = max(10.0, min(300.0, float(mm)))
+    return max(10.0, min(72.0, 2.0 * math.degrees(math.atan(24.0 / (2.0 * f)))))
 
 
 def _issue(level, where, msg):
@@ -175,9 +182,94 @@ def lint(sb):
                     "warn",
                     where,
                     "[D5] shot 3D không có đường máy (camera tự canh = đẩy nhẹ). Viết camera kể chuyện "
-                    "(follow/orbit/look_at) hoặc dùng take.",
+                    "(follow/orbit/look_at hoặc move có tên) hoặc dùng take.",
                 )
             )
+        # ---- vòng 28 (WP-3): ngữ pháp ống kính, một đường cong camera, DOF macro, luật keyframe (#2, #3, #8, #18)
+        cam = p.get("camera")
+        cam_keys = cam if isinstance(cam, list) else ([cam] if isinstance(cam, dict) else [])
+        if not tid and isinstance(cam, list) and len(cam) > 4:
+            out.append(
+                _issue(
+                    lvl,
+                    where,
+                    f"[L2] camera có {len(cam)} keyframe (> 4) — mỗi cảnh chỉ nên giữ 1 đường cong camera 3–4 khoá.",
+                )
+            )
+        lenses = []
+        dolly_zoom = (p.get("frame") or {}).get("preset") == "dolly_zoom" or bool(p.get("dolly_zoom"))
+        for ck in cam_keys:
+            if not isinstance(ck, dict):
+                continue
+            fov = ck.get("fov")
+            if fov is None and ck.get("lens") is not None:
+                fov = lens_to_fov(ck["lens"])
+            if isinstance(fov, (int, float)) and fov > 55:
+                out.append(
+                    _issue(
+                        "warn",
+                        where,
+                        f"[L1] FOV {fov:.1f}° (> 55°) làm hình trông như game — giữ mặc định 30–40° (lens 35–50 mm).",
+                    )
+                )
+            if ck.get("lens") is not None:
+                lenses.append(float(ck["lens"]))
+        if len(set(lenses)) > 1 and not dolly_zoom:
+            out.append(
+                _issue(
+                    lvl,
+                    where,
+                    f"[L3] đổi tiêu cự lens giữa shot ({lenses}) không phải dolly_zoom — giữ 1 ống kính mỗi cảnh.",
+                )
+            )
+        has_macro = any(pr.get("detail") == "macro" for pr in props)
+        if has_macro:
+            dof = p.get("dof") or {}
+            has_dof = (
+                (isinstance(dof, dict) and ((dof.get("cinf") or 0) >= 2 or dof.get("aperture") or dof.get("focus_pull")))
+                or (isinstance(cam, dict) and (cam.get("aperture") or cam.get("focus_pull")
+                                               or cam.get("move") == "macro_slide"))
+            )
+            if not has_dof:
+                out.append(
+                    _issue(
+                        lvl,
+                        where,
+                        "[L4] shot có prop detail='macro' nhưng thiếu DOF — thêm camera.aperture hoặc dof.",
+                    )
+                )
+        # Luật #8 keyframe: không linear cho at/scale (chỉ cho rot/spin); outBack (`back`) chỉ cho scale và ≤ 2 lần/clip
+        back_count = 0
+        for pr in props:
+            for kk in pr.get("keys") or []:
+                if not isinstance(kk, dict):
+                    continue
+                ea = kk.get("ease")
+                if ea == "linear" and (kk.get("at") is not None or kk.get("scale") is not None) and kk.get("rot") is None:
+                    out.append(
+                        _issue(
+                            "warn",
+                            where,
+                            f"[L5] prop '{pr.get('id') or pr.get('type')}' dùng ease='linear' cho vị trí/cỡ — "
+                            "chỉ dùng linear cho quay đều (rot/spin), vị trí dùng sine/smooth/easeOut.",
+                        )
+                    )
+                if ea == "back":
+                    back_count += 1
+                    if kk.get("scale") is None:
+                        out.append(
+                            _issue(
+                                "warn",
+                                where,
+                                f"[L5] prop '{pr.get('id') or pr.get('type')}' dùng ease='back' ngoài scale — "
+                                "outBack chỉ nên dùng cho scale (luật #8).",
+                            )
+                        )
+        if back_count > 2:
+            out.append(_issue("warn", where, f"[L5] dùng ease='back' {back_count} lần (> 2/cảnh) — giảm để tránh rối mắt."))
+        ex = p.get("explode")
+        if isinstance(ex, dict) and len(ex.get("labels") or []) > 4:
+            out.append(_issue(lvl, where, f"[L6] explode có {len(ex['labels'])} nhãn (> 4) — tối đa 4 nhãn leader line."))
     # [A2] chữ rào đón trong lời đọc
     sents = [x for s in shots for x in re.split(r"(?<=[.!?])\s+", s.get("vo") or "") if x.strip()]
     hedges = sum(len(HEDGES.findall(x)) for x in sents)

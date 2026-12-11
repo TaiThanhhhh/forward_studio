@@ -635,6 +635,7 @@ function makeCtx(f, n = N, p = P) {
   return { g, W, H, N: n, FPS, f, fs, t: f / FPS, u: f / Math.max(1, n - 1), pal, L, P: p, A, SAFE, GRID, E, EASE, MO, clamp, lerp, hash, noise, strSeed,
            col, shade, mix, draw, text, later, enter, icon, fmtNum, TAU, K: lookMod, media: MEDIA, kick: cur.kick,
            anchor, iconAnchors, iconBox, iconParts, pickPart, offscreen, caps, fade: cur.fade ?? 1, bleed: cur.bleed || ZERO_BLEED,
+           travelFade: cur.travelFade ?? 1,
            // LEAD: mọi phần tử 'vào sớm' vài frame → frame 0 của shot đã có hình (cắt cứng không lộ frame đen)
            k: (f0, dur, stepped = true) => clamp(((stepped ? fs : f) + LEAD - f0) / Math.max(1, dur)) };
 }
@@ -854,16 +855,25 @@ function drawTile(T, beat, lf, ln, lp, cam, kk, alpha, fill, isSelf, clipR = 0, 
   if (fill > 0) {                                     // ô nhỏ chuyển tiếp: nền đặc mềm không vẽ khung chữ nhật cứng đè chữ
     g.globalAlpha = fill; g.fillStyle = pal.bg;
     if (clipR > 0) g.fillRect(-W * 4, -H * 4, W * 9, H * 9);   // lỗ tròn: nền phủ hết lỗ (lỗ có thể rộng hơn ô)
-    else {                                            // vòng 27: mép mềm — nền đặc mép cứng lộ thành "ô chữ nhật tối" giữa chặng bay
-      const fb = Math.max(8, 90 * Math.abs(cam.z * T.s));
-      g.filter = `blur(${fb.toFixed(1)}px)`; g.fillRect(40, 40, W - 80, H - 80); g.filter = 'none';
+    else {                                            // vòng 27+28: nền liền giữa ô — phủ tràn mép + blur mềm không lộ viền đen
+      const fb = Math.max(12, 110 * Math.abs(cam.z * T.s));
+      g.filter = `blur(${fb.toFixed(1)}px)`; g.fillRect(-80, -80, W + 160, H + 160); g.filter = 'none';
     }
   }
   g.globalAlpha = alpha;
   recordBoxes = isSelf;
   cur.fade = fade; cur.bleed = bleed;
+  // vòng 28 (WP-3): ẩn mượt nhãn `fixed` TRƯỚC khi camera spine bắt đầu bay (4 frame đệm trước/sau chặng bay)
+  let tf = 1;
+  if (SP && isSelf) {
+    if (PREV && lf < SPL + 4) tf = Math.min(tf, clamp((lf - SPL) / 4));
+    if (NEXT && lf > ln - SPL - 4) tf = Math.min(tf, clamp((ln - SPL - lf) / 4));
+  } else if (SP && !isSelf) {
+    tf = 0;
+  }
+  cur.travelFade = tf;
   if (beat) beat.draw(makeCtx(lf, ln, lp));
-  cur.fade = 1; cur.bleed = ZERO_BLEED;
+  cur.fade = 1; cur.bleed = ZERO_BLEED; cur.travelFade = 1;
   recordBoxes = true;
   g.restore();
 }

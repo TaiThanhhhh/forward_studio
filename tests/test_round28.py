@@ -168,5 +168,130 @@ class TestWP2LightRigsAndLightCheck(unittest.TestCase):
         self.assertFalse(ok2)
 
 
+class TestWP3LensCameraAndSpine(unittest.TestCase):
+    def test_adapter_validates_camera_object_and_explode(self):
+        from engines import adapter
+
+        ok = adapter.validate_three(
+            "stage",
+            {
+                "camera": {"move": "macro_slide", "lens": 85, "aperture": 2.4, "focus": "prop:t"},
+                "explode": {"of": "t", "axis": "y", "labels": [{"text": "Tread"}, {"text": "Carcass"}]},
+                "props": [{"id": "t", "type": "tire", "detail": "macro"}],
+            },
+        )
+        self.assertEqual(ok, [])
+
+        bad = adapter.validate_three(
+            "stage",
+            {
+                "camera": {"move": "helicopter", "lens": 400, "aperture": 0.2},
+                "explode": {"axis": "w", "labels": [{"text": str(i)} for i in range(5)]},
+            },
+        )
+        self.assertGreaterEqual(len(bad), 5)
+
+    def test_cinema_lint_optical_and_keyframe_rules(self):
+        from vidlib import cinema_lint
+
+        sb = {
+            "style": "cinema3d-night",
+            "shots": [
+                {
+                    "id": "C01",
+                    "mode": "code",
+                    "vo": "New tires have tiny rubber hairs.",
+                    "code": {
+                        "scene": "stage",
+                        "params": {
+                            "set": "black",
+                            "void_ok": True,
+                            "props": [
+                                {
+                                    "id": "t",
+                                    "type": "tire",
+                                    "detail": "macro",
+                                    "keys": [
+                                        {"u": 0.5, "at": [0, 0.2, 0], "ease": "linear"},
+                                        {"u": 0.8, "at": [0, 0.4, 0], "ease": "back"},
+                                    ],
+                                }
+                            ],
+                            "camera": [
+                                {"u": 0, "pos": [0, 1, 2], "look": [0, 0, 0], "lens": 20},
+                                {"u": 1, "pos": [0, 1, 1], "look": [0, 0, 0], "lens": 50},
+                            ],
+                        },
+                    },
+                }
+            ],
+        }
+        issues = cinema_lint.lint(sb)
+        msgs = "\n".join(i["msg"] for i in issues)
+        self.assertIn("[L1]", msgs)  # lens 20mm -> FOV 61.9° > 55°
+        self.assertIn("[L3]", msgs)  # lens changed mid-shot without dolly_zoom
+        self.assertIn("[L4]", msgs)  # macro without DOF
+        self.assertIn("[L5]", msgs)  # linear on at + back outside scale
+
+        # Sửa đúng chuẩn → sạch lỗi [L*]
+        sb_ok = {
+            "style": "cinema3d-night",
+            "shots": [
+                {
+                    "id": "C01",
+                    "mode": "code",
+                    "vo": "New tires have tiny rubber hairs.",
+                    "code": {
+                        "scene": "stage",
+                        "params": {
+                            "set": "black",
+                            "void_ok": True,
+                            "light_rig": "rim_macro",
+                            "props": [{"id": "t", "type": "tire", "detail": "macro"}],
+                            "camera": {"move": "macro_slide", "of": "t", "lens": 85, "aperture": 2.4},
+                        },
+                    },
+                }
+            ],
+        }
+        ok_msgs = [i["msg"] for i in cinema_lint.lint(sb_ok) if i["msg"].startswith("[L")]
+        self.assertEqual(ok_msgs, [])
+
+    def test_spine_splits_mismatched_cam_z_and_avoids_fg_dive(self):
+        from vidlib import spine
+
+        shots = {
+            "C01": {"id": "C01", "mode": "code", "code": {"engine": "html", "scene": "scene",
+                    "params": {"camera": {"z": 0.0}, "actors": [{"id": "a", "z": -0.25, "s": 1.3}]}}},
+            "C02": {"id": "C02", "mode": "code", "code": {"engine": "html", "scene": "scene",
+                    "params": {"camera": {"z": 0.0}, "actors": []}}},
+            "C03": {"id": "C03", "mode": "code", "code": {"engine": "html", "scene": "scene",
+                    "params": {"camera": {"z": 0.6}, "actors": []}}},
+        }
+        segs = [{"sid": "C01", "n": 60}, {"sid": "C02", "n": 60}, {"sid": "C03", "n": 60}]
+        ctx = spine.context(
+            segs, shots, "hud-black", "r28-spine-test",
+            lambda _s: True,
+            lambda sh: {"scene": "scene", "params": sh["code"]["params"]},
+            prefer=["dive", "pan_r"],
+        )
+        # C01→C02 có actor tiền cảnh → không dùng dive/zoom
+        self.assertIn("C01", ctx)
+        self.assertNotIn(ctx["C01"]["move_out"], spine.ZOOMS)
+        # C02→C03 lệch camera.z = 0.6 ≥ 0.35 → ngắt chuỗi (C03 không nối spine với C02)
+        self.assertNotIn("C03", ctx)
+
+    def test_qareport_detects_edge_clipped_text(self):
+        from vidlib import qareport
+
+        chk = qareport.studio_checks(
+            {"shots": []},
+            ocr_rep={"boxes": [{"sid": "C01", "frame": 10, "text": "CLIPPED", "box": [-12, 400, 300, 480]}]},
+            captions_on=False,
+        )
+        self.assertIn("chữ không bị cắt mép", chk)
+        self.assertFalse(chk["chữ không bị cắt mép"][1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -404,7 +404,13 @@ export function build(ctx, params) {
     out.makeEmpty();
     root.traverse((o) => {
       if (!o.visible || (o.userData && o.userData.noFrame)) return;
-      if (o.isMesh && o.geometry) {
+      if (o.isInstancedMesh && o.count > 0 && typeof o.computeBoundingBox === 'function') {
+        o.computeBoundingBox();
+        if (o.boundingBox && !o.boundingBox.isEmpty()) {
+          _nb.copy(o.boundingBox).applyMatrix4(o.matrixWorld);
+          out.union(_nb);
+        }
+      } else if (o.isMesh && o.geometry) {
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         _nb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
         out.union(_nb);
@@ -587,7 +593,9 @@ export function build(ctx, params) {
       });
       if (it.o.card) {
         if (!ps.vis) return;
-        const id = MO.idle(f, i + 2), s = ps.sc[0] * (it.p.s ?? 0.8);
+        const noIdle = P.idle === false || CIN.isCinema(ctx);
+        const id = noIdle ? { bob: 0, tilt: 0, headTilt: 0 } : MO.idle(f, i + 2);
+        const s = ps.sc[0] * (it.p.s ?? 0.8);
         const o = { expr: valueAt(it.keys, 'expr', f) || 'neutral', armL: valueAt(it.keys, 'armL', f) || 'hang',
           armR: valueAt(it.keys, 'armR', f) || 'hang', prop: it.p.prop, look: it.p.look || [0, 0], wave: (f % 24) / 24,
           blink: MO.blinkAt(f, i + 3), bob: id.bob, tilt: id.tilt, headTilt: id.headTilt, pal,
@@ -630,15 +638,193 @@ export function build(ctx, params) {
     return actors;
   };
 
-  // ---- camera: khai báo, hoặc tự căn khung dọc quanh mọi prop (tránh cắt mép trên 9:16)
+  // ---- vòng 28 (WP-3): ngữ pháp ống kính (lens mm → fov 9:16, aperture f-stop → cinf px, move có tên, focus_pull, explode)
+  const lensToFov = (mm) => {
+    const f = Math.max(10, Math.min(300, Number(mm) || 35));
+    return Math.max(10, Math.min(72, (2 * Math.atan(24 / (2 * f)) * 180) / Math.PI));
+  };
+  const fovOfKey = (k, def = 38) => (k && k.fov !== undefined ? k.fov : (k && k.lens !== undefined ? lensToFov(k.lens) : def));
+  const apertureToCinf = (lensMm, aperture, focusDist) => {
+    if (!aperture || aperture <= 0) return 0;
+    const fMm = Math.max(14, Number(lensMm) || 50);
+    const dMm = Math.max(fMm * 1.4, (Number(focusDist) || 1) * 1000);
+    const cocMm = (fMm * fMm) / (Number(aperture) * Math.max(40, dMm - fMm));
+    const hPx = ctx.job.height || 1920;
+    return Math.max(1.2, Math.min(20, (cocMm / 24) * hPx * 0.14));
+  };
+  const parseFocusProp = (v) => (typeof v === 'string' ? (v.startsWith('prop:') ? v.slice(5) : v) : null);
+
+  // Move `explode` (exploded view, luật #18: tách lớp theo trục, tối đa 4 nhãn leader line ở 2 bên ngoài vật)
+  let EXPLODE = null;
+  if (P.explode && typeof P.explode === 'object') {
+    const ex = P.explode;
+    const axisIdx = ex.axis === 'x' ? 0 : ex.axis === 'z' ? 2 : 1;
+    const [u0, u1] = ex.u || [0.15, 0.88];
+    const f0 = fOf({ u: u0, shot: ex.shot }), f1 = Math.max(f0 + 4, fOf({ u: u1, shot: ex.shot }));
+    const hold = ex.hold ?? 0.55;
+    const spread = ex.spread ?? 0.22;
+    const staggerF = Math.max(1, Math.round((ex.stagger_sec ?? 0.18) * FPS));
+    let parts = [];
+    if (Array.isArray(ex.of)) {
+      parts = ex.of.map((id) => byIdItem[id] && byIdItem[id].o.g).filter(Boolean);
+    } else {
+      const targetIt = (ex.of && byIdItem[ex.of]) || items.find((it) => it.o.g && it.p.frame !== false);
+      if (targetIt && targetIt.o.g) {
+        const root = targetIt.o.g.children.length === 1 && targetIt.o.g.children[0].children.length > 1
+          ? targetIt.o.g.children[0] : targetIt.o.g;
+        parts = [...root.children];
+      }
+    }
+    const basePos = parts.map((ch) => [ch.position.x, ch.position.y, ch.position.z]);
+    const exLabels = (ex.labels || []).slice(0, 4).map((lb, li) => {
+      const side = li % 2 === 0 ? 1 : -1;
+      const ll = CIN.lightlabel(ctx, { lines: [lb.text || ''], color: lb.color || '#F2A33A', size: 0.08 });
+      return { lb, ll, side, partIdx: Math.min(Math.max(0, lb.part ?? li), Math.max(0, parts.length - 1)) };
+    });
+    EXPLODE = { parts, basePos, axisIdx, f0, f1, hold, spread, staggerF, exLabels, reassemble: ex.reassemble !== false };
+  }
+  const applyExplode = (fs, cam) => {
+    if (!EXPLODE || !EXPLODE.parts.length) return;
+    const { parts, basePos, axisIdx, f0, f1, hold, spread, staggerF, exLabels, reassemble } = EXPLODE;
+    const nP = parts.length;
+    const durIn = Math.max(6, (f1 - f0) * (reassemble ? 0.34 : 0.65));
+    const fOut = f0 + (f1 - f0) * Math.max(0.45, Math.min(0.85, hold));
+    const durOut = Math.max(4, f1 - fOut); // ra cảnh nhanh hơn vào (luật #8)
+    for (let i = 0; i < nP; i++) {
+      const ch = parts[i], b = basePos[i];
+      const rank = i - (nP - 1) / 2;
+      const tIn = MO.M.easeOut(Math.max(0, Math.min(1, (fs - (f0 + i * staggerF)) / durIn)));
+      let k = tIn;
+      if (reassemble && fs > fOut) {
+        const rev = (nP - 1 - i) * Math.max(1, Math.round(staggerF * 0.6));
+        const tOut = MO.M.easeIn(Math.max(0, Math.min(1, (fs - (fOut + rev)) / durOut)));
+        k = Math.max(0, tIn * (1 - tOut));
+      }
+      ch.position.set(
+        b[0] + (axisIdx === 0 ? rank * spread * k : 0),
+        b[1] + (axisIdx === 1 ? rank * spread * k : 0),
+        b[2] + (axisIdx === 2 ? rank * spread * k : 0),
+      );
+    }
+    if (exLabels.length && cam) {
+      const wp = new THREE.Vector3();
+      exLabels.forEach(({ ll, side, partIdx }, li) => {
+        const ch = parts[partIdx];
+        if (!ch) return;
+        ch.updateMatrixWorld(true);
+        ch.getWorldPosition(wp);
+        const tRev = Math.max(0, Math.min(1, (fs - (f0 + (li + 1) * staggerF)) / Math.max(4, FPS * 0.3)));
+        const tHide = reassemble && fs > fOut - 4 ? Math.max(0, 1 - (fs - (fOut - 4)) / 6) : 1;
+        ll.g.visible = tRev * tHide > 0.02;
+        if (ll.set && ll.set.reveal) ll.set.reveal(tRev);
+        if (ll.set && ll.set.opacity) ll.set.opacity(tHide);
+        const anc = [wp.x, wp.y, wp.z];
+        // Tính trục phải theo camera để nhãn explode luôn nằm gọn trong khung 9:16
+        const cPos = cam.pos, cLk = cam.look;
+        const fw = [cLk[0] - cPos[0], cLk[1] - cPos[1], cLk[2] - cPos[2]];
+        const fl = Math.hypot(...fw) || 1; fw[0] /= fl; fw[1] /= fl; fw[2] /= fl;
+        let rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map((v) => v / rl);
+        const lat = (spread * 0.35 + 0.035) * side;
+        const off = [anc[0] + rt[0] * lat, anc[1] + 0.04, anc[2] + rt[2] * lat];
+        ll.place(anc, off, 0.34, side < 0 ? rt.map((v) => -v) : null);
+      });
+    }
+  };
+
+  // ---- camera: mảng khoá, object có tên `move` (WP-3), hoặc tự căn khung dọc quanh mọi prop
   let camDist = 3, camFov = 38;
+  let camLensMm = null, camAperture = null, camFocusSpec = null, camFocusPull = null;
   let keys;
-  if (P.camera && P.camera.length) {
+  const CAM_OBJ = P.camera && !Array.isArray(P.camera) && typeof P.camera === 'object' ? P.camera : null;
+  if (Array.isArray(P.camera) && P.camera.length) {
     keys = P.camera.map((k) => ({ ...k, f: realF(k), pos: k.pos && [k.pos[0], k.pos[1] + BASE, k.pos[2]], look: k.look && [k.look[0], k.look[1] + BASE, k.look[2]],
-      fov: k.fov ?? 38, path: k.path && k.path.map((q) => [q[0], q[1] + BASE, q[2]]) })).sort((a, b) => a.f - b.f);
+      fov: fovOfKey(k, 38), lens: k.lens, path: k.path && k.path.map((q) => [q[0], q[1] + BASE, q[2]]) })).sort((a, b) => a.f - b.f);
     const k0 = keys[0];
     camDist = k0.pos && k0.look ? Math.hypot(...k0.pos.map((v, i) => v - k0.look[i])) : (k0.orbit ? k0.orbit.r ?? 2 : Math.hypot(...(k0.offset || [0, 0.3, 1.5])));
     camFov = k0.fov;
+    camLensMm = k0.lens ?? null;
+  } else if (CAM_OBJ) {
+    // Object camera: { move: push_in|pull_out|orbit_slow|crane_down|rack|macro_slide, of, lens, aperture, focus, focus_pull, ease, dist, elev, azim, angle, span }
+    const tgtIt = (CAM_OBJ.of && byIdItem[CAM_OBJ.of]) || items.find((it) => it.o.g && it.p.frame !== false) || null;
+    const tb = new THREE.Box3(), tc = new THREE.Vector3(0, BASE, 0), tsz = new THREE.Vector3(0.5, 0.5, 0.5);
+    if (tgtIt && tgtIt.o.g) {
+      apply(S(OFF)); ctx.world.updateMatrixWorld(true);
+      boxNoFx(tgtIt.o.g, tb);
+      if (!tb.isEmpty()) { tb.getCenter(tc); tb.getSize(tsz); }
+    }
+    const lookC = CAM_OBJ.look ? [CAM_OBJ.look[0], CAM_OBJ.look[1] + BASE, CAM_OBJ.look[2]] : [tc.x, tc.y, tc.z];
+    camLensMm = CAM_OBJ.lens ?? (CAM_OBJ.move === 'macro_slide' ? 85 : 50);
+    camFov = CAM_OBJ.fov ?? lensToFov(camLensMm);
+    camAperture = CAM_OBJ.aperture ?? (CAM_OBJ.move === 'macro_slide' ? 2.4 : null);
+    camFocusSpec = CAM_OBJ.focus ?? (CAM_OBJ.of ? `prop:${CAM_OBJ.of}` : null);
+    camFocusPull = Array.isArray(CAM_OBJ.focus_pull) ? CAM_OBJ.focus_pull : null;
+    const mv = CAM_OBJ.move || 'push_in';
+    const ease = CAM_OBJ.ease || 'sine'; // luật #2: inOutSine mặc định
+    const spanR = Math.max(0.15, Math.max(tsz.x, tsz.y, tsz.z));
+    // Luật #1: vật hero chiếm 1/3–1/2 chiều cao khung dọc → tính khoảng cách mặc định theo FOV
+    const vt = Math.tan((camFov * Math.PI) / 360);
+    const dAuto = (Math.max(tsz.y, tsz.x * 1.4, 0.2) / (0.42 * 2 * vt)) + spanR * 0.4;
+    const d0 = CAM_OBJ.dist ?? dAuto;
+    const az0 = CAM_OBJ.azim ?? 18, el0 = CAM_OBJ.elev ?? (mv === 'macro_slide' ? 10 : 14);
+    const ptAt = (az, el, dd, c = lookC) => [
+      c[0] + dd * Math.sin(deg(az)) * Math.cos(deg(el)),
+      c[1] + dd * Math.sin(deg(el)),
+      c[2] + dd * Math.cos(deg(az)) * Math.cos(deg(el)),
+    ];
+    const fMid = OFF + Math.round((N - 1) * 0.5), fEnd = OFF + N - 1;
+    if (mv === 'push_in') {
+      keys = [
+        { f: OFF, pos: ptAt(az0 - 6, el0, d0 * 1.18), look: lookC, fov: camFov },
+        { f: fMid, pos: ptAt(az0, el0 - 1, d0 * 1.0), look: lookC, fov: camFov, ease },
+        { f: fEnd, pos: ptAt(az0 + 8, el0 - 2, d0 * 0.82), look: lookC, fov: camFov, ease },
+      ];
+    } else if (mv === 'pull_out') {
+      keys = [
+        { f: OFF, pos: ptAt(az0 - 4, el0 - 2, d0 * 0.80), look: lookC, fov: camFov },
+        { f: fMid, pos: ptAt(az0 + 2, el0, d0 * 1.02), look: lookC, fov: camFov, ease },
+        { f: fEnd, pos: ptAt(az0 + 10, el0 + 3, d0 * 1.28), look: lookC, fov: camFov, ease },
+      ];
+    } else if (mv === 'orbit_slow') {
+      const ang = CAM_OBJ.angle ?? 75; // luật #2: 60–120° cả clip, 3–4 keyframe
+      keys = [0, 1 / 3, 2 / 3, 1].map((u) => ({
+        f: OFF + Math.round(u * (N - 1)),
+        pos: ptAt(az0 - ang * 0.5 + ang * u, el0 + Math.sin(u * Math.PI) * 3, d0 * (1.06 - 0.12 * u)),
+        look: lookC,
+        fov: camFov,
+        ease,
+      }));
+    } else if (mv === 'crane_down') {
+      keys = [
+        { f: OFF, pos: ptAt(az0, el0 + 28, d0 * 1.12), look: lookC, fov: camFov },
+        { f: fMid, pos: ptAt(az0 + 5, el0 + 12, d0 * 0.98), look: lookC, fov: camFov, ease },
+        { f: fEnd, pos: ptAt(az0 + 10, Math.max(2, el0 - 4), d0 * 0.88), look: lookC, fov: camFov, ease },
+      ];
+    } else if (mv === 'rack') {
+      // Kéo nét + đẩy nhẹ (focus_pull đảm nhận chuyển nét, camera trôi tối thiểu)
+      keys = [
+        { f: OFF, pos: ptAt(az0, el0, d0 * 1.03), look: lookC, fov: camFov },
+        { f: fEnd, pos: ptAt(az0 + 4, el0, d0 * 0.96), look: lookC, fov: camFov, ease },
+      ];
+    } else if (mv === 'macro_slide') {
+      // Trượt sát mặt đỉnh vật hero góc thấp (kiểu graze-face-tour / macro mặt gai lốp)
+      const topY = CAM_OBJ.look ? lookC[1] : (tb.isEmpty() ? lookC[1] : tb.max.y);
+      const slideD = CAM_OBJ.dist ?? Math.max(0.32, spanR * 0.65);
+      const slideSpan = CAM_OBJ.span ?? slideD * 0.34;
+      const lk = [lookC[0], topY, lookC[2]];
+      keys = [
+        { f: OFF, pos: [lk[0] + slideSpan, topY + slideD * 0.22, lk[2] + slideD * 0.85], look: [lk[0] - slideSpan * 0.12, topY + slideD * 0.04, lk[2]], fov: camFov },
+        { f: fMid, pos: [lk[0] + slideSpan * 0.30, topY + slideD * 0.19, lk[2] + slideD * 0.76], look: [lk[0] - slideSpan * 0.08, topY + slideD * 0.04, lk[2]], fov: camFov, ease },
+        { f: fEnd, pos: [lk[0] - slideSpan * 0.20, topY + slideD * 0.17, lk[2] + slideD * 0.68], look: [lk[0] - slideSpan * 0.05, topY + slideD * 0.04, lk[2]], fov: camFov, ease },
+      ];
+      // Macro lấy nét ngay bề mặt đang trượt qua thay vì tâm vật lớn
+      if (CAM_OBJ.focus === undefined) camFocusSpec = slideD * 0.85;
+    } else {
+      keys = [
+        { f: OFF, pos: ptAt(az0, el0, d0), look: lookC, fov: camFov },
+        { f: fEnd, pos: ptAt(az0 + 8, el0, d0 * 0.92), look: lookC, fov: camFov, ease },
+      ];
+    }
+    camDist = d0;
   } else {
     const box = new THREE.Box3(), tmp = new THREE.Box3(), cards = [];
     const samples = physOn ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1];      // vật lý: vật bay/nảy giữa shot cũng phải lọt khung
@@ -790,7 +976,7 @@ export function build(ctx, params) {
   const rigTargetItem = LIGHT_RIG && LIGHT_RIG.targetId ? byIdItem[LIGHT_RIG.targetId] : (items.find((it) => it.o.g && it.p.frame !== false) || null);
   const _rigBox = new THREE.Box3(), _rigSz = new THREE.Vector3(), _rigCen = new THREE.Vector3();
   // ---- camera kể chuyện (vòng 25): khoá bám/quay quanh vật + đường bám làm mượt (lag giây) tính sẵn theo frame thật
-  const storyCam = Boolean(TAKE || TK.length || (P.camera || []).some((k) => k.follow || k.orbit || k.look_at));
+  const storyCam = Boolean(TAKE || TK.length || (Array.isArray(P.camera) && P.camera.some((k) => k.follow || k.orbit || k.look_at)));
   const trackCache = {};
   const tgtPos = (id, F, lag = 0.1) => {
     const it = byIdItem[id];
@@ -861,6 +1047,7 @@ export function build(ctx, params) {
       // vòng 26: máy không chui xuống dưới mặt đất của bối cảnh có sàn (cú quay quanh el < 0 từng lộ mặt dưới sàn)
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
+      applyExplode(fs, cam);
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);
       let lightRig = null;
@@ -881,12 +1068,55 @@ export function build(ctx, params) {
       }
       let flash = 0;
       for (const k of flashes) { const d = f - k.f; if (d >= 0 && d < k.n) flash = 0.9; else if (d >= k.n && d < k.n + 3) flash = Math.max(flash, 0.6 * (1 - (d - k.n + 1) / 4)); }
-      let dof = P.dof || { focus: camDist, cinf: 0 };
-      let dofOf = P.dof && P.dof.of;
-      if (P.dof && Array.isArray(P.dof.switch)) for (const sw of P.dof.switch) if (realF(sw) <= F) dofOf = sw.of;
-      if (dofOf) {                                                     // tự lấy nét theo vật (máy bám → nét bám); switch đổi vật theo shot
-        const tp = tgtPos(dofOf, F, 0.05);
-        dof = { ...P.dof, focus: Math.max(0.05, Math.hypot(cam.pos[0] - tp[0], cam.pos[1] - tp[1], cam.pos[2] - tp[2])) };
+      let dof = P.dof ? { ...P.dof } : { focus: camDist, cinf: 0 };
+      const resolveFocusDist = (spec) => {
+        if (typeof spec === 'number' && Number.isFinite(spec)) return Math.max(0.05, spec);
+        const pid = parseFocusProp(spec);
+        if (pid && byIdItem[pid]) {
+          const tp = tgtPos(pid, F, 0.05);
+          return Math.max(0.05, Math.hypot(cam.pos[0] - tp[0], cam.pos[1] - tp[1], cam.pos[2] - tp[2]));
+        }
+        return camDist;
+      };
+      // focus_pull (WP-3): nội suy mượt khoảng lấy nét & khẩu độ theo keyframe (dùng easing lib/motion)
+      const fpKeys = (P.dof && Array.isArray(P.dof.focus_pull) ? P.dof.focus_pull : camFocusPull);
+      if (fpKeys && fpKeys.length) {
+        const sorted = fpKeys.map((k) => ({ ...k, f: realF(k) })).sort((a, b) => a.f - b.f);
+        let fd = resolveFocusDist(sorted[0].focus ?? sorted[0].of), ap = sorted[0].aperture ?? (P.dof && P.dof.aperture) ?? camAperture ?? 2.8;
+        if (F >= sorted[sorted.length - 1].f) {
+          const last = sorted[sorted.length - 1];
+          fd = resolveFocusDist(last.focus ?? last.of);
+          ap = last.aperture ?? ap;
+        } else {
+          for (let i = 0; i < sorted.length - 1; i++) {
+            const a = sorted[i], b = sorted[i + 1];
+            if (F >= a.f && F <= b.f) {
+              const e = MO.M[b.ease || 'sine'] || MO.M.sine;
+              const t = e((F - a.f) / Math.max(1e-6, b.f - a.f));
+              fd = MO.lerp(resolveFocusDist(a.focus ?? a.of), resolveFocusDist(b.focus ?? b.of), t);
+              const apA = a.aperture ?? (P.dof && P.dof.aperture) ?? camAperture ?? 2.8;
+              const apB = b.aperture ?? apA;
+              ap = MO.lerp(apA, apB, t);
+              break;
+            }
+          }
+        }
+        const lm = (P.dof && P.dof.lens) ?? camLensMm ?? (12 / Math.tan((cam.fov * Math.PI) / 360));
+        dof = { ...dof, focus: fd, cinf: (P.dof && P.dof.cinf !== undefined) ? P.dof.cinf : apertureToCinf(lm, ap, fd), near: dof.near ?? 1.5 };
+      } else {
+        let dofOf = (P.dof && P.dof.of) || parseFocusProp((P.dof && P.dof.focus) ?? camFocusSpec);
+        if (P.dof && Array.isArray(P.dof.switch)) for (const sw of P.dof.switch) if (realF(sw) <= F) dofOf = sw.of;
+        if (dofOf && byIdItem[dofOf]) {
+          dof.focus = resolveFocusDist(`prop:${dofOf}`);
+        } else if (typeof camFocusSpec === 'number') {
+          dof.focus = camFocusSpec;
+        }
+        const effAp = (P.dof && P.dof.aperture) ?? camAperture;
+        if (effAp && !(P.dof && P.dof.cinf !== undefined)) {
+          const lm = (P.dof && P.dof.lens) ?? camLensMm ?? (12 / Math.tan((cam.fov * Math.PI) / 360));
+          dof.cinf = apertureToCinf(lm, effAp, dof.focus);
+          dof.near = dof.near ?? 1.5;
+        }
       }
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };

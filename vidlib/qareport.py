@@ -272,6 +272,19 @@ def studio_checks(sb, ocr_rep=None, captions_on=True, overlap_th=0.05):
     else:
         checks["không chồng chữ (text overlap)"] = ("0 cặp chồng chữ", True)
 
+    # Vòng 28 (WP-3, backlog vòng 27 #3): kiểm chữ bị cắt sát mép khung 1080×1920
+    fmt = channel().get("format") or {}
+    fw, fh = float(fmt.get("width", 1080)), float(fmt.get("height", 1920))
+    clipped_txt = []
+    for bx in oc.get("boxes") or []:
+        box = bx.get("box") or [0, 0, 0, 0]
+        if len(box) == 4 and (box[0] < 4 or box[1] < 4 or box[2] > fw - 4 or box[3] > fh - 4):
+            clipped_txt.append(f"{bx.get('sid', '?')}@f{bx.get('frame', 0)} '{str(bx.get('text', ''))[:16]}'")
+    if clipped_txt:
+        checks["chữ không bị cắt mép"] = (f"{len(clipped_txt)} chữ chạm/tràn mép: " + "; ".join(clipped_txt[:3]), False)
+    elif oc.get("boxes"):
+        checks["chữ không bị cắt mép"] = ("0 chữ chạm mép", True)
+
     grid = channel().get("layout_grid") or {}
     stage = grid.get("stage") or [390, 1240]
     zone_c_y = float(stage[1]) + 40.0

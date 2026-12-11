@@ -246,6 +246,30 @@ def _with_portals(moves, portals, pool):
 CALM = ["pan_r", "pan_l"]
 
 
+def _scene_cam_z(sh):
+    """Độ sâu z camera của shot html `scene` (mặc định 0.0) — dùng phát hiện nhảy trục khi bay spine."""
+    p = (sh.get("code") or {}).get("params") or {}
+    cam = p.get("camera")
+    if isinstance(cam, dict) and isinstance(cam.get("z"), (int, float)):
+        return float(cam["z"])
+    if isinstance(cam, list) and cam and isinstance(cam[0], dict) and isinstance(cam[0].get("z"), (int, float)):
+        return float(cam[0]["z"])
+    return 0.0
+
+
+def _has_foreground_actor(sh):
+    """True nếu shot html `scene` có diễn viên tiền cảnh lớn (z < -0.08 hoặc scale ≥ 1.15) — tránh bay dive xuyên qua."""
+    p = (sh.get("code") or {}).get("params") or {}
+    for a in p.get("actors") or []:
+        if not isinstance(a, dict):
+            continue
+        if isinstance(a.get("z"), (int, float)) and a["z"] < -0.08:
+            return True
+        if isinstance(a.get("s"), (int, float)) and a["s"] >= 1.15:
+            return True
+    return False
+
+
 def context(segments, shots, style, seed_text, is_html, entry, prefer=None, archetype=None, calm=False):
     """{sid: spine} cho mọi shot nằm trong một chuỗi liền nhau. segments = timeline (thứ tự + số frame),
     shots = {sid: shot}, is_html(shot) → bool (shot thuộc chuỗi: engine html, hoặc manim dưới dạng "ô ma"),
@@ -261,6 +285,11 @@ def context(segments, shots, style, seed_text, is_html, entry, prefer=None, arch
     for seg in segments:
         sh = shots.get(seg["sid"])
         if sh is not None and is_html(sh):
+            # Vòng 28 (WP-3, backlog vòng 27 #3): 2 shot html liền nhau lệch `camera.z` lớn → ngắt chuỗi để cắt sạch,
+            # không bay lệch tỉ lệ lộ nửa nhân vật / dải đen ở vách 5–7 s
+            if cur and abs(_scene_cam_z(cur[-1][1]) - _scene_cam_z(sh)) >= 0.35:
+                runs.append(cur)
+                cur = []
             cur.append((seg, sh))
         else:
             if cur:
@@ -276,6 +305,10 @@ def context(segments, shots, style, seed_text, is_html, entry, prefer=None, arch
                          archetype=None if calm else archetype)
         if calm:                                   # profile explainer: chỉ bay êm (ngang/dọc/thị sai) giữa các shot
             moves = [m if m in CALM else CALM[j % len(CALM)] for j, m in enumerate(moves)]
+        # Vòng 28 (WP-3): không bay xuyên (dive/push_through/pull) qua shot có actor tiền cảnh lớn
+        for j in range(len(moves)):
+            if moves[j] in ZOOMS and (_has_foreground_actor(run[j][1]) or _has_foreground_actor(run[j + 1][1])):
+                moves[j] = CALM[j % len(CALM)]
         portals = _portal_cuts(run, entry)
         moves = _with_portals(moves, portals, pool_for(style, prefer, legacy, archetype=archetype))
         # shot ngắn: chặng bay ngắn lại, không chồng nhau

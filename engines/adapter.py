@@ -239,6 +239,7 @@ def validate_three(scene, params):
 MATERIALS3D_PATH = os.path.join(ROOT, "config", "materials3d.json")
 HERO_DETAIL_LEVELS = ("far", "mid", "macro")
 LIGHT_RIG_NAMES = ("three_point", "rim_macro", "product_soft", "practical_night", "silhouette")
+CAMERA_MOVES = ("push_in", "pull_out", "orbit_slow", "crane_down", "rack", "macro_slide")
 
 
 def materials3d_library():
@@ -256,7 +257,7 @@ def materials3d_vocab():
 
 
 def stage_hero_errors(params):
-    """Vòng 28 (WP-1/WP-2) — kiểm `material`, `detail` (far|mid|macro), và `light_rig` trên cảnh stage."""
+    """Vòng 28 (WP-1..3) — kiểm `material`, `detail`, `light_rig`, `camera` object (`lens`/`move`/`aperture`), `explode`."""
     p, errs = params or {}, []
     mats = set(materials3d_vocab())
     lr = p.get("light_rig")
@@ -264,6 +265,22 @@ def stage_hero_errors(params):
         lr_name = lr if isinstance(lr, str) else (lr.get("name") if isinstance(lr, dict) else None)
         if not lr_name or lr_name not in LIGHT_RIG_NAMES:
             errs.append(f"stage: light_rig '{lr_name}' không hợp lệ (có: {' | '.join(LIGHT_RIG_NAMES)}).")
+    cam = p.get("camera")
+    if isinstance(cam, dict):
+        mv = cam.get("move")
+        if mv is not None and mv not in CAMERA_MOVES:
+            errs.append(f"stage: camera.move '{mv}' không hợp lệ (có: {' | '.join(CAMERA_MOVES)}).")
+        if "lens" in cam and not (isinstance(cam["lens"], (int, float)) and 10 <= cam["lens"] <= 300):
+            errs.append("stage: camera.lens là tiêu cự mm trong khoảng 10..300.")
+        if "aperture" in cam and not (isinstance(cam["aperture"], (int, float)) and 0.95 <= cam["aperture"] <= 32):
+            errs.append("stage: camera.aperture là f-stop trong khoảng 0.95..32.")
+    ex = p.get("explode")
+    if isinstance(ex, dict):
+        ax = ex.get("axis", "y")
+        if ax not in ("x", "y", "z"):
+            errs.append(f"stage: explode.axis '{ax}' không hợp lệ (x | y | z).")
+        if len(ex.get("labels") or []) > 4:
+            errs.append("stage: explode.labels tối đa 4 nhãn (luật #18).")
     for i, pr in enumerate(p.get("props") or []):
         if not isinstance(pr, dict):
             continue
