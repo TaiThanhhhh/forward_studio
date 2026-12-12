@@ -252,3 +252,20 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
 - Đã chọn: báo nguyên điểm thật trong `docs/ROUND28_REPORT.md` và sửa ngay nguyên nhân kỹ thuật đã lộ ra ở tầng engine
   (`MotionRecipes.tsx` tách chữ `recipe:depth_layers` tránh đè nhau trước từ khoá). Không đẩy điểm ảo lên 8.0; chờ chủ kênh
   chạy lại subagent `harsh-viewer` thật trong Claude Code để đối chiếu độc lập.
+
+
+## D-029 · Phân giải mâu thuẫn hướng dẫn và chốt kiến trúc một nguồn (2026-12)
+Rà soát các mâu thuẫn giữa `CLAUDE.md`, `.claude/skills/black-lab-toon/SKILL.md` và `prompts/storyboard_brief.md`; chốt luật thắng để dùng duy nhất `AGENTS.md`:
+
+1. **Engine và Node.js:** `CLAUDE.md` cũ từng cấm engine thứ năm / Node, sau đó thêm Remotion.
+   - **Luật thắng:** Đường chính chỉ gồm `engines/three` + `engines/html`. Các engine `board`, `manim`, `remotion` và Google Flow chuyển sang `experimental` (không tự chọn trong chế độ mặc định).
+2. **Độ dài mặc định:** Ghi chú kênh 30/11 cho thấy video ~30s thắng rõ, nhưng prompt sau đẩy sang `long` (50–62s).
+   - **Luật thắng:** Giữ `duration_profiles.short` (24–36s) làm mặc định; `long`/`deep` chỉ chạy khi chỉ định rõ `--length`.
+3. **Nhận diện hình ảnh vs xoay style:** `channel.json` cũ đặt `styles.default = "auto"`, `avoid_recent = 3`, `flow_share = 0.5`.
+   - **Luật thắng:** Dùng 1 phong cách chữ ký cố định (`brand/motion_system.json`, `avoid_recent = 0`, `flow_share = 0`) để xây nhận diện kênh.
+4. **Hashtag `#Shorts` trong tiêu đề:** Spec cũ đề xuất bỏ hashtag tiêu đề, còn thí nghiệm mới thêm `#Shorts` cuối tiêu đề để đo đến 27/12.
+   - **Luật thắng:** Không bỏ `#Shorts` tự động trước khi đọc kết quả thí nghiệm 27/12; các hashtag lạ khác vẫn bị loại bỏ.
+5. **Thumbnail tuỳ chỉnh qua API (`thumbnails.set`):** Spec cũ đề xuất gọi mặc định; thực tế kênh chưa vào YPP bị mất bìa Shorts khi gọi API.
+   - **Luật thắng:** Giữ cờ `--cover` tắt mặc định cho tới khi kênh đạt YPP.
+6. **Cổng QA xếp loại theo chuỗi nhãn tiếng Việt:** Trước đây đổi chữ nhãn là đổi luật chặn.
+   - **Luật thắng:** Mỗi kiểm QA dùng `id` tiếng Anh cố định trong `qa.blocking`; nhãn tiếng Việt chỉ để hiển thị.
