@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from engines import adapter  # noqa: E402
 from vidlib import sfx as sfxlib  # noqa: E402
 from vidlib.common import db2amp, ffbin  # noqa: E402
-from vidlib.fakes import write_wav  # noqa: E402
+from vidlib.core.wav import write_wav  # noqa: E402
 
 OUT = os.path.join(ROOT, "qa", "physics")
 WORK = os.path.join(OUT, "_work")

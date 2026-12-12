@@ -14,7 +14,7 @@ import re
 import numpy as np
 
 from .common import CONFIG_DIR, StudioError, db2amp, load_json, probe, replace_retry, run
-from .fakes import write_wav
+from .core.wav import write_wav
 
 
 def cfg():

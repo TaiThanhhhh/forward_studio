@@ -9,12 +9,12 @@ Trả về ground truth để test so sánh.
 import math
 import os
 import subprocess
-import wave
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 from .common import FPS, StudioError, color, ffbin, font
+from .core.wav import write_wav  # noqa: F401 — giữ re-export cho test & --dry-run
 
 
 def _pos(t, head, move_end, decel, speed, x0):
@@ -104,17 +104,6 @@ def frames_like(duration=5.0, head_sec=0.6, decel_sec=1.1, hold_sec=0.35, cut_at
     gt = {"head_end": int(round(head_sec * fps)), "decel_start": int(round(move_end * fps)),
           "stop": int(round((move_end + decel_sec) * fps)), "cut": int(round(cut_at * fps)) if cut_at else None}
     return out, gt
-
-
-def write_wav(path, stereo, sr=48000):
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    data = (np.clip(stereo, -1, 1) * 32767).astype(np.int16)
-    with wave.open(path, "wb") as wv:
-        wv.setnchannels(2)
-        wv.setsampwidth(2)
-        wv.setframerate(sr)
-        wv.writeframes(data.tobytes())
-    return path
 
 
 def make_vo(path, lines, sr=48000, syl_sec=0.17, micro_gap=0.035, line_gap=0.45, lead=0.05):

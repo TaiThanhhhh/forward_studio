@@ -18,7 +18,7 @@ import numpy as np
 from . import lang, timing, tts
 from . import sfx as sfxlib
 from .common import AUDIO_EXT, channel, find_file, run
-from .fakes import write_wav
+from .core.wav import write_wav
 
 WIN = 0.01  # 10 ms
 

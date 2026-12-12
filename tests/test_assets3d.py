@@ -15,6 +15,17 @@ from vidlib import userassets
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def _has_fetched_3d():
+    if not os.path.isdir(A.LIB3D):
+        return False
+    with os.scandir(A.LIB3D) as it:
+        return any(it)
+
+
+def _has_fetched_svg():
+    return os.path.isdir(os.path.join(A.LIBSVG, "phosphor"))
+
+
 def node(code):
     r = subprocess.run(["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True,
                        encoding="utf-8", timeout=60)
@@ -35,7 +46,7 @@ class Assets3DIndexTests(unittest.TestCase):
         self.assertGreaterEqual(s["svg"], 500)
 
     def test_check_is_green(self):
-        issues = A.check(files=True)
+        issues = A.check(files=_has_fetched_3d())
         errs = [m for lvl, m in issues if lvl == "err"]
         self.assertEqual(errs, [], f"assets3d.check() có lỗi: {errs}")
         ok_lic = set(A.allowed_licenses())
@@ -65,6 +76,7 @@ class Assets3DIndexTests(unittest.TestCase):
         self.assertIsNone(n_bad)
         self.assertIn("knight", sugg)
 
+    @unittest.skipUnless(_has_fetched_3d(), "chưa tải assets/lib/3d (chạy: python studio.py assets fetch)")
     def test_prop_errors_with_suggestions(self):
         # Tên model đúng + anim đúng -> không lỗi
         self.assertEqual(A.prop_errors({"type": "model:knight", "anim": "walk"}), [])
@@ -87,6 +99,10 @@ class Assets3DIndexTests(unittest.TestCase):
         e_num = A.prop_errors({"type": "model:knight", "h": "tall"})
         self.assertTrue(any("h phải là số" in x for x in e_num))
 
+    @unittest.skipUnless(
+        _has_fetched_3d() and _has_fetched_svg(),
+        "chưa tải assets/lib (chạy: python studio.py assets fetch)",
+    )
     def test_userassets_resolves_model_and_library_svg(self):
         # 1. three.js prop model:<tên>
         p3 = {"props": [{"id": "k", "type": "model:knight", "anim": "walk"}]}

@@ -18,7 +18,7 @@ import numpy as np
 
 from . import timing, tts
 from .common import FPS, StudioError, channel, clamp
-from .fakes import write_wav
+from .core.wav import write_wav
 
 
 class WordSyncError(StudioError):

@@ -19,7 +19,7 @@ from . import mix as mixlib
 from . import musicgen
 from . import sfx as sfxlib
 from .common import AUDIO_EXT, CONFIG_DIR, FPS, channel, db2amp, find_file
-from .fakes import write_wav
+from .core.wav import write_wav
 
 ARCHETYPE_MOOD = {
     "visceral_anatomy": "visceral_thriller",
