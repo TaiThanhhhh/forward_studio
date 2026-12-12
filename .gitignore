@@ -36,9 +36,10 @@ vendor/hyperframes/
 vendor/claude-animation-skills/
 vendor/awesome-claude-video-skills/
 vendor/_hf_run/
-# file làm việc & ảnh sinh ra của QA (chỉ giữ baseline visreg + ảnh nghiệm thu round hiện hành)
+# file làm việc & ảnh sinh ra của QA (chỉ giữ baseline visreg + baseline dọn dẹp + ảnh nghiệm thu round hiện hành)
 qa/*
 !qa/visreg/
+!qa/baseline/
 !qa/round12/
 !qa/round13/
 qa/**/_work/

@@ -1,0 +1,27 @@
+{
+  "slug": "bench-tire-hairs",
+  "duration_sec": 36.2667,
+  "fps": 30.0,
+  "lufs": -14.3,
+  "true_peak": -1.8,
+  "motiongate": {
+    "rapid": 0.288,
+    "still": 0.025,
+    "median_diff": 1.09,
+    "frames": 435
+  },
+  "qa": {
+    "verdict": "yellow",
+    "red": 0,
+    "yellow": 4,
+    "green": 41,
+    "red_items": [],
+    "yellow_items": [
+      "đồng nhất ánh sáng/màu giữa các shot: 1 cặp shot nhảy sáng/nhiệt màu: C03→C04 (ΔL=5.3, ΔT=0.417)",
+      "độ lệch mốc từ (wordsync): chưa cài whisper (kiểm biên âm đầu câu: trung vị 40.0ms, tối đa 160.0ms, 7 câu · nguồn: Edge TTS WordBoundary timestamps)",
+      "quyền: style:3d-style-atlas: nguồn style `cinema3d-night` · HubSpot Website Terms of Use (cá nhân, phi thương mại) · chỉ lấy ý tưởng thị giác, chữ + mã viết mới; bản gốc lưu cục bộ",
+      "quyền: voice:edge-tts: lời đọc Edge Neural TTS (dự phòng khi ElevenLabs hết quota) · không có giấy phép thương mại công khai cho cách gọi này · dịch vụ đọc to của trình duyệt Edge, không phải API thương mại (Azure Speech mới có điều khoản thương mại) — chủ kênh tự quyết; an toàn nhất: lồng tiếng lại bằng ElevenLabs gói trả phí (`--tts-force`) trước khi bật kiếm tiền"
+    ]
+  },
+  "contact_sheet": "qa/baseline/bench-tire-hairs_sheet_3x4.jpg"
+}

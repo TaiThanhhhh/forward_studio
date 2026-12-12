@@ -1,0 +1,28 @@
+{
+  "slug": "the-1901-centennial-light-story",
+  "duration_sec": 63.6,
+  "fps": 30.0,
+  "lufs": -14.1,
+  "true_peak": -1.8,
+  "motiongate": {
+    "rapid": 0.086,
+    "still": 0.032,
+    "median_diff": 1.84,
+    "frames": 763
+  },
+  "qa": {
+    "verdict": "yellow",
+    "red": 0,
+    "yellow": 5,
+    "green": 40,
+    "red_items": [],
+    "yellow_items": [
+      "chuyển động (không như slide): 8.6% — hơi tĩnh (< 10%)",
+      "đồng nhất ánh sáng/màu giữa các shot: 6 cặp shot nhảy sáng/nhiệt màu: C03→C04 (ΔL=31.5, ΔT=0.536), C04→C05 (ΔL=31.0, ΔT=0.556), C05→C06 (ΔL=63.3, ΔT=0.209)",
+      "độ lệch mốc từ (wordsync): chưa cài whisper (kiểm biên âm đầu câu: trung vị 30.0ms, tối đa 110.0ms, 11 câu · nguồn: Edge TTS WordBoundary timestamps)",
+      "quyền: style:3d-style-atlas: nguồn style `cinema3d-night` · HubSpot Website Terms of Use (cá nhân, phi thương mại) · chỉ lấy ý tưởng thị giác, chữ + mã viết mới; bản gốc lưu cục bộ",
+      "quyền: voice:edge-tts: lời đọc Edge Neural TTS (dự phòng khi ElevenLabs hết quota) · không có giấy phép thương mại công khai cho cách gọi này · dịch vụ đọc to của trình duyệt Edge, không phải API thương mại (Azure Speech mới có điều khoản thương mại) — chủ kênh tự quyết; an toàn nhất: lồng tiếng lại bằng ElevenLabs gói trả phí (`--tts-force`) trước khi bật kiếm tiền"
+    ]
+  },
+  "contact_sheet": "qa/baseline/the-1901-centennial-light-story_sheet_3x4.jpg"
+}
