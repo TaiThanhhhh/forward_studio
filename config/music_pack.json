@@ -1,0 +1,10 @@
+{
+  "_doc": "Nhạc nền thư viện theo 5 mood của musicgen.py. Đặt file thật trong assets/music/<mood>/ (gitignore). Nếu bài cần ghi tên (needs_attribution=true), seo.py tự thêm credit_line vào mô tả YouTube.",
+  "moods": {
+    "investigative_pulse": {"dir": "assets/music/investigative_pulse", "tracks": []},
+    "kinetic_editorial": {"dir": "assets/music/kinetic_editorial", "tracks": []},
+    "visceral_thriller": {"dir": "assets/music/visceral_thriller", "tracks": []},
+    "clockwork_tension": {"dir": "assets/music/clockwork_tension", "tracks": []},
+    "minimal_cinematic": {"dir": "assets/music/minimal_cinematic", "tracks": []}
+  }
+}

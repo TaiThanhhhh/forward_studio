@@ -18,7 +18,7 @@ import numpy as np
 from . import mix as mixlib
 from . import musicgen
 from . import sfx as sfxlib
-from .common import AUDIO_EXT, CONFIG_DIR, FPS, channel, db2amp, find_file
+from .common import AUDIO_EXT, CONFIG_DIR, FPS, ROOT, channel, db2amp, find_file, load_json
 from .core.wav import write_wav
 
 ARCHETYPE_MOOD = {
@@ -33,6 +33,21 @@ ARCHETYPE_MOOD = {
 _HEAVY_IMPACT_SFX = frozenset({"sub_drop", "boom", "impact", "hit", "sting", "sting_low"})
 _RISER_SFX = frozenset({"riser", "riser_long"})
 _SWISH_SFX = frozenset({"swish_match", "whoosh", "whoosh_soft"})
+
+
+def find_library_music(mood):
+    """Tìm file nhạc nền thật trong assets/music/<mood>/ theo config/music_pack.json (Mục 5.7/8.3)."""
+    pack_path = os.path.join(CONFIG_DIR, "music_pack.json")
+    cfg = load_json(pack_path, {}) if os.path.exists(pack_path) else {}
+    mood_entry = (cfg.get("moods") or {}).get(mood) or {}
+    rel_dir = mood_entry.get("dir") or f"assets/music/{mood}"
+    mdir = rel_dir if os.path.isabs(rel_dir) else os.path.join(ROOT, rel_dir)
+    if not os.path.isdir(mdir):
+        return None
+    for fn in sorted(os.listdir(mdir)):
+        if fn.lower().endswith(AUDIO_EXT):
+            return os.path.join(mdir, fn)
+    return None
 
 
 def music_file(proj):
@@ -297,10 +312,30 @@ def build_stems(proj, sb, tl, vo, events, music_path, stem_dir):
             pass
         mood = resolve_music_mood(sb, style_cfg)
         cues = cue_times(tl, sb)
-        seed = int(sb.get("music_seed", 7))
-        music = musicgen.bed(tl["duration"], stop_at=stop, bpm=bpm, seed=seed, mood=mood, cue_times=cues)[:n]
-        info["music"] = f"tổng hợp (musicgen, {mood}, {bpm} BPM)"
-        info["music_mood"] = mood
+        lib_track = find_library_music(mood)
+        if lib_track:
+            m = mixlib.decode_pcm(lib_track, sr)
+            if len(m):
+                reps = (n // len(m)) + 2
+                m = np.tile(m, (reps, 1))[:n]
+                if stop is not None:
+                    dead = min(0.35, stop * 0.45)
+                    i0 = int(max(0.0, stop - dead) * sr)
+                    cut_n = min(int(0.045 * sr), max(1, n - i0))
+                    m[i0 : i0 + cut_n] *= (np.linspace(1, 0, cut_n) ** 4)[:, None]
+                    m[i0 + cut_n :] = 0.0
+                fade = min(int(0.6 * sr), len(m))
+                m[-fade:] *= np.linspace(1, 0, fade)[:, None]
+                music = m
+                info["music"] = f"thư viện ({mood}/{os.path.basename(lib_track)})"
+                info["music_library"] = True
+                info["music_mood"] = mood
+        if music is None:
+            seed = int(sb.get("music_seed", 7))
+            music = musicgen.bed(tl["duration"], stop_at=stop, bpm=bpm, seed=seed, mood=mood, cue_times=cues)[:n]
+            info["music"] = f"tổng hợp (musicgen, {mood}, {bpm} BPM)"
+            info["music_library"] = False
+            info["music_mood"] = mood
     if music is not None:
         mm = np.zeros((n, 2), np.float32)
         mm[: len(music)] = music

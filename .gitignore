@@ -12,8 +12,12 @@ reports/
 projects/*
 !projects/.gitkeep
 
-# file sinh tự động
+# file sinh tự động & thư viện âm thanh thương mại (không commit file âm thanh gốc)
 assets/sfx/_builtin/
+assets/sfx/*.wav
+assets/sfx/*.mp3
+assets/sfx/_src/
+assets/music/
 *.part.mp4
 
 # khoá API cục bộ

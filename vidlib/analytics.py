@@ -511,3 +511,23 @@ def main(argv):
     for x in an["advice"]:
         print(f"  - {x}")
     return 0
+
+
+def load_manual_stayed(path=None):
+    """Mục 5.11 — đọc reports/manual_stayed.json ({video_id|slug: {stayed_to_watch: float, ...}})."""
+    p = path or os.path.join(REPORTS, "manual_stayed.json")
+    return load_json(p, {}) if os.path.exists(p) else {}
+
+
+def merge_manual_stayed(videos, manual=None):
+    """Gộp tỉ lệ 'Stayed to watch' nhập tay từ Studio vào danh sách video của analytics."""
+    m = load_manual_stayed() if manual is None else manual
+    if not m:
+        return videos
+    for v in videos or []:
+        rec = m.get(v.get("id")) or m.get(v.get("slug"))
+        if isinstance(rec, (int, float)):
+            v["stayed_to_watch"] = float(rec)
+        elif isinstance(rec, dict) and rec.get("stayed_to_watch") is not None:
+            v["stayed_to_watch"] = float(rec["stayed_to_watch"])
+    return videos

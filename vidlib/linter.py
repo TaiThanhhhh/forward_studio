@@ -390,6 +390,7 @@ def lint(sb, proj=None):
     out += lint_meta(sb)
     out += lint_clutter(sb)
     out += lint_motion(sb)
+    out += lint_motion_principles(sb)
     out += lint_viral(sb)
     out += lint_facts(sb, proj)
     from . import cinema_lint, wordsync  # noqa: PLC0415  (vòng 25: Measured Cinema; vòng 28 WP-4: wordsync)
@@ -474,3 +475,42 @@ def errors(issues):
 def format_issues(issues):
     icon = {"error": "✖", "warn": "⚠", "info": "·"}
     return "\n".join(f"  {icon[i['level']]} [{i['where']}] {i['msg']}" for i in issues)
+
+
+def lint_motion_principles(sb):
+    """Mục 5.5 — 12 nguyên lý chuyển động:
+    - ease: 'linear' chỉ dùng cho rơi tự do / vật lý (prop có `fall` hoặc `physics`).
+    - Thời gian đọc mỗi nhãn >= max(0.7s, len(text) / 20.0).
+    """
+    out = []
+    for s in sb.get("shots") or []:
+        sid = s.get("id", "?")
+        params = (s.get("code") or {}).get("params") or {}
+        for p in params.get("props") or []:
+            if not isinstance(p, dict):
+                continue
+            is_phys = bool(p.get("fall") or p.get("physics"))
+            for k in p.get("keys") or []:
+                if isinstance(k, dict) and k.get("ease") == "linear" and not is_phys:
+                    out.append(_issue(
+                        "warn", "motion_principles",
+                        f"{sid} prop '{p.get('id', '?')}' dùng ease:linear ngoài rơi tự do/vật lý "
+                        "(nên dùng smooth/easeOut/back).",
+                    ))
+                    break
+        tfx = s.get("text_fx") or []
+        if isinstance(tfx, dict):
+            tfx = [tfx]
+        for ev in tfx:
+            if not isinstance(ev, dict):
+                continue
+            txt = str(ev.get("text") or "").strip()
+            dur = ev.get("dur", ev.get("duration"))
+            if txt and dur is not None:
+                need = max(0.7, len(txt) / 20.0)
+                if float(dur) < need - 1e-3:
+                    out.append(_issue(
+                        "warn", "motion_principles",
+                        f"{sid} nhãn '{txt[:24]}' hiện {float(dur):.2f}s < tối thiểu {need:.2f}s (20 ký tự/giây).",
+                    ))
+    return out
