@@ -353,11 +353,17 @@
     ]
   },
   "styles": {
-    "_doc": "Thư viện style (styles/*.json). default 'auto' = chọn style THEO CHỦ ĐỀ (tags trong styles/<id>.json) trong số style chưa dùng ở avoid_recent video gần nhất. flow_share: tỉ lệ mong muốn video dùng clip Flow trong balance_window video gần nhất — bên đang thiếu (Flow hay toàn code) được cộng điểm, nên có hôm dùng Flow, có hôm không; chủ đề khớp rõ vẫn thắng. Ép tay: --style <id> · --flow · --no-flow. Style có 'special': true chỉ dùng khi chỉ định.",
-    "default": "auto",
-    "avoid_recent": 3,
-    "flow_share": 0.5,
+    "_doc": "Phong cách nhất quán theo brand/motion_system.json. Mặc định dùng cinema3d-night cho tới khi chủ kênh duyệt plate-night qua style_compare.py; avoid_recent=0, flow_share=0. Các style phụ nằm trong styles/archive/.",
+    "default": "cinema3d-night",
+    "avoid_recent": 0,
+    "flow_share": 0.0,
     "balance_window": 6
+  },
+  "engines": {
+    "_doc": "Đường chính: three + html. Các engine board, manim, remotion, flow là experimental (không tự chọn khi allow_experimental=false).",
+    "primary": ["three", "html"],
+    "experimental": ["board", "manim", "remotion", "flow"],
+    "allow_experimental": false
   },
   "code_render": {
     "_doc": "Engine code-shot (three.js trong Edge/Chromium headless). Đo trên máy này (docs/PERF.md): GPU rời + 2 worker nhanh nhất (~0.03 s/frame); nhiều worker hơn chỉ tranh GPU. gpu: high (ép card rời, không có thì dùng card sẵn) | auto | off (swiftshader CPU). workers 0 = 2.",

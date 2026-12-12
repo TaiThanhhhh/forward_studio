@@ -93,6 +93,12 @@
       "accent": "#FF6B2B"
     }
   },
+  "html": {
+    "look": "halftone",
+    "bg": "#06070A",
+    "ink": "#F2EDE0",
+    "accent": "#FF6B2B"
+  },
   "music": {
     "mood": "investigative_pulse",
     "bpm": 96

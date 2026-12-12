@@ -19,6 +19,7 @@ from . import lang
 from .common import FONT_DIR, ROOT, StudioError, color, glyph_safe
 
 STYLES_DIR = os.path.join(ROOT, "styles")
+ARCHIVE_DIR = os.path.join(STYLES_DIR, "archive")
 DEFAULTS = {"size": 120, "uppercase": True, "fill": "#FFFFFF", "stroke": 0, "stroke_color": "#000000",
             "outline_only": 0, "texture": None, "glow": None, "shadow": None, "letter_colors": None,
             "letter_jitter_deg": 0, "intro": "pop", "intro_frames": 8, "boil": {"px": 0.8, "every": 2},
@@ -40,6 +41,20 @@ def canonical(name):
     return STYLE_ALIASES.get(name, name) if isinstance(name, str) else name
 
 
+def style_exists(name):
+    name = canonical(name)
+    return os.path.exists(os.path.join(STYLES_DIR, f"{name}.json")) or os.path.exists(
+        os.path.join(ARCHIVE_DIR, f"{name}.json")
+    )
+
+
+def is_archived(name):
+    name = canonical(name)
+    return not os.path.exists(os.path.join(STYLES_DIR, f"{name}.json")) and os.path.exists(
+        os.path.join(ARCHIVE_DIR, f"{name}.json")
+    )
+
+
 def list_styles():
     return sorted(os.path.splitext(f)[0] for f in os.listdir(STYLES_DIR) if f.endswith(".json"))
 
@@ -48,6 +63,8 @@ def list_styles():
 def load_style(name):
     name = canonical(name)
     p = os.path.join(STYLES_DIR, f"{name}.json")
+    if not os.path.exists(p):
+        p = os.path.join(ARCHIVE_DIR, f"{name}.json")
     if not os.path.exists(p):
         raise StudioError(f"Không có style '{name}'. Có: {', '.join(list_styles())}")
     with open(p, encoding="utf-8") as f:

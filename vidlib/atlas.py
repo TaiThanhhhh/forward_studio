@@ -104,10 +104,16 @@ def _cap(x):
 # ------------------------------------------------------------------ preset
 def _base(e):
     name = e.get("base") or KIND_BASE.get(kind_of(e.get("look3d")), "toon3d-lab")
-    with open(os.path.join(STYLES_DIR, f"{name}.json"), encoding="utf-8") as fh:
+    p = os.path.join(STYLES_DIR, f"{name}.json")
+    if not os.path.exists(p):
+        p = os.path.join(STYLES_DIR, "archive", f"{name}.json")
+    with open(p, encoding="utf-8") as fh:
         st = json.load(fh)
     # trường thẻ style còn thiếu ở base cũ (vd toon3d-lab) lấy từ clay3d-black
-    with open(os.path.join(STYLES_DIR, "clay3d-black.json"), encoding="utf-8") as fh:
+    p_clay = os.path.join(STYLES_DIR, "clay3d-black.json")
+    if not os.path.exists(p_clay):
+        p_clay = os.path.join(STYLES_DIR, "archive", "clay3d-black.json")
+    with open(p_clay, encoding="utf-8") as fh:
         filler = json.load(fh)
     for k in ("transitions", "sfx_pack", "music", "voice_persona", "marks", "pacing", "voice_tags"):
         st.setdefault(k, copy.deepcopy(filler[k]))

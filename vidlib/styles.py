@@ -14,18 +14,7 @@ from .common import PROJECTS, channel, load_json
 
 # Thứ tự ưu tiên khi style = "auto" (bỏ qua style đã dùng trong avoid_recent video gần nhất). Style board (vòng 6) xen kẽ
 # với style cắt cảnh để kênh không lặp một kiểu ghép; silent-film-black để cuối (hợp video có đoạn lịch sử).
-PREFERENCE = ["forward", "cosmic-flat-black", "board-black", "essay-ink-black", "bold-infographic-black",
-              "flat-vector-black", "chalk", "swiss-motion-black", "comic", "lab-notebook-black",
-              "hud-black", "blueprint", "toon3d-lab", "clay3d-black", "line-boil-black", "chalk-case-black", "scale-zoom-black", "neon",
-              "sticker-explainer-black", "ink", "isometric-black", "paper_cutout", "flowchart-black", "pictogram-black",
-              "physics-diagram-black", "spy-titles-black", "sketchnote-black", "synthwave-black", "silent-film-black",
-              "gallery-pointillist-black",
-              # vòng 8: look 3D của engine three.js (world.look3d) — xen vào cuối, vòng chọn theo chủ đề vẫn ưu tiên nhãn
-              "xray3d-black", "plastic-toy3d-black", "hologram3d-black", "lowpoly3d-black", "papercraft3d-black",
-              "glass3d-black", "chrome3d-black",
-              # vòng 10: 90s low poly + bộ style viral trên sân khấu đen
-              "retro90-lowpoly-black", "halftone-print-black", "vintage-comic-black", "pixel16-black",
-              "sprite8-black", "ink-silhouette-black", "paper-cutout-black"]
+PREFERENCE = ["plate-night", "cinema3d-night", "toon3d-lab", "flat-vector-black", "hud-black", "forward"]
 
 
 def available():
@@ -43,9 +32,19 @@ def info(name):
             "auto": auto_ok(name)}
 
 
+EXPERIMENTAL_ENGINES = frozenset({"board", "manim", "remotion", "flow"})
+
+
+def allow_experimental():
+    return bool((channel().get("engines") or {}).get("allow_experimental", False))
+
+
 def auto_ok(name):
-    """Style có vào vòng chọn tự động không: preset atlas off-brand hoặc tier ngoài `config/atlas.json → auto_tiers`
-    chỉ chọn tay (--style); style khác luôn được."""
+    """Style có vào vòng chọn tự động không: không thuộc styles/archive/, không dùng engine experimental."""
+    if textstyle.is_archived(name):
+        return False
+    if not allow_experimental() and engine(name) in EXPERIMENTAL_ENGINES:
+        return False
     from . import atlas  # noqa: PLC0415
     return atlas.auto_ok(textstyle.load_style(name))
 
@@ -144,7 +143,7 @@ def plan(topic, slug=None, flow=None, style=None):
     style: ép tay (cờ --style). flow: True = chỉ style dùng Flow, False = chỉ style toàn code (cờ --flow/--no-flow)."""
     sb = {"topic": topic}
     if style and style != "auto":
-        if style not in available():
+        if not textstyle.style_exists(style):
             from .common import StudioError  # noqa: PLC0415
             raise StudioError(f"Không có style '{style}' (có: {', '.join(available())}).")
         return {"style": style, "reason": "chỉ định tay (--style)", "uses_flow": uses_flow(style), "engine": engine(style)}

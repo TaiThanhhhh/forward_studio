@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 from engines import adapter, html
-from vidlib import autocaptions, codeshot, fx, spine, styles
+from vidlib import autocaptions, codeshot, fx, spine
 
 
 def _sample_vo():
@@ -50,9 +50,9 @@ class Round11Tests(unittest.TestCase):
         self.assertEqual(autocaptions.resolve_preset({"captions": False}, None, "vox-editorial-black"), "off")
 
     def test_vox_and_cartoon_story_styles_registered(self):
-        avail = styles.available()
-        self.assertIn("vox-editorial-black", avail)
-        self.assertIn("cartoon-story-black", avail)
+        from vidlib import textstyle
+        self.assertTrue(textstyle.style_exists("vox-editorial-black"))
+        self.assertTrue(textstyle.style_exists("cartoon-story-black"))
         self.assertIn("vox", html.LOOKS)
         self.assertIn("story", html.LOOKS)
         self.assertIn("vox", spine.LOOK_MOVES)

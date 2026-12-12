@@ -32,8 +32,12 @@ class AtlasPresets(unittest.TestCase):
     def test_presets_written_and_valid(self):
         for e in atlas.entries():
             sid = atlas.style_id(e)
-            self.assertTrue(os.path.exists(os.path.join(ROOT, "styles", f"{sid}.json")), sid)
-            self.assertTrue(os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")), sid)
+            self.assertTrue(textstyle.style_exists(sid), sid)
+            self.assertTrue(
+                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md"))
+                or os.path.exists(os.path.join(ROOT, "styles", "archive", f"{sid}.md")),
+                sid,
+            )
             st = textstyle.load_style(sid)
             self.assertEqual(atlas.check(e, st), [], sid)
             self.assertEqual(st["variant"], "dark-stage")
@@ -47,7 +51,10 @@ class AtlasPresets(unittest.TestCase):
         """styles/atlas-*.json là bản sinh — sửa config/atlas.json rồi chạy scripts/atlas_import.py (không sửa tay)."""
         import json
         for e in atlas.entries()[:5]:
-            with open(os.path.join(ROOT, "styles", f"{atlas.style_id(e)}.json"), encoding="utf-8") as fh:
+            p = os.path.join(ROOT, "styles", f"{atlas.style_id(e)}.json")
+            if not os.path.exists(p):
+                p = os.path.join(ROOT, "styles", "archive", f"{atlas.style_id(e)}.json")
+            with open(p, encoding="utf-8") as fh:
                 on_disk = json.load(fh)
             self.assertEqual(on_disk, json.loads(json.dumps(atlas.preset(e))), atlas.style_id(e))
 
@@ -79,10 +86,12 @@ class AtlasAutoPick(unittest.TestCase):
         textstyle.load_style.cache_clear()
 
     def test_auto_ok(self):
-        self.assertTrue(styles.auto_ok("atlas-neon-sign"))          # tier 1, ok
+        self.assertTrue(atlas.auto_ok(textstyle.load_style("atlas-neon-sign")))  # tier 1, ok
+        self.assertFalse(styles.auto_ok("atlas-neon-sign"))                    # archived → không vào auto-pick
         self.assertFalse(styles.auto_ok("atlas-painted"))           # off-brand
         self.assertFalse(styles.auto_ok("atlas-low-poly"))          # tier 2
-        self.assertTrue(styles.auto_ok("forward"))                  # style cũ không bị ảnh hưởng
+        self.assertTrue(styles.auto_ok("plate-night"))              # style đường chính (three) luôn vào auto-pick
+        self.assertFalse(styles.auto_ok("forward"))                 # engine flow là experimental → không tự chọn
 
     def test_off_brand_never_ranked_even_on_topic(self):
         with mock.patch.object(styles, "history", return_value=[]):

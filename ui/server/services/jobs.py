@@ -158,7 +158,8 @@ class Manager:
                         raise JobError(f"Stage '{p[key]}' không có.")
                     argv += [opt, st]
             if p.get("style") and p["style"] != "auto":
-                if p["style"] not in styles.available():
+                from vidlib import textstyle  # noqa: PLC0415
+                if not textstyle.style_exists(p["style"]):
                     raise JobError(f"Style '{p['style']}' không có.")
                 argv += ["--style", p["style"]]
             if p.get("narrative") and p["narrative"] != "auto":

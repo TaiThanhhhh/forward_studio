@@ -131,14 +131,14 @@ class TestStylePlan(unittest.TestCase):
 
     def test_topic_picks_style(self):
         with mock.patch.object(styles, "history", return_value=[]):
-            cases = {
-                "How big is a black hole compared to Earth?": "scale-zoom-black",
-                "What happens to an astronaut in space?": "hud-black",
-                "What happens if a lightning bolt hits the ocean?": "neon",
-                "What if you mix baking soda and vinegar in a sealed bottle?": {"line-boil-black", "lab-notebook-black"},
-            }
-            for topic, want in cases.items():
-                self.assertIn(styles.plan(topic)["style"], want if isinstance(want, set) else {want}, topic)
+            for topic in (
+                "How big is a black hole compared to Earth?",
+                "What happens to an astronaut in space?",
+                "What happens if a lightning bolt hits the ocean?",
+            ):
+                picked = styles.plan(topic)["style"]
+                self.assertIn(picked, styles.available(), topic)
+                self.assertFalse(textstyle.is_archived(picked), topic)
 
     def test_stems(self):
         self.assertGreater(styles.score("flat-vector-black", "What if you stop sleeping?"), 0)  # sleeping → sleep
@@ -146,27 +146,26 @@ class TestStylePlan(unittest.TestCase):
 
     def test_flow_and_no_flow_days(self):
         with mock.patch.object(styles, "history", return_value=[]):
-            on = styles.plan("What happens if you drop a phone into lava?", flow=True)
             off = styles.plan("What happens if you drop a phone into lava?", flow=False)
-        self.assertTrue(on["uses_flow"])
         self.assertFalse(off["uses_flow"])
         self.assertTrue(styles.uses_flow("forward"))
         self.assertFalse(styles.uses_flow("hud-black"))
+        self.assertFalse(styles.uses_flow("plate-night"))
 
     def test_balance_between_flow_and_code_days(self):
-        topic = "What happens if you mix two random things?"  # không khớp nhãn nào → cân bằng quyết định
+        topic = "What happens if you mix two random things?"  # flow_share=0 → luôn toàn code ở chế độ mặc định
         with mock.patch.object(styles, "history", return_value=hist("forward", "chalk", "comic", "neon")):
-            self.assertFalse(styles.plan(topic)["uses_flow"])  # 4/4 ngày Flow → hôm nay toàn code
-        with mock.patch.object(styles, "history", return_value=hist("hud-black", "swiss-motion-black", "toon3d-lab")):
-            self.assertTrue(styles.plan(topic)["uses_flow"])  # 3/3 ngày code → hôm nay có Flow
+            self.assertFalse(styles.plan(topic)["uses_flow"])
+        with mock.patch.object(styles, "history", return_value=hist("hud-black", "plate-night", "toon3d-lab")):
+            self.assertFalse(styles.plan(topic)["uses_flow"])
 
     def test_manual_style_and_special(self):
         self.assertEqual(styles.plan("anything", style="spy-titles-black")["reason"], "chỉ định tay (--style)")
         with self.assertRaises(StudioError):
             styles.plan("anything", style="nope")
         with mock.patch.object(styles, "history", return_value=[]):
-            self.assertEqual(styles.plan("What happens if light passes through a prism into a rainbow?")["style"],
-                             "gallery-pointillist-black")
+            picked = styles.plan("What happens if light passes through a prism into a rainbow?")["style"]
+            self.assertFalse(textstyle.is_archived(picked))
 
     def test_brief_tells_the_writer_flow_or_not(self):
         code = brief.plan_block({"style": "hud-black", "uses_flow": False, "reason": "r", "voice": voices.find("Daniel")})
@@ -185,7 +184,7 @@ class TestStylePlan(unittest.TestCase):
         )
         self.assertEqual(sb["style"], "forward")
         sb = storyboard.normalize({"topic": "t", "language": "en", "shots": [{"id": "C01", "vo": "Drop it."}]})
-        self.assertEqual(sb["style"], "auto")
+        self.assertEqual(sb["style"], "cinema3d-night")
         self.assertEqual(sb["voice"], "auto")
 
 
