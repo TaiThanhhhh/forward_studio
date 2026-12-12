@@ -701,14 +701,99 @@ export function phone(ctx, p = {}) {
 }
 
 /**
- * 5. `bulb` — Bóng đèn dây tóc (bầu kính lathe + đui ren Edison + dây tóc phát sáng HDR theo `hot`/`value`).
+ * 5. `bulb` — Bóng đèn dây tóc (3 cụm con theo đúng thứ tự dưới → trên cho `explode` trục Y:
+ *    [0] `brass_base` (đui ren Edison + nút tiếp điểm),
+ *    [1] `filament_assembly` (trụ thuỷ tinh + 2 cọc đỡ + dây tóc carbon dày `thick: true` hoặc vonfram 2 nửa tách khi `snap`),
+ *    [2] `glass_dome` (bầu kính Fresnel + lớp sạm kính trong `darken`).
+ *    Kênh động: `hot`/`value`, `temp` (0..1 bức xạ vật đen đỏ→cam→vàng→trắng loá), `flicker` (0..1 nhấp nháy bất ổn),
+ *    `darken` (0..1 sạm kính hơi vonfram), `snap` (0..1 thắt điểm nóng → hồ quang → đứt đôi tắt nguội).
  */
 export function bulb(ctx, p = {}) {
   const { THREE } = ctx;
   const tier = detailTier(p.detail);
   const s = p.s ?? 0.22;
+  const seed = p.seed ?? 51;
+  const thick = !!p.thick;
   const g = ctx.group(ctx.world);
-  // Bầu kính mỏng rỗng: dùng kính Fresnel trong suốt để dây tóc phát sáng bên trong sắc nét không bị méo khúc xạ dày
+
+  // --- Cụm [0]: brass_base (đui xoáy ren Edison + vòng sứ đen + tiếp điểm đồng đáy)
+  const baseGrp = new THREE.Group();
+  baseGrp.name = 'brass_base';
+  const baseMat = getMaterial(ctx, 'steel_brushed', { color: '#b89f6d', seed });
+  const insulMat = getMaterial(ctx, 'plastic_matte', { color: '#1b1d22', roughness: 0.72, seed: seed + 3 });
+  const bProf = [[0.001, -s * 0.74], [s * 0.12, -s * 0.73], [s * 0.18, -s * 0.69]];
+  for (let i = 0; i < 6; i++) {
+    const ya = -s * 0.67 + i * (s * 0.056);
+    bProf.push([s * 0.24, ya], [s * 0.21, ya + s * 0.028]);
+  }
+  bProf.push([s * 0.245, -s * 0.32]);
+  const edison = new THREE.Mesh(lathe(ctx, bProf, { detail: p.detail, smooth: false }), baseMat);
+  edison.castShadow = true; edison.receiveShadow = true;
+  baseGrp.add(edison);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.09, s * 0.06, s * 0.05, 16), insulMat);
+  tip.position.set(0, -s * 0.74, 0);
+  baseGrp.add(tip);
+  g.add(baseGrp);
+
+  // --- Cụm [1]: filament_assembly (trụ đỡ thuỷ tinh + 2 cọc dẫn + dây tóc 2 nửa tách được khi `snap`)
+  const filGrp = new THREE.Group();
+  filGrp.name = 'filament_assembly';
+  const wireMat = getMaterial(ctx, 'chrome', { color: '#8e96a0' });
+  const pinchMat = getMaterial(ctx, 'glass', { color: '#d8e8ff', roughness: 0.14, transmission: 0, transparent: true, opacity: 0.34 });
+  pinchMat.depthWrite = false;
+  const pinch = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.036, s * 0.085, s * 0.34, 16), pinchMat);
+  pinch.position.set(0, -s * 0.15, 0);
+  filGrp.add(pinch);
+
+  for (const sx of [-1, 1]) {
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.0085, s * 0.0085, s * 0.52, 8), wireMat);
+    stem.position.set(sx * s * 0.09, s * 0.07, 0);
+    stem.rotation.z = -sx * 0.14;
+    filGrp.add(stem);
+  }
+
+  const fSeg = [18, 36, 60][tier];
+  const halfSeg = Math.max(8, Math.floor(fSeg / 2));
+  const coilRad = s * (thick ? 0.016 : 0.0075);
+  const coilAmp = s * (thick ? 0.011 : 0.016);
+  const coilTurns = thick ? 8 : 16;
+  const buildHalfPts = (side) => {
+    const pts = [];
+    for (let i = 0; i <= halfSeg; i++) {
+      const f = i / halfSeg; // 0 = chân cọc ngoài, 1 = đỉnh giữa
+      const t = side < 0 ? f * 0.5 : 1 - f * 0.5;
+      const x = (t - 0.5) * s * 0.26;
+      const arch = Math.sin(t * Math.PI) * s * 0.125;
+      const coil = Math.sin(t * Math.PI * coilTurns) * coilAmp;
+      const coilZ = Math.cos(t * Math.PI * coilTurns) * coilAmp;
+      pts.push(new THREE.Vector3(x, s * 0.28 + arch + coil, coilZ));
+    }
+    return pts;
+  };
+  const filCol = resolveRoleColor(ctx, p.role || 'hot', '#ffaa44');
+  const filMat = new THREE.MeshStandardMaterial({
+    color: filCol,
+    emissive: new THREE.Color(filCol),
+    emissiveIntensity: (p.hot ?? p.value ?? 0.85) * 4.5,
+    roughness: 0.38,
+    metalness: 0.2,
+  });
+  const filL = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(buildHalfPts(-1)), halfSeg * 2, coilRad, 8, false), filMat);
+  const filR = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(buildHalfPts(1)), halfSeg * 2, coilRad, 8, false), filMat);
+  filGrp.add(filL);
+  filGrp.add(filR);
+
+  // Điểm thắt nóng trắng & tia hồ quang ngắn ngay đỉnh vòm khi sắp/vừa đứt dây (không có lửa phun ra ngoài!)
+  const arcMat = new THREE.MeshBasicMaterial({ color: '#fff8e0', transparent: true, opacity: 0.0, depthWrite: false });
+  const arcSpot = new THREE.Mesh(new THREE.SphereGeometry(s * 0.017, 14, 10), arcMat);
+  arcSpot.position.set(0, s * 0.405, 0);
+  arcSpot.visible = false;
+  filGrp.add(arcSpot);
+  g.add(filGrp);
+
+  // --- Cụm [2]: glass_dome (bầu thuỷ tinh Fresnel + lớp sạm hơi vonfram bên trong `darken`)
+  const domeGrp = new THREE.Group();
+  domeGrp.name = 'glass_dome';
   const glassMat = getMaterial(ctx, 'glass', {
     color: '#eaf4ff',
     roughness: 0.04,
@@ -719,10 +804,6 @@ export function bulb(ctx, p = {}) {
     clearcoatRoughness: 0.03,
   });
   glassMat.depthWrite = false;
-  const baseMat = getMaterial(ctx, 'steel_brushed', { color: '#b89f6d', seed: p.seed ?? 51 });
-  const wireMat = getMaterial(ctx, 'chrome', { color: '#8e96a0' });
-
-  // Bầu kính bóng đèn
   const gProf = [
     [s * 0.24, -s * 0.32],
     [s * 0.26, -s * 0.12],
@@ -734,48 +815,125 @@ export function bulb(ctx, p = {}) {
   ];
   const globe = new THREE.Mesh(lathe(ctx, gProf, { detail: p.detail }), glassMat);
   globe.castShadow = false; globe.receiveShadow = false;
-  g.add(globe);
+  domeGrp.add(globe);
 
-  // Đui xoáy ren Edison
-  const bProf = [[0.001, -s * 0.74], [s * 0.14, -s * 0.72]];
-  for (let i = 0; i < 6; i++) {
-    const ya = -s * 0.68 + i * (s * 0.056);
-    bProf.push([s * 0.24, ya], [s * 0.21, ya + s * 0.028]);
-  }
-  bProf.push([s * 0.245, -s * 0.32]);
-  const edison = new THREE.Mesh(lathe(ctx, bProf, { detail: p.detail, smooth: false }), baseMat);
-  edison.castShadow = true; edison.receiveShadow = true;
-  g.add(edison);
-
-  // Hai cọc đỡ + dây tóc vonfram xoắn
-  for (const sx of [-1, 1]) {
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(s * 0.008, s * 0.008, s * 0.55, 8), wireMat);
-    stem.position.set(sx * s * 0.09, s * 0.06, 0);
-    stem.rotation.z = -sx * 0.14;
-    g.add(stem);
-  }
-  const fPts = [];
-  const fSeg = [18, 36, 60][tier];
-  for (let i = 0; i <= fSeg; i++) {
-    const t = i / fSeg;
-    const x = (t - 0.5) * s * 0.26;
-    const arch = Math.sin(t * Math.PI) * s * 0.12;
-    const coil = Math.sin(t * Math.PI * 16) * s * 0.015;
-    const coilZ = Math.cos(t * Math.PI * 16) * s * 0.015;
-    fPts.push(new THREE.Vector3(x, s * 0.28 + arch + coil, coilZ));
-  }
-  const filGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fPts), fSeg * 2, s * 0.007, 6, false);
-  const filCol = resolveRoleColor(ctx, p.role || 'hot', '#ffaa44');
-  const filMat = new THREE.MeshStandardMaterial({
-    color: filCol,
-    emissive: new THREE.Color(filCol),
-    emissiveIntensity: (p.hot ?? p.value ?? 0.85) * 4.5,
-    roughness: 0.4,
+  // Lớp sạm đen hơi vonfram bám mặt trong đỉnh bầu kính (bulb darkening, chuẩn NIST)
+  const sootMat = new THREE.MeshStandardMaterial({
+    color: '#121014',
+    roughness: 0.65,
+    metalness: 0.25,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    side: THREE.BackSide,
   });
-  g.add(new THREE.Mesh(filGeo, filMat));
+  const sProf = gProf.map(([rx, ry]) => [rx * 0.965, ry * 0.985 + s * 0.004]);
+  const sootMesh = new THREE.Mesh(lathe(ctx, sProf, { detail: p.detail }), sootMat);
+  sootMesh.visible = false;
+  domeGrp.add(sootMesh);
+  g.add(domeGrp);
 
-  const setHot = (v) => { filMat.emissiveIntensity = clamp(v, 0, 1.5) * 4.5; };
-  return { g, set: { hot: setHot, value: setHot } };
+  // --- Bảng màu bức xạ vật đen (blackbody): nguội → đỏ sẫm → cam 4W → vàng sáng → trắng loá 2,500 °C
+  const bbStops = [
+    [0.0, new THREE.Color('#2a2422')],
+    [0.2, new THREE.Color('#a81c04')],
+    [0.42, new THREE.Color('#ff6214')],
+    [0.72, new THREE.Color('#ffd074')],
+    [0.94, new THREE.Color('#fff5dc')],
+    [1.0, new THREE.Color('#ffffff')],
+  ];
+  const bbColor = (tNorm, out) => {
+    const t = clamp(tNorm, 0, 1);
+    for (let i = 0; i < bbStops.length - 1; i++) {
+      const [t0, c0] = bbStops[i], [t1, c1] = bbStops[i + 1];
+      if (t <= t1) {
+        const k = (t - t0) / Math.max(1e-5, t1 - t0);
+        return out.copy(c0).lerp(c1, k);
+      }
+    }
+    return out.copy(bbStops[bbStops.length - 1][1]);
+  };
+
+  const state = {
+    hot: p.hot ?? p.value ?? 0.85,
+    temp: p.temp ?? null,
+    flicker: p.flicker ?? 0,
+    darken: p.darken ?? 0,
+    snap: p.snap ?? 0,
+    frame: 0,
+  };
+  const tmpCol = new THREE.Color();
+
+  const refresh = () => {
+    const f = state.frame;
+    // Nhấp nháy tất định đa tần khi flicker > 0
+    const flWave = 0.55 + 0.45 * Math.sin(f * 1.9 + seed) * Math.cos(f * 3.7 + seed * 0.5)
+      + 0.25 * Math.sin(f * 6.3 + seed * 1.3);
+    const flMult = state.flicker > 0.001
+      ? Math.max(0.08, 1 - state.flicker * clamp(0.75 - flWave * 0.65, 0, 0.92))
+      : 1.0;
+
+    // Tách đôi dây tóc & chớp hồ quang ngắn khi snap tăng từ 0.45 → 1.0
+    const sn = clamp(state.snap, 0, 1);
+    if (sn > 0.48) {
+      const gap = clamp((sn - 0.48) / 0.35, 0, 1);
+      filL.position.set(-gap * s * 0.022, -gap * s * 0.018, 0);
+      filL.rotation.z = gap * 0.14;
+      filR.position.set(gap * s * 0.022, -gap * s * 0.018, 0);
+      filR.rotation.z = -gap * 0.14;
+    } else {
+      filL.position.set(0, 0, 0); filL.rotation.z = 0;
+      filR.position.set(0, 0, 0); filR.rotation.z = 0;
+    }
+
+    // Điểm loé hồ quang tập trung ngay chỗ đứt (không có ngọn lửa bay ra ngoài!)
+    if (sn > 0.22 && sn < 0.72) {
+      const arcPeak = sn < 0.52
+        ? clamp((sn - 0.22) / 0.28, 0, 1) * 0.65
+        : clamp(1 - (sn - 0.52) / 0.18, 0, 1) * 1.0;
+      arcSpot.visible = arcPeak > 0.03;
+      arcMat.opacity = arcPeak;
+      arcMat.color.set(sn >= 0.48 ? '#e6f4ff' : '#fff2c2');
+      const sc = 0.6 + arcPeak * (sn >= 0.48 ? 1.85 : 0.9);
+      arcSpot.scale.setScalar(sc);
+    } else {
+      arcSpot.visible = false;
+    }
+
+    // Sạm kính mặt trong theo `darken`
+    const dk = clamp(state.darken, 0, 1);
+    sootMesh.visible = dk > 0.01;
+    sootMat.opacity = dk * 0.58;
+    glassMat.opacity = 0.22 + dk * 0.18;
+
+    // Màu sắc & cường độ dây tóc (ưu tiên kênh `temp` blackbody; nếu sau `snap > 0.58` thì nguội đỏ → tối dần)
+    const coolMul = sn > 0.55 ? clamp(1 - (sn - 0.55) / 0.32, 0, 1) : 1.0;
+    if (state.temp !== null && state.temp !== undefined) {
+      const effT = clamp(state.temp, 0, 1) * coolMul;
+      bbColor(effT, tmpCol);
+      filMat.color.copy(tmpCol);
+      filMat.emissive.copy(tmpCol);
+      const baseInt = Math.pow(effT, 1.35) * 6.8;
+      filMat.emissiveIntensity = baseInt * flMult;
+    } else {
+      const effH = clamp(state.hot, 0, 1.5) * coolMul;
+      filMat.emissiveIntensity = effH * 4.5 * flMult;
+    }
+  };
+
+  refresh();
+  return {
+    g,
+    set: {
+      hot: (v) => { state.hot = v; refresh(); },
+      value: (v) => { state.hot = v; refresh(); },
+      temp: (v) => { state.temp = v; refresh(); },
+      flicker: (v) => { state.flicker = v; refresh(); },
+      darken: (v) => { state.darken = v; refresh(); },
+      snap: (v) => { state.snap = v; refresh(); },
+    },
+    tick: (f) => { state.frame = f; if (state.flicker > 0.001 || state.snap > 0.001) refresh(); },
+  };
 }
 
 /**

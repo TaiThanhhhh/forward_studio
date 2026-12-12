@@ -730,10 +730,18 @@ export function build(ctx, params) {
       }
     }
     const basePos = parts.map((ch) => [ch.position.x, ch.position.y, ch.position.z]);
+    const resolvePartIdx = (partRef, fallback) => {
+      if (typeof partRef === 'string') {
+        const found = parts.findIndex((ch) => ch && ch.name === partRef);
+        if (found >= 0) return found;
+      }
+      return Math.min(Math.max(0, Number(partRef ?? fallback) || 0), Math.max(0, parts.length - 1));
+    };
     const exLabels = (ex.labels || []).slice(0, 4).map((lb, li) => {
-      const side = li % 2 === 0 ? 1 : -1;
-      const ll = CIN.lightlabel(ctx, { lines: [lb.text || ''], color: lb.color || '#F2A33A', size: 0.08 });
-      return { lb, ll, side, partIdx: Math.min(Math.max(0, lb.part ?? li), Math.max(0, parts.length - 1)) };
+      const explicitSide = lb.side === 'left' || lb.side === -1 ? -1 : (lb.side === 'right' || lb.side === 1 ? 1 : null);
+      const side = explicitSide ?? (li % 2 === 0 ? 1 : -1);
+      const ll = CIN.lightlabel(ctx, { lines: [lb.text || ''], color: lb.color || '#F2A33A', size: lb.size || 0.075 });
+      return { lb, ll, side, explicitSide, partIdx: resolvePartIdx(lb.part, li) };
     });
     EXPLODE = { parts, basePos, axisIdx, f0, f1, hold, spread, staggerF, exLabels, reassemble: ex.reassemble !== false };
   }
@@ -761,26 +769,40 @@ export function build(ctx, params) {
       );
     }
     if (exLabels.length && cam) {
-      const wp = new THREE.Vector3();
-      exLabels.forEach(({ ll, side, partIdx }, li) => {
+      // Vòng 29 (WP-1): neo nhãn vào TÂM BOUNDING-BOX THẾ GIỚI của từng bộ phận & kéo ngang ra mép ngoài,
+      // tuyệt đối không neo vào gốc (0,0,0) gây hai đường leader-line cắt chéo chữ X!
+      const wp = new THREE.Vector3(), sz = new THREE.Vector3(), bb = new THREE.Box3();
+      const cPos = cam.pos, cLk = cam.look;
+      const fw = [cLk[0] - cPos[0], cLk[1] - cPos[1], cLk[2] - cPos[2]];
+      const fl = Math.hypot(...fw) || 1; fw[0] /= fl; fw[1] /= fl; fw[2] /= fl;
+      let rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map((v) => v / rl);
+      // Tính tâm chung toàn vật để khi tách trục X chọn đúng phía ngoài không cắt chéo
+      const wholeBox = new THREE.Box3();
+      parts.forEach((p0) => { if (p0) { p0.updateMatrixWorld(true); wholeBox.expandByObject(p0); } });
+      const wholeCen = wholeBox.getCenter(new THREE.Vector3());
+      exLabels.forEach(({ lb, ll, side: defSide, explicitSide, partIdx }, li) => {
         const ch = parts[partIdx];
         if (!ch) return;
         ch.updateMatrixWorld(true);
-        ch.getWorldPosition(wp);
+        bb.setFromObject(ch);
+        if (bb.isEmpty()) { ch.getWorldPosition(wp); sz.set(0.1, 0.1, 0.1); }
+        else { bb.getCenter(wp); bb.getSize(sz); }
+        let side = defSide;
+        if (explicitSide === null && axisIdx === 0) {
+          const dxCam = (wp.x - wholeCen.x) * rt[0] + (wp.z - wholeCen.z) * rt[2];
+          if (Math.abs(dxCam) > 0.015) side = dxCam >= 0 ? 1 : -1;
+        }
         const tRev = Math.max(0, Math.min(1, (fs - (f0 + (li + 1) * staggerF)) / Math.max(4, FPS * 0.3)));
         const tHide = reassemble && fs > fOut - 4 ? Math.max(0, 1 - (fs - (fOut - 4)) / 6) : 1;
         ll.g.visible = tRev * tHide > 0.02;
         if (ll.set && ll.set.reveal) ll.set.reveal(tRev);
         if (ll.set && ll.set.opacity) ll.set.opacity(tHide);
-        const anc = [wp.x, wp.y, wp.z];
-        // Tính trục phải theo camera để nhãn explode luôn nằm gọn trong khung 9:16
-        const cPos = cam.pos, cLk = cam.look;
-        const fw = [cLk[0] - cPos[0], cLk[1] - cPos[1], cLk[2] - cPos[2]];
-        const fl = Math.hypot(...fw) || 1; fw[0] /= fl; fw[1] /= fl; fw[2] /= fl;
-        let rt = [-fw[2], 0, fw[0]]; const rl = Math.hypot(...rt) || 1; rt = rt.map((v) => v / rl);
-        const lat = (spread * 0.35 + 0.035) * side;
-        const off = [anc[0] + rt[0] * lat, anc[1] + 0.04, anc[2] + rt[2] * lat];
-        ll.place(anc, off, 0.34, side < 0 ? rt.map((v) => -v) : null);
+        const halfR = Math.min(0.18, Math.max(0.03, Math.max(sz.x, sz.z) * 0.42));
+        const anc = [wp.x + rt[0] * halfR * side, wp.y, wp.z + rt[2] * halfR * side];
+        const lat = (lb.dist ?? Math.max(0.11, halfR * 0.7 + 0.065)) * side;
+        const dy = lb.dy ?? 0.0;
+        const off = [anc[0] + rt[0] * lat, anc[1] + dy, anc[2] + rt[2] * lat];
+        ll.place(anc, off, lb.scale ?? 0.30, side < 0 ? rt.map((v) => -v) : null);
       });
     }
   };
