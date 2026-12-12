@@ -1,0 +1,831 @@
+{
+  "slug": "gps-satellite-clocks-run-fast-every-day",
+  "topic": "GPS and relativity: satellite clocks gain 38 microseconds a day and are set slow before launch",
+  "title": "GPS Relativity: Why Satellite Clocks Run Fast",
+  "series": "behind-the-screen",
+  "hook": "The clocks on GPS satellites run fast, by thirty-eight microseconds a day.",
+  "truth": "True",
+  "universe": "D",
+  "style": "cosmic-flat-black",
+  "voice": "Bella",
+  "narrative": "timeline",
+  "archetype": "ticking_clock",
+  "format_family": "illustrated_2d_explainer",
+  "assembly": "cuts",
+  "length_profile": "explainer",
+  "captions": "studio_clean",
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "vo": "The clocks on GPS satellites run fast, by thirty-eight microseconds a day.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "depth": true,
+          "actors": [
+            {
+              "id": "e",
+              "icon": "earth",
+              "x": 0.5,
+              "y": 0.95,
+              "size": 1500,
+              "z": 1.2
+            },
+            {
+              "id": "s",
+              "icon": "satellite",
+              "x": 0.62,
+              "y": 0.3,
+              "size": 160,
+              "z": 2.5,
+              "keys": [
+                {
+                  "u": 0,
+                  "x": 0.62,
+                  "y": 0.3,
+                  "z": 2.5
+                },
+                {
+                  "u": 0.7,
+                  "x": 0.5,
+                  "y": 0.4,
+                  "size": 420,
+                  "z": -0.2,
+                  "ease": "easeOut"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "+38 µs a day",
+              "of": "s",
+              "u": 0.6,
+              "role": "hot",
+              "size": 58
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.45,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.42,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false,
+      "sfx": [
+        "whoosh"
+      ]
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "vo": "That's Einstein's relativity, twenty thousand kilometers up.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "depth": true,
+          "actors": [
+            {
+              "id": "e",
+              "icon": "earth",
+              "x": 0.5,
+              "y": 0.5,
+              "size": 320
+            },
+            {
+              "id": "o",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "arc",
+                    "x": 0,
+                    "y": 0,
+                    "r": 0.95,
+                    "a0": 0,
+                    "a1": 6.283,
+                    "role": "dim"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 900,
+              "in": 0.1
+            },
+            {
+              "id": "s",
+              "icon": "satellite",
+              "x": 0.5,
+              "y": 0.27,
+              "size": 120,
+              "keys": [
+                {
+                  "u": 0,
+                  "x": 0.5,
+                  "y": 0.27
+                },
+                {
+                  "u": 1,
+                  "x": 0.81,
+                  "y": 0.4,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "arrows": [
+            {
+              "from": "e",
+              "to": "s",
+              "u": 0.35
+            }
+          ],
+          "labels": [
+            {
+              "text": "20,200 km",
+              "x": 0.58,
+              "y": 0.36,
+              "u": 0.45,
+              "size": 54
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0.15
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            }
+          ]
+        }
+      },
+      "target_sec": 4.4,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "vo": "Weaker gravity up there makes the clocks gain forty-five microseconds a day.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "depth": true,
+          "actors": [
+            {
+              "id": "e",
+              "icon": "earth",
+              "x": 0.3,
+              "y": 0.62,
+              "size": 340
+            },
+            {
+              "id": "g1",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "arc",
+                    "x": 0,
+                    "y": 0,
+                    "r": 0.98,
+                    "a0": 0,
+                    "a1": 6.283,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.3,
+              "y": 0.62,
+              "size": 480,
+              "in": 0.08
+            },
+            {
+              "id": "g2",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "arc",
+                    "x": 0,
+                    "y": 0,
+                    "r": 0.98,
+                    "a0": 0,
+                    "a1": 6.283,
+                    "role": "cold"
+                  }
+                ]
+              },
+              "x": 0.3,
+              "y": 0.62,
+              "size": 680,
+              "in": 0.14,
+              "alpha": 0.6
+            },
+            {
+              "id": "g3",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "arc",
+                    "x": 0,
+                    "y": 0,
+                    "r": 0.98,
+                    "a0": 0,
+                    "a1": 6.283,
+                    "role": "dim"
+                  }
+                ]
+              },
+              "x": 0.3,
+              "y": 0.62,
+              "size": 900,
+              "in": 0.2,
+              "alpha": 0.35
+            },
+            {
+              "id": "c",
+              "icon": "clock",
+              "x": 0.72,
+              "y": 0.3,
+              "size": 260,
+              "in": 0.35,
+              "verb": "spin_loop",
+              "args": {
+                "rpm": 20
+              }
+            }
+          ],
+          "labels": [
+            {
+              "text": "weaker gravity",
+              "of": "g3",
+              "u": 0.25,
+              "out": 0.6
+            },
+            {
+              "text": "+45 µs a day",
+              "x": 0.64,
+              "y": 0.42,
+              "u": 0.62,
+              "role": "hot",
+              "fixed": true
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.42,
+              "y": 0.52,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.55,
+              "y": 0.45,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 5.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "vo": "But their orbital speed takes seven back. Net: thirty-eight fast.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "counter",
+        "params": {
+          "from": 45,
+          "to": 38,
+          "prefix": "+",
+          "unit": "µs a day",
+          "label": "speed takes 7 back",
+          "decimals": 0,
+          "icon": "satellite",
+          "land": 0.7
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "vo": "Your phone measures distance by timing signals at the speed of light.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "city",
+            "floor": 0.7,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "p",
+              "icon": "rig:casual:idle",
+              "view": "front",
+              "hold": "phone",
+              "x": 0.5,
+              "y": 0.52,
+              "size": 760
+            },
+            {
+              "id": "s0",
+              "icon": "satellite",
+              "x": 0.2,
+              "y": 0.13,
+              "size": 110,
+              "z": 1.0
+            },
+            {
+              "id": "s1",
+              "icon": "satellite",
+              "x": 0.5,
+              "y": 0.13,
+              "size": 110,
+              "z": 1.0
+            },
+            {
+              "id": "s2",
+              "icon": "satellite",
+              "x": 0.8,
+              "y": 0.13,
+              "size": 110,
+              "z": 1.0
+            }
+          ],
+          "arrows": [
+            {
+              "from": "s0",
+              "to": "p.hand",
+              "u": 0.2
+            },
+            {
+              "from": "s1",
+              "to": "p.hand",
+              "u": 0.28
+            },
+            {
+              "from": "s2",
+              "to": "p.hand",
+              "u": 0.36
+            }
+          ],
+          "labels": [
+            {
+              "text": "time → distance",
+              "x": 0.76,
+              "y": 0.36,
+              "u": 0.55,
+              "fixed": true
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.45,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.48,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 5.0,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C06",
+      "beat": "payoff",
+      "vo": "In thirty-eight microseconds, light travels about eleven kilometers.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "road",
+            "floor": 0.66,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "a",
+              "icon": "phone",
+              "x": 0.14,
+              "y": 0.46,
+              "size": 140
+            },
+            {
+              "id": "b",
+              "icon": "dot",
+              "x": 0.86,
+              "y": 0.46,
+              "size": 70,
+              "role": "hot",
+              "in": 0.7
+            },
+            {
+              "id": "ln",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -1,
+                        0
+                      ],
+                      [
+                        1,
+                        0
+                      ]
+                    ],
+                    "role": "dim"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.46,
+              "size": 780
+            },
+            {
+              "id": "lt",
+              "icon": "dot",
+              "x": 0.14,
+              "y": 0.46,
+              "size": 46,
+              "role": "accent",
+              "in": 0.12,
+              "marey": {
+                "n": 6,
+                "step": 3,
+                "from": 0.15
+              },
+              "keys": [
+                {
+                  "u": 0.12,
+                  "x": 0.14
+                },
+                {
+                  "u": 0.68,
+                  "x": 0.86,
+                  "ease": "linear"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "≈ 11 km",
+              "of": "ln",
+              "u": 0.72,
+              "role": "hot",
+              "size": 60
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.3,
+              "y": 0.46,
+              "z": 0.1
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.46,
+              "z": 0
+            }
+          ]
+        }
+      },
+      "target_sec": 4.8,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K4"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "vo": "So engineers make the clocks tick slow on purpose, before launch.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "road",
+            "floor": 0.7,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "c",
+              "icon": "clock",
+              "x": 0.3,
+              "y": 0.42,
+              "size": 240,
+              "verb": "spin_loop",
+              "args": {
+                "rpm": 6
+              }
+            },
+            {
+              "id": "r",
+              "icon": "rocket",
+              "x": 0.66,
+              "y": 0.5,
+              "size": 420,
+              "keys": [
+                {
+                  "u": 0,
+                  "y": 0.5
+                },
+                {
+                  "u": 0.55,
+                  "y": 0.5
+                },
+                {
+                  "u": 1,
+                  "y": 0.1,
+                  "size": 220,
+                  "z": 1.5,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "set slow",
+              "of": "c",
+              "u": 0.1,
+              "out": 0.6,
+              "role": "cold"
+            }
+          ],
+          "fx": [
+            {
+              "kind": "smoke",
+              "at": "r",
+              "u": 0.55
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.4,
+              "z": 0.06
+            }
+          ]
+        }
+      },
+      "target_sec": 4.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K5"
+      ],
+      "hold": false,
+      "sfx": [
+        "rumble"
+      ]
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "big_number",
+        "number": "38",
+        "text": "38 µs FAST",
+        "frame": {
+          "shot": "C01",
+          "u": 0.9
+        },
+        "emotion": "curiosity",
+        "why": "The number spoken in the first line."
+      },
+      {
+        "id": "T2",
+        "archetype": "red_circle",
+        "text": "CLOCKS RUN FAST",
+        "frame": {
+          "shot": "C03",
+          "u": 0.9
+        },
+        "circle": "c",
+        "emotion": "disbelief",
+        "why": "Time runs faster in orbit."
+      },
+      {
+        "id": "T3",
+        "archetype": "split",
+        "text": "11 KM OFF?",
+        "frame": {
+          "shot": "C06",
+          "u": 0.95
+        },
+        "emotion": "shock",
+        "why": "What 38 µs of light means on the ground."
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "gps relativity",
+    "titles": [
+      "GPS Relativity: Why Satellite Clocks Run Fast",
+      "GPS Clocks Gain 38 Microseconds Every Day",
+      "Why Engineers Set GPS Clocks Slow"
+    ],
+    "description": "GPS relativity in 30 seconds: clocks on GPS satellites gain about 45 microseconds a day from weaker gravity and lose about 7 from their speed, so they run 38 microseconds fast. Light covers about 11 km in that time, so engineers set the clocks slow before launch. Sources: Ohio State University; Penn State GEOG 862.",
+    "hashtags": [
+      "gps",
+      "physics",
+      "einstein"
+    ],
+    "youtube_shorts": {
+      "titles": [
+        "GPS Relativity: Why Satellite Clocks Run Fast",
+        "GPS Clocks Gain 38 Microseconds Every Day",
+        "Why Engineers Set GPS Clocks Slow"
+      ],
+      "title_angles": [
+        "search",
+        "number",
+        "curiosity"
+      ],
+      "title_why": "Title 1 is the exact phrase people type, keyword first.",
+      "description": "GPS relativity in 30 seconds: clocks on GPS satellites gain about 45 microseconds a day from weaker gravity and lose about 7 from their speed, so they run 38 microseconds fast. Light covers about 11 km in that time, so engineers set the clocks slow before launch. Sources: Ohio State University; Penn State GEOG 862.",
+      "hashtags": [
+        "gps",
+        "physics",
+        "einstein"
+      ],
+      "tags": [
+        "gps relativity",
+        "gps and relativity",
+        "gps satellite clocks",
+        "einstein gps",
+        "general relativity",
+        "time dilation",
+        "how gps works",
+        "atomic clock",
+        "physics explained"
+      ],
+      "pinned_comment": "Did you know your phone uses Einstein every day?",
+      "category": "science_tech"
+    },
+    "tiktok": {
+      "caption": "GPS satellite clocks run 38 microseconds fast every day ⏱️ Einstein's relativity, in your pocket.",
+      "hashtags": [
+        "gps",
+        "physics",
+        "einstein",
+        "learnontiktok"
+      ],
+      "search_query": "gps relativity",
+      "comment_hook": "Did you know your phone uses Einstein every day?"
+    }
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Real-World Relativity: The GPS Navigation System",
+      "publisher": "Ohio State University (R. Pogge)",
+      "year": null,
+      "url": "https://www.astronomy.ohio-state.edu/pogge.1/Ast162/Unit5/gps",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "The Satellite Clock",
+      "publisher": "Penn State GEOG 862",
+      "year": null,
+      "url": "https://courses.ems.psu.edu/geog862/node/1714",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "GPS satellite clocks gain ~45 µs/day from weaker gravity and lose ~7 µs/day from orbital speed: net ~38 µs/day fast",
+      "value": 38,
+      "unit": "µs/day",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "GPS satellites orbit about 20,200 km above Earth",
+      "value": 20200,
+      "unit": "km",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "Receivers find distance from signal travel time at the speed of light",
+      "source": "S2",
+      "status": "established"
+    },
+    {
+      "id": "K4",
+      "text": "Light travels about 11 km in 38 µs",
+      "value": 11.4,
+      "unit": "km",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K5",
+      "text": "Satellite clocks are set to 10.22999999543 MHz before launch so they tick at 10.23 MHz in orbit",
+      "source": "S2",
+      "status": "established"
+    }
+  ]
+}

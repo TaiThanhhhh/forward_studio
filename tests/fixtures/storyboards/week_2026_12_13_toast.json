@@ -1,0 +1,1236 @@
+{
+  "slug": "why-toast-falls-butter-side-down",
+  "topic": "Why toast falls butter side down: a normal table only gives it time for half a turn",
+  "title": "Why Does Toast Fall Butter Side Down?",
+  "series": "everyday-physics",
+  "hook": "Why does toast fall butter side down? Blame the table, not the butter.",
+  "truth": "True",
+  "universe": "E",
+  "style": "line-boil-black",
+  "voice": "Alice",
+  "narrative": "mystery",
+  "archetype": "editorial_clash",
+  "format_family": "illustrated_2d_explainer",
+  "assembly": "cuts",
+  "length_profile": "explainer",
+  "captions": "studio_clean",
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "vo": "Why does toast fall butter side down? Blame the table, not the butter.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.635,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "tb",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -1.0,
+                    "y": -0.1,
+                    "w": 2.0,
+                    "h": 0.1,
+                    "rad": 0.02,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.9,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.82,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.4,
+              "y": 0.5,
+              "size": 520
+            },
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.6,
+              "y": 0.474,
+              "size": 300,
+              "keys": [
+                {
+                  "u": 0.1,
+                  "x": 0.6,
+                  "y": 0.474,
+                  "rot": 0
+                },
+                {
+                  "u": 0.22,
+                  "x": 0.63,
+                  "y": 0.48,
+                  "rot": 28
+                },
+                {
+                  "u": 0.62,
+                  "x": 0.74,
+                  "y": 0.623,
+                  "rot": 180,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "butter down",
+              "of": "t",
+              "u": 0.7,
+              "role": "hot"
+            }
+          ],
+          "fx": [
+            {
+              "kind": "shockwave",
+              "x": 0.74,
+              "y": 0.63,
+              "u": 0.62
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.6,
+              "y": 0.54,
+              "z": 0.16
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false,
+      "sfx": [
+        "thud"
+      ]
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "vo": "A layer of butter is far too light to steer a falling slice.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "depth": true,
+          "actors": [
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.46,
+              "size": 700,
+              "keys": [
+                {
+                  "u": 0,
+                  "rot": -4
+                },
+                {
+                  "u": 1,
+                  "rot": 4
+                }
+              ]
+            },
+            {
+              "id": "w",
+              "icon": "weight",
+              "x": 0.5,
+              "y": 0.3,
+              "size": 200,
+              "truth": "myth",
+              "in": 0.15,
+              "out": 0.62,
+              "keys": [
+                {
+                  "u": 0.15,
+                  "y": 0.26
+                },
+                {
+                  "u": 0.45,
+                  "y": 0.34,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "heavy butter?",
+              "of": "w",
+              "u": 0.2,
+              "out": 0.6
+            },
+            {
+              "text": "too light to matter",
+              "of": "t",
+              "u": 0.66,
+              "role": "cold"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.46,
+              "z": 0.1
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.46,
+              "z": 0.18
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "vo": "As it slides off the edge, it tips, and starts to spin.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.635,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "tb",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -1.0,
+                    "y": -0.1,
+                    "w": 2.0,
+                    "h": 0.1,
+                    "rad": 0.02,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.9,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.82,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.4,
+              "y": 0.5,
+              "size": 520
+            },
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.474,
+              "size": 300,
+              "marey": {
+                "n": 5,
+                "step": 5,
+                "from": 0.4
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "x": 0.5,
+                  "y": 0.474,
+                  "rot": 0
+                },
+                {
+                  "u": 0.4,
+                  "x": 0.6,
+                  "y": 0.474,
+                  "rot": 0
+                },
+                {
+                  "u": 0.75,
+                  "x": 0.66,
+                  "y": 0.49,
+                  "rot": 40,
+                  "ease": "easeIn"
+                },
+                {
+                  "u": 1,
+                  "x": 0.69,
+                  "y": 0.52,
+                  "rot": 75
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "tips at the edge",
+              "of": "t",
+              "u": 0.5,
+              "out": 0.95
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.56,
+              "y": 0.5,
+              "z": 0.2
+            },
+            {
+              "u": 1,
+              "x": 0.62,
+              "y": 0.5,
+              "z": 0.3
+            }
+          ]
+        }
+      },
+      "target_sec": 4.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "vo": "But from a normal table, it only has time for about half a turn.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.635,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "tb",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -1.0,
+                    "y": -0.1,
+                    "w": 2.0,
+                    "h": 0.1,
+                    "rad": 0.02,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.9,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.82,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.4,
+              "y": 0.5,
+              "size": 520
+            },
+            {
+              "id": "rl",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0,
+                        -1
+                      ],
+                      [
+                        0,
+                        1
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.12,
+                        -1
+                      ],
+                      [
+                        0.12,
+                        -1
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.12,
+                        1
+                      ],
+                      [
+                        0.12,
+                        1
+                      ]
+                    ],
+                    "role": "cold"
+                  }
+                ]
+              },
+              "x": 0.86,
+              "y": 0.5605,
+              "size": 286,
+              "in": 0.05
+            },
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.6,
+              "y": 0.474,
+              "size": 300,
+              "marey": {
+                "n": 6,
+                "step": 6,
+                "from": 0.15
+              },
+              "keys": [
+                {
+                  "u": 0.12,
+                  "x": 0.6,
+                  "y": 0.474,
+                  "rot": 0
+                },
+                {
+                  "u": 0.24,
+                  "x": 0.63,
+                  "y": 0.48,
+                  "rot": 28
+                },
+                {
+                  "u": 0.78,
+                  "x": 0.74,
+                  "y": 0.623,
+                  "rot": 180,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "≈ 75 cm",
+              "of": "rl",
+              "u": 0.1,
+              "out": 0.6,
+              "role": "cold"
+            },
+            {
+              "text": "half a turn",
+              "of": "t",
+              "u": 0.8,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.52,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.53,
+              "z": 0.06
+            }
+          ]
+        }
+      },
+      "target_sec": 5.0,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3",
+        "K4"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C05",
+      "beat": "payoff",
+      "vo": "Butter up on the table. Half a turn. Butter down on the floor.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.635,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "tb",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -1.0,
+                    "y": -0.1,
+                    "w": 2.0,
+                    "h": 0.1,
+                    "rad": 0.02,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.9,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.82,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.4,
+              "y": 0.5,
+              "size": 520
+            },
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.6,
+              "y": 0.474,
+              "size": 300,
+              "keys": [
+                {
+                  "u": 0.3,
+                  "x": 0.6,
+                  "y": 0.474,
+                  "rot": 0
+                },
+                {
+                  "u": 0.42,
+                  "x": 0.63,
+                  "y": 0.48,
+                  "rot": 28
+                },
+                {
+                  "u": 0.82,
+                  "x": 0.74,
+                  "y": 0.623,
+                  "rot": 180,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "butter up",
+              "of": "t",
+              "u": 0.05,
+              "out": 0.3,
+              "role": "cold"
+            },
+            {
+              "text": "butter down",
+              "of": "t",
+              "u": 0.84,
+              "role": "hot"
+            }
+          ],
+          "fx": [
+            {
+              "kind": "shockwave",
+              "x": 0.74,
+              "y": 0.63,
+              "u": 0.82
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.6,
+              "y": 0.49,
+              "z": 0.35
+            },
+            {
+              "u": 0.5,
+              "x": 0.66,
+              "y": 0.54,
+              "z": 0.3
+            },
+            {
+              "u": 1,
+              "x": 0.72,
+              "y": 0.6,
+              "z": 0.35
+            }
+          ]
+        }
+      },
+      "target_sec": 5.0,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K4"
+      ],
+      "hold": false,
+      "sfx": [
+        "thud"
+      ]
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "vo": "Toss it in the air instead, and it's a coin flip.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.635,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.4,
+              "y": 0.56,
+              "size": 260,
+              "marey": {
+                "n": 6,
+                "step": 5,
+                "from": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "x": 0.36,
+                  "y": 0.58,
+                  "rot": 0
+                },
+                {
+                  "u": 0.35,
+                  "x": 0.5,
+                  "y": 0.22,
+                  "rot": 400,
+                  "ease": "easeOut"
+                },
+                {
+                  "u": 0.7,
+                  "x": 0.62,
+                  "y": 0.625,
+                  "rot": 900,
+                  "ease": "easeIn"
+                }
+              ]
+            },
+            {
+              "id": "c",
+              "icon": "coin",
+              "x": 0.75,
+              "y": 0.34,
+              "size": 200,
+              "in": 0.6,
+              "verb": "spin",
+              "args": {
+                "turns": 2
+              }
+            }
+          ],
+          "labels": [
+            {
+              "text": "50 / 50",
+              "of": "c",
+              "u": 0.72,
+              "role": "accent",
+              "size": 64
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.46,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.46,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 4.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K5"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "vo": "To land butter up, your table would need to be about three meters tall.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "bedroom",
+            "floor": 0.64,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "pp",
+              "icon": "rig:student:idle",
+              "view": "front",
+              "x": 0.14,
+              "y": 0.535,
+              "size": 360
+            },
+            {
+              "id": "tb",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -1.0,
+                    "y": -0.1,
+                    "w": 2.0,
+                    "h": 0.1,
+                    "rad": 0.02,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.9,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.82,
+                    "y": 0.0,
+                    "w": 0.08,
+                    "h": 1.0,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.36,
+              "y": 0.5645,
+              "size": 290
+            },
+            {
+              "id": "tt",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.25,
+                    "y": -1.0,
+                    "w": 0.5,
+                    "h": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.23,
+                    "y": -0.97,
+                    "w": 0.025,
+                    "h": 1.97,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.205,
+                    "y": -0.97,
+                    "w": 0.025,
+                    "h": 1.97,
+                    "role": "cold"
+                  }
+                ]
+              },
+              "x": 0.7,
+              "y": 0.475,
+              "size": 635,
+              "truth": "hypothesis",
+              "in": 0.2
+            },
+            {
+              "id": "t",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.8,
+                    "y": -0.1,
+                    "w": 1.6,
+                    "h": 0.22,
+                    "rad": 0.08,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.72,
+                    "y": -0.18,
+                    "w": 1.44,
+                    "h": 0.09,
+                    "rad": 0.045,
+                    "role": "accent"
+                  }
+                ]
+              },
+              "x": 0.8,
+              "y": 0.304,
+              "size": 90,
+              "in": 0.35,
+              "marey": {
+                "n": 8,
+                "step": 4,
+                "from": 0.45
+              },
+              "keys": [
+                {
+                  "u": 0.45,
+                  "x": 0.8,
+                  "y": 0.304,
+                  "rot": 0
+                },
+                {
+                  "u": 0.92,
+                  "x": 0.9,
+                  "y": 0.634,
+                  "rot": 360,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "≈ 3 m",
+              "of": "tt",
+              "u": 0.3,
+              "role": "cold",
+              "size": 60
+            },
+            {
+              "text": "butter up",
+              "of": "t",
+              "u": 0.93,
+              "role": "cold"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.48,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.46,
+              "z": 0.06
+            }
+          ]
+        }
+      },
+      "target_sec": 5.2,
+      "transition_in": "iris_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K6"
+      ],
+      "hold": false
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "before_disaster",
+        "text": "BUTTER DOWN?",
+        "frame": {
+          "shot": "C01",
+          "u": 0.3
+        },
+        "emotion": "curiosity",
+        "why": "Everyone has watched this happen."
+      },
+      {
+        "id": "T2",
+        "archetype": "red_circle",
+        "text": "BLAME THE TABLE",
+        "frame": {
+          "shot": "C04",
+          "u": 0.6
+        },
+        "circle": "t",
+        "emotion": "disbelief",
+        "why": "The real cause is the height, not the butter."
+      },
+      {
+        "id": "T3",
+        "archetype": "big_number",
+        "number": "3 m",
+        "text": "3 M TABLE",
+        "frame": {
+          "shot": "C07",
+          "u": 0.9
+        },
+        "emotion": "curiosity",
+        "why": "The table you'd need for butter up."
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "why does toast fall butter side down",
+    "titles": [
+      "Why Does Toast Fall Butter Side Down?",
+      "Blame the Table, Not the Butter",
+      "You'd Need a 3 m Table for Butter Up"
+    ],
+    "description": "Why does toast fall butter side down? Not because of the butter's weight: as the slice tips off the table edge it starts to spin, and from a normal table it only has time for about half a turn. Toss it in the air and it's a coin flip; for butter up, the table would need to be about 3 m tall. Sources: Matthews, European Journal of Physics (1995); Wikipedia (Buttered toast phenomenon).",
+    "hashtags": [
+      "physics",
+      "science",
+      "toast"
+    ],
+    "youtube_shorts": {
+      "titles": [
+        "Why Does Toast Fall Butter Side Down?",
+        "Blame the Table, Not the Butter",
+        "You'd Need a 3 m Table for Butter Up"
+      ],
+      "title_angles": [
+        "search",
+        "contrast",
+        "number"
+      ],
+      "title_why": "Title 1 is the exact phrase people type, keyword first.",
+      "description": "Why does toast fall butter side down? Not because of the butter's weight: as the slice tips off the table edge it starts to spin, and from a normal table it only has time for about half a turn. Toss it in the air and it's a coin flip; for butter up, the table would need to be about 3 m tall. Sources: Matthews, European Journal of Physics (1995); Wikipedia (Buttered toast phenomenon).",
+      "hashtags": [
+        "physics",
+        "science",
+        "toast"
+      ],
+      "tags": [
+        "why does toast fall butter side down",
+        "butter side down",
+        "toast physics",
+        "murphy's law toast",
+        "tumbling toast",
+        "everyday physics",
+        "physics explained",
+        "science facts"
+      ],
+      "pinned_comment": "How tall is your kitchen table?",
+      "category": "education"
+    },
+    "tiktok": {
+      "caption": "Toast doesn't land butter side down because of the butter 🍞 Blame the table height.",
+      "hashtags": [
+        "physics",
+        "science",
+        "learnontiktok",
+        "toast"
+      ],
+      "search_query": "why does toast fall butter side down",
+      "comment_hook": "How tall is your kitchen table?"
+    }
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Tumbling toast, Murphy's Law and the fundamental constants",
+      "publisher": "European Journal of Physics (R. A. J. Matthews)",
+      "year": 1995,
+      "url": "https://ui.adsabs.harvard.edu/abs/1995EJPh...16..172M/abstract",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Buttered toast phenomenon",
+      "publisher": "Wikipedia",
+      "year": null,
+      "url": "https://en.wikipedia.org/wiki/Buttered_toast_phenomenon",
+      "kind": "encyclopedia"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "Toast sliding off a table more often lands butter side down, set by table height and rotation, not Murphy's law",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "The butter's weight has a negligible effect on the fall (Ian Stewart)",
+      "source": "S2",
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "The slice starts rotating as it tips over the table edge",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K4",
+      "text": "From usual table heights there is time for about half a turn",
+      "value": 0.5,
+      "unit": "turn",
+      "source": "S2",
+      "status": "established"
+    },
+    {
+      "id": "K5",
+      "text": "Tossed in the air, toast lands butter down about half the time (BBC Q.E.D., 1991)",
+      "source": "S2",
+      "status": "established"
+    },
+    {
+      "id": "K6",
+      "text": "A table over about 3 m tall would give a full turn, landing butter up",
+      "value": 3,
+      "unit": "m",
+      "source": "S2",
+      "status": "estimate"
+    }
+  ]
+}

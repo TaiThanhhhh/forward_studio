@@ -1,0 +1,1554 @@
+{
+  "slug": "how-does-hail-form-it-falls-up-first",
+  "topic": "How hail forms: updrafts lift ice through supercooled drops that freeze on in layers until it is too heavy",
+  "title": "How Does Hail Form? It Falls Up First",
+  "series": "everyday-physics",
+  "hook": "How does hail form? A hailstone falls up before it ever falls down.",
+  "truth": "True",
+  "universe": "E",
+  "style": "cinema3d-night",
+  "voice": "Sarah",
+  "narrative": "journey",
+  "archetype": "one_object_odyssey",
+  "format_family": "cinema_3d_film",
+  "assembly": "cuts",
+  "length_profile": "explainer",
+  "captions": "studio_clean",
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "takes": {
+    "T1": {
+      "set": "rain_street",
+      "set_opts": {
+        "floors": 6,
+        "cloud_y": 60,
+        "cloud_layers": 9,
+        "cloud_gap": 46,
+        "lamps": [
+          -10,
+          4,
+          18
+        ],
+        "rain_box": [
+          [
+            -4,
+            0,
+            1.5
+          ],
+          [
+            12,
+            40,
+            12
+          ]
+        ],
+        "rain_n": 2600,
+        "rain_top": 40,
+        "high_rain": false,
+        "updraft": {
+          "box": [
+            [
+              -2.7,
+              70,
+              -1.4000000000000004
+            ],
+            [
+              11.3,
+              480,
+              11.6
+            ]
+          ],
+          "n": 9000,
+          "speed": 18,
+          "len": 2.4,
+          "opacity": 0.32
+        }
+      },
+      "props": [
+        {
+          "id": "st",
+          "type": "hailstone",
+          "r": 0.06,
+          "layers": 6,
+          "grow": 0.35,
+          "at": [
+            4.3,
+            196,
+            4.6
+          ],
+          "marey": {
+            "n": 6,
+            "step": 5,
+            "opacity": 0.35,
+            "shot": "C01",
+            "from": 0.1,
+            "to": 1.0
+          },
+          "fall": {
+            "shot": "C06",
+            "u": 0.62,
+            "v_t": 46.0,
+            "g": 9.81,
+            "floor": 0.06,
+            "sfx": "impact",
+            "fx": "splash",
+            "fx_r": 0.25
+          },
+          "keys": [
+            {
+              "shot": "C01",
+              "u": 0.0,
+              "at": [
+                4.3,
+                196,
+                4.6
+              ]
+            },
+            {
+              "shot": "C01",
+              "u": 1.0,
+              "at": [
+                4.3,
+                212.35,
+                4.6
+              ],
+              "ease": "easeOut"
+            },
+            {
+              "shot": "C02",
+              "u": 0.0,
+              "at": [
+                4.3,
+                212,
+                4.6
+              ]
+            },
+            {
+              "shot": "C02",
+              "u": 1.0,
+              "at": [
+                4.3,
+                262,
+                4.6
+              ],
+              "ease": "linear"
+            },
+            {
+              "shot": "C03",
+              "u": 0.0,
+              "at": [
+                4.3,
+                330,
+                4.6
+              ]
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.3,
+                331,
+                4.6
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.0,
+              "grow": 0.35
+            },
+            {
+              "shot": "C04",
+              "u": 0.3,
+              "grow": 0.45,
+              "ease": "easeOut"
+            },
+            {
+              "shot": "C04",
+              "u": 0.55,
+              "grow": 0.55,
+              "ease": "easeOut"
+            },
+            {
+              "shot": "C04",
+              "u": 0.8,
+              "grow": 0.68,
+              "ease": "easeOut"
+            },
+            {
+              "shot": "C04",
+              "u": 1.0,
+              "at": [
+                4.3,
+                332,
+                4.6
+              ]
+            },
+            {
+              "shot": "C05",
+              "u": 0.05,
+              "cut": 0.0
+            },
+            {
+              "shot": "C05",
+              "u": 0.4,
+              "cut": 1.0,
+              "ease": "smooth"
+            },
+            {
+              "shot": "C05",
+              "u": 1.0,
+              "cut": 1.0,
+              "at": [
+                4.3,
+                332,
+                4.6
+              ]
+            },
+            {
+              "shot": "C06",
+              "u": 0.0,
+              "at": [
+                4.3,
+                464.0,
+                4.6
+              ],
+              "cut": 0.0,
+              "grow": 0.7
+            },
+            {
+              "shot": "C06",
+              "u": 0.45,
+              "at": [
+                4.3,
+                470.0,
+                4.6
+              ],
+              "grow": 1.0,
+              "ease": "easeOut"
+            }
+          ]
+        },
+        {
+          "id": "ruler",
+          "type": "ruler",
+          "from": [
+            9.3,
+            60,
+            3.0999999999999996
+          ],
+          "to": [
+            9.3,
+            480,
+            3.0999999999999996
+          ],
+          "ticks": 21,
+          "size": 1.0,
+          "labels": {
+            "0": "1.5 km",
+            "5": "4.5 km",
+            "10": "7 km",
+            "15": "10 km",
+            "21": "12 km"
+          },
+          "side": [
+            1,
+            0,
+            0
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C02",
+              "u": 0.1,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C02",
+              "u": 0.6,
+              "reveal": 1,
+              "ease": "easeOut"
+            },
+            {
+              "shot": "C03",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l1",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            0.14,
+            0.16,
+            0
+          ],
+          "lines": [
+            [
+              "hailstone, rising",
+              "amber"
+            ]
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C01",
+              "u": 0.3,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C01",
+              "u": 0.5,
+              "reveal": 1
+            },
+            {
+              "shot": "C02",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l2",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            0.07,
+            0.08,
+            0
+          ],
+          "lines": [
+            "updraft",
+            [
+              "over 20 mph",
+              "amber"
+            ]
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C02",
+              "u": 0.35,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C02",
+              "u": 0.55,
+              "reveal": 1
+            },
+            {
+              "shot": "C03",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "d0",
+          "type": "raindrop",
+          "shape": "sphere",
+          "r": 0.011,
+          "at": [
+            4.14,
+            330.55,
+            4.659999999999999
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.12,
+              "visible": true
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.148,
+                330.5475,
+                4.657
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.01999999999999999,
+              "at": [
+                4.156,
+                331.545,
+                4.654
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.18,
+              "at": [
+                4.26,
+                331.5125,
+                4.614999999999999
+              ],
+              "ease": "easeIn"
+            },
+            {
+              "shot": "C04",
+              "u": 0.19999999999999998,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "d1",
+          "type": "raindrop",
+          "shape": "sphere",
+          "r": 0.011,
+          "at": [
+            4.4399999999999995,
+            330.6,
+            4.55
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.18,
+              "visible": true
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.433,
+                330.595,
+                4.552499999999999
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.22,
+              "at": [
+                4.426,
+                331.59,
+                4.555
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.38,
+              "at": [
+                4.335,
+                331.525,
+                4.5874999999999995
+              ],
+              "ease": "easeIn"
+            },
+            {
+              "shot": "C04",
+              "u": 0.4,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "type": "raindrop",
+          "shape": "sphere",
+          "r": 0.011,
+          "at": [
+            4.35,
+            330.35,
+            4.699999999999999
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.24,
+              "visible": true
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.3475,
+                330.3575,
+                4.694999999999999
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.42000000000000004,
+              "at": [
+                4.345,
+                331.365,
+                4.6899999999999995
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.5800000000000001,
+              "at": [
+                4.3125,
+                331.4625,
+                4.625
+              ],
+              "ease": "easeIn"
+            },
+            {
+              "shot": "C04",
+              "u": 0.6000000000000001,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "type": "raindrop",
+          "shape": "sphere",
+          "r": 0.011,
+          "at": [
+            4.2,
+            330.42,
+            4.4799999999999995
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.3,
+              "visible": true
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.205,
+                330.424,
+                4.486
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.62,
+              "at": [
+                4.21,
+                331.428,
+                4.492
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.78,
+              "at": [
+                4.2749999999999995,
+                331.48,
+                4.569999999999999
+              ],
+              "ease": "easeIn"
+            },
+            {
+              "shot": "C04",
+              "u": 0.8,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "d4",
+          "type": "raindrop",
+          "shape": "sphere",
+          "r": 0.011,
+          "at": [
+            4.4799999999999995,
+            330.48,
+            4.72
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.36,
+              "visible": true
+            },
+            {
+              "shot": "C03",
+              "u": 1.0,
+              "at": [
+                4.471,
+                330.481,
+                4.7139999999999995
+              ]
+            },
+            {
+              "shot": "C04",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l3",
+          "type": "lightlabel",
+          "of": "d1",
+          "offset": [
+            0.12,
+            0.12,
+            0
+          ],
+          "lines": [
+            "supercooled drop",
+            [
+              "liquid below 0 °C",
+              "ice"
+            ]
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C03",
+              "u": 0.4,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C03",
+              "u": 0.62,
+              "reveal": 1
+            },
+            {
+              "shot": "C04",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l4",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            0.05,
+            0.05,
+            0
+          ],
+          "lines": [
+            [
+              "pea size",
+              "amber"
+            ]
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C04",
+              "u": 0.05,
+              "visible": true
+            },
+            {
+              "shot": "C04",
+              "u": 0.5,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l5",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            0.05,
+            0.05,
+            0
+          ],
+          "lines": [
+            [
+              "golf ball size",
+              "amber"
+            ]
+          ],
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C04",
+              "u": 0.72,
+              "visible": true
+            },
+            {
+              "shot": "C05",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l6",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            -0.05,
+            0.05,
+            0
+          ],
+          "side": "left",
+          "lines": [
+            "clear ice",
+            [
+              "cloudy ice",
+              "#aeb8d6"
+            ]
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C05",
+              "u": 0.45,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C05",
+              "u": 0.7,
+              "reveal": 1
+            },
+            {
+              "shot": "C06",
+              "u": 0.0,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "vU",
+          "type": "vector",
+          "of": "st",
+          "dir": [
+            0,
+            1,
+            0
+          ],
+          "length": 0.22,
+          "gap": 0.09,
+          "width": 0.008,
+          "color": "ice",
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C06",
+              "u": 0.05,
+              "visible": true
+            },
+            {
+              "shot": "C06",
+              "u": 0.62,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "vW",
+          "type": "vector",
+          "of": "st",
+          "dir": [
+            0,
+            -1,
+            0
+          ],
+          "length": 0.12,
+          "gap": 0.09,
+          "width": 0.008,
+          "color": "amber",
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C06",
+              "u": 0.12,
+              "visible": true,
+              "scale": 1
+            },
+            {
+              "shot": "C06",
+              "u": 0.5,
+              "scale": 2.2,
+              "ease": "easeIn"
+            },
+            {
+              "shot": "C06",
+              "u": 0.62,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l7",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            -0.07,
+            0.06,
+            0
+          ],
+          "side": "left",
+          "lines": [
+            "softball size",
+            [
+              "too heavy",
+              "amber"
+            ]
+          ],
+          "visible": false,
+          "reveal": 0,
+          "keys": [
+            {
+              "shot": "C06",
+              "u": 0.2,
+              "visible": true,
+              "reveal": 0
+            },
+            {
+              "shot": "C06",
+              "u": 0.45,
+              "reveal": 1
+            },
+            {
+              "shot": "C06",
+              "u": 0.66,
+              "visible": false
+            }
+          ]
+        },
+        {
+          "id": "l8",
+          "type": "lightlabel",
+          "of": "st",
+          "offset": [
+            0.22,
+            0.18,
+            0
+          ],
+          "lines": [
+            "falling",
+            [
+              "0 mph",
+              "amber"
+            ]
+          ],
+          "readout": {
+            "of": "st",
+            "unit": "mph",
+            "line": 1
+          },
+          "visible": false,
+          "keys": [
+            {
+              "shot": "C06",
+              "u": 0.7,
+              "visible": true
+            },
+            {
+              "shot": "C07",
+              "u": 0.66,
+              "visible": false
+            }
+          ]
+        }
+      ],
+      "camera": [
+        {
+          "shot": "C01",
+          "u": 0.0,
+          "pos": [
+            4.5,
+            212.95,
+            5.05
+          ],
+          "look": [
+            4.3,
+            203,
+            4.6
+          ],
+          "fov": 40
+        },
+        {
+          "shot": "C01",
+          "u": 1.0,
+          "pos": [
+            4.52,
+            212.9,
+            5.02
+          ],
+          "look": [
+            4.3,
+            211.6,
+            4.6
+          ],
+          "fov": 40,
+          "ease": "smooth"
+        },
+        {
+          "shot": "C02",
+          "u": 0.0,
+          "follow": "st",
+          "offset": [
+            0.3,
+            -0.25,
+            0.55
+          ],
+          "look_offset": [
+            0,
+            0.15,
+            0
+          ],
+          "fov": 46,
+          "lag": 0.0
+        },
+        {
+          "shot": "C02",
+          "u": 1.0,
+          "follow": "st",
+          "offset": [
+            0.6,
+            -0.5,
+            1.1
+          ],
+          "look_offset": [
+            0.2,
+            0.6,
+            0
+          ],
+          "fov": 52,
+          "lag": 0.0
+        },
+        {
+          "shot": "C03",
+          "u": 0.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.75,
+            "az": -30,
+            "el": 8
+          },
+          "fov": 36
+        },
+        {
+          "shot": "C03",
+          "u": 1.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.6,
+            "az": 10,
+            "el": 6
+          },
+          "fov": 36
+        },
+        {
+          "shot": "C04",
+          "u": 0.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.6,
+            "az": 10,
+            "el": 6
+          },
+          "fov": 36
+        },
+        {
+          "shot": "C04",
+          "u": 1.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.55,
+            "az": 45,
+            "el": 4
+          },
+          "fov": 36
+        },
+        {
+          "shot": "C05",
+          "u": 0.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.5,
+            "az": 45,
+            "el": 4
+          },
+          "fov": 34
+        },
+        {
+          "shot": "C05",
+          "u": 1.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.42,
+            "az": 95,
+            "el": 12
+          },
+          "fov": 34
+        },
+        {
+          "shot": "C06",
+          "u": 0.0,
+          "orbit": {
+            "of": "st",
+            "r": 0.8,
+            "az": 30,
+            "el": 2
+          },
+          "fov": 38
+        },
+        {
+          "shot": "C06",
+          "u": 0.6,
+          "orbit": {
+            "of": "st",
+            "r": 0.9,
+            "az": 15,
+            "el": 4
+          },
+          "fov": 40
+        },
+        {
+          "shot": "C06",
+          "u": 1.0,
+          "follow": "st",
+          "offset": [
+            0.4,
+            0.3,
+            1.0
+          ],
+          "look_offset": [
+            0,
+            -0.2,
+            0
+          ],
+          "fov": 46,
+          "lag": 0.0
+        },
+        {
+          "shot": "C07",
+          "u": 0.0,
+          "follow": "st",
+          "offset": [
+            0.4,
+            0.3,
+            1.0
+          ],
+          "look_offset": [
+            0,
+            -0.2,
+            0
+          ],
+          "fov": 46,
+          "lag": 0.0
+        },
+        {
+          "shot": "C07",
+          "u": 0.5,
+          "follow": "st",
+          "offset": [
+            0.5,
+            0.35,
+            1.2
+          ],
+          "look_offset": [
+            0,
+            -0.45,
+            0
+          ],
+          "fov": 50,
+          "lag": 0.0
+        },
+        {
+          "shot": "C07",
+          "u": 0.6,
+          "pos": [
+            5.6,
+            0.55,
+            6.5
+          ],
+          "look": [
+            4.3,
+            0.5,
+            4.6
+          ],
+          "fov": 44
+        },
+        {
+          "shot": "C07",
+          "u": 1.0,
+          "pos": [
+            5.449999999999999,
+            0.5,
+            6.3
+          ],
+          "look": [
+            4.3,
+            0.35,
+            4.6
+          ],
+          "fov": 44,
+          "ease": "smooth"
+        }
+      ],
+      "time": [
+        {
+          "u": 0,
+          "rate": 1
+        },
+        {
+          "shot": "C05",
+          "u": 0.35,
+          "rate": 1
+        },
+        {
+          "shot": "C05",
+          "u": 0.45,
+          "rate": 0.0
+        },
+        {
+          "shot": "C05",
+          "u": 0.9,
+          "rate": 0.0
+        },
+        {
+          "shot": "C05",
+          "u": 1.0,
+          "rate": 1
+        },
+        {
+          "shot": "C06",
+          "u": 0.62,
+          "rate": 1
+        },
+        {
+          "shot": "C06",
+          "u": 0.75,
+          "rate": 2.2668998780011407
+        },
+        {
+          "shot": "C07",
+          "u": 0.58,
+          "rate": 2.2668998780011407
+        },
+        {
+          "shot": "C07",
+          "u": 0.6,
+          "rate": 0.06
+        },
+        {
+          "shot": "C07",
+          "u": 0.78,
+          "rate": 0.06
+        },
+        {
+          "shot": "C07",
+          "u": 0.86,
+          "rate": 1
+        }
+      ],
+      "lights": [
+        {
+          "type": "point",
+          "follow": "st",
+          "offset": [
+            0.35,
+            0.3,
+            0.5
+          ],
+          "color": "#cfe0ff",
+          "intensity": 1.4
+        },
+        {
+          "type": "point",
+          "follow": "st",
+          "offset": [
+            -0.4,
+            -0.3,
+            -0.35
+          ],
+          "color": "#ffb06b",
+          "intensity": 1.6
+        },
+        {
+          "type": "point",
+          "at": [
+            4.8,
+            2.0,
+            5.199999999999999
+          ],
+          "color": "#ffb36b",
+          "intensity": 2.5
+        }
+      ],
+      "dof": {
+        "of": "st",
+        "cinf": 4,
+        "switch": [
+          {
+            "shot": "C03",
+            "u": 0.35,
+            "of": "d1"
+          },
+          {
+            "shot": "C03",
+            "u": 0.7,
+            "of": "st"
+          }
+        ]
+      },
+      "flash": [
+        {
+          "shot": "C02",
+          "u": 0.3,
+          "frames": 3
+        }
+      ],
+      "cues": [
+        {
+          "shot": "C01",
+          "u": 0.05,
+          "sfx": "whoosh"
+        },
+        {
+          "shot": "C02",
+          "u": 0.3,
+          "sfx": "rumble"
+        },
+        {
+          "shot": "C04",
+          "u": 0.18,
+          "sfx": "tick"
+        },
+        {
+          "shot": "C04",
+          "u": 0.38,
+          "sfx": "tick"
+        },
+        {
+          "shot": "C04",
+          "u": 0.58,
+          "sfx": "tick"
+        },
+        {
+          "shot": "C04",
+          "u": 0.78,
+          "sfx": "tick"
+        },
+        {
+          "shot": "C05",
+          "u": 0.4,
+          "sfx": "riser"
+        },
+        {
+          "shot": "C06",
+          "u": 0.62,
+          "sfx": "whoosh"
+        }
+      ],
+      "shadow_ext": 5
+    }
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "vo": "[curious] How does hail form? A hailstone falls up before it ever falls down.",
+      "mode": "code",
+      "target_sec": 4.5333,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "vo": "Inside a storm, air rushes upward at more than twenty miles an hour.",
+      "mode": "code",
+      "target_sec": 5.1,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "vo": "It lifts a frozen speck into drops colder than ice that haven't frozen yet.",
+      "mode": "code",
+      "target_sec": 4.6667,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "vo": "But every drop it hits freezes on, and the stone grows.",
+      "mode": "code",
+      "target_sec": 4.8667,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K1",
+        "K6"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C05",
+      "beat": "payoff",
+      "vo": "Clear layers, cloudy layers, like the rings of an onion.",
+      "mode": "code",
+      "target_sec": 5.2667,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "vo": "It falls only when the updraft can't hold its weight anymore.",
+      "mode": "code",
+      "target_sec": 4.6,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K4",
+        "K6"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "vo": "The biggest ones can hit the ground at over a hundred miles an hour.",
+      "mode": "code",
+      "target_sec": 7.3333,
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "take": "T1"
+        }
+      },
+      "transition_in": "cut",
+      "claims": [
+        "K5"
+      ],
+      "hold": false
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "red_circle",
+        "text": "FALLS UP?",
+        "frame": {
+          "shot": "C01",
+          "u": 0.7
+        },
+        "circle": "st",
+        "emotion": "curiosity",
+        "why": "The hook: hail rises before it falls."
+      },
+      {
+        "id": "T2",
+        "archetype": "split",
+        "text": "ONION LAYERS",
+        "frame": {
+          "shot": "C05",
+          "u": 0.8
+        },
+        "emotion": "curiosity",
+        "why": "The cut-open stone shows its history."
+      },
+      {
+        "id": "T3",
+        "archetype": "big_number",
+        "number": "100 MPH",
+        "text": "100 MPH",
+        "frame": {
+          "shot": "C07",
+          "u": 0.66
+        },
+        "emotion": "shock",
+        "why": "The impact speed of the biggest stones."
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "how does hail form",
+    "titles": [
+      "How Does Hail Form? It Falls Up First",
+      "Hail Grows in Layers Like an Onion",
+      "The Biggest Hail Hits at 100+ MPH"
+    ],
+    "description": "How does hail form? Inside a thunderstorm, an updraft of more than 20 mph lifts a frozen speck through drops colder than ice that haven't frozen yet. Each drop it hits freezes on in clear and cloudy layers until the updraft can't hold its weight. The biggest stones can fall at over 100 mph. Sources: NOAA National Severe Storms Laboratory; Penn State METEO 3.",
+    "hashtags": [
+      "weather",
+      "physics",
+      "science"
+    ],
+    "youtube_shorts": {
+      "titles": [
+        "How Does Hail Form? It Falls Up First",
+        "Hail Grows in Layers Like an Onion",
+        "The Biggest Hail Hits at 100+ MPH"
+      ],
+      "title_angles": [
+        "search",
+        "curiosity",
+        "number"
+      ],
+      "title_why": "Title 1 is the exact phrase people type, keyword first.",
+      "description": "How does hail form? Inside a thunderstorm, an updraft of more than 20 mph lifts a frozen speck through drops colder than ice that haven't frozen yet. Each drop it hits freezes on in clear and cloudy layers until the updraft can't hold its weight. The biggest stones can fall at over 100 mph. Sources: NOAA National Severe Storms Laboratory; Penn State METEO 3.",
+      "hashtags": [
+        "weather",
+        "physics",
+        "science"
+      ],
+      "tags": [
+        "how does hail form",
+        "how hail forms",
+        "hail",
+        "hailstorm",
+        "supercooled water",
+        "updraft",
+        "weather science",
+        "thunderstorm",
+        "physics explained"
+      ],
+      "pinned_comment": "What's the biggest hail you've ever seen?",
+      "category": "education"
+    },
+    "tiktok": {
+      "caption": "Hail falls UP before it falls down 🧊 How hail forms, layer by layer.",
+      "hashtags": [
+        "weather",
+        "science",
+        "hail",
+        "learnontiktok"
+      ],
+      "search_query": "how does hail form",
+      "comment_hook": "What's the biggest hail you've ever seen?"
+    }
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Severe Weather 101: Hail Basics",
+      "publisher": "NOAA National Severe Storms Laboratory",
+      "year": null,
+      "url": "https://nssl.noaa.gov/education/svrwx101/hail",
+      "kind": "gov"
+    },
+    {
+      "id": "S2",
+      "title": "METEO 3: Introductory Meteorology — hail",
+      "publisher": "Penn State",
+      "year": null,
+      "url": "https://courses.ems.psu.edu/meteo3/node/2029",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "Hail grows inside thunderstorm updrafts by colliding with supercooled water drops that freeze onto it",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "Hail needs updrafts of at least about 10–15 m/s (more than 20 mph)",
+      "value": 20,
+      "unit": "mph",
+      "source": "S2",
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "Hailstones have layers of clear and cloudy ice from different temperature and liquid water conditions",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established"
+    },
+    {
+      "id": "K4",
+      "text": "Hail falls when the updraft can no longer support its weight",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K5",
+      "text": "Very large hailstones (over 4 in) can fall at over 100 mph",
+      "value": 100,
+      "unit": "mph",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K6",
+      "text": "Hail sizes are compared to everyday objects: pea, golf ball, softball",
+      "source": "S1",
+      "status": "established"
+    }
+  ]
+}

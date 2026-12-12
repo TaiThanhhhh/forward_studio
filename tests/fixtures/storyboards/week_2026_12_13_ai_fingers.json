@@ -1,0 +1,2052 @@
+{
+  "slug": "why-ai-draws-extra-fingers",
+  "topic": "Why AI image generators draw extra fingers: hands are rare, small and hidden in training photos, and the model never counts",
+  "title": "Why Can't AI Draw Hands? It Never Counts",
+  "series": "behind-the-screen",
+  "hook": "Ask an AI to draw a hand, and it might give you six fingers.",
+  "truth": "Disputed",
+  "universe": "D",
+  "style": "sticker-explainer-black",
+  "voice": "River",
+  "narrative": "mystery",
+  "archetype": "forensic_dossier",
+  "format_family": "fast_tech_autopsy",
+  "assembly": "cuts",
+  "length_profile": "explainer",
+  "captions": "studio_clean",
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "vo": "Ask an AI to draw a hand, and it might give you six fingers.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "office",
+            "floor": 0.66,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "lp",
+              "icon": "laptop",
+              "x": 0.5,
+              "y": 0.56,
+              "size": 560
+            },
+            {
+              "id": "h",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.097,
+                    "y": -0.7,
+                    "w": 0.15,
+                    "h": 0.74,
+                    "rad": 0.075,
+                    "role": "hot"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.27,
+                    "y": -0.5,
+                    "w": 0.15,
+                    "h": 0.54,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 150,
+              "keys": [
+                {
+                  "u": 0.25,
+                  "size": 150,
+                  "y": 0.5
+                },
+                {
+                  "u": 0.8,
+                  "size": 600,
+                  "y": 0.4,
+                  "z": -0.3,
+                  "ease": "easeOut"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "six fingers",
+              "of": "h",
+              "u": 0.74,
+              "role": "hot",
+              "size": 58
+            }
+          ],
+          "fx": [
+            {
+              "kind": "sparkle",
+              "at": "h",
+              "u": 0.3
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.47,
+              "z": 0.1
+            }
+          ]
+        }
+      },
+      "target_sec": 4.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false,
+      "sfx": [
+        "glitch"
+      ]
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "vo": "In the photos it learned from, hands are tiny, half hidden, or gripping something.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "studio",
+            "floor": 0.66,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "p",
+              "icon": "rig:casualf:idle",
+              "view": "front",
+              "hold": "cup",
+              "x": 0.36,
+              "y": 0.5,
+              "size": 820
+            },
+            {
+              "id": "f1",
+              "icon": "image",
+              "x": 0.82,
+              "y": 0.62,
+              "size": 170,
+              "z": 1.5,
+              "verb": "float"
+            }
+          ],
+          "lenses": [
+            {
+              "of": "p.hand",
+              "x": 0.72,
+              "y": 0.3,
+              "r": 0.2,
+              "u": 0.3,
+              "title": "THE HAND",
+              "actors": [
+                {
+                  "icon": "hand",
+                  "x": 0.42,
+                  "y": 0.56,
+                  "size": 230
+                },
+                {
+                  "icon": "cup",
+                  "x": 0.58,
+                  "y": 0.58,
+                  "size": 330
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "tiny, half hidden",
+              "of": "p.hand",
+              "u": 0.55,
+              "size": 50
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.48,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.48,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 5.6,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "vo": "Faces look straight at the camera. Hands almost never do.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "studio",
+            "floor": 0.66,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "f",
+              "icon": "rig:office:idle",
+              "view": "front",
+              "x": 0.3,
+              "y": 0.5,
+              "size": 780,
+              "focus": "head"
+            },
+            {
+              "id": "h1",
+              "icon": "hand",
+              "x": 0.74,
+              "y": 0.32,
+              "size": 190,
+              "rot": 20,
+              "in": 0.48,
+              "keys": [
+                {
+                  "u": 0.48,
+                  "rot": 20
+                },
+                {
+                  "u": 1,
+                  "rot": 50
+                }
+              ]
+            },
+            {
+              "id": "h2",
+              "icon": "hand",
+              "x": 0.8,
+              "y": 0.47,
+              "size": 170,
+              "rot": 140,
+              "in": 0.55,
+              "z": 0.6,
+              "keys": [
+                {
+                  "u": 0.55,
+                  "rot": 140
+                },
+                {
+                  "u": 1,
+                  "rot": 110
+                }
+              ]
+            },
+            {
+              "id": "h3",
+              "icon": "hand",
+              "x": 0.7,
+              "y": 0.6,
+              "size": 150,
+              "rot": 250,
+              "in": 0.62,
+              "z": 1.2,
+              "keys": [
+                {
+                  "u": 0.62,
+                  "rot": 250
+                },
+                {
+                  "u": 1,
+                  "rot": 280
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "same angle",
+              "of": "f.head",
+              "u": 0.12,
+              "out": 0.5
+            },
+            {
+              "text": "every angle",
+              "of": "h2",
+              "u": 0.66,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.42,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.56,
+              "y": 0.49,
+              "z": 0.06
+            }
+          ]
+        }
+      },
+      "target_sec": 4.8,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "vo": "So it learns what a finger looks like. But not how many belong on a hand.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "depth": true,
+          "actors": [
+            {
+              "id": "c",
+              "icon": "chip",
+              "x": 0.5,
+              "y": 0.56,
+              "size": 380
+            },
+            {
+              "id": "ph0",
+              "icon": "image",
+              "x": 0.22,
+              "y": 0.26,
+              "size": 170,
+              "z": 0.8
+            },
+            {
+              "id": "ph1",
+              "icon": "image",
+              "x": 0.5,
+              "y": 0.26,
+              "size": 170,
+              "z": 0.8
+            },
+            {
+              "id": "ph2",
+              "icon": "image",
+              "x": 0.78,
+              "y": 0.26,
+              "size": 170,
+              "z": 0.8
+            },
+            {
+              "id": "fg0",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.2,
+                    "y": -0.9,
+                    "w": 0.4,
+                    "h": 1.8,
+                    "rad": 0.2,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.22,
+              "y": 0.26,
+              "size": 120,
+              "in": 0.08,
+              "keys": [
+                {
+                  "u": 0.08,
+                  "x": 0.22,
+                  "y": 0.26
+                },
+                {
+                  "u": 0.42,
+                  "x": 0.44,
+                  "y": 0.5,
+                  "size": 80,
+                  "ease": "easeIn"
+                }
+              ]
+            },
+            {
+              "id": "fg1",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.2,
+                    "y": -0.9,
+                    "w": 0.4,
+                    "h": 1.8,
+                    "rad": 0.2,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.26,
+              "size": 120,
+              "in": 0.15000000000000002,
+              "keys": [
+                {
+                  "u": 0.15000000000000002,
+                  "x": 0.5,
+                  "y": 0.26
+                },
+                {
+                  "u": 0.48,
+                  "x": 0.48,
+                  "y": 0.5,
+                  "size": 80,
+                  "ease": "easeIn"
+                }
+              ]
+            },
+            {
+              "id": "fg2",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.2,
+                    "y": -0.9,
+                    "w": 0.4,
+                    "h": 1.8,
+                    "rad": 0.2,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.78,
+              "y": 0.26,
+              "size": 120,
+              "in": 0.22000000000000003,
+              "keys": [
+                {
+                  "u": 0.22000000000000003,
+                  "x": 0.78,
+                  "y": 0.26
+                },
+                {
+                  "u": 0.54,
+                  "x": 0.52,
+                  "y": 0.5,
+                  "size": 80,
+                  "ease": "easeIn"
+                }
+              ]
+            },
+            {
+              "id": "fg3",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.2,
+                    "y": -0.9,
+                    "w": 0.4,
+                    "h": 1.8,
+                    "rad": 0.2,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.36,
+              "y": 0.26,
+              "size": 120,
+              "in": 0.29000000000000004,
+              "keys": [
+                {
+                  "u": 0.29000000000000004,
+                  "x": 0.36,
+                  "y": 0.26
+                },
+                {
+                  "u": 0.6,
+                  "x": 0.56,
+                  "y": 0.5,
+                  "size": 80,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "finger: learned",
+              "of": "c",
+              "u": 0.64,
+              "out": 0.82
+            },
+            {
+              "text": "count: never",
+              "of": "c",
+              "u": 0.84,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.46,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0.12
+            }
+          ]
+        }
+      },
+      "target_sec": 5.2,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C05",
+      "beat": "payoff",
+      "vo": "It paints finger after finger, and nothing inside it counts them.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "studio",
+            "floor": 0.7,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "cv",
+              "icon": "frame",
+              "x": 0.5,
+              "y": 0.49,
+              "size": 760,
+              "role": "dim"
+            },
+            {
+              "id": "s0",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0,
+              "out": 0.19
+            },
+            {
+              "id": "s1",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.189,
+              "out": 0.3
+            },
+            {
+              "id": "s2",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.299,
+              "out": 0.41
+            },
+            {
+              "id": "s3",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.40900000000000003,
+              "out": 0.52
+            },
+            {
+              "id": "s4",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.519,
+              "out": 0.63
+            },
+            {
+              "id": "s5",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.097,
+                    "y": -0.7,
+                    "w": 0.15,
+                    "h": 0.74,
+                    "rad": 0.075,
+                    "role": "hot"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.629,
+              "out": 0.74
+            },
+            {
+              "id": "s6",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.097,
+                    "y": -0.7,
+                    "w": 0.15,
+                    "h": 0.74,
+                    "rad": 0.075,
+                    "role": "hot"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.27,
+                    "y": -0.5,
+                    "w": 0.15,
+                    "h": 0.54,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.5,
+              "size": 520,
+              "in": 0.739
+            },
+            {
+              "id": "b",
+              "icon": "brush",
+              "x": 0.25,
+              "y": 0.55,
+              "size": 170,
+              "keys": [
+                {
+                  "u": 0.19,
+                  "x": 0.3,
+                  "y": 0.48
+                },
+                {
+                  "u": 0.3,
+                  "x": 0.4769,
+                  "y": 0.3942,
+                  "ease": "smooth"
+                },
+                {
+                  "u": 0.41,
+                  "x": 0.5185,
+                  "y": 0.37250000000000005,
+                  "ease": "smooth"
+                },
+                {
+                  "u": 0.52,
+                  "x": 0.56,
+                  "y": 0.36439999999999995,
+                  "ease": "smooth"
+                },
+                {
+                  "u": 0.63,
+                  "x": 0.6014999999999999,
+                  "y": 0.3752,
+                  "ease": "smooth"
+                },
+                {
+                  "u": 0.74,
+                  "x": 0.6431,
+                  "y": 0.4023,
+                  "ease": "smooth"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "no counter",
+              "of": "b",
+              "u": 0.6,
+              "role": "hot"
+            }
+          ],
+          "fx": [
+            {
+              "kind": "sparkle",
+              "x": 0.5415,
+              "y": 0.4052,
+              "u": 0.63
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.48,
+              "z": 0.1
+            }
+          ]
+        }
+      },
+      "target_sec": 5.4,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "vo": "Some researchers think it's deeper: it never learned a hand's shape in three dimensions.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "office",
+            "floor": 0.7,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "flat",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.097,
+                    "y": -0.7,
+                    "w": 0.15,
+                    "h": 0.74,
+                    "rad": 0.075,
+                    "role": "hot"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.27,
+                    "y": -0.5,
+                    "w": 0.15,
+                    "h": 0.54,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.45,
+              "size": 560,
+              "keys": [
+                {
+                  "u": 0,
+                  "rot": -6,
+                  "alpha": 1
+                },
+                {
+                  "u": 0.36,
+                  "alpha": 1
+                },
+                {
+                  "u": 0.5,
+                  "alpha": 0.3
+                },
+                {
+                  "u": 1,
+                  "rot": 6,
+                  "alpha": 0.3
+                }
+              ]
+            },
+            {
+              "id": "bn",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.241,
+                        0.7
+                      ],
+                      [
+                        -0.345,
+                        0.0
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.345,
+                        -0.02
+                      ],
+                      [
+                        -0.345,
+                        -0.147
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.345,
+                    "y": 0.0,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.345,
+                        -0.187
+                      ],
+                      [
+                        -0.345,
+                        -0.313
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.345,
+                    "y": -0.167,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.345,
+                        -0.353
+                      ],
+                      [
+                        -0.345,
+                        -0.48
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.345,
+                    "y": -0.333,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.121,
+                        0.7
+                      ],
+                      [
+                        -0.172,
+                        0.0
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.172,
+                        -0.02
+                      ],
+                      [
+                        -0.172,
+                        -0.2
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.172,
+                    "y": 0.0,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.172,
+                        -0.24
+                      ],
+                      [
+                        -0.172,
+                        -0.42
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.172,
+                    "y": -0.22,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.172,
+                        -0.46
+                      ],
+                      [
+                        -0.172,
+                        -0.64
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.172,
+                    "y": -0.44,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.0,
+                        0.7
+                      ],
+                      [
+                        -0.0,
+                        0.0
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.0,
+                        -0.02
+                      ],
+                      [
+                        -0.0,
+                        -0.22
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.0,
+                    "y": 0.0,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.0,
+                        -0.26
+                      ],
+                      [
+                        -0.0,
+                        -0.46
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.0,
+                    "y": -0.24,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.0,
+                        -0.5
+                      ],
+                      [
+                        -0.0,
+                        -0.7
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": -0.0,
+                    "y": -0.48,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.121,
+                        0.7
+                      ],
+                      [
+                        0.172,
+                        0.0
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.172,
+                        -0.02
+                      ],
+                      [
+                        0.172,
+                        -0.193
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.172,
+                    "y": 0.0,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.172,
+                        -0.233
+                      ],
+                      [
+                        0.172,
+                        -0.407
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.172,
+                    "y": -0.213,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.172,
+                        -0.447
+                      ],
+                      [
+                        0.172,
+                        -0.62
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.172,
+                    "y": -0.427,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.241,
+                        0.7
+                      ],
+                      [
+                        0.345,
+                        0.0
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.345,
+                        -0.02
+                      ],
+                      [
+                        0.345,
+                        -0.127
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.345,
+                    "y": 0.0,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.345,
+                        -0.167
+                      ],
+                      [
+                        0.345,
+                        -0.273
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.345,
+                    "y": -0.147,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        0.345,
+                        -0.313
+                      ],
+                      [
+                        0.345,
+                        -0.42
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "circle",
+                    "x": 0.345,
+                    "y": -0.293,
+                    "r": 0.03,
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.3,
+                        0.7
+                      ],
+                      [
+                        -0.6,
+                        0.18
+                      ]
+                    ],
+                    "role": "cold"
+                  },
+                  {
+                    "k": "line",
+                    "pts": [
+                      [
+                        -0.6,
+                        0.18
+                      ],
+                      [
+                        -0.72,
+                        0.04
+                      ]
+                    ],
+                    "role": "cold"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.45,
+              "size": 560,
+              "truth": "hypothesis",
+              "in": 0.38,
+              "keys": [
+                {
+                  "u": 0,
+                  "rot": -6
+                },
+                {
+                  "u": 1,
+                  "rot": 6
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "flat pixels",
+              "of": "flat",
+              "u": 0.12,
+              "out": 0.4
+            },
+            {
+              "text": "a hand in 3D?",
+              "of": "bn",
+              "u": 0.5,
+              "role": "cold"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.47,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.45,
+              "z": 0.1
+            }
+          ]
+        }
+      },
+      "target_sec": 5.2,
+      "transition_in": "iris_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "vo": "It can paint a perfect finger. It just can't reliably count to five.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "office",
+            "floor": 0.66,
+            "dim": 1.0
+          },
+          "actors": [
+            {
+              "id": "lp",
+              "icon": "laptop",
+              "x": 0.5,
+              "y": 0.56,
+              "size": 560
+            },
+            {
+              "id": "h",
+              "icon": {
+                "parts": [
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.05,
+                    "w": 0.84,
+                    "h": 0.85,
+                    "rad": 0.22,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "poly",
+                    "pts": [
+                      [
+                        -0.42,
+                        0.5
+                      ],
+                      [
+                        -0.8,
+                        0.12
+                      ],
+                      [
+                        -0.7,
+                        0.0
+                      ],
+                      [
+                        -0.4,
+                        0.2
+                      ]
+                    ],
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.42,
+                    "y": -0.56,
+                    "w": 0.15,
+                    "h": 0.6,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.247,
+                    "y": -0.72,
+                    "w": 0.15,
+                    "h": 0.76,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": -0.075,
+                    "y": -0.78,
+                    "w": 0.15,
+                    "h": 0.82,
+                    "rad": 0.075,
+                    "role": "ink"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.097,
+                    "y": -0.7,
+                    "w": 0.15,
+                    "h": 0.74,
+                    "rad": 0.075,
+                    "role": "hot"
+                  },
+                  {
+                    "k": "rect",
+                    "x": 0.27,
+                    "y": -0.5,
+                    "w": 0.15,
+                    "h": 0.54,
+                    "rad": 0.075,
+                    "role": "ink"
+                  }
+                ]
+              },
+              "x": 0.5,
+              "y": 0.4,
+              "size": 600,
+              "z": -0.3,
+              "keys": [
+                {
+                  "u": 0,
+                  "size": 600,
+                  "y": 0.4,
+                  "z": -0.3
+                },
+                {
+                  "u": 0.55,
+                  "size": 600,
+                  "y": 0.4,
+                  "z": -0.3
+                },
+                {
+                  "u": 1,
+                  "size": 150,
+                  "y": 0.5,
+                  "z": 0,
+                  "ease": "smooth"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "perfect finger",
+              "of": "h",
+              "u": 0.08,
+              "out": 0.42
+            },
+            {
+              "text": "count: six",
+              "of": "h",
+              "u": 0.48,
+              "out": 0.85,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.47,
+              "z": 0.1
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "red_circle",
+        "text": "SIX FINGERS?",
+        "frame": {
+          "shot": "C01",
+          "u": 0.95
+        },
+        "circle": "h",
+        "emotion": "curiosity",
+        "why": "Restates the hook: the six-finger hand everyone has seen."
+      },
+      {
+        "id": "T2",
+        "archetype": "big_number",
+        "number": "6",
+        "text": "6 FINGERS",
+        "frame": {
+          "shot": "C05",
+          "u": 0.95
+        },
+        "emotion": "disbelief",
+        "why": "One number the video explains."
+      },
+      {
+        "id": "T3",
+        "archetype": "split",
+        "text": "HANDS HIDE",
+        "frame": {
+          "shot": "C03",
+          "u": 0.9
+        },
+        "emotion": "curiosity",
+        "why": "Faces vs hands: the data reason in one picture."
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "why can't ai draw hands",
+    "titles": [
+      "Why Can't AI Draw Hands? It Never Counts",
+      "AI Can Paint a Perfect Finger, Not Five",
+      "Why AI Gives Hands Six Fingers"
+    ],
+    "description": "Why can't AI draw hands? In the photos image generators learn from, hands are small, half hidden or gripping something, while faces look straight at the camera. The model learns what a finger looks like, not how many belong on a hand, and nothing inside it counts. Some researchers add that it never learned a hand's 3D shape. Sources: PetaPixel (2023, Stability AI); BBC Science Focus (2023); The Conversation (2023).",
+    "hashtags": [
+      "ai",
+      "aiart",
+      "tech"
+    ],
+    "youtube_shorts": {
+      "titles": [
+        "Why Can't AI Draw Hands? It Never Counts",
+        "AI Can Paint a Perfect Finger, Not Five",
+        "Why AI Gives Hands Six Fingers"
+      ],
+      "title_angles": [
+        "search",
+        "contrast",
+        "curiosity"
+      ],
+      "title_why": "Title 1 is the exact phrase people type, keyword first.",
+      "description": "Why can't AI draw hands? In the photos image generators learn from, hands are small, half hidden or gripping something, while faces look straight at the camera. The model learns what a finger looks like, not how many belong on a hand, and nothing inside it counts. Some researchers add that it never learned a hand's 3D shape. Sources: PetaPixel (2023, Stability AI); BBC Science Focus (2023); The Conversation (2023).",
+      "hashtags": [
+        "ai",
+        "aiart",
+        "tech"
+      ],
+      "tags": [
+        "why can't ai draw hands",
+        "ai hands",
+        "ai six fingers",
+        "ai extra fingers",
+        "ai image generator",
+        "how ai images work",
+        "stable diffusion hands",
+        "ai art explained"
+      ],
+      "pinned_comment": "What's the weirdest thing an AI has drawn for you?",
+      "category": "science_tech"
+    },
+    "tiktok": {
+      "caption": "AI can paint a perfect finger… it just can't count to five 🖐️ Here's why AI hands get six fingers.",
+      "hashtags": [
+        "ai",
+        "aiart",
+        "techtok",
+        "learnontiktok"
+      ],
+      "search_query": "why ai can't draw hands",
+      "comment_hook": "What's the weirdest thing an AI has drawn for you?"
+    }
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Why AI image generators can't get hands right",
+      "publisher": "PetaPixel",
+      "year": 2023,
+      "url": "https://petapixel.com/2023/03/02/why-ai-image-generators-cant-get-hands-right/",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "Why AI-generated hands are the stuff of nightmares, explained by a scientist",
+      "publisher": "BBC Science Focus",
+      "year": 2023,
+      "url": "https://www.sciencefocus.com/future-technology/why-ai-generated-hands-are-the-stuff-of-nightmares-explained-by-a-scientist",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "If AI image generators are so smart, why do they struggle to write and count?",
+      "publisher": "The Conversation",
+      "year": 2023,
+      "url": "https://theconversation.com/if-ai-image-generators-are-so-smart-why-do-they-struggle-to-write-and-count-208485",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "In image training data, hands are less visible than faces: often small, partly hidden or holding objects",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "Image generators learn pixel patterns and struggle to count; nothing in them counts fingers",
+      "source": "S3",
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "A UCL computer scientist argues 2D image generators have no concept of a hand's 3D geometry",
+      "source": "S2",
+      "status": "disputed"
+    }
+  ]
+}

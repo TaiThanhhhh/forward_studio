@@ -1,0 +1,1086 @@
+{
+  "slug": "why-your-muscles-shake-on-the-last-reps",
+  "topic": "Why muscles shake during a workout: tired motor units drop out and the rest fire unevenly",
+  "title": "Muscle Shaking During Workout, Explained",
+  "series": "body-myths",
+  "hook": "Muscle shaking during a workout isn't weakness leaving your body.",
+  "truth": "True",
+  "universe": "B",
+  "style": "flat-vector-black",
+  "voice": "Eric",
+  "narrative": "mystery",
+  "archetype": "myth_autopsy",
+  "format_family": "illustrated_2d_explainer",
+  "assembly": "cuts",
+  "length_profile": "explainer",
+  "captions": "studio_clean",
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "vo": "Muscle shaking during a workout isn't weakness leaving your body.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.68,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "l",
+              "icon": "rig:lifter:curl",
+              "view": "side",
+              "x": 0.46,
+              "y": 0.5,
+              "size": 900,
+              "keys": [
+                {
+                  "u": 0.35,
+                  "verb": "shake",
+                  "dur": 2.4,
+                  "args": {
+                    "amp": 0.03,
+                    "freq": 14
+                  }
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "last reps",
+              "x": 0.76,
+              "y": 0.4,
+              "u": 0.3,
+              "out": 0.8,
+              "fixed": true
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.48,
+              "y": 0.52,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.46,
+              "z": 0.22
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false,
+      "sfx": [
+        "heartbeat"
+      ]
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "vo": "Every muscle runs on teams called motor units, each fired by one nerve cell.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.68,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "l",
+              "icon": "rig:lifter:curl",
+              "view": "side",
+              "x": 0.3,
+              "y": 0.5,
+              "size": 860,
+              "freeze": 0.05
+            }
+          ],
+          "lenses": [
+            {
+              "of": "l.arm",
+              "x": 0.68,
+              "y": 0.36,
+              "r": 0.27,
+              "u": 0.12,
+              "title": "ONE TEAM",
+              "actors": [
+                {
+                  "icon": "neuron",
+                  "x": 0.22,
+                  "y": 0.5,
+                  "size": 260
+                },
+                {
+                  "icon": "musclefiber",
+                  "x": 0.7,
+                  "y": 0.5,
+                  "size": 380
+                }
+              ],
+              "flow": [
+                {
+                  "icon": "dot",
+                  "count": 5,
+                  "from": [
+                    0.3,
+                    0.5
+                  ],
+                  "to": [
+                    0.62,
+                    0.5
+                  ],
+                  "size": 26,
+                  "speed": 1.2
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "one nerve, one team",
+              "x": 0.7,
+              "y": 0.58,
+              "u": 0.55,
+              "size": 50,
+              "fixed": true
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.45,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.52,
+              "y": 0.47,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 5.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K1"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "vo": "Fresh, they fire out of step, so their tugs blur into one smooth pull.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.72,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "t0",
+              "icon": "musclefiber",
+              "x": 0.2,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 96,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t1",
+              "icon": "musclefiber",
+              "x": 0.33,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 109,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t2",
+              "icon": "musclefiber",
+              "x": 0.46,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 122,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t3",
+              "icon": "musclefiber",
+              "x": 0.59,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 135,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t4",
+              "icon": "musclefiber",
+              "x": 0.72,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 148,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t5",
+              "icon": "musclefiber",
+              "x": 0.85,
+              "y": 0.3,
+              "size": 150,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 161,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "d",
+              "icon": "dumbbell",
+              "x": 0.5,
+              "y": 0.62,
+              "size": 260,
+              "marey": {
+                "n": 6,
+                "step": 5,
+                "from": 0.2
+              },
+              "keys": [
+                {
+                  "u": 0.15,
+                  "y": 0.62
+                },
+                {
+                  "u": 0.85,
+                  "y": 0.46,
+                  "ease": "smooth"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "taking turns",
+              "of": "t2",
+              "u": 0.15,
+              "out": 0.6
+            },
+            {
+              "text": "smooth",
+              "of": "d",
+              "u": 0.7,
+              "role": "cold"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.47,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.48,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 5.2,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "vo": "But on the last reps, some teams tire and drop out.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.72,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "t0",
+              "icon": "musclefiber",
+              "x": 0.2,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 96,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t1",
+              "icon": "musclefiber",
+              "x": 0.33,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 109,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0.3,
+                  "alpha": 1
+                },
+                {
+                  "u": 0.38,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "icon": "musclefiber",
+              "x": 0.46,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 122,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t3",
+              "icon": "musclefiber",
+              "x": 0.59,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 135,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0.36,
+                  "alpha": 1
+                },
+                {
+                  "u": 0.44,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "icon": "musclefiber",
+              "x": 0.72,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 148,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0.42,
+                  "alpha": 1
+                },
+                {
+                  "u": 0.5,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "icon": "musclefiber",
+              "x": 0.85,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 161,
+                "amp": 0.1
+              }
+            }
+          ],
+          "labels": [
+            {
+              "text": "teams drop out",
+              "x": 0.5,
+              "y": 0.58,
+              "u": 0.55,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.44,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.44,
+              "z": 0.14
+            }
+          ]
+        }
+      },
+      "target_sec": 4.0,
+      "transition_in": "whip_match",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "vo": "Fewer teams carry the same bar, and their tugs stop blending.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.72,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "t0",
+              "icon": "musclefiber",
+              "x": 0.2,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 150,
+                "amp": 0.2
+              }
+            },
+            {
+              "id": "t1",
+              "icon": "musclefiber",
+              "x": 0.33,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 109,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 1,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "icon": "musclefiber",
+              "x": 0.46,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 150,
+                "amp": 0.2
+              }
+            },
+            {
+              "id": "t3",
+              "icon": "musclefiber",
+              "x": 0.59,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 135,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 1,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "icon": "musclefiber",
+              "x": 0.72,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 148,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 1,
+                  "alpha": 0.18
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "icon": "musclefiber",
+              "x": 0.85,
+              "y": 0.42,
+              "size": 190,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 150,
+                "amp": 0.2
+              }
+            },
+            {
+              "id": "d",
+              "icon": "dumbbell",
+              "x": 0.5,
+              "y": 0.24,
+              "size": 300
+            }
+          ],
+          "arrows": [
+            {
+              "from": "t0",
+              "to": "d",
+              "u": 0.2
+            },
+            {
+              "from": "t2",
+              "to": "d",
+              "u": 0.26
+            },
+            {
+              "from": "t5",
+              "to": "d",
+              "u": 0.32
+            }
+          ],
+          "labels": [
+            {
+              "text": "same weight",
+              "of": "d",
+              "u": 0.4,
+              "out": 0.8
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.4,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.38,
+              "z": 0.08
+            }
+          ]
+        }
+      },
+      "target_sec": 4.8,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C06",
+      "beat": "payoff",
+      "vo": "The smooth pull breaks into jerky bursts. That's the shake.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.72,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "d",
+              "icon": "dumbbell",
+              "x": 0.5,
+              "y": 0.62,
+              "size": 260,
+              "marey": {
+                "n": 7,
+                "step": 4,
+                "from": 0.2
+              },
+              "keys": [
+                {
+                  "u": 0.15,
+                  "y": 0.62,
+                  "ease": "easeIn"
+                },
+                {
+                  "u": 0.25,
+                  "y": 0.6123,
+                  "ease": "easeOut"
+                },
+                {
+                  "u": 0.35,
+                  "y": 0.5626,
+                  "ease": "easeIn"
+                },
+                {
+                  "u": 0.45,
+                  "y": 0.5609,
+                  "ease": "easeOut"
+                },
+                {
+                  "u": 0.55,
+                  "y": 0.5111,
+                  "ease": "easeIn"
+                },
+                {
+                  "u": 0.65,
+                  "y": 0.5094,
+                  "ease": "easeOut"
+                },
+                {
+                  "u": 0.75,
+                  "y": 0.4597,
+                  "ease": "easeIn"
+                },
+                {
+                  "u": 0.85,
+                  "y": 0.44,
+                  "ease": "easeOut"
+                }
+              ]
+            }
+          ],
+          "labels": [
+            {
+              "text": "jerky bursts",
+              "of": "d",
+              "u": 0.5,
+              "role": "hot"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0
+            },
+            {
+              "u": 1,
+              "x": 0.5,
+              "y": 0.5,
+              "z": 0.1
+            }
+          ]
+        }
+      },
+      "target_sec": 4.6,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K2"
+      ],
+      "hold": false
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "vo": "Rest a minute, the teams come back, and so does the smooth rep.",
+      "mode": "code",
+      "code": {
+        "engine": "html",
+        "scene": "scene",
+        "params": {
+          "backdrop": {
+            "kind": "gym",
+            "floor": 0.68,
+            "dim": 0.95
+          },
+          "actors": [
+            {
+              "id": "t0",
+              "icon": "musclefiber",
+              "x": 0.2,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 96,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t1",
+              "icon": "musclefiber",
+              "x": 0.33,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 109,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.3,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.4,
+                  "alpha": 1
+                }
+              ]
+            },
+            {
+              "id": "t2",
+              "icon": "musclefiber",
+              "x": 0.46,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 122,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "t3",
+              "icon": "musclefiber",
+              "x": 0.59,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 135,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.36,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.45999999999999996,
+                  "alpha": 1
+                }
+              ]
+            },
+            {
+              "id": "t4",
+              "icon": "musclefiber",
+              "x": 0.72,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 148,
+                "amp": 0.1
+              },
+              "keys": [
+                {
+                  "u": 0,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.42,
+                  "alpha": 0.18
+                },
+                {
+                  "u": 0.52,
+                  "alpha": 1
+                }
+              ]
+            },
+            {
+              "id": "t5",
+              "icon": "musclefiber",
+              "x": 0.85,
+              "y": 0.27,
+              "size": 140,
+              "verb": "heartbeat",
+              "args": {
+                "bpm": 161,
+                "amp": 0.1
+              }
+            },
+            {
+              "id": "l",
+              "icon": "rig:lifter:curl",
+              "view": "side",
+              "x": 0.5,
+              "y": 0.56,
+              "size": 760
+            }
+          ],
+          "labels": [
+            {
+              "text": "one minute later",
+              "x": 0.5,
+              "y": 0.4,
+              "u": 0.1,
+              "out": 0.5
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "x": 0.5,
+              "y": 0.45,
+              "z": 0.1
+            },
+            {
+              "u": 1,
+              "x": 0.48,
+              "y": 0.52,
+              "z": 0
+            }
+          ]
+        }
+      },
+      "target_sec": 4.8,
+      "transition_in": "cut",
+      "beat_recipe": "REVEAL_PHOTO",
+      "board": {},
+      "claims": [
+        "K3"
+      ],
+      "hold": false
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "red_circle",
+        "text": "WHY THE SHAKE?",
+        "frame": {
+          "shot": "C01",
+          "u": 0.8
+        },
+        "circle": "l.arm",
+        "emotion": "curiosity",
+        "why": "Everyone who lifts has felt this shake."
+      },
+      {
+        "id": "T2",
+        "archetype": "split",
+        "text": "TEAMS DROP OUT",
+        "frame": {
+          "shot": "C04",
+          "u": 0.9
+        },
+        "emotion": "curiosity",
+        "why": "The mechanism in one picture."
+      },
+      {
+        "id": "T3",
+        "archetype": "before_disaster",
+        "text": "LAST REPS",
+        "frame": {
+          "shot": "C06",
+          "u": 0.9
+        },
+        "emotion": "curiosity",
+        "why": "The moment the rep turns jerky."
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "muscle shaking during workout",
+    "titles": [
+      "Muscle Shaking During Workout, Explained",
+      "Why Do My Muscles Shake When I Exercise?",
+      "Why the Last Rep Turns Jerky"
+    ],
+    "description": "Muscle shaking during a workout isn't weakness leaving your body. Each muscle works through motor units, teams of fibers fired by one nerve cell. Fresh, they fire out of step and blend into a smooth pull; as you tire, some drop out and the rest can't blend, so the rep turns jerky. Rest brings them back. Sources: Scientific American; Livestrong.",
+    "hashtags": [
+      "gym",
+      "fitness",
+      "workout"
+    ],
+    "youtube_shorts": {
+      "titles": [
+        "Muscle Shaking During Workout, Explained",
+        "Why Do My Muscles Shake When I Exercise?",
+        "Why the Last Rep Turns Jerky"
+      ],
+      "title_angles": [
+        "search",
+        "curiosity",
+        "contrast"
+      ],
+      "title_why": "Title 1 is the exact phrase people type, keyword first.",
+      "description": "Muscle shaking during a workout isn't weakness leaving your body. Each muscle works through motor units, teams of fibers fired by one nerve cell. Fresh, they fire out of step and blend into a smooth pull; as you tire, some drop out and the rest can't blend, so the rep turns jerky. Rest brings them back. Sources: Scientific American; Livestrong.",
+      "hashtags": [
+        "gym",
+        "fitness",
+        "workout"
+      ],
+      "tags": [
+        "why do my muscles shake when i exercise",
+        "muscle shaking during workout",
+        "muscle shaking after workout",
+        "why do muscles shake",
+        "motor units",
+        "muscle fatigue",
+        "last reps",
+        "gym science"
+      ],
+      "pinned_comment": "Which exercise makes you shake the most?",
+      "category": "education"
+    },
+    "tiktok": {
+      "caption": "Muscle shaking during a workout isn't weakness leaving your body 💪 It's your motor units dropping out.",
+      "hashtags": [
+        "gym",
+        "fitness",
+        "gymtok",
+        "learnontiktok"
+      ],
+      "search_query": "muscle shaking during workout",
+      "comment_hook": "Which exercise makes you shake the most?"
+    }
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Why do muscles tremble after exercise?",
+      "publisher": "Scientific American",
+      "year": null,
+      "url": "https://www.scientificamerican.com/article/why-do-muscles-tremble-af/",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "Muscles shaking during a workout? Here's why",
+      "publisher": "Livestrong",
+      "year": null,
+      "url": "https://livestrong.com/article/457739-shaking-muscles-while-you-exercise",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "Muscles contract through motor units: a motor nerve cell and the fibers it fires",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "With fatigue some motor units stop working; fewer units carry the load and the contraction trembles",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "Fresh motor units fire asynchronously so the pull looks smooth; units recover with rest",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established"
+    }
+  ]
+}
