@@ -40,9 +40,13 @@ NUM_RE = re.compile(r"(\d[\d.,]*)")
 # ------------------------------------------------------------------ schema
 def _norm_fx(fx):
     fx = dict(fx)
-    ws = fx.get("weight_split")
-    if isinstance(ws, list) and ws and not fx.get("text"):
-        fx["text"] = " ".join(str(p[0]).strip() for p in ws if p and str(p[0]).strip())
+    ws = textstyle.normalize_weight_split(fx.get("weight_split"))
+    if ws:
+        fx["weight_split"] = [list(p) for p in ws]
+        if not fx.get("text"):
+            fx["text"] = " ".join(str(p[0]).strip() for p in ws if p and str(p[0]).strip())
+    else:
+        fx["weight_split"] = None
     fx.setdefault("text", "")
     fx["tier"] = int(fx.get("tier") or 1)
     fx.setdefault("role", "main")

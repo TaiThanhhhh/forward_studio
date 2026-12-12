@@ -276,15 +276,33 @@ def _weight_font(style_name, size, weight):
     return style_font(st["font"], size, st.get("variation"))
 
 
+def normalize_weight_split(pairs):
+    """Chuẩn hoá `weight_split` từ cả dạng dict `{"light": "...", "bold": "..."}` lẫn list `[[word, weight], ...]`."""
+    if not pairs:
+        return []
+    if isinstance(pairs, dict):
+        out = []
+        for wt, txt in pairs.items():
+            for tok in str(txt or "").split():
+                if tok.strip():
+                    out.append((tok.strip(), str(wt).lower()))
+        return out
+    out = []
+    for p in pairs:
+        if isinstance(p, (list, tuple)) and p and str(p[0]).strip():
+            out.append(tuple(p))
+    return out
+
+
 def render_weight_split(pairs, style_name, size, role="main", fill_override=None, reveal_count=None, word_alphas=None):
     """Vòng 28 (WP-4): chữ trong cảnh tương phản độ đậm, ví dụ `[["that", "light"], ["escaped.", "bold"]]`.
 
-    - Mỗi phần tử là `(word, weight)` hoặc `(word, weight, color_hex)`.
+    - Mỗi phần tử là `(word, weight)` hoặc `(word, weight, color_hex)`, hoặc dict `{"light": "...", "bold": "..."}`.
     - Giữ nguyên hoa/thường theo đúng chuỗi brief (tương phản light/bold rõ nhất ở chữ thường).
     - `word_alphas`: danh sách alpha [0..1] cho từng từ để hiện đúng mốc từ của lời đọc.
     """
     st = load_style(style_name)
-    pairs = [tuple(p) for p in (pairs or []) if p and str(p[0]).strip()]
+    pairs = normalize_weight_split(pairs)
     if not pairs:
         return render("", style_name, size, role, fill_override)
     base_fill = color(fill_override or st.get("fill") or "#FFFFFF")
