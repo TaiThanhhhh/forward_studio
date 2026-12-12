@@ -10,6 +10,7 @@ import * as PROPS from './props.js';
 import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
+import { makePlatePass } from './looks/plate.js';
 
 window.stage = 'job';
 const qs = new URLSearchParams(location.search);
@@ -68,6 +69,9 @@ const LOOK3D = {
   psx: { mat: 'gouraud', facet: 8, ink_px: 0, shadows: false, post: false, blob: 0.55, spec: 0, wrap: 0.15, ambient: 1,
     res_div: 4, upscale: 'nearest', aa: false, filter: 'nearest', tex_px: 64, color_bits: 5, dither: 1, wobble: 1,
     affine: 0.85, text_hd: true },
+  // Mục 8.2 — "Bản khắc sáng": nét khắc ngà trên nền đen từ depth/normal + gạch chéo bám bề mặt + riso halftone
+  plate: { mat: 'standard', rough: 0.78, metal: 0.05, env: 0.7, tm: 1, exposure: 1.08, ink_px: 0, plate: true,
+    post: { smaa: true } },
 };
 const LK = (() => {
   const raw = ST.look3d || 'toon', o = typeof raw === 'string' ? { kind: raw } : { kind: 'toon', ...raw };
@@ -459,6 +463,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     if (grain > 0.) c *= 1. + (hash(grainQ > .5 ? floor(vUv*grainRes) + .5 : vUv*res) - .5)*grain*5.;   // hạt nhân theo độ sáng: nền đen vẫn đen tuyền
     gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
+const PLATE_PASS = LK.plate ? makePlatePass(THREE, rtColor, rtNd, W, H, LK) : null;
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near; varying vec2 vUv;
   float depthAt(vec2 uv){ float d = texture2D(nd, uv).a; return d <= 0. ? 400. : d; }
@@ -700,14 +705,19 @@ window.renderFrame = (f) => {
   }
   inkU.seamX.value = st.twin && st.twin.x > 0 && st.twin.x < 1 && st.twin.line !== false ? st.twin.x : -1;
   const D = ANIMATIC ? { focus: 5, cinf: 0 } : (st.dof || { focus: 5, cinf: 0 });
-  // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
-  if (inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
+  // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF, plate) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
+  if (PLATE_PASS || inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
     const fog = scene.fog; scene.fog = null; const sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = false;
     swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
     scene.fog = fog; renderer.shadowMap.enabled = sm; renderer.shadowMap.autoUpdate = true;
   }
-  inkU.flash.value = window.DEBUG_E ? -1 : (st.flash || 0); inkU.seed.value = (f % 97) + 1;
-  renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
+  if (PLATE_PASS) {
+    PLATE_PASS.update(f, st);
+    renderer.setRenderTarget(rtInk); renderer.render(PLATE_PASS.scene, fsCam);
+  } else {
+    inkU.flash.value = window.DEBUG_E ? -1 : (st.flash || 0); inkU.seed.value = (f % 97) + 1;
+    renderer.setRenderTarget(rtInk); renderer.render(inkScene, fsCam);
+  }
   dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
   if (PPC) { renderer.setRenderTarget(PPC.inputBuffer); renderer.render(dofScene, fsCam); PPC.render(1 / (JOB.fps || 30)); }
   else { renderer.setRenderTarget(null); renderer.render(dofScene, fsCam); }

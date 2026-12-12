@@ -1,0 +1,106 @@
+{
+  "name": "Plate Night (Bản khắc sáng)",
+  "description": "Phong cách chữ ký Bản khắc sáng: cảnh 3D qua pass hậu kỳ nét khắc màu ngà trên nền đen, gạch chéo bám bề mặt (chu kỳ >= 6px), một màu nhấn in kiểu riso halftone (#FF6B2B), vòng tiêu bản cho hook/reveal.",
+  "source": {
+    "repo": "forward_studio — brand/motion_system.json + engines/three/looks/plate.js",
+    "license": "MIT",
+    "from": "engines/three/looks/plate.js + brand/motion_system.json",
+    "how": "toàn bộ bằng code (three + html)"
+  },
+  "code_only": true,
+  "direction": "plate_engraving",
+  "vo": {
+    "edge_rate_delta": -8,
+    "target_wps": 2.6,
+    "speed_min": 0.85,
+    "line_gap_min_ms": 380,
+    "beat_transition_pause_ms": 540,
+    "pre_payoff_pause_ms": 680,
+    "pad_all_lines": true
+  },
+  "black_min": 0.45,
+  "voice_persona": "người kể chuyện khoa học sắc sảo, điềm tĩnh, nhịp gọn",
+  "thumbnail": "vòng tiêu bản nét khắc ngà trên nền đen #06070A, một vật đáp án duy nhất in mực cam phát quang riso #FF6B2B",
+  "font": "Inter-Bold.otf",
+  "size": 104,
+  "uppercase": false,
+  "fill": "#F2EDE0",
+  "stroke": 8,
+  "stroke_color": "#06070A",
+  "shadow": {
+    "offset": [0, 6],
+    "color": "#06070A"
+  },
+  "intro": "fade",
+  "intro_frames": 6,
+  "boil": {
+    "px": 1,
+    "every": 2
+  },
+  "number_fill": "#FF6B2B",
+  "sfx_role": {
+    "size_mult": 1.18,
+    "rotate": 0,
+    "fill": "#FF6B2B"
+  },
+  "tags": [
+    "science",
+    "physics",
+    "body",
+    "running",
+    "biomechanics",
+    "mechanics",
+    "experiment",
+    "myth",
+    "engraving",
+    "plate"
+  ],
+  "voice_tags": ["calm", "curious", "storyteller", "crisp"],
+  "palette": {
+    "ink": "#F2EDE0",
+    "a": "#FF6B2B",
+    "b": "#F2EDE0",
+    "c": "#8B8880",
+    "bg": "#06070A"
+  },
+  "pacing": {
+    "fps": "full",
+    "easing": "mượt, có trọng lượng (back/spring cho vật xuất hiện)",
+    "bounce": false,
+    "camera": "vòng tiêu bản giữ trục chính; cắt gọn trên chuyển động",
+    "cut_rule": "cut / whip_match / iris_match"
+  },
+  "world": {
+    "bg": "#06070A",
+    "colors": {
+      "bg": "#06070A",
+      "ink": "#F2EDE0",
+      "accent": "#FF6B2B",
+      "danger": "#FF3B30",
+      "hot": "#FF6B2B",
+      "cold": "#F2EDE0",
+      "muted": "#8B8880"
+    },
+    "look3d": {
+      "kind": "plate",
+      "hatchPeriodPx": 7.0,
+      "specimenRing": true
+    },
+    "look2d": {
+      "kind": "halftone",
+      "bg": "#06070A",
+      "ink": "#F2EDE0",
+      "accent": "#FF6B2B"
+    }
+  },
+  "music": {
+    "mood": "investigative_pulse",
+    "bpm": 96
+  },
+  "motion": {
+    "enter": "back",
+    "settle": "spring",
+    "exit": "easeOut",
+    "stagger_frames": 3
+  }
+}
