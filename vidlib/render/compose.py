@@ -13,8 +13,8 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import codeshot, fx, outro, partzoom, vcam
-from .common import FPS, H, W, StudioError, color, ffbin, font, replace_retry, wrap
+from .. import codeshot, fx, outro, partzoom, vcam
+from ..common import FPS, H, W, StudioError, color, ffbin, font, replace_retry, wrap
 
 QA_SIZE = (108, 192)
 AGENCY_TRANSITIONS = ("iris_match", "whip_match", "tape_stop")
@@ -346,14 +346,14 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
     if out_video:
         os.makedirs(os.path.dirname(out_video), exist_ok=True)
         tmp = out_video + ".part.mp4"
-        from . import encode  # noqa: PLC0415
+        from .. import encode  # noqa: PLC0415
         enc = subprocess.Popen([ffbin("ffmpeg"), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                                 "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", encode.RGB_TO_YUV,
                                 *encode.video_args("master", FPS), "-r", str(FPS), *encode.mux_args(), tmp],
                                stdin=subprocess.PIPE)
     kinds, samples, stills = {}, [], []
     prev_clean, first_frame, first_rendered, loop_aligned = None, None, None, None
-    from . import facts  # noqa: PLC0415
+    from .. import facts  # noqa: PLC0415
     cite = facts.CiteChip(sb)
     outro_dir = codeshot.frames_dir(proj, "OUTRO")
     spine_ids, prev_sid = spine_shot_ids(proj, sb), None
