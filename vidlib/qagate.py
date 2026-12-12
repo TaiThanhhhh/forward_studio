@@ -11,29 +11,35 @@ import json
 
 from .common import channel, run
 
-DEFAULT_BLOCKING = ["kích thước", "fps", "số audio track", "codec", "loudness", "true peak", "freeze", "black frame",
-                    "chữ đúng chính tả", "không chồng chữ", "màu BT.709", "pix_fmt", "faststart", "audio 48 kHz",
-                    "file hỏng", "nền tảng", "quyền thương mại BỊ CẤM", "khung lặp giữa các video",
-                    # vòng 23: chủ kênh không đọc QA → lỗi chất lượng thấy được cũng chặn
-                    "chữ không đè hình", "chuyển động", "OCR đọc được", "sổ dữ kiện", "SEO Shorts", "hook", "diễn viên",
-                    "kịch bản giữ chân", "độ sáng video"]
+DEFAULT_BLOCKING = [
+    "dimensions", "fps", "audio_tracks", "codec", "loudness", "true_peak", "freeze", "black_frame",
+    "text_spelling", "text_overlap", "color_bt709", "pix_fmt", "faststart", "audio_48khz",
+    "corrupt_file", "platform_metadata", "rights_forbidden", "duplicate_frame",
+    "text_on_object", "motion", "ocr_readable", "facts_ledger", "seo_shorts", "hook", "cast",
+    "retention_script", "video_brightness", "dead_air",
+]
 
 
 def blocking():
-    return list((channel().get("qa") or {}).get("blocking") or DEFAULT_BLOCKING)
+    raw = list((channel().get("qa") or {}).get("blocking") or DEFAULT_BLOCKING)
+    from .qa.runner import LEGACY_PREFIX_TO_ID  # noqa: PLC0415
+    return [LEGACY_PREFIX_TO_ID.get(item, item) for item in raw]
 
 
-def level(label, ok):
+def level(label, ok, check_id=None):
     if ok is True:
         return "green"
     if ok is None:
         return "yellow"
-    return "red" if any(label.startswith(b) for b in blocking()) else "yellow"
+    from .qa.runner import resolve_id  # noqa: PLC0415
+    cid = resolve_id(label, explicit_id=check_id)
+    return "red" if cid in set(blocking()) else "yellow"
 
 
 def classify(checks):
-    """checks: {nhãn: (giá trị, đạt?)} → [{label, value, ok, level}]."""
-    return [{"label": k, "value": str(v), "ok": ok, "level": level(k, ok)} for k, (v, ok) in checks.items()]
+    """checks: {nhãn: (giá trị, đạt?)} hoặc list[Check] → [{id, label, value, ok, level, ...}]."""
+    from .qa.runner import to_checks  # noqa: PLC0415
+    return [c.to_row() for c in to_checks(checks, level)]
 
 
 def verdict(rows):

@@ -186,7 +186,7 @@ class Round12Tests(unittest.TestCase):
         self.assertLessEqual(cfg["vo"]["target_wps"], 2.8)   # vòng 22/25: đọc chậm hơn (góp ý chủ kênh: nhịp quá nhanh, gấp)
         self.assertLessEqual(cfg["vo"]["speed_max"], 1.08)
         self.assertEqual(cfg["captions"]["preset"], "studio_clean")
-        self.assertIn("không chồng chữ", cfg["qa"]["blocking"])
+        self.assertIn("text_overlap", cfg["qa"]["blocking"])
 
         # Nhịp thở tự nhiên dài hơn trước payoff/twist
         p_same = vo.boundary_pause("escalate", "escalate")

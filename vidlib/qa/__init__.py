@@ -1,13 +1,15 @@
-"""QA: điểm cắt + velocity mismatch, đồ thị auto-trim, ffprobe, freeze/black/loudness (gộp từ finish.sh của kit),
-qa_sheet, OCR chữ (text_fx + chữ trong cảnh của shot code), so palette/độ dày nét code↔Flow, .srt, publish.md,
-qa/report.md + qa/report.html (giao diện tiếng Việt)."""
+"""Gói QA: điểm cắt, đồ thị trim, kiểm spec cuối và runner QA tập trung theo id cố định."""
 import os
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import motion
-from .common import FPS, channel, font, probe
+from .. import motion
+from ..common import FPS, channel, font, probe
+from ..qareport import (freeze_black, hold_spans, look_metrics, look_summary, ocr_report, qa_sheet,  # noqa: F401
+                        studio_checks, write_html, write_publish, write_report, write_srt)
+from . import runner  # noqa: F401
+from .types import Check  # noqa: F401
 
 
 def cut_strips(samples, out_dir):
@@ -53,10 +55,12 @@ def trim_plot(sid, a, tr, path):
 
     def Y(v):
         return h - pad - (h - 2 * pad) * v / mx
-    def band(a0, a1, col):  # clip có thể không có đầu tĩnh/đuôi giảm tốc → bỏ qua dải rỗng
+
+    def band(a0, a1, col):
         a0, a1 = max(0, min(a0, n - 1)), max(0, min(a1, n - 1))
         if a1 > a0:
             d.rectangle([X(a0), pad, X(a1), h - pad], fill=col)
+
     band(0, a["head_end"], (50, 50, 56))
     band(a["tail_start"], n - 1, (50, 50, 56))
     band(tr["in"] * FPS, tr["out"] * FPS, (24, 45, 110))
@@ -78,10 +82,3 @@ def check_final(path, expect_audio=1):
         "codec": (info["video_codec"], info["video_codec"] == "h264"),
     }
     return info, checks
-
-
-
-
-# Báo cáo/QA mở rộng nằm ở qareport.py (giữ tên cũ qa.write_report… cho pipeline)
-from .qareport import (freeze_black, hold_spans, look_metrics, look_summary, ocr_report, qa_sheet,  # noqa: E402,F401
-                       studio_checks, write_html, write_publish, write_report, write_srt)
