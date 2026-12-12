@@ -38,7 +38,7 @@ def energy(frames, thr=None):
     return np.concatenate([[d[0]], d]).astype(np.float32)
 
 
-def smooth(x, k):
+def smooth_signal(x, k):
     if k <= 1 or len(x) < k:
         return x.copy()
     pad = k // 2
@@ -75,7 +75,7 @@ def analyze(path=None, frames=None, fps=None):
     e = e_raw.copy()
     for c in cuts:  # gai scene cut không được tính là "hoạt động"
         e[c] = np.median(e_raw)
-    es = smooth(e, t["smooth_frames"])
+    es = smooth_signal(e, t["smooth_frames"])
     noise = float(np.percentile(es[1:], 10)) if n > 2 else 0.0
     peak = float(np.percentile(es[1:], 90)) if n > 2 else 0.0
     thr_head = noise + t["head_ratio"] * (peak - noise)

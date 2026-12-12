@@ -215,8 +215,10 @@ def run_upload_yt(argv):
     ap = argparse.ArgumentParser(prog="studio.py upload-yt", description="Đăng / hẹn giờ video YouTube Shorts")
     ap.add_argument("target", nargs="?", help="slug dự án đã render xong")
     ap.add_argument("--auth", action="store_true", help="chỉ đăng nhập + in tên kênh sẽ nhận video")
+    ap.add_argument("--seed-comment", action="store_true",
+                    help="đăng bình luận mồi (có <slug>: đăng kèm upload; không có <slug>: đăng cho video đã công khai)")
     ap.add_argument("--comments", action="store_true",
-                    help="đăng bình luận mồi (câu ghim trong post.md) cho video đã công khai — ghim tay trong app")
+                    help="(cũ, dùng --seed-comment) đăng bình luận mồi cho video đã công khai")
     ap.add_argument("--schedule", metavar="KHI", help="hẹn giờ đăng: 'DD/MM HH:MM' hoặc 'YYYY-MM-DD HH:MM' (giờ --tz)")
     ap.add_argument("--week", metavar="FILE", help="đăng + hẹn giờ theo bảng lịch tuần (projects/WEEK_*.md)")
     ap.add_argument("--time", default=None, help="giờ đăng mỗi ngày cho --week, vd 07:00")
@@ -226,7 +228,7 @@ def run_upload_yt(argv):
                     help="trạng thái khi KHÔNG hẹn giờ (mặc định: private — duyệt rồi bật Public)")
     ap.add_argument("--title-idx", type=int, default=1, help="chọn phương án tiêu đề 1, 2 hoặc 3 trong publish SEO")
     ap.add_argument("--no-srt", action="store_true", help="không tự tải kèm phụ đề captions.srt")
-    ap.add_argument("--comment", action="store_true", help="tự động đăng Seed/Pinned Comment (video không hẹn giờ)")
+    ap.add_argument("--comment", action="store_true", help="(cũ, dùng --seed-comment) đăng bình luận mồi")
     ap.add_argument("--force", action="store_true", help="đăng lại dù out/youtube_upload.json đã có")
     ap.add_argument("--no-playlist", action="store_true", help="không thêm vào playlist của series")
     ap.add_argument("--cover", action="store_true",
@@ -240,7 +242,10 @@ def run_upload_yt(argv):
         print(f"✔ Đã đăng nhập. Video sẽ lên kênh: “{c['title']}” ({c['id']}) · {c['subscribers'] or '?'} sub · "
               f"{c['videos'] or '?'} video")
         return 0
-    if a.comments:
+    if a.comment or a.comments:
+        print("⚠ Cờ --comment / --comments đã gộp thành --seed-comment (sẽ bỏ sau một vòng).")
+    seed_comment = bool(a.seed_comment or a.comment or a.comments)
+    if a.comments or (a.seed_comment and not a.target and not a.week):
         res = ytupload.post_due_comments(client_secret=a.client_secret, dry_run=a.dry_run)
         n = sum(1 for _, s in res if s == "đã đăng")
         print(f"✔ Đã đăng {n} bình luận · {sum(1 for _, s in res if s == 'chờ')} video còn chờ công khai.")
@@ -266,7 +271,7 @@ def run_upload_yt(argv):
         title_idx=a.title_idx - 1,
         privacy=a.privacy,
         upload_srt=not a.no_srt,
-        post_comment=a.comment,
+        post_comment=seed_comment,
         dry_run=a.dry_run,
         client_secret=a.client_secret,
         publish_at=ytupload.parse_when(a.schedule, tz) if a.schedule else None,

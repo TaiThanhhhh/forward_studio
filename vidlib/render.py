@@ -26,14 +26,7 @@ TAPE_STOP_FRAMES = 4
 _RADIAL_CACHE = {}
 
 
-def _ease_out_cubic(p):
-    p = min(1.0, max(0.0, float(p)))
-    return 1.0 - (1.0 - p) ** 3
-
-
-def _ease_in_cubic(p):
-    p = min(1.0, max(0.0, float(p)))
-    return p ** 3
+from lib.motion import ease_in as _ease_in_cubic, ease_out as _ease_out_cubic  # noqa: E402
 
 
 def _smoothstep(p):

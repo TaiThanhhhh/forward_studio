@@ -127,24 +127,25 @@ def build_chunks(vo, max_words=3, max_chars=22):
     return out
 
 
-def _spring(age_s, dur=0.14):
+from lib import motion as _M  # noqa: E402
+
+
+def _caption_spring(age_s, dur=0.14):
     """Đường nảy ngắn 0 → 1 có overshoot nhẹ (~1.16) cho từ vừa bật lên."""
     if age_s <= 0:
         return 0.0
     if age_s >= dur:
         return 1.0
-    t = age_s / dur
-    return 1.0 - math.exp(-7.0 * t) * math.cos(8.5 * t)
+    return _M.spring(age_s / dur, freq=8.5 / (2.0 * math.pi), damp=7.0)
 
 
-def _ease_out(age_s, dur=0.12):
+def _caption_ease_out(age_s, dur=0.12):
     """Đường trượt mượt 0 → 1 không overshoot (micro-pop tinh tế cho studio_clean)."""
     if age_s <= 0:
         return 0.0
     if age_s >= dur:
         return 1.0
-    t = age_s / dur
-    return 1.0 - (1.0 - t) ** 3
+    return _M.ease_out(age_s / dur)
 
 
 class Layer:
@@ -320,15 +321,15 @@ class Layer:
 
         is_studio = self.preset == "studio_clean"
         if is_studio:
-            chunk_pop = 0.985 + 0.015 * _ease_out(age_chunk, 0.10)
+            chunk_pop = 0.985 + 0.015 * _caption_ease_out(age_chunk, 0.10)
             scales = [
-                ((1.0 + 0.04 * _ease_out(age_word, 0.12)) if i == active_i else 1.0) * chunk_pop
+                ((1.0 + 0.04 * _caption_ease_out(age_word, 0.12)) if i == active_i else 1.0) * chunk_pop
                 for i in range(len(labels))
             ]
         else:
-            chunk_pop = 0.90 + 0.10 * _spring(age_chunk, 0.12)
+            chunk_pop = 0.90 + 0.10 * _caption_spring(age_chunk, 0.12)
             scales = [
-                ((1.0 + 0.14 * _spring(age_word, 0.14)) if i == active_i else 1.0) * chunk_pop
+                ((1.0 + 0.14 * _caption_spring(age_word, 0.14)) if i == active_i else 1.0) * chunk_pop
                 for i in range(len(labels))
             ]
 

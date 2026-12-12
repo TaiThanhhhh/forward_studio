@@ -36,14 +36,7 @@ def _dist(w, h):
     return _DIST[key]
 
 
-def _ease_in(p):
-    p = min(1.0, max(0.0, p))
-    return p * p * p
-
-
-def _ease_out(p):
-    p = min(1.0, max(0.0, p))
-    return 1 - (1 - p) ** 3
+from lib.motion import ease_in as _ease_in, ease_out as _ease_out  # noqa: E402
 
 
 def _smooth(p):

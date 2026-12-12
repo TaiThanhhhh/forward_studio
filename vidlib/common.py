@@ -305,9 +305,7 @@ def lerp(a, b, x):
     return a + (b - a) * x
 
 
-def ease_out(x):
-    x = clamp(x)
-    return 1 - (1 - x) ** 3
+from lib.motion import ease_out  # noqa: E402,F401
 
 
 def db2amp(db):
