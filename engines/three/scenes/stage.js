@@ -86,10 +86,12 @@
 //   props: feline{righting 0..1, twist_front, twist_rear, bend, tuck_front, tuck_rear, reach, spread, flex, tail, head_turn,
 //          ears_back, crouch} (mèo tỉ lệ thật; aliases cat3d) · hailstone{r, layers, grow 0..1, cut 0..1 (mở múi thấy lớp)}
 //          · raindrop{r (m hiển thị), d (mm), bag 0..1, burst 0..1,
-//          shape: tear|sphere} · hand{curl, skin, sleeve} · lightlabel{of, anchor, offset, lines:[txt|[txt,color]], size, reveal}
+//          shape: tear|sphere} · hand{curl, skin, sleeve} · lightlabel{of, anchor, offset, lines:[txt|[txt,color]], size, reveal,
+//          side: auto|left|right|up (up = chữ canh giữa thẳng trên vật, dây dọc — hai vật cạnh nhau)}
 //          · ruler{from, to, ticks, labels{i: txt}, side, size, reveal} · band{x:[x0,x1], y:[y0,y1], z, color}
 //          · arc{points, dash, width, color, reveal}
-//   mọi prop: truth: "myth"|"hypothesis"|"disputed" (chất liệu ma, A1) · marey: {n, step (frame), from (u), opacity} (A3)
+//   mọi prop: on: "<scale id>.left|right" | {scale, pan, lift} (vật NẰM trên đĩa cân, theo tilt; bỏ qua at) ·
+//          truth: "myth"|"hypothesis"|"disputed" (chất liệu ma, A1) · marey: {n, step (frame), from (u), opacity} (A3)
 //            · fall: {u|t, v_t m/s, g, floor, sfx} (rơi có lực cản giải tích từ khoá đó; tiếp đất tự sinh cue + kick)
 //   camera key: {u, pos, look} | {u, follow: id, offset, look_offset, lag} | {u, orbit: {of, r, az, el, look_offset}}
 //               | {u, pos, look_at: id} — trộn được, nội suy giữa các key theo ease. dof: {of: id, cinf} = tự lấy nét.
@@ -437,7 +439,9 @@ export function build(ctx, params) {
     for (const u of [0, 0.5, 1]) {
       const f = Math.round(u * (N - 1));
       items.forEach((it) => {
-        if (it.p.frame === false) return;
+        // vòng 29: bỏ vật toạ-độ-thế-giới (lightlabel/vector: gốc nhóm phải ở 0) — trước đây vòng đo này dời gốc nhóm nhãn
+        // lên BASE (0.76 m với tabletop) và không ai đặt lại → nhãn bay khỏi khung (C06 BRIGHTNESS/LIFESPAN biến mất)
+        if (it.p.frame === false || it.o.worldSpace) return;
         const ps = pose(it, f);
         if (!it.o.g) { eb.expandByPoint(new THREE.Vector3(ps.at[0], ps.at[1], ps.at[2])); return; }
         it.o.g.position.set(...ps.at); it.o.g.scale.set(...ps.sc); it.o.g.updateMatrixWorld(true);
@@ -529,8 +533,44 @@ export function build(ctx, params) {
     inst: PROPS.fx3d(ctx, { kind: h.kind, r: h.r, color: h.color, n: 14, once: true }), f0: h.f0, f1: h.f1,
   })));
 
+  // vòng 29 (chủ kênh: "bóng đèn treo lơ lửng dưới đĩa cân, đồng hồ cát bị đòn xuyên qua"): vật đặt LÊN đĩa cân —
+  // `on: "bal.left"` | {scale: "bal", pan: "left|right", lift} → mỗi frame vị trí = mặt đĩa (theo tilt của cân) + nửa
+  // chiều cao đáy vật; `at` của vật bị bỏ qua (chỉ còn rot/scale/kênh riêng). Không còn toạ độ tay lệch khỏi đĩa.
+  const onSpec = (p) => {
+    const o = p.on; if (!o) return null;
+    if (typeof o === 'string') { const [id, pan] = o.split('.'); return { id, pan: pan || 'left', lift: 0 }; }
+    return { id: o.scale || o.id, pan: o.pan || 'left', lift: o.lift || 0 };
+  };
+  const _onV = new THREE.Vector3();
+  const onBottom = (it) => {                                  // khoảng từ gốc vật tới đáy hộp bao (toạ độ cục bộ, scale 1)
+    if (it.onB !== undefined) return it.onB;
+    const g = it.o.g; if (!g) return (it.onB = 0);
+    const [pp, pr, pq, psc] = [g.position.clone(), g.rotation.clone(), g.quaternion.clone(), g.scale.clone()];
+    g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1); g.updateMatrixWorld(true);
+    boxNoFx(g, _lb); it.onB = _lb.isEmpty() ? 0 : -_lb.min.y;
+    g.position.copy(pp); g.quaternion.copy(pq); g.rotation.copy(pr); g.scale.copy(psc); g.updateMatrixWorld(true);
+    return it.onB;
+  };
+  const onPos = (it, f) => {
+    const sp = onSpec(it.p); const si = sp && byIdItem[sp.id];
+    if (!si || !si.o.scaleObj) return null;
+    const q = pose(si, f), g = si.o.g;
+    g.position.set(...q.at); g.rotation.set(deg(q.rot[0]), deg(q.rot[1]), deg(q.rot[2])); g.scale.set(...q.sc); g.updateMatrixWorld(true);
+    si.o.scaleObj.setTilt(valueAt(si.keys, 'tilt', f) ?? si.p.tilt ?? 0);
+    _onV.set(...si.o.scaleObj.panTop(sp.pan === 'right' ? 1 : 0)); g.localToWorld(_onV);
+    const sy = pose(it, f).sc[1] ?? 1;
+    return [_onV.x, _onV.y + onBottom(it) * sy + sp.lift, _onV.z];
+  };
+  items.forEach((it) => {
+    const sp = onSpec(it.p); if (!sp) return;
+    const si = byIdItem[sp.id];
+    if (!si || si.p.type !== 'scale') throw new Error(`stage: prop "${it.id}" on: "${sp.id}" — không có prop scale tên đó`);
+    if (!['left', 'right'].includes(sp.pan)) throw new Error(`stage: prop "${it.id}" on.pan phải là left|right`);
+  });
+
   /** Vị trí thật của prop ở frame câu chuyện f (khoá + vật lý + rơi giải tích) — camera bám, nhãn neo, tiêu điểm DOF. */
   const posOf = (it, f) => {
+    if (it.p.on) { const op = onPos(it, f); if (op) return op; }
     const ps = pose(it, f), tr = tracks[it.id];
     if (tr) { const j = Math.max(0, Math.min(NS - 1, Math.round(f))) * 7; return [tr[j], tr[j + 1], tr[j + 2]]; }
     const fy = fallY(it, f);
@@ -582,7 +622,12 @@ export function build(ctx, params) {
       const minXN = inB && seamX !== null ? seamX * 2 - 1 + 0.05 : -0.92;
       const maxXN = inA && seamX !== null ? seamX * 2 - 1 - 0.05 : 0.92;
       let shift = null;
-      if (it.p.side === 'left' || (it.p.side !== 'right' && ox > 0 && xN + wN > maxXN && xN - wN >= minXN)) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
+      // vòng 29 (C08 lava/tungsten: hai dây dẫn vắt chéo thành chữ X): `side: "up"` = nhãn thẳng đứng trên vật, chữ canh
+      // giữa, dây dẫn dọc — hai vật cạnh nhau không bao giờ chéo dây; offset x âm = nhãn bên trái → chữ CANH PHẢI tại điểm
+      // dẫn (trước đây chữ vẫn chạy sang phải, đè lên vật bên cạnh); `side: "right"` khoá không tự lật.
+      const center = it.p.side === 'up' || it.p.side === 'center';
+      if (center) { ox = 0; shift = [0, 1, 2].map((q) => -0.5 * rt[q] + up[q] * (0.9 * (it.p.size ?? 0.12)) / (o.width || 1)); }
+      else if (it.p.side === 'left' || (it.p.side !== 'right' && (ox < 0 || (ox > 0 && xN + wN > maxXN && xN - wN >= minXN)))) { ox = -Math.abs(ox); shift = rt.map((v) => -v); }
       const ow = [0, 1, 2].map((q) => (rt[q] * ox + up[q] * off[1] + fw[q] * (off[2] || 0)) * k);
       // kẹp cả khối chữ trong khung (và trong nửa scissor của twin) — không còn nhãn cụt ở mép hay đường nối twin
       const yN = (rel[0] * up[0] + rel[1] * up[1] + rel[2] * up[2]) / (dz * tanV);
@@ -594,7 +639,7 @@ export function build(ctx, params) {
         o.set.opacity(base * Math.max(0, Math.min(1, 1 - outN / 0.15)));
       }
       const txN = (Math.abs(ox) * k) / (dz * tanH), twN = ((o.width || 0) * k) / (dz * tanH);
-      const [x0, x1] = shift ? [xN - txN - twN, xN - txN] : [xN + txN, xN + txN + twN];
+      const [x0, x1] = center ? [xN - twN / 2, xN + twN / 2] : shift ? [xN - txN - twN, xN - txN] : [xN + txN, xN + txN + twN];
       const hN = ((it.p.size ?? 0.12) * k) / (dz * tanV), nL = Math.max(1, (it.p.lines || [0]).length);
       const yTop = yN + (off[1] * k) / (dz * tanV) + hN / 2, yBot = yTop - hN * (1 + 1.15 * (nL - 1));
       const dxN = x1 > maxXN ? maxXN - x1 : x0 < minXN ? minXN - x0 : 0, dyN = yTop > 0.86 ? 0.86 - yTop : yBot < -0.86 ? -0.86 - yBot : 0;
@@ -611,6 +656,7 @@ export function build(ctx, params) {
       const ps = pose(it, f);
       const tr = tracks[it.id];
       if (tr) { const j = Math.max(0, Math.min(NS - 1, Math.round(f))) * 7; ps.at = [tr[j], tr[j + 1], tr[j + 2]]; ps.q = [tr[j + 3], tr[j + 4], tr[j + 5], tr[j + 6]]; }
+      else if (it.p.on) { const op = onPos(it, f); if (op) ps.at = op; }
       else { const fy = fallY(it, f); if (fy !== null) ps.at = [ps.at[0], fy, ps.at[2]]; }
       if (env.F !== undefined && TK.length) {                  // vòng 25: hiện/ẩn theo giờ màn hình (đứng hình vẫn hiện/ẩn được)
         const vr = valueAt(it.keysR, 'visible', env.F, 'fr'); if (vr !== undefined) ps.vis = vr !== false;

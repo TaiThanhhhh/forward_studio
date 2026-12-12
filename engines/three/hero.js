@@ -789,6 +789,16 @@ export function bulb(ctx, p = {}) {
   arcSpot.position.set(0, s * 0.405, 0);
   arcSpot.visible = false;
   filGrp.add(arcSpot);
+  // vòng 29 (chủ kênh + harsh-viewer r3: "temp 0.96 mà bóng vẫn xám — BRIGHTNESS trông như bóng tắt"): bóng sáng thật =
+  // quầng sáng tán xạ trong bầu kính + đèn điểm chiếu ra cảnh, cả hai theo màu/cường độ vật đen (≈ T⁴). `glow: false` tắt.
+  const glowOn = p.glow !== false;
+  const haloMat = new THREE.MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(s * 0.21, 24, 16), haloMat);
+  halo.position.set(0, s * 0.36, 0); halo.userData.noFrame = true; halo.userData.ndSkip = true; halo.renderOrder = 3; halo.visible = false;
+  filGrp.add(halo);
+  const bulbLight = glowOn ? new THREE.PointLight('#ffd9a0', 0, s * 9, 2) : null;
+  if (bulbLight) { bulbLight.position.set(0, s * 0.36, 0); bulbLight.castShadow = false; filGrp.add(bulbLight); }
+  const glowK = p.glow_k ?? 1;
   g.add(filGrp);
 
   // --- Cụm [2]: glass_dome (bầu thuỷ tinh Fresnel + lớp sạm hơi vonfram bên trong `darken`)
@@ -863,6 +873,19 @@ export function bulb(ctx, p = {}) {
     frame: 0,
   };
   const tmpCol = new THREE.Color();
+  const setGlow = (pwr, col) => {
+    const k = glowOn ? clamp(pwr * glowK, 0, 1.5) : 0;
+    halo.visible = k > 0.01;
+    if (halo.visible) {
+      haloMat.color.copy(col);
+      haloMat.opacity = clamp(k * 0.55, 0, 0.72);
+      halo.scale.setScalar(0.85 + clamp(k, 0, 1) * 0.55);
+    }
+    if (bulbLight) {
+      bulbLight.color.copy(col);
+      bulbLight.intensity = k * 4.5;
+    }
+  };
 
   const refresh = () => {
     const f = state.frame;
@@ -915,9 +938,11 @@ export function bulb(ctx, p = {}) {
       filMat.emissive.copy(tmpCol);
       const baseInt = Math.pow(effT, 1.35) * 6.8;
       filMat.emissiveIntensity = baseInt * flMult;
+      setGlow(Math.pow(effT, 3) * flMult, tmpCol);
     } else {
       const effH = clamp(state.hot, 0, 1.5) * coolMul;
       filMat.emissiveIntensity = effH * 4.5 * flMult;
+      setGlow(Math.pow(clamp(effH, 0, 1), 3) * flMult * 0.6, filMat.emissive);
     }
   };
 
