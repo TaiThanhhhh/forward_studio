@@ -4,7 +4,7 @@ import os
 import re
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from vidlib.common import ROOT
 
 
 def _strip_js_comments(src):

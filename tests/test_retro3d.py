@@ -81,7 +81,8 @@ class TestLookRetro(unittest.TestCase):
         self.assertIn("vLit", fs)
         for f in ("main.js", "creatures.js", "props.js"):
             with open(os.path.join(ROOT, "engines", "three", f), encoding="utf-8") as fh:
-                self.assertNotIn("Math.random(", fh.read(), f)              # tất định: không ngẫu nhiên thật
+                code_only = re.sub(r"/\*.*?\*/|//[^\n]*", "", fh.read(), flags=re.S)
+                self.assertNotIn("Math.random(", code_only, f)          # tất định: không gọi Math.random thật
         q = src.split("const RETRO = ", 1)[1].split("})() : null;", 1)[0]
         self.assertIn("smoothstep(0., 2./lv", q)                        # đen tuyền không bị dither → nền vẫn #000
 

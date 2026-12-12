@@ -3,7 +3,7 @@ import os
 import re
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from vidlib.common import ROOT
 FORBIDDEN = re.compile(r"^\s*def\s+(_ease|ease_|_spring|smooth\b)", re.MULTILINE)
 EXCLUDED_SUFFIXES = (
     os.path.join("engines", "remotion", "src", "motion.ts"),
