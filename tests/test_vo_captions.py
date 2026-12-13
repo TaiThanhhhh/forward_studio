@@ -16,7 +16,7 @@ def _sb():
         shots.append({"vo": ln, "beat": ["hook", "setup", "escalate", "payoff"][i], "target_sec": 2.0,
                       "start_frame": "a", "action": "b"})
         shots.append({"vo": "", "beat": "escalate", "target_sec": 1.0, "start_frame": "a", "action": "b"})
-    return storyboard.normalize({"topic": "t", "shots": shots})
+    return storyboard.normalize({"topic": "t", "style": "forward", "shots": shots})
 
 
 class Syllables(unittest.TestCase):

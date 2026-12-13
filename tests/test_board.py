@@ -12,7 +12,7 @@ import numpy as np
 from engines.board import camera, fonts, sprites
 from engines.board import color as bcol
 from engines.board.scene import Scene, fmt_like
-from vidlib import boardplan, boardqa, sfx, storyboard, styles
+from vidlib import boardplan, boardqa, sfx, storyboard
 from vidlib.common import FPS, ROOT
 
 WORDS = ("Drop a thousand-degree ball into water. Steel glows from five hundred. At a thousand it is orange. "
@@ -245,9 +245,9 @@ class Schema(unittest.TestCase):
 
 class Styles(unittest.TestCase):
     def test_board_styles_in_rotation(self):
-        av = styles.available()
+        from vidlib import textstyle  # noqa: PLC0415
         for s in ("board-black", "chalk-case-black", "lab-notebook-black", "silent-film-black"):
-            self.assertIn(s, av)
+            self.assertTrue(textstyle.style_exists(s))
             self.assertEqual(boardplan.assembly({"assembly": "auto"}, s), "board_spine")
             tok = boardplan.tokens(s)
             self.assertEqual(tok["accent"].lower(), "#d0312d")

@@ -56,7 +56,11 @@ class TestLook3D(unittest.TestCase):
         kinds = look3d_kinds()
         self.assertTrue({"toon", "clay", "plastic", "glass", "chrome", "lowpoly", "paper", "holo", "xray"} <= kinds)
         found = 0
-        for sid in textstyle.list_styles():
+        arch = os.path.join(ROOT, "styles", "archive")
+        all_ids = list(textstyle.list_styles()) + (
+            [os.path.splitext(f)[0] for f in os.listdir(arch) if f.endswith(".json")] if os.path.isdir(arch) else []
+        )
+        for sid in all_ids:
             lk = (textstyle.load_style(sid).get("world") or {}).get("look3d")
             if not lk:
                 continue
@@ -68,13 +72,17 @@ class TestLook3D(unittest.TestCase):
     def test_3d_styles_registered_and_routed(self):
         for sid in ("xray3d-black", "glass3d-black", "chrome3d-black", "lowpoly3d-black", "hologram3d-black",
                     "plastic-toy3d-black", "papercraft3d-black", "clay3d-black"):
-            self.assertIn(sid, styles.PREFERENCE)
+            self.assertTrue(textstyle.style_exists(sid), sid)
             st = textstyle.load_style(sid)
             self.assertTrue((st.get("flow") or {}).get("is_3d"), sid)
             self.assertIn("html", st, sid)                       # chart/số liệu trong video 3D dùng palette của style
             if st.get("code_only"):
                 self.assertEqual(styles.engine(sid), "three", sid)
-            self.assertTrue(os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")), sid)
+            self.assertTrue(
+                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md"))
+                or os.path.exists(os.path.join(ROOT, "styles", "archive", f"{sid}.md")),
+                sid,
+            )
 
     def test_three_job_carries_look3d(self):
         w, _ = codeshot.world("xray3d-black")

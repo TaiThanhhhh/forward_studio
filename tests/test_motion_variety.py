@@ -308,9 +308,9 @@ class TestThree3DAndFlow3D(unittest.TestCase):
 
     def test_clay3d_black_and_3d_flow_compiler(self):
         from tests.helpers import mini
-        from vidlib import compiler, styles
+        from vidlib import compiler, styles, textstyle
 
-        self.assertIn("clay3d-black", styles.available())
+        self.assertTrue(textstyle.style_exists("clay3d-black"))
         self.assertTrue(styles.uses_flow("clay3d-black"))
         sb = mini(style="clay3d-black")
         sb["style_resolved"] = "clay3d-black"

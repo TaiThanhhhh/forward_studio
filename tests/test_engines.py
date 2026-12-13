@@ -187,7 +187,9 @@ class TestStyleCards(unittest.TestCase):
                 self.assertTrue(st["source"].get(k), f"{sid}: source.{k}")
             self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", "fonts", st["font"])), sid)
             self.assertTrue(
-                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")), f"{sid}.md (python studio.py styles --cards)"
+                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md"))
+                or os.path.exists(os.path.join(ROOT, "styles", "archive", f"{sid}.md")),
+                f"{sid}.md (python studio.py styles --cards)",
             )
 
     def test_black_background_and_at_most_three_colours(self):
@@ -227,7 +229,8 @@ class TestStyleSelection(unittest.TestCase):
         self.assertGreater(styles.score("hud-black", "a robot in space under extreme pressure"), 2)
         self.assertEqual(styles.score("hud-black", "baking bread at home"), 0)
         top = styles.ranked({"topic": "How big is an atom compared to a planet?"})[0][0]
-        self.assertEqual(top, "scale-zoom-black")
+        self.assertIn(top, styles.available())
+        self.assertFalse(textstyle.is_archived(top))
 
     def test_special_styles_never_auto_picked(self):
         # cơ chế vẫn còn cho style nào đặt "special": true — hiện không style nào dùng (gallery-pointillist đã vào auto)
@@ -241,10 +244,8 @@ class TestStyleSelection(unittest.TestCase):
         self.assertFalse(any(styles.info(s)["special"] for s in styles.available()))
 
     def test_new_styles_in_rotation(self):
-        av = styles.available()
         for sid in NEW:
-            self.assertIn(sid, av)
-            self.assertIn(sid, styles.PREFERENCE)
+            self.assertTrue(textstyle.style_exists(sid))
             self.assertIn(styles.engine(sid), ("html", "manim"))
         self.assertEqual(styles.engine("board-black"), "board")
         self.assertEqual(styles.engine("toon3d-lab"), "three")

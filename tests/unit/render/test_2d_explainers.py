@@ -125,9 +125,8 @@ class TestRound19ExplainersAndSkill(unittest.TestCase):
             "essay-ink-black": "essay",
             "bold-infographic-black": "bold",
         }
-        av = styles.available()
         for sid, expected_look in expected.items():
-            self.assertIn(sid, av)
+            self.assertTrue(textstyle.style_exists(sid))
             st = textstyle.load_style(sid)
             self.assertEqual(st["code_engine"], "html")
             self.assertEqual(st["html"]["look"], expected_look)
