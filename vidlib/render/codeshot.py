@@ -253,7 +253,11 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
     ids = [s["id"] for s in (sb or {}).get("shots", [])]
     shot_idx = ids.index(shot["id"]) if shot["id"] in ids else None
     index = [shot_idx + 1, len(ids)] if shot_idx is not None else None
-    params = shot["code"].get("params") or {}
+    params = dict(shot["code"].get("params") or {})
+    qa_arc = (sb or {}).get("question_arc") or {}
+    ans_sid = qa_arc.get("answer_shot")
+    if ans_sid and ans_sid in ids and shot_idx is not None and "accent_on" not in params:
+        params["accent_on"] = shot_idx >= ids.index(ans_sid)
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

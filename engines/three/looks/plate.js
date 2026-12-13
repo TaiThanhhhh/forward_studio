@@ -18,7 +18,7 @@ export const PLATE_SPEC = Object.freeze({
 export const PLATE_FRAGMENT_SHADER = `
 uniform sampler2D src, nd;
 uniform vec2 res;
-uniform float frameStep, hatchPx, uvNoiseAmp, depthW, risoOff, ringOn, flash;
+uniform float frameStep, hatchPx, uvNoiseAmp, depthW, risoOff, ringOn, accentOn, flash;
 uniform vec3 bgCol, ivoryCol, accentCol;
 varying vec2 vUv;
 
@@ -114,7 +114,7 @@ void main() {
   vec2 risoUv = clamp(uv + vec2(risoOff, -risoOff) * px, 0.001, 0.999);
   vec3 colR = max(texture2D(src, risoUv).rgb, 0.0);
   float warmness = colR.r - max(colR.g * 0.85, colR.b * 1.1);
-  float isAccent = smoothstep(0.22, 0.45, warmness);
+  float isAccent = smoothstep(0.22, 0.45, warmness) * accentOn;
   if (isAccent > 0.01 && !isBg) {
     vec2 cell = fract((uv * res) / max(hatchPx, 6.0)) - 0.5;
     float dotMask = 1.0 - smoothstep(0.22, 0.38, length(cell));
@@ -147,6 +147,7 @@ export function makePlatePass(THREE, rtColor, rtNd, W, H, opts = {}) {
     depthW: { value: Number(opts.depthWeight ?? PLATE_SPEC.depthWeight) },
     risoOff: { value: Number(opts.risoOffsetPx ?? PLATE_SPEC.risoOffsetPx) },
     ringOn: { value: opts.specimenRing !== false ? 1.0 : 0.0 },
+    accentOn: { value: opts.accentOn !== false ? 1.0 : 0.0 },
     flash: { value: 0.0 },
     bgCol: { value: new THREE.Color(opts.bgHex || PLATE_SPEC.bgHex) },
     ivoryCol: { value: new THREE.Color(opts.ivoryHex || PLATE_SPEC.ivoryHex) },
@@ -169,6 +170,9 @@ export function makePlatePass(THREE, rtColor, rtNd, W, H, opts = {}) {
       uniforms.flash.value = st.flash || 0.0;
       if (st.specimenRing !== undefined) {
         uniforms.ringOn.value = st.specimenRing ? 1.0 : 0.0;
+      }
+      if (st.accentOn !== undefined) {
+        uniforms.accentOn.value = st.accentOn ? 1.0 : 0.0;
       }
     },
   };

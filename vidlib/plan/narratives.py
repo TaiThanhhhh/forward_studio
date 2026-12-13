@@ -137,11 +137,17 @@ def block(nid):
         shapes = "\n".join(f"  - `{k}` — {v['shape']}" for k, v in config()["narratives"].items())
         return ("**Narrative shape** — pick the ONE that fits the idea best and write its id in `\"narrative\"` "
                 "(never force every video into the same template):\n" + shapes)
+    qa_map = d.get("question_arc_map") or {}
+    qa_lines = (
+        f"\n  - Question arc: wrong_guess = {qa_map.get('wrong_guess', 'Shot 2–3')} · "
+        f"micro = {qa_map.get('micro', 'every 5–8s')} · "
+        f"answer_shot = {qa_map.get('answer_shot', '65–85% duration')}"
+    ) if qa_map else ""
     return (f"**NARRATIVE SHAPE FOR THIS VIDEO:** `{nid}` — write `\"narrative\": \"{nid}\"`. The channel rotates shapes "
             "per video so no two videos in a row tell the story the same way — follow THIS one"
             + (":\n" if nid == "classic" else ", not the classic hook → escalate → payoff arc:\n")
             +
-            f"  - {d['shape']}\n  - Visuals that carry it: {d['visual']}")
+            f"  - {d['shape']}\n  - Visuals that carry it: {d['visual']}{qa_lines}")
 
 
 # ---------------------------------------------------------------------------

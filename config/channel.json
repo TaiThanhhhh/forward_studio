@@ -402,6 +402,7 @@
       "hook",
       "cast",
       "retention_script",
+      "question_arc",
       "video_brightness",
       "dead_air"
     ],

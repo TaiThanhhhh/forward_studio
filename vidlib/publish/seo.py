@@ -254,7 +254,7 @@ def checks(sb):
     caps = [w for w in re.findall(r"\b[A-Z]{3,}\b", title) if w not in {"DNA", "NASA", "USA", "CPU", "GPU", "API", "WHO"}]
     aud, _ = brand_hits(sb)
     has_claims = bool(sb.get("claims"))
-    return [
+    rows = [
         ("có từ khoá chính (publish.primary_keyword)", explicit,
          f"đang suy ra: \"{kw}\" — ghi rõ cụm người ta thật sự gõ tìm"),
         (f"từ khoá trong {lim} ký tự đầu tiêu đề", covers(kw, title[:lim]), f"đưa \"{kw}\" lên đầu tiêu đề: {title!r}"),
@@ -269,6 +269,29 @@ def checks(sb):
         ("mô tả có nguồn", (not has_claims) or "source" in desc.lower(),
          "tool tự thêm dòng 'Sources: …' khi upload — vẫn nên viết vào mô tả"),
     ]
+    tt_q = str((pub.get("tiktok") or {}).get("search_query") or "").strip()
+    if tt_q:
+        shots = [s for s in (sb.get("shots") or []) if isinstance(s, dict)]
+        first_vo = str(shots[0].get("vo") or "") if shots else ""
+        onscreen_3s = []
+        acc_t = 0.0
+        for s in shots:
+            if acc_t > 3.0:
+                break
+            tfx = s.get("text_fx") or []
+            if isinstance(tfx, dict):
+                tfx = [tfx]
+            for ev in tfx:
+                if isinstance(ev, dict) and ev.get("text"):
+                    onscreen_3s.append(str(ev["text"]))
+            acc_t += float(s.get("target_sec") or 2.5)
+        ok_tt = covers(tt_q, first_vo, 0.5) and covers(tt_q, " ".join(onscreen_3s), 0.5)
+        rows.append((
+            "TikTok search_query trong câu đầu & chữ 3s đầu",
+            ok_tt,
+            f"đưa từ khoá \"{tt_q}\" vào VO câu đầu và chữ trên hình 3 giây đầu",
+        ))
+    return rows
 
 
 def score(sb):

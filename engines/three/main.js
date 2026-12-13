@@ -36,7 +36,11 @@ renderer.toneMapping = THREE.NoToneMapping;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
 const rx = (a) => a * Math.PI / 180;
-const C = (k) => (ST.colors && ST.colors[k]) || k;
+const ACCENT_ON = !JOB.params || JOB.params.accent_on !== false;
+const C = (k) => {
+  if (!ACCENT_ON && (k === 'accent' || k === 'hot' || k === 'a')) return '#C8CED8';
+  return (ST.colors && ST.colors[k]) || k;
+};
 
 // ---------- look 3D (styles/<id>.json → world.look3d): chất liệu + hậu kỳ cho CẢ cảnh ----------
 // Chuỗi ("clay") hoặc object ({"kind": "clay", "rough": 0.8, "bloom": 0.3, …}) ghi đè từng tham số của preset.
@@ -463,7 +467,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     if (grain > 0.) c *= 1. + (hash(grainQ > .5 ? floor(vUv*grainRes) + .5 : vUv*res) - .5)*grain*5.;   // hạt nhân theo độ sáng: nền đen vẫn đen tuyền
     gl_FragColor = vec4(c,1.); }` }));
 const dofU = { src: { value: rtInk.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, focus: { value: 5 }, cinf: { value: 0 }, near: { value: 1 } };
-const PLATE_PASS = LK.plate ? makePlatePass(THREE, rtColor, rtNd, W, H, LK) : null;
+const PLATE_PASS = LK.plate ? makePlatePass(THREE, rtColor, rtNd, W, H, { ...LK, accentOn: ACCENT_ON }) : null;
 const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   fragmentShader: `uniform sampler2D src, nd; uniform vec2 res; uniform float focus, cinf, near; varying vec2 vUv;
   float depthAt(vec2 uv){ float d = texture2D(nd, uv).a; return d <= 0. ? 400. : d; }

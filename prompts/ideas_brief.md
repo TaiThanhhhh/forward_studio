@@ -16,6 +16,7 @@ Give exactly **10** ideas. What makes an idea great for this format:
 - **A violated expectation you can SHOW in the first 2 seconds** (round 27 research: demo first, explain after).
   Start from a belief most viewers hold, then let the picture break it. If the surprise only exists in words,
   drop the idea. The cover word is the topic noun the viewer would type (RAIN, CATS, GPS) plus ≤ 3 more words.
+- **Every idea MUST include `question` (the specific visual question), `answer` (the real mechanism/reveal), and `wrong_guess` (the intuitive belief most viewers hold that the video overturns).** Drop any idea that has no natural `wrong_guess`.
 - Can be drawn as flat 2D on black (code engine: realistic people, detailed props, night backdrops) — glasses, balls,
   scales, gauges, organs, muscle fibers, blood cells, chips, screens.
 - Follow the topic mix in the identity block across the 10 ideas, and aim each idea at about 30 seconds: one belief,
@@ -39,6 +40,9 @@ Give exactly **10** ideas. What makes an idea great for this format:
 Return ONLY valid JSON (no prose, no ```):
 {{"theme": "{theme}", "ideas": [
   {{"title": "5–8 word curiosity title",
+    "question": "Specific visual question (<= 12 words)",
+    "wrong_guess": "Intuitive belief most viewers guess first",
+    "answer": "Real mechanism/answer revealed at 65-85%",
     "hook": "First spoken sentence: a paradox stated as fact (no question)",
     "twist": "The ironic payoff that ends the video, one line",
     "visual": ["2–3 big visual moments (a collapse, a reveal, a chase)"],
