@@ -1,13 +1,13 @@
 {
-  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (Mục 5.1 & 8.2 — Bản khắc sáng).",
-  "signature_style": "plate-night",
-  "fallback_style": "cinema3d-night",
+  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt cinema3d-night ngày 14/12/2026).",
+  "signature_style": "cinema3d-night",
+  "fallback_style": "plate-night",
   "colors": {
-    "bg": "#06070A",
-    "ink": "#F2EDE0",
-    "accent": "#FF6B2B",
+    "bg": "#000000",
+    "ink": "#F2F4F8",
+    "accent": "#F2A33A",
     "warning": "#FF3B30",
-    "muted": "#8B8880"
+    "muted": "#9FB4FF"
   },
   "fonts": {
     "title": "SpaceGrotesk-Bold.ttf",

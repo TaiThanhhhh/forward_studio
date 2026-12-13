@@ -15,8 +15,8 @@ class PlateNightLookTests(unittest.TestCase):
         self.assertTrue(os.path.exists(path))
         with open(path, encoding="utf-8") as fh:
             ms = json.load(fh)
-        self.assertEqual(ms["signature_style"], "plate-night")
-        self.assertEqual(ms["fallback_style"], "cinema3d-night")
+        self.assertEqual(ms["signature_style"], "cinema3d-night")
+        self.assertEqual(ms["fallback_style"], "plate-night")
         self.assertLessEqual(len(ms["transitions"]), 3)
         self.assertGreaterEqual(ms["plate"]["hatch_period_px"], 6.0)
         self.assertEqual(ms["plate"]["boil_every_frames"], 2)
