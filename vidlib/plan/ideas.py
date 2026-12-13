@@ -50,15 +50,41 @@ def _performance():
     return analytics.brief_block()
 
 
-def validate(data):
+QUESTION_ARC_KEYS = ("question", "answer", "wrong_guess")
+
+
+def question_arc_errors(it):
+    """Kiểm 3 trường bắt buộc (question, answer, wrong_guess) cho một ý tưởng mới."""
+    return [f"thiếu '{k}'" for k in QUESTION_ARC_KEYS if not str((it or {}).get(k) or "").strip()]
+
+
+def filter_question_arc(ideas_list):
+    """Giữ các ý tưởng đủ (question, answer, wrong_guess), trả về (hợp_lệ, bị_loại)."""
+    kept, dropped = [], []
+    for it in ideas_list or []:
+        errs = question_arc_errors(it)
+        if errs:
+            dropped.append((it, errs))
+        else:
+            kept.append(it)
+    return kept, dropped
+
+
+def validate(data, require_question_arc=False):
     errs = []
     ideas = data.get("ideas") or []
     if len(ideas) != 10:
         errs.append(f"cần đúng 10 ý tưởng (có {len(ideas)}).")
+    any_qa = require_question_arc or any(
+        any(k in (it or {}) for k in QUESTION_ARC_KEYS) for it in ideas
+    )
     for k, it in enumerate(ideas, 1):
         for key in ("title", "hook", "twist", "visual", "truth"):
             if not it.get(key):
                 errs.append(f"#{k}: thiếu '{key}'.")
+        if any_qa:
+            for e in question_arc_errors(it):
+                errs.append(f"#{k}: {e} (bắt buộc cho vòng câu hỏi).")
         if it.get("truth") not in TRUTH:
             errs.append(f"#{k}: truth phải là {' / '.join(TRUTH)}.")
         if it.get("hook", "").rstrip().endswith("?"):

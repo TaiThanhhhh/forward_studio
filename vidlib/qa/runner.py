@@ -44,6 +44,8 @@ LABEL_PREFIX_TO_ID = (
     ("hook", "hook"),
     ("diễn viên", "cast"),
     ("kịch bản giữ chân", "retention_script"),
+    ("vòng câu hỏi", "question_arc"),
+    ("màu đáp án", "accent_reveal"),
     ("độ sáng video", "video_brightness"),
     ("đoạn chết", "dead_air"),
     ("ánh sáng & tách viền", "lightcheck"),
@@ -183,6 +185,9 @@ def run_all(run_obj):
     checks.update(retention.checks(run_obj.csb, run_obj.slug, info["duration"]))
     checks["hook ↔ bìa có hình (không phải nền trống)"] = retention.cover_image_check(
         run_obj.csb, getattr(run_obj, "thumbs", []))
+    from .checks.question_arc import check_question_arc  # noqa: PLC0415
+    qa_arc = check_question_arc(run_obj.csb, vo=run_obj.vo, tl=run_obj.tl)
+    checks[qa_arc.label_vi] = (qa_arc.value, qa_arc.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

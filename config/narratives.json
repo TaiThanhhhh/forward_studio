@@ -9,7 +9,12 @@
       "tags": [],
       "strong": [],
       "moves": [],
-      "base": 0.4
+      "base": 0.4,
+      "question_arc_map": {
+        "wrong_guess": "Shot 2 (setup shows the intuitive guess and immediately tests it)",
+        "micro": "Every 5-8s across escalate shots (each micro-answer opens the next 'but why?')",
+        "answer_shot": "Payoff shot at 65-85% duration (visual event reveals the real mechanism)"
+      }
     },
     "countdown": {
       "name": "Đếm ngược top N",
@@ -17,7 +22,12 @@
       "visual": "Every item opens on its number: `kicker: \"#5\"` (code day: `counter` with layout `giant`, `fact` with layout `stamp`, or a `scene` acting the item out; Flow day: a text_fx `#5` badge). The items must look different from each other — never the same card five times.",
       "tags": ["things", "ways", "reasons", "signs", "effects", "mistakes", "symptoms", "top", "worst", "habits", "facts", "dangers", "rules"],
       "strong": ["^\\s*(\\d+|three|four|five|six|seven)\\s+(things|ways|reasons|signs|effects|mistakes|facts|rules|dangers)\\b", "\\btop\\s+\\d+\\b"],
-      "moves": ["pan_d", "spin", "pan_u"]
+      "moves": ["pan_d", "spin", "pan_u"],
+      "question_arc_map": {
+        "wrong_guess": "Item #4/#3 (what people assume is #1 turns out to be minor)",
+        "micro": "Each countdown item closes one effect and teases why #1 is stranger (every 5-8s)",
+        "answer_shot": "Item #1 at 65-85% duration (the decisive visual reveal)"
+      }
     },
     "timeline": {
       "name": "Theo đồng hồ (từng phút / từng giờ)",
@@ -25,7 +35,12 @@
       "visual": "Use persistent top-level `story_hud` (clock/temp/bpm) across every shot alongside `xray_cutaway`, `graph`, or 3D `dolly_zoom` as the clock visibly advances. Flow day: a text_fx time stamp on every stage.",
       "tags": ["minute", "hour", "day", "week", "year", "without", "stop", "quit", "after", "long", "sleep", "fast", "fasting", "marathon", "run", "hold", "awake", "forever", "age"],
       "strong": ["\\b(second|minute|hour|day|week|year)s?\\s+by\\s+(second|minute|hour|day|week|year)\\b", "\\bafter\\s+(\\d+|one|two|three|ten|a hundred)\\s+(seconds|minutes|hours|days|weeks|years)\\b", "\\bfor\\s+(\\d+|a|one|two|three|ten)\\s+(hours|days|weeks|months|years)\\b"],
-      "moves": ["pan_r"]
+      "moves": ["pan_r"],
+      "question_arc_map": {
+        "wrong_guess": "First time jump (Shot 2: what viewers expect to happen first fails)",
+        "micro": "Each clock jump closes one symptom and asks what fails next (every 5-8s)",
+        "answer_shot": "Final clock stop at 65-85% duration (breaking-point visual event)"
+      }
     },
     "myth_fact": {
       "name": "Lật tẩy hiểu lầm (myth vs fact)",
@@ -33,7 +48,12 @@
       "visual": "Make every verdict visible: `dossier` with `stamp` (BUSTED / VERIFIED), `hero_stat`, `xray_cutaway` for the real mechanism, `compare` with layout `split`, or 3D `low_hero`. Flow day: text_fx stamps MYTH / FACT over the test.",
       "tags": ["myth", "really", "true", "actually", "believe", "safe", "dangerous", "healthy", "bad", "should", "need", "lie", "wrong", "fake", "real"],
       "strong": ["\\bmyths?\\b", "\\b(is|are) it (true|safe|bad|real)\\b", "\\bactually\\b"],
-      "moves": ["spin", "pan_r", "pan_l"]
+      "moves": ["spin", "pan_r", "pan_l"],
+      "question_arc_map": {
+        "wrong_guess": "Shot 2 (the common myth enacted and busted via tape_stop + counter-evidence)",
+        "micro": "Each round closes one clue and opens the deeper physical cause (every 5-8s)",
+        "answer_shot": "Real mechanism shot at 65-85% duration (verified visual payoff)"
+      }
     },
     "escalation": {
       "name": "Phóng đại ×10 mỗi bước",
@@ -41,7 +61,12 @@
       "visual": "Each step must feel like a jump in scale: a `scale` beat, `counter` with layout `bar`, a `scene` with more and more copies of the object; the one-take camera dives into the object between steps. Flow day: identical framing, more and more of the object each clip.",
       "tags": ["bigger", "more", "huge", "giant", "tiny", "size", "speed", "faster", "scale", "much", "many", "million", "billion", "times", "earth", "sun", "planet", "weight", "heavy", "small", "big", "every"],
       "strong": ["\\b(10|ten|100|hundred|thousand|million|billion)\\s*(x|×|times)\\b", "\\btimes (bigger|faster|heavier|more|hotter|smaller)\\b", "\\bscaled? (up|down)\\b"],
-      "moves": ["dive", "pan_r", "push_through", "pan_d", "spiral"]
+      "moves": ["dive", "pan_r", "push_through", "pan_d", "spiral"],
+      "question_arc_map": {
+        "wrong_guess": "10x step (Shot 2: naive linear scaling assumption breaks down)",
+        "micro": "Each 10x jump closes the current regime and asks what breaks at the next order (every 5-8s)",
+        "answer_shot": "Hard physical limit / breaking point at 65-85% duration"
+      }
     },
     "journey": {
       "name": "Hành trình của một vật",
@@ -49,7 +74,12 @@
       "visual": "The traveller is the SAME object in every shot (same icon or actor) moving through changing surroundings: a `scene` with the object as the actor moving along `keys`, `process` with layout `path`, `callout` labelling where it is now. Flow day: the same object in every start frame (ingredients).",
       "tags": ["inside", "through", "body", "travel", "journey", "path", "blood", "cell", "stomach", "swallow", "drink", "eat", "digest", "light", "signal", "trip", "where", "water", "food"],
       "strong": ["\\bwhere does\\b", "\\bjourney\\b", "\\binside (your|the|a)\\b", "\\bthrough (your|the|a)\\b"],
-      "moves": ["pan_d", "diag", "dive", "truck_parallax"]
+      "moves": ["pan_d", "diag", "dive", "truck_parallax"],
+      "question_arc_map": {
+        "wrong_guess": "Stop 1 (Shot 2: where people assume the traveller goes turns out wrong)",
+        "micro": "Each stop closes the current organ/stage and opens the next barrier (every 5-8s)",
+        "answer_shot": "Final destination at 65-85% duration (measured transformation)"
+      }
     },
     "versus": {
       "name": "Đối đầu A vs B",
@@ -57,15 +87,25 @@
       "visual": "Keep both contenders on screen together: `compare` with layout `split` or `balance`, a `scene` with both actors racing, the running score in the `kicker` (\"ROUND 2 · 1–0\"). Flow day: mirror-composed frames, contender A always on the left.",
       "tags": ["vs", "versus", "better", "worse", "which", "compare", "than", "against", "fight", "race", "stronger", "faster", "win", "beat"],
       "strong": ["\\bvs\\.?\\b", "\\bversus\\b", "\\bwhich is (better|worse|faster|stronger|safer)\\b", "\\b(beat|beats|against)\\b"],
-      "moves": ["pan_r", "pan_l"]
+      "moves": ["pan_r", "pan_l"],
+      "question_arc_map": {
+        "wrong_guess": "Round 1 (Shot 2: the crowd favorite leads early on the obvious metric)",
+        "micro": "Each round closes a measurable test and opens the tie-breaker constraint (every 5-8s)",
+        "answer_shot": "Decisive upset round at 65-85% duration (winner revealed visually)"
+      }
     },
     "rewind": {
       "name": "Mở bằng kết cục rồi tua lại",
-      "shape": "Rewind: open on the final outcome — the most extreme moment — as the hook. Then rewind to zero ('Let's go back.') and walk forward fast through three or four stages that explain how it got there. The payoff catches up with the opening image; the twist reveals the detail the opening hid.",
-      "visual": "Shot 1 and the payoff show the SAME image (the payoff with more context). Mark the rewind visibly: a `title` with kicker \"REWIND\" or a `scene` played backwards (keys reversed), then forward stages with step kickers. Flow day: the payoff clip reuses the hook's start frame.",
+      "shape": "Rewind: open with a 0.3–0.5 s flash of the answer event (NO answer text revealed!) as the hook. Then rewind to zero ('Let's go back.') and walk forward fast through stages that explain how it got there. The payoff catches up with the opening flash; the twist reveals the hidden detail.",
+      "visual": "Shot 1 flashes 0.3–0.5 s of the climax event without answer text, then visibly rewinds (`REWIND` kicker or reversed keys) before stepping forward. Payoff replays the full event with the answer revealed.",
       "tags": ["explode", "collapse", "die", "break", "crash", "end", "fall", "destroy", "burn", "melt", "freeze", "disappear", "faint", "pass"],
       "strong": [],
-      "moves": ["pull", "pan_r", "pan_d", "whip_rot"]
+      "moves": ["pull", "pan_r", "pan_d", "whip_rot"],
+      "question_arc_map": {
+        "wrong_guess": "Shot 2 after rewind (the obvious culprit viewers blame first is ruled out)",
+        "micro": "Each forward step closes one precursor and asks what triggered the next (every 5-8s)",
+        "answer_shot": "Climax catch-up at 65-85% duration (replays the 0.3-0.5s opening flash with full cause)"
+      }
     },
     "chain_reaction": {
       "name": "Phản ứng dây chuyền (domino)",
@@ -73,7 +113,12 @@
       "visual": "Show causality on screen: a `scene` with `arrows` from one actor to the next, `process` with layout `path`; every new shot starts from the last object of the previous one (the one-take camera carries it across). Flow day: each clip's start frame is the previous clip's end state.",
       "tags": ["chain", "domino", "cause", "trigger", "remove", "disappear", "suddenly", "collapse", "ecosystem", "grid", "internet", "stopped", "vanish", "spread"],
       "strong": ["\\bchain reaction\\b", "\\bdomino\\b", "\\b(disappeared|vanished|stopped) (overnight|tomorrow|forever)\\b"],
-      "moves": ["pan_r", "diag", "pan_d", "truck_parallax"]
+      "moves": ["pan_r", "diag", "pan_d", "truck_parallax"],
+      "question_arc_map": {
+        "wrong_guess": "Domino 1 (Shot 2: viewers think the chain stops at the first link, but it cascades)",
+        "micro": "Each domino closes one failure and opens the next cascade (every 5-8s)",
+        "answer_shot": "Tipping-point collapse at 65-85% duration"
+      }
     },
     "mystery": {
       "name": "Bí ẩn có lời giải",
@@ -81,7 +126,12 @@
       "visual": "Archival clues and close-ups: `dossier` cards with highlighted evidence, `xray_cutaway` for the hidden mechanism, 3D `low_hero` spotlight reveals. Flow day: macro close-ups, one clue per clip.",
       "tags": ["why", "mystery", "strange", "weird", "impossible", "secret", "hidden", "nobody", "unknown", "paradox", "how"],
       "strong": ["^\\s*why\\b", "\\bmystery\\b", "\\bnobody knows\\b"],
-      "moves": ["dive", "pan_r", "pull", "pan_d", "rack", "push_through"]
+      "moves": ["dive", "pan_r", "pull", "pan_d", "rack", "push_through"],
+      "question_arc_map": {
+        "wrong_guess": "Shot 2 (the intuitive explanation viewers guess is disproved on screen)",
+        "micro": "Each clue closes one suspect and opens the next physical clue (every 5-8s)",
+        "answer_shot": "Mechanism reveal at 65-85% duration (the real cause proven visually)"
+      }
     }
   }
 }

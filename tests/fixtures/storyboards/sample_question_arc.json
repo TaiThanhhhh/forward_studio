@@ -1,0 +1,124 @@
+{
+  "slug": "why-easy-runs-make-your-heart-rate-climb",
+  "topic": "Why does your heart rate climb on an easy run even when your pace never changes?",
+  "title": "Why Your Heart Rate Climbs at the Same Easy Pace",
+  "series": "running_body",
+  "hook": "Your pace stays flat, yet your heart races faster every mile.",
+  "truth": "True",
+  "universe": "A",
+  "style": "cinema3d-night",
+  "voice": "auto",
+  "narrative": "mystery",
+  "length_profile": "short",
+  "captions": "studio_clean",
+  "question_arc": {
+    "question": "Why does your heart beat faster at the exact same pace?",
+    "wrong_guess": "Most runners think their legs are simply running out of fuel.",
+    "micro": [
+      {
+        "shot": "C02",
+        "closes": "Legs still have plenty of glycogen at minute twenty.",
+        "opens": "So if fuel isn't missing, what is actually shrinking inside you?"
+      },
+      {
+        "shot": "C03",
+        "closes": "Sweat pulls water straight out of your bloodstream.",
+        "opens": "Wait — why would less fluid force your heart to speed up?"
+      },
+      {
+        "shot": "C04",
+        "closes": "Blood also diverts to your skin to dump heat, leaving the core short.",
+        "opens": "How much less blood enters the heart on every single beat?"
+      }
+    ],
+    "answer_shot": "C05",
+    "answer_keywords": ["stroke volume", "cardiac drift"],
+    "bonus": "Two hundred milliliters of water early can cut that late-run spike in half."
+  },
+  "outro": {
+    "mode": "loop",
+    "bridge_frames": 8
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "target_sec": 2.4,
+      "vo": "Why does your heart beat faster at the exact same easy pace?",
+      "text_fx": [{"text": "SAME PACE, FASTER HEART?", "at": 0.0, "dur": 2.2}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "runner", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "target_sec": 5.6,
+      "vo": "Most runners blame tired legs or empty fuel. But at minute twenty, your muscles still hold eighty percent of their glycogen.",
+      "text_fx": [{"text": "80% FUEL LEFT", "at": 0.5, "dur": 2.0}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "gauge", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "target_sec": 6.0,
+      "vo": "Instead, watch your sweat. Every drop pulls water straight out of your plasma, making your blood thicker.",
+      "text_fx": [{"text": "BLOOD LOSES WATER", "at": 0.4, "dur": 2.0}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "drop", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "target_sec": 6.0,
+      "vo": "At the same time, warm blood floods your skin to cool you down — so less blood returns to the heart.",
+      "text_fx": [{"text": "BLOOD SHIFTS TO SKIN", "at": 0.4, "dur": 2.0}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "flow", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    },
+    {
+      "id": "C05",
+      "beat": "payoff",
+      "target_sec": 6.0,
+      "vo": "That shrinks stroke volume by twelve percent. To keep oxygen flowing, cardiac drift forces your heart rate up fifteen beats.",
+      "text_fx": [{"text": "-12% STROKE VOLUME", "at": 0.3, "dur": 2.4}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "heart", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    },
+    {
+      "id": "C06",
+      "beat": "twist",
+      "target_sec": 4.0,
+      "vo": "Two hundred milliliters of water early can cut that late-run spike in half — which explains...",
+      "text_fx": [{"text": "200 ML EARLY", "at": 0.3, "dur": 2.0}],
+      "mode": "code",
+      "code": {"scene": "stage", "params": {"props": [{"id": "cup", "type": "bulb", "at": [0, 0.5, 0]}]}}
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {"id": "T1", "archetype": "big_number", "text": "+15 BPM SAME PACE", "emotion": "curiosity", "why": "Shows heart spike at flat pace"}
+    ]
+  },
+  "publish": {
+    "primary_keyword": "heart rate climbs easy run",
+    "youtube_shorts": {
+      "titles": [
+        "Why Your Heart Rate Climbs on an Easy Run",
+        "Same Easy Pace, Fifteen Beats Faster",
+        "Your Heart Speeds Up When Your Pace Does Not"
+      ],
+      "title_angles": ["search", "number", "curiosity"],
+      "description": "Why does your heart rate climb on an easy run when your pace never changes? Sweat and skin cooling quietly shrink the blood returning each beat. Sources: Coyle & Gonzalez-Alonso (2001).",
+      "hashtags": ["Running", "HeartRate", "Science"],
+      "tags": ["heart rate easy run", "running science", "marathon training"],
+      "pinned_comment": "At what kilometer does your watch heart rate usually start creeping up on an easy run?"
+    },
+    "tiktok": {
+      "caption": "Why does your heart rate climb at the exact same easy pace? Watch what sweat does to your blood.",
+      "hashtags": ["runtok", "runningtips", "science"],
+      "search_query": "heart rate easy pace",
+      "comment_hook": "Does your HR creep up after 20 minutes?"
+    }
+  }
+}

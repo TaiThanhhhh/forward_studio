@@ -377,6 +377,30 @@ def validate(sb):
         from .. import identity  # noqa: PLC0415
         if identity.series_list() and not identity.series(sb["series"]):
             warns.append(f"series '{sb['series']}' không có trong channel.json → identity.series.")
+    if "question_arc" in sb and sb["question_arc"] is not None:
+        qa_obj = sb["question_arc"]
+        if not isinstance(qa_obj, dict):
+            errs.append("question_arc phải là object JSON.")
+        else:
+            for k in ("question", "wrong_guess", "answer_shot", "bonus"):
+                if k in qa_obj and qa_obj[k] is not None and not isinstance(qa_obj[k], str):
+                    errs.append(f"question_arc.{k} phải là chuỗi.")
+            if qa_obj.get("answer_shot") and qa_obj["answer_shot"] not in by_id:
+                errs.append(f"question_arc.answer_shot '{qa_obj['answer_shot']}' không có trong danh sách shots.")
+            if "micro" in qa_obj and qa_obj["micro"] is not None:
+                if not isinstance(qa_obj["micro"], list):
+                    errs.append("question_arc.micro phải là mảng object {shot, closes, opens}.")
+                else:
+                    for i, m in enumerate(qa_obj["micro"]):
+                        if not isinstance(m, dict) or not m.get("shot"):
+                            errs.append(f"question_arc.micro[{i}] phải là object có 'shot'.")
+                        elif m["shot"] not in by_id:
+                            errs.append(f"question_arc.micro[{i}].shot '{m['shot']}' không có trong shots.")
+            if "answer_keywords" in qa_obj and qa_obj["answer_keywords"] is not None:
+                if not isinstance(qa_obj["answer_keywords"], list) or not all(
+                    isinstance(x, str) for x in qa_obj["answer_keywords"]
+                ):
+                    errs.append("question_arc.answer_keywords phải là mảng chuỗi.")
     return errs, warns
 
 

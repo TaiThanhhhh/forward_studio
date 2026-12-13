@@ -15,6 +15,22 @@
   "length_profile": "short",
   "captions": "studio_clean",
   "hook_variants": [],
+  "question_arc": {
+    "question": "Specific visual question answered by the video (<= 12 words)",
+    "wrong_guess": "Intuitive belief most viewers hold that shots 2-3 overturn",
+    "micro": [
+      {
+        "shot": "C01",
+        "closes": "Small answer closing the previous beat",
+        "opens": "Next curiosity question pulling into the next beat"
+      }
+    ],
+    "answer_shot": "C02",
+    "answer_keywords": [
+      "keyword that would spoil the main answer if shown early"
+    ],
+    "bonus": "One surprising bonus line after the main answer (<= 16 words)"
+  },
   "story_hud": {
     "kind": "temp",
     "label": "CORE TEMP",

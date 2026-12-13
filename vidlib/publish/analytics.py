@@ -523,15 +523,31 @@ def load_manual_stayed(path=None):
     return load_json(p, {}) if os.path.exists(p) else {}
 
 
-def merge_manual_stayed(videos, manual=None):
-    """Gộp tỉ lệ 'Stayed to watch' nhập tay từ Studio vào danh sách video của analytics."""
+def merge_manual_stayed(videos, manual=None, platform=None):
+    """Gộp số liệu nhập tay từ Studio (`reports/manual_stayed.json`) cho YouTube hoặc TikTok.
+
+    Hỗ trợ trường `platform` ("youtube" | "tiktok"), YouTube `stayed_to_watch`,
+    và TikTok `avg_watch_s`, `full_watch_pct`.
+    """
     m = load_manual_stayed() if manual is None else manual
     if not m:
         return videos
     for v in videos or []:
         rec = m.get(v.get("id")) or m.get(v.get("slug"))
         if isinstance(rec, (int, float)):
-            v["stayed_to_watch"] = float(rec)
-        elif isinstance(rec, dict) and rec.get("stayed_to_watch") is not None:
+            if platform in (None, "youtube"):
+                v["stayed_to_watch"] = float(rec)
+            continue
+        if not isinstance(rec, dict):
+            continue
+        rec_plat = rec.get("platform") or "youtube"
+        if platform and rec_plat != platform:
+            continue
+        v["platform"] = rec_plat
+        if rec.get("stayed_to_watch") is not None:
             v["stayed_to_watch"] = float(rec["stayed_to_watch"])
+        if rec.get("avg_watch_s") is not None:
+            v["avg_watch_s"] = float(rec["avg_watch_s"])
+        if rec.get("full_watch_pct") is not None:
+            v["full_watch_pct"] = float(rec["full_watch_pct"])
     return videos

@@ -106,3 +106,25 @@ def interpolate_story_hud(sb, tl, shot, seg):
                 out["from"] = round(va + (vb - va) * p0, max(dec, 2))
                 out["to"] = round(va + (vb - va) * p1, max(dec, 2))
     return out
+
+
+def question_hud_for_shot(sb, shot_idx):
+    """Part D (question_arc) — nhãn câu hỏi nhỏ ở phía trên từ giây 1 tới shot đáp án;
+    tại shot đáp án đóng dấu đáp án bằng màu accent. Trả về None nếu storyboard không có question_arc.
+    """
+    qa_arc = (sb or {}).get("question_arc") or {}
+    q = str(qa_arc.get("question") or "").strip()
+    if not q:
+        return None
+    shots = (sb or {}).get("shots") or []
+    ids = [s.get("id") for s in shots if isinstance(s, dict)]
+    ans_sid = qa_arc.get("answer_shot")
+    ans_idx = ids.index(ans_sid) if ans_sid in ids else len(ids) - 1
+    if shot_idx < ans_idx:
+        return {
+            "mode": "question", "label": "QUESTION", "text": q,
+            "role": "muted", "start_sec": 1.0 if shot_idx == 0 else 0.0,
+        }
+    ans_kws = qa_arc.get("answer_keywords") or []
+    stamp = str(ans_kws[0]).upper() if ans_kws else "ANSWER"
+    return {"mode": "answer", "label": "ANSWER", "text": stamp, "role": "accent", "start_sec": 0.0}
