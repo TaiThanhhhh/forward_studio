@@ -32,8 +32,8 @@ def decode_audio_48k(src_path, sr=48000):
     return arr[:n].reshape(-1, 2).copy()
 
 
-def trim_and_normalize(stereo, silence_db=-45.0, peak_dbtp=-1.0, gain_db=0.0):
-    """Cắt khoảng lặng đầu/cuối dưới `silence_db` rồi chuẩn hoá đỉnh về `peak_dbtp` + `gain_db`."""
+def trim_and_normalize(stereo, silence_db=-45.0, peak_dbtp=-1.0, gain_db=0.0, max_sec=None, sr=48000):
+    """Cắt khoảng lặng đầu/cuối dưới `silence_db`, cắt mượt nếu vượt `max_sec`, chuẩn hoá đỉnh về `peak_dbtp` + `gain_db`."""
     if stereo.size == 0:
         return stereo
     amp = np.max(np.abs(stereo), axis=1)
@@ -41,6 +41,12 @@ def trim_and_normalize(stereo, silence_db=-45.0, peak_dbtp=-1.0, gain_db=0.0):
     nz = np.where(amp > thr)[0]
     if len(nz) > 0:
         stereo = stereo[int(nz[0]) : int(nz[-1]) + 1]
+    if max_sec and len(stereo) > int(max_sec * sr):
+        cap = int(max_sec * sr)
+        stereo = stereo[:cap].copy()
+        fade = min(int(0.18 * sr), cap // 4)
+        if fade > 1:
+            stereo[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:, None]
     peak = float(np.max(np.abs(stereo))) if stereo.size else 0.0
     if peak > 1e-8:
         target = 10.0 ** ((peak_dbtp + gain_db) / 20.0)
@@ -97,7 +103,8 @@ def run_import(config_path=None, ledger_path=None, dry_run=False):
             continue
         audio = decode_audio_48k(src_abs, sr=sr)
         audio = trim_and_normalize(
-            audio, silence_db=silence_db, peak_dbtp=peak_dbtp, gain_db=float(spec.get("gain_db", 0.0)),
+            audio, silence_db=silence_db, peak_dbtp=peak_dbtp,
+            gain_db=float(spec.get("gain_db", 0.0)), max_sec=spec.get("max_sec"), sr=sr,
         )
         write_wav(out_abs, audio, sr=sr)
         upsert_ledger(ledger_path, cue, rel_out, spec)

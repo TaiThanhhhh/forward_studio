@@ -348,6 +348,198 @@
       "license": "Remotion License (miễn phí cá nhân / tổ chức ≤ 3 người; công ty > 3 người cần license trả phí)",
       "commercial": "decision:remotion_license",
       "note": "chờ chủ kênh xác nhận quy mô (≤ 3 người → đổi decisions.remotion_license thành yes; không tự mua/đăng ký)"
+    },
+    {
+      "id": "sfx:whoosh",
+      "path": "assets/sfx/whoosh.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:whoosh_soft",
+      "path": "assets/sfx/whoosh_soft.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:swish_match",
+      "path": "assets/sfx/swish_match.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:hit",
+      "path": "assets/sfx/hit.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:impact",
+      "path": "assets/sfx/impact.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:thud",
+      "path": "assets/sfx/thud.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:thunk",
+      "path": "assets/sfx/thunk.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:boom",
+      "path": "assets/sfx/boom.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:pop",
+      "path": "assets/sfx/pop.wav",
+      "source": "Kenney Interface Sounds",
+      "license": "CC0-1.0",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:click",
+      "path": "assets/sfx/click.wav",
+      "source": "Kenney Interface Sounds",
+      "license": "CC0-1.0",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:tick",
+      "path": "assets/sfx/tick.wav",
+      "source": "Kenney Interface Sounds",
+      "license": "CC0-1.0",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:riser",
+      "path": "assets/sfx/riser.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:riser_long",
+      "path": "assets/sfx/riser_long.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:sub_drop",
+      "path": "assets/sfx/sub_drop.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:sting_low",
+      "path": "assets/sfx/sting_low.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:tape_stop",
+      "path": "assets/sfx/tape_stop.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:scratch",
+      "path": "assets/sfx/scratch.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:paper_rustle",
+      "path": "assets/sfx/paper_rustle.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:stamp",
+      "path": "assets/sfx/stamp.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:glitch",
+      "path": "assets/sfx/glitch.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:ding",
+      "path": "assets/sfx/ding.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:ting",
+      "path": "assets/sfx/ting.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:sparkle",
+      "path": "assets/sfx/sparkle.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "sfx:neural_pulse",
+      "path": "assets/sfx/neural_pulse.wav",
+      "source": "Sonniss GDC 2026",
+      "license": "Sonniss GDC Royalty-Free",
+      "commercial": "yes",
+      "attribution": false
     }
   ]
 }
