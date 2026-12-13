@@ -264,5 +264,10 @@ keyword, the twist is a crossed-out thesis. Other styles ignore it, so always fi
     `publish.youtube_shorts.category` (education | science_tech) and `altered_content` (true only if a realistic AI
     clip shows real people/places/events).
 
+- **HOOK & COMMENT SAFETY (MANDATORY):**
+  - Shot 1 (`C01`) MUST start mid-action (no static establishing shot), land the main claim within 2.5s, show ≤ 6-word hook text for ≥ 2.0s from frame 0, and trigger the first SFX cue at ≤ 0.5s.
+  - `pinned_comment`: one specific question tied to the viewer's own experience; NO links, NO begging for likes/subscriptions, and NEVER repeat any recent video's pinned comment.
+  - Optional `hook_variants`: up to 2 distinct 0–2s hook alternatives (`[{"vo", "text_fx", "title"}]`) for `--hook-variant 1|2`.
+
 ## 7. Schema (return exactly these keys)
 {schema}

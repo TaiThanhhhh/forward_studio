@@ -21,7 +21,8 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
           AudioStages, PreviewStages, RenderStages, QAStages, PublishStages):
     def __init__(self, arg, frm=None, only=None, dry=False, model=None, ai=None, yes=False, no_open=False, log=print,
                  look_ok=False, tts_force=False, style=None, voice=None, flow=None, narrative=None, accept_qa=False,
-                 platforms=None, captions=None, archetype=None, length=None, animatic=False, sample=False):
+                 platforms=None, captions=None, archetype=None, length=None, animatic=False, sample=False,
+                 hook_variant=None):
         self.proj, self.idea, self.new = project_for(arg)
         self.slug = os.path.basename(self.proj)
         self.frm, self.only = resolve_stage(frm), resolve_stage(only)
@@ -29,6 +30,7 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
         self.look_ok, self.tts_force = look_ok, tts_force
         self.want_animatic = bool(animatic) or self.only == "animatic"
         self.want_sample = bool(sample) or self.only == "sample"
+        self.hook_variant = hook_variant
         self.want_style, self.want_voice, self.want_flow = style, voice, flow   # cờ --style / --voice / --flow|--no-flow
         self.want_narrative = narrative                                       # cờ --narrative
         self.want_archetype = archetype                                       # cờ --archetype (Vòng 13)

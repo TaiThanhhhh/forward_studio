@@ -467,8 +467,12 @@ def brief_block():
     rows = [r for r in d["rows"] if r.get("avg_pct") is not None and r.get("views", 0) >= 30]   # ít view = nhiễu
     if len(rows) < 3:
         return ""
-    top = sorted(rows, key=lambda r: -r["avg_pct"])[:3]
-    low = sorted(rows, key=lambda r: r["avg_pct"])[:2]
+    ranked = sorted(rows, key=lambda r: -(r.get("avg_dur") or r.get("avg_pct") or 0))
+    top = ranked[:5]
+    top_ids = {r.get("id") or r.get("title") for r in top}
+    low = [r for r in reversed(ranked) if (r.get("id") or r.get("title")) not in top_ids][:5]
+    if not low and len(ranked) > 1:
+        low = list(reversed(ranked))[: min(2, len(ranked) - 1)]
     L = [f"**WHAT WORKED ON THIS CHANNEL (YouTube Analytics, {d['made'][:10]}, {len(rows)} videos — early signal):**"]
     L += [f"- Held viewers best: “{r['title']}” ({round(r['avg_pct'])}% watched, {r.get('duration') or '?'} s"
           + (f", series {r['series']})" if r.get("series") else ")") for r in top]

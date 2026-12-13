@@ -9,7 +9,7 @@ import copy
 import os
 import re
 
-from .common import channel, duration_profile, flow_models, load_json, save_json
+from .common import StudioError, channel, duration_profile, flow_models, load_json, save_json
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
@@ -387,3 +387,24 @@ def shot(sb, sid):
     return None
 
 
+
+
+def apply_hook_variant(sb, variant_idx):
+    """Spec 5.3 — Áp dụng hook_variants[variant_idx - 1] (1 hoặc 2) lên shot 1 (C01) của storyboard."""
+    if not variant_idx:
+        return sb
+    variants = sb.get("hook_variants") or []
+    idx = int(variant_idx) - 1
+    if idx < 0 or idx >= len(variants):
+        raise StudioError(f"Storyboard chỉ có {len(variants)} hook_variants (không có biến thể #{variant_idx}).")
+    var = variants[idx]
+    out = copy.deepcopy(sb)
+    if out.get("shots"):
+        s0 = out["shots"][0]
+        for k in ("vo", "text_fx", "code", "onscreen", "sfx"):
+            if k in var:
+                s0[k] = var[k]
+    if var.get("title"):
+        out["title"] = var["title"]
+    out["_hook_variant"] = int(variant_idx)
+    return out

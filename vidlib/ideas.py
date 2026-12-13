@@ -200,3 +200,51 @@ def run(arg, pick=None, auto_pick=False, log=print, run_video=None):
         if run_video:
             rc = run_video([slug])
     return rc
+
+
+# ------------------------------------------------------------------ Spec 5.2: sequel & remake
+def make_sequel(parent_slug, topic=None):
+    """Tạo dự án phần 2 kế thừa style, voice, narrative từ dự án gốc và ghi parent_slug."""
+    from .common import PROJECTS, StudioError, load_json, save_json, save_text, slugify
+
+    parent_dir = os.path.join(PROJECTS, parent_slug)
+    if not os.path.isdir(parent_dir):
+        raise StudioError(f"Không tìm thấy dự án gốc '{parent_slug}'.")
+    p_sb = load_json(os.path.join(parent_dir, "storyboard.json"), {})
+    p_plan = load_json(os.path.join(parent_dir, "plan.json"), {})
+    base_topic = topic or f"{p_sb.get('topic') or parent_slug} — Part 2"
+    slug = slugify(base_topic)
+    proj = os.path.join(PROJECTS, slug)
+    os.makedirs(proj, exist_ok=True)
+    save_text(os.path.join(proj, "idea.txt"), base_topic + "\n")
+    plan = {
+        "parent_slug": parent_slug,
+        "kind": "sequel",
+        "style": p_sb.get("style_resolved") or p_sb.get("style") or p_plan.get("style") or "cinema3d-night",
+        "voice": p_sb.get("voice_resolved") or p_sb.get("voice") or p_plan.get("voice") or "auto",
+        "narrative": p_sb.get("narrative") or p_plan.get("narrative") or "auto",
+    }
+    save_json(os.path.join(proj, "plan.json"), plan)
+    return proj, plan
+
+
+def make_remake(parent_slug):
+    """Sao chép storyboard gốc, giữ thân bài, đánh dấu viết lại hook 0–2s và rút về profile short (~30s)."""
+    from .common import PROJECTS, StudioError, load_json, save_json, save_text, slugify
+
+    parent_dir = os.path.join(PROJECTS, parent_slug)
+    sb_path = os.path.join(parent_dir, "storyboard.json")
+    if not os.path.exists(sb_path):
+        raise StudioError(f"Dự án gốc '{parent_slug}' chưa có storyboard.json.")
+    sb = load_json(sb_path, {})
+    slug = slugify(f"{parent_slug}-remake")
+    proj = os.path.join(PROJECTS, slug)
+    os.makedirs(proj, exist_ok=True)
+    sb["parent_slug"] = parent_slug
+    sb["kind"] = "remake"
+    sb["duration_profile"] = "short"
+    if sb.get("shots"):
+        sb["shots"][0]["remake_hook_todo"] = "Rewrite 0-2s hook: start mid-action, <= 6-word hook text >= 2s, SFX <= 0.5s"
+    save_text(os.path.join(proj, "idea.txt"), (sb.get("topic") or slug) + "\n")
+    save_json(os.path.join(proj, "storyboard.json"), sb)
+    return proj, sb

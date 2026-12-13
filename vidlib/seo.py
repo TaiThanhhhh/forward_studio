@@ -322,3 +322,36 @@ def lint(sb):
             out.append({"level": "info" if label.startswith("có từ khoá chính") else "warn", "where": "seo",
                         "msg": f"{label}: {hint}"})
     return out
+
+
+HYPE_WORDS = ("shocking", "you won't believe", "100%", "mind blown", "doctors hate")
+
+
+def check_title(title, sb=None, allow_shorts_tag=True):
+    """Spec 3.2 — kiểm tiêu đề đơn lẻ trước khi upload / retitle. Trả về list[str] lỗi."""
+    raw = str(title or "").strip()
+    errs = []
+    if not raw:
+        return ["tiêu đề trống."]
+    # Bỏ #Shorts cuối nếu đang trong thí nghiệm 27/12 (Mục 7 / D-029)
+    clean = re.sub(r"\s*#shorts\b", "", raw, flags=re.I).strip() if allow_shorts_tag else raw
+    if len(clean) < 30 or len(clean) > 60:
+        errs.append(f"độ dài {len(clean)} ký tự (nên 30–60 ký tự).")
+    tags_found = re.findall(r"#[A-Za-z0-9_]+", clean)
+    if tags_found:
+        errs.append(f"không dùng hashtag trong tiêu đề ({', '.join(tags_found)}).")
+    allow_caps = {"AI", "US", "UK", "UV", "3D", "2D", "DNA", "GPS", "LED"}
+    allcaps = [w for w in re.findall(r"\b[A-Z]{2,}\b", clean) if w not in allow_caps]
+    if len(allcaps) > 1:
+        errs.append(f"quá 1 từ viết hoa toàn bộ ({', '.join(allcaps)}).")
+    if clean.count("!") >= 2:
+        errs.append("có từ 2 dấu chấm than trở lên.")
+    low = clean.lower()
+    for hw in HYPE_WORDS:
+        if hw in low:
+            errs.append(f"chứa từ hứa hẹn quá mức ('{hw}').")
+    if sb:
+        kw, _ = primary_keyword(sb)
+        if kw and not covers(kw, clean, need=0.5):
+            errs.append(f"chưa chứa từ khoá chính '{kw}'.")
+    return errs

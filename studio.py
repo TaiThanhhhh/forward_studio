@@ -103,6 +103,8 @@ def video_parser(prog="video"):
                     help="hôm nay dùng clip Flow (chỉ chọn style có Flow)")
     fl.add_argument("--no-flow", dest="flow", action="store_const", const=False,
                     help="hôm nay KHÔNG dùng Flow (chỉ chọn style dựng toàn bộ bằng code)")
+    ap.add_argument("--hook-variant", type=int, choices=[1, 2], default=None,
+                    help="chọn biến thể hook 1 hoặc 2 trong storyboard.hook_variants (Spec 5.3)")
     return ap
 
 
@@ -111,7 +113,8 @@ def run_video(argv, prog="video"):
     r = pipeline.Run(a.target, frm=a.frm, only=a.only, dry=a.dry_run, model=a.model, ai=a.ai, yes=a.yes,
                      no_open=a.no_open or a.dry_run, look_ok=a.look_ok, tts_force=a.tts_force, style=a.style,
                      voice=a.voice, flow=a.flow, narrative=a.narrative, accept_qa=a.accept_qa, platforms=a.platforms,
-                     captions=a.captions, length=a.length, animatic=a.animatic, sample=a.sample)
+                     captions=a.captions, length=a.length, animatic=a.animatic, sample=a.sample,
+                     hook_variant=a.hook_variant)
     return r.run()
 
 
@@ -201,6 +204,87 @@ def run_learn(argv):
         return 0
     path, entry, added = director_skill.add_lesson(a.lesson, category=a.category)
     print(f"✔ Đã ghi vào {path}: {entry}" if added else f"· Bài học đã có sẵn trong {path}.")
+    return 0
+
+
+def run_retitle_yt(argv):
+    from vidlib import ytupload  # noqa: PLC0415
+    ap = argparse.ArgumentParser(
+        prog="studio.py retitle-yt",
+        description="Đổi tiêu đề video đã đăng (tối đa 1 lần, sau >= 3 ngày công khai)",
+    )
+    ap.add_argument("target", help="slug dự án")
+    ap.add_argument("--title", help="tiêu đề mới trực tiếp")
+    ap.add_argument("--title-idx", type=int, help="chọn phương án tiêu đề 1|2|3 từ storyboard")
+    ap.add_argument("--force-title", action="store_true", help="bỏ qua cảnh báo kiểm tiêu đề")
+    ap.add_argument("--yes", action="store_true", help="bỏ qua bước hỏi xác nhận")
+    ap.add_argument("--dry-run", action="store_true", help="xem trước payload, không gọi API ghi")
+    ap.add_argument("--client-secret", help="file OAuth client_secret.json")
+    a = ap.parse_args(argv)
+    proj, _, new = pipeline.project_for(a.target)
+    if new:
+        print(f"✖ Không có dự án '{a.target}'.")
+        return 1
+    ytupload.retitle(proj, title=a.title, title_idx=a.title_idx, dry_run=a.dry_run,
+                     force_title=a.force_title, yes=a.yes, client_secret=a.client_secret)
+    return 0
+
+
+def run_comment_yt(argv):
+    from vidlib import ytupload  # noqa: PLC0415
+    ap = argparse.ArgumentParser(prog="studio.py comment-yt", description="Đăng 1 bình luận mồi cho video đã công khai")
+    ap.add_argument("target", help="slug dự án")
+    ap.add_argument("--yes", action="store_true", help="bỏ qua bước hỏi xác nhận")
+    ap.add_argument("--dry-run", action="store_true", help="xem trước payload, không gọi API ghi")
+    ap.add_argument("--client-secret", help="file OAuth client_secret.json")
+    a = ap.parse_args(argv)
+    proj, _, new = pipeline.project_for(a.target)
+    if new:
+        print(f"✖ Không có dự án '{a.target}'.")
+        return 1
+    ytupload.comment_video(proj, dry_run=a.dry_run, yes=a.yes, client_secret=a.client_secret)
+    return 0
+
+
+def run_score_calibrate(argv):
+    import glob as _glob  # noqa: PLC0415
+
+    from vidlib import viralscore  # noqa: PLC0415
+    from vidlib.common import ROOT, load_json  # noqa: PLC0415
+    ap = argparse.ArgumentParser(
+        prog="studio.py score-calibrate",
+        description="Hiệu chỉnh gợi ý trọng số viralscore theo số liệu thật",
+    )
+    ap.add_argument("--file", help="file analytics-*.json hoặc data/perf.json")
+    a = ap.parse_args(argv)
+    files = [a.file] if a.file else sorted(_glob.glob(os.path.join(ROOT, "reports", "analytics-*.json")), reverse=True)
+    if not files or not os.path.exists(files[0]):
+        print("✖ Chưa có reports/analytics-*.json. Chạy `python studio.py analytics` trước.")
+        return 1
+    data = load_json(files[0], {})
+    vids = data.get("videos") if isinstance(data, dict) else data
+    viralscore.calibrate(vids or [])
+    return 0
+
+
+def run_sequel(argv):
+    from vidlib import ideas  # noqa: PLC0415
+    ap = argparse.ArgumentParser(prog="studio.py sequel", description="Tạo dự án phần 2 kế thừa style/voice/narrative")
+    ap.add_argument("parent", help="slug dự án gốc")
+    ap.add_argument("--topic", help="chủ đề phần 2")
+    a = ap.parse_args(argv)
+    proj, plan = ideas.make_sequel(a.parent, topic=a.topic)
+    print(f"✔ Tạo sequel: {proj} (kế thừa style={plan['style']}, voice={plan['voice']}, parent={plan['parent_slug']})")
+    return 0
+
+
+def run_remake(argv):
+    from vidlib import ideas  # noqa: PLC0415
+    ap = argparse.ArgumentParser(prog="studio.py remake", description="Sao chép storyboard để làm lại hook 0–2s (~30s)")
+    ap.add_argument("parent", help="slug dự án gốc")
+    a = ap.parse_args(argv)
+    proj, sb = ideas.make_remake(a.parent)
+    print(f"✔ Tạo remake: {proj} (parent={sb['parent_slug']}, profile={sb['duration_profile']})")
     return 0
 
 
@@ -540,6 +624,16 @@ def main(argv=None):
             return keywords.main(rest)
         if cmd == "upload-yt":
             return run_upload_yt(rest)
+        if cmd == "retitle-yt":
+            return run_retitle_yt(rest)
+        if cmd == "comment-yt":
+            return run_comment_yt(rest)
+        if cmd == "score-calibrate":
+            return run_score_calibrate(rest)
+        if cmd == "sequel":
+            return run_sequel(rest)
+        if cmd == "remake":
+            return run_remake(rest)
         if cmd in ("versions", "cost", "clean"):
             return run_project_tool(cmd, rest)
         if cmd == "rerender":
@@ -658,7 +752,7 @@ def main(argv=None):
         if len(argv) == 1 and " " not in cmd and pipeline.project_for(cmd)[2]:
             import difflib  # noqa: PLC0415
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
-                    "upload-yt",
+                    "upload-yt", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
                     "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
                     "perf", "sb", *LEGACY]

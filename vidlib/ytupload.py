@@ -19,7 +19,7 @@ import os
 import re
 
 from . import qareport, storyboard
-from .common import CONFIG_DIR, StudioError, env, save_json
+from .common import CONFIG_DIR, PROJECTS, StudioError, env, load_json, save_json
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -596,3 +596,208 @@ def schedule_week(path, at="07:00", tz=None, skip=(), dry_run=False, title_idx=0
                      client_secret=client_secret, log=lambda m: log("  " + m))
         out.append((slug, res))
     return out
+
+
+# ------------------------------------------------------------------ Spec 3.3 & 3.4: retitle-yt & comment-yt (an toàn kênh)
+_LINK_RE = re.compile(r"https?://|www\.|\b[a-z0-9-]+\.(com|net|org|io|vn|co)\b", re.I)
+_BEG_RE = re.compile(r"\b(like and subscribe|smash like|hit the bell|subscribe for more|please subscribe)\b", re.I)
+
+
+def recent_seed_comments(exclude_proj=None, limit=20):
+    """Đọc tối đa `limit` bình luận mồi gần nhất trong các dự án khác để chống lặp."""
+    exc = os.path.abspath(exclude_proj) if exclude_proj else None
+    found = []
+    if not os.path.isdir(PROJECTS):
+        return found
+    for name in os.listdir(PROJECTS):
+        p = os.path.join(PROJECTS, name)
+        if not os.path.isdir(p) or (exc and os.path.abspath(p) == exc):
+            continue
+        sb_p = os.path.join(p, "storyboard.json")
+        if not os.path.exists(sb_p):
+            continue
+        sb = load_json(sb_p, {})
+        c = (((sb.get("publish") or {}).get("youtube_shorts") or {}).get("pinned_comment") or "").strip()
+        if c:
+            found.append((os.path.getmtime(sb_p), c))
+    found.sort(key=lambda x: x[0], reverse=True)
+    return [c for _, c in found[:limit]]
+
+
+def validate_seed_comment(text, exclude_proj=None):
+    """Kiểm luật an toàn kênh cho bình luận mồi (không link, không xin like/sub, không trùng 20 video gần nhất)."""
+    s = str(text or "").strip()
+    errs = []
+    if not s:
+        return ["thiếu nội dung pinned_comment trong storyboard."]
+    if _LINK_RE.search(s):
+        errs.append("bình luận mồi không được chứa link.")
+    if _BEG_RE.search(s):
+        errs.append("bình luận mồi không được xin like/subscribe.")
+    norm = re.sub(r"\s+", " ", s.lower()).strip()
+    for prev in recent_seed_comments(exclude_proj=exclude_proj, limit=20):
+        if re.sub(r"\s+", " ", prev.lower()).strip() == norm:
+            errs.append("bình luận mồi trùng với một trong 20 video gần nhất.")
+            break
+    return errs
+
+
+def retitle(
+    proj,
+    title=None,
+    title_idx=None,
+    dry_run=False,
+    force_title=False,
+    yes=False,
+    client_secret=None,
+    service=None,
+    log=print,
+):
+    """Spec 3.3 — Đổi tiêu đề video đã đăng (tối đa 1 lần, chỉ sau >= 3 ngày công khai).
+    Giữ nguyên description, tags, categoryId, ngôn ngữ. In quota dự kiến (51 đơn vị)."""
+    from datetime import datetime, timezone
+
+    from . import seo
+
+    rec_path = os.path.join(proj, "out", "youtube_upload.json")
+    rec = load_json(rec_path, {})
+    vid = rec.get("video_id")
+    if not vid:
+        raise StudioError("Dự án chưa có out/youtube_upload.json (video_id).")
+
+    hist_path = os.path.join(proj, "out", "title_history.json")
+    hist = load_json(hist_path, [])
+    if isinstance(hist, dict):
+        hist = hist.get("history") or []
+    if len(hist) >= 1:
+        raise StudioError(f"Từ chối đổi tiêu đề: video {vid} đã đổi tiêu đề 1 lần (an toàn kênh: tối đa 1 lần/video).")
+
+    sb = load_json(os.path.join(proj, "storyboard.json"), {})
+    if not title:
+        titles = ((sb.get("publish") or {}).get("youtube_shorts") or {}).get("titles") or []
+        idx = (title_idx - 1) if title_idx else 0
+        if idx < 0 or idx >= len(titles):
+            raise StudioError(f"Không có phương án tiêu đề #{title_idx} trong storyboard.")
+        title = titles[idx]
+    title = str(title).strip()
+
+    t_errs = seo.check_title(title, sb)
+    if t_errs and not force_title:
+        raise StudioError("Tiêu đề chưa đạt kiểm tra (--force-title để bỏ qua): " + "; ".join(t_errs))
+
+    log("Quota dự kiến: 51 đơn vị (1 videos.list + 50 videos.update).")
+    yt = service or _authorize(client_secret=client_secret, log=log)
+    resp = yt.videos().list(part="snippet,status,statistics", id=vid).execute()
+    items = resp.get("items") or []
+    if not items:
+        raise StudioError(f"Không tìm thấy video {vid} trên YouTube.")
+    item = items[0]
+    status = item.get("status") or {}
+    if status.get("privacyStatus") != "public":
+        raise StudioError(
+            f"Từ chối đổi tiêu đề: video {vid} đang ở trạng thái '{status.get('privacyStatus')}' (chưa public)."
+        )
+
+    snippet = dict(item.get("snippet") or {})
+    pub_raw = snippet.get("publishedAt") or status.get("publishAt")
+    if pub_raw:
+        pub_dt = datetime.fromisoformat(pub_raw.replace("Z", "+00:00"))
+        age_days = (datetime.now(timezone.utc) - pub_dt).total_seconds() / 86400.0
+        if age_days < 3.0:
+            raise StudioError(
+                f"Từ chối đổi tiêu đề: video mới công khai {age_days:.1f} ngày (< 3 ngày theo luật an toàn kênh)."
+            )
+
+    old_title = snippet.get("title", "")
+    new_snippet = {
+        "title": title,
+        "description": snippet.get("description", ""),
+        "tags": list(snippet.get("tags") or []),
+        "categoryId": snippet.get("categoryId", "27"),
+    }
+    if snippet.get("defaultLanguage"):
+        new_snippet["defaultLanguage"] = snippet["defaultLanguage"]
+    if snippet.get("defaultAudioLanguage"):
+        new_snippet["defaultAudioLanguage"] = snippet["defaultAudioLanguage"]
+
+    body = {"id": vid, "snippet": new_snippet}
+    if dry_run:
+        log(f"[dry-run] videos.update({vid}): '{old_title}' → '{title}'")
+        return {"dry_run": True, "video_id": vid, "old_title": old_title, "new_title": title, "body": body}
+
+    if not yes:
+        ans = input(f"Xác nhận đổi tiêu đề {vid}: '{old_title}' → '{title}'? (y/N): ").strip().lower()
+        if ans != "y":
+            raise StudioError("Đã huỷ đổi tiêu đề.")
+
+    yt.videos().update(part="snippet", body=body).execute()
+    entry = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "video_id": vid,
+        "old_title": old_title,
+        "new_title": title,
+        "views": int((item.get("statistics") or {}).get("viewCount") or 0),
+    }
+    hist.append(entry)
+    save_json(hist_path, hist)
+    log(f"✔ Đã đổi tiêu đề {vid} → '{title}' (lưu out/title_history.json).")
+    return entry
+
+
+def comment_video(
+    proj,
+    dry_run=False,
+    yes=False,
+    client_secret=None,
+    service=None,
+    log=print,
+):
+    """Spec 3.4 — Đăng 1 bình luận mồi cho video ĐÃ CÔNG KHAI (quota dự kiến: 52 đơn vị)."""
+    from datetime import datetime, timezone
+
+    rec_path = os.path.join(proj, "out", "youtube_upload.json")
+    rec = load_json(rec_path, {})
+    vid = rec.get("video_id")
+    if not vid:
+        raise StudioError("Dự án chưa có out/youtube_upload.json (video_id).")
+    if rec.get("comment_id"):
+        raise StudioError(f"Video {vid} đã đăng bình luận mồi ({rec['comment_id']}) — mỗi video chỉ 1 bình luận.")
+
+    sb = load_json(os.path.join(proj, "storyboard.json"), {})
+    text = (((sb.get("publish") or {}).get("youtube_shorts") or {}).get("pinned_comment") or "").strip()
+    errs = validate_seed_comment(text, exclude_proj=proj)
+    if errs:
+        raise StudioError("Bình luận mồi không đạt kiểm tra: " + "; ".join(errs))
+
+    log("Quota dự kiến: 52 đơn vị (1 videos.list + 1 commentThreads.list + 50 commentThreads.insert).")
+    yt = service or _authorize(client_secret=client_secret, log=log)
+    vresp = yt.videos().list(part="status", id=vid).execute()
+    items = vresp.get("items") or []
+    if not items or (items[0].get("status") or {}).get("privacyStatus") != "public":
+        raise StudioError(f"Từ chối đăng bình luận: video {vid} chưa ở trạng thái public.")
+
+    existing = yt.commentThreads().list(part="snippet", videoId=vid, maxResults=20).execute().get("items") or []
+    norm = re.sub(r"\s+", " ", text.lower()).strip()
+    for it in existing:
+        top = (((it.get("snippet") or {}).get("topLevelComment") or {}).get("snippet") or {}).get("textOriginal") or ""
+        if re.sub(r"\s+", " ", top.lower()).strip() == norm:
+            raise StudioError(f"Video {vid} đã có bình luận mồi tương tự trên YouTube.")
+
+    studio_url = f"https://studio.youtube.com/video/{vid}/comments"
+    body = {"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": text}}}}
+    if dry_run:
+        log(f"[dry-run] commentThreads.insert({vid}): {text!r}\n  Ghim thủ công tại: {studio_url}")
+        return {"dry_run": True, "video_id": vid, "text": text, "studio_url": studio_url}
+
+    if not yes:
+        ans = input(f"Xác nhận đăng bình luận mồi lên {vid}: {text!r}? (y/N): ").strip().lower()
+        if ans != "y":
+            raise StudioError("Đã huỷ đăng bình luận.")
+
+    res = yt.commentThreads().insert(part="snippet", body=body).execute()
+    cid = res.get("id") or "posted"
+    rec["comment_id"] = cid
+    rec["comment_posted_at"] = datetime.now(timezone.utc).isoformat()
+    save_json(rec_path, rec)
+    log(f"✔ Đã đăng bình luận {cid}. Ghim thủ công trong Studio: {studio_url}")
+    return {"video_id": vid, "comment_id": cid, "studio_url": studio_url}

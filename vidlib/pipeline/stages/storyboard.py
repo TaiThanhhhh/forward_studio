@@ -2,7 +2,7 @@
 import os
 
 from ... import (boardplan, brief, compiler, lang, linter, narratives,
-                 page, styles, tts, voices)
+                 page, styles, textstyle, tts, voices)
 from ... import storyboard as sbm
 from ...common import (CONFIG_DIR, PROMPTS_DIR, ROOT, load_json, save_json, save_text)
 from ..helpers import Stop, _fp, textstyle_cache_clear
@@ -52,6 +52,8 @@ class StoryboardStages:
             data["slug"] = self.slug
             sbm.save(self.proj, data)
         raw = sbm.load(self.proj)
+        if getattr(self, "hook_variant", None):
+            raw = sbm.apply_hook_variant(raw, self.hook_variant)
         sb = sbm.normalize(raw, self.model)
         sb["slug"] = self.slug
         lang.set_project_language(sb.get("language"))
@@ -61,7 +63,7 @@ class StoryboardStages:
             sb["style_resolved"] = plan["style"]          # style đã chọn lúc viết brief → kịch bản và hình khớp nhau
         errs, warns = sbm.validate(sb)
         style, note = styles.resolve(sb, self.slug)
-        if style not in styles.available():
+        if not textstyle.style_exists(style):
             errs.append(f"style '{style}' không có trong styles/ (có: {', '.join(styles.available())}).")
         elif styles.info(style)["code_only"]:
             non = [s["id"] for s in sb["shots"] if not s.get("code")]

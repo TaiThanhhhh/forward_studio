@@ -716,3 +716,35 @@ def score_storyboard(sb, history=None):
         "max_axes": dict(MAX_AXES),
         "suggestions": suggestions,
     }
+
+
+# ------------------------------------------------------------------ Spec 4.3: hiệu chỉnh trọng số viralscore
+def _pearson(xs, ys):
+    n = len(xs)
+    if n < 2:
+        return 0.0
+    mx, my = sum(xs) / n, sum(ys) / n
+    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    dx = sum((x - mx) ** 2 for x in xs) ** 0.5
+    dy = sum((y - my) ** 2 for y in ys) ** 0.5
+    return round(num / (dx * dy), 3) if dx > 1e-9 and dy > 1e-9 else 0.0
+
+
+def calibrate(samples, log=print):
+    """Spec 4.3 — So 6 trục viralscore với averageViewDuration thật, in bảng tương quan và gợi ý trọng số.
+    KHÔNG tự sửa trọng số trong config.
+    samples: list[{slug, averageViewDuration, axes: {axis_name: score}}].
+    """
+    axes = ("hook_loop", "narrative_freshness", "visual_craft", "camera_matchcut", "audio_tension", "retention_pacing")
+    avds = [float(s.get("averageViewDuration") or 0.0) for s in samples]
+    corrs = {}
+    for ax in axes:
+        xs = [float((s.get("axes") or {}).get(ax, 0.0)) for s in samples]
+        corrs[ax] = _pearson(xs, avds)
+    pos = {ax: max(0.05, r + 0.25) for ax, r in corrs.items()}
+    tot = sum(pos.values()) or 1.0
+    suggested = {ax: round(v / tot, 3) for ax, v in pos.items()}
+    log(f"Hiệu chỉnh viralscore trên {len(samples)} video (chỉ gợi ý, không tự sửa trọng số):")
+    for ax in axes:
+        log(f"  {ax:<22} r={corrs[ax]:+.3f}  → gợi ý trọng số: {suggested[ax]:.3f}")
+    return {"n": len(samples), "correlations": corrs, "suggested_weights": suggested}
