@@ -207,6 +207,55 @@ def run_learn(argv):
     return 0
 
 
+def run_tiktok_kit(argv):
+    from vidlib import tiktok_kit  # noqa: PLC0415
+    ap = argparse.ArgumentParser(
+        prog="studio.py tiktok-kit",
+        description="Chuẩn bị bộ tệp đăng TikTok không gọi API (copy/remux, caption, nhãn AI, lịch tuần)",
+    )
+    ap.add_argument("target", nargs="?", help="slug dự án cần đóng gói")
+    ap.add_argument("--backlog", action="store_true", help="chọn hàng loạt video đã đăng YouTube chưa có kit TikTok")
+    ap.add_argument("--limit", type=int, default=7, help="số video tối đa trong --backlog (mặc định 7)")
+    ap.add_argument("--start", help="ngày bắt đầu lịch (DD/MM hoặc YYYY-MM-DD, mặc định ngày mai)")
+    ap.add_argument("--time", default="19:00", help="giờ đăng gợi ý (mặc định 19:00)")
+    ap.add_argument("--tz", default="+07:00", help="múi giờ (mặc định +07:00)")
+    ap.add_argument("--per-day", type=int, default=1, help="số video/ngày (1–2, trần cứng 2)")
+    ap.add_argument("--mark-posted", metavar="SLUG", help="đánh dấu đã đăng TikTok (ghi posted_at vào kit.json)")
+    ap.add_argument("--dry-run", action="store_true", help="xem trước danh sách & lịch tuần, không ghi file")
+    a = ap.parse_args(argv)
+    if a.mark_posted:
+        proj, _, new = pipeline.project_for(a.mark_posted)
+        if new:
+            print(f"✖ Không có dự án '{a.mark_posted}'.")
+            return 1
+        d = tiktok_kit.mark_posted(proj)
+        print(f"✔ Đã ghi posted_at={d['posted_at']} vào out/tiktok/kit.json của '{a.mark_posted}'.")
+        return 0
+    if a.backlog:
+        res = tiktok_kit.run_backlog(
+            limit=a.limit, start=a.start, time_str=a.time, tz_str=a.tz,
+            per_day=a.per_day, dry_run=a.dry_run,
+        )
+        print(f"✔ {'[DRY-RUN] ' if a.dry_run else ''}Chọn {len(res['accepted'])} video · chặn {len(res['blocked'])}.")
+        if a.dry_run:
+            print("\n" + res["markdown"])
+        elif res["accepted"]:
+            print(f"  Lịch tuần: {res['week_path']}")
+        return 0
+    if not a.target:
+        ap.print_help()
+        return 2
+    proj, _, new = pipeline.project_for(a.target)
+    if new:
+        print(f"✖ Không có dự án '{a.target}'.")
+        return 1
+    res = tiktok_kit.build_one(proj, dry_run=a.dry_run)
+    if not res["ok"]:
+        return 1
+    print(f"✔ {'[DRY-RUN] ' if a.dry_run else ''}Đã chuẩn bị TikTok kit: {res['mp4']} · AI: {res['ai_label']}")
+    return 0
+
+
 def run_retitle_yt(argv):
     from vidlib import ytupload  # noqa: PLC0415
     ap = argparse.ArgumentParser(
@@ -624,6 +673,8 @@ def main(argv=None):
             return keywords.main(rest)
         if cmd == "upload-yt":
             return run_upload_yt(rest)
+        if cmd == "tiktok-kit":
+            return run_tiktok_kit(rest)
         if cmd == "retitle-yt":
             return run_retitle_yt(rest)
         if cmd == "comment-yt":
@@ -752,7 +803,7 @@ def main(argv=None):
         if len(argv) == 1 and " " not in cmd and pipeline.project_for(cmd)[2]:
             import difflib  # noqa: PLC0415
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
-                    "upload-yt", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
+                    "upload-yt", "tiktok-kit", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
                     "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
                     "perf", "sb", *LEGACY]
