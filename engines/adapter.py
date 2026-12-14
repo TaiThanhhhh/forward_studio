@@ -144,6 +144,22 @@ def _needs_anatomy_data(params):
     return False
 
 
+def _load_location_presets():
+    p = os.path.join(ROOT, "config", "locations", "presets.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _needs_location_presets(params):
+    p = params or {}
+    if p.get("scene_manifest") or p.get("location_spec"):
+        return True
+    s = str(p.get("set") or "").strip().lower()
+    if not s or s in ("black", "lab", "track", "stadium", "diorama", "meadow", "tabletop", "street",
+                      "gym", "bedroom", "apartment_night", "rain_street"):
+        return False
+    return True
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -286,6 +302,8 @@ class ThreeEngine(BrowserEngine):
                 **({"bodyparts3d_models": _scan_bodyparts3d(_load_anatomy())}
                    if _scan_bodyparts3d(_load_anatomy()) else {})}
                if spec.scene == "stage" and _needs_anatomy_data(spec.params) else {}),
+            **({"location_presets": _load_location_presets()}
+               if spec.scene == "stage" and _needs_location_presets(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

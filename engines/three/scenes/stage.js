@@ -124,6 +124,7 @@ import { buildLightRig } from '../lightrigs.js';
 import { getMaterial } from '../materials.js';
 import { makeRecipeProp } from '../recipe.js';
 import { makeBodyProp } from '../anatomy.js';
+import { buildLocation } from '../locations.js';
 
 export function isInsideShotSpec(P) {
   if (!P || typeof P !== 'object') return false;
@@ -319,11 +320,17 @@ export function build(ctx, params) {
   const SInv = (sf) => { if (!TK.length) return sf; let lo = 0, hi = NT; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (S(m) < sf) lo = m; else hi = m; } return hi; };
   const NS = TK.length ? Math.ceil(S(NT - 1)) + 1 : NT;    // số frame câu chuyện
   const fOf = (k) => S(realF(k));                          // khoá prop/vật lý/fx → frame câu chuyện
+  const locPresets = (ctx.job && ctx.job.location_presets && ctx.job.location_presets.presets) || {};
+  const isLocSpec = Boolean(P.location_spec && typeof P.location_spec === 'object');
+  const isDataPreset = Boolean(P.set && locPresets[P.set] && !CIN.SET_BUILDERS[P.set] && !(PROPS.SETS || []).includes(P.set));
   const isCinSet = Boolean(CIN.SET_BUILDERS[P.set]);
-  if (PROPS.SETS && !PROPS.SETS.includes(P.set) && !isCinSet) throw new Error(`stage: set '${P.set}' không có (có: ${PROPS.SETS.concat(Object.keys(CIN.SET_BUILDERS)).join(', ')})`);
+  const isUnknownManifestSet = Boolean(ctx.job && ctx.job.scene_manifest && P.set && !isCinSet && !isDataPreset && !(PROPS.SETS || []).includes(P.set));
+  if (!isLocSpec && !isDataPreset && !isUnknownManifestSet && PROPS.SETS && !PROPS.SETS.includes(P.set) && !isCinSet) {
+    throw new Error(`stage: set '${P.set}' không có (có: ${PROPS.SETS.concat(Object.keys(CIN.SET_BUILDERS)).join(', ')})`);
+  }
   const SO = P.set_opts || {};
-  const BASE = isCinSet ? 0 : PROPS.setBase ? PROPS.setBase(P.set, SO) : P.set === 'lab' ? 0.92 : 0;
-  const CAM_MIN_Y = P.camera_min_y ?? (isCinSet ? 0.3 : null);     // bối cảnh điện ảnh có mặt đất y = 0
+  const BASE = (isCinSet || isLocSpec || isDataPreset || isUnknownManifestSet) ? 0 : PROPS.setBase ? PROPS.setBase(P.set, SO) : P.set === 'lab' ? 0.92 : 0;
+  const CAM_MIN_Y = P.camera_min_y ?? ((isCinSet || isLocSpec || isDataPreset || isUnknownManifestSet) ? 0.3 : null);     // bối cảnh điện ảnh có mặt đất y = 0
   if (P.set === 'lab') PROPS.bench(ctx, { w: 3.4, d: 1.2, top: 0.92 });
 
   const deg = (v) => (v || 0) * Math.PI / 180;
@@ -607,7 +614,9 @@ export function build(ctx, params) {
 
   // ---- bối cảnh black/track/stadium/diorama/meadow/tabletop/street: tự vừa vùng đặt prop (đo theo keyframe, chưa tính vật lý)
   let SET = null;
-  if (isCinSet) SET = CIN.SET_BUILDERS[P.set](ctx, SO);
+  if (isLocSpec) SET = buildLocation(ctx, P.location_spec, SO, { buildInsideBackdrop, cinemaBuilders: CIN.SET_BUILDERS });
+  else if (isDataPreset || isUnknownManifestSet) SET = buildLocation(ctx, P.set, SO, { buildInsideBackdrop, cinemaBuilders: CIN.SET_BUILDERS });
+  else if (isCinSet) SET = CIN.SET_BUILDERS[P.set](ctx, SO);
   else if (PROPS.setScene && ['black', 'track', 'stadium', 'diorama', 'meadow', 'tabletop', 'street', 'gym', 'bedroom'].includes(P.set)) {
     const eb = new THREE.Box3(), tb = new THREE.Box3();
     for (const u of [0, 0.5, 1]) {
