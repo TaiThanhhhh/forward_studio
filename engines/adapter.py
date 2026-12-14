@@ -185,6 +185,7 @@ class ThreeEngine(BrowserEngine):
             "shot": spec.sid,
             "beat": spec.beat,
             "engine_rev": self.rev(spec.scene),
+            **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

@@ -258,6 +258,19 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
     ans_sid = qa_arc.get("answer_shot")
     if ans_sid and ans_sid in ids and shot_idx is not None and "accent_on" not in params:
         params["accent_on"] = shot_idx >= ids.index(ans_sid)
+    # Cờ hình (brand/motion_system.json, mặc định tắt để không đổi baseline)
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    ff_flag = shot.get("frame_fill")
+    if ff_flag is None:
+        ff_flag = (sb or {}).get("frame_fill")
+    if ff_flag is None:
+        ff_flag = ms.get("frame_fill", False)
+    if ff_flag:
+        params["frame_fill"] = True
+        if shot.get("fill") is not None and "fill" not in params:
+            params["fill"] = float(shot["fill"])
+        elif shot_idx == 0 and "fill" not in params:
+            params["fill"] = 0.70
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

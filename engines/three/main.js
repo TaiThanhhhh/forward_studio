@@ -641,11 +641,90 @@ if (ANIMATIC) {
     o.material = new THREE.MeshLambertMaterial({ color: c });
   });
 }
+const NON_HERO_TYPES = new Set(['lightlabel', 'ruler', 'arc', 'band', 'sign', 'text', 'glow', 'fx']);
+function _findHeroObj() {
+  if (typeof S.heroObject === 'function') {
+    const h = S.heroObject();
+    if (h) return h;
+  }
+  const props = (JOB.params && Array.isArray(JOB.params.props)) ? JOB.params.props : [];
+  if (typeof S.objectOf === 'function' && props.length) {
+    const pri = props.find((p) => p && (p.role === 'hero' || p.role === 'answer' || p.hero === true) && p.frame !== false);
+    if (pri && pri.id) { const o = S.objectOf(pri.id); if (o) return o; }
+    const acc = props.find((p) => p && p.role === 'accent' && p.frame !== false && !NON_HERO_TYPES.has(p.type));
+    if (acc && acc.id) { const o = S.objectOf(acc.id); if (o) return o; }
+    const first = props.find((p) => p && p.frame !== false && !NON_HERO_TYPES.has(p.type) && p.id);
+    if (first) { const o = S.objectOf(first.id); if (o) return o; }
+  }
+  return null;
+}
+function _applyFrameFill(st, c) {
+  const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
+  if (!ffOn) return;
+  const hero = _findHeroObj();
+  if (!hero) return;
+  hero.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(hero);
+  if (box.isEmpty()) return;
+  const sphere = new THREE.Sphere();
+  box.getBoundingSphere(sphere);
+  if (!(sphere.radius > 1e-4)) return;
+
+  const P = JOB.params || {};
+  const camSpec = (P.camera && !Array.isArray(P.camera)) ? P.camera : {};
+  const props = Array.isArray(P.props) ? P.props : [];
+  const isMacro = camSpec.move === 'macro_slide' || P.shot_size === 'ecu' || st.shotSize === 'ecu'
+    || props.some((p) => p && p.detail === 'macro');
+  let targetFill;
+  if (P.fill !== undefined && P.fill !== null) {
+    targetFill = Math.max(0.45, Math.min(0.90, Number(P.fill)));
+  } else if (isMacro) {
+    targetFill = 0.85;
+  } else if (JOB.beat === 'hook') {
+    targetFill = 0.70;
+  } else {
+    targetFill = 0.55;
+  }
+
+  // Chiếu 8 đỉnh hộp bao ra màn hình NDC và kết hợp với bán kính cầu bao để mượt, tất định giữa các worker
+  const v = new THREE.Vector3();
+  let minY = 1e9, maxY = -1e9;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        v.set(x, y, z).project(camera);
+        minY = Math.min(minY, v.y);
+        maxY = Math.max(maxY, v.y);
+      }
+    }
+  }
+  const aabbH = Math.max(0.02, Math.min(2.0, (maxY - minY) * 0.5));
+  const lookV = new THREE.Vector3(...c.look);
+  const posV = new THREE.Vector3(...c.pos);
+  const dir = posV.clone().sub(lookV);
+  const dist = dir.length();
+  if (!(dist > 1e-4)) return;
+  const halfFovRad = (camera.fov * Math.PI / 180) * 0.5;
+  const distToSphere = Math.max(0.05, posV.distanceTo(sphere.center));
+  const sphereH = Math.max(0.02, Math.min(2.0, sphere.radius / (distToSphere * Math.tan(halfFovRad))));
+  const hFrac = 0.6 * aabbH + 0.4 * sphereH;
+
+  const minSafe = Math.max(sphere.radius * 1.18, dist * 0.14);
+  const maxSafe = dist * 1.65;
+  const desiredDist = Math.max(minSafe, Math.min(maxSafe, dist * (hFrac / targetFill)));
+  const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
+  camera.position.copy(newPos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(...c.look);
+  camera.rotateZ(rx(c.roll || 0));
+  camera.updateMatrixWorld();
+}
 window.renderFrame = (f) => {
   const st = S.frame(f) || {};
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _applyFrameFill(st, c);
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);
@@ -748,6 +827,7 @@ window.renderMask = (f) => {
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _applyFrameFill(st, c);
   const swap = [];
   scene.traverse((o) => {
     if (!o.isMesh) return;
