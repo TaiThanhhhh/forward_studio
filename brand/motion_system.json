@@ -23,6 +23,8 @@
   "outro_logo_sec": 0.6,
   "frame_fill": false,
   "place_layers": false,
+  "hybrid_grammar": false,
+  "grade_lock": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

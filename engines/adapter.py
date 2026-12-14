@@ -58,6 +58,14 @@ class Clip:
         return asdict(self)
 
 
+def _load_hybrid_grammar():
+    p = os.path.join(ROOT, "config", "hybrid_grammar.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -186,6 +194,8 @@ class ThreeEngine(BrowserEngine):
             "beat": spec.beat,
             "engine_rev": self.rev(spec.scene),
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
+            **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
+            **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

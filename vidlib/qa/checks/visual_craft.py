@@ -5,6 +5,10 @@
 - VIỆC 9: cast_match — vai nhân vật / bối cảnh trong lời đọc không khớp với hình
 - VIỆC 10: inside_missing — lời đọc giải thích cơ chế bên trong nhưng thiếu shot dive/cutaway/explode
 """
+import json
+import os
+
+from ...common import ROOT
 from ..types import Check
 
 
@@ -127,4 +131,111 @@ def check_card_share(csb, tl=None, max_share=0.15, max_beats=1):
         limit=f"≤ {max_share:.0%} thời lượng · tối đa {max_beats} thẻ",
         ok=None if bad else True,
     )
+
+
+def _load_hybrid_grammar():
+    p = os.path.join(ROOT, "config", "hybrid_grammar.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def check_hybrid_grammar(csb, jobs=None):
+    """VIỆC 5 — QA VÀNG `hybrid_grammar`: kiểm 4 lớp hybrid cố định theo config/hybrid_grammar.json."""
+    cfg = _load_hybrid_grammar()
+    paper = cfg.get("paper") or {}
+    min_thick = float(paper.get("min_thickness", 0.01))
+    req_look = str(paper.get("look", "cutout"))
+    max_flat = int(((cfg.get("layers") or {}).get("flat_moment") or {}).get("max_per_video", 2))
+
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    if not shots:
+        return Check(
+            id="hybrid_grammar",
+            label_vi="ngữ pháp hybrid (hybrid_grammar)",
+            severity="green",
+            value="đạt (không có shot)",
+            limit="4 lớp cố định theo config/hybrid_grammar.json",
+            ok=True,
+        )
+
+    violations = []
+    engines_seq = []
+    flat_moments = 0
+
+    for s in shots:
+        sid = s.get("id", "?")
+        c = s.get("code") or {}
+        eng = c.get("engine") or ("three" if c.get("scene") == "stage" else None)
+        engines_seq.append((sid, eng))
+        p = c.get("params") or {}
+
+        # Khoảnh khắc dẹt (post2d paper/posterize hoặc cờ flat_moment)
+        if p.get("flat_moment") or s.get("flat_moment"):
+            flat_moments += 1
+
+        # Kiểm đạo cụ trong shot 3D
+        for pr in (p.get("props") or []):
+            if not isinstance(pr, dict):
+                continue
+            pt = str(pr.get("type") or "").lower()
+            if pt == "character":
+                violations.append(f"{sid}: nhân vật 2D phẳng 'character' không độ dày/bóng (dùng card2d)")
+            if pt in ("robot", "mascot") or str(pr.get("icon") or "").lower() in ("robot", "mascot"):
+                violations.append(f"{sid}: dùng mascot/robot bị cấm ({pt})")
+            if pt == "card2d":
+                thick = float(pr.get("thickness") or 0.0)
+                if thick < min_thick:
+                    violations.append(f"{sid}: card2d '{pr.get('id', '?')}' thiếu thickness ≥ {min_thick}")
+                if pr.get("lit") is False or pr.get("cast") is False:
+                    violations.append(f"{sid}: card2d '{pr.get('id', '?')}' tắt đèn/bóng")
+                if pr.get("look") and str(pr.get("look")) != req_look:
+                    violations.append(f"{sid}: card2d look '{pr.get('look')}' khác chuẩn '{req_look}'")
+
+        # Kiểm lớp Mực (overlay2d phải có neo `of`)
+        for ov in (p.get("overlay2d") or []):
+            if isinstance(ov, dict) and not ov.get("of"):
+                violations.append(f"{sid}: overlay2d thiếu neo 'of' (trôi nổi)")
+
+    # Cấm shot html toàn khung chen giữa video three
+    has_three = any(e == "three" for _, e in engines_seq)
+    if has_three:
+        for i, (sid, eng) in enumerate(engines_seq):
+            if eng == "html":
+                prev_three = any(e == "three" for _, e in engines_seq[:i])
+                next_three = any(e == "three" for _, e in engines_seq[i + 1:])
+                if prev_three and next_three:
+                    violations.append(f"{sid}: shot toàn 2D (html) chen giữa video three")
+
+    if flat_moments > max_flat:
+        violations.append(f"{flat_moments} khoảnh khắc dẹt > giới hạn {max_flat}")
+
+    # Kiểm thêm job three nếu có
+    for _sid, j in (jobs or {}).items():
+        if not isinstance(j, dict):
+            continue
+        post = ((j.get("world") or {}).get("look3d") or {}).get("post") or {}
+        if isinstance(post, dict) and (post.get("paper") or post.get("posterize")):
+            flat_moments += 1
+
+    if violations:
+        return Check(
+            id="hybrid_grammar",
+            label_vi="ngữ pháp hybrid (hybrid_grammar)",
+            severity="yellow",
+            value=f"{len(violations)} vi phạm: " + "; ".join(violations[:3]),
+            limit="4 lớp cố định theo config/hybrid_grammar.json",
+            detail="; ".join(violations),
+            ok=None,
+        )
+    return Check(
+        id="hybrid_grammar",
+        label_vi="ngữ pháp hybrid (hybrid_grammar)",
+        severity="green",
+        value="đạt (đúng 4 lớp hybrid cố định)",
+        limit="4 lớp cố định theo config/hybrid_grammar.json",
+        ok=True,
+    )
+
 

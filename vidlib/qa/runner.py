@@ -52,6 +52,7 @@ LABEL_PREFIX_TO_ID = (
     ("độ đầy khung", "frame_fill"),
     ("nơi chốn 3 lớp", "place_missing"),
     ("hạn mức thẻ chữ", "card_share"),
+    ("ngữ pháp hybrid", "hybrid_grammar"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
     ("nguồn Flow", "flow_source_res"),
@@ -195,11 +196,13 @@ def run_all(run_obj):
     from .checks.question_arc import check_question_arc  # noqa: PLC0415
     qa_arc = check_question_arc(run_obj.csb, vo=run_obj.vo, tl=run_obj.tl)
     checks[qa_arc.label_vi] = (qa_arc.value, qa_arc.ok)
-    from .checks.visual_craft import check_card_share, check_place_missing  # noqa: PLC0415
+    from .checks.visual_craft import check_card_share, check_hybrid_grammar, check_place_missing  # noqa: PLC0415
     pm_chk = check_place_missing(run_obj.csb)
     checks[pm_chk.label_vi] = (pm_chk.value, pm_chk.ok)
     cs_chk = check_card_share(run_obj.csb, tl=run_obj.tl)
     checks[cs_chk.label_vi] = (cs_chk.value, cs_chk.ok)
+    hg_chk = check_hybrid_grammar(run_obj.csb)
+    checks[hg_chk.label_vi] = (hg_chk.value, hg_chk.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

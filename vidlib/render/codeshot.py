@@ -282,6 +282,20 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
             params["place"] = shot["place"]
         if shot.get("foreground") and "foreground" not in params:
             params["foreground"] = shot["foreground"]
+    hg_flag = shot.get("hybrid_grammar")
+    if hg_flag is None:
+        hg_flag = (sb or {}).get("hybrid_grammar")
+    if hg_flag is None:
+        hg_flag = ms.get("hybrid_grammar", False)
+    if hg_flag:
+        params["hybrid_grammar"] = True
+    gl_flag = shot.get("grade_lock")
+    if gl_flag is None:
+        gl_flag = (sb or {}).get("grade_lock")
+    if gl_flag is None:
+        gl_flag = ms.get("grade_lock", False)
+    if gl_flag:
+        params["grade_lock"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

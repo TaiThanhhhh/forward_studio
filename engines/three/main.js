@@ -412,7 +412,7 @@ const INK = ST.ink || {};
 const inkU = {
   col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: INK.px ?? 3.2 },
   inkCol: { value: new THREE.Color(C(INK.color || '#000000')) }, rimCol: { value: new THREE.Color(C(INK.rim || '#ffffff')) },
-  rimPx: { value: INK.rim_px ?? 0 }, sat: { value: ST.grade?.sat ?? 1.0 }, vig: { value: ST.grade?.vig ?? 0.0 }, flash: { value: 0 },
+  rimPx: { value: INK.rim_px ?? 0 }, sat: { value: ST.grade?.sat ?? 1.0 }, vig: { value: ST.grade?.vig ?? 0.0 }, temp: { value: ST.grade?.temp ?? 0.0 }, flash: { value: 0 },
   creaseK: { value: INK.crease ?? 0.9 },
   tm: { value: LK.tm ? 1 : 0 }, expo: { value: LK.exposure ?? 1 }, bloom: { value: LK.bloom ?? 0 },
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
@@ -420,11 +420,20 @@ const inkU = {
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
+// VIỆC 5 (cờ grade_lock, mặc định tắt): khoá một lớp chỉnh màu chung giữa mọi shot (exposure, sat, vig, temp)
+const GRADE_LOCK = Boolean(JOB.grade_lock || (JOB.params && JOB.params.grade_lock));
+const GRADE_CFG = GRADE_LOCK ? ((JOB.hybrid_grammar && JOB.hybrid_grammar.grade_lock) || { exposure: 1.05, sat: 1.02, vig: 0.22, temp: 0.04 }) : null;
+if (GRADE_CFG) {
+  inkU.expo.value = Number(GRADE_CFG.exposure ?? 1.05);
+  inkU.sat.value = Number(GRADE_CFG.sat ?? 1.02);
+  inkU.vig.value = Number(GRADE_CFG.vig ?? 0.22);
+  inkU.temp.value = Number(GRADE_CFG.temp ?? 0.04);
+}
 if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip của ảnh màu → cần mipmap của rtColor
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
@@ -461,6 +470,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, rimCol, rimAt(vUv, rimPx));
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
+    if (abs(temp) > .001) c *= vec3(1. + temp * .14, 1., 1. - temp * .14);
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), max(flash, 0.));
     if (seamX >= 0.) { float dx = abs(vUv.x - seamX) * res.x; c = mix(c, vec3(.93,.95,1.), clamp(1.6 - dx, 0., 1.) * .95); c += vec3(.35,.4,.55) * exp(-dx * .18) * .25; }
@@ -734,7 +744,7 @@ window.renderFrame = (f) => {
     const lr = st.lightRig;
     if (lr.suppressGlobalKey) { key.intensity = 0; rim.intensity = 0; }
     if (lr.hemi) { hemi.color.set(C(lr.hemi.sky)); hemi.groundColor.set(C(lr.hemi.ground)); hemi.intensity = lr.hemi.intensity; }
-    if (lr.exposure !== undefined) inkU.expo.value = lr.exposure;
+    if (lr.exposure !== undefined && !GRADE_LOCK) inkU.expo.value = lr.exposure;
     if (lr.fogExp !== undefined && lr.fogExp > 0) {
       scene.fog = new THREE.FogExp2(C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
     }
@@ -816,6 +826,14 @@ window.renderFrame = (f) => {
     if (OVERLAY2D) {
       const front = OVERLAY2D.draw(f, JOB.frames, S.objectOf || (() => null), camera, THREE, 'front');
       compCtx.drawImage(front, 0, 0);
+    }
+    if (GRADE_CFG && Math.abs(Number(GRADE_CFG.temp || 0)) > 0.001) {
+      compCtx.save();
+      compCtx.globalCompositeOperation = 'source-atop';
+      const tp = Number(GRADE_CFG.temp || 0);
+      compCtx.fillStyle = tp > 0 ? `rgba(255,205,140,${Math.min(0.08, tp * 0.6)})` : `rgba(140,190,255,${Math.min(0.08, -tp * 0.6)})`;
+      compCtx.fillRect(0, 0, W, H);
+      compCtx.restore();
     }
   }
   return true;

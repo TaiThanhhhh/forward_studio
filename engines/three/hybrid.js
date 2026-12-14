@@ -122,14 +122,17 @@ function drawPrims2d(g, prims, { x, y, s, pal, look = 'flat', cutEdge = false, s
  */
 export function makeCard2D(ctx, p) {
   const { THREE } = ctx;
+  const hg = ctx.job.hybrid_grammar && typeof ctx.job.hybrid_grammar === 'object' ? ctx.job.hybrid_grammar : null;
+  const paper = (hg && hg.paper) || null;
   const w = p.w ?? 0.9, h = p.h ?? (p.draw === 'text' || p.text ? 0.45 : 0.9);
-  const look = p.look || (ctx.job.html && ctx.job.html.look) || 'flat';
+  const look = paper ? (paper.look || 'cutout') : (p.look || (ctx.job.html && ctx.job.html.look) || 'flat');
   const isPx = look === 'pixel16' || look === 'sprite8';
   const res = p.res || (isPx ? (look === 'sprite8' ? 96 : 160) : 512);
   const cw = Math.max(32, Math.round(res * (w / Math.max(w, h))));
   const ch = Math.max(32, Math.round(res * (h / Math.max(w, h))));
   const pal = { ...paletteFromWorld(ctx.job.world), ...(p.palette || {}) };
   const seed = strSeed(p.id || p.draw || p.icon || p.text || 'card');
+  const cutEdge = paper ? (paper.cut_edge !== false) : Boolean(p.cut_edge);
 
   const g = ctx.group(ctx.world);
   if (typeof document === 'undefined') {
@@ -148,23 +151,24 @@ export function makeCard2D(ctx, p) {
   if (isPx) { tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.generateMipmaps = false; }
 
   const side = p.two_sided === false ? THREE.FrontSide : THREE.DoubleSide;
-  const mat = p.lit === false
+  const isLit = paper ? (paper.lit !== false) : (p.lit !== false);
+  const mat = !isLit
     ? new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, side })
     : ctx.toon('#ffffff', { map: tex, transparent: true, alphaTest: 0.05, side });
-  const thick = Number(p.thickness || 0);
+  const thick = paper ? Math.max(Number(paper.thickness || 0.025), Number(p.thickness || 0)) : Number(p.thickness || 0);
   let mesh;
   if (thick > 0.002) {
     const geo = new THREE.BoxGeometry(w, h, thick);
     geo.translate(0, h / 2, 0);
-    const edgeMat = ctx.toon(p.edge_color || pal.ink);
+    const edgeMat = ctx.toon((paper && paper.edge_color) || p.edge_color || pal.ink);
     mesh = new THREE.Mesh(geo, [edgeMat, edgeMat, edgeMat, edgeMat, mat, mat]);
   } else {
     const geo = new THREE.PlaneGeometry(w, h);
     geo.translate(0, h / 2, 0);
     mesh = new THREE.Mesh(geo, mat);
   }
-  mesh.castShadow = p.cast !== false;
-  mesh.receiveShadow = p.receive !== false;
+  mesh.castShadow = paper ? (paper.cast !== false) : (p.cast !== false);
+  mesh.receiveShadow = paper ? (paper.receive !== false) : (p.receive !== false);
   if (p.billboard) g.userData.billboard = true;
   g.add(mesh);
 
@@ -175,23 +179,44 @@ export function makeCard2D(ctx, p) {
     const fs = Math.floor(f / step) * step;
     c2.clearRect(0, 0, cw, ch);
     if (p.bg) { c2.fillStyle = p.bg; c2.fillRect(0, 0, cw, ch); }
-    const spec = p.draw || p.icon || (curText ? 'text' : 'dot');
+    const rawSpec = p.draw || p.icon || (p.rig_human ? `rig:${p.rig_human}` : (curText ? 'text' : 'dot'));
+    const spec = rawSpec === 'human' ? 'rig:casual' : rawSpec;
     const size = Math.min(cw, ch) * 0.38;
-    if (spec === 'text' || (curText && !p.icon && !p.draw)) {
+    if (spec === 'text' || (curText && !p.icon && !p.draw && !p.rig_human)) {
       const px = Math.max(14, Math.round(ch * 0.42));
       c2.font = `700 ${px}px "${ctx.job.font_family || 'sans-serif'}", sans-serif`;
       c2.textAlign = 'center'; c2.textBaseline = 'middle';
       c2.fillStyle = p.color || pal.ink;
       c2.fillText(String(curText), cw / 2, ch / 2, cw * 0.92);
     } else if (typeof spec === 'object' && spec.parts) {
-      drawPrims2d(c2, partsIcon(spec), { x: cw / 2, y: ch / 2, s: size, pal, look, cutEdge: p.cut_edge, seed });
+      drawPrims2d(c2, partsIcon(spec), { x: cw / 2, y: ch / 2, s: size, pal, look, cutEdge, seed });
     } else if (isRig(spec)) {
-      const pr = rigPrims(spec, { f: fs, fps: ctx.fps || 30, seed, role: p.role, args: { action: curAction, expr: curExpr, face: p.face, hair: p.hair, colors: p.colors } });
-      drawPrims2d(c2, pr, { x: cw / 2, y: ch * 0.54, s: size * 1.05, pal, look, cutEdge: p.cut_edge, seed });
+      const pr = rigPrims(spec, {
+        f: fs,
+        fps: ctx.fps || 30,
+        seed,
+        role: p.role,
+        args: {
+          action: curAction,
+          expr: curExpr,
+          face: p.face,
+          hair: p.hair,
+          view: p.view || (p.face_zoom ? 'front' : undefined),
+          outfit: p.outfit || p.cast_role || p.job_role,
+          glasses: p.glasses,
+          beard: p.beard,
+          gaze: p.gaze,
+          talk: p.talk,
+          colors: p.colors,
+        },
+      });
+      const drawY = p.face_zoom ? ch * 0.92 : ch * 0.54;
+      const drawS = p.face_zoom ? size * 2.15 : size * 1.05;
+      drawPrims2d(c2, pr, { x: cw / 2, y: drawY, s: drawS, pal, look, cutEdge, seed });
     } else {
       const fn = ICONS[iconFor(String(spec))] || ICONS.dot;
       const pr = fn({ f: fs, p: p.p ?? 0.6, role: p.role, hash });
-      drawPrims2d(c2, pr, { x: cw / 2, y: ch / 2, s: size, pal, look, cutEdge: p.cut_edge, seed });
+      drawPrims2d(c2, pr, { x: cw / 2, y: ch / 2, s: size, pal, look, cutEdge, seed });
     }
     tex.needsUpdate = true;
   };
@@ -230,6 +255,11 @@ export function makeMultiplane(ctx, p) {
 export function makeOverlay2D(ctx, items, W, H) {
   if (!Array.isArray(items) || !items.length || typeof document === 'undefined') return null;
   const pal = paletteFromWorld(ctx.job.world);
+  const hgInk = (ctx.job.hybrid_grammar && ctx.job.hybrid_grammar.ink) || null;
+  const penArrowW = hgInk ? Number(hgInk.arrow_width || 2.2) : 2.0;
+  const penBorderW = hgInk ? Number(hgInk.border_width || 2.0) : 1.8;
+  const penFont = (hgInk && hgInk.font_family) || ctx.job.font_family || 'StyleFont';
+  const penBg = (hgInk && hgInk.bg) || null;
   const grid = ctx.job.layout_grid || { header: [250, 370], stage: [390, 1240] };
   const captionsOn = ctx.job.captions_on !== false;
   const minY = (grid.header && grid.header[0]) || 250;
@@ -285,7 +315,7 @@ export function makeOverlay2D(ctx, items, W, H) {
         if (anchor && it.arrow !== false) {
           g.save();
           g.strokeStyle = accent;
-          g.lineWidth = 2.0;
+          g.lineWidth = penArrowW;
           g.globalAlpha = alpha * 0.82;
           g.beginPath(); g.moveTo(clampedX, clampedY + 22); g.lineTo(anchor[0], anchor[1]); g.stroke();
           g.fillStyle = accent;
@@ -298,7 +328,7 @@ export function makeOverlay2D(ctx, items, W, H) {
         }
         if (it.text) {
           const px = it.px || 36;
-          const fam = ctx.job.font_family || 'StyleFont';
+          const fam = penFont;
           const font = `600 ${px}px "${fam}", sans-serif`;
           g.save();
           g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -309,9 +339,9 @@ export function makeOverlay2D(ctx, items, W, H) {
           const bx0 = Math.max(40, Math.min(W - 40 - bw, clampedX - bw / 2));
           const by0 = clampedY - bh / 2;
           g.shadowColor = 'rgba(0,0,0,0.48)'; g.shadowBlur = 14; g.shadowOffsetY = 4;
-          g.fillStyle = it.bg || 'rgba(12,15,20,0.82)';
+          g.fillStyle = penBg || it.bg || 'rgba(12,15,20,0.82)';
           g.strokeStyle = it.border || accent;
-          g.lineWidth = 1.8;
+          g.lineWidth = penBorderW;
           g.beginPath(); g.roundRect(bx0, by0, bw, bh, 10); g.fill();
           g.shadowBlur = 0; g.shadowOffsetY = 0; g.stroke();
           if (hasPin) {

@@ -1,0 +1,59 @@
+{
+  "_doc": "Ngữ pháp hybrid 3D + 2D cố định cho toàn kênh @go-forwardd (VIỆC 5). Mọi video dùng chung thông số giấy & bút — không tự đổi theo từng video.",
+  "layers": {
+    "world": {
+      "engine": "three",
+      "allowed": ["stage", "mesh3d", "set", "hero", "data_prop"],
+      "rule": "Nơi chốn đêm 3D, ánh sáng có lý do, vật hero và vật làm số liệu (thước, cân, vật chồng lên)."
+    },
+    "character": {
+      "engine": "three",
+      "component": "card2d",
+      "rule": "Nhân vật 2D phải là tấm giấy cắt đứng trong không gian 3D (thickness > 0, cut_edge, nhận đèn & đổ bóng của cảnh)."
+    },
+    "ink": {
+      "engine": "three",
+      "component": "overlay2d",
+      "require_anchor_of": true,
+      "rule": "Nhãn, mũi tên, vòng khoanh, bộ đếm, pill chương, phụ đề — một bút duy nhất, luôn neo vào vật 3D bằng `of`."
+    },
+    "flat_moment": {
+      "components": ["post2d:paper", "post2d:posterize", "world_to_graph"],
+      "transition": "paper_flatten",
+      "max_per_video": 2,
+      "rule": "Thế giới 3D dẹt thành bản vẽ 2D để giải thích cơ chế bằng một chuyển cảnh cố định rồi phồng lại 3D."
+    }
+  },
+  "paper": {
+    "look": "cutout",
+    "thickness": 0.025,
+    "min_thickness": 0.01,
+    "cut_edge": true,
+    "edge_color": "#ECEAE2",
+    "lit": true,
+    "cast": true,
+    "receive": true
+  },
+  "ink": {
+    "stroke_px": 3.5,
+    "arrow_width": 2.2,
+    "border_width": 2.0,
+    "font_family": "StyleFont",
+    "color_source": "paletteFromWorld",
+    "bg": "rgba(12,15,20,0.84)"
+  },
+  "grade_lock": {
+    "exposure": 1.05,
+    "sat": 1.02,
+    "vig": 0.22,
+    "temp": 0.04,
+    "max_shot_delta_luma": 12
+  },
+  "forbidden": [
+    "flat_2d_character_without_shadow",
+    "html_shot_between_three",
+    "mascot_robot",
+    "low_poly_beside_pbr",
+    "unanchored_overlay2d"
+  ]
+}
