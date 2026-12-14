@@ -122,6 +122,7 @@ import * as HYBRID from '../hybrid.js';
 import * as CIN from '../cinema.js';
 import { buildLightRig } from '../lightrigs.js';
 import { getMaterial } from '../materials.js';
+import { makeRecipeProp } from '../recipe.js';
 
 export function isInsideShotSpec(P) {
   if (!P || typeof P !== 'object') return false;
@@ -442,8 +443,9 @@ export function build(ctx, params) {
     earth: wrapVal(PROPS.planet),
     clock: wrapVal(PROPS.clock),
     hourglass: wrapVal(PROPS.hourglass),
-    // Tổ hợp 3D & Hạt FX 3D
+    // Tổ hợp 3D & Hạt FX 3D & Công thức recipe (B4)
     parts: (p) => PROPS.partsProp(ctx, p),
+    recipe: (p) => makeRecipeProp(ctx, p),
     svgicon: (p) => wrapVal(PROPS.icon3d)({ ...p, icon: { parts: p.icon_parts || [] } }),   // "svg:<tên>" (tool đổi khi dựng job)
     fx: (p) => { const f = PROPS.fx3d(ctx, p); return { g: f.g, tick: (fr) => f.update(fr, p.value), set: { value: (v) => f.setValue(v) } }; },
     // Con vật + người 3D (engines/three/creatures.js) · thiên nhiên nhỏ
