@@ -49,6 +49,7 @@ LABEL_PREFIX_TO_ID = (
     ("độ sáng video", "video_brightness"),
     ("đoạn chết", "dead_air"),
     ("ánh sáng & tách viền", "lightcheck"),
+    ("độ đầy khung", "frame_fill"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
     ("nguồn Flow", "flow_source_res"),
@@ -131,10 +132,14 @@ def run_all(run_obj):
     checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
     checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
 
-    lc = lightcheck.measure_video(final, style=run_obj.sb["style_resolved"])
+    lc = lightcheck.measure_video(
+        final, style=run_obj.sb["style_resolved"], segments=run_obj.tl.get("segments") or []
+    )
     if lc:
         save_json(os.path.join(run_obj.work, "light_check.json"), lc)
         checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
+        ff_chk = lightcheck.frame_fill_check(lc)
+        checks[ff_chk.label_vi] = (ff_chk.value, ff_chk.ok)
     cons = lightcheck.measure_shot_consistency(final, run_obj.tl.get("segments") or [])
     if cons:
         save_json(os.path.join(run_obj.work, "shot_consistency.json"), cons)
