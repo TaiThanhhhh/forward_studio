@@ -232,6 +232,8 @@ def direct_beats(sb, manifest=None, vo=None):
 
     sb["auto_beats"] = auto_beats
     sb["_unmapped_verbs"] = sorted(unmapped_verbs)
+    from . import transitions  # noqa: PLC0415
+    transitions.apply_transition_rules(sb)
     return sb
 
 
