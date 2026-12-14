@@ -472,6 +472,16 @@ export function build(ctx, params) {
     hailstone: (p) => CIN.hailstone(ctx, p),
     hand: (p) => CIN.hand(ctx, p),
     lightlabel: (p) => CIN.lightlabel(ctx, p),
+    fork: (p) => {
+      const g = ctx.group(ctx.world);
+      const aTxt = String((p.a && p.a.label) || p.a || 'A').split(/\s+/).slice(0, 4).join(' ');
+      const bTxt = String((p.b && p.b.label) || p.b || 'B').split(/\s+/).slice(0, 4).join(' ');
+      const la = CIN.lightlabel(ctx, { lines: [`(A) ${aTxt}`], color: '#F2F4F8', size: 0.085 });
+      const lb = CIN.lightlabel(ctx, { lines: [`(B) ${bTxt}`], color: '#F2F4F8', size: 0.085 });
+      if (la.g) { la.g.position.set(-0.42, 0.95, 0); g.add(la.g); }
+      if (lb.g) { lb.g.position.set(0.42, 0.95, 0); g.add(lb.g); }
+      return { g, worldSpace: false };
+    },
     vector: (p) => CIN.vectorArrow(ctx, p),
     ruler: (p) => CIN.ruler(ctx, { ...p, from: p.from && [p.from[0], p.from[1] + BASE, p.from[2]], to: p.to && [p.to[0], p.to[1] + BASE, p.to[2]] }),
     band: (p) => CIN.band(ctx, p),

@@ -140,7 +140,8 @@ def script_check(sb, duration=None):
     last = vos[-1]
     first_kw = {w.lower() for w in _words(vos[0]) if w.lower() not in STOP and len(w) > 3}
     last_kw = {w.lower() for w in _words(last) if w.lower() not in STOP and len(w) > 3}
-    if len(_words(last)) > 16 and not (first_kw & last_kw):
+    is_fork_q = ("?" in last) and len(_words(last)) <= 12 and not any(b in last.lower() for b in ENGAGE_BAIT)
+    if len(_words(last)) > 16 and not (first_kw & last_kw) and not is_fork_q:
         probs.append("câu kết dài và không nối về ý mở đầu")
     if duration is not None and not 20 <= float(duration) <= 75:
         probs.append(f"thời lượng {float(duration):.0f}s ngoài 20–75s")

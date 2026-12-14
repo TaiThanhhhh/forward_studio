@@ -92,6 +92,9 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
    - **Title:** the search phrase first, ≤ 60 characters before the tool's hashtags (phones show ~40); the tool
      appends 1–2 topic hashtags and `#Shorts`.
 
+- **Count ramp:** when counting up, add one new visible item per step on screen while highlighting the number in accent captions.
+- **You-anchor:** place the viewer inside a concrete everyday moment within the first 8 seconds ("You lace up…", "You reach for…").
+- **Ending fork:** optionally close with one A/B side-picking question ≤ 12 words ("Which one do you believe?") over two equal dark A/B cards (`fork` scene) reusing frame 0's camera/layout for a seamless loop. Still STRICTLY ban asking to like, subscribe, comment, or follow.
 - Sentences of about 8–15 words. Contractions ("it's", "don't", "won't"). Plain spoken English.
 - **Numbers as words in the VO** ("one thousand degrees", not "1,000°C"). Digits belong in `text_fx`.
 - Never describe what the viewer already sees. Say the cause, the mechanism, the surprise.

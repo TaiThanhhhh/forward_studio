@@ -41,6 +41,7 @@
   "clue_arc": false,
   "chapter_pill": false,
   "punch_center_captions": false,
+  "story_fork": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

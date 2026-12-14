@@ -9,7 +9,8 @@ import os
 import re
 
 BEATS = ("title", "drop", "counter", "compare", "graph", "process", "scale", "callout", "fact", "scene", "outro",
-         "units", "timeline", "split", "meter", "dossier", "xray_cutaway", "hero_stat", "code_terminal", "chat_prompt")
+         "units", "timeline", "split", "meter", "dossier", "xray_cutaway", "hero_stat", "code_terminal", "chat_prompt",
+         "fork")
 LOOKS = ("flat", "boil", "iso", "hud", "synth", "sticker", "swiss", "spy", "picto", "zoom", "flow", "sketch", "gallery",
          "halftone", "comic", "pixel16", "sprite8", "silhouette", "cutout", "lineart", "vox", "story",
          "cosmic", "essay", "bold")
@@ -122,6 +123,10 @@ PARAMS = {
     "chat_prompt": (
         ("user", "ai"),
         "user, ai, verdict, verdict_role, note — LITERAL AI CHAT PROOF: user prompt bubble, AI reply & verdict stamp",
+    ),
+    "fork": (
+        ("a", "b"),
+        "a, b (<= 4 words each), question (<= 12 words) — ENDING FORK A/B cards on opening layout (PHẦN C6)",
     ),
     "outro": ((), "teaser, follow, next_prefix — thẻ kết + vòng lặp"),
 }

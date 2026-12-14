@@ -2892,7 +2892,60 @@ function chat_prompt(c0, P) {
   };
 }
 
-export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt };
+// PHẦN C6 — Cảnh kết ngã ba A/B (`fork`): hai thẻ tối sáng như nhau, ≤ 4 từ mỗi thẻ, nhãn tròn A / B.
+function fork(c0, P) {
+  const optA = String((P.a && P.a.label) || P.a || 'OPTION A').split(/\s+/).slice(0, 4).join(' ');
+  const optB = String((P.b && P.b.label) || P.b || 'OPTION B').split(/\s+/).slice(0, 4).join(' ');
+  const q = String(P.question || P.title || '').trim();
+  return {
+    cues: [{ f: 2, name: 'pop' }, { f: 8, name: 'pop' }],
+    texts: names(q, 'A', optA, 'B', optB),
+    draw(c) {
+      const { g } = c;
+      const cx = c.A.cx;
+      const topY = q ? c.A.top + 86 : c.A.top + 40;
+      if (q) {
+        c.text(q, cx, c.A.top + 48, { size: 46, maxW: c.A.x1 - c.A.x0 - 20, k: c.k(1, 8), weight: 800 });
+      }
+      const gap = 28;
+      const cardW = Math.min(410, ((c.A.x1 - c.A.x0) - gap) / 2);
+      const cardH = 310;
+      const cy = Math.min(c.A.bottom - cardH / 2 - 40, topY + (c.A.bottom - topY) * 0.46);
+      const cards = [
+        { tag: 'A', label: optA, x: cx - gap / 2 - cardW, f0: 2 },
+        { tag: 'B', label: optB, x: cx + gap / 2, f0: 6 },
+      ];
+      const breathe = 1 + Math.sin(c.f * 0.1) * 0.012;
+      for (const cd of cards) {
+        const k = c.k(cd.f0, 8);
+        const sc = (0.9 + 0.1 * c.EASE.out(k)) * breathe;
+        const ccx = cd.x + cardW / 2;
+        g.save();
+        g.globalAlpha = k;
+        g.translate(ccx, cy);
+        g.scale(sc, sc);
+        g.fillStyle = '#12161F';
+        g.strokeStyle = '#9FB4FF';
+        g.lineWidth = 3;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 22);
+        else g.rect(-cardW / 2, -cardH / 2, cardW, cardH);
+        g.fill();
+        g.stroke();
+        // Nhãn tròn A / B sáng như nhau ở hai thẻ
+        g.fillStyle = '#F2A33A';
+        g.beginPath();
+        g.arc(0, -cardH / 2 + 56, 30, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+        c.text(cd.tag, ccx, cy - cardH / 2 + 68, { size: 36, font: 'mono', role: 'bg', k, enter: 'none', weight: 900, quiet: true });
+        c.text(cd.label, ccx, cy + 28, { size: 42, role: 'ink', k, enter: 'none', maxW: cardW - 36, weight: 800 });
+      }
+    },
+  };
+}
+
+export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork };
 
 // ---- công cụ nội bộ (KHÔNG cho storyboard dùng): bảng xem đạo cụ theo look — scripts/icon_sheet.py
 function catalog(c0, P) {
