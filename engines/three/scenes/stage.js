@@ -130,6 +130,31 @@ export function build(ctx, params) {
   const pal = ctx.job.cast_palette || {};
   // VIỆC 3 (cờ place_layers, mặc định tắt): không để shot 3D trôi trên nền đen trống — luôn có nơi chốn 3 lớp
   const PLACE_LAYERS = Boolean(P.place_layers);
+  const FACE_REACT = Boolean(P.face_react);
+  if (FACE_REACT && Array.isArray(P.props)) {
+    const validExprs = new Set(['shock', 'angry', 'sleepy', 'happy', 'sad', 'neutral']);
+    for (const pr of P.props) {
+      if (pr && pr.type === 'card2d') {
+        pr.face_zoom = true;
+        pr.view = 'front';
+        if (!pr.expr || !validExprs.has(pr.expr)) pr.expr = 'shock';
+        pr.thickness = Math.max(Number(pr.thickness || 0), 0.025);
+        pr.look = pr.look || 'cutout';
+        pr.cut_edge = pr.cut_edge !== false;
+        pr.w = Math.max(Number(pr.w || 0.9), 1.15);
+        pr.h = Math.max(Number(pr.h || 1.2), 1.35);
+      }
+    }
+    if (!P.camera || (Array.isArray(P.camera) && !P.camera.length)) {
+      const target = P.props.find((pr) => pr && pr.type === 'card2d');
+      const at = (target && Array.isArray(target.at)) ? target.at : [0, 0, 0];
+      const ty = (at[1] || 0) + ((target && target.h) || 1.35) * 0.56;
+      P.camera = [
+        { u: 0.0, pos: [at[0], ty, (at[2] || 0) + 1.12], look: [at[0], ty, at[2] || 0], fov: 36 },
+        { u: 1.0, pos: [at[0], ty + 0.02, (at[2] || 0) + 0.96], look: [at[0], ty, at[2] || 0], fov: 34 },
+      ];
+    }
+  }
   if (PLACE_LAYERS && (!P.set || P.set === 'black')) {
     const reqPlace = String(P.place || '').trim();
     const validSets = new Set([...(PROPS.SETS || []), ...Object.keys(CIN.SET_BUILDERS)]);

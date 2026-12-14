@@ -296,6 +296,13 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
         gl_flag = ms.get("grade_lock", False)
     if gl_flag:
         params["grade_lock"] = True
+    fr_flag = shot.get("face_react")
+    if fr_flag is None:
+        fr_flag = (sb or {}).get("face_react")
+    if fr_flag is None:
+        fr_flag = ms.get("face_react", False)
+    if fr_flag and (shot.get("shot_type") == "face_react" or shot.get("beat") == "face_react" or params.get("face_react")):
+        params["face_react"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

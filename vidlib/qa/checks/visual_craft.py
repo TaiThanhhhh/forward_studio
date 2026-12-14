@@ -239,3 +239,55 @@ def check_hybrid_grammar(csb, jobs=None):
     )
 
 
+FACE_REACT_EXPRS = ("shock", "angry", "sleepy", "happy", "sad")
+
+
+def build_face_react_shot(sid, draw="rig:casual", expr="shock", dur=0.9, place="apartment_night",
+                          outfit=None, hair=None, vo=""):
+    """VIỆC 7 — Tạo shot cận mặt `face_react` (0.6–1.2s, mặt ≥ 35% bề ngang khung, cấm ma-nơ-canh)."""
+    low = str(draw or "").lower()
+    if "mannequin" in low or low in ("human3d", "runner3d", "lifter3d"):
+        raise ValueError("face_react cấm ma-nơ-canh thay người — dùng nhân vật card2d có mặt và biểu cảm.")
+    if expr not in FACE_REACT_EXPRS:
+        expr = "shock"
+    dur_clamped = max(0.6, min(1.2, float(dur)))
+    prop = {
+        "id": f"react_{sid.lower()}",
+        "type": "card2d",
+        "draw": draw if str(draw).startswith("rig:") else f"rig:{draw}",
+        "view": "front",
+        "expr": expr,
+        "face_zoom": True,
+        "look": "cutout",
+        "thickness": 0.025,
+        "cut_edge": True,
+        "w": 1.2,
+        "h": 1.4,
+        "at": [0, 0, 0],
+    }
+    if outfit:
+        prop["outfit"] = outfit
+    if hair:
+        prop["hair"] = hair
+    return {
+        "id": sid,
+        "beat": "face_react",
+        "shot_type": "face_react",
+        "face_react": True,
+        "target_sec": round(dur_clamped, 2),
+        "place": place,
+        "vo": vo,
+        "mode": "code",
+        "code": {
+            "engine": "three",
+            "scene": "stage",
+            "params": {
+                "set": place,
+                "face_react": True,
+                "props": [prop],
+            },
+        },
+    }
+
+
+

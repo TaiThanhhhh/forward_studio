@@ -25,6 +25,7 @@
   "place_layers": false,
   "hybrid_grammar": false,
   "grade_lock": false,
+  "face_react": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,
