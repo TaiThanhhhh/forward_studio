@@ -49,6 +49,7 @@ LABEL_PREFIX_TO_ID = (
     ("độ sáng video", "video_brightness"),
     ("đoạn chết", "dead_air"),
     ("ánh sáng & tách viền", "lightcheck"),
+    ("độ đầy khung & nhân vật shot hook", "hook_frame_fill"),
     ("độ đầy khung", "frame_fill"),
     ("nơi chốn 3 lớp", "place_missing"),
     ("hạn mức thẻ chữ", "card_share"),
@@ -145,6 +146,10 @@ def run_all(run_obj):
         checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
         ff_chk = lightcheck.frame_fill_check(lc)
         checks[ff_chk.label_vi] = (ff_chk.value, ff_chk.ok)
+        ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+        vfa_on = bool(run_obj.csb.get("visual_fix_a") or ms.get("visual_fix_a", False))
+        hff_chk = lightcheck.hook_frame_fill_check(lc, csb=run_obj.csb, blocking=vfa_on)
+        checks[hff_chk.label_vi] = (hff_chk.value, hff_chk.ok)
     cons = lightcheck.measure_shot_consistency(final, run_obj.tl.get("segments") or [])
     if cons:
         save_json(os.path.join(run_obj.work, "shot_consistency.json"), cons)

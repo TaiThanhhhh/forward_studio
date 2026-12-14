@@ -43,6 +43,23 @@ def _auto_mask(luma):
     return mask > 0
 
 
+def _edge_clip_ratio(fg, ignore_subtitle_band=True):
+    """Đo tỉ lệ hàng vùng thân (15%..67% chiều cao) mà foreground dính sát biên trái/phải (bị cắt mép)."""
+    h, w = fg.shape
+    y0 = int(round(h * 0.15))
+    y1 = int(round(h * (0.67 if ignore_subtitle_band else 0.90)))
+    if y1 <= y0 or w < 8:
+        return 0.0
+    band = fg[y0:y1, :]
+    left_touch = band[:, :3].any(axis=1)
+    right_touch = band[:, -3:].any(axis=1)
+    # Chỉ coi là cắt mép nhân vật/vật chính khi không phủ tràn toàn màn hình (không phải nền sáng toàn khung)
+    row_cov = band.mean(axis=1)
+    left_clip = left_touch & (row_cov < 0.85)
+    right_clip = right_touch & (row_cov < 0.85)
+    return float(max(left_clip.mean(), right_clip.mean()))
+
+
 def measure_frame(img, mask=None, black_min=0.35, max_void=0.60, ignore_subtitle_band=False):
     """Đo 1 ảnh PIL / đường dẫn ảnh (+ mặt nạ hero PIL/ndarray tuỳ chọn) → dict số liệu thật."""
     if isinstance(img, (str, os.PathLike)):
@@ -97,6 +114,7 @@ def measure_frame(img, mask=None, black_min=0.35, max_void=0.60, ignore_subtitle
 
     contrast = max(0.0, hero_p75 - bg_luma_med)
     clipped = float(((rgb[..., 0] >= 250) & (rgb[..., 1] >= 250) & (rgb[..., 2] >= 250)).mean())
+    edge_clip = _edge_clip_ratio(fg, ignore_subtitle_band=ignore_subtitle_band)
 
     return {
         "mask_source": mask_src,
@@ -105,6 +123,7 @@ def measure_frame(img, mask=None, black_min=0.35, max_void=0.60, ignore_subtitle
         "max_void": round(float(max_void), 3),
         "void_ratio": round(void_ratio, 3),
         "fill_hero_area": round(fill_hero_area, 3),
+        "edge_clip_ratio": round(edge_clip, 3),
         "bg_luma_median": round(bg_luma_med, 1),
         "hero_area": round(hero_area, 3),
         "hero_luma_median": round(hero_med, 1),
@@ -209,8 +228,20 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None):
     for sid, srows in by_shot.items():
         sv = float(np.median([x["void_ratio"] for x in srows]))
         sh = float(np.median([x["fill_hero_area"] for x in srows]))
-        shot_scores.append({"sid": sid, "void_ratio": round(sv, 3), "hero_area": round(sh, 3)})
+        ec = float(np.median([x.get("edge_clip_ratio", 0.0) for x in srows]))
+        shot_scores.append({"sid": sid, "void_ratio": round(sv, 3), "hero_area": round(sh, 3), "edge_clip": round(ec, 3)})
     shot_scores.sort(key=lambda x: (-x["void_ratio"], x["hero_area"]))
+
+    first_sid = (segments[0].get("sid") if segments else None) or (rows[0].get("sid") if rows else None)
+    hook_rows = by_shot.get(first_sid, []) if first_sid else []
+    hook_metrics = None
+    if hook_rows:
+        hook_metrics = {
+            "sid": first_sid,
+            "void_ratio": round(float(np.median([x["void_ratio"] for x in hook_rows])), 3),
+            "hero_area": round(float(np.median([x["fill_hero_area"] for x in hook_rows])), 3),
+            "edge_clip": round(float(np.median([x.get("edge_clip_ratio", 0.0) for x in hook_rows])), 3),
+        }
 
     return {
         "samples": n,
@@ -221,6 +252,7 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None):
         "hero_area": round(float(np.median(hero_areas)), 3),
         "low_hero_share": low_hero_share,
         "worst_shots": shot_scores[:3],
+        "hook_metrics": hook_metrics,
         "bg_luma_median": round(float(np.median([r["bg_luma_median"] for r in rows])), 1),
         "hero_bg_contrast": round(float(np.median([r["hero_bg_contrast"] for r in rows])), 1),
         "rim_luma": round(float(np.median([r["rim_luma"] for r in rows])), 1),
@@ -263,6 +295,65 @@ def frame_fill_check(m):
         value=val,
         limit=f"khoảng trống ≤ {max_v:.0%} · vật chính ≥ 20% khung · ≤ 30% khung < 12%",
         ok=None if bad else True,
+    )
+
+
+def _hook_allows_edge_fg(csb):
+    shots = (csb or {}).get("shots") or []
+    if not shots or not isinstance(shots[0], dict):
+        return False
+    s0 = shots[0]
+    p = (s0.get("code") or {}).get("params") or {}
+    if s0.get("edge_foreground") or p.get("edge_foreground"):
+        return True
+    return any(
+        isinstance(pr, dict) and (pr.get("edge_foreground") or pr.get("foreground_edge"))
+        for pr in (p.get("props") or [])
+    )
+
+
+def hook_frame_fill_check(m, csb=None, blocking=False):
+    """PHẦN A2 — Kiểm riêng shot hook (C01): frame_fill và nhân vật bị cắt mép ở hook thành ĐỎ khi bật visual_fix_a."""
+    hm = (m or {}).get("hook_metrics")
+    if not hm:
+        return Check(
+            id="hook_frame_fill",
+            label_vi="độ đầy khung & nhân vật shot hook (hook_frame_fill)",
+            severity="green",
+            value="không có mẫu shot hook",
+            limit="shot hook: trống ≤ 60% · vật chính ≥ 20% · không cắt mép nhân vật",
+            ok=True,
+        )
+    max_v = float(m.get("max_void", 0.60))
+    vr = float(hm.get("void_ratio", 0.0))
+    ha = float(hm.get("hero_area", 0.0))
+    ec = float(hm.get("edge_clip", 0.0))
+    allow_edge = _hook_allows_edge_fg(csb)
+    issues = []
+    if vr > max_v + 1e-6:
+        issues.append(f"trống {vr:.0%} > {max_v:.0%}")
+    if ha < 0.20 - 1e-6:
+        issues.append(f"vật chính {ha:.0%} < 20%")
+    if not allow_edge and ec >= 0.25:
+        issues.append(f"nhân vật/vật chính chạm cắt mép ({ec:.0%})")
+    sid = hm.get("sid", "C01")
+    if issues:
+        val = f"{sid}: " + " · ".join(issues)
+        return Check(
+            id="hook_frame_fill",
+            label_vi="độ đầy khung & nhân vật shot hook (hook_frame_fill)",
+            severity="red" if blocking else "yellow",
+            value=val,
+            limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ 20% · mép cắt < 25%",
+            ok=False if blocking else None,
+        )
+    return Check(
+        id="hook_frame_fill",
+        label_vi="độ đầy khung & nhân vật shot hook (hook_frame_fill)",
+        severity="green",
+        value=f"{sid}: đạt (trống {vr:.0%} · vật chính {ha:.0%} · mép {ec:.0%})",
+        limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ 20% · mép cắt < 25%",
+        ok=True,
     )
 
 

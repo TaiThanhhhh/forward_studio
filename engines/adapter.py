@@ -41,6 +41,7 @@ class ShotSpec:
     beat: str | None = None
     index: list | None = None  # [thứ tự shot, tổng số shot] — look dùng cho số mục "03 / 07"
     spine: dict | None = None  # engine html "một cú máy liền": {L, prev, next} (vidlib/spine.py)
+    vo: str | None = None  # lời đọc của shot (dùng cho visual_fix_a chọn vật chính theo lời đọc)
 
 
 @dataclass
@@ -217,6 +218,7 @@ class ThreeEngine(BrowserEngine):
             "engine_rev": self.rev(spec.scene),
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
             **({"visual_fix_a": True} if (spec.params or {}).get("visual_fix_a") else {}),
+            **({"vo": spec.vo} if spec.vo and (spec.params or {}).get("visual_fix_a") else {}),
             **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
             **({"real_sizes": _load_real_sizes()}

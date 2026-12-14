@@ -327,7 +327,8 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
             word_events.extend(evs)
     return adapter.ShotSpec(sid=shot["id"], engine=eng, scene=scene, params=params,
                             frames=int(n_frames), fps=FPS, width=W, height=H, style=style,
-                            work=code_dir(proj, shot["id"]), beat=shot.get("beat"), index=index, spine=spine)
+                            work=code_dir(proj, shot["id"]), beat=shot.get("beat"), index=index, spine=spine,
+                            vo=str(shot.get("vo") or "") if vfa_flag else None)
 
 
 def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):

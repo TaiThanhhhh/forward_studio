@@ -7,6 +7,7 @@ import unittest
 
 from engines import adapter
 from vidlib.common import ROOT
+from vidlib.qa import lightcheck, qagate
 from vidlib.qa.checks.visual_craft import check_place_missing
 from vidlib.render import codeshot
 
@@ -137,6 +138,79 @@ console.log(JSON.stringify(cases));
         }
         chk = check_place_missing(csb)
         self.assertTrue(chk.ok)
+
+
+class TestA2VoHeroAndHookGate(unittest.TestCase):
+    def test_pick_hero_by_vo_and_fallback_to_character(self):
+        script = r"""
+import { pickHeroProp } from './engines/three/frame_fill.js';
+const props = [
+  { id: 'r1', type: 'ruler', at: [0, 0, 0] },
+  { id: 'g1', type: 'glow', at: [0, 0, 0] },
+  { id: 'stomach', type: 'stomach', at: [0, 0, 0] },
+  { id: 'lungs', type: 'lungs', at: [0.3, 0, 0] },
+  { id: 'runner', type: 'card2d', draw: 'rig:athlete', at: [-0.4, 0, 0] },
+];
+const res = {
+  match_lungs: pickHeroProp(props, 'Your lungs expand as you breathe.', true)?.id,
+  match_stomach: pickHeroProp(props, 'Heavy water sloshes inside your stomach.', true)?.id,
+  fallback_char: pickHeroProp(
+    [{ id: 'r1', type: 'ruler' }, { id: 'b1', type: 'box' }, { id: 'p1', type: 'card2d', draw: 'rig:casual' }],
+    'Something weird happens right here.',
+    true,
+  )?.id,
+  never_ruler_glow: pickHeroProp([{ id: 'r1', type: 'ruler' }, { id: 'g1', type: 'glow' }], 'A glowing ruler.', true),
+};
+console.log(JSON.stringify(res));
+"""
+        res = _run_node(script)
+        self.assertEqual(res["match_lungs"], "lungs")
+        self.assertEqual(res["match_stomach"], "stomach")
+        self.assertEqual(res["fallback_char"], "p1")
+        self.assertIsNone(res["never_ruler_glow"])
+
+    def test_overlay_bounds_included_in_ndc(self):
+        script = r"""
+import * as THREE from './vendor/three/three.module.js';
+import { includeOverlaysInNDC } from './engines/three/frame_fill.js';
+const cam = new THREE.PerspectiveCamera(40, 1080/1920, 0.1, 100);
+cam.position.set(0, 1, 3); cam.lookAt(0, 1, 0); cam.updateMatrixWorld();
+const box = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4));
+box.position.set(0, 1, 0);
+const base = { minX: -0.2, maxX: 0.2, minY: -0.2, maxY: 0.2 };
+const out = includeOverlaysInNDC(
+  base,
+  [{ kind: 'circle', of: 'hero', radius: 360, offset: [240, 0] }],
+  () => box, cam, THREE, 1080, 1920,
+);
+console.log(JSON.stringify(out));
+"""
+        res = _run_node(script)
+        self.assertGreater(res["maxX"], 0.9)
+
+    def test_hook_frame_fill_red_when_blocking_and_yellow_otherwise(self):
+        m_bad = {
+            "max_void": 0.60,
+            "void_ratio": 0.45,
+            "hero_area": 0.30,
+            "hook_metrics": {"sid": "C01", "void_ratio": 0.72, "hero_area": 0.14, "edge_clip": 0.40},
+        }
+        chk_red = lightcheck.hook_frame_fill_check(m_bad, csb={"shots": [{"id": "C01"}]}, blocking=True)
+        self.assertEqual(chk_red.severity, "red")
+        self.assertIs(chk_red.ok, False)
+        self.assertEqual(qagate.level(chk_red.label_vi, chk_red.ok, check_id=chk_red.id), "red")
+
+        chk_yel = lightcheck.hook_frame_fill_check(m_bad, csb={"shots": [{"id": "C01"}]}, blocking=False)
+        self.assertEqual(chk_yel.severity, "yellow")
+        self.assertIsNone(chk_yel.ok)
+
+        m_ok = {
+            "max_void": 0.60,
+            "hook_metrics": {"sid": "C01", "void_ratio": 0.42, "hero_area": 0.38, "edge_clip": 0.05},
+        }
+        chk_ok = lightcheck.hook_frame_fill_check(m_ok, csb={"shots": [{"id": "C01"}]}, blocking=True)
+        self.assertEqual(chk_ok.severity, "green")
+        self.assertIs(chk_ok.ok, True)
 
 
 if __name__ == "__main__":

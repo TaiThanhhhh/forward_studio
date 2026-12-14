@@ -16,7 +16,7 @@ DEFAULT_BLOCKING = [
     "text_spelling", "text_overlap", "color_bt709", "pix_fmt", "faststart", "audio_48khz",
     "corrupt_file", "platform_metadata", "rights_forbidden", "duplicate_frame",
     "text_on_object", "motion", "ocr_readable", "facts_ledger", "seo_shorts", "hook", "cast",
-    "retention_script", "question_arc", "video_brightness", "dead_air",
+    "retention_script", "question_arc", "video_brightness", "dead_air", "hook_frame_fill",
 ]
 
 

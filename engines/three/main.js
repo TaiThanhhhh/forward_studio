@@ -11,6 +11,14 @@ import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 import { makePlatePass } from './looks/plate.js';
+import {
+  NON_HERO_TYPES,
+  pickHeroProp,
+  isCharacterProp,
+  isThinDecorativeBox,
+  projectBoxNDC,
+  includeOverlaysInNDC,
+} from './frame_fill.js';
 
 window.stage = 'job';
 const qs = new URLSearchParams(location.search);
@@ -655,7 +663,7 @@ if (ANIMATIC) {
     o.material = new THREE.MeshLambertMaterial({ color: c });
   });
 }
-const NON_HERO_TYPES = new Set(['lightlabel', 'ruler', 'arc', 'band', 'sign', 'text', 'glow', 'fx']);
+const VISUAL_FIX_A = Boolean(JOB.visual_fix_a || (JOB.params && JOB.params.visual_fix_a));
 function _findHeroObj() {
   if (typeof S.heroObject === 'function') {
     const h = S.heroObject();
@@ -663,6 +671,29 @@ function _findHeroObj() {
   }
   const props = (JOB.params && Array.isArray(JOB.params.props)) ? JOB.params.props : [];
   if (typeof S.objectOf === 'function' && props.length) {
+    if (VISUAL_FIX_A) {
+      const picked = pickHeroProp(props, JOB.vo || '', true);
+      if (picked) {
+        const pid = picked.id || `${picked.type}${props.indexOf(picked)}`;
+        const obj = S.objectOf(pid);
+        if (obj) {
+          obj.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(obj);
+          if (!b.isEmpty() && !isThinDecorativeBox(b)) return obj;
+        }
+      }
+      // Fallback: nhân vật hoặc prop đầu tiên không mảnh
+      for (let i = 0; i < props.length; i++) {
+        const p = props[i];
+        if (!p || p.frame === false || NON_HERO_TYPES.has(String(p.type || '').toLowerCase())) continue;
+        const o = S.objectOf(p.id || `${p.type}${i}`);
+        if (!o) continue;
+        o.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(o);
+        if (!b.isEmpty() && !isThinDecorativeBox(b)) return o;
+      }
+      return null;
+    }
     const pri = props.find((p) => p && (p.role === 'hero' || p.role === 'answer' || p.hero === true) && p.frame !== false);
     if (pri && pri.id) { const o = S.objectOf(pri.id); if (o) return o; }
     const acc = props.find((p) => p && p.role === 'accent' && p.frame !== false && !NON_HERO_TYPES.has(p.type));
@@ -680,13 +711,25 @@ function _applyFrameFill(st, c) {
   hero.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(hero);
   if (box.isEmpty()) return;
+  const P = JOB.params || {};
+  const props = Array.isArray(P.props) ? P.props : [];
+  // PHẦN A2: giữ cả nhân vật (trừ edge_foreground) trong hộp bao vùng an toàn 9:16
+  if (VISUAL_FIX_A && typeof S.objectOf === 'function') {
+    for (let i = 0; i < props.length; i++) {
+      const p = props[i];
+      if (!p || !isCharacterProp(p) || p.frame === false || p.edge_foreground || p.foreground_edge) continue;
+      const co = S.objectOf(p.id || `${p.type}${i}`);
+      if (!co || !co.visible) continue;
+      co.updateMatrixWorld(true);
+      const cb = new THREE.Box3().setFromObject(co);
+      if (!cb.isEmpty()) box.union(cb);
+    }
+  }
   const sphere = new THREE.Sphere();
   box.getBoundingSphere(sphere);
   if (!(sphere.radius > 1e-4)) return;
 
-  const P = JOB.params || {};
   const camSpec = (P.camera && !Array.isArray(P.camera)) ? P.camera : {};
-  const props = Array.isArray(P.props) ? P.props : [];
   const isMacro = camSpec.move === 'macro_slide' || P.shot_size === 'ecu' || st.shotSize === 'ecu'
     || props.some((p) => p && p.detail === 'macro');
   let targetFill;
@@ -700,21 +743,18 @@ function _applyFrameFill(st, c) {
     targetFill = 0.55;
   }
 
-  // Chiếu 8 đỉnh hộp bao ra màn hình NDC và kết hợp với bán kính cầu bao để mượt, tất định giữa các worker
-  const v = new THREE.Vector3();
-  let minY = 1e9, maxY = -1e9;
-  for (const x of [box.min.x, box.max.x]) {
-    for (const y of [box.min.y, box.max.y]) {
-      for (const z of [box.min.z, box.max.z]) {
-        v.set(x, y, z).project(camera);
-        minY = Math.min(minY, v.y);
-        maxY = Math.max(maxY, v.y);
-      }
-    }
+  let ndc = projectBoxNDC(box, camera, THREE);
+  if (VISUAL_FIX_A && Array.isArray(P.overlay2d) && P.overlay2d.length) {
+    ndc = includeOverlaysInNDC(ndc, P.overlay2d, S.objectOf, camera, THREE, W, H);
   }
-  const aabbH = Math.max(0.02, Math.min(2.0, (maxY - minY) * 0.5));
+  const aabbH = Math.max(0.02, Math.min(2.0, (ndc.maxY - ndc.minY) * 0.5));
   const lookV = new THREE.Vector3(...c.look);
   const posV = new THREE.Vector3(...c.pos);
+  // Nếu nhân vật / vật chính lệch biên mạnh làm bị cắt ở mép trái/phải → kéo tâm nhìn về tâm hộp bao
+  if (VISUAL_FIX_A && (ndc.minX < -0.88 || ndc.maxX > 0.88)) {
+    const center = box.getCenter(new THREE.Vector3());
+    lookV.lerp(center, 0.75);
+  }
   const dir = posV.clone().sub(lookV);
   const dist = dir.length();
   if (!(dist > 1e-4)) return;
@@ -723,13 +763,21 @@ function _applyFrameFill(st, c) {
   const sphereH = Math.max(0.02, Math.min(2.0, sphere.radius / (distToSphere * Math.tan(halfFovRad))));
   const hFrac = 0.6 * aabbH + 0.4 * sphereH;
 
+  let desiredDist = dist * (hFrac / targetFill);
+  if (VISUAL_FIX_A) {
+    // Đảm bảo cả bề ngang (X) + overlay nằm gọn trong [-0.86, 0.86]
+    const wSpan = Math.max(0.02, (ndc.maxX - ndc.minX) * 0.5);
+    const maxAbsX = Math.max(Math.abs(ndc.minX), Math.abs(ndc.maxX));
+    if (wSpan > 0.84) desiredDist = Math.max(desiredDist, dist * (wSpan / 0.82));
+    if (maxAbsX > 0.88) desiredDist = Math.max(desiredDist, dist * (maxAbsX / 0.84));
+  }
   const minSafe = Math.max(sphere.radius * 1.18, dist * 0.14);
-  const maxSafe = dist * 1.65;
-  const desiredDist = Math.max(minSafe, Math.min(maxSafe, dist * (hFrac / targetFill)));
+  const maxSafe = dist * (VISUAL_FIX_A ? 2.2 : 1.65);
+  desiredDist = Math.max(minSafe, Math.min(maxSafe, desiredDist));
   const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
   camera.position.copy(newPos);
   camera.up.set(0, 1, 0);
-  camera.lookAt(...c.look);
+  camera.lookAt(lookV);
   camera.rotateZ(rx(c.roll || 0));
   camera.updateMatrixWorld();
 }
