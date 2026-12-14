@@ -1,4 +1,5 @@
 """Pipeline stage group: text."""
+import copy
 import os
 
 from ... import (boardplan, codeshot, lang, narratives,
@@ -7,6 +8,54 @@ from ...common import (FPS, ROOT, channel, duration_profile,
                        load_json, save_json)
 from ...render.hud import interpolate_story_hud
 from ..helpers import Stop, _fp
+
+
+def build_loop_frame_outro(csb):
+    """VIỆC 6 — Tạo shot OUTRO chế độ `loop_frame`: dựng lại đúng camera & bố cục frame 0 của shot 1
+    (không dùng outro.js thẻ NEXT + robot). Tại u=1.0, camera và vật hero khớp frame 0 của shot 1."""
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    if not shots or not (shots[0].get("code") or {}).get("scene"):
+        return None
+    s0 = copy.deepcopy(shots[0])
+    params = copy.deepcopy((s0.get("code") or {}).get("params") or {})
+    # Đảo / đưa mọi key prop về đúng trạng thái u=0 ở cuối shot (u=1) để khớp frame 0
+    for pr in params.get("props") or []:
+        if isinstance(pr, dict) and isinstance(pr.get("keys"), list) and len(pr["keys"]) >= 1:
+            k0 = copy.deepcopy(pr["keys"][0])
+            k0["u"] = 1.0
+            k0.pop("at", None)
+            k0.pop("t", None)
+            k_start = copy.deepcopy(k0)
+            k_start["u"] = 0.0
+            pr["keys"] = [k_start, k0]
+    cam = params.get("camera")
+    if isinstance(cam, list) and len(cam) >= 1:
+        c0 = copy.deepcopy(cam[0])
+        c0["u"] = 1.0
+        c0.pop("t", None)
+        c_start = copy.deepcopy(c0)
+        c_start["u"] = 0.0
+        params["camera"] = [c_start, c0]
+    params.pop("overlay2d", None)
+    fill_val = s0.get("fill")
+    if fill_val is None and (s0.get("frame_fill") or (csb or {}).get("frame_fill")):
+        fill_val = 0.70
+    return {
+        "id": "OUTRO",
+        "beat": "outro",
+        "place": s0.get("place"),
+        "foreground": s0.get("foreground"),
+        "fill": fill_val,
+        "frame_fill": s0.get("frame_fill"),
+        "place_layers": s0.get("place_layers"),
+        "hybrid_grammar": s0.get("hybrid_grammar"),
+        "grade_lock": s0.get("grade_lock"),
+        "code": {
+            "engine": (s0.get("code") or {}).get("engine"),
+            "scene": (s0.get("code") or {}).get("scene"),
+            "params": params,
+        },
+    }
 
 
 class TextStages:
@@ -36,9 +85,16 @@ class TextStages:
         oshot = None
         if self.outro_code() and "OUTRO" in segs:
             o = self.csb.get("outro", {})
-            params = {"teaser": o.get("teaser") or lang.copy("endscreen_title"), "next_prefix": lang.copy("next_prefix"),
-                      "follow": o.get("follow_text") or lang.copy("follow"), **(o.get("params") or {})}
-            oshot = {"id": "OUTRO", "beat": "outro", "code": {"scene": o.get("scene", "outro"), "params": params}}
+            if self.is_loop_frame_outro():
+                oshot = build_loop_frame_outro(self.csb)
+            if oshot is None:
+                params = {
+                    "teaser": o.get("teaser") or lang.copy("endscreen_title"),
+                    "next_prefix": lang.copy("next_prefix"),
+                    "follow": o.get("follow_text") or lang.copy("follow"),
+                    **(o.get("params") or {}),
+                }
+                oshot = {"id": "OUTRO", "beat": "outro", "code": {"scene": o.get("scene", "outro"), "params": params}}
         # engine html: các shot motion liền nhau = một cú máy liền (vidlib/spine.py); render.py bỏ transition giữa chúng
         codeshot.assign_layouts(self.csb, style, [oshot])   # biến thể bố cục xoay vòng (engine html)
         arch_id = self.csb.get("archetype_resolved") or (

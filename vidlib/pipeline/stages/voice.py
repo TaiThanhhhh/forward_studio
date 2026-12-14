@@ -62,7 +62,12 @@ class VoiceStages:
             m = audiolib.sfxlib.decode(self.music, mono=True)
             self.bpm, beats = audiolib.detect_beats(m, channel()["audio"]["sample_rate"])
         o = self.csb.get("outro", {})
-        outro_sec = 0.0 if self.is_loop_outro() else (channel()["outro"]["duration_sec"] if o.get("enabled", True) else 0.0)
+        if self.is_loop_frame_outro():
+            outro_sec = max(1.0, min(1.5, float(o.get("loop_frame_sec") or channel()["outro"].get("loop_frame_sec", 1.2))))
+        elif self.is_loop_outro():
+            outro_sec = 0.0
+        else:
+            outro_sec = channel()["outro"]["duration_sec"] if o.get("enabled", True) else 0.0
         if self.spine() and outro_sec:
             outro_sec = boardplan.cfg().get("outro_sec", outro_sec)
         self.tl = timeline.build(self.csb, self.vo, beats, outro_sec)

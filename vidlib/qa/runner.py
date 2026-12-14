@@ -203,6 +203,10 @@ def run_all(run_obj):
     checks[cs_chk.label_vi] = (cs_chk.value, cs_chk.ok)
     hg_chk = check_hybrid_grammar(run_obj.csb)
     checks[hg_chk.label_vi] = (hg_chk.value, hg_chk.ok)
+    if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
+        from .checks.loop import check_loop_match  # noqa: PLC0415
+        lp_chk = check_loop_match(final, loop_enabled=True)
+        checks[lp_chk.label_vi] = (lp_chk.value, lp_chk.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]
