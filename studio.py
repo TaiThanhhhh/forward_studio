@@ -796,6 +796,25 @@ def main(argv=None):
             rec = narratives.recent()
             print("  Tránh lặp (gần nhất):", ", ".join(rec) or "—")
             return 0
+        if cmd == "make":
+            from vidlib.pipeline import make as make_mod  # noqa: PLC0415
+            ap = argparse.ArgumentParser(prog="studio.py make", description="Một lệnh từ prompt tới video (B1)")
+            ap.add_argument("prompt", nargs="?", default=None, help="Prompt ý tưởng video")
+            ap.add_argument("--slug", default=None, help="Đặt slug dự án")
+            ap.add_argument("--review", action="store_true", help="Dừng sau sheet để duyệt/sửa manifest.json")
+            ap.add_argument("--resume", default=None, metavar="SLUG", help="Chạy tiếp dự án sau khi sửa manifest.json")
+            ap.add_argument("--style", default="cinema3d-night")
+            ap.add_argument("--ai", choices=["claude", "gemini"], default=None)
+            ap.add_argument("--dry-run", action="store_true")
+            ap.add_argument("--render", action="store_true", help="Chạy tiếp pipeline render video sau khi biên dịch")
+            ap.add_argument("--fast-sheet", action="store_true", help="Dựng sheet duyệt nhanh không cần render 3D")
+            a = ap.parse_args(rest)
+            res = make_mod.run_make(
+                prompt=a.prompt, slug=a.slug, review=a.review, resume=a.resume,
+                style=a.style, dry_run=a.dry_run, render_video=a.render,
+                fast_sheet=a.fast_sheet, ai_provider=a.ai,
+            )
+            return int(res.get("exit_code") or 0)
         if cmd == "manifest":
             from vidlib.plan import manifest_compile  # noqa: PLC0415
             sub = rest[0] if rest else ""
@@ -848,8 +867,8 @@ def main(argv=None):
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
                     "upload-yt", "tiktok-kit", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
                     "versions",
-                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "manifest",
-                    "charsheet", "perf", "sb", *LEGACY]
+                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives",
+                    "make", "manifest", "charsheet", "perf", "sb", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)
             print(f"✖ Không có lệnh '{cmd}'" + (f" — ý anh là: {', '.join(near)}?" if near else "")
                   + " · Ý tưởng video cần có dấu cách (vd \"What happens if…\"). Xem: python studio.py help")
