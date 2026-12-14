@@ -499,6 +499,8 @@ export function build(ctx, params) {
     if (mk[p.type]) return mk[p.type];
     if (MODELS.isModelType(p.type)) return (q) => MODELS.makeModel(ctx, q);   // "model:<tên>" (kho glTF, WP-A)
     if (p.parts && Array.isArray(p.parts)) return mk.parts;
+    // B6: khi scene_manifest bật, không tự đổi type lạ thành icon 2D ép nổi
+    if (ctx.job && ctx.job.scene_manifest) return null;
     if (ICONS[p.type]) return (q) => wrapVal(PROPS.icon3d)({ ...q, icon: p.type });
     const mapped = iconFor(p.type || '');
     if (mapped && mapped !== 'dot' && ICONS[mapped]) return (q) => wrapVal(PROPS.icon3d)({ ...q, icon: mapped });
