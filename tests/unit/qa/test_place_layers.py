@@ -39,7 +39,7 @@ class TestPlaceLayers(unittest.TestCase):
     def test_codeshot_propagates_place_layers_only_when_enabled(self):
         shot = {"id": "C01", "beat": "hook", "place": "tabletop", "foreground": "left_edge",
                 "code": {"engine": "three", "scene": "stage", "params": {"set": "black"}}}
-        sb_off = {"shots": [shot]}
+        sb_off = {"place_layers": False, "shots": [shot]}
         spec_off = codeshot.spec_for("projects/_tmp", sb_off, shot, 30, "cinema3d-night")
         self.assertNotIn("place_layers", spec_off.params)
         sb_on = {"place_layers": True, "shots": [shot]}

@@ -30,7 +30,9 @@ class TestFaceReact(unittest.TestCase):
             "engine": "three", "scene": "stage",
             "params": {"set": "apartment_night", "props": sh["code"]["params"]["props"]},
         }
-        spec_off = codeshot.spec_for("projects/_tmp", {"shots": [sh_no_flag]}, sh_no_flag, 24, "cinema3d-night")
+        spec_off = codeshot.spec_for(
+            "projects/_tmp", {"face_react": False, "shots": [sh_no_flag]}, sh_no_flag, 24, "cinema3d-night"
+        )
         self.assertNotIn("face_react", spec_off.params)
         spec_on = codeshot.spec_for(
             "projects/_tmp", {"face_react": True, "shots": [sh_no_flag]}, sh_no_flag, 24, "cinema3d-night"

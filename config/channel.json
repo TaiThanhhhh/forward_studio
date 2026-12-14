@@ -260,7 +260,7 @@
   "outro": {
     "_doc": "Research 2026: CTA 'follow' ở cuối không có dữ liệu chứng minh hiệu quả và làm gãy loop → giữ ngắn (≤2.5s) và nối frame cuối về frame đầu. mode: 'card' (mặc định, giữ như cũ) | 'loop_frame' (1.0–1.5s dựng lại đúng camera & bố cục shot 1, bỏ thẻ NEXT + robot).",
     "enabled": true,
-    "mode": "card",
+    "mode": "loop_frame",
     "loop_frame_sec": 1.2,
     "loop": true,
     "duration_sec": 2.2,
