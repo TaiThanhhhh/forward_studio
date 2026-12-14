@@ -15,6 +15,7 @@ Mặc định đọc từ `config/channel.json → captions` và `layout_grid.ca
 """
 import math
 import os
+import re
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -22,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 from .. import lang, textstyle
 from ..common import ASSETS_DIR, W, channel
 
-PRESETS = ("studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "off")
+PRESETS = ("studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "off")
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
 
 _SUPPRESS_LAYOUTS = frozenset({"flip", "quote", "kinetic", "left", "center", "stamp", "reveal", ""})
@@ -106,18 +107,31 @@ def resolve_preset(sb=None, override=None, style=None):
     return default_preset if default_preset in PRESETS else "off"
 
 
-def build_chunks(vo, max_words=3, max_chars=22):
-    """Nhóm các từ trong vo['lines'] thành từng cụm 2–4 từ gọn kiểu studio/CapCut, giữ nguyên mốc start/end."""
+def build_chunks(vo, max_words=3, max_chars=22, min_words=2, slack=1):
+    """Nhóm các từ trong vo['lines'] thành từng cụm gọn, giữ nguyên mốc start/end."""
     if not vo or not vo.get("lines"):
         return []
     chunks = []
     for ln in vo["lines"]:
         words = [{"w": str(w["w"]).strip(), "start": float(w["start"]), "end": float(w["end"])}
                  for w in (ln.get("words") or []) if str(w.get("w") or "").strip()]
-        # vòng 26: cùng bộ tách với .srt — không cắt 'three | meters' / 'on | purpose', luôn ngắt ở dấu chấm câu,
-        # cụm < 0.4 s hoặc 1 từ mồ côi gộp vào cụm kề (cho phép vượt max_words 1 từ, chữ tự co theo bề ngang)
-        chunks.extend(lang.phrase_chunks(words, max_words, max_chars, min_words=2, slack=1, stop_merge=False,
-                                         min_sec=0.4))
+        raw_chunks = lang.phrase_chunks(words, max_words, max_chars, min_words=min_words, slack=slack,
+                                        stop_merge=False, min_sec=0.4 if min_words > 1 else 0.0)
+        if slack == 0:
+            # C5 punch_center: ép chặt tối đa max_words (2 từ) và max_chars (14 ký tự) sau phrase_chunks
+            for rc in raw_chunks:
+                buf = []
+                for w in rc:
+                    cand = buf + [w]
+                    if buf and (len(cand) > max_words or len(" ".join(x["w"] for x in cand)) > max_chars):
+                        chunks.append(buf)
+                        buf = [w]
+                    else:
+                        buf = cand
+                if buf:
+                    chunks.append(buf)
+        else:
+            chunks.extend(raw_chunks)
     out = []
     for i, c in enumerate(chunks):
         t0 = c[0]["start"]
@@ -151,17 +165,39 @@ def _caption_ease_out(age_s, dur=0.12):
 class Layer:
     """Lớp vẽ auto-captions từng frame trên ảnh RGB PIL 1080×1920."""
 
-    def __init__(self, vo, preset="studio_clean", style=None):
+    def __init__(self, vo, preset="studio_clean", style=None, sb=None):
         self.preset = preset if preset in PRESETS else "off"
         cfg = channel().get("captions") or {}
-        def_w = 4 if self.preset in ("studio_clean", "capcut_box") else 3
-        def_c = 26 if self.preset == "studio_clean" else (28 if self.preset == "capcut_box" else 22)
-        max_w = int(cfg.get("max_words", def_w))
-        max_c = int(cfg.get("max_chars", def_c))
-        self.chunks = [] if self.preset == "off" else build_chunks(vo, max_words=max_w, max_chars=max_c)
+        if self.preset == "punch_center":
+            max_w, max_c = 2, 14
+            self.chunks = build_chunks(vo, max_words=max_w, max_chars=max_c, min_words=1, slack=0)
+        else:
+            def_w = 4 if self.preset in ("studio_clean", "capcut_box") else 3
+            def_c = 26 if self.preset == "studio_clean" else (28 if self.preset == "capcut_box" else 22)
+            max_w = int(cfg.get("max_words", def_w))
+            max_c = int(cfg.get("max_chars", def_c))
+            self.chunks = [] if self.preset == "off" else build_chunks(vo, max_words=max_w, max_chars=max_c)
         self.style = style
         self.st = textstyle.load_style(style) if style else {}
-        self.upper = self.preset in ("capcut_pop", "capcut_pill")
+        self.upper = self.preset in ("capcut_pop", "capcut_pill", "punch_center")
+        self.sb = sb if isinstance(sb, dict) else {}
+        qa_arc = (self.sb.get("question_arc") or {}) if isinstance(self.sb.get("question_arc"), dict) else {}
+        self._answer_shot = str(qa_arc.get("answer_shot") or "").strip()
+        self._shot_order = {
+            s.get("id"): i for i, s in enumerate(self.sb.get("shots") or []) if isinstance(s, dict) and s.get("id")
+        }
+        kws = set()
+        for kw in qa_arc.get("answer_keywords") or []:
+            for tok in re.findall(r"[a-z0-9]+", str(kw).lower()):
+                if len(tok) > 1:
+                    kws.add(tok)
+        clue = qa_arc.get("clue")
+        if isinstance(clue, dict) and clue.get("prop"):
+            raw_c = str(clue["prop"]).replace("obj:", "").replace("char:", "").replace("_", " ").lower()
+            for tok in re.findall(r"[a-z0-9]+", raw_c):
+                if len(tok) > 1:
+                    kws.add(tok)
+        self._punch_keywords = kws
         self.suppress_on_text_beats = bool(cfg.get("suppress_on_text_beats", True))
         self.smart_nudge = bool(cfg.get("smart_nudge", True))
 
@@ -195,8 +231,10 @@ class Layer:
         else:
             self.font_file = "BeVietnamPro-Black.ttf"
 
-        if cfg.get("size"):
+        if cfg.get("size") and self.preset != "punch_center":
             self.base_px = int(cfg["size"])
+        elif self.preset == "punch_center":
+            self.base_px = 76
         elif self.preset == "studio_clean":
             self.base_px = 48
         elif self.preset == "capcut_box":
@@ -206,7 +244,12 @@ class Layer:
 
         # bảng màu theo preset + style
         pal = (self.st.get("html") or {}).get("palette") or self.st.get("palette") or {}
-        if self.preset == "studio_clean":
+        if self.preset == "punch_center":
+            self.hi_rgb = (242, 163, 58)   # #F2A33A từ answer_shot
+            self.pre_hi_rgb = (159, 180, 255)  # #9FB4FF trước answer_shot
+            self.ink_rgb = (242, 244, 248)  # #F2F4F8
+            self.dim_rgb = self.ink_rgb
+        elif self.preset == "studio_clean":
             self.hi_rgb = _hex_rgb(cfg.get("highlight") or "#F5D547", (245, 213, 71))
             self.ink_rgb = (255, 255, 255)
             self.dim_rgb = (200, 205, 214)  # #C8CDD6 (vẽ ở 82% alpha)
@@ -238,8 +281,29 @@ class Layer:
         return ch
 
     def _choose_cy(self, img, chunk_idx, shot_id=None):
-        """Zone C Smart Vertical Nudge: đo độ sáng + mật độ biên quanh cy vs cy+45 / cy-40 trong [1330, 1455].
-        Ổn định theo từng chunk (tránh rung frame-to-frame), chỉ chọn lại khi nền đổi mạnh (cắt cảnh)."""
+        """Zone C Smart Vertical Nudge (và dải 50–60% cho punch_center né hộp bao vật chính, rơi về y=1395)."""
+        iw, ih = img.size
+        if self.preset == "punch_center":
+            cands = [int(round(ih * 0.55)), int(round(ih * 0.50)), int(round(ih * 0.60))]
+            fallback_y = min(ih - 60, int(round(1395 * (ih / 1920.0))))
+            half_h = max(24, int(round(44 * (ih / 1920.0))))
+            x0, x1 = max(0, int(iw * 0.16)), min(iw, int(iw * 0.84))
+            gray = np.asarray(img.convert("L"), dtype=np.float32)
+
+            def _band_busy(cy_v):
+                r0, r1 = max(0, cy_v - half_h), min(ih, cy_v + half_h)
+                b = gray[r0:r1, x0:x1]
+                if b.size == 0:
+                    return 0.0
+                gx = float(np.abs(b[:, 1:] - b[:, :-1]).mean()) if b.shape[1] > 1 else 0.0
+                gy = float(np.abs(b[1:, :] - b[:-1, :]).mean()) if b.shape[0] > 1 else 0.0
+                return 0.45 * float(b.mean()) + 2.2 * (gx + gy)
+
+            scored = [(c, _band_busy(c)) for c in cands]
+            best_c, best_sc = min(scored, key=lambda x: x[1])
+            if best_sc > 85.0:
+                return fallback_y, best_sc
+            return best_c, best_sc
         lo, hi = self.zone_c
         cy_base = max(lo, min(hi, int(self.cy)))
         if not self.smart_nudge:
@@ -320,7 +384,13 @@ class Layer:
         age_word = max(0.0, t_abs - words[active_i]["start"])
 
         is_studio = self.preset == "studio_clean"
-        if is_studio:
+        is_punch = self.preset == "punch_center"
+        if is_punch:
+            # C5: vào bằng phóng 1.15 → 1.0 trong 3 frame (0.10s ở 30fps) bằng lib/motion
+            e3 = _caption_ease_out(age_chunk, 0.10)
+            chunk_pop = 1.15 - 0.15 * e3
+            scales = [chunk_pop for _ in range(len(labels))]
+        elif is_studio:
             chunk_pop = 0.985 + 0.015 * _caption_ease_out(age_chunk, 0.10)
             scales = [
                 ((1.0 + 0.04 * _caption_ease_out(age_word, 0.12)) if i == active_i else 1.0) * chunk_pop
@@ -337,7 +407,7 @@ class Layer:
         max_w = 740 if is_studio else W - 180
         min_px = 34 if is_studio else 38
         gap_ratio = 0.30 if is_studio else 0.42
-        measure_stroke = 0 if self.preset in ("studio_clean", "capcut_box") else 7
+        measure_stroke = 10 if is_punch else (0 if self.preset in ("studio_clean", "capcut_box") else 7)
         px = self.base_px
         tmp_d = ImageDraw.Draw(img)
         while px > min_px:
@@ -444,17 +514,29 @@ class Layer:
                     d.rounded_rectangle([hx0, hy0, max(hx0 + 8, hx1), hy1], radius=6, fill=(*self.hi_rgb, 240))
                     d.text((tx, ty), s, font=f_use, fill=(14, 16, 20, 255))
                 else:
-                    stroke_w = 0 if self.preset == "capcut_box" else 7
-                    fill_col = (*self.hi_rgb, 255) if is_act else (*self.ink_rgb, 255)
+                    stroke_w = 10 if is_punch else (0 if self.preset == "capcut_box" else 7)
+                    if is_punch:
+                        clean_w = re.sub(r"[^a-z0-9]", "", s.lower())
+                        is_special = bool(re.search(r"\d", s)) or (clean_w in self._punch_keywords)
+                        ans_idx = self._shot_order.get(self._answer_shot, -1) if self._answer_shot else -1
+                        cur_idx = self._shot_order.get(shot_id, -1) if shot_id else -1
+                        at_or_after_ans = bool(ans_idx != -1 and cur_idx != -1 and cur_idx >= ans_idx)
+                        if is_special:
+                            col_rgb = self.hi_rgb if at_or_after_ans else self.pre_hi_rgb
+                        else:
+                            col_rgb = self.ink_rgb
+                        fill_col = (*col_rgb, 255)
+                    else:
+                        fill_col = (*self.hi_rgb, 255) if is_act else (*self.ink_rgb, 255)
                     if stroke_w:
                         # bóng mềm đáy để nổi trên cả nền sáng 3D lẫn nền tối
                         d.text(
-                            (tx, ty + 5),
+                            (tx, ty + 6),
                             s,
                             font=f_use,
-                            fill=(0, 0, 0, 170),
+                            fill=(0, 0, 0, 175),
                             stroke_width=stroke_w + 2,
-                            stroke_fill=(0, 0, 0, 170),
+                            stroke_fill=(0, 0, 0, 175),
                         )
                     d.text((tx, ty), s, font=f_use, fill=fill_col, stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
             x += w_i + gap

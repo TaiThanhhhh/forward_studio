@@ -95,9 +95,10 @@ def video_parser(prog="video"):
     ap.add_argument("--sample", action="store_true",
                     help="dựng mẫu shot hook có tiếng (≤ 6 s) + tờ tiếp xúc 3×4 cả storyboard rồi dừng duyệt (exit 14)")
     ap.add_argument("--captions",
-                    choices=["studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "off"],
+                    choices=["studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight",
+                             "punch_center", "off"],
                     help="phụ đề burn-in kiểu Studio/CapCut (studio_clean|capcut_pop|capcut_pill|capcut_box|"
-                         "vox_highlight|off)")
+                         "vox_highlight|punch_center|off)")
     fl = ap.add_mutually_exclusive_group()
     fl.add_argument("--flow", dest="flow", action="store_const", const=True,
                     help="hôm nay dùng clip Flow (chỉ chọn style có Flow)")
