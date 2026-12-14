@@ -38,6 +38,7 @@
   "manifest_review": false,
   "ideas_noticed_detail": false,
   "title_spoken": false,
+  "clue_arc": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

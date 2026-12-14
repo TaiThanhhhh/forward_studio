@@ -35,6 +35,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 3. **Nhịp câu trả lời nhỏ mỗi 5–8 s (`micro`):** cứ 5–8 giây đóng 1 câu trả lời nhỏ và mở ngay câu hỏi tiếp (*"…nhưng vậy thì tại sao…"*), trùng với cú ngắt nhịp hình (đổi góc/phóng sâu/quét cảnh mới). Không khoảng trống nào > 8 s.
 4. **Giấu đáp án tới 65–85% (`answer_shot` & `answer_keywords`):** đáp án chính là sự kiện trên hình ở 65–85% thời lượng. Trước `answer_shot`: KHÔNG lộ `answer_keywords` trong VO, `text_fx`, `story_hud`, tiêu đề, chữ bìa hay caption TikTok; giữ màu nhấn (`accent`) tắt cho tới đúng `answer_shot`. Chữ trên hình ≤ 6 từ mỗi lần.
 5. **Thưởng thêm & kết vòng (`bonus`):** sau đáp án chỉ đúng 1 câu thưởng thêm ≤ 16 từ, rồi kết vòng về frame 0.
+6. **Cài manh mối (`question_arc.clue`):** vật trả lời xuất hiện nhỏ, màu trung tính, không nhãn ở shot 1 và ít nhất 1 shot trước `answer_shot`; không câu VO nào gọi tên nó trước `answer_shot`. Tới `answer_shot` máy đi tới đúng vật đó và màu nhấn (`accent`) bật lên.
 
 ### The 5 Viral Agency Screenwriting Laws (MANDATORY — 3-Second & Rewatch Test)
 1. **Cold-Open Paradox (0–2 s):** Zero lecture preamble, zero definitions, zero "Did you know", zero greetings. Frame 0 starts mid-action or on the visual extremity/paradox stated as cold fact ("A man sold the Eiffel Tower. Twice."), paired with an opening impact (`sub_drop` or visceral motion).
