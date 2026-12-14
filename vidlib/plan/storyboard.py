@@ -261,6 +261,9 @@ def normalize(sb, model_override=None):
     if sb.get("scene_manifest") and isinstance(sb.get("manifest"), dict):
         from .manifest_compile import compile_manifest_refs  # noqa: PLC0415
         sb = compile_manifest_refs(sb, sb["manifest"])
+    if sb.get("motion_director"):
+        from .beat_director import direct_beats  # noqa: PLC0415
+        sb = direct_beats(sb, manifest=sb.get("manifest"))
     return sb
 
 
