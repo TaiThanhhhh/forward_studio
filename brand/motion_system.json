@@ -43,6 +43,7 @@
   "punch_center_captions": false,
   "story_fork": false,
   "static_share_gate": false,
+  "motion_director": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

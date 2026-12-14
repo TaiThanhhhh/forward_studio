@@ -1194,6 +1194,31 @@ export function creature(ctx, p = {}) {
     const exprBase = cur.expr || GAIT_EXPR[gaitNow] || 'neutral';
     curOpen = exprBase === 'happy' || exprBase === 'shock' || exprBase === 'love' ? 1 : 0;
     apply(P);
+    // PHẦN D1: tư thế tương tác đi kèm (ride, carry, hold, sit_on, stand_on) vẫn giữ look_at
+    const actPose = String(cur.pose || p.pose || (p.attach && p.attach.pose) || '').toLowerCase();
+    if (actPose === 'ride' || actPose === 'sit_on') {
+      if (J.legs && J.legs.length >= 2) {
+        J.legs[0].hip.rotation.x = -1.12;
+        J.legs[1].hip.rotation.x = -1.12;
+        if (J.legs[0].kn) J.legs[0].kn.rotation.x = 1.05;
+        if (J.legs[1].kn) J.legs[1].kn.rotation.x = 1.05;
+      }
+      if (J.arms && J.arms.length >= 2 && actPose === 'ride') {
+        J.arms[0].sh.rotation.x = -0.62;
+        J.arms[1].sh.rotation.x = -0.62;
+        if (J.arms[0].el) J.arms[0].el.rotation.x = -0.55;
+        if (J.arms[1].el) J.arms[1].el.rotation.x = -0.55;
+      }
+      if (J.torso) J.torso.rotation.x = actPose === 'ride' ? 0.14 : 0.04;
+    } else if (actPose === 'hold' && J.arms && J.arms[1]) {
+      J.arms[1].sh.rotation.x = -0.58;
+      if (J.arms[1].el) J.arms[1].el.rotation.x = -0.68;
+    } else if (actPose === 'carry' && J.arms && J.arms.length >= 2) {
+      J.arms[0].sh.rotation.x = -0.78;
+      J.arms[1].sh.rotation.x = -0.78;
+      if (J.arms[0].el) J.arms[0].el.rotation.x = -0.82;
+      if (J.arms[1].el) J.arms[1].el.rotation.x = -0.82;
+    }
     let look = null;                               // điểm nhìn: toạ độ như `at` của prop (y đo từ mặt set) hoặc camera
     if (cur.look === 'camera') look = env.cam ? env.cam.pos : null;
     else if (Array.isArray(cur.look) && cur.look.length === 3) look = [cur.look[0], cur.look[1] + (env.base || 0), cur.look[2]];
@@ -1205,22 +1230,37 @@ export function creature(ctx, p = {}) {
     redrawFace(exprBase, blink, pupil, P.jaw, sleepW);
   };
 
-  // PHẦN B3 + D1: danh sách slot chuẩn để gắn phụ kiện / vật tương tác (seat, hand_r, hand_l, head, back, top)
+  // PHẦN B3 + D1: tạo Object3D neo slot gắn vào khớp/xương để vật gắn theo từng frame (seat, hand_r, hand_l, shoulder_r/l, head, back, top, inside)
+  const planKey = (approxInfo && approxInfo.plan) || (S.kind === 'human' ? 'biped' : S.kind === 'quad' ? 'quadruped' : S.kind) || 'biped';
+  const kitSlots = ((ctx.job && ctx.job.outfit_kit && ctx.job.outfit_kit.body_plan_slots) || {})[planKey] || {};
+  const mkSlot = (parent, name, fallbackOff) => {
+    const a = new THREE.Object3D();
+    a.name = `slot_${name}`;
+    const off = Array.isArray(kitSlots[name]) ? kitSlots[name] : fallbackOff;
+    a.position.set(off[0] || 0, off[1] || 0, off[2] || 0);
+    (parent || g).add(a);
+    return a;
+  };
+  const handLParent = (J.arms && J.arms[0] && J.arms[0].el) || J.torso;
+  const handRParent = (J.arms && J.arms[1] && J.arms[1].el) || J.torso;
   J.slots = {
-    head: J.headPivot || J.torso,
+    head: mkSlot(J.headPivot || J.torso, 'head', [0, 0.14, 0]),
     torso: J.torso,
-    back: J.torso,
-    seat: J.torso,
-    top: J.headPivot || J.torso,
-    hand_l: (J.arms && J.arms[0] && J.arms[0].el) || J.torso,
-    hand_r: (J.arms && J.arms[1] && J.arms[1].el) || J.torso,
+    back: mkSlot(J.torso, 'back', [0, 0.08, -0.14]),
+    seat: mkSlot(J.torso, 'seat', S.kind === 'quad' ? [0, 0.22, 0.02] : [0, 0, 0]),
+    shoulder_l: mkSlot(J.torso, 'shoulder_l', [-0.22, 0.22, 0]),
+    shoulder_r: mkSlot(J.torso, 'shoulder_r', [0.22, 0.22, 0]),
+    top: mkSlot(J.headPivot || J.torso, 'top', [0, 0.24, 0]),
+    inside: mkSlot(J.torso, 'inside', [0, 0, 0]),
+    hand_l: mkSlot(handLParent, 'hand_l', [0, -0.20, 0.04]),
+    hand_r: mkSlot(handRParent, 'hand_r', [0, -0.20, 0.04]),
   };
 
   return {
     g, update, bind, species: sp, S, footprint,
     approxSpecies: Boolean(approxInfo),
     bodyPlan: approxInfo ? approxInfo.plan : S.kind,
-    set: { expr: (v) => { cur.expr = v; }, look: (v) => { cur.look = v; }, heat: applyHeat },
+    set: { expr: (v) => { cur.expr = v; }, look: (v) => { cur.look = v; }, pose: (v) => { cur.pose = v; }, heat: applyHeat },
     joints: J,
     slots: J.slots,
   };

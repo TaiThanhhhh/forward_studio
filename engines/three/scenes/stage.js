@@ -1013,6 +1013,40 @@ export function build(ctx, params) {
       if (it.o.tick) it.o.tick(f, env);
       if (it.blob) placeBlob(it);
     });
+    // PHẦN D1: gắn prop/nhân vật theo slot xương/khớp (`attach: {to: "char:id"|"obj:id"|"id", slot, offset, pose}`)
+    const _attW = new THREE.Vector3(), _attQ = new THREE.Quaternion(), _attOff = new THREE.Vector3();
+    items.forEach((it) => {
+      const att = it.p.attach;
+      if (!att || !att.to || !it.o.g) return;
+      const rawTo = String(att.to).replace(/^(?:char|obj):/, '');
+      const parent = byIdItem[rawTo] || byIdItem[att.to] || items.find((x) => x.p.manifest_ref === att.to);
+      if (!parent || !parent.o || !parent.o.g) return;
+      parent.o.g.updateMatrixWorld(true);
+      const slotName = String(att.slot || 'top').toLowerCase();
+      const slotsMap = parent.o.slots || (parent.o.creature && parent.o.creature.slots) || {};
+      const slotNode = slotsMap[slotName] || parent.o.g;
+      if (slotNode.getWorldPosition) {
+        slotNode.getWorldPosition(_attW);
+        slotNode.getWorldQuaternion(_attQ);
+      } else {
+        parent.o.g.getWorldPosition(_attW);
+        parent.o.g.getWorldQuaternion(_attQ);
+      }
+      const off = Array.isArray(att.offset) ? att.offset : [0, 0, 0];
+      _attOff.set(off[0] || 0, off[1] || 0, off[2] || 0).applyQuaternion(_attQ);
+      _attW.add(_attOff);
+      // Nếu là tư thế cưỡi (ride): nhấp nhô theo pha gait của con vật bên dưới và xoay cùng hướng
+      if (String(att.pose || it.p.pose || '').toLowerCase() === 'ride') {
+        const gaitBob = Math.abs(Math.sin((f / FPS) * Math.PI * 2.8)) * 0.032;
+        _attW.y += gaitBob;
+        it.o.g.quaternion.copy(_attQ);
+      } else if (att.follow_rot !== false && (slotName === 'hand_r' || slotName === 'hand_l')) {
+        it.o.g.quaternion.copy(_attQ);
+      }
+      it.o.g.position.copy(_attW);
+      if (byId[it.id]) byId[it.id].at = [_attW.x, _attW.y, _attW.z];
+      if (it.blob) placeBlob(it);
+    });
     labels.forEach((it) => placeLabel(it, it.o, f, env));
     fxItems.forEach(({ fx, inst, f0, f1 }) => {
       if (f < f0 || f > f1) { inst.g.visible = false; return; }
