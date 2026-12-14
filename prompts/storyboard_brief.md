@@ -143,6 +143,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
   - **3-layer staging (`place` + `foreground`):** every 3D shot records `"place"` (night setting behind the hero) and `"foreground"` (out-of-focus edge prop); never leave a hero floating on an empty black void.
   - To show what happens INSIDE, prefer a `lenses` magnifier (ring on the part → zoomed live scene) over a camera
     dive; freeze the character (`"freeze": u`) before zooming into a moving body part.
+  - **Objects over dashboard cards (`card_share` ≤ 15%, max 1):** show numbers and concepts as physical objects in the scene (stacked objects, physical scales/rulers/thermometers, lightlabels anchored to objects), never floating UI/dashboard cards.
   - No frame templates repeated from recent videos (the tool blocks ≥ 40% repeated frames): every shot = its own
     mechanism, objects and place. Avoid `xray_cutaway`, `meter`, `dossier`, `hero_stat`, `compare` bars unless the
     idea truly needs them, and never twice in a row across videos.

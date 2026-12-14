@@ -63,3 +63,68 @@ def check_place_missing(csb):
         limit="mọi shot 3D có place/set thực",
         ok=True,
     )
+
+
+CARD_SCENES = frozenset({
+    "fact", "callout", "hero_stat", "dossier", "meter", "title",
+    "textcard", "stat_card", "lift3d", "recipe:depth_layers",
+})
+
+
+def _is_card_shot(s):
+    if str(s.get("mode") or "").lower() == "textcard":
+        return True
+    c = s.get("code") or {}
+    sc = str(c.get("scene") or "").strip().lower()
+    if sc in CARD_SCENES or sc.startswith("recipe:"):
+        return True
+    return False
+
+
+def check_card_share(csb, tl=None, max_share=0.15, max_beats=1):
+    """VIỆC 4 — QA VÀNG `card_share`: tổng thời lượng thẻ chữ/dashboard ≤ 15% và tối đa 1 beat/video."""
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    if not shots:
+        return Check(
+            id="card_share",
+            label_vi="hạn mức thẻ chữ (card_share)",
+            severity="green",
+            value="0% (0 thẻ)",
+            limit=f"≤ {max_share:.0%} thời lượng · tối đa {max_beats} thẻ",
+            ok=True,
+        )
+    seg_dur = {}
+    total_dur = 0.0
+    if tl and tl.get("segments"):
+        for seg in tl["segments"]:
+            sid = seg.get("sid")
+            d = float(seg.get("dur") or 0.0)
+            if sid and sid != "OUTRO":
+                seg_dur[sid] = d
+                total_dur += d
+    if total_dur <= 0.0:
+        for s in shots:
+            d = float(s.get("target_sec") or 3.0)
+            seg_dur[s.get("id", "")] = d
+            total_dur += d
+    total_dur = max(total_dur, 0.1)
+
+    card_ids = []
+    card_dur = 0.0
+    for s in shots:
+        if _is_card_shot(s):
+            sid = s.get("id", "?")
+            card_ids.append(sid)
+            card_dur += float(seg_dur.get(sid, s.get("target_sec") or 3.0))
+    share = card_dur / total_dur
+    bad = (share > max_share + 1e-6) or (len(card_ids) > max_beats)
+    ids_str = f" ({', '.join(card_ids[:4])})" if card_ids else ""
+    return Check(
+        id="card_share",
+        label_vi="hạn mức thẻ chữ (card_share)",
+        severity="yellow" if bad else "green",
+        value=f"{share:.0%} · {len(card_ids)} thẻ{ids_str}",
+        limit=f"≤ {max_share:.0%} thời lượng · tối đa {max_beats} thẻ",
+        ok=None if bad else True,
+    )
+
