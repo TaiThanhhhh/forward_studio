@@ -128,6 +128,19 @@ export function build(ctx, params) {
   const N = ctx.N, FPS = ctx.fps || 30;
   const P = { set: 'black', props: [], fx: [], kicks: [], cues: [], flash: [], frame: {}, ...params };
   const pal = ctx.job.cast_palette || {};
+  // VIỆC 3 (cờ place_layers, mặc định tắt): không để shot 3D trôi trên nền đen trống — luôn có nơi chốn 3 lớp
+  const PLACE_LAYERS = Boolean(P.place_layers);
+  if (PLACE_LAYERS && (!P.set || P.set === 'black')) {
+    const reqPlace = String(P.place || '').trim();
+    const validSets = new Set([...(PROPS.SETS || []), ...Object.keys(CIN.SET_BUILDERS)]);
+    validSets.delete('black');
+    if (reqPlace && validSets.has(reqPlace)) {
+      P.set = reqPlace;
+    } else {
+      const hasSmallHero = (P.props || []).some((pr) => pr && (pr.detail === 'macro' || ['bulb', 'tire', 'coin', 'bolt', 'phone', 'water_drop', 'ice_cube', 'bone_section', 'muscle_fiber', 'heart', 'brain', 'glass', 'beaker', 'flask', 'thermometer'].includes(pr.type)));
+      P.set = hasSmallHero ? 'tabletop' : 'apartment_night';
+    }
+  }
   // ---- vòng 25: take (một cú máy qua nhiều shot) + đồng hồ câu chuyện (time_remap)
   const TAKE = P.clock && P.clock.total ? P.clock : null;
   const NT = TAKE ? Math.max(1, Math.round(TAKE.total)) : N, OFF = TAKE ? Math.round(TAKE.offset || 0) : 0;
@@ -451,6 +464,55 @@ export function build(ctx, params) {
     const ext = eb.isEmpty() ? { cx: 0, cz: 0, sx: 1, sz: 1 }
       : { cx: (eb.min.x + eb.max.x) / 2, cz: (eb.min.z + eb.max.z) / 2, sx: eb.max.x - eb.min.x, sz: eb.max.z - eb.min.z };
     SET = PROPS.setScene(ctx, P.set, SO, ext);
+  }
+  // VIỆC 3 (place_layers): bổ sung ánh sáng có lý do (cửa sổ đèn vàng/trăng) + tiền cảnh mờ ở 1 mép khung
+  let placeFg = null;
+  if (PLACE_LAYERS) {
+    const bgGrp = ctx.group(ctx.world);
+    bgGrp.userData.noFrame = true;
+    if (P.set === 'tabletop' || P.set === 'lab') {
+      // Cửa sổ đêm đèn vàng mờ phía sau mặt bàn gỗ cho cảnh vật nhỏ/macro
+      const winFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 1.35, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x10141d, roughness: 0.85, metalness: 0.1 }),
+      );
+      winFrame.position.set(0.35, BASE + 0.72, -1.65);
+      winFrame.userData.noFrame = true;
+      bgGrp.add(winFrame);
+      const winGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.52, 1.12),
+        new THREE.MeshBasicMaterial({ color: 0x5c4224, transparent: true, opacity: 0.85 }),
+      );
+      winGlow.position.set(0.35, BASE + 0.72, -1.61);
+      winGlow.userData.noFrame = true;
+      bgGrp.add(winGlow);
+      // 2 bokeh đèn phố ấm ngoài cửa sổ
+      for (const [bx, by, br, col] of [[-0.08, BASE + 0.88, 0.14, 0xffad5e], [0.68, BASE + 0.56, 0.11, 0x9fb4ff]]) {
+        const bk = new THREE.Mesh(
+          new THREE.CircleGeometry(br, 24),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.42 }),
+        );
+        bk.position.set(bx, by, -1.59);
+        bk.userData.noFrame = true;
+        bgGrp.add(bk);
+      }
+      const warmWin = new THREE.PointLight(0xffb86b, 2.8, 7.5, 1.6);
+      warmWin.position.set(0.55, BASE + 1.05, -1.2);
+      bgGrp.add(warmWin);
+      const moonFill = new THREE.DirectionalLight(0x8fa8e8, 0.65);
+      moonFill.position.set(-2.5, BASE + 2.8, 1.8);
+      bgGrp.add(moonFill);
+    }
+    // Vật tiền cảnh mờ (depth-of-field framing) ở một mép khung
+    const fgSide = (String(P.foreground || '').toLowerCase().includes('right')) ? 1 : -1;
+    placeFg = ctx.group(ctx.world);
+    placeFg.userData.noFrame = true;
+    const fgMat = new THREE.MeshStandardMaterial({ color: 0x0b0e15, roughness: 0.92, metalness: 0.05 });
+    const fgBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.08), fgMat);
+    fgBar.userData.noFrame = true;
+    fgBar.userData.ndSkip = true;
+    placeFg.add(fgBar);
+    placeFg.userData.fgSide = fgSide;
   }
 
   // ---- bóng tròn dưới vật (blob — máy thời 90 không có shadow map): look retro90/psx bật sẵn, params.blob ghi đè
@@ -1238,6 +1300,20 @@ export function build(ctx, params) {
           const lm = (P.dof && P.dof.lens) ?? camLensMm ?? (12 / Math.tan((cam.fov * Math.PI) / 360));
           dof.cinf = apertureToCinf(lm, effAp, dof.focus);
           dof.near = dof.near ?? 1.5;
+        }
+      }
+      if (placeFg) {
+        const fwd = new THREE.Vector3(cam.look[0] - cam.pos[0], cam.look[1] - cam.pos[1], cam.look[2] - cam.pos[2]).normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        const side = placeFg.userData.fgSide || -1;
+        const dFg = Math.max(0.35, Math.min(0.85, camDist * 0.28));
+        placeFg.position.set(cam.pos[0], cam.pos[1], cam.pos[2])
+          .addScaledVector(fwd, dFg)
+          .addScaledVector(right, side * dFg * 0.44);
+        placeFg.position.y -= dFg * 0.14;
+        placeFg.lookAt(cam.pos[0], cam.pos[1], cam.pos[2]);
+        if (!P.dof && !(dof.cinf > 0)) {
+          dof = { focus: camDist, cinf: 6, near: 1.8 };
         }
       }
       const sx = twinSeam(F);

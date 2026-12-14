@@ -271,6 +271,17 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
             params["fill"] = float(shot["fill"])
         elif shot_idx == 0 and "fill" not in params:
             params["fill"] = 0.70
+    pl_flag = shot.get("place_layers")
+    if pl_flag is None:
+        pl_flag = (sb or {}).get("place_layers")
+    if pl_flag is None:
+        pl_flag = ms.get("place_layers", False)
+    if pl_flag:
+        params["place_layers"] = True
+        if shot.get("place") and "place" not in params:
+            params["place"] = shot["place"]
+        if shot.get("foreground") and "foreground" not in params:
+            params["foreground"] = shot["foreground"]
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

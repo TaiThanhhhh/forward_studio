@@ -50,6 +50,7 @@ LABEL_PREFIX_TO_ID = (
     ("đoạn chết", "dead_air"),
     ("ánh sáng & tách viền", "lightcheck"),
     ("độ đầy khung", "frame_fill"),
+    ("nơi chốn 3 lớp", "place_missing"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
     ("nguồn Flow", "flow_source_res"),
@@ -193,6 +194,9 @@ def run_all(run_obj):
     from .checks.question_arc import check_question_arc  # noqa: PLC0415
     qa_arc = check_question_arc(run_obj.csb, vo=run_obj.vo, tl=run_obj.tl)
     checks[qa_arc.label_vi] = (qa_arc.value, qa_arc.ok)
+    from .checks.visual_craft import check_place_missing  # noqa: PLC0415
+    pm_chk = check_place_missing(run_obj.csb)
+    checks[pm_chk.label_vi] = (pm_chk.value, pm_chk.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

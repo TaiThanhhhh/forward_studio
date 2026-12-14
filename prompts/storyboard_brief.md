@@ -140,6 +140,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
     `squat`, `tired`). Never stand in a generic dot/box for a named thing.
   - Give scenes a NIGHT environment with depth: `"backdrop": "gym" | "bedroom" | "track" | "road" | "city" | "office"
     | "studio" | "lab"` (match the story's place), set `floor` ≈ the feet line. Darkmode = night, not a flat void.
+  - **3-layer staging (`place` + `foreground`):** every 3D shot records `"place"` (night setting behind the hero) and `"foreground"` (out-of-focus edge prop); never leave a hero floating on an empty black void.
   - To show what happens INSIDE, prefer a `lenses` magnifier (ring on the part → zoomed live scene) over a camera
     dive; freeze the character (`"freeze": u`) before zooming into a moving body part.
   - No frame templates repeated from recent videos (the tool blocks ≥ 40% repeated frames): every shot = its own
