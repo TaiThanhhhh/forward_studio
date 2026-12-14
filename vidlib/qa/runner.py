@@ -53,6 +53,7 @@ LABEL_PREFIX_TO_ID = (
     ("nơi chốn 3 lớp", "place_missing"),
     ("hạn mức thẻ chữ", "card_share"),
     ("ngữ pháp hybrid", "hybrid_grammar"),
+    ("nhân vật & bối cảnh", "cast_match"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
     ("nguồn Flow", "flow_source_res"),
@@ -196,13 +197,20 @@ def run_all(run_obj):
     from .checks.question_arc import check_question_arc  # noqa: PLC0415
     qa_arc = check_question_arc(run_obj.csb, vo=run_obj.vo, tl=run_obj.tl)
     checks[qa_arc.label_vi] = (qa_arc.value, qa_arc.ok)
-    from .checks.visual_craft import check_card_share, check_hybrid_grammar, check_place_missing  # noqa: PLC0415
+    from .checks.visual_craft import (  # noqa: PLC0415
+        check_card_share,
+        check_cast_match,
+        check_hybrid_grammar,
+        check_place_missing,
+    )
     pm_chk = check_place_missing(run_obj.csb)
     checks[pm_chk.label_vi] = (pm_chk.value, pm_chk.ok)
     cs_chk = check_card_share(run_obj.csb, tl=run_obj.tl)
     checks[cs_chk.label_vi] = (cs_chk.value, cs_chk.ok)
     hg_chk = check_hybrid_grammar(run_obj.csb)
     checks[hg_chk.label_vi] = (hg_chk.value, hg_chk.ok)
+    cm_chk = check_cast_match(run_obj.csb)
+    checks[cm_chk.label_vi] = (cm_chk.value, cm_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

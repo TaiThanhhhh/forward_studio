@@ -249,6 +249,9 @@ def normalize(sb, model_override=None):
     if sb.get("physics_sanity"):
         from .cinema_lint import apply_physics_sanity  # noqa: PLC0415
         sb = apply_physics_sanity(sb)
+    if sb.get("cast_match"):
+        from ..qa.checks.visual_craft import apply_cast_match  # noqa: PLC0415
+        sb = apply_cast_match(sb)
     return sb
 
 

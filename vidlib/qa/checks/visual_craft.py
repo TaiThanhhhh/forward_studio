@@ -5,8 +5,10 @@
 - VIỆC 9: cast_match — vai nhân vật / bối cảnh trong lời đọc không khớp với hình
 - VIỆC 10: inside_missing — lời đọc giải thích cơ chế bên trong nhưng thiếu shot dive/cutaway/explode
 """
+import copy
 import json
 import os
+import re
 
 from ...common import ROOT
 from ..types import Check
@@ -288,6 +290,144 @@ def build_face_react_shot(sid, draw="rig:casual", expr="shock", dur=0.9, place="
             },
         },
     }
+
+
+def _load_cast_roles():
+    p = os.path.join(ROOT, "config", "cast_roles.json")
+    if not os.path.exists(p):
+        return {"roles": {}, "places": {}}
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh) or {"roles": {}, "places": {}}
+
+
+def _match_keywords(text, kws):
+    low = str(text or "").lower()
+    for kw in kws or []:
+        k = str(kw or "").strip().lower()
+        if not k:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9])", low):
+            return k
+    return None
+
+
+def _detect_roles_and_places(vo_text, cfg):
+    roles_found = []
+    for role, spec in (cfg.get("roles") or {}).items():
+        kws = list(spec.get("keywords_en") or []) + list(spec.get("keywords_vi") or [])
+        if _match_keywords(vo_text, kws):
+            roles_found.append(role)
+    places_found = []
+    for pl, spec in (cfg.get("places") or {}).items():
+        kws = list(spec.get("keywords_en") or []) + list(spec.get("keywords_vi") or [])
+        if _match_keywords(vo_text, kws):
+            places_found.append(pl)
+    return roles_found, places_found
+
+
+def check_cast_match(csb):
+    """VIỆC 9 — QA VÀNG `cast_match`: so vai nhân vật & nơi chốn trong VO với props và set trên hình."""
+    cfg = _load_cast_roles()
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    mismatches = []
+    for s in shots:
+        sid = s.get("id", "?")
+        vo = str(s.get("vo") or "")
+        if not vo.strip():
+            continue
+        roles_wanted, places_wanted = _detect_roles_and_places(vo, cfg)
+        p = (s.get("code") or {}).get("params") or {}
+        props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
+        cur_roles = set()
+        for pr in props:
+            for k in ("role", "outfit", "cast_role", "job_role"):
+                if pr.get(k):
+                    cur_roles.add(str(pr[k]).lower())
+            draw = str(pr.get("draw") or "").lower()
+            if draw.startswith("rig:"):
+                cur_roles.add(draw.split(":")[1])
+        for rw in roles_wanted:
+            if rw not in cur_roles:
+                mismatches.append(f"{sid}: VO nói '{rw}' nhưng thiếu diễn viên có role='{rw}'")
+        cur_set = str(p.get("set") or s.get("place") or "black").lower()
+        for pw in places_wanted:
+            if cur_set != pw:
+                mismatches.append(f"{sid}: VO nói '{pw}' nhưng set đang là '{cur_set}'")
+
+    if mismatches:
+        return Check(
+            id="cast_match",
+            label_vi="nhân vật & bối cảnh (cast_match)",
+            severity="yellow",
+            value=f"{len(mismatches)} lệch: " + "; ".join(mismatches[:3]),
+            limit="vai nhân vật và set khớp danh từ trong lời đọc",
+            detail="; ".join(mismatches),
+            ok=None,
+        )
+    return Check(
+        id="cast_match",
+        label_vi="nhân vật & bối cảnh (cast_match)",
+        severity="green",
+        value="đạt (vai nhân vật và bối cảnh khớp lời đọc)",
+        limit="vai nhân vật và set khớp danh từ trong lời đọc",
+        ok=True,
+    )
+
+
+def apply_cast_match(sb):
+    """VIỆC 9 — Khi cờ `cast_match: true`, tự gắn role/era cho diễn viên và đổi set khớp lời đọc."""
+    cfg = _load_cast_roles()
+    out = copy.deepcopy(sb)
+    topic_txt = " ".join([str(out.get("topic") or ""), str(out.get("title") or "")])
+    era_m = re.search(r"\b(18\d\d|19[0-5]\d)\b", topic_txt)
+    default_era = era_m.group(1) if era_m else None
+
+    for s in out.get("shots") or []:
+        if not isinstance(s, dict):
+            continue
+        c = s.get("code") or {}
+        if c.get("scene") != "stage":
+            continue
+        p = c.setdefault("params", {})
+        vo = str(s.get("vo") or "")
+        roles_w, places_w = _detect_roles_and_places(vo, cfg)
+        shot_era_m = re.search(r"\b(18\d\d|19[0-5]\d)\b", vo)
+        era = shot_era_m.group(1) if shot_era_m else default_era
+
+        if places_w:
+            p["set"] = places_w[0]
+            s["place"] = places_w[0]
+        elif roles_w and str(p.get("set") or "black") in ("black", "apartment_night"):
+            sug = ((cfg.get("roles") or {}).get(roles_w[0]) or {}).get("suggested_set")
+            if sug:
+                p["set"] = sug
+                s["place"] = sug
+
+        if roles_w:
+            want_role = roles_w[0]
+            props = p.setdefault("props", [])
+            assigned = False
+            for pr in props:
+                if not isinstance(pr, dict):
+                    continue
+                pt = str(pr.get("type") or "").lower()
+                if pt in ("adult", "kid", "creature", "card2d"):
+                    if pt == "card2d":
+                        pr["outfit"] = want_role
+                        pr["role"] = want_role
+                    else:
+                        pr["role"] = want_role
+                        if era:
+                            pr["era"] = era
+                    assigned = True
+                    break
+            if not assigned:
+                actor = {"id": f"cast_{want_role}", "type": "adult", "role": want_role, "at": [-0.35, 0, 0]}
+                if era:
+                    actor["era"] = era
+                props.append(actor)
+    return out
+
 
 
 

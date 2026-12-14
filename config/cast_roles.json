@@ -1,0 +1,184 @@
+{
+  "_doc": "Danh sách vai nhân vật & bối cảnh chuẩn dùng chung cho 3D (creatures.js), 2D giấy cắt (rig_human.js), brief.py và QA cast_match (VIỆC 9).",
+  "roles": {
+    "firefighter": {
+      "keywords_en": ["firefighter", "fireman", "firemen", "fire crew", "firefighter's"],
+      "keywords_vi": ["lính cứu hoả", "lính cứu hỏa", "cứu hoả", "cứu hỏa"],
+      "suggested_set": "fire_station",
+      "hat": "fire_helmet",
+      "shirt": "#1c222d",
+      "pants": "#161b24",
+      "boots": "#101217",
+      "stripe": "#f2a33a",
+      "prop": "lantern",
+      "era_variants": {
+        "1900s": {"shirt": "#2b1d1a", "hat": "fire_helmet_brass", "stripe": "#d49b4b", "prop": "lantern"}
+      }
+    },
+    "police": {
+      "keywords_en": ["police", "officer", "cop", "detective", "sheriff"],
+      "keywords_vi": ["cảnh sát", "công an", "thám tử"],
+      "suggested_set": "rain_street",
+      "hat": "police_cap",
+      "shirt": "#1d2d4a",
+      "pants": "#162238",
+      "boots": "#111318",
+      "stripe": "#d8c47a",
+      "prop": "flashlight"
+    },
+    "doctor": {
+      "keywords_en": ["doctor", "physician", "surgeon", "medic"],
+      "keywords_vi": ["bác sĩ", "bác sỹ", "phẫu thuật viên"],
+      "suggested_set": "meeting_room",
+      "hat": "none",
+      "shirt": "#e8ecf2",
+      "pants": "#2a3b4c",
+      "boots": "#1d222b",
+      "stripe": "#4ea8de",
+      "prop": "clipboard"
+    },
+    "nurse": {
+      "keywords_en": ["nurse", "paramedic"],
+      "keywords_vi": ["y tá", "điều dưỡng"],
+      "suggested_set": "meeting_room",
+      "hat": "none",
+      "shirt": "#4a8eb8",
+      "pants": "#356c8f",
+      "boots": "#e2e6ec",
+      "stripe": "#ffffff",
+      "prop": "clipboard"
+    },
+    "scientist": {
+      "keywords_en": ["scientist", "researcher", "physicist", "chemist", "engineer", "inventor", "lab tech"],
+      "keywords_vi": ["nhà khoa học", "kỹ sư", "nhà nghiên cứu", "nhà phát minh"],
+      "suggested_set": "workshop",
+      "hat": "none",
+      "shirt": "#eceff4",
+      "pants": "#2d333d",
+      "boots": "#1c2026",
+      "stripe": "#9fb4ff",
+      "prop": "clipboard"
+    },
+    "worker": {
+      "keywords_en": ["worker", "mechanic", "builder", "technician", "electrician", "factory worker"],
+      "keywords_vi": ["công nhân", "thợ máy", "thợ điện", "thợ sửa"],
+      "suggested_set": "workshop",
+      "hat": "hard_hat",
+      "shirt": "#c97a2b",
+      "pants": "#28303d",
+      "boots": "#2a1e16",
+      "stripe": "#f4d35e",
+      "prop": "wrench"
+    },
+    "chef": {
+      "keywords_en": ["chef", "cook", "baker"],
+      "keywords_vi": ["đầu bếp", "thợ làm bánh"],
+      "suggested_set": "workshop",
+      "hat": "chef_hat",
+      "shirt": "#f4f4f2",
+      "pants": "#222429",
+      "boots": "#14161a",
+      "stripe": "#d94e4e",
+      "prop": "spoon"
+    },
+    "astronaut": {
+      "keywords_en": ["astronaut", "cosmonaut", "spacewalker"],
+      "keywords_vi": ["phi hành gia", "nhà du hành"],
+      "suggested_set": "lab",
+      "hat": "visor_helmet",
+      "shirt": "#edf0f5",
+      "pants": "#dfe4ec",
+      "boots": "#333942",
+      "stripe": "#e05a3a",
+      "prop": "none"
+    },
+    "soldier": {
+      "keywords_en": ["soldier", "troop", "marine", "infantry"],
+      "keywords_vi": ["người lính", "bộ đội", "quân nhân"],
+      "suggested_set": "rain_street",
+      "hat": "combat_helmet",
+      "shirt": "#3f4a36",
+      "pants": "#333d2b",
+      "boots": "#1a1714",
+      "stripe": "#73825e",
+      "prop": "none"
+    },
+    "pilot": {
+      "keywords_en": ["pilot", "aviator", "captain"],
+      "keywords_vi": ["phi công", "cơ trưởng"],
+      "suggested_set": "meeting_room",
+      "hat": "pilot_cap",
+      "shirt": "#1c2436",
+      "pants": "#161d2b",
+      "boots": "#111318",
+      "stripe": "#e0b84c",
+      "prop": "clipboard"
+    },
+    "farmer": {
+      "keywords_en": ["farmer", "rancher", "gardener"],
+      "keywords_vi": ["nông dân", "người trồng"],
+      "suggested_set": "meadow",
+      "hat": "straw_hat",
+      "shirt": "#6e4b32",
+      "pants": "#2c4866",
+      "boots": "#2d1f15",
+      "stripe": "#a67c52",
+      "prop": "none"
+    },
+    "reporter": {
+      "keywords_en": ["reporter", "journalist", "anchor", "correspondent"],
+      "keywords_vi": ["phóng viên", "nhà báo", "biên tập viên"],
+      "suggested_set": "newsroom",
+      "hat": "none",
+      "shirt": "#35445c",
+      "pants": "#222936",
+      "boots": "#181a20",
+      "stripe": "#e8523a",
+      "prop": "mic"
+    },
+    "student": {
+      "keywords_en": ["student", "pupil", "schoolboy", "schoolgirl"],
+      "keywords_vi": ["học sinh", "sinh viên"],
+      "suggested_set": "meeting_room",
+      "hat": "cap",
+      "shirt": "#3c5a82",
+      "pants": "#26303d",
+      "boots": "#20242b",
+      "stripe": "#dce3f0",
+      "prop": "book"
+    },
+    "elder": {
+      "keywords_en": ["elder", "grandfather", "grandmother", "old man", "old woman", "senior"],
+      "keywords_vi": ["người già", "cụ ông", "cụ bà", "ông lão"],
+      "suggested_set": "apartment_night",
+      "hat": "none",
+      "shirt": "#5c534a",
+      "pants": "#383430",
+      "boots": "#211d19",
+      "stripe": "#c8bfb2",
+      "prop": "cane"
+    }
+  },
+  "places": {
+    "fire_station": {
+      "keywords_en": ["fire station", "firehouse", "fire hall", "fire department", "livermore"],
+      "keywords_vi": ["trạm cứu hoả", "trạm cứu hỏa", "nhà cứu hoả", "sở cứu hoả"]
+    },
+    "workshop": {
+      "keywords_en": ["workshop", "factory", "machine shop", "foundry", "workbench"],
+      "keywords_vi": ["xưởng", "nhà xưởng", "xưởng cơ khí", "bàn thợ"]
+    },
+    "meeting_room": {
+      "keywords_en": ["meeting room", "boardroom", "conference room", "classroom", "office"],
+      "keywords_vi": ["phòng họp", "hội trường", "văn phòng", "lớp học"]
+    },
+    "newsroom": {
+      "keywords_en": ["newsroom", "broadcast studio", "tv studio", "press room"],
+      "keywords_vi": ["toà soạn", "tòa soạn", "phòng tin tức", "trường quay"]
+    },
+    "garage": {
+      "keywords_en": ["garage", "auto shop", "repair bay", "mechanic bay"],
+      "keywords_vi": ["ga-ra", "gara", "nhà xe", "tiệm sửa xe"]
+    }
+  }
+}

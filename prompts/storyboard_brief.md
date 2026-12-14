@@ -157,9 +157,8 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 - Set `"hold": true` on a shot ONLY if a deliberate freeze is wanted (QA rejects freezes ≥ 0.4 s otherwise).
 
 ## 3. Picture (English)
-- Locked style (the tool adds it): flat 2D vector, pure black background, bold white outlines, white/grey fills,
-  **one accent {accent_name} ({accent})** on one important object per frame (`accent_on`); red {danger} only for heat,
-  explosions, warnings. Simple 2D character: {character}.
+- Active style visual grammar (auto-filled from the selected style): {style_visual_desc}
+- Red {danger} only for heat, explosions, warnings.
 - **Never put words, numbers, labels, signs or readouts in a Flow picture description.** All text goes into
   `text_fx` (rendered in post) or into a **code shot** (rendered as real 3D text in the scene).
 - Positive phrasing (avoid "no/not/without"). No cross references ("same as before").
