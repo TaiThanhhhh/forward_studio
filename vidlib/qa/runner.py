@@ -71,6 +71,7 @@ LABEL_PREFIX_TO_ID = (
     ("ước lượng nơi chốn", "location_approx"),
     ("câu đầu = câu hỏi tiêu đề", "title_spoken"),
     ("cài manh mối", "question_clue"),
+    ("tỉ lệ khung đứng yên", "static_share"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -249,6 +250,10 @@ def run_all(run_obj):
         from .checks.question_arc import check_question_clue  # noqa: PLC0415
         cl_chk = check_question_clue(run_obj.csb)
         checks[cl_chk.label_vi] = (cl_chk.value, cl_chk.ok)
+    if run_obj.csb.get("static_share_gate") or ms_cfg.get("static_share_gate"):
+        from .checks.static_share import check_static_share  # noqa: PLC0415
+        ss_chk = check_static_share(final)
+        checks[ss_chk.label_vi] = (ss_chk.value, ss_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)
