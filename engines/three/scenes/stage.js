@@ -240,7 +240,9 @@ export function build(ctx, params) {
   // VIỆC 3 (cờ place_layers, mặc định tắt): không để shot 3D trôi trên nền đen trống — luôn có nơi chốn 3 lớp
   const PLACE_LAYERS = Boolean(P.place_layers);
   const VISUAL_FIX_A = Boolean(P.visual_fix_a || (ctx.job && ctx.job.visual_fix_a));
-  const IS_INSIDE_SHOT = VISUAL_FIX_A && isInsideShotSpec(P);
+  const BODY_BRIGHT = Boolean(P.body_bright || (ctx.job && ctx.job.body_bright));
+  const IS_INSIDE_SHOT = (VISUAL_FIX_A || BODY_BRIGHT) && isInsideShotSpec(P);
+  const OUTDOOR_DAY_SETS = new Set(['track', 'stadium', 'meadow', 'street', 'rain_street', 'diorama']);
   const FACE_REACT = Boolean(P.face_react);
   if (FACE_REACT && Array.isArray(P.props)) {
     const validExprs = new Set(['shock', 'angry', 'sleepy', 'happy', 'sad', 'neutral']);
@@ -673,6 +675,39 @@ export function build(ctx, params) {
     fgBar.userData.ndSkip = true;
     placeFg.add(fgBar);
     placeFg.userData.fgSide = fgSide;
+  }
+
+  // PHẦN A4 (body_bright): nền ban ngày cho cảnh người chạy ngoài trời + nền sáng ấm cho cảnh bên trong/cơ thể
+  let brightBgColor = null;
+  let brightFogColor = null;
+  let brightDayLight = null;
+  if (BODY_BRIGHT && (useInsideBackdrop || IS_INSIDE_SHOT)) {
+    brightBgColor = (P.inside_colors && P.inside_colors.mid) || '#f3e6e2';
+    brightFogColor = brightBgColor;
+    brightDayLight = { keyIntensity: 2.35, keyColor: '#fffaf2', hemiSky: '#fff6f0', hemiGround: '#e6cfc9', hemiIntensity: 1.55 };
+  } else if (BODY_BRIGHT && OUTDOOR_DAY_SETS.has(String(P.set || '').toLowerCase())) {
+    const dayGrp = ctx.group(ctx.world);
+    dayGrp.userData.noFrame = true;
+    const dayMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTop: { value: new THREE.Color('#b8daf5') },
+        uHor: { value: new THREE.Color('#eef5fa') },
+        uBot: { value: new THREE.Color('#d7e2db') },
+      },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform vec3 uTop, uHor, uBot; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h >= 0. ? mix(uHor, uTop, pow(clamp(h, 0., 1.), 0.6)) : mix(uHor, uBot, clamp(-h * 3., 0., 1.)); gl_FragColor = vec4(c, 1.); }',
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    });
+    const dayDome = new THREE.Mesh(new THREE.SphereGeometry(140, 20, 12), dayMat);
+    dayDome.userData.ndSkip = true;
+    dayDome.userData.noFrame = true;
+    dayDome.renderOrder = -10;
+    dayGrp.add(dayDome);
+    brightBgColor = '#e2eff8';
+    brightFogColor = '#e6f0f7';
+    brightDayLight = { keyIntensity: 2.65, keyColor: '#fff5e4', hemiSky: '#e8f3ff', hemiGround: '#b8a995', hemiIntensity: 1.65 };
   }
 
   // ---- bóng tròn dưới vật (blob — máy thời 90 không có shadow map): look retro90/psx bật sẵn, params.blob ghi đè
@@ -1465,7 +1500,13 @@ export function build(ctx, params) {
   return {
     cues: cuesAll.filter(inShot),
     physics: phys ? phys.info : null,
-    stageInfo: { set: P.set, insideBackdrop: useInsideBackdrop, isInsideShot: IS_INSIDE_SHOT },
+    stageInfo: {
+      set: P.set,
+      insideBackdrop: useInsideBackdrop,
+      isInsideShot: IS_INSIDE_SHOT,
+      bodyBright: BODY_BRIGHT,
+      bgColor: brightBgColor,
+    },
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
     overlay2d: P.overlay2d || null,
     texts,
@@ -1564,7 +1605,9 @@ export function build(ctx, params) {
       }
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
-      return { cam, actors, flash, dof, twin, lightRig, shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
+      return { cam, actors, flash, dof, twin, lightRig,
+        bgColor: brightBgColor, fogColor: brightFogColor, dayLight: brightDayLight,
+        shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
         shadowExt: P.shadow_ext ?? Math.max(3, camDist) };
     },
   };

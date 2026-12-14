@@ -181,7 +181,7 @@ def _sid_at_time(t_sec, segments, fps=30.0):
     return segments[-1].get("sid")
 
 
-def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None):
+def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None, black_min_override=None):
     """Lấy mẫu khung hình đều từ MP4 cuối rồi tính trung vị các chỉ số ánh sáng & độ đầy khung cho qareport."""
     import subprocess  # noqa: PLC0415
 
@@ -195,6 +195,8 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None):
         except Exception:  # noqa: BLE001
             black_min = 0.35
             max_void = 0.60
+    if black_min_override is not None:
+        black_min = float(black_min_override)
 
     w, h = 270, 480
     raw = subprocess.run(

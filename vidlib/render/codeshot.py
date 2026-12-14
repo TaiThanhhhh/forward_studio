@@ -317,6 +317,13 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
         vfa_flag = ms.get("visual_fix_a", False)
     if vfa_flag:
         params["visual_fix_a"] = True
+    bb_flag = shot.get("body_bright")
+    if bb_flag is None:
+        bb_flag = (sb or {}).get("body_bright")
+    if bb_flag is None:
+        bb_flag = ms.get("body_bright", False)
+    if bb_flag:
+        params["body_bright"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

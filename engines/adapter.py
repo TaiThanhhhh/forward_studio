@@ -218,6 +218,7 @@ class ThreeEngine(BrowserEngine):
             "engine_rev": self.rev(spec.scene),
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
             **({"visual_fix_a": True} if (spec.params or {}).get("visual_fix_a") else {}),
+            **({"body_bright": True} if (spec.params or {}).get("body_bright") else {}),
             **({"vo": spec.vo} if spec.vo and (spec.params or {}).get("visual_fix_a") else {}),
             **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),

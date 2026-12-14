@@ -271,5 +271,68 @@ class TestA3VerbMotion(unittest.TestCase):
         self.assertIs(chk_after.ok, True)
 
 
+class TestA4BodyBright(unittest.TestCase):
+    def test_body_bright_flag_default_false_and_sets_day_and_warm_bg(self):
+        with open(os.path.join(ROOT, "brand", "motion_system.json"), encoding="utf-8") as fh:
+            ms = json.load(fh)
+        self.assertIn("body_bright", ms)
+        self.assertFalse(ms["body_bright"])
+
+        script = r"""
+import * as THREE from './vendor/three/three.module.js';
+import * as MO from './lib/motion/motion.js';
+import * as P from './engines/three/paint.js';
+import * as CAST from './engines/three/cast.js';
+import * as PROPS from './engines/three/props.js';
+import { build } from './engines/three/scenes/stage.js';
+
+function makeCtx() {
+  const scene = new THREE.Scene();
+  const world = new THREE.Group();
+  scene.add(world);
+  const camera = new THREE.PerspectiveCamera(40, 9/16, 0.05, 400);
+  const group = (parent = world, x = 0, y = 0, z = 0) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g;
+  };
+  const toon = (col, o = {}) => new THREE.MeshStandardMaterial({ color: '#cccccc', ...o });
+  const add = (geo, m, x = 0, y = 0, z = 0, parent = world) => {
+    const me = new THREE.Mesh(geo, typeof m === 'string' ? toon(m) : m);
+    me.position.set(x, y, z); parent.add(me); return me;
+  };
+  const flat = (col, o = {}) => new THREE.MeshBasicMaterial({ color: '#cccccc', ...o });
+  return {
+    THREE, MO, P, CAST, PROPS, scene, world, camera, add, group,
+    mat: toon, toon, flat, C: (k) => k,
+    glow: (c, s, pa = world) => add(new THREE.PlaneGeometry(s, s), flat(c), 0, 0, 0, pa),
+    textPlane: (sp, w, h, pa = world) => add(new THREE.PlaneGeometry(w, h), flat('#ffffff'), 0, 0, 0, pa),
+    textTexture: () => null,
+    job: { width: 1080, height: 1920, frames: 30, fps: 30, world: { colors: {} }, visual_fix_a: true, body_bright: true },
+    params: {}, N: 30, fps: 30, rx: (a) => a * Math.PI / 180,
+    key: new THREE.DirectionalLight(), rim: new THREE.DirectionalLight(), hemi: new THREE.HemisphereLight(),
+    look3d: { kind: 'cinema', mat: 'physical' }, RAPIER: null,
+  };
+}
+const sIn = build(makeCtx(), {
+  set: 'black', place_layers: true, visual_fix_a: true, body_bright: true,
+  inside_view: true, props: [{ id: 'l', type: 'lungs', at: [0, 0, 0] }],
+});
+const sOut = build(makeCtx(), {
+  set: 'track', place_layers: true, visual_fix_a: true, body_bright: true,
+  props: [{ id: 'r', type: 'adult', gait: 'run', at: [0, 0, 0] }],
+});
+console.log(JSON.stringify({
+  inBg: sIn.frame(0).bgColor,
+  outBg: sOut.frame(0).bgColor,
+  inLight: Boolean(sIn.frame(0).dayLight),
+  outLight: Boolean(sOut.frame(0).dayLight),
+}));
+"""
+        res = _run_node(script)
+        self.assertEqual(res["inBg"], "#f3e6e2")
+        self.assertEqual(res["outBg"], "#e2eff8")
+        self.assertTrue(res["inLight"])
+        self.assertTrue(res["outLight"])
+
+
 if __name__ == "__main__":
     unittest.main()

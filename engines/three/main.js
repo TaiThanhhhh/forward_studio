@@ -801,6 +801,17 @@ window.renderFrame = (f) => {
       scene.fog = new THREE.FogExp2(C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
     }
   }
+  if (st.dayLight) {
+    const dl = st.dayLight;
+    if (dl.keyIntensity !== undefined) key.intensity = dl.keyIntensity;
+    if (dl.keyColor) key.color.set(dl.keyColor);
+    if (dl.hemiSky) hemi.color.set(dl.hemiSky);
+    if (dl.hemiGround) hemi.groundColor.set(dl.hemiGround);
+    if (dl.hemiIntensity !== undefined) hemi.intensity = dl.hemiIntensity;
+  }
+  if (st.fogColor) {
+    scene.fog = new THREE.FogExp2(C(st.fogColor), 0.004);
+  }
   const sc = key.shadow.camera, ext = st.shadowExt || 4; sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 60; sc.updateProjectionMatrix();
   // sau khi đặt camera CỦA FRAME NÀY: billboard + nhóm "facing" (cạnh kính vẽ bằng ống) quay về camera.
   // (Gọi trong scene.frame() thì dùng camera của frame trước → frame đầu mỗi worker sai.)
@@ -823,7 +834,7 @@ window.renderFrame = (f) => {
     GU.uKeyCol.value.copy(key.color).multiplyScalar(key.intensity); GU.uRimCol.value.copy(rim.color).multiplyScalar(rim.intensity);
     GU.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity * amb); GU.uGround.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity * amb);
   }
-  const bgCol = C(ST.bg || '#000000');
+  const bgCol = C(st.bgColor || ST.bg || '#000000');
   if (RETRO) {
     const hid = [];
     if (RETRO.textHd) scene.traverse((o) => { if (o.isMesh && o.visible && isText(o)) { hid.push(o); o.visible = false; } });

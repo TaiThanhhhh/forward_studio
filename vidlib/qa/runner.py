@@ -139,8 +139,11 @@ def run_all(run_obj):
     checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
     checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
 
+    ms_cfg = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    bb_on = bool(run_obj.csb.get("body_bright") or ms_cfg.get("body_bright", False))
     lc = lightcheck.measure_video(
-        final, style=run_obj.sb["style_resolved"], segments=run_obj.tl.get("segments") or []
+        final, style=run_obj.sb["style_resolved"], segments=run_obj.tl.get("segments") or [],
+        black_min_override=0.0 if bb_on else None,
     )
     if lc:
         save_json(os.path.join(run_obj.work, "light_check.json"), lc)

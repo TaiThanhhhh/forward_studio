@@ -30,6 +30,7 @@
   "cast_match": true,
   "inside_view": true,
   "visual_fix_a": false,
+  "body_bright": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,
