@@ -1,0 +1,323 @@
+{
+  "slug": "fixture-side-stitch",
+  "topic": "Why do runners get sharp side stitches?",
+  "title": "Why Do Runners Get Side Stitches?",
+  "hook": "Why do runners get sharp side stitches?",
+  "truth": "Disputed",
+  "universe": "A",
+  "style": "cinema3d-night",
+  "voice": "auto",
+  "narrative": "mystery",
+  "length_profile": "short",
+  "captions": "studio_clean",
+  "outro": {
+    "enabled": true,
+    "mode": "loop_frame",
+    "loop_frame_sec": 0.8,
+    "loop": true,
+    "teaser": ""
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Exercise-related transient abdominal pain (ETAP)",
+      "publisher": "Sports Medicine (Morton & Callister)",
+      "year": 2015,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25358548/",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "Roughly 70 percent of runners experience a side stitch in a year.",
+      "value": 70,
+      "unit": "%",
+      "source": "S1",
+      "status": "estimate"
+    },
+    {
+      "id": "K2",
+      "text": "Horseback riders also get side stitches despite low breathing demand.",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K3",
+      "text": "Leading hypothesis points to parietal peritoneum irritation inside the abdomen.",
+      "source": "S1",
+      "status": "disputed"
+    }
+  ],
+  "question_arc": {
+    "question": "Why do runners get side stitches?",
+    "wrong_guess": "Most people blame low oxygen or a muscle cramp.",
+    "micro": [
+      {
+        "shot": "C03",
+        "closes": "Horseback riders get stitches barely breathing hard.",
+        "opens": "If it is not breathing, what causes the stab?"
+      },
+      {
+        "shot": "C06",
+        "closes": "Heavy pre-run drinks slosh the stomach.",
+        "opens": "Which lining gets irritated inside?"
+      }
+    ],
+    "answer_shot": "C07",
+    "answer_keywords": ["peritoneum", "abdominal lining"],
+    "bonus": "Skip heavy drinks two hours before running."
+  },
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "target_sec": 2.4,
+      "mode": "code",
+      "vo": "Why do runners get sharp side stitches right under the ribs?",
+      "claims": ["K1"],
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "track",
+          "place_layers": true,
+          "frame_fill": true,
+          "props": [
+            {
+              "id": "runner_hook",
+              "type": "card2d",
+              "draw": "rig:marathoner",
+              "look": "cutout",
+              "thickness": 0.025,
+              "cut_edge": true,
+              "w": 1.1,
+              "h": 1.65,
+              "at": [-0.65, 0.0, 0.0]
+            }
+          ],
+          "overlay2d": [
+            {
+              "kind": "circle",
+              "of": "runner_hook",
+              "radius": 240,
+              "offset": [120, -40],
+              "color": "accent"
+            },
+            {
+              "text": "SIDE STITCH?",
+              "of": "runner_hook",
+              "offset": [0, -140],
+              "color": "accent"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "target_sec": 3.0,
+      "mode": "code",
+      "vo": "Seven out of ten runners feel that sharp stab while running.",
+      "claims": ["K1"],
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "props": [
+            {
+              "id": "runner_track",
+              "type": "card2d",
+              "draw": "rig:marathoner",
+              "look": "cutout",
+              "thickness": 0.025,
+              "cut_edge": true,
+              "w": 1.0,
+              "h": 1.65,
+              "at": [0.0, 0.0, 0.0]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "target_sec": 3.2,
+      "mode": "code",
+      "vo": "But even horseback riders get side stitches while riding slowly.",
+      "claims": ["K2"],
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "props": [
+            {
+              "id": "rider_person",
+              "type": "adult",
+              "at": [0.0, 0.0, 0.0]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "target_sec": 3.0,
+      "mode": "code",
+      "vo": "So your lungs starving for air does not explain it.",
+      "claims": ["K2"],
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "inside_view": true,
+          "props": [
+            {
+              "id": "lungs_organ",
+              "type": "lungs",
+              "at": [0.0, 0.6, 0.0],
+              "scale": 1.35
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "target_sec": 3.0,
+      "mode": "code",
+      "vo": "Your diaphragm pumps up and down with every breath.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "cutaway": {"of": "diaphragm_block", "plane": "z", "u": [0.1, 0.8]},
+          "props": [
+            {
+              "id": "diaphragm_block",
+              "type": "lungs",
+              "at": [0.0, 0.6, 0.0],
+              "scale": 1.25
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "target_sec": 3.2,
+      "mode": "code",
+      "vo": "A full stomach after heavy drinks sloshes with every step.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "inside_view": true,
+          "props": [
+            {
+              "id": "stomach_water",
+              "type": "glass",
+              "r": 0.22,
+              "h": 0.42,
+              "water": 0.72,
+              "at": [0.0, 0.4, 0.0]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "beat": "payoff",
+      "target_sec": 3.5,
+      "mode": "code",
+      "vo": "Turns out scientists suspect friction on the peritoneum, the two-layer abdominal lining.",
+      "claims": ["K3"],
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "place_layers": true,
+          "frame_fill": true,
+          "inside_view": true,
+          "props": [
+            {
+              "id": "peritoneum_layer",
+              "type": "muscle_fiber",
+              "at": [0.0, 0.5, 0.0],
+              "scale": 1.4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "C08",
+      "beat": "twist",
+      "target_sec": 2.6,
+      "mode": "code",
+      "vo": "Skip big sugary drinks two hours before running and those stitches drop sharply.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "track",
+          "place_layers": true,
+          "frame_fill": true,
+          "props": [
+            {
+              "id": "runner_end",
+              "type": "card2d",
+              "draw": "rig:marathoner",
+              "look": "cutout",
+              "thickness": 0.025,
+              "cut_edge": true,
+              "w": 1.0,
+              "h": 1.65,
+              "at": [0.0, 0.0, 0.0]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "thumbnail": {
+    "variants": [
+      {
+        "id": "T1",
+        "archetype": "red_circle",
+        "text": "SIDE STITCH?",
+        "frame": {"shot": "C01", "u": 0.3},
+        "emotion": "curiosity",
+        "why": "Matches opening question"
+      }
+    ]
+  },
+  "publish": {
+    "primary_keyword": "why do runners get side stitches",
+    "titles": ["Why Do Runners Get Side Stitches?"],
+    "description": "Why do runners get side stitches? Sources: Morton & Callister (2015). Educational content, not medical advice.",
+    "hashtags": ["RunningScience", "Anatomy"]
+  }
+}
