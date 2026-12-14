@@ -29,6 +29,7 @@ const canvas = document.getElementById('c');
 canvas.width = W; canvas.height = H;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = ST.shadows !== false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
@@ -412,7 +413,7 @@ const INK = ST.ink || {};
 const inkU = {
   col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: INK.px ?? 3.2 },
   inkCol: { value: new THREE.Color(C(INK.color || '#000000')) }, rimCol: { value: new THREE.Color(C(INK.rim || '#ffffff')) },
-  rimPx: { value: INK.rim_px ?? 0 }, sat: { value: ST.grade?.sat ?? 1.0 }, vig: { value: ST.grade?.vig ?? 0.0 }, flash: { value: 0 },
+  rimPx: { value: INK.rim_px ?? 0 }, sat: { value: ST.grade?.sat ?? 1.0 }, vig: { value: ST.grade?.vig ?? 0.0 }, temp: { value: ST.grade?.temp ?? 0.0 }, flash: { value: 0 },
   creaseK: { value: INK.crease ?? 0.9 },
   tm: { value: LK.tm ? 1 : 0 }, expo: { value: LK.exposure ?? 1 }, bloom: { value: LK.bloom ?? 0 },
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
@@ -420,11 +421,20 @@ const inkU = {
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
+// VIỆC 5 (cờ grade_lock, mặc định tắt): khoá một lớp chỉnh màu chung giữa mọi shot (exposure, sat, vig, temp)
+const GRADE_LOCK = Boolean(JOB.grade_lock || (JOB.params && JOB.params.grade_lock));
+const GRADE_CFG = GRADE_LOCK ? ((JOB.hybrid_grammar && JOB.hybrid_grammar.grade_lock) || { exposure: 1.05, sat: 1.02, vig: 0.22, temp: 0.04 }) : null;
+if (GRADE_CFG) {
+  inkU.expo.value = Number(GRADE_CFG.exposure ?? 1.05);
+  inkU.sat.value = Number(GRADE_CFG.sat ?? 1.02);
+  inkU.vig.value = Number(GRADE_CFG.vig ?? 0.22);
+  inkU.temp.value = Number(GRADE_CFG.temp ?? 0.04);
+}
 if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip của ảnh màu → cần mipmap của rtColor
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
@@ -461,6 +471,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, rimCol, rimAt(vUv, rimPx));
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
+    if (abs(temp) > .001) c *= vec3(1. + temp * .14, 1., 1. - temp * .14);
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), max(flash, 0.));
     if (seamX >= 0.) { float dx = abs(vUv.x - seamX) * res.x; c = mix(c, vec3(.93,.95,1.), clamp(1.6 - dx, 0., 1.) * .95); c += vec3(.35,.4,.55) * exp(-dx * .18) * .25; }
@@ -599,7 +610,10 @@ window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
 const S = await mod.build(ctx, JOB.params || {});
 // WP-X: hậu kỳ 3D theo look 2D (pixel/halftone/misregister/paper) + lớp overlay 2D bám prop 3D trong CÙNG trang
-const POST2D = make3DPost2D(LK, ST, W, H);
+const flatLK = (JOB.params && JOB.params.flat_moment)
+  ? { ...LK, post: { paper: 0.72, posterize: 5, halftone: 5, misregister: 1.2 } }
+  : LK;
+const POST2D = make3DPost2D(flatLK, ST, W, H);
 const OVERLAY2D = S.overlay2d ? makeOverlay2D(ctx, S.overlay2d, W, H) : null;
 let compCanvas = null, compCtx = null;
 if (POST2D || OVERLAY2D) {
@@ -641,11 +655,90 @@ if (ANIMATIC) {
     o.material = new THREE.MeshLambertMaterial({ color: c });
   });
 }
+const NON_HERO_TYPES = new Set(['lightlabel', 'ruler', 'arc', 'band', 'sign', 'text', 'glow', 'fx']);
+function _findHeroObj() {
+  if (typeof S.heroObject === 'function') {
+    const h = S.heroObject();
+    if (h) return h;
+  }
+  const props = (JOB.params && Array.isArray(JOB.params.props)) ? JOB.params.props : [];
+  if (typeof S.objectOf === 'function' && props.length) {
+    const pri = props.find((p) => p && (p.role === 'hero' || p.role === 'answer' || p.hero === true) && p.frame !== false);
+    if (pri && pri.id) { const o = S.objectOf(pri.id); if (o) return o; }
+    const acc = props.find((p) => p && p.role === 'accent' && p.frame !== false && !NON_HERO_TYPES.has(p.type));
+    if (acc && acc.id) { const o = S.objectOf(acc.id); if (o) return o; }
+    const first = props.find((p) => p && p.frame !== false && !NON_HERO_TYPES.has(p.type) && p.id);
+    if (first) { const o = S.objectOf(first.id); if (o) return o; }
+  }
+  return null;
+}
+function _applyFrameFill(st, c) {
+  const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
+  if (!ffOn || (JOB.params && JOB.params.face_react)) return;
+  const hero = _findHeroObj();
+  if (!hero) return;
+  hero.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(hero);
+  if (box.isEmpty()) return;
+  const sphere = new THREE.Sphere();
+  box.getBoundingSphere(sphere);
+  if (!(sphere.radius > 1e-4)) return;
+
+  const P = JOB.params || {};
+  const camSpec = (P.camera && !Array.isArray(P.camera)) ? P.camera : {};
+  const props = Array.isArray(P.props) ? P.props : [];
+  const isMacro = camSpec.move === 'macro_slide' || P.shot_size === 'ecu' || st.shotSize === 'ecu'
+    || props.some((p) => p && p.detail === 'macro');
+  let targetFill;
+  if (P.fill !== undefined && P.fill !== null) {
+    targetFill = Math.max(0.45, Math.min(0.90, Number(P.fill)));
+  } else if (isMacro) {
+    targetFill = 0.85;
+  } else if (JOB.beat === 'hook') {
+    targetFill = 0.70;
+  } else {
+    targetFill = 0.55;
+  }
+
+  // Chiếu 8 đỉnh hộp bao ra màn hình NDC và kết hợp với bán kính cầu bao để mượt, tất định giữa các worker
+  const v = new THREE.Vector3();
+  let minY = 1e9, maxY = -1e9;
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        v.set(x, y, z).project(camera);
+        minY = Math.min(minY, v.y);
+        maxY = Math.max(maxY, v.y);
+      }
+    }
+  }
+  const aabbH = Math.max(0.02, Math.min(2.0, (maxY - minY) * 0.5));
+  const lookV = new THREE.Vector3(...c.look);
+  const posV = new THREE.Vector3(...c.pos);
+  const dir = posV.clone().sub(lookV);
+  const dist = dir.length();
+  if (!(dist > 1e-4)) return;
+  const halfFovRad = (camera.fov * Math.PI / 180) * 0.5;
+  const distToSphere = Math.max(0.05, posV.distanceTo(sphere.center));
+  const sphereH = Math.max(0.02, Math.min(2.0, sphere.radius / (distToSphere * Math.tan(halfFovRad))));
+  const hFrac = 0.6 * aabbH + 0.4 * sphereH;
+
+  const minSafe = Math.max(sphere.radius * 1.18, dist * 0.14);
+  const maxSafe = dist * 1.65;
+  const desiredDist = Math.max(minSafe, Math.min(maxSafe, dist * (hFrac / targetFill)));
+  const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
+  camera.position.copy(newPos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(...c.look);
+  camera.rotateZ(rx(c.roll || 0));
+  camera.updateMatrixWorld();
+}
 window.renderFrame = (f) => {
   const st = S.frame(f) || {};
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _applyFrameFill(st, c);
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);
@@ -655,7 +748,7 @@ window.renderFrame = (f) => {
     const lr = st.lightRig;
     if (lr.suppressGlobalKey) { key.intensity = 0; rim.intensity = 0; }
     if (lr.hemi) { hemi.color.set(C(lr.hemi.sky)); hemi.groundColor.set(C(lr.hemi.ground)); hemi.intensity = lr.hemi.intensity; }
-    if (lr.exposure !== undefined) inkU.expo.value = lr.exposure;
+    if (lr.exposure !== undefined && !GRADE_LOCK) inkU.expo.value = lr.exposure;
     if (lr.fogExp !== undefined && lr.fogExp > 0) {
       scene.fog = new THREE.FogExp2(C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
     }
@@ -738,6 +831,14 @@ window.renderFrame = (f) => {
       const front = OVERLAY2D.draw(f, JOB.frames, S.objectOf || (() => null), camera, THREE, 'front');
       compCtx.drawImage(front, 0, 0);
     }
+    if (GRADE_CFG && Math.abs(Number(GRADE_CFG.temp || 0)) > 0.001) {
+      compCtx.save();
+      compCtx.globalCompositeOperation = 'source-atop';
+      const tp = Number(GRADE_CFG.temp || 0);
+      compCtx.fillStyle = tp > 0 ? `rgba(255,205,140,${Math.min(0.08, tp * 0.6)})` : `rgba(140,190,255,${Math.min(0.08, -tp * 0.6)})`;
+      compCtx.fillRect(0, 0, W, H);
+      compCtx.restore();
+    }
   }
   return true;
 };
@@ -748,6 +849,7 @@ window.renderMask = (f) => {
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _applyFrameFill(st, c);
   const swap = [];
   scene.traverse((o) => {
     if (!o.isMesh) return;

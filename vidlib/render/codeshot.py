@@ -258,6 +258,58 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
     ans_sid = qa_arc.get("answer_shot")
     if ans_sid and ans_sid in ids and shot_idx is not None and "accent_on" not in params:
         params["accent_on"] = shot_idx >= ids.index(ans_sid)
+    # Cờ hình (brand/motion_system.json, mặc định tắt để không đổi baseline)
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    ff_flag = shot.get("frame_fill")
+    if ff_flag is None:
+        ff_flag = (sb or {}).get("frame_fill")
+    if ff_flag is None:
+        ff_flag = ms.get("frame_fill", False)
+    if ff_flag:
+        params["frame_fill"] = True
+        if shot.get("fill") is not None and "fill" not in params:
+            params["fill"] = float(shot["fill"])
+        elif shot_idx == 0 and "fill" not in params:
+            params["fill"] = 0.70
+    pl_flag = shot.get("place_layers")
+    if pl_flag is None:
+        pl_flag = (sb or {}).get("place_layers")
+    if pl_flag is None:
+        pl_flag = ms.get("place_layers", False)
+    if pl_flag:
+        params["place_layers"] = True
+        if shot.get("place") and "place" not in params:
+            params["place"] = shot["place"]
+        if shot.get("foreground") and "foreground" not in params:
+            params["foreground"] = shot["foreground"]
+    hg_flag = shot.get("hybrid_grammar")
+    if hg_flag is None:
+        hg_flag = (sb or {}).get("hybrid_grammar")
+    if hg_flag is None:
+        hg_flag = ms.get("hybrid_grammar", False)
+    if hg_flag:
+        params["hybrid_grammar"] = True
+    gl_flag = shot.get("grade_lock")
+    if gl_flag is None:
+        gl_flag = (sb or {}).get("grade_lock")
+    if gl_flag is None:
+        gl_flag = ms.get("grade_lock", False)
+    if gl_flag:
+        params["grade_lock"] = True
+    fr_flag = shot.get("face_react")
+    if fr_flag is None:
+        fr_flag = (sb or {}).get("face_react")
+    if fr_flag is None:
+        fr_flag = ms.get("face_react", False)
+    if fr_flag and (shot.get("shot_type") == "face_react" or shot.get("beat") == "face_react" or params.get("face_react")):
+        params["face_react"] = True
+    ps_flag = shot.get("physics_sanity")
+    if ps_flag is None:
+        ps_flag = (sb or {}).get("physics_sanity")
+    if ps_flag is None:
+        ps_flag = ms.get("physics_sanity", False)
+    if ps_flag:
+        params["physics_sanity"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

@@ -180,9 +180,26 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
   const view = o.view || S.view || 'side';                                       // vòng 23: góc nhìn side | front | back
   if ((view === 'front' || view === 'back') && FRONT_ACTIONS.includes(A)) return humanFront(S, A, X, t, ph, body, blink, o, view === 'back');
   const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9;
-  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = body, bottom = o.pants || S.pants || 'dim';
-  const shoeRole = S.shoe || 'accent', style = o.hair || S.style || 'short';
-  const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23
+  const ROLE_OUTFITS = {
+    firefighter: { full: true, top: '#1c222d', stripe: '#f2a33a', hat: 'helmet' },
+    police: { full: true, top: '#1d2d4a', stripe: '#d8c47a', hat: 'cap' },
+    doctor: { full: true, top: 'ink', stripe: '#4ea8de', hat: null },
+    nurse: { full: true, top: '#4a8eb8', stripe: 'ink', hat: null },
+    scientist: { full: true, top: 'ink', stripe: '#9fb4ff', hat: null },
+    worker: { full: true, top: '#c97a2b', stripe: '#f4d35e', hat: 'helmet' },
+    chef: { full: true, top: 'ink', stripe: '#d94e4e', hat: 'bun' },
+    astronaut: { full: true, top: 'ink', stripe: '#e05a3a', hat: 'helmet' },
+    soldier: { full: true, top: '#3f4a36', stripe: '#73825e', hat: 'helmet' },
+    pilot: { full: true, top: '#1c2436', stripe: '#e0b84c', hat: 'cap' },
+    farmer: { full: true, top: '#6e4b32', stripe: '#a67c52', hat: 'cap' },
+    reporter: { full: true, top: '#35445c', stripe: '#e8523a', hat: null },
+    student: { full: false, top: '#3c5a82', stripe: 'ink', hat: 'cap' },
+    elder: { full: true, top: '#5c534a', stripe: '#c8bfb2', hat: null },
+  };
+  const roleInfo = ROLE_OUTFITS[String(o.outfit || '').toLowerCase()] || null;
+  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = roleInfo ? roleInfo.top : body, bottom = o.pants || S.pants || 'dim';
+  const shoeRole = S.shoe || 'accent', style = (roleInfo && roleInfo.hat) || o.hair || S.style || 'short';
+  const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = Boolean(roleInfo && roleInfo.full) || outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23+29
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
   const fade = (al, isSkin = false) => al * (1 - (isSkin ? 0.36 : 0.66) * xr);
   // ---- chân trong khung hông (hông = gốc), tìm điểm thấp nhất để đặt lên mặt đất ----
@@ -478,8 +495,18 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
 /** người nhìn chính diện (back = sau lưng). S = loài, A = hành động (FRONT_ACTIONS), o như human(). */
 export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
   const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
-  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = body, bottom = o.pants || S.pants || 'dim';
-  const style = o.hair || S.style || 'short', outfit = o.outfit || S.top || 'tee', lower = o.bottom || S.bottom || 'shorts';
+  const ROLE_FRONT = {
+    firefighter: { top: '#1c222d', hat: 'helmet' }, police: { top: '#1d2d4a', hat: 'cap' },
+    doctor: { top: 'ink', hat: null }, nurse: { top: '#4a8eb8', hat: null },
+    scientist: { top: 'ink', hat: null }, worker: { top: '#c97a2b', hat: 'helmet' },
+    chef: { top: 'ink', hat: 'bun' }, astronaut: { top: 'ink', hat: 'helmet' },
+    soldier: { top: '#3f4a36', hat: 'helmet' }, pilot: { top: '#1c2436', hat: 'cap' },
+    farmer: { top: '#6e4b32', hat: 'cap' }, reporter: { top: '#35445c', hat: null },
+    student: { top: '#3c5a82', hat: 'cap' }, elder: { top: '#5c534a', hat: null },
+  };
+  const rf = ROLE_FRONT[String(o.outfit || '').toLowerCase()] || null;
+  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = rf ? rf.top : body, bottom = o.pants || S.pants || 'dim';
+  const style = (rf && rf.hat) || o.hair || S.style || 'short', outfit = o.outfit || S.top || 'tee', lower = o.bottom || S.bottom || 'shorts';
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
   const sw = (fem ? 0.165 : 0.19) * bd, hipW = (fem ? 0.1 : 0.09) * bd;
   const legs = [0, 1].map((i) => {

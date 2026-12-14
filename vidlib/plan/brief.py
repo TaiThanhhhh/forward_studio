@@ -247,6 +247,14 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
             "Tight single-idea paradox with 1 mid-video re-hook around 12–16s."
         )
     b = brand()
+    style_id = (plan or {}).get("style") or cfg.get("styles", {}).get("default", "auto")
+    active_st = {}
+    if style_id and style_id != "auto":
+        try:
+            from .. import textstyle  # noqa: PLC0415
+            active_st = textstyle.load_style(style_id) or {}
+        except Exception:  # noqa: BLE001
+            active_st = {}
     with open(os.path.join(PROMPTS_DIR, "storyboard_brief.md"), encoding="utf-8") as f:
         tpl = f.read()
     with open(os.path.join(PROMPTS_DIR, "storyboard_schema.json"), encoding="utf-8") as f:
@@ -262,7 +270,8 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         "avg_max": prof["shot_avg_max"], "shot_max": prof["shot_max_sec"], "change_every": p["change_every_sec"],
         "length_block": length_block,
         "accent_name": b["accent_name"], "accent": b["colors"]["accent"], "danger": b["colors"]["danger"],
-        "character": b["character"], "max_refs": fm["image_models"].get(im, {}).get("max_refs", 1),
+        "character": b["character"], "style_visual_desc": _style_visual_desc(active_st, b),
+        "max_refs": fm["image_models"].get(im, {}).get("max_refs", 1),
         "thumb_words": cfg["thumbnail"]["max_words"], "schema": schema.replace("<slug>", slug),
         "idea_extra": extra, "language": lang.language(), "locale": lang.locale(),
         "language_name": LANG_NAMES.get(lang.language()[:2], lang.language()), "wps": lang.pace(),
@@ -414,8 +423,65 @@ def ask(provider, prompt):
     raise StudioError(f"--ai {provider} không hỗ trợ (dùng claude hoặc gemini).")
 
 
+def _style_visual_desc(st, b):
+    """Mô tả hình ảnh lấy từ style đang dùng (thay cho chuỗi flat 2D cố định ở storyboard_brief.md:158-160)."""
+    st = st or {}
+    if st.get("image_style"):
+        return f"{st['image_style']} — accent {b['accent_name']} ({b['colors']['accent']})."
+    if st.get("direction") == "measured_cinema" or (st.get("world") or {}).get("look3d"):
+        return (
+            f"3D night cinema (`{st.get('id', 'cinema3d-night')}`) with 4-layer hybrid grammar "
+            f"(3D world + paper-cutout `card2d` characters + anchored `overlay2d` ink), "
+            f"one accent {b['accent_name']} ({b['colors']['accent']})."
+        )
+    return (
+        f"flat 2D vector, pure black background, bold white outlines, white/grey fills, "
+        f"one accent {b['accent_name']} ({b['colors']['accent']}); simple 2D character: {b['character']}."
+    )
+
+
+def _engine_catalog():
+    """Đọc tự động danh sách set (cinema.js), loài (creatures.js), vai nghề (cast_roles.json) cho brief."""
+    import json as _json  # noqa: PLC0415
+    import re as _re  # noqa: PLC0415
+
+    from ..common import ROOT as _ROOT  # noqa: PLC0415
+
+    sets = ["apartment_night", "rain_street"]
+    cin_p = os.path.join(_ROOT, "engines", "three", "cinema.js")
+    if os.path.exists(cin_p):
+        with open(cin_p, encoding="utf-8") as fh:
+            txt = fh.read()
+        m = _re.search(r"export const SET_BUILDERS\s*=\s*\{([\s\S]*?)\};", txt)
+        if m:
+            found = _re.findall(r"([a-z0-9_]+)\s*:", m.group(1))
+            if found:
+                sets = found
+
+    roles = []
+    cr_p = os.path.join(_ROOT, "config", "cast_roles.json")
+    if os.path.exists(cr_p):
+        with open(cr_p, encoding="utf-8") as fh:
+            roles = sorted(((_json.load(fh) or {}).get("roles") or {}).keys())
+
+    species = []
+    sp_p = os.path.join(_ROOT, "engines", "three", "creatures.js")
+    if os.path.exists(sp_p):
+        with open(sp_p, encoding="utf-8") as fh:
+            stxt = fh.read()
+        sm = _re.search(r"export const SPECIES\s*=\s*\{([\s\S]*?)\n\};", stxt)
+        if sm:
+            species = _re.findall(r"^\s{2}([a-z0-9_]+)\s*:", sm.group(1), _re.M)
+
+    return {"sets": sets, "roles": roles, "species": species}
+
+
 def cinema_help():
-    """Vòng 25 — ngữ pháp Measured Cinema cho brief (docs/ROUND25_PROMPT.md mục 3.1; luật ⚙ kiểm ở vidlib/cinema_lint)."""
+    """Vòng 25+29 — ngữ pháp Measured Cinema cho brief; danh sách set/loài/vai đọc tự động từ engine."""
+    cat = _engine_catalog()
+    sets_str = " | ".join(cat["sets"])
+    roles_str = ", ".join(cat["roles"]) if cat["roles"] else "firefighter, police, doctor, scientist, worker"
+    species_str = ", ".join(cat["species"][:16]) if cat["species"] else "adult, kid, cat, dog"
     return (
         "**MEASURED CINEMA — the channel's direction (styles with direction \"measured_cinema\", e.g. `cinema3d-night`; "
         "every other style follows the same grammar in its own medium).** Write ONE world and ONE camera journey, "
@@ -425,7 +491,12 @@ def cinema_help():
         "and give each 3D shot `\"code\": {{\"engine\": \"three\", \"scene\": \"stage\", \"params\": "
         "{{\"take\": \"T1\"}}}}`. "
         "Keys may say `{{\"shot\": \"C03\", \"u\": 0.4}}` (u inside that shot, synced to the voice). Shots render "
-        "separately but join frame-exact. Real places at night: `set: apartment_night | rain_street` (never `black`).\n"
+        f"separately but join frame-exact. Real places at night: `set: {sets_str}` (never `black`).\n"
+        f"- Cast & roles (match the VO): species `{species_str}`; "
+        f"human `role` values: `{roles_str}` (optional `era` e.g. `1901`).\n"
+        "- Real places at night (3 layers): every 3D shot names `place` (night setting behind hero, e.g. tabletop "
+        "with lit window, apartment_night, rain_street) and `foreground` (blurred edge framing prop); never float a "
+        "subject on an empty black void.\n"
         "- Story camera: camera keys `{{u, pos, look}}` | `{{u, follow: id, offset, look_offset}}` | "
         "`{{u, orbit: {{of, r, az, el}}}}` | `{{u, pos, look_at: id}}`; move only for a reason (follow the subject, fall "
         "with it, crane to reveal, pass a door exactly when the idea changes). Hook: something moves TOWARD the lens in "
@@ -439,7 +510,11 @@ def cinema_help():
         "readout {{of, unit}}}}` "
         "(live speed from the fall model), `ruler {{from, to, ticks, labels}}` (true scale plus one everyday comparison), "
         "`vector {{of, dir, drag_of}}`, `band {{x, y}}` (uncertainty range), `arc {{points}}` (prediction branches). "
-        "No `sign`/`text` boards, no headline strips.\n"
+        "Show data as physical objects in the place (stacked items to count, real ruler/scale/thermometer, anchored "
+        "lightlabels), NOT dashboard/UI cards (≤ 15% duration, max 1 card per video).\n"
+        "- Inside view: for any physical mechanism, include 1 inside-view shot before 40% duration (max 2/video) "
+        "using `frame.dive` + `zoom_through`, `explode`, or `cutaway: {{of, plane, u}}` (with optional prop "
+        "`look: \"xray\"`); cutaway/dive/explode shots are automatically `void_ok`.\n"
         "- Truth material: `truth: myth|hypothesis|disputed` = ghost glass (a myth is shown once, never on the first "
         "frame); `marey: {{n at most 8, step}}` = chronophotograph trail; `twin: {{a, b, seam}}` = same world, ONE variable "
         "changed, a seam sweeps across (never \"VS\").\n"

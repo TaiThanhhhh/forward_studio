@@ -15,7 +15,7 @@ BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
 TRANSITIONS = ("cut", "flash", "whip", "match", "glitch", "fade", "dip", "iris_match", "whip_match", "tape_stop",
                "zoom_through")   # vòng 21: lao xuyên một bộ phận của shot trước (`through`) — vidlib/partzoom.py
-OUTRO_MODES = ("code", "loop", "template", "2d")
+OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")
 ARCHETYPES = ("before_disaster", "split", "big_number", "vs", "red_circle")
 ID_RE = re.compile(r"^C\d{2,3}$")
@@ -246,6 +246,15 @@ def normalize(sb, model_override=None):
         v.setdefault("file", f"thumbnails/bg_{v['id']}.png")
     sb.setdefault("caption", "")
     sb.setdefault("hashtags", [])
+    if sb.get("physics_sanity"):
+        from .cinema_lint import apply_physics_sanity  # noqa: PLC0415
+        sb = apply_physics_sanity(sb)
+    if sb.get("cast_match"):
+        from ..qa.checks.visual_craft import apply_cast_match  # noqa: PLC0415
+        sb = apply_cast_match(sb)
+    if sb.get("inside_view"):
+        from ..qa.checks.visual_craft import apply_inside_view  # noqa: PLC0415
+        sb = apply_inside_view(sb)
     return sb
 
 

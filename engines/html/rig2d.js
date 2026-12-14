@@ -78,8 +78,12 @@ export function strideOf(name, action) {
 export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip'];
 export const EXPRS = ['neutral', 'happy', 'sad', 'angry', 'shock', 'sleepy', 'sniff', 'love'];
 export const HAIRS = ['short', 'long', 'bun', 'curly', 'cap', 'bald', 'pony', 'afro', 'buzz', 'helmet'];
-export const OUTFITS = ['singlet', 'tank', 'tee', 'jersey', 'hoodie', 'shirt', 'labcoat'];
-export const RIG_ALIASES = { runner: 'athlete', jogger: 'athlete', sprinter: 'athlete', gymgoer: 'lifter', bodybuilder: 'lifter', weightlifter: 'lifter', puppy: 'dog', hound: 'dog', dachshund: 'dog', kitten: 'cat', kitty: 'cat', bunny: 'rabbit', hare: 'rabbit', rat: 'mouse', hamster: 'mouse', calf: 'cow', bull: 'cow', piglet: 'pig', pony: 'horse', lamb: 'sheep', cub: 'bear', toad: 'frog', goldfish: 'fish', chick: 'bird', pigeon: 'bird', doctor: 'scientist', researcher: 'scientist', child: 'kid', boy: 'kid', girl: 'kid', man: 'adult', woman: 'adult', person: 'adult', human: 'adult' };
+export const OUTFITS = [
+  'singlet', 'tank', 'tee', 'jersey', 'hoodie', 'shirt', 'labcoat',
+  'firefighter', 'police', 'doctor', 'nurse', 'scientist', 'worker',
+  'chef', 'astronaut', 'soldier', 'pilot', 'farmer', 'reporter', 'student', 'elder',
+];
+export const RIG_ALIASES = { runner: 'athlete', jogger: 'athlete', sprinter: 'athlete', gymgoer: 'lifter', bodybuilder: 'lifter', weightlifter: 'lifter', puppy: 'dog', hound: 'dog', dachshund: 'dog', kitten: 'cat', kitty: 'cat', bunny: 'rabbit', hare: 'rabbit', rat: 'mouse', hamster: 'mouse', calf: 'cow', bull: 'cow', piglet: 'pig', pony: 'horse', lamb: 'sheep', cub: 'bear', toad: 'frog', goldfish: 'fish', chick: 'bird', pigeon: 'bird', doctor: 'scientist', researcher: 'scientist', child: 'kid', boy: 'kid', girl: 'kid', man: 'adult', woman: 'adult', person: 'adult', human: 'adult', firefighter: 'casual', police: 'casual', nurse: 'casual', worker: 'casual', chef: 'casual', astronaut: 'casual', soldier: 'casual', pilot: 'casual', farmer: 'casual', reporter: 'casual' };
 const FACES = ['left', 'right'];
 export const VIEWS = ['side', 'front', 'back'];                     // vòng 23: góc nhìn người tả thực (rig_human.js)
 const DEF_EXPR = { sleep: 'sleepy', fall: 'shock', cheer: 'happy', sniff: 'sniff', eat: 'happy', jump: 'happy', run: 'neutral' };
@@ -634,7 +638,7 @@ function build(name, o) {
     species: sp, hair: a.hair || r.hair, skin: a.colors?.skin, pants: a.colors?.pants,
     hairRole: a.colors?.hair, editorial, heat, cycle: a.cycle, gaze: a.gaze, talk: a.talk,
     ...(S.plan === 'human' ? { xray: a.xray, organs: Array.isArray(a.organs) ? a.organs : a.organs ? [a.organs] : [], p: a.p, bpm: a.bpm, sweat: a.sweat,
-      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit, bottom: a.bottom, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
+      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit || (OUTFITS.includes(r.raw) ? r.raw : undefined), bottom: a.bottom, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
   });
   const faceDir = a.face === 'editorial' ? r.face : (a.face || r.face);
   if (faceDir === 'left') prims = mirror(prims);

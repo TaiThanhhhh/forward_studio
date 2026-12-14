@@ -128,6 +128,45 @@ export function build(ctx, params) {
   const N = ctx.N, FPS = ctx.fps || 30;
   const P = { set: 'black', props: [], fx: [], kicks: [], cues: [], flash: [], frame: {}, ...params };
   const pal = ctx.job.cast_palette || {};
+  // VIỆC 3 (cờ place_layers, mặc định tắt): không để shot 3D trôi trên nền đen trống — luôn có nơi chốn 3 lớp
+  const PLACE_LAYERS = Boolean(P.place_layers);
+  const FACE_REACT = Boolean(P.face_react);
+  if (FACE_REACT && Array.isArray(P.props)) {
+    const validExprs = new Set(['shock', 'angry', 'sleepy', 'happy', 'sad', 'neutral']);
+    for (const pr of P.props) {
+      if (pr && pr.type === 'card2d') {
+        pr.face_zoom = true;
+        pr.view = 'front';
+        pr.billboard = true;
+        if (!pr.expr || !validExprs.has(pr.expr)) pr.expr = 'shock';
+        pr.thickness = Math.max(Number(pr.thickness || 0), 0.025);
+        pr.look = pr.look || 'cutout';
+        pr.cut_edge = pr.cut_edge !== false;
+        pr.w = Math.max(Number(pr.w || 0.9), 1.15);
+        pr.h = Math.max(Number(pr.h || 1.2), 1.35);
+      }
+    }
+    if (!P.camera || (Array.isArray(P.camera) && !P.camera.length)) {
+      const target = P.props.find((pr) => pr && pr.type === 'card2d');
+      const at = (target && Array.isArray(target.at)) ? target.at : [0, 0, 0];
+      const ty = (at[1] || 0) + ((target && target.h) || 1.35) * 0.56;
+      P.camera = [
+        { u: 0.0, pos: [at[0], ty, (at[2] || 0) + 1.12], look: [at[0], ty, at[2] || 0], fov: 36 },
+        { u: 1.0, pos: [at[0], ty + 0.02, (at[2] || 0) + 0.96], look: [at[0], ty, at[2] || 0], fov: 34 },
+      ];
+    }
+  }
+  if (PLACE_LAYERS && (!P.set || P.set === 'black')) {
+    const reqPlace = String(P.place || '').trim();
+    const validSets = new Set([...(PROPS.SETS || []), ...Object.keys(CIN.SET_BUILDERS)]);
+    validSets.delete('black');
+    if (reqPlace && validSets.has(reqPlace)) {
+      P.set = reqPlace;
+    } else {
+      const hasSmallHero = (P.props || []).some((pr) => pr && (pr.detail === 'macro' || ['bulb', 'tire', 'coin', 'bolt', 'phone', 'water_drop', 'ice_cube', 'bone_section', 'muscle_fiber', 'heart', 'brain', 'glass', 'beaker', 'flask', 'thermometer'].includes(pr.type)));
+      P.set = hasSmallHero ? 'tabletop' : 'apartment_night';
+    }
+  }
   // ---- vòng 25: take (một cú máy qua nhiều shot) + đồng hồ câu chuyện (time_remap)
   const TAKE = P.clock && P.clock.total ? P.clock : null;
   const NT = TAKE ? Math.max(1, Math.round(TAKE.total)) : N, OFF = TAKE ? Math.round(TAKE.offset || 0) : 0;
@@ -452,6 +491,57 @@ export function build(ctx, params) {
       : { cx: (eb.min.x + eb.max.x) / 2, cz: (eb.min.z + eb.max.z) / 2, sx: eb.max.x - eb.min.x, sz: eb.max.z - eb.min.z };
     SET = PROPS.setScene(ctx, P.set, SO, ext);
   }
+  // VIỆC 3 (place_layers): bổ sung ánh sáng có lý do (cửa sổ đèn vàng/trăng) + tiền cảnh mờ ở 1 mép khung
+  let placeFg = null;
+  if (PLACE_LAYERS) {
+    const bgGrp = ctx.group(ctx.world);
+    bgGrp.userData.noFrame = true;
+    if (P.set === 'tabletop' || P.set === 'lab') {
+      // Cửa sổ đêm đèn vàng mờ phía sau mặt bàn gỗ cho cảnh vật nhỏ/macro
+      const winFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 1.35, 0.06),
+        new THREE.MeshStandardMaterial({ color: 0x10141d, roughness: 0.85, metalness: 0.1 }),
+      );
+      winFrame.position.set(0.35, BASE + 0.72, -1.65);
+      winFrame.userData.noFrame = true;
+      bgGrp.add(winFrame);
+      const winGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.52, 1.12),
+        new THREE.MeshBasicMaterial({ color: 0x8c6234, transparent: true, opacity: 0.92 }),
+      );
+      winGlow.position.set(0.35, BASE + 0.72, -1.61);
+      winGlow.userData.noFrame = true;
+      bgGrp.add(winGlow);
+      // 2 bokeh đèn phố ấm ngoài cửa sổ
+      for (const [bx, by, br, col] of [[-0.08, BASE + 0.88, 0.16, 0xffb866], [0.68, BASE + 0.56, 0.13, 0x9fb4ff]]) {
+        const bk = new THREE.Mesh(
+          new THREE.CircleGeometry(br, 24),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 }),
+        );
+        bk.position.set(bx, by, -1.59);
+        bk.userData.noFrame = true;
+        bgGrp.add(bk);
+      }
+      const warmWin = new THREE.PointLight(0xffbe72, 6.8, 12.0, 1.25);
+      warmWin.position.set(0.55, BASE + 1.15, 0.85);
+      bgGrp.add(warmWin);
+      const moonFill = new THREE.DirectionalLight(0x9fb8f0, 1.25);
+      moonFill.position.set(-2.5, BASE + 2.8, 2.2);
+      bgGrp.add(moonFill);
+      const roomHemi = new THREE.HemisphereLight(0x88a4dc, 0x4b3424, 1.15);
+      bgGrp.add(roomHemi);
+    }
+    // Vật tiền cảnh mờ (depth-of-field framing) ở sát mép khung
+    const fgSide = (String(P.foreground || '').toLowerCase().includes('right')) ? 1 : -1;
+    placeFg = ctx.group(ctx.world);
+    placeFg.userData.noFrame = true;
+    const fgMat = new THREE.MeshStandardMaterial({ color: 0x161c28, roughness: 0.88, metalness: 0.08 });
+    const fgBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.06), fgMat);
+    fgBar.userData.noFrame = true;
+    fgBar.userData.ndSkip = true;
+    placeFg.add(fgBar);
+    placeFg.userData.fgSide = fgSide;
+  }
 
   // ---- bóng tròn dưới vật (blob — máy thời 90 không có shadow map): look retro90/psx bật sẵn, params.blob ghi đè
   const blobK = P.blob === false ? 0 : (typeof P.blob === 'number' ? P.blob : (ctx.look3d && ctx.look3d.blob) || 0);
@@ -753,6 +843,85 @@ export function build(ctx, params) {
     return Math.max(1.2, Math.min(20, (cocMm / 24) * hPx * 0.14));
   };
   const parseFocusProp = (v) => (typeof v === 'string' ? (v.startsWith('prop:') ? v.slice(5) : v) : null);
+
+  // VIỆC 10 (inside_view): chất liệu viền sáng Fresnel X-ray cho từng prop (`look: "xray"`) và mặt cắt bổ (`cutaway: {of, plane, u}`)
+  const applyXrayLook = (root, colHex) => {
+    const xCol = new THREE.Color(colHex || '#5cd6ff');
+    const xMat = new THREE.ShaderMaterial({
+      uniforms: { uCol: { value: xCol } },
+      vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uCol; varying vec3 vN, vV; void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.1); gl_FragColor = vec4(uCol * (0.35 + f * 1.4), clamp(0.14 + f * 0.78, 0.12, 0.92)); }',
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.userData && (o.userData.isFilament || o.userData.isCore)) return;
+      o.material = xMat;
+      o.castShadow = false;
+    });
+  };
+  items.forEach((it) => {
+    if (it.o.g && it.p && String(it.p.look || '').toLowerCase() === 'xray') {
+      applyXrayLook(it.o.g, it.p.xray_color || '#5cd6ff');
+    }
+  });
+
+  let CUTAWAY = null;
+  if (P.cutaway && typeof P.cutaway === 'object') {
+    const cw = P.cutaway;
+    const tgt = (cw.of && byIdItem[cw.of]) || items.find((x) => x.o.g && !x.o.worldSpace);
+    if (tgt && tgt.o.g) {
+      const ax = cw.plane === 'x' ? 'x' : cw.plane === 'y' ? 'y' : 'z';
+      const nVec = ax === 'x' ? new THREE.Vector3(-1, 0, 0) : ax === 'y' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(0, 0, -1);
+      const plane = new THREE.Plane(nVec, 10.0);
+      const [u0, u1] = Array.isArray(cw.u) ? cw.u : [0.12, 0.78];
+      const f0 = fOf({ u: u0, shot: cw.shot }), f1 = Math.max(f0 + 4, fOf({ u: u1, shot: cw.shot }));
+      const capCol = new THREE.Color(cw.color || '#F2A33A');
+      tgt.o.g.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const cloned = mats.map((m) => {
+          const cm = m.clone();
+          cm.clippingPlanes = [plane];
+          cm.clipShadows = true;
+          cm.side = THREE.DoubleSide;
+          return cm;
+        });
+        o.material = Array.isArray(o.material) ? cloned : cloned[0];
+      });
+      // Vòng mặt cắt tô màu sáng ngay tại mặt phẳng cắt để thấy rõ ranh giới vỏ ↔ bên trong
+      const sliceRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.012, 12, 48),
+        new THREE.MeshBasicMaterial({ color: capCol, side: THREE.DoubleSide }),
+      );
+      if (ax === 'x') sliceRing.rotation.y = Math.PI / 2;
+      else if (ax === 'y') sliceRing.rotation.x = Math.PI / 2;
+      sliceRing.userData.noFrame = true;
+      ctx.world.add(sliceRing);
+      CUTAWAY = { tgt, ax, plane, f0, f1, sliceRing };
+    }
+  }
+  const applyCutaway = (fs) => {
+    if (!CUTAWAY) return;
+    const { tgt, ax, plane, f0, f1, sliceRing } = CUTAWAY;
+    tgt.o.g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(tgt.o.g);
+    if (box.isEmpty()) return;
+    const sz = box.getSize(new THREE.Vector3());
+    const cen = box.getCenter(new THREE.Vector3());
+    const t = Math.max(0, Math.min(1, (fs - f0) / Math.max(1, f1 - f0)));
+    const e = MO.M.sine(t);
+    const hi = ax === 'x' ? box.max.x : ax === 'y' ? box.max.y : box.max.z;
+    const lo = ax === 'x' ? cen.x : ax === 'y' ? cen.y : cen.z;
+    const pos = hi + (lo - hi) * e;
+    plane.constant = pos;
+    const rad = Math.max(0.05, (ax === 'y' ? Math.min(sz.x, sz.z) : ax === 'x' ? Math.min(sz.y, sz.z) : Math.min(sz.x, sz.y)) * 0.48);
+    sliceRing.scale.setScalar(rad / 0.18);
+    sliceRing.position.set(ax === 'x' ? pos : cen.x, ax === 'y' ? pos : cen.y, ax === 'z' ? pos : cen.z);
+    sliceRing.visible = t > 0.02;
+  };
 
   // Move `explode` (exploded view, luật #18: tách lớp theo trục, tối đa 4 nhãn leader line ở 2 bên ngoài vật)
   let EXPLODE = null;
@@ -1170,6 +1339,7 @@ export function build(ctx, params) {
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
       applyExplode(fs, cam);
+      applyCutaway(fs);
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);
       let lightRig = null;
@@ -1238,6 +1408,20 @@ export function build(ctx, params) {
           const lm = (P.dof && P.dof.lens) ?? camLensMm ?? (12 / Math.tan((cam.fov * Math.PI) / 360));
           dof.cinf = apertureToCinf(lm, effAp, dof.focus);
           dof.near = dof.near ?? 1.5;
+        }
+      }
+      if (placeFg) {
+        const fwd = new THREE.Vector3(cam.look[0] - cam.pos[0], cam.look[1] - cam.pos[1], cam.look[2] - cam.pos[2]).normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        const side = placeFg.userData.fgSide || -1;
+        const dFg = Math.max(0.38, Math.min(0.85, camDist * 0.28));
+        placeFg.position.set(cam.pos[0], cam.pos[1], cam.pos[2])
+          .addScaledVector(fwd, dFg)
+          .addScaledVector(right, side * dFg * 0.58);
+        placeFg.position.y -= dFg * 0.18;
+        placeFg.lookAt(cam.pos[0], cam.pos[1], cam.pos[2]);
+        if (!P.dof && !(dof.cinf > 0)) {
+          dof = { focus: camDist, cinf: 6, near: 1.8 };
         }
       }
       const sx = twinSeam(F);

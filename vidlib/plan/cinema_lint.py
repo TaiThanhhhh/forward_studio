@@ -4,10 +4,14 @@
 chạy lại y hệt. Mỗi lỗi nói rõ sửa gì (tiếng Việt). Mã luật trong ngoặc vuông khớp mục 3.1: A1…A7, B1…B9, D1…D13.
 """
 
+import copy
+import json
 import math
+import os
 import re
 
 from .. import textstyle
+from ..common import ROOT
 
 HEDGES = re.compile(r"\b(may|might|maybe|could|perhaps|possibly)\b", re.I)
 FLOAT_TEXT = ("sign", "text")
@@ -86,8 +90,10 @@ def lint(sb):
             seen_takes.add(tid)
         where = f"take {tid}" if tid else s["id"]
         props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
-        # [D1] khoảng đen trống
-        if strict and p.get("set", "black") == "black" and not p.get("void_ok"):
+        # [D1] khoảng đen trống (shot có dive / cutaway / explode tự được void_ok)
+        fr_d = p.get("frame") if isinstance(p.get("frame"), dict) else {}
+        auto_void_ok = bool(p.get("void_ok") or p.get("cutaway") or p.get("explode") or fr_d.get("dive"))
+        if strict and p.get("set", "black") == "black" and not auto_void_ok:
             out.append(
                 _issue(
                     lvl,
@@ -377,4 +383,235 @@ def lint(sb):
                 "khóa bộ 2–3 ống kính cố định (vd 24/50/85 mm).",
             )
         )
+    out.extend(lint_physics_sanity(sb))
+    return out
+
+
+_FLOOR_SETS = frozenset({
+    "tabletop", "lab", "apartment_night", "rain_street", "street", "gym", "bedroom",
+    "track", "stadium", "meadow", "diorama", "fire_station", "workshop",
+    "meeting_room", "newsroom", "garage",
+})
+_AIR_EXEMPT = frozenset({
+    "lightlabel", "ruler", "arc", "band", "sign", "text", "glow", "fx",
+    "raindrop", "hailstone", "planet", "rocket", "bulb", "lamp", "clock", "waveform",
+    "heart", "brain", "lungs", "cell", "water_drop",
+})
+
+
+def lookup_real_size(model_name):
+    """Tra cỡ thật (mét) từ config/real_sizes.json theo từ khoá tên model."""
+    p = os.path.join(ROOT, "config", "real_sizes.json")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as fh:
+        tbl = (json.load(fh) or {}).get("sizes_m") or {}
+    low = str(model_name or "").lower()
+    if low.startswith("model:"):
+        low = low[6:]
+    for kw in sorted(tbl.keys(), key=len, reverse=True):
+        if kw in low:
+            return float(tbl[kw])
+    return None
+
+
+def _prop_positions(pr):
+    pts = []
+    if isinstance(pr.get("at"), list) and len(pr["at"]) >= 3:
+        pts.append((0.0, [float(pr["at"][0]), float(pr["at"][1]), float(pr["at"][2])], None))
+    for k in pr.get("keys") or []:
+        if isinstance(k, dict) and isinstance(k.get("at"), list) and len(k["at"]) >= 3:
+            u = float(k.get("u", 0.0) if k.get("u") is not None else 0.0)
+            pts.append((u, [float(k["at"][0]), float(k["at"][1]), float(k["at"][2])], k))
+    return pts
+
+
+def lint_physics_sanity(sb):
+    """VIỆC 8 — Mở rộng cinema_lint (mức VÀNG) bắt vật lý sai:
+    (a) quỹ đạo ném lên rồi rơi / dừng lơ lửng giữa không trung không có fall/body;
+    (b) vật đứng yên lệch mặt sàn > 3 cm (lơ lửng hoặc lún);
+    (c) vật di chuyển > 1 m dùng ease smooth không ghi lý do;
+    (d) model:* thiếu size/h.
+    """
+    out = []
+    for s in (sb or {}).get("shots") or []:
+        if not isinstance(s, dict):
+            continue
+        p = _stage_params(sb, s)
+        if not p:
+            continue
+        where = s.get("id", "?")
+        st = str(p.get("set") or "black").lower()
+        for pr in p.get("props") or []:
+            if not isinstance(pr, dict):
+                continue
+            pid = pr.get("id") or pr.get("type") or "?"
+            pt = str(pr.get("type") or "").lower()
+            has_phys = bool(pr.get("body") or pr.get("fall"))
+            exempt_air = (
+                pt in _AIR_EXEMPT
+                or bool(
+                    pr.get("on") or pr.get("hanging") or pr.get("floating")
+                    or pr.get("wall") or pr.get("ceiling")
+                )
+            )
+
+            if pt.startswith("model:") and pr.get("size") is None and pr.get("h") is None:
+                tbl = lookup_real_size(pt)
+                hint = f" (cỡ gợi ý từ bảng: {tbl} m)" if tbl else ""
+                out.append(_issue(
+                    "warn", where,
+                    f"[P4] '{pid}' ({pt}) thiếu size/h — sẽ dùng sai tỉ lệ gốc glTF{hint}.",
+                ))
+
+            pts = _prop_positions(pr)
+            if not pts:
+                continue
+
+            if not has_phys and not exempt_air and len(pts) >= 3:
+                ys = [q[1][1] for q in pts]
+                went_up = False
+                up_down = False
+                for y0, y1 in zip(ys, ys[1:]):
+                    if y1 - y0 > 0.25:
+                        went_up = True
+                    elif went_up and y0 - y1 > 0.25:
+                        up_down = True
+                        break
+                if up_down:
+                    out.append(_issue(
+                        "warn", where,
+                        f"[P1] '{pid}' có quỹ đạo ném lên-xuống nhưng thiếu body/fall — sẽ trôi không có trọng lực.",
+                    ))
+            if not has_phys and not exempt_air and st in _FLOOR_SETS and len(pts) >= 2:
+                mid_hover = any(
+                    a[1][1] > 0.15 and abs(b[1][1] - a[1][1]) < 0.02
+                    and a[2] is not None and b[2] is not None
+                    for a, b in zip(pts, pts[1:])
+                )
+                if mid_hover:
+                    out.append(_issue(
+                        "warn", where,
+                        f"[P1] '{pid}' dừng lơ lửng giữa không trung (> 15 cm) không có body/fall.",
+                    ))
+
+            ys_all = [q[1][1] for q in pts]
+            is_static_y = (max(ys_all) - min(ys_all)) < 0.01
+            if not has_phys and not exempt_air and st in _FLOOR_SETS and is_static_y:
+                y0 = ys_all[0]
+                if abs(y0) > 0.03:
+                    kind_err = "lơ lửng" if y0 > 0 else "lún sàn"
+                    out.append(_issue(
+                        "warn", where,
+                        f"[P2] '{pid}' đứng yên bị {kind_err} (y={y0:+.2f} m, lệch > 3 cm so với sàn).",
+                    ))
+
+            if not has_phys and not pr.get("ease_reason"):
+                for (_u0, p0, _k0), (_u1, p1, k1) in zip(pts, pts[1:]):
+                    if k1 is None:
+                        continue
+                    dist = math.dist(p0, p1)
+                    ease = k1.get("ease")
+                    if dist > 1.0 and ease in (None, "smooth"):
+                        out.append(_issue(
+                            "warn", where,
+                            f"[P3] '{pid}' di chuyển {dist:.1f} m dùng ease '{ease or 'smooth'}' — "
+                            "dùng easeIn/easeOut có gia tốc hoặc body.",
+                        ))
+                        break
+    return out
+
+
+def apply_physics_sanity(sb):
+    """VIỆC 8 — Khi cờ `physics_sanity: true`, tự sửa các lỗi vật lý trong bản biên dịch storyboard."""
+    out = copy.deepcopy(sb)
+    for s in out.get("shots") or []:
+        if not isinstance(s, dict):
+            continue
+        c = s.get("code") or {}
+        if c.get("scene") != "stage":
+            continue
+        p = c.get("params") or {}
+        st = str(p.get("set") or "black").lower()
+        dur = max(0.5, float(s.get("target_sec") or 4.0))
+        for pr in p.get("props") or []:
+            if not isinstance(pr, dict):
+                continue
+            pt = str(pr.get("type") or "").lower()
+            exempt_air = (
+                pt in _AIR_EXEMPT
+                or bool(
+                    pr.get("on") or pr.get("hanging") or pr.get("floating")
+                    or pr.get("wall") or pr.get("ceiling")
+                )
+            )
+
+            if pt.startswith("model:") and pr.get("size") is None and pr.get("h") is None:
+                tbl = lookup_real_size(pt)
+                if tbl is not None:
+                    pr["h"] = tbl
+
+            if pr.get("body") or pr.get("fall"):
+                continue
+
+            pts = _prop_positions(pr)
+            if not pts:
+                continue
+
+            if not exempt_air and len(pts) >= 3:
+                ys = [q[1][1] for q in pts]
+                went_up = False
+                up_down = False
+                for y0, y1 in zip(ys, ys[1:]):
+                    if y1 - y0 > 0.25:
+                        went_up = True
+                    elif went_up and y0 - y1 > 0.25:
+                        up_down = True
+                        break
+                if up_down:
+                    u0, a0, _ = pts[0]
+                    u1, a1, _ = pts[1]
+                    dt = max(0.2, (u1 - u0) * dur)
+                    vx = round((a1[0] - a0[0]) / dt, 2)
+                    vy = round(max(2.5, (a1[1] - a0[1]) / dt + 0.5 * 9.81 * dt), 2)
+                    vz = round((a1[2] - a0[2]) / dt, 2)
+                    pr["body"] = {"kind": "dynamic", "release": round(u0, 3), "v": [vx, vy, vz]}
+                    continue
+
+            if not exempt_air and len(pts) >= 2:
+                dropped = any(a[1][1] - b[1][1] > 1.0 for a, b in zip(pts, pts[1:]))
+                if dropped:
+                    u0 = pts[0][0]
+                    pr["fall"] = {"u": round(u0, 3), "v_t": 12.0, "floor": 0.0}
+                    continue
+
+            ys_all = [q[1][1] for q in pts]
+            if not exempt_air and st in _FLOOR_SETS and (max(ys_all) - min(ys_all)) < 0.01:
+                if abs(ys_all[0]) > 0.03:
+                    if isinstance(pr.get("at"), list) and len(pr["at"]) >= 3:
+                        pr["at"][1] = 0.0
+                    for k in pr.get("keys") or []:
+                        if isinstance(k, dict) and isinstance(k.get("at"), list) and len(k["at"]) >= 3:
+                            k["at"][1] = 0.0
+
+            keys = [k for k in pr.get("keys") or [] if isinstance(k, dict) and isinstance(k.get("at"), list)]
+            if len(keys) >= 2 and not pr.get("ease_reason"):
+                total_d = sum(math.dist(a["at"][:3], b["at"][:3]) for a, b in zip(keys, keys[1:]))
+                if total_d > 1.0 and any(k.get("ease") in (None, "smooth") for k in keys[1:]):
+                    if len(keys) == 2:
+                        k0, k1 = keys[0], keys[1]
+                        u0, u1 = float(k0.get("u", 0.0)), float(k1.get("u", 1.0))
+                        mid = copy.deepcopy(k0)
+                        mid["u"] = round((u0 + u1) * 0.5, 3)
+                        mid["at"] = [round((k0["at"][i] + k1["at"][i]) * 0.5, 3) for i in range(3)]
+                        mid["ease"] = "easeIn"
+                        k1["ease"] = "easeOut"
+                        pr["keys"] = [k0, mid, k1]
+                    else:
+                        keys[1]["ease"] = "easeIn"
+                        for km in keys[2:-1]:
+                            if km.get("ease") in (None, "smooth"):
+                                km["ease"] = "linear"
+                        keys[-1]["ease"] = "easeOut"
+                    pr["ease_reason"] = "accel_brake_max_3mps2"
     return out

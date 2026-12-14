@@ -258,8 +258,10 @@
     "suppress_on_text_beats": true
   },
   "outro": {
-    "_doc": "Research 2026: CTA 'follow' ở cuối không có dữ liệu chứng minh hiệu quả và làm gãy loop → giữ ngắn (≤2.5s) và nối frame cuối về frame đầu. Chữ CTA lấy từ copy.<language> (next_prefix, follow). code=true: outro dựng bằng engine (engines/three/scenes/outro.js); false: template 2D cũ.",
+    "_doc": "Research 2026: CTA 'follow' ở cuối không có dữ liệu chứng minh hiệu quả và làm gãy loop → giữ ngắn (≤2.5s) và nối frame cuối về frame đầu. mode: 'card' (mặc định, giữ như cũ) | 'loop_frame' (1.0–1.5s dựng lại đúng camera & bố cục shot 1, bỏ thẻ NEXT + robot).",
     "enabled": true,
+    "mode": "card",
+    "loop_frame_sec": 1.2,
     "loop": true,
     "duration_sec": 2.2,
     "youtube_duration_sec": 15,
@@ -534,6 +536,8 @@
     "valid_outro_modes": [
       "code",
       "loop",
+      "loop_frame",
+      "card",
       "template"
     ]
   },

@@ -30,13 +30,25 @@ khung cuối khớp khung đầu.
 ## 3. Mẫu cấm (mặc định quen tay của AI — tự soi sau mỗi lần dựng)
 
 Đồ chơi low-poly/CC0 làm vật chính · bảng/thẻ/khung chữ trôi nổi · vật trên khoảng đen vô định (trừ "lab void" có thiết kế
-ánh sáng, ≤ 10%) · máy đứng hoặc quay vòng/rung liên tục vô cớ · ma-nơ-canh/mascot thay người · "nhân vật 2D trong thị trấn
-3D + máy lướt" · cận cảnh siêu thực ghê rợn · rơi tịnh tiến đều · bloom chói, nhạc "epic" chung chung · (2D) tiêu đề slide,
+ánh sáng, ≤ 10%) · máy đứng hoặc quay vòng/rung liên tục vô cớ · ma-nơ-canh/mascot thay người · hình 2D phẳng dán lên cảnh
+3D (nhân vật 2D chỉ được vào thế giới 3D dưới dạng giấy cắt có độ dày, nhận đèn và đổ bóng theo `config/hybrid_grammar.json`) ·
+cận cảnh siêu thực ghê rợn · rơi tịnh tiến đều · bloom chói, nhạc "epic" chung chung · (2D) tiêu đề slide,
 băng dính headline, so sánh trái–phải trên nền trống, lia giữa các ô.
 
 Phát hiện thêm khi dựng vòng 25: mặt cửa hàng phẳng sáng ở gần trông như **bảng trắng** → tầng trệt ban đêm dùng cửa cuốn
 đóng, chỉ vài cửa hàng sáng mờ · đèn bám vật đi theo nhân vật xuống đất làm khung cuối tối đen → luôn có đèn tĩnh ở nơi
 máy quay về (vòng lặp) · nhãn ánh sáng tràn mép → `side` + offset theo trục màn hình.
+
+## 3.5. Ngữ pháp hybrid (4 lớp cố định — `config/hybrid_grammar.json`)
+
+Mọi video của kênh dùng chung một ngữ pháp 4 lớp (bật qua cờ `hybrid_grammar` + `grade_lock`), không tự đổi chất giấy hay nét bút giữa các video:
+
+| Lớp | Chất liệu | Chứa gì | Luật cố định |
+|---|---|---|---|
+| **Thế giới** | 3D (`three`) | Nơi chốn đêm, ánh sáng có lý do, vật hero, vật làm số liệu | Lấp đầy khung, luôn có nơi chốn 3 lớp |
+| **Nhân vật** | 2D giấy cắt (`card2d`) trong 3D | Người (`rig_human`), con vật (`rig2d`) | `thickness > 0`, `cut_edge: true`, `look: "cutout"`, nhận đèn & đổ bóng thật |
+| **Mực** | 2D phẳng trên cùng (`overlay2d`) | Nhãn, mũi tên, vòng khoanh, bộ đếm, phụ đề | Một bút duy nhất (`paletteFromWorld`), luôn neo vào vật 3D bằng `of` |
+| **Khoảnh khắc dẹt** | 3D dẹt thành bản vẽ 2D (`post2d` / World → Graph) | Giải thích cơ chế | Một chuyển cảnh cố định (`paper_flatten`), tối đa 2 lần/video |
 
 ## 4. Ánh sáng, ống kính, màu (look `cinema`)
 

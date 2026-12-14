@@ -16,6 +16,16 @@ from PIL import Image
 
 from .. import textstyle
 from ..common import ffbin
+from .types import Check
+
+
+def _subtitle_keep_mask(h, w):
+    """Mặt nạ bỏ dải phụ đề dưới khung (67%–90% chiều cao) khi đo độ đầy khung."""
+    keep = np.ones((h, w), dtype=bool)
+    y0, y1 = int(round(h * 0.67)), int(round(h * 0.90))
+    if y1 > y0:
+        keep[y0:y1, :] = False
+    return keep
 
 
 def _luma(rgb):
@@ -33,7 +43,7 @@ def _auto_mask(luma):
     return mask > 0
 
 
-def measure_frame(img, mask=None, black_min=0.35):
+def measure_frame(img, mask=None, black_min=0.35, max_void=0.60, ignore_subtitle_band=False):
     """Đo 1 ảnh PIL / đường dẫn ảnh (+ mặt nạ hero PIL/ndarray tuỳ chọn) → dict số liệu thật."""
     if isinstance(img, (str, os.PathLike)):
         img = Image.open(img).convert("RGB")
@@ -59,6 +69,13 @@ def measure_frame(img, mask=None, black_min=0.35):
     dark_px = float((luma < 32.0).mean())
     bg_luma_med = float(np.median(luma[bg])) if bg.any() else float(np.median(luma))
     hero_area = float(fg.mean())
+    if ignore_subtitle_band:
+        keep = _subtitle_keep_mask(h, w)
+        void_ratio = float(((luma < 40.0) & bg)[keep].mean())
+        fill_hero_area = float(fg[keep].mean())
+    else:
+        void_ratio = float(((luma < 40.0) & bg).mean())
+        fill_hero_area = hero_area
 
     if fg.any():
         hero_luma = luma[fg]
@@ -85,6 +102,9 @@ def measure_frame(img, mask=None, black_min=0.35):
         "mask_source": mask_src,
         "bg_black_ratio": round(dark_px, 3),
         "black_min": round(float(black_min), 3),
+        "max_void": round(float(max_void), 3),
+        "void_ratio": round(void_ratio, 3),
+        "fill_hero_area": round(fill_hero_area, 3),
         "bg_luma_median": round(bg_luma_med, 1),
         "hero_area": round(hero_area, 3),
         "hero_luma_median": round(hero_med, 1),
@@ -131,16 +151,31 @@ def render_with_mask(job_path, frame=0, out_dir=None):
     return rgb_im, mask_im
 
 
-def measure_video(mp4_path, style=None, sample_fps=0.5):
-    """Lấy mẫu khung hình đều từ MP4 cuối rồi tính trung vị các chỉ số ánh sáng cho qareport."""
+def _sid_at_time(t_sec, segments, fps=30.0):
+    if not segments:
+        return None
+    for seg in segments:
+        t0 = float(seg.get("start_f", 0)) / fps
+        t1 = t0 + float(seg.get("n", 0)) / fps
+        if t0 - 1e-6 <= t_sec <= t1 + 1e-6:
+            return seg.get("sid")
+    return segments[-1].get("sid")
+
+
+def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None):
+    """Lấy mẫu khung hình đều từ MP4 cuối rồi tính trung vị các chỉ số ánh sáng & độ đầy khung cho qareport."""
     import subprocess  # noqa: PLC0415
 
     black_min = 0.35
+    max_void = 0.60
     if style:
         try:
-            black_min = float((textstyle.load_style(style) or {}).get("black_min") or 0.35)
+            st = textstyle.load_style(style) or {}
+            black_min = float(st.get("black_min") or 0.35)
+            max_void = float(st.get("max_void") or 0.60)
         except Exception:  # noqa: BLE001
             black_min = 0.35
+            max_void = 0.60
 
     w, h = 270, 480
     raw = subprocess.run(
@@ -153,20 +188,82 @@ def measure_video(mp4_path, style=None, sample_fps=0.5):
     if n < 1:
         return None
     rows = []
+    by_shot = {}
     for i in range(n):
         arr = np.frombuffer(raw[i * stride:(i + 1) * stride], np.uint8).reshape(h, w, 3)
-        rows.append(measure_frame(Image.fromarray(arr, "RGB"), mask=None, black_min=black_min))
+        r = measure_frame(
+            Image.fromarray(arr, "RGB"), mask=None,
+            black_min=black_min, max_void=max_void, ignore_subtitle_band=True,
+        )
+        t_sec = (i + 0.5) / max(sample_fps, 1e-6)
+        sid = _sid_at_time(t_sec, segments) or f"@{t_sec:.1f}s"
+        r["sid"] = sid
+        rows.append(r)
+        by_shot.setdefault(sid, []).append(r)
+
     med = lambda k: round(float(np.median([r[k] for r in rows])), 3)  # noqa: E731
+    hero_areas = [r["fill_hero_area"] for r in rows]
+    low_hero_share = round(float(np.mean([a < 0.12 for a in hero_areas])), 3)
+
+    shot_scores = []
+    for sid, srows in by_shot.items():
+        sv = float(np.median([x["void_ratio"] for x in srows]))
+        sh = float(np.median([x["fill_hero_area"] for x in srows]))
+        shot_scores.append({"sid": sid, "void_ratio": round(sv, 3), "hero_area": round(sh, 3)})
+    shot_scores.sort(key=lambda x: (-x["void_ratio"], x["hero_area"]))
+
     return {
         "samples": n,
         "black_min": black_min,
+        "max_void": max_void,
         "bg_black_ratio": med("bg_black_ratio"),
+        "void_ratio": med("void_ratio"),
+        "hero_area": round(float(np.median(hero_areas)), 3),
+        "low_hero_share": low_hero_share,
+        "worst_shots": shot_scores[:3],
         "bg_luma_median": round(float(np.median([r["bg_luma_median"] for r in rows])), 1),
         "hero_bg_contrast": round(float(np.median([r["hero_bg_contrast"] for r in rows])), 1),
         "rim_luma": round(float(np.median([r["rim_luma"] for r in rows])), 1),
         "rim_lift": round(float(np.median([r["rim_lift"] for r in rows])), 1),
         "clipped_pct": round(float(np.max([r["clipped_pct"] for r in rows])), 4),
     }
+
+
+def frame_fill_check(m):
+    """Kiểm QA `frame_fill` (mức VÀNG, chưa chặn):
+    - Trung vị void_ratio > max_void (mặc định 60%)
+    - HOẶC trung vị hero_area < 20%
+    - HOẶC > 30% số khung có hero_area < 12%
+    """
+    if not m:
+        return Check(
+            id="frame_fill",
+            label_vi="độ đầy khung (frame_fill)",
+            severity="yellow",
+            value="không đo được",
+            limit="khoảng trống ≤ 60% · vật chính ≥ 20% khung",
+            ok=None,
+        )
+    void_r = float(m.get("void_ratio", 0.0))
+    max_v = float(m.get("max_void", 0.60))
+    hero_a = float(m.get("hero_area", m.get("fill_hero_area", 0.0)))
+    low_share = float(m.get("low_hero_share", 0.0))
+    bad = (void_r > max_v + 1e-6) or (hero_a < 0.20 - 1e-6) or (low_share > 0.30 + 1e-6)
+    worst = m.get("worst_shots") or []
+    worst_str = ""
+    if worst:
+        worst_str = " · tệ nhất: " + ", ".join(
+            f"{w['sid']} ({w['void_ratio']:.0%} trống/{w['hero_area']:.0%} vật)" for w in worst[:3]
+        )
+    val = f"khoảng trống {void_r:.0%} (giới hạn {max_v:.0%}) · vật chính {hero_a:.0%} khung{worst_str}"
+    return Check(
+        id="frame_fill",
+        label_vi="độ đầy khung (frame_fill)",
+        severity="yellow" if bad else "green",
+        value=val,
+        limit=f"khoảng trống ≤ {max_v:.0%} · vật chính ≥ 20% khung · ≤ 30% khung < 12%",
+        ok=None if bad else True,
+    )
 
 
 def verdict(m):

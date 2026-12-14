@@ -84,9 +84,18 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
     def is_loop_outro(self):
         return timeline.is_seamless_loop(getattr(self, "csb", None) or getattr(self, "sb", None))
 
+    def is_loop_frame_outro(self):
+        from ..common import channel  # noqa: PLC0415
+
+        o = (getattr(self, "csb", None) or getattr(self, "sb", None) or {}).get("outro") or {}
+        mode = o.get("mode") or (channel().get("outro") or {}).get("mode", "card")
+        return str(mode).lower() == "loop_frame" and o.get("enabled", True) is not False
+
     def outro_code(self):
         o = self.csb.get("outro", {})
-        return (o.get("enabled", True) and o.get("mode", "code") == "code"
+        if self.is_loop_frame_outro() and not self.spine():
+            return True
+        return (o.get("enabled", True) and o.get("mode", "code") in ("code", "card")
                 and not self.is_loop_outro() and not self.spine())
 
     def spine(self):

@@ -488,7 +488,7 @@ export function apartmentNight(ctx, o = {}) {
   const W = main.W;
   facade(ctx, root, { x: -W / 2 - 9, z: -0.4, floors: floors - 2, bays: 5, bay_w: 3.6, seed: (o.seed ?? 3) + 4, lit: 0.35, balcony_bays: [], fog: o.fog });
   const right = facade(ctx, root, { x: W / 2 + 8.5, z: -0.2, floors: Math.max(4, floors - 4), bays: 5, bay_w: 3.4, seed: (o.seed ?? 3) + 9, lit: 0.4,
-    balcony_bays: [2], fog: o.fog, clinic: o.clinic === false ? null : { bay: o.clinic_bay ?? 1, text: o.clinic_text || 'VET' } });
+    balcony_bays: [2], fog: o.fog, clinic: o.clinic ? (typeof o.clinic === 'object' ? o.clinic : { bay: o.clinic_bay ?? 1, text: o.clinic_text || 'VET' }) : null });
   const st = street(ctx, root, { x0: -60, x1: 60, z: 0, lamps: o.lamps || [-15, -2, 11, 24, 37], trees: o.trees || [-9, 6, 30], seed: o.seed ?? 5 });
   skyline(ctx, root, { z: -70, seed: 8 });
   // dãy nhà đối diện (sau lưng máy khi quay ngược) — thấp hơn, tối hơn
@@ -1151,4 +1151,114 @@ export function fallSpeed(t, vt, g = 9.81) { if (t <= 0) return 0; if (!vt || !N
 /** Thời điểm rơi hết quãng h (giải ngược bằng chia đôi). */
 export function fallTime(h, vt, g = 9.81) { let a = 0, b = 60; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (fallDist(m, vt, g) < h) a = m; else b = m; } return (a + b) / 2; }
 
-export const SET_BUILDERS = { apartment_night: apartmentNight, rain_street: rainStreet };
+// ---------- VIỆC 9: Bộ dựng nội thất đêm có tham số (fire_station, workshop, meeting_room, newsroom, garage) ----------
+const INTERIOR_PRESETS = {
+  fire_station: { wall: '#3a1f1c', floor: '#202226', door: '#632620', accent: '#f2a33a', lamp: '#ffba66', w: 9.0, h: 4.4, d: 8.0, pole: true, rack: true, bayDoor: true, sign: 'ENGINE CO. 6' },
+  workshop:     { wall: '#252930', floor: '#1d1f23', door: '#363b42', accent: '#f2a33a', lamp: '#ffbe6e', w: 8.5, h: 4.0, d: 7.5, bench: true, shelves: true },
+  meeting_room: { wall: '#23262d', floor: '#2a2018', door: '#3d2c1e', accent: '#9fb4ff', lamp: '#ffe0b2', w: 8.0, h: 3.6, d: 7.0, table: true, window: true },
+  newsroom:     { wall: '#1b212d', floor: '#1c2028', door: '#2a3240', accent: '#4ea8de', lamp: '#c8ddff', w: 9.0, h: 3.8, d: 7.5, monitors: true, window: true },
+  garage:       { wall: '#282b30', floor: '#1b1d20', door: '#3d424a', accent: '#f2a33a', lamp: '#ffd48a', w: 8.8, h: 4.2, d: 8.0, bayDoor: true, bench: true },
+};
+
+export function nightInterior(ctx, presetName = 'workshop', o = {}) {
+  const { THREE } = ctx;
+  const P = { ...(INTERIOR_PRESETS[presetName] || INTERIOR_PRESETS.workshop), ...o };
+  const root = new THREE.Group(); ctx.world.add(root);
+  const W = P.w, H = P.h, D = P.d;
+  const wallM = new THREE.MeshStandardMaterial({ color: P.wall, roughness: 0.88, metalness: 0.08 });
+  const floorM = new THREE.MeshStandardMaterial({ color: P.floor, roughness: 0.62, metalness: 0.12 });
+  const trimM = new THREE.MeshStandardMaterial({ color: '#14171d', roughness: 0.78, metalness: 0.25 });
+  const doorM = new THREE.MeshStandardMaterial({ color: P.door, roughness: 0.72, metalness: 0.18 });
+
+  // Sàn, tường sau, 2 tường bên, trần
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorM);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.2), wallM);
+  backW.position.set(0, H / 2, -D / 2); backW.receiveShadow = true; root.add(backW);
+  for (const s of [-1, 1]) {
+    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.2, H, D), wallM);
+    sw.position.set(s * W / 2, H / 2, 0); sw.receiveShadow = true; root.add(sw);
+  }
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), trimM);
+  ceil.rotation.x = Math.PI / 2; ceil.position.y = H; root.add(ceil);
+
+  // Cửa gara / cửa lớn phía sau hoặc cửa sổ đêm
+  if (P.bayDoor) {
+    const dw = W * 0.44, dh = H * 0.72;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(dw + 0.24, dh + 0.16, 0.16), trimM);
+    frame.position.set(-W * 0.14, dh / 2, -D / 2 + 0.12); root.add(frame);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, 0.12), doorM);
+    door.position.set(-W * 0.14, dh / 2, -D / 2 + 0.14); root.add(door);
+    // Ô kính nhỏ trên cửa có ánh đèn đêm xuyên qua
+    for (let i = -1; i <= 1; i++) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(dw * 0.24, dh * 0.18), new THREE.MeshBasicMaterial({ color: '#394b6e' }));
+      pane.position.set(-W * 0.14 + i * dw * 0.29, dh * 0.76, -D / 2 + 0.21); root.add(pane);
+    }
+  }
+  if (P.window) {
+    const wf = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.8, 0.12), trimM);
+    wf.position.set(0, H * 0.58, -D / 2 + 0.12); root.add(wf);
+    const wg = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 1.56), new THREE.MeshBasicMaterial({ color: '#263859' }));
+    wg.position.set(0, H * 0.58, -D / 2 + 0.19); root.add(wg);
+  }
+
+  // Đạo cụ nền đặc trưng từng preset
+  if (P.pole) {
+    // Cột trượt đồng của trạm cứu hoả
+    const poleM = new THREE.MeshStandardMaterial({ color: '#d8b468', roughness: 0.25, metalness: 0.85 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, H, 16), poleM);
+    pole.position.set(W * 0.26, H / 2, -D * 0.18); pole.castShadow = true; root.add(pole);
+  }
+  if (P.rack) {
+    // Tủ đỏ + cuộn vòi cứu hoả ở tường phải
+    const cabM = new THREE.MeshStandardMaterial({ color: '#8f241d', roughness: 0.5, metalness: 0.25 });
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.45), cabM);
+    cab.position.set(W * 0.34, 0.85, -D / 2 + 0.35); cab.castShadow = true; root.add(cab);
+    const hose = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 10, 24), new THREE.MeshStandardMaterial({ color: '#c9a675', roughness: 0.8 }));
+    hose.position.set(W * 0.34, 1.18, -D / 2 + 0.62); root.add(hose);
+  }
+  if (P.bench) {
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.85), new THREE.MeshStandardMaterial({ color: '#4a3525', roughness: 0.78 }));
+    top.position.set(W * 0.22, 0.84, -D / 2 + 0.6); top.receiveShadow = true; root.add(top);
+  }
+  if (P.table) {
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 1.2), new THREE.MeshStandardMaterial({ color: '#3b2b1e', roughness: 0.65 }));
+    tb.position.set(0, 0.76, -0.4); tb.receiveShadow = true; root.add(tb);
+  }
+  if (P.monitors) {
+    for (let i = -1; i <= 1; i++) {
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.52, 0.05), new THREE.MeshBasicMaterial({ color: '#2b557a' }));
+      scr.position.set(i * 1.15, 1.35, -D / 2 + 0.45); root.add(scr);
+    }
+  }
+
+  // Đèn treo trần có lý do (chụp đèn + bóng sáng ấm + đèn điểm đổ bóng + đèn phụ lạnh)
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 8), trimM);
+  cord.position.set(0, H - 0.45, -0.4); root.add(cord);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.18, 18, 1, true), trimM);
+  shade.position.set(0, H - 0.92, -0.4); root.add(shade);
+  const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshBasicMaterial({ color: P.lamp }));
+  bulbMesh.position.set(0, H - 1.0, -0.4); root.add(bulbMesh);
+
+  const mainLight = new THREE.PointLight(P.lamp, 11.5, 22, 1.15);
+  mainLight.position.set(0, H - 1.05, 0.4);
+  mainLight.castShadow = true; mainLight.shadow.mapSize.set(1024, 1024); mainLight.shadow.bias = -0.0005;
+  root.add(mainLight);
+  const fillLight = new THREE.PointLight('#8ab0eb', 3.8, 20, 1.3);
+  fillLight.position.set(-W * 0.32, H * 0.68, D * 0.32);
+  root.add(fillLight);
+  const bounceLight = new THREE.HemisphereLight('#94aee0', '#4f3322', 1.35);
+  root.add(bounceLight);
+
+  return { root, base: 0, info: { preset: presetName, W, H, D }, frame: { elev: 8, margin: 1.1 } };
+}
+
+export const SET_BUILDERS = {
+  apartment_night: apartmentNight,
+  rain_street: rainStreet,
+  fire_station: (ctx, o) => nightInterior(ctx, 'fire_station', o),
+  workshop: (ctx, o) => nightInterior(ctx, 'workshop', o),
+  meeting_room: (ctx, o) => nightInterior(ctx, 'meeting_room', o),
+  newsroom: (ctx, o) => nightInterior(ctx, 'newsroom', o),
+  garage: (ctx, o) => nightInterior(ctx, 'garage', o),
+};
