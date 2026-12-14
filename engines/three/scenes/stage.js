@@ -125,6 +125,7 @@ import { getMaterial } from '../materials.js';
 import { makeRecipeProp } from '../recipe.js';
 import { makeBodyProp } from '../anatomy.js';
 import { buildLocation } from '../locations.js';
+import { applyPropActions } from '../prop_actions.js';
 
 export function isInsideShotSpec(P) {
   if (!P || typeof P !== 'object') return false;
@@ -1010,6 +1011,9 @@ export function build(ctx, params) {
         if (vd.alpha <= 0.01) g.visible = false;
       }
       for (const [k, fn] of Object.entries(it.o.set || {})) { const v = valueAt(it.keys, k, f); if (v !== undefined) fn(v); }
+      if (Array.isArray(it.p.prop_actions) && it.p.prop_actions.length) {
+        applyPropActions(ctx, it, it.p.prop_actions, f, FPS, NS, fOf);
+      }
       if (it.o.tick) it.o.tick(f, env);
       if (it.blob) placeBlob(it);
     });

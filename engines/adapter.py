@@ -160,6 +160,21 @@ def _needs_location_presets(params):
     return True
 
 
+def _load_prop_actions():
+    p = os.path.join(ROOT, "config", "prop_actions.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _needs_prop_actions(params):
+    p = params or {}
+    if p.get("motion_director"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and pr.get("prop_actions"):
+            return True
+    return False
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -304,6 +319,8 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_anatomy_data(spec.params) else {}),
             **({"location_presets": _load_location_presets()}
                if spec.scene == "stage" and _needs_location_presets(spec.params) else {}),
+            **({"prop_actions": _load_prop_actions()}
+               if spec.scene == "stage" and _needs_prop_actions(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
