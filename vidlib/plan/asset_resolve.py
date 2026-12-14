@@ -204,6 +204,21 @@ def resolve_location(loc, style="cinema3d-night", registry_dir=None):
     presets = locations.load_presets()
     preset_key = _norm_key(loc.get("preset") or lid).replace(" ", "_")
     shell = str(loc.get("shell") or "").strip().lower()
+    if preset_key not in presets:
+        # Khớp ngữ nghĩa nhẹ sang preset dữ liệu sẵn có nếu id dùng tên gần nghĩa (vd running_track → park_track)
+        alias_presets = (
+            ("park_track", ("track", "running", "stadium", "park")),
+            ("meadow_trail", ("meadow", "riding", "horse", "trail", "pasture")),
+            ("beehive", ("hive", "beehive", "honeycomb", "apiary")),
+            ("inside_body", ("abdomen", "torso", "inside_body", "chest", "organ")),
+            ("submarine", ("submarine", "sub")),
+            ("roman_arena", ("colosseum", "arena", "roman")),
+            ("fire_station", ("fire_station", "firehouse")),
+        )
+        for pk, kws in alias_presets:
+            if pk in presets and any(kw in preset_key for kw in kws):
+                preset_key = pk
+                break
     if preset_key in presets:
         spec = dict(presets[preset_key])
         if loc.get("palette"):

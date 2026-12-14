@@ -136,7 +136,9 @@ def _build_draft_storyboard_from_manifest(slug, prompt, vo_lines, man, style="ci
         "visual_fix_a": True,
         "shots": shots,
     }
-    return manifest_compile.compile_manifest_refs(sb, man)
+    sb = manifest_compile.compile_manifest_refs(sb, man)
+    from ..plan import verb_motion  # noqa: PLC0415
+    return verb_motion.apply_verb_motion(sb)
 
 
 def _counts_line(step_vi, man):

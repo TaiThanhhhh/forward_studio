@@ -400,7 +400,8 @@ export function makeBodyProp(ctx, p = {}) {
   const bp3dModels = (ctx.job && ctx.job.bodyparts3d_models) || {};
   const bodyBright = Boolean(ctx.job && ctx.job.body_bright);
 
-  const root = new THREE.Group();
+  const root = ctx.group ? ctx.group(ctx.world) : new THREE.Group();
+  if (!ctx.group && ctx.world) ctx.world.add(root);
   root.name = p.id || 'body';
 
   const cut = String(p.cut || 'front').toLowerCase();

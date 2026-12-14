@@ -91,29 +91,38 @@ def compile_manifest_refs(sb, manifest):
     return sb
 
 
-def _render_three_tile(stage_params, w=280, h=280, tmp_parent=None, tag="tile"):
-    """Render 1 khung tĩnh từ engines/three stage (dùng coderender); rơi về None nếu môi trường không có GPU/browser."""
+def _render_three_angles(stage_params, y_angles_deg, w=260, h=260, tmp_parent=None, tag="item"):
+    """Render nhiều góc của 1 thực thể trong CÙNG 1 phiên trình duyệt (xoay prop theo y_angles_deg)."""
     from engines.adapter import ShotSpec, ThreeEngine  # noqa: PLC0415
 
+    n = max(1, len(y_angles_deg))
+    params = copy.deepcopy(stage_params)
+    if n > 1 and params.get("props"):
+        pr0 = params["props"][0]
+        pr0["keys"] = [
+            {"u": idx / max(1, n - 1), "rot": [0, float(ang), 0], "ease": "linear"}
+            for idx, ang in enumerate(y_angles_deg)
+        ]
     eng = ThreeEngine()
     work = os.path.join(tmp_parent, tag)
     os.makedirs(work, exist_ok=True)
     spec = ShotSpec(
         sid=tag, engine="three", scene="stage",
-        params={**stage_params, "scene_manifest": True, "place_layers": False, "frame_fill": False},
-        frames=1, fps=30, width=w, height=h, style="cinema3d-night", work=work,
+        params={**params, "scene_manifest": True, "place_layers": False, "frame_fill": False},
+        frames=n, fps=30, width=w, height=h, style="cinema3d-night", work=work,
     )
     job_path = eng.job(spec)
     fdir = os.path.join(work, "frames")
     os.makedirs(fdir, exist_ok=True)
     try:
-        eng.render(job_path, fdir, [0], log=lambda *_a: None)
-        p0 = os.path.join(fdir, "f0000.jpg")
-        if os.path.exists(p0):
-            return Image.open(p0).convert("RGB")
+        eng.render(job_path, fdir, list(range(n)), log=lambda *_a: None)
+        imgs = []
+        for idx in range(n):
+            p = os.path.join(fdir, f"f{idx:04d}.jpg")
+            imgs.append(Image.open(p).convert("RGB") if os.path.exists(p) else None)
+        return imgs
     except Exception:  # noqa: BLE001
-        return None
-    return None
+        return [None] * n
 
 
 def _placeholder_tile(w, h, title, subtitle="", bg=(28, 32, 42)):
@@ -146,68 +155,68 @@ def render_manifest_sheet(slug_or_dir, manifest=None, out_path=None, fast_only=F
     out_jpg = out_path or os.path.join(ROOT, "qa", "manifest", f"{slug}.jpg")
     os.makedirs(os.path.dirname(out_jpg), exist_ok=True)
 
-    tw, th = 260, 260
+    tw, th = 240, 240
     rows_imgs = []
     build = manifest.get("build") or {}
 
     tmp_root = os.path.join(ROOT, "projects", f"_manifest_sheet_tmp_{slug}")
     os.makedirs(tmp_root, exist_ok=True)
     try:
-        def _tile(stage_params, label, tag):
-            im = None if fast_only else _render_three_tile(stage_params, w=tw, h=th, tmp_parent=tmp_root, tag=tag)
-            if im is None:
-                im = _placeholder_tile(tw, th, label, tag)
-            dr = ImageDraw.Draw(im)
-            dr.rectangle([0, th - 26, tw, th], fill=(10, 12, 18))
-            dr.text((8, th - 20), label[:34], fill=(242, 244, 248))
-            return im
+        def _label_tiles(raw_imgs, labels, tag):
+            out = []
+            for im, lbl in zip(raw_imgs, labels):
+                tile = im if im is not None else _placeholder_tile(tw, th, lbl, tag)
+                dr = ImageDraw.Draw(tile)
+                dr.rectangle([0, th - 24, tw, th], fill=(10, 12, 18))
+                dr.text((6, th - 19), lbl[:32], fill=(242, 244, 248))
+                out.append(tile)
+            return out
 
-        # 1. Nhân vật: trước (0°) + nghiêng (55°)
+        # 1. Nhân vật: trước (0°) + nghiêng (58°) trong 1 lần mở browser
         for idx, ch in enumerate(manifest.get("characters") or []):
             cid = ch.get("id", f"char{idx}")
             b = build.get(f"char:{cid}") or {}
             pr = copy.deepcopy(b.get("params") or {"type": "creature", "species": "adult"})
             pr["at"] = [0, 0, 0]
-            im_front = _tile(
-                {"set": "black", "void_ok": True, "props": [pr], "frame": {"azim": 0, "elev": 8, "margin": 1.15}},
-                f"char:{cid} [front] ({b.get('source', '?')})", f"c_{idx}_f",
+            sp = {"set": "black", "void_ok": True, "props": [pr], "frame": {"azim": 0, "elev": 8, "margin": 1.15}}
+            raw = (
+                [None, None]
+                if fast_only
+                else _render_three_angles(sp, [0, 58], w=tw, h=th, tmp_parent=tmp_root, tag=f"c_{idx}")
             )
-            im_side = _tile(
-                {"set": "black", "void_ok": True, "props": [pr], "frame": {"azim": 58, "elev": 10, "margin": 1.15}},
-                f"char:{cid} [side]", f"c_{idx}_s",
-            )
-            rows_imgs.append((f"NHÂN VẬT: char:{cid} ({b.get('source', '?')})", [im_front, im_side]))
+            tiles = _label_tiles(raw, [f"char:{cid} [front]", f"char:{cid} [side]"], f"c_{idx}")
+            rows_imgs.append((f"NHÂN VẬT: char:{cid} ({b.get('source', '?')})", tiles))
 
-        # 2. Vật: 4 góc (0°, 90°, 180°, 270°)
+        # 2. Vật: 4 góc (0°, 90°, 180°, 270°) trong 1 lần mở browser
         for idx, obj in enumerate(manifest.get("objects") or []):
             oid = obj.get("id", f"obj{idx}")
             b = build.get(f"obj:{oid}") or {}
             pr = copy.deepcopy(b.get("params") or {"type": "card2d", "draw": "text", "text": oid})
             pr["at"] = [0, 0, 0]
-            angles = []
-            for ai, az in enumerate((0, 90, 180, 270)):
-                angles.append(_tile(
-                    {"set": "black", "void_ok": True, "props": [pr], "frame": {"azim": az, "elev": 14, "margin": 1.18}},
-                    f"obj:{oid} [{az}deg] ({b.get('source', '?')})", f"o_{idx}_{ai}",
-                ))
-            rows_imgs.append((f"VẬT: obj:{oid} ({b.get('source', '?')})", angles))
+            sp = {"set": "black", "void_ok": True, "props": [pr], "frame": {"azim": 0, "elev": 14, "margin": 1.18}}
+            raw = (
+                [None] * 4
+                if fast_only
+                else _render_three_angles(sp, [0, 90, 180, 270], w=tw, h=th, tmp_parent=tmp_root, tag=f"o_{idx}")
+            )
+            tiles = _label_tiles(raw, [f"obj:{oid} [{a}deg]" for a in (0, 90, 180, 270)], f"o_{idx}")
+            rows_imgs.append((f"VẬT: obj:{oid} ({b.get('source', '?')})", tiles))
 
         # 3. Nơi chốn: 1 khung rộng
         for idx, loc in enumerate(manifest.get("locations") or []):
             lid = loc.get("id", f"loc{idx}")
             b = build.get(f"loc:{lid}") or {}
             lspec = copy.deepcopy(b.get("params") or {"shell": loc.get("shell", "interior")})
-            wide = _tile(
-                {
-                    "set": b.get("preset") or "black",
-                    "location_spec": lspec,
-                    "shell": lspec.get("shell", "interior"),
-                    "props": [{"id": "_ref", "type": "ball", "r": 0.05, "at": [0, 0.8, 0], "visible": False}],
-                    "camera": [{"u": 0, "pos": [0, 1.65, 4.2], "look": [0, 1.1, -1.0], "fov": 48}],
-                },
-                f"loc:{lid} [{lspec.get('shell', '?')}] ({b.get('source', '?')})", f"l_{idx}",
-            )
-            rows_imgs.append((f"NƠI CHỐN: loc:{lid} ({b.get('source', '?')})", [wide]))
+            sp = {
+                "set": b.get("preset") or "black",
+                "location_spec": lspec,
+                "shell": lspec.get("shell", "interior"),
+                "props": [{"id": "_ref", "type": "ball", "r": 0.05, "at": [0, 0.8, 0], "visible": False}],
+                "camera": [{"u": 0, "pos": [0, 1.65, 4.2], "look": [0, 1.1, -1.0], "fov": 48}],
+            }
+            raw = [None] if fast_only else _render_three_angles(sp, [0], w=tw, h=th, tmp_parent=tmp_root, tag=f"l_{idx}")
+            tiles = _label_tiles(raw, [f"loc:{lid} [{lspec.get('shell', '?')}]"], f"l_{idx}")
+            rows_imgs.append((f"NƠI CHỐN: loc:{lid} ({b.get('source', '?')})", tiles))
     finally:
         shutil.rmtree(tmp_root, ignore_errors=True)
 
