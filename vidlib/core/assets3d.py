@@ -135,14 +135,49 @@ def semantic_threshold():
     return float(((index().get("semantic") or {}).get("threshold")) or 0.30)
 
 
-def lookup_with_score(name, semantic=None, allowed_looks=None, group=None, threshold=None, strict=None):
+NEVER_AUTO_LOOKS = ("fantasy",)
+
+
+def pack_look(pack_id, entry=None):
+    """Look của một gói/mô hình ('pbr' | 'lowpoly' | 'fantasy' | 'toy')."""
+    if isinstance(entry, dict) and entry.get("look"):
+        return str(entry["look"]).lower()
+    pk = packs().get(pack_id) or {}
+    return str(pk.get("look") or "lowpoly").lower()
+
+
+def allowed_looks_for_style(style_name="cinema3d-night", flat_moment=False):
+    """Danh sách look 3D style cho phép. `fantasy` không bao giờ tự chọn; `lowpoly` chỉ trong khoảnh khắc dẹt
+    nếu hybrid_grammar cho phép."""
+    sp = os.path.join(ROOT, "styles", f"{style_name}.json")
+    st = load_json(sp, {}) or {}
+    looks = [str(x).lower() for x in (st.get("asset_looks") or ["pbr"]) if str(x).lower() not in NEVER_AUTO_LOOKS]
+    if flat_moment:
+        hg = load_json(os.path.join(ROOT, "config", "hybrid_grammar.json"), {}) or {}
+        if hg.get("enabled", True) is not False:
+            for lk in st.get("asset_looks_flat") or ["lowpoly"]:
+                lk_l = str(lk).lower()
+                if lk_l not in NEVER_AUTO_LOOKS and lk_l not in looks:
+                    looks.append(lk_l)
+    return looks or ["pbr"]
+
+
+def lookup_with_score(name, semantic=None, allowed_looks=None, group=None, threshold=None, strict=None, style=None,
+                      flat_moment=False):
     """Tìm model theo cờ `semantic_lookup` / `scene_manifest`:
     Trả về (tên, mục, điểm) hoặc (None, gợi_ý, 0.0). Không bao giờ trả vật khác nghĩa khi semantic bật."""
     m = models()
     pks = packs()
     ok_lic = set(allowed_licenses())
-    ok_looks = set(allowed_looks) if allowed_looks else None
+    if allowed_looks is not None:
+        ok_looks = {str(x).lower() for x in allowed_looks}
+    elif style:
+        ok_looks = set(allowed_looks_for_style(style, flat_moment=flat_moment))
+    else:
+        ok_looks = None
     n = str(name or "").strip().lower()
+    use_sem = _motion_flag("semantic_lookup", False) if semantic is None else bool(semantic)
+    use_strict = _motion_flag("scene_manifest", False) if strict is None else bool(strict)
 
     def _passes(entry):
         if not isinstance(entry, dict) or entry.get("status") == "rejected":
@@ -151,16 +186,15 @@ def lookup_with_score(name, semantic=None, allowed_looks=None, group=None, thres
         lic = entry.get("license") or pk.get("license") or ""
         if lic and lic not in ok_lic:
             return False
+        lk = str(entry.get("look") or pk.get("look") or "lowpoly").lower()
         if ok_looks is not None:
-            lk = entry.get("look") or pk.get("look") or "lowpoly"
             if lk not in ok_looks:
                 return False
+        elif (use_sem or use_strict) and lk in NEVER_AUTO_LOOKS:
+            return False
         if group and str(entry.get("group") or "").lower() != str(group).lower():
             return False
         return True
-
-    use_sem = _motion_flag("semantic_lookup", False) if semantic is None else bool(semantic)
-    use_strict = _motion_flag("scene_manifest", False) if strict is None else bool(strict)
 
     if n in m and _passes(m[n]):
         return n, m[n], 1.0

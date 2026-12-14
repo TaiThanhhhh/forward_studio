@@ -1159,7 +1159,8 @@
       "unit_rules": {
         "^crate": 0.6,
         "^(bowl|plate|pan|pot|lid|jar|ketchup|mustard|knife|cuttingboard|stew|menu|papertowel|dishrack)": 0.25
-      }
+      },
+      "look": "lowpoly"
     },
     "kaykit-furniture": {
       "title": "KayKit Furniture Bits 1.0",
@@ -1205,7 +1206,8 @@
       "fetched": "2026-11-21",
       "unit_rules": {
         "^(book|pillow|cactus-small|pictureframe-small|pictureframe-standing)": 0.45
-      }
+      },
+      "look": "lowpoly"
     },
     "kaykit-city": {
       "title": "KayKit City Builder Bits 1.0",
@@ -1252,7 +1254,8 @@
       "checked": "2026-11-21",
       "models": 32,
       "bytes": 1252420,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "lowpoly"
     },
     "kaykit-prototype": {
       "title": "KayKit Prototype Bits 1.0",
@@ -1307,7 +1310,8 @@
       "checked": "2026-11-21",
       "models": 21,
       "bytes": 384779,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "lowpoly"
     },
     "kaykit-space": {
       "title": "KayKit Space Base Bits 1.0",
@@ -1374,7 +1378,8 @@
       "checked": "2026-11-21",
       "models": 25,
       "bytes": 870121,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "lowpoly"
     },
     "kaykit-halloween": {
       "title": "KayKit Halloween Bits 1.0",
@@ -1438,7 +1443,8 @@
       "fetched": "2026-11-21",
       "unit_rules": {
         "^(candle|skull|bone|ribcage)": 0.25
-      }
+      },
+      "look": "fantasy"
     },
     "kaykit-hexagon": {
       "title": "KayKit Medieval Hexagon Pack 1.0",
@@ -1513,7 +1519,8 @@
       "checked": "2026-11-21",
       "models": 84,
       "bytes": 3473208,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "fantasy"
     },
     "kaykit-dungeon": {
       "title": "KayKit Dungeon Remastered 1.0",
@@ -1582,7 +1589,8 @@
       "fetched": "2026-11-21",
       "unit_rules": {
         "^(candle|bottle|coin|key|plate)": 0.3
-      }
+      },
+      "look": "fantasy"
     },
     "kaykit-adventurers": {
       "title": "KayKit Character Pack: Adventurers 1.0",
@@ -1659,7 +1667,8 @@
       "unit_rules": {
         "^(mug|spellbook|arrow)": 0.3,
         "^(shield|sword|staff)": 0.6
-      }
+      },
+      "look": "fantasy"
     },
     "kaykit-skeletons": {
       "title": "KayKit Character Pack: Skeletons 1.0",
@@ -1721,7 +1730,8 @@
       "checked": "2026-11-21",
       "models": 2,
       "bytes": 9575344,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "fantasy"
     },
     "kenney-platformer": {
       "title": "Kenney Starter Kit 3D Platformer (mô hình)",
@@ -1788,7 +1798,8 @@
       "checked": "2026-11-21",
       "models": 13,
       "bytes": 347184,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "lowpoly"
     },
     "kenney-city": {
       "title": "Kenney Starter Kit City Builder (mô hình)",
@@ -1841,7 +1852,8 @@
       "checked": "2026-11-21",
       "models": 15,
       "bytes": 393648,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "lowpoly"
     },
     "kenney-racing": {
       "title": "Kenney Starter Kit Racing (mô hình)",
@@ -1897,7 +1909,8 @@
       "fetched": "2026-11-21",
       "unit_rules": {
         "motorcycle": 0.9
-      }
+      },
+      "look": "lowpoly"
     },
     "kenney-arena": {
       "title": "Kenney Mini Arena (trong Starter Kit Basic Scene)",
@@ -1967,7 +1980,8 @@
       "fetched": "2026-11-21",
       "heights": {
         "^trophy$": 0.38
-      }
+      },
+      "look": "lowpoly"
     },
     "threejs-robot": {
       "title": "RobotExpressive (three.js r160 examples)",
@@ -2017,7 +2031,8 @@
       "checked": "2026-11-21",
       "models": 1,
       "bytes": 463988,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "toy"
     },
     "polyhaven": {
       "title": "Poly Haven (chọn lọc: đồ ăn, đồ công nghệ, khoa học, cây, đá, đồ dùng)",
@@ -2097,7 +2112,8 @@
       "checked": "2026-11-21",
       "models": 37,
       "bytes": 26840749,
-      "fetched": "2026-11-21"
+      "fetched": "2026-11-21",
+      "look": "pbr"
     }
   },
   "models": {

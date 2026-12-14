@@ -21,7 +21,7 @@
     "pad_all_lines": true
   },
   "black_min": 0.35,
-  "max_void": 0.60,
+  "max_void": 0.6,
   "voice_persona": "người kể chuyện điềm tĩnh, tò mò, như phim tài liệu đêm",
   "thumbnail": "một khoảnh khắc vật lý đông cứng giữa phố đêm: vật thật sắc nét, một con số viết bằng ánh sáng hổ phách bám vào nó, nền bokeh đèn natri",
   "font": "Inter-Bold.otf",
@@ -230,5 +230,11 @@
     "default_light_rig": "rim_macro",
     "bloom_fog": "bloom_subtle + fog_exp_0.04",
     "accent_colors_max": 2
-  }
+  },
+  "asset_looks": [
+    "pbr"
+  ],
+  "asset_looks_flat": [
+    "lowpoly"
+  ]
 }
