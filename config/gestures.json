@@ -1,0 +1,54 @@
+{
+  "_doc": "PHẦN D5 — Cử chỉ diễn xuất bằng dữ liệu dùng chung cho 3D (creatures.js) và 2D (rig_human.js/rig2d.js). Thêm cử chỉ mới chỉ bằng dữ liệu.",
+  "idle_breathing": {
+    "freq_hz": 0.28,
+    "chest_amp": 0.018,
+    "shoulder_amp": 0.03
+  },
+  "gestures": {
+    "point": {
+      "dur_sec": 0.6, "ease": "back", "anticipation": 0.10, "hold_frames": 8,
+      "joints": { "armR": -1.35, "elbowR": -0.15, "torsoPitch": 0.08, "headYaw": 0.15 }
+    },
+    "wave": {
+      "dur_sec": 0.9, "ease": "sine", "osc_hz": 3.0, "hold_frames": 0,
+      "joints": { "armR": -2.45, "elbowR": -0.55, "waveAmp": 0.35 }
+    },
+    "shrug": {
+      "dur_sec": 0.75, "ease": "back", "anticipation": 0.08, "hold_frames": 7, "expr": "neutral",
+      "joints": { "armL": -0.55, "armR": -0.55, "elbowL": -1.15, "elbowR": -1.15, "shoulderLift": 0.05, "headPitch": 0.12 }
+    },
+    "hand_to_side": {
+      "dur_sec": 0.8, "ease": "easeOut", "anticipation": 0.10, "hold_frames": 10, "expr": "worried",
+      "joints": { "armR": -0.42, "elbowR": -1.45, "armRZ": -0.38, "torsoPitch": 0.18, "torsoRoll": 0.12 }
+    },
+    "hold_belly": {
+      "dur_sec": 0.85, "ease": "easeOut", "anticipation": 0.08, "hold_frames": 10, "expr": "worried",
+      "joints": { "armL": -0.45, "armR": -0.45, "elbowL": -1.35, "elbowR": -1.35, "torsoPitch": 0.22 }
+    },
+    "gasp": {
+      "dur_sec": 0.55, "ease": "back", "anticipation": 0.12, "hold_frames": 7, "expr": "shock",
+      "joints": { "armL": -0.85, "armR": -0.85, "elbowL": -1.25, "elbowR": -1.25, "torsoPitch": -0.14, "headPitch": -0.16 }
+    },
+    "nod": {
+      "dur_sec": 0.65, "ease": "sine", "osc_hz": 2.4, "hold_frames": 0,
+      "joints": { "headPitch": 0.26, "oscField": "headPitch" }
+    },
+    "shake_head": {
+      "dur_sec": 0.7, "ease": "sine", "osc_hz": 3.0, "hold_frames": 0,
+      "joints": { "headYaw": 0.34, "oscField": "headYaw" }
+    },
+    "facepalm": {
+      "dur_sec": 0.9, "ease": "easeOut", "anticipation": 0.10, "hold_frames": 10, "expr": "sad",
+      "joints": { "armR": -1.85, "elbowR": -1.65, "headPitch": 0.24, "torsoPitch": 0.10 }
+    },
+    "lean_in": {
+      "dur_sec": 0.7, "ease": "sine", "anticipation": 0.08, "hold_frames": 8,
+      "joints": { "torsoPitch": 0.26, "headPitch": -0.14, "armL": 0.18, "armR": 0.18 }
+    },
+    "catch_breath": {
+      "dur_sec": 1.1, "ease": "sine", "osc_hz": 1.6, "hold_frames": 0, "expr": "worried",
+      "joints": { "torsoPitch": 0.36, "armL": -0.35, "armR": -0.35, "elbowL": -0.45, "elbowR": -0.45, "breathAmp": 0.045 }
+    }
+  }
+}

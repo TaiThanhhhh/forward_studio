@@ -1219,9 +1219,63 @@ export function creature(ctx, p = {}) {
       if (J.arms[0].el) J.arms[0].el.rotation.x = -0.82;
       if (J.arms[1].el) J.arms[1].el.rotation.x = -0.82;
     }
+    // PHẦN D5: lớp diễn xuất dùng chung (thở nhẹ khi đứng, cử chỉ theo dữ liệu config/gestures.json, nhìn vật đang nói)
+    const gestCfg = (ctx.job && ctx.job.gestures) || {};
+    const idleBr = gestCfg.idle_breathing || { freq_hz: 0.28, chest_amp: 0.018 };
+    const tSec = f / (ctx.fps || 30);
+    if (J.torso && gaitNow === 'idle') {
+      const br = Math.sin(tSec * Math.PI * 2 * (idleBr.freq_hz || 0.28));
+      J.torso.scale.y = 1 + br * (idleBr.chest_amp || 0.018);
+    }
+    const gestList = Array.isArray(p.gestures) ? p.gestures : (p.gesture ? [{ name: p.gesture, u: 0 }] : []);
+    const gestDefs = gestCfg.gestures || {};
+    for (const gItem of gestList) {
+      const gName = typeof gItem === 'string' ? gItem : gItem.name;
+      const def = gestDefs[gName];
+      if (!def || !def.joints) continue;
+      const gF0 = typeof gItem.f === 'number' ? gItem.f : Math.round((gItem.u ?? 0) * Math.max(1, (ctx.N || 60) - 1));
+      const durF = Math.max(4, Math.round((def.dur_sec || 0.7) * (ctx.fps || 30)));
+      const holdF = Number(gItem.hold_frames ?? def.hold_frames ?? 0);
+      if (f < gF0) continue;
+      const uRaw = (f - gF0) / durF;
+      let w = 0;
+      if (uRaw <= 1.0) {
+        const eFn = (ctx.MO && ctx.MO.M && ctx.MO.M[def.ease || 'easeOut']) || ((x) => x * x * (3 - 2 * x));
+        w = eFn(Math.max(0, Math.min(1, uRaw)));
+      } else if (holdF > 0 && f <= gF0 + durF + holdF) {
+        w = 1.0;
+      } else {
+        w = Math.max(0, 1.0 - (f - (gF0 + durF + holdF)) / 8);
+      }
+      if (w <= 0.001) continue;
+      const j = def.joints;
+      const osc = def.osc_hz ? Math.sin(tSec * Math.PI * 2 * def.osc_hz) : 1;
+      if (J.arms && J.arms[0]) {
+        if (j.armL !== undefined) J.arms[0].sh.rotation.x += j.armL * w;
+        if (j.elbowL !== undefined && J.arms[0].el) J.arms[0].el.rotation.x += j.elbowL * w;
+      }
+      if (J.arms && J.arms[1]) {
+        if (j.armR !== undefined) J.arms[1].sh.rotation.x += j.armR * w;
+        if (j.armRZ !== undefined) J.arms[1].sh.rotation.z += j.armRZ * w;
+        if (j.elbowR !== undefined && J.arms[1].el) J.arms[1].el.rotation.x += j.elbowR * w;
+        if (j.waveAmp !== undefined) J.arms[1].sh.rotation.z += osc * j.waveAmp * w;
+      }
+      if (J.torso) {
+        if (j.torsoPitch !== undefined) J.torso.rotation.x += j.torsoPitch * w;
+        if (j.torsoRoll !== undefined) J.torso.rotation.z += j.torsoRoll * w;
+        if (j.breathAmp !== undefined) J.torso.scale.y = 1 + osc * j.breathAmp * w;
+      }
+      if (J.headPivot) {
+        const hpMul = j.oscField === 'headPitch' ? osc : 1;
+        const hyMul = j.oscField === 'headYaw' ? osc : 1;
+        if (j.headPitch !== undefined) J.headPivot.rotation.x += j.headPitch * hpMul * w;
+        if (j.headYaw !== undefined) J.headPivot.rotation.y += j.headYaw * hyMul * w;
+      }
+    }
     let look = null;                               // điểm nhìn: toạ độ như `at` của prop (y đo từ mặt set) hoặc camera
     if (cur.look === 'camera') look = env.cam ? env.cam.pos : null;
     else if (Array.isArray(cur.look) && cur.look.length === 3) look = [cur.look[0], cur.look[1] + (env.base || 0), cur.look[2]];
+    else if (env.spokenPos && Array.isArray(env.spokenPos)) look = env.spokenPos;
     let pupil = [0, 0];
     const sleepW = P.sleep;
     if (look && sleepW < 0.5 && gaitNow !== 'fall') pupil = lookAt(look, 1);
