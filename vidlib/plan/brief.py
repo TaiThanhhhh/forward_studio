@@ -247,6 +247,17 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
             "Tight single-idea paradox with 1 mid-video re-hook around 12–16s."
         )
     b = brand()
+    man_block = ""
+    if proj:
+        from . import manifest as _man  # noqa: PLC0415
+
+        man_data = _man.load_manifest(proj)
+        if man_data:
+            man_block = _man.brief_block(man_data)
+            if extra:
+                extra = extra + "\n\n" + man_block
+            else:
+                extra = man_block
     style_id = (plan or {}).get("style") or cfg.get("styles", {}).get("default", "auto")
     active_st = {}
     if style_id and style_id != "auto":

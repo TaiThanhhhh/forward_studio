@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forward Studio Scene World Manifest (B2)",
+  "type": "object",
+  "required": ["slug", "topic", "characters", "locations", "objects"],
+  "properties": {
+    "slug": {"type": "string"},
+    "topic": {"type": "string"},
+    "vo_lines": {"type": "array", "items": {"type": "string"}},
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "species", "outfit", "signature_mark"],
+        "properties": {
+          "id": {"type": "string"},
+          "species": {"type": "string"},
+          "role": {"type": "string"},
+          "era": {"type": "string"},
+          "age_band": {"enum": ["child", "teen", "adult", "elder"]},
+          "build": {"enum": ["slim", "average", "heavy"]},
+          "height_m": {"type": "number"},
+          "skin": {"type": "string"},
+          "hair": {
+            "type": "object",
+            "properties": {
+              "style": {"type": "string"},
+              "color": {"type": "string"}
+            }
+          },
+          "outfit": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["slot", "kind", "color"],
+              "properties": {
+                "slot": {"enum": ["headwear", "top", "bottom", "footwear", "accessory"]},
+                "kind": {"type": "string"},
+                "color": {"type": "string"},
+                "sleeves": {"enum": ["long", "short", "none"]},
+                "collar": {"type": "string"},
+                "details": {"type": "array", "items": {"type": "string"}},
+                "bib_number": {"type": "string"},
+                "accent_color": {"type": "string"}
+              }
+            }
+          },
+          "hand_prop": {"type": ["string", "null"]},
+          "action": {"type": "string"},
+          "signature_mark": {"type": "string"},
+          "vo_lines": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "shell"],
+        "properties": {
+          "id": {"type": "string"},
+          "shell": {
+            "enum": ["interior", "street", "outdoor", "space", "macro", "inside_object", "inside_body"]
+          },
+          "preset": {"type": ["string", "null"]},
+          "era": {"type": "string"},
+          "time_of_day": {"type": "string"},
+          "size_m": {"type": "array", "items": {"type": "number"}},
+          "palette": {"type": "object"},
+          "bg_props": {"type": "array", "items": {"type": "string"}},
+          "lights": {"type": "array", "items": {"type": "object"}},
+          "signs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "shape_desc", "size_m", "material"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"enum": ["prop", "organ"]},
+          "shape_desc": {"type": "string"},
+          "size_m": {"type": "number"},
+          "material": {"type": "string"},
+          "color": {"type": "string"},
+          "parts_inside": {"type": "array", "items": {"type": "string"}},
+          "vo_lines": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "build": {"type": "object"}
+  }
+}
