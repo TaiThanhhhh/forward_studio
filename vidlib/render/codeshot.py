@@ -310,6 +310,13 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
         ps_flag = ms.get("physics_sanity", False)
     if ps_flag:
         params["physics_sanity"] = True
+    vfa_flag = shot.get("visual_fix_a")
+    if vfa_flag is None:
+        vfa_flag = (sb or {}).get("visual_fix_a")
+    if vfa_flag is None:
+        vfa_flag = ms.get("visual_fix_a", False)
+    if vfa_flag:
+        params["visual_fix_a"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

@@ -26,7 +26,18 @@ def _is_three_shot(s):
 def _is_inside_shot(s):
     p = (s.get("code") or {}).get("params") or {}
     fr = p.get("frame") if isinstance(p.get("frame"), dict) else {}
-    return bool(p.get("cutaway") or p.get("explode") or fr.get("dive"))
+    shell = str(p.get("shell") or s.get("shell") or "").lower()
+    if p.get("cutaway") or p.get("explode") or fr.get("dive") or p.get("void_ok") or p.get("inside_view"):
+        return True
+    if shell in ("inside_body", "inside_object"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and (
+            str(pr.get("look") or "").lower() == "xray"
+            or str(pr.get("type") or "").lower() == "body"
+        ):
+            return True
+    return False
 
 
 def check_place_missing(csb):

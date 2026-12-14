@@ -67,11 +67,25 @@ def _load_hybrid_grammar():
 
 
 def _load_real_sizes():
+    out = {}
+    ap = os.path.join(ROOT, "config", "assets3d.json")
+    if os.path.exists(ap):
+        try:
+            with open(ap, encoding="utf-8") as fh:
+                vs = ((json.load(fh) or {}).get("vocab") or {}).get("sizes") or {}
+            for k, v in vs.items():
+                if isinstance(v, list) and len(v) == 2:
+                    out[str(k).lower()] = round((float(v[0]) + float(v[1])) * 0.5, 4)
+                elif isinstance(v, (int, float)):
+                    out[str(k).lower()] = float(v)
+        except Exception:  # noqa: BLE001
+            pass
     p = os.path.join(ROOT, "config", "real_sizes.json")
-    if not os.path.exists(p):
-        return {}
-    with open(p, encoding="utf-8") as fh:
-        return (json.load(fh) or {}).get("sizes_m") or {}
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as fh:
+            for k, v in ((json.load(fh) or {}).get("sizes_m") or {}).items():
+                out[str(k).lower()] = float(v)
+    return out
 
 
 def _hash_files(paths):
@@ -202,9 +216,11 @@ class ThreeEngine(BrowserEngine):
             "beat": spec.beat,
             "engine_rev": self.rev(spec.scene),
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
+            **({"visual_fix_a": True} if (spec.params or {}).get("visual_fix_a") else {}),
             **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
-            **({"real_sizes": _load_real_sizes()} if (spec.params or {}).get("physics_sanity") else {}),
+            **({"real_sizes": _load_real_sizes()}
+               if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

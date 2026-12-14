@@ -29,6 +29,7 @@
   "physics_sanity": true,
   "cast_match": true,
   "inside_view": true,
+  "visual_fix_a": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,
