@@ -10,8 +10,7 @@ Channel universes:
 {performance_block}
 
 Give exactly **10** ideas. What makes an idea great for this format:
-- One surprising cause and effect you can SHOW: a belief overturned, a hidden mechanism made visible, or a
-  "what happens if…" — with a physical cause you can draw.
+- One surprising cause and effect you can SHOW: prioritize an **overlooked everyday detail** people see on their body, clothing, food, or household objects every day without ever questioning (`noticed_detail`: one concrete sentence describing the visible detail). Add `date_peg` (`YYYY-MM-DD` or short dated event if timely in the next 3 weeks, else `""`).
 - Stakes that escalate in three steps, and a twist in the last line (ironic, set up earlier).
 - **A violated expectation you can SHOW in the first 2 seconds** (round 27 research: demo first, explain after).
   Start from a belief most viewers hold, then let the picture break it. If the surprise only exists in words,
@@ -41,6 +40,8 @@ Return ONLY valid JSON (no prose, no ```):
 {{"theme": "{theme}", "ideas": [
   {{"title": "5–8 word curiosity title",
     "question": "Specific visual question (<= 12 words)",
+    "noticed_detail": "One sentence naming the everyday visible detail on a body/object people overlook",
+    "date_peg": "YYYY-MM-DD event peg if timely, or empty string",
     "wrong_guess": "Intuitive belief most viewers guess first",
     "answer": "Real mechanism/answer revealed at 65-85%",
     "hook": "First spoken sentence: a paradox stated as fact (no question)",
