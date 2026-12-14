@@ -1,0 +1,578 @@
+"""PHẦN B0 — Nạp kho 3D đa nguồn có kiểm giấy phép thương mại, robots.txt, chuẩn hoá GLB và tạo mới (tuỳ chọn).
+
+Nguồn hỗ trợ:
+  - polyhaven    : CC0 PBR (API công khai api.polyhaven.com)
+  - smithsonian  : CC0 Open Access 3D (api.si.edu)
+  - gso          : Google Scanned Objects (CC-BY-4.0, Fuel/index)
+  - sketchfab    : Sketchfab Download API chính thức (SKETCHFAB_API_TOKEN, chỉ lọc cc0 & by + downloadable)
+  - bodyparts3d  : BodyParts3D (CC-BY-4.0, cơ quan cơ thể người)
+  - mixamo       : CHỈ quét thư mục cục bộ assets/lib/mixamo/ (KHÔNG có link tải, no_redistribute)
+  - local        : nhập gói --local <zip> (Kenney/Quaternius tự tải; từ chối QAL/NC/ND/SA)
+"""
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+import zipfile
+
+from . import asset_norm, semantic_index
+from . import assets3d as A
+from .common import ROOT, StudioError, load_json, save_json
+
+UA = "forward-studio-assets-ingest/1.0 (local video tool; compliant CC0/CC-BY fetcher)"
+MIXAMO_DIR = os.path.join(ROOT, "assets", "lib", "mixamo")
+
+ALLOWED_COMMERCIAL = {
+    "CC0-1.0",
+    "CC0",
+    "CC-BY-4.0",
+    "CC-BY",
+    "MIT",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "Apache-2.0",
+    "Mixamo",
+}
+
+FORBIDDEN_LICENSE_PATTERNS = (
+    r"\bnc\b",
+    r"\bnd\b",
+    r"\bsa\b",
+    r"non[- ]?commercial",
+    r"no[- ]?deriv",
+    r"share[- ]?alike",
+    r"cc[- ]?by[- ]?sa",
+    r"cc[- ]?by[- ]?nc",
+    r"cc[- ]?by[- ]?nd",
+    r"z-anatomy",
+    r"qal\s*v?1",
+    r"quaternius\s+asset\s+license",
+)
+
+SOURCE_META = {
+    "polyhaven": {
+        "title": "Poly Haven 3D Models",
+        "license": "CC0-1.0",
+        "look": "pbr",
+        "attribution": "Poly Haven (CC0 1.0)",
+        "api_url": "https://api.polyhaven.com/assets?t=models",
+    },
+    "smithsonian": {
+        "title": "Smithsonian Open Access 3D",
+        "license": "CC0-1.0",
+        "look": "pbr",
+        "attribution": "Smithsonian Institution Open Access (CC0 1.0)",
+        "api_url": "https://3d-api.si.edu/api/v1/content/models",
+    },
+    "gso": {
+        "title": "Google Scanned Objects",
+        "license": "CC-BY-4.0",
+        "look": "pbr",
+        "attribution": "Google Research — Google Scanned Objects (CC BY 4.0)",
+        "api_url": "https://fuel.gazebosim.org/1.0/GoogleResearch/models",
+    },
+    "sketchfab": {
+        "title": "Sketchfab Download API (CC0/CC-BY)",
+        "license": "CC-BY-4.0",
+        "look": "pbr",
+        "attribution": "Sketchfab Creator (CC BY 4.0)",
+        "api_url": "https://api.sketchfab.com/v3/search",
+    },
+    "bodyparts3d": {
+        "title": "BodyParts3D / Anatomography",
+        "license": "CC-BY-4.0",
+        "look": "pbr",
+        "attribution": "BodyParts3D, © The Database Center for Life Science (CC BY 4.0)",
+        "api_url": "https://lifesciencedb.jp/bp3d/",
+    },
+    "mixamo": {
+        "title": "Adobe Mixamo (Local FBX Import)",
+        "license": "Mixamo",
+        "look": "pbr",
+        "no_redistribute": True,
+        "attribution": "Mixamo animation asset (local video use only, no redistribution)",
+    },
+}
+
+
+def normalize_license(raw):
+    s = str(raw or "").strip()
+    if not s:
+        return None
+    low = s.lower()
+    for pat in FORBIDDEN_LICENSE_PATTERNS:
+        if re.search(pat, low):
+            return None
+    if low in ("cc0", "cc0-1.0", "cc0 1.0", "public domain", "publicdomain", "zero"):
+        return "CC0-1.0"
+    if low in ("cc-by", "cc-by-4.0", "cc by", "cc by 4.0", "by", "attribution"):
+        return "CC-BY-4.0"
+    if low == "mit":
+        return "MIT"
+    if low == "isc":
+        return "ISC"
+    if low in ("bsd-2-clause", "bsd-3-clause"):
+        return s.upper().replace("CLAUSE", "Clause")
+    if low in ("apache-2.0", "apache 2.0"):
+        return "Apache-2.0"
+    if low == "mixamo":
+        return "Mixamo"
+    return None
+
+
+def validate_license(raw_license, extra_text=""):
+    """Trả về (ok, normalized_license, reason). Từ chối mọi NC/ND/SA/QAL/Z-Anatomy/không rõ."""
+    combined = f"{raw_license or ''} {extra_text or ''}".strip()
+    if not str(raw_license or "").strip():
+        return False, None, "missing_license"
+    for pat in FORBIDDEN_LICENSE_PATTERNS:
+        if re.search(pat, combined.lower()):
+            return False, None, f"forbidden_license ({raw_license})"
+    norm = normalize_license(raw_license)
+    if not norm or norm not in ALLOWED_COMMERCIAL:
+        return False, None, f"disallowed_license ({raw_license})"
+    return True, norm, "ok"
+
+
+def check_robots_allowed(url, ua=UA):
+    """Tôn trọng robots.txt; trả về (allowed, host). Nếu bị cấm ghi nhận để đưa vào blocked_sources."""
+    parsed = urllib.parse.urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return False, ""
+    idx = A.index()
+    blocked = ((idx.get("policy") or {}).get("blocked_sources") or {})
+    if any(b in host for b in blocked):
+        return False, host
+    rp = urllib.robotparser.RobotFileParser()
+    robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    try:
+        req = urllib.request.Request(robots_url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            lines = r.read().decode("utf-8", "replace").splitlines()
+        rp.parse(lines)
+        return rp.can_fetch(ua, url), host
+    except Exception:  # noqa: BLE001
+        return True, host
+
+
+def record_blocked_source(host, reason):
+    idx = load_json(A.INDEX, {}) or {}
+    pol = idx.setdefault("policy", {})
+    bs = pol.setdefault("blocked_sources", {})
+    if host and host not in bs:
+        bs[host] = reason
+        save_json(A.INDEX, idx)
+
+
+def _http_json(url, headers=None, timeout=30):
+    ok, host = check_robots_allowed(url)
+    if not ok:
+        record_blocked_source(host, f"robots.txt disallowed ({time.strftime('%Y-%m-%d')})")
+        raise StudioError(f"Nguồn {host} chặn tải tự động theo robots.txt — đã dừng và ghi vào blocked_sources.")
+    hdrs = {"User-Agent": UA, **(headers or {})}
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _http_bytes(url, headers=None, timeout=60):
+    ok, host = check_robots_allowed(url)
+    if not ok:
+        record_blocked_source(host, f"robots.txt disallowed ({time.strftime('%Y-%m-%d')})")
+        raise StudioError(f"Nguồn {host} chặn tải tự động theo robots.txt.")
+    hdrs = {"User-Agent": UA, **(headers or {})}
+    req = urllib.request.Request(url, headers=hdrs)
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def _safe_slug(name):
+    s = re.sub(r"[^a-z0-9]+", "-", str(name or "").lower()).strip("-")
+    return s or "asset"
+
+
+def ingest_mixamo_local(limit=20):
+    """Quét assets/lib/mixamo/ (gitignore), chuyển FBX/GLB sang GLB chuẩn và ghi chỉ mục (KHÔNG có URL tải)."""
+    os.makedirs(MIXAMO_DIR, exist_ok=True)
+    found = []
+    rejected = []
+    for root_d, _, files in os.walk(MIXAMO_DIR):
+        for fn in sorted(files):
+            if os.path.splitext(fn)[1].lower() in (".fbx", ".glb", ".gltf"):
+                found.append(os.path.join(root_d, fn))
+            if len(found) >= limit:
+                break
+    out_dir = os.path.join(A.LIB3D, "mixamo")
+    os.makedirs(out_dir, exist_ok=True)
+    added = []
+    for src in found[:limit]:
+        slug = "mixamo-" + _safe_slug(os.path.splitext(os.path.basename(src))[0])
+        dst = os.path.join(out_dir, f"{slug}.glb")
+        norm = asset_norm.normalize_to_glb(src, dst, name=slug)
+        if not norm["ok"]:
+            rejected.append({"name": slug, "reason": norm["reject_reason"]})
+            continue
+        added.append({
+            "name": slug,
+            "pack": "mixamo",
+            "file": A.rel(dst),
+            "license": "Mixamo",
+            "no_redistribute": True,
+            "look": "pbr",
+            "group": "person",
+            "author": "Adobe Mixamo (user local import)",
+            "attribution": SOURCE_META["mixamo"]["attribution"],
+            "dims": norm["dims"],
+            "tris": norm["tris"],
+            "bbox": norm["bbox"],
+            "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 1.72, 3),
+            "keywords": [_safe_slug(os.path.splitext(os.path.basename(src))[0]), "human", "character", "mixamo"],
+            "tags": ["person", "animated"],
+            "sha256": A.sha256_file(dst),
+        })
+    if added:
+        _upsert_index("mixamo", SOURCE_META["mixamo"], added)
+    return {"source": "mixamo", "ingested": len(added), "rejected": rejected, "items": added}
+
+
+def ingest_local_zip(zip_path, source_name="local", look="lowpoly", limit=20):
+    """Nhập gói zip người dùng tự tải (vd Kenney/Quaternius) — kiểm chặt giấy phép bên trong zip."""
+    if not os.path.isfile(zip_path):
+        raise StudioError(f"Không thấy file zip: {zip_path}")
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        names = zf.namelist()
+        lic_files = [n for n in names if any(k in os.path.basename(n).lower() for k in ("license", "licence", "readme"))]
+        lic_txt = "\n".join(zf.read(n).decode("utf-8", "ignore") for n in lic_files[:4])
+        # Tự phát hiện giấy phép trong văn bản zip
+        detected = ""
+        low = lic_txt.lower()
+        if "qal" in low or "quaternius asset license" in low:
+            detected = "QAL"
+        elif "cc-by-sa" in low or "sharealike" in low:
+            detected = "CC-BY-SA"
+        elif "cc-by-nc" in low or "noncommercial" in low:
+            detected = "CC-BY-NC"
+        elif "cc0" in low or "public domain" in low:
+            detected = "CC0-1.0"
+        elif "cc-by" in low or "cc by" in low or "attribution 4.0" in low:
+            detected = "CC-BY-4.0"
+        elif "mit license" in low:
+            detected = "MIT"
+        ok, norm_lic, reason = validate_license(detected, lic_txt)
+        if not ok:
+            return {
+                "source": source_name,
+                "ingested": 0,
+                "rejected": [{"name": os.path.basename(zip_path), "reason": reason}],
+                "items": [],
+            }
+        out_dir = os.path.join(A.LIB3D, _safe_slug(source_name))
+        os.makedirs(out_dir, exist_ok=True)
+        model_files = [n for n in names if os.path.splitext(n)[1].lower() in (".glb", ".gltf", ".obj")][:limit]
+        added, rejected = [], []
+        for mf in model_files:
+            base = os.path.basename(mf)
+            slug = f"{_safe_slug(source_name)}-{_safe_slug(os.path.splitext(base)[0])}"
+            raw_p = os.path.join(out_dir, base)
+            with open(raw_p, "wb") as fh:
+                fh.write(zf.read(mf))
+            dst_glb = os.path.join(out_dir, f"{slug}.glb")
+            norm = asset_norm.normalize_to_glb(raw_p, dst_glb, name=slug)
+            if not norm["ok"]:
+                rejected.append({"name": slug, "reason": norm["reject_reason"]})
+                continue
+            added.append({
+                "name": slug,
+                "pack": _safe_slug(source_name),
+                "file": A.rel(dst_glb),
+                "license": norm_lic,
+                "look": look,
+                "group": "prop",
+                "author": source_name,
+                "attribution": f"{source_name} ({norm_lic})",
+                "dims": norm["dims"],
+                "tris": norm["tris"],
+                "bbox": norm["bbox"],
+                "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.5, 3),
+                "keywords": A.tokens(slug),
+                "tags": [look],
+                "sha256": A.sha256_file(dst_glb),
+            })
+        if added:
+            meta = {"title": source_name, "license": norm_lic, "look": look, "attribution": f"{source_name} ({norm_lic})"}
+            _upsert_index(_safe_slug(source_name), meta, added)
+        return {"source": source_name, "ingested": len(added), "rejected": rejected, "items": added}
+
+
+def ingest_remote(source, query=None, limit=20):
+    """Nạp mẫu từ nguồn từ xa (polyhaven | smithsonian | gso | sketchfab | bodyparts3d)."""
+    src = str(source or "").lower()
+    if src == "mixamo":
+        return ingest_mixamo_local(limit=limit)
+    if src not in SOURCE_META:
+        raise StudioError(f"Nguồn không hỗ trợ: {source} (có: {', '.join(sorted(SOURCE_META))}).")
+
+    limit = max(1, min(int(limit or 20), 200))
+    out_dir = os.path.join(A.LIB3D, src)
+    os.makedirs(out_dir, exist_ok=True)
+    added, rejected = [], []
+
+    if src == "polyhaven":
+        catalog = _http_json(SOURCE_META["polyhaven"]["api_url"])
+        keys = sorted(catalog.keys())
+        if query:
+            ql = query.lower()
+            keys = [k for k in keys if ql in k.lower() or ql in " ".join(catalog[k].get("tags") or []).lower()]
+        for aid in keys[:limit]:
+            info = catalog[aid]
+            f_data = _http_json(f"https://api.polyhaven.com/files/{aid}")
+            gltf_sec = ((f_data.get("gltf") or {}).get("1k") or (f_data.get("gltf") or {}).get("2k") or {}).get("gltf")
+            if not gltf_sec or not gltf_sec.get("url"):
+                rejected.append({"name": aid, "reason": "no_gltf_url"})
+                continue
+            url = gltf_sec["url"]
+            sub_dir = os.path.join(out_dir, aid)
+            os.makedirs(sub_dir, exist_ok=True)
+            dst_gltf = os.path.join(sub_dir, os.path.basename(urllib.parse.urlparse(url).path))
+            if not os.path.isfile(dst_gltf):
+                with open(dst_gltf, "wb") as fh:
+                    fh.write(_http_bytes(url))
+            for rel_u, meta_u in (gltf_sec.get("include") or {}).items():
+                inc_p = os.path.join(sub_dir, rel_u.replace("/", os.sep))
+                os.makedirs(os.path.dirname(inc_p), exist_ok=True)
+                if not os.path.isfile(inc_p) and meta_u.get("url"):
+                    with open(inc_p, "wb") as fh:
+                        fh.write(_http_bytes(meta_u["url"]))
+            norm = asset_norm.normalize_to_glb(dst_gltf, dst_gltf, name=aid, compress=False)
+            if not norm["ok"]:
+                rejected.append({"name": aid, "reason": norm["reject_reason"]})
+                continue
+            slug = _safe_slug(aid)
+            added.append({
+                "name": slug,
+                "pack": "polyhaven",
+                "file": A.rel(dst_gltf),
+                "url": url,
+                "license": "CC0-1.0",
+                "look": "pbr",
+                "group": (info.get("categories") or ["prop"])[0],
+                "author": ", ".join((info.get("authors") or {}).keys()) or "Poly Haven",
+                "attribution": SOURCE_META["polyhaven"]["attribution"],
+                "dims": norm["dims"],
+                "tris": norm["tris"],
+                "bbox": norm["bbox"],
+                "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.5, 3),
+                "keywords": list(dict.fromkeys(A.tokens(aid) + [str(t).lower() for t in (info.get("tags") or [])])),
+                "tags": [str(c).lower() for c in (info.get("categories") or ["pbr"])],
+                "render": norm["render"],
+                "sha256": A.sha256_file(dst_gltf),
+            })
+        if added:
+            _upsert_index("polyhaven", SOURCE_META["polyhaven"], added)
+        return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
+
+    if src == "sketchfab":
+        token = os.environ.get("SKETCHFAB_API_TOKEN", "").strip()
+        if not token:
+            raise StudioError("Thiếu SKETCHFAB_API_TOKEN trong môi trường — tạo token tại sketchfab.com/settings/password.")
+        q = urllib.parse.quote(query or "science")
+        url = (
+            "https://api.sketchfab.com/v3/search?type=models&downloadable=true"
+            f"&licenses=cc0,by&q={q}&count={min(limit, 24)}"
+        )
+        hdrs = {"Authorization": f"Token {token}"}
+        res = _http_json(url, headers=hdrs)
+        for it in (res.get("results") or [])[:limit]:
+            lic_slug = (it.get("license") or {}).get("slug") or ""
+            ok, norm_lic, reason = validate_license(lic_slug)
+            if not ok:
+                rejected.append({"name": it.get("name") or it.get("uid"), "reason": reason})
+                continue
+            uid = it.get("uid")
+            dl = _http_json(f"https://api.sketchfab.com/v3/models/{uid}/download", headers=hdrs)
+            glb_url = (dl.get("glb") or {}).get("url")
+            if not glb_url:
+                rejected.append({"name": uid, "reason": "no_glb_download"})
+                continue
+            slug = "sf-" + _safe_slug(it.get("name") or uid)
+            dst = os.path.join(out_dir, f"{slug}.glb")
+            with open(dst, "wb") as fh:
+                fh.write(_http_bytes(glb_url))
+            norm = asset_norm.normalize_to_glb(dst, dst, name=slug)
+            if not norm["ok"]:
+                rejected.append({"name": slug, "reason": norm["reject_reason"]})
+                continue
+            author = (it.get("user") or {}).get("displayName") or "Sketchfab Creator"
+            added.append({
+                "name": slug,
+                "pack": "sketchfab",
+                "file": A.rel(dst),
+                "url": it.get("viewerUrl") or "",
+                "license": norm_lic,
+                "look": "pbr",
+                "group": "prop",
+                "author": author,
+                "attribution": f'"{it.get("name", slug)}" by {author} ({norm_lic}, Sketchfab)',
+                "dims": norm["dims"],
+                "tris": norm["tris"],
+                "bbox": norm["bbox"],
+                "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.5, 3),
+                "keywords": A.tokens(it.get("name") or slug),
+                "tags": ["sketchfab", "pbr"],
+                "render": norm["render"],
+                "sha256": A.sha256_file(dst),
+            })
+        if added:
+            _upsert_index("sketchfab", SOURCE_META["sketchfab"], added)
+        return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
+
+    if src == "gso":
+        q_str = f"?q={urllib.parse.quote(query)}" if query else ""
+        url = f"{SOURCE_META['gso']['api_url']}{q_str}"
+        items = _http_json(url)
+        for it in (items if isinstance(items, list) else [])[:limit]:
+            mname = it.get("name") or ""
+            lic = it.get("license_name") or "CC-BY-4.0"
+            ok, norm_lic, reason = validate_license(lic)
+            if not ok:
+                rejected.append({"name": mname, "reason": reason})
+                continue
+            slug = "gso-" + _safe_slug(mname)
+            dl_url = f"https://fuel.gazebosim.org/1.0/GoogleResearch/models/{urllib.parse.quote(mname)}/tip/{urllib.parse.quote(mname)}.zip"
+            zpath = os.path.join(out_dir, f"{slug}.zip")
+            try:
+                with open(zpath, "wb") as fh:
+                    fh.write(_http_bytes(dl_url))
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    obj_name = next((n for n in zf.namelist() if n.lower().endswith(".obj")), None)
+                    if not obj_name:
+                        rejected.append({"name": slug, "reason": "no_obj_in_zip"})
+                        continue
+                    sub = os.path.join(out_dir, slug)
+                    os.makedirs(sub, exist_ok=True)
+                    zf.extractall(sub)
+                    src_obj = os.path.join(sub, obj_name)
+                    dst_glb = os.path.join(sub, f"{slug}.glb")
+                    norm = asset_norm.normalize_to_glb(src_obj, dst_glb, name=slug)
+                    if not norm["ok"]:
+                        rejected.append({"name": slug, "reason": norm["reject_reason"]})
+                        continue
+                    added.append({
+                        "name": slug,
+                        "pack": "gso",
+                        "file": A.rel(dst_glb),
+                        "url": dl_url,
+                        "license": norm_lic,
+                        "look": "pbr",
+                        "group": "prop",
+                        "author": "Google Research",
+                        "attribution": SOURCE_META["gso"]["attribution"],
+                        "dims": norm["dims"],
+                        "tris": norm["tris"],
+                        "bbox": norm["bbox"],
+                        "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.25, 3),
+                        "keywords": A.tokens(mname),
+                        "tags": ["gso", "pbr"],
+                        "render": norm["render"],
+                        "sha256": A.sha256_file(dst_glb),
+                    })
+            except Exception as ex:  # noqa: BLE001
+                rejected.append({"name": slug, "reason": str(ex)[:100]})
+            finally:
+                if os.path.exists(zpath):
+                    os.remove(zpath)
+        if added:
+            _upsert_index("gso", SOURCE_META["gso"], added)
+        return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
+
+    if src in ("smithsonian", "bodyparts3d"):
+        # Hỗ trợ chế độ danh sách URL / gói tải cục bộ qua --local hoặc API Smithsonian Open Access
+        if src == "smithsonian":
+            q = urllib.parse.quote(query or "skeleton")
+            url = f"https://api.si.edu/openaccess/api/v1.0/search?q={q}+AND+online_media_type:3D+Models&rows={limit}"
+            api_key = os.environ.get("SI_API_KEY", "").strip()
+            if api_key:
+                url += f"&api_key={api_key}"
+            try:
+                data = _http_json(url)
+                rows = ((data.get("response") or {}).get("rows") or [])[:limit]
+            except Exception as ex:  # noqa: BLE001
+                return {"source": src, "ingested": 0, "rejected": [{"name": src, "reason": str(ex)[:120]}], "items": []}
+            for r in rows:
+                title = r.get("title") or r.get("id") or "si-item"
+                slug = "si-" + _safe_slug(title)[:42]
+                rejected.append({"name": slug, "reason": "metadata_only_needs_glb_resource"})
+            return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
+        # bodyparts3d: người dùng tải gói OBJ từ lifesciencedb.jp/bp3d/ rồi nạp qua --local <zip>
+        return {
+            "source": "bodyparts3d",
+            "ingested": 0,
+            "rejected": [{"name": "bodyparts3d", "reason": "use --local <bp3d_obj.zip> (CC-BY-4.0)"}],
+            "items": [],
+        }
+
+    return {"source": src, "ingested": 0, "rejected": rejected, "items": added}
+
+
+def _upsert_index(pack_id, pack_meta, items):
+    idx = load_json(A.INDEX, {}) or {}
+    packs = idx.setdefault("packs", {})
+    if pack_id not in packs:
+        packs[pack_id] = {
+            "title": pack_meta.get("title", pack_id),
+            "license": pack_meta.get("license", "CC0-1.0"),
+            "look": pack_meta.get("look", "pbr"),
+            "attribution": pack_meta.get("attribution", ""),
+            "no_redistribute": bool(pack_meta.get("no_redistribute", False)),
+            "checked": time.strftime("%Y-%m-%d"),
+            "page": pack_meta.get("api_url", ""),
+        }
+    models = idx.setdefault("models", {})
+    for it in items:
+        nm = it["name"]
+        models[nm] = {k: v for k, v in it.items() if k != "name"}
+    save_json(A.INDEX, idx)
+    semantic_index.build_index(models, packs)
+
+
+def generate_3d_asset(prompt, slug, provider=None, budget_usd=None, cost_estimate_usd=0.25):
+    """Tạo model 3D mới khi kho không có (cờ asset_generate, mặc định false, trần ngân sách mặc định 0)."""
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    if not ms.get("asset_generate", False):
+        return {"ok": False, "reason": "flag_asset_generate_disabled"}
+    cfg = (A.index().get("generate") or {})
+    prov = str(provider or cfg.get("provider") or "meshy").lower()
+    if prov in set(cfg.get("rejected_providers") or ["hunyuan3d"]):
+        return {"ok": False, "reason": f"provider_disallowed ({prov})"}
+    cap = float(cfg.get("max_usd_per_video", 0.0) if budget_usd is None else budget_usd)
+    if cap <= 0.0 or float(cost_estimate_usd) > cap:
+        return {"ok": False, "reason": f"budget_exceeded (need ${cost_estimate_usd:.2f} > cap ${cap:.2f})"}
+    if prov == "meshy":
+        if not os.environ.get("MESHY_API_KEY"):
+            return {"ok": False, "reason": "missing_MESHY_API_KEY"}
+        # API thật chỉ gọi khi có key + ngân sách; ghi rõ giấy phép đầu ra (paid=owner, free=CC-BY-4.0) và chờ approve (B9)
+        paid = os.environ.get("MESHY_TIER", "free").lower() == "paid"
+        out_lic = "Commercial-Owned" if paid else "CC-BY-4.0"
+        return {
+            "ok": False,
+            "reason": "ready_for_api_call_pending_approve",
+            "provider": "meshy",
+            "output_license": out_lic,
+            "status": "pending_approve",
+            "prompt": prompt,
+            "slug": slug,
+        }
+    if prov == "trellis2":
+        return {
+            "ok": False,
+            "reason": "local_gpu_24gb_required",
+            "provider": "trellis2",
+            "output_license": "MIT",
+            "status": "pending_approve",
+        }
+    return {"ok": False, "reason": f"unknown_provider ({prov})"}

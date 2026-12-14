@@ -8,7 +8,9 @@
       "ISC",
       "BSD-2-Clause",
       "BSD-3-Clause",
-      "Apache-2.0"
+      "Apache-2.0",
+      "CC-BY-4.0",
+      "Mixamo"
     ],
     "_doc": "Chỉ tự dùng giấy phép trong allowed. CC-BY chỉ khi ghi công đủ (CREDITS + rights/ledger.json) — hiện KHÔNG có gói CC-BY nào. Không NC/ND/không rõ.",
     "blocked_sources": {
@@ -17,7 +19,29 @@
       "opengameart.org": "robots.txt chặn mọi tác tử AI (Claude-User, Claude-Code, ClaudeBot…: Disallow /) → không dùng.",
       "itch.io": "robots.txt: Disallow /*/download/ → không tải tự động (KayKit lấy từ GitHub chính chủ thay thế).",
       "KhronosGroup/glTF-Sample-Assets": "có vài mẫu CC0 nhưng 4–12 MB/mẫu PBR (Fox: rig/animation CC-BY-4.0) → không đưa vào kho."
-    }
+    },
+    "license_rules": {
+      "CC-BY-4.0": {
+        "require_attribution": true,
+        "credits_and_ledger": true
+      },
+      "Mixamo": {
+        "no_redistribute": true,
+        "local_only": true,
+        "video_use_only": true
+      }
+    },
+    "rejected_licenses": [
+      "NC",
+      "ND",
+      "SA",
+      "CC-BY-SA",
+      "CC-BY-NC",
+      "CC-BY-ND",
+      "QAL",
+      "UNKNOWN",
+      ""
+    ]
   },
   "render": {
     "_doc": "Mặc định đổi màu mô hình theo palette style (engines/three/models.js): colors palette | keep | <vai màu>; mix = kéo sắc độ (a,b OKLab) về màu style gần nhất, mix_l = kéo độ sáng; prop ghi đè được (colors, mix, mix_l, color).",
@@ -34730,5 +34754,22 @@
     "models": 479,
     "animated": 10,
     "bytes": 68393352
+  },
+  "semantic": {
+    "threshold": 0.3,
+    "index_dir": "assets/lib/3d/_index",
+    "thumbs_dir": "assets/lib/3d/_thumbs"
+  },
+  "generate": {
+    "provider": "meshy",
+    "max_usd_per_video": 0.0,
+    "allowed_providers": [
+      "meshy",
+      "trellis2"
+    ],
+    "rejected_providers": [
+      "hunyuan3d"
+    ],
+    "require_approve": true
   }
 }

@@ -31,6 +31,11 @@
   "inside_view": true,
   "visual_fix_a": false,
   "body_bright": false,
+  "asset_ingest": false,
+  "semantic_lookup": false,
+  "asset_generate": false,
+  "scene_manifest": false,
+  "manifest_review": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

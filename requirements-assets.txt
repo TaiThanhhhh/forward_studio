@@ -1,0 +1,8 @@
+# Thư viện tuỳ chọn cho nạp, chuẩn hoá và tìm theo nghĩa kho tài sản 3D (PHẦN B0 / F1).
+# Tách riêng khỏi requirements.txt để bản cài lõi giữ gọn nhẹ.
+# Cài khi cần nạp/chuẩn hoá kho 3D cục bộ: pip install -r requirements-assets.txt
+trimesh>=4.4.0
+numpy>=1.26.0
+Pillow>=10.0.0
+open-clip-torch>=2.24.0
+# Tuỳ chọn nén meshopt/Draco (Node CLI): npm i -g @gltf-transform/cli

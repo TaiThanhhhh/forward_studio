@@ -75,6 +75,10 @@ def post_md(proj, sb, verdict=None):
     block = facts.description_block(sb)
     if block and "source" not in desc.lower():
         desc = (desc + "\n\n" + block).strip()
+    from .. import assets3d as _a3d  # noqa: PLC0415
+    cred_line = _a3d.cc_by_credits_block(sb)
+    if cred_line and cred_line.lower() not in desc.lower():
+        desc = (desc + "\n\n" + cred_line).strip()
     alt = seo.altered_content(sb)
     title = (yt.get("base_titles") or [sb.get("title") or sb.get("topic") or ""])[0]
     L = [f"# {title}", "",

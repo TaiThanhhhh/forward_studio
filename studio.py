@@ -621,6 +621,24 @@ def run_assets(argv):
     if sub == "fetch":
         args = ["svg"] + [a for a in rest if a != "svg"] if "svg" in rest else rest
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_fetch.py"), *args])
+    if sub == "ingest":
+        from vidlib.core import asset_ingest  # noqa: PLC0415
+
+        ap = argparse.ArgumentParser(prog="studio.py assets ingest")
+        ap.add_argument("source", help="polyhaven | smithsonian | gso | sketchfab | bodyparts3d | mixamo | local")
+        ap.add_argument("--query", default=None)
+        ap.add_argument("--limit", type=int, default=20)
+        ap.add_argument("--local", dest="local_zip", default=None)
+        ap.add_argument("--look", default="lowpoly")
+        a = ap.parse_args(rest)
+        if a.local_zip:
+            res = asset_ingest.ingest_local_zip(a.local_zip, source_name=a.source, look=a.look, limit=a.limit)
+        else:
+            res = asset_ingest.ingest_remote(a.source, query=a.query, limit=a.limit)
+        print(f"✔ ingest {res['source']}: nạp {res['ingested']} model · từ chối {len(res['rejected'])}")
+        for rej in res["rejected"][:10]:
+            print(f"  ✖ {rej['name']}: {rej['reason']}")
+        return 0
     if sub == "sheet":
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_sheet.py"), *rest])
     if sub == "check":
