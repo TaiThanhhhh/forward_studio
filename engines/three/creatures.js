@@ -1256,6 +1256,41 @@ export function creature(ctx, p = {}) {
     hand_r: mkSlot(handRParent, 'hand_r', [0, -0.20, 0.04]),
   };
 
+  // PHẦN D2: đặt tên xương chuẩn Mixamo cho người 3D để retargetClip chạy trực tiếp trên người dựng thuộc tính
+  if (S.kind === 'human' || S.kind === 'biped') {
+    const hipNode = J.body || J.hips || g;
+    if (hipNode) hipNode.name = 'mixamorigHips';
+    if (J.torso) J.torso.name = 'mixamorigSpine';
+    if (J.headPivot) J.headPivot.name = 'mixamorigHead';
+    if (J.arms && J.arms[0]) {
+      if (J.arms[0].sh) J.arms[0].sh.name = 'mixamorigLeftArm';
+      if (J.arms[0].el) J.arms[0].el.name = 'mixamorigLeftForeArm';
+    }
+    if (J.arms && J.arms[1]) {
+      if (J.arms[1].sh) J.arms[1].sh.name = 'mixamorigRightArm';
+      if (J.arms[1].el) J.arms[1].el.name = 'mixamorigRightForeArm';
+    }
+    if (J.legs && J.legs[0]) {
+      if (J.legs[0].hip) J.legs[0].hip.name = 'mixamorigLeftUpLeg';
+      if (J.legs[0].kn) J.legs[0].kn.name = 'mixamorigLeftLeg';
+    }
+    if (J.legs && J.legs[1]) {
+      if (J.legs[1].hip) J.legs[1].hip.name = 'mixamorigRightUpLeg';
+      if (J.legs[1].kn) J.legs[1].kn.name = 'mixamorigRightLeg';
+    }
+  }
+  const retargetMixamoClip = (srcClip, skeletonUtils, opts = {}) => {
+    if (!srcClip) return null;
+    if (skeletonUtils && typeof skeletonUtils.retargetClip === 'function') {
+      try {
+        return skeletonUtils.retargetClip(g, opts.sourceRoot || g, srcClip, { hip: 'mixamorigHips', ...opts });
+      } catch (_) {
+        return srcClip;
+      }
+    }
+    return srcClip;
+  };
+
   return {
     g, update, bind, species: sp, S, footprint,
     approxSpecies: Boolean(approxInfo),
@@ -1263,5 +1298,6 @@ export function creature(ctx, p = {}) {
     set: { expr: (v) => { cur.expr = v; }, look: (v) => { cur.look = v; }, pose: (v) => { cur.pose = v; }, heat: applyHeat },
     joints: J,
     slots: J.slots,
+    retargetMixamoClip,
   };
 }
