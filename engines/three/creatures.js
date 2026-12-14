@@ -5,6 +5,7 @@
 // Chạy trong mọi look3d: khối chính qua ctx.THREE (facet của look) + ctx.toon (chất liệu của look); texture qua ctx.lookTex.
 // Python đọc SPECIES/ALIASES/GAITS/EXPRS/HAIRS ở đây để kiểm storyboard (engines/adapter.py → creature_vocab).
 import * as THREE from '../../vendor/three/three.module.js';
+import { applyOutfit, approximateSpeciesPlan } from './outfit.js';
 
 export const GAITS = ['idle', 'walk', 'trot', 'run', 'sniff', 'sit', 'jump', 'hop', 'wag', 'eat', 'sleep', 'fall', 'swim'];
 export const EXPRS = ['neutral', 'happy', 'shock', 'sad', 'angry', 'sleepy', 'sniff', 'love', 'wink'];
@@ -371,15 +372,36 @@ const ROLE_DEFAULT = { belly: 'body', snout: 'body', ear: 'body', paw: 'body', t
  * → {g, update(f, env), bind(keys, poseFn), set, species, S}
  */
 export function creature(ctx, p = {}) {
-  const sp = SPECIES[p.species] ? p.species : SPECIES[ALIASES[p.species]] ? ALIASES[p.species] : 'dog';
-  const S = { hind: 1, hs: [1, 1, 1], neck: [0.05, 0.6], snout: ['none'], ears: ['none'], tail: ['none'], extras: [], ...SPECIES[sp] };
+  const reqSp = String(p.species || '').trim();
+  let sp = SPECIES[reqSp] ? reqSp : SPECIES[ALIASES[reqSp]] ? ALIASES[reqSp] : null;
+  let approxInfo = null;
+  let baseSpec;
+  if (sp) {
+    baseSpec = SPECIES[sp];
+  } else if (reqSp) {
+    approxInfo = approximateSpeciesPlan(reqSp, (ctx && ctx.job && ctx.job.outfit_kit) || {});
+    sp = reqSp.toLowerCase();
+    baseSpec = approxInfo.spec;
+  } else {
+    sp = 'dog';
+    baseSpec = SPECIES.dog;
+  }
+  const S = { hind: 1, hs: [1, 1, 1], neck: [0.05, 0.6], snout: ['none'], ears: ['none'], tail: ['none'], extras: [], ...baseSpec };
   const LK = ctx.look3d || {}, FPS = ctx.fps || 30, N = ctx.N || 1;
   const worldCfg = (ctx.job && ctx.job.world) || {}, wCol = worldCfg.colors || {};
   const isRetroLook = LK.kind === 'retro90' || LK.kind === 'psx' || LK.mat === 'gouraud';
   const charStyle = worldCfg.character_style || (isRetroLook ? 'cartoon' : 'editorial');
   const isEditorial = charStyle === 'editorial' && !isRetroLook;
   if (isEditorial && sp === 'adult') S.head = S.head * 0.94;
-  const seed = p.seed ?? ((Object.keys(SPECIES).indexOf(sp) + 1) * 7 + Math.round(((p.at || [0])[0] || 0) * 13));
+  const hashStr = (s) => {
+    let h = 2166136261;
+    for (const ch of String(s || '')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return (Math.abs(h) % 999983) + 1;
+  };
+  const useIdSeed = Boolean(p.id && ((ctx && ctx.job && ctx.job.scene_manifest) || p.manifest_id));
+  const seed = p.seed ?? (useIdSeed
+    ? hashStr(p.manifest_id || p.id)
+    : ((Object.keys(SPECIES).indexOf(sp) + 1) * 7 + Math.round(((p.at || [0])[0] || 0) * 13)));
   const plainOnly = LK.mat === 'wire' || LK.mat === 'xray';
   // ---- màu theo vai: prop.color (chuỗi = thân; object = từng vai) > editorial world.colors > style world.colors > TONES
   const edOverrides = {};
@@ -635,6 +657,8 @@ export function creature(ctx, p = {}) {
     buildBiped();
   } else if (S.kind === 'bird') {
     buildBird();
+  } else if (S.kind === 'insect') {
+    buildInsect();
   } else {
     buildFish();
   }
@@ -700,99 +724,9 @@ export function creature(ctx, p = {}) {
       sph(legR * 1.15, knee, human ? col.shoes : col.paw, 0, -lo - legR * 0.1, legR * 0.6, [1, 0.6, 1.7]);
       J.legs.push({ hip, knee, k });
     }
-    // VIỆC 9 (cast_match): trang phục, mũ, dải phản quang, ủng & đạo cụ theo vai nghề (`role`, `era`)
-    if (human && p.role) {
-      const ROLE_STYLES = {
-        firefighter: { hat: 'fire_helmet', shirt: '#1c222d', pants: '#161b24', boots: '#0e1015', stripe: '#f2a33a', prop: 'lantern' },
-        police:      { hat: 'police_cap', shirt: '#1d2d4a', pants: '#162238', boots: '#111318', stripe: '#d8c47a', prop: 'flashlight' },
-        doctor:      { hat: 'none', shirt: '#e8ecf2', pants: '#2a3b4c', boots: '#1d222b', stripe: '#4ea8de', prop: 'clipboard' },
-        nurse:       { hat: 'none', shirt: '#4a8eb8', pants: '#356c8f', boots: '#e2e6ec', stripe: '#ffffff', prop: 'clipboard' },
-        scientist:   { hat: 'none', shirt: '#eceff4', pants: '#2d333d', boots: '#1c2026', stripe: '#9fb4ff', prop: 'clipboard' },
-        worker:      { hat: 'hard_hat', shirt: '#c97a2b', pants: '#28303d', boots: '#2a1e16', stripe: '#f4d35e', prop: 'wrench' },
-        chef:        { hat: 'chef_hat', shirt: '#f4f4f2', pants: '#222429', boots: '#14161a', stripe: '#d94e4e', prop: 'none' },
-        astronaut:   { hat: 'visor_helmet', shirt: '#edf0f5', pants: '#dfe4ec', boots: '#333942', stripe: '#e05a3a', prop: 'none' },
-        soldier:     { hat: 'combat_helmet', shirt: '#3f4a36', pants: '#333d2b', boots: '#1a1714', stripe: '#73825e', prop: 'none' },
-        pilot:       { hat: 'pilot_cap', shirt: '#1c2436', pants: '#161d2b', boots: '#111318', stripe: '#e0b84c', prop: 'clipboard' },
-        farmer:      { hat: 'straw_hat', shirt: '#6e4b32', pants: '#2c4866', boots: '#2d1f15', stripe: '#a67c52', prop: 'none' },
-        reporter:    { hat: 'none', shirt: '#35445c', pants: '#222936', boots: '#181a20', stripe: '#e8523a', prop: 'mic' },
-        student:     { hat: 'cap', shirt: '#3c5a82', pants: '#26303d', boots: '#20242b', stripe: '#dce3f0', prop: 'book' },
-        elder:       { hat: 'none', shirt: '#5c534a', pants: '#383430', boots: '#211d19', stripe: '#c8bfb2', prop: 'cane' },
-      };
-      const rs = ROLE_STYLES[String(p.role).toLowerCase()];
-      if (rs) {
-        const isOldEra = p.era && String(p.era).startsWith('190');
-        const coatCol = isOldEra && p.role === 'firefighter' ? '#2b1d1a' : rs.shirt;
-        const stripeCol = isOldEra && p.role === 'firefighter' ? '#d49b4b' : rs.stripe;
-        if (J.body && J.body.material && J.body.material.color) J.body.material.color.set(coatCol);
-        // Tay áo & quần đồng bộ màu đồng phục theo vai
-        const longSleeve = ['firefighter', 'police', 'doctor', 'scientist', 'astronaut', 'soldier', 'pilot', 'chef', 'reporter', 'elder'].includes(String(p.role).toLowerCase());
-        for (const arm of J.arms) {
-          if (arm.sh && arm.sh.children[0] && arm.sh.children[0].isMesh) arm.sh.children[0].material = M(coatCol);
-          if (longSleeve && arm.el && arm.el.children[0] && arm.el.children[0].isMesh) arm.el.children[0].material = M(coatCol);
-        }
-        for (const lg of J.legs) {
-          if (lg.hip && lg.hip.children[0] && lg.hip.children[0].isMesh) lg.hip.children[0].material = M(rs.pants);
-          if (lg.knee && lg.knee.children[0] && lg.knee.children[0].isMesh) lg.knee.children[0].material = M(rs.pants);
-        }
-        // Dải phản quang / đai áo quanh thân
-        if (p.role === 'firefighter' || p.role === 'worker' || p.role === 'police' || p.role === 'astronaut') {
-          for (const sy of [torsoL * 0.25, torsoL * 0.62]) {
-            const band = add(new TH.CylinderGeometry(R * 1.12, R * 1.12, torsoL * 0.08, seg), M(stripeCol), J.torso, 0, sy, 0);
-            band.scale.x = isEditorial && sp === 'adult' ? 1.08 : 1.15;
-          }
-        }
-        // Ủng cao cổ
-        for (const lg of J.legs) {
-          add(new TH.CylinderGeometry(legR * 0.96, legR * 1.06, L * 0.34, Math.max(6, seg)), M(rs.boots), lg.knee, 0, -L * 0.32, 0);
-        }
-        // Mũ bảo hộ / mũ nghề trên đầu
-        const hr = S.head;
-        if (rs.hat === 'fire_helmet') {
-          const hCol = isOldEra ? '#261a14' : '#b8241d';
-          sph(hr * 1.08, J.headPivot, hCol, 0, hr * 0.35, 0, [1.06, 0.72, 1.16]);
-          // Vành mũ cứu hoả rộng phía sau + khiên đồng phía trước
-          const brim = add(new TH.CylinderGeometry(hr * 1.38, hr * 1.44, hr * 0.14, seg), M(hCol), J.headPivot, 0, hr * 0.18, -hr * 0.18);
-          brim.rotation.x = 0.12;
-          add(new TH.BoxGeometry(hr * 0.48, hr * 0.56, hr * 0.12), M('#e0b44c'), J.headPivot, 0, hr * 0.48, hr * 0.96);
-        } else if (rs.hat === 'hard_hat') {
-          sph(hr * 1.08, J.headPivot, '#f2b705', 0, hr * 0.36, 0, [1.04, 0.7, 1.08]);
-          add(new TH.CylinderGeometry(hr * 1.24, hr * 1.28, hr * 0.1, seg), M('#f2b705'), J.headPivot, 0, hr * 0.2, hr * 0.08);
-        } else if (rs.hat === 'police_cap' || rs.hat === 'pilot_cap' || rs.hat === 'cap') {
-          const cCol = rs.hat === 'cap' ? '#2c4266' : '#182236';
-          add(new TH.CylinderGeometry(hr * 1.08, hr * 0.98, hr * 0.45, seg), M(cCol), J.headPivot, 0, hr * 0.55, 0);
-          add(new TH.BoxGeometry(hr * 1.15, hr * 0.08, hr * 0.75), M('#111318'), J.headPivot, 0, hr * 0.34, hr * 0.75);
-        } else if (rs.hat === 'chef_hat') {
-          add(new TH.CylinderGeometry(hr * 0.96, hr * 0.92, hr * 0.7, seg), M('#f5f5f2'), J.headPivot, 0, hr * 0.72, 0);
-          sph(hr * 1.02, J.headPivot, '#f5f5f2', 0, hr * 1.05, 0, [1.05, 0.65, 1.05]);
-        } else if (rs.hat === 'visor_helmet') {
-          sph(hr * 1.25, J.headPivot, '#edf0f5', 0, hr * 0.12, 0);
-          sph(hr * 0.92, J.headPivot, '#d49b38', 0, hr * 0.12, hr * 0.46, [1.02, 0.85, 0.65]);
-        } else if (rs.hat === 'combat_helmet') {
-          sph(hr * 1.12, J.headPivot, '#3f4a36', 0, hr * 0.34, 0, [1.05, 0.76, 1.1]);
-        } else if (rs.hat === 'straw_hat') {
-          add(new TH.CylinderGeometry(hr * 1.6, hr * 1.65, hr * 0.08, seg), M('#c9a66b'), J.headPivot, 0, hr * 0.28, 0);
-          add(new TH.CylinderGeometry(hr * 0.9, hr * 1.0, hr * 0.52, seg), M('#c9a66b'), J.headPivot, 0, hr * 0.55, 0);
-        }
-        // Đạo cụ cầm tay gắn vào tay phải
-        const rHand = J.arms[1] && J.arms[1].el;
-        const propName = p.hand_prop || rs.prop;
-        if (rHand && propName && propName !== 'none') {
-          const hy = -(Ht * 0.17) * 0.98;
-          if (propName === 'lantern') {
-            add(new TH.CylinderGeometry(0.055, 0.065, 0.18, 10), M('#f2a33a'), rHand, 0, hy - 0.11, 0.05);
-            add(new TH.CylinderGeometry(0.075, 0.075, 0.03, 10), M('#2a221c'), rHand, 0, hy - 0.02, 0.05);
-          } else if (propName === 'clipboard' || propName === 'book') {
-            add(new TH.BoxGeometry(0.18, 0.24, 0.025), M(propName === 'book' ? '#3a5d8a' : '#8c6540'), rHand, 0.04, hy, 0.1);
-          } else if (propName === 'wrench' || propName === 'flashlight') {
-            add(new TH.CylinderGeometry(0.022, 0.022, 0.28, 8), M('#8d99ae'), rHand, 0, hy, 0.12).rotation.x = Math.PI / 2;
-          } else if (propName === 'mic') {
-            add(new TH.CylinderGeometry(0.016, 0.016, 0.18, 8), M('#1f242d'), rHand, 0, hy + 0.06, 0.08);
-            sph(0.035, rHand, '#9fb4ff', 0, hy + 0.16, 0.08);
-          } else if (propName === 'cane') {
-            add(new TH.CylinderGeometry(0.015, 0.015, 0.85, 8), M('#4a3525'), rHand, 0, hy - 0.4, 0.06);
-          }
-        }
-      }
+    // PHẦN B3: trang phục, mũ, dải phản quang, ủng & đạo cụ đọc từ config/outfit_kit.json + config/cast_roles.json
+    if (human && (p.role || (Array.isArray(p.outfit) && p.outfit.length) || p.hand_prop)) {
+      J.outfitResult = applyOutfit(ctx, J, S, p, col, M);
     }
     J.tailPivot = grp(J.pelvis, 0, R * 0.25, -R * 0.5);
     buildTail(J.tailPivot);
@@ -837,6 +771,47 @@ export function creature(ctx, p = {}) {
     J.tailPivot = grp(J.torso, 0, up ? 0 : R * 0.3, -S.len * (up ? 0.25 : 0.42));
     buildTail(J.tailPivot);
     footprint[0] = R * 2.4; footprint[1] = up ? R * 2.2 : S.len * 1.4;
+  }
+
+  function buildInsect() {
+    const R = S.r || 0.075, L = S.len || 0.26;
+    J.torso = grp(rig, 0, R * 1.4, 0);
+    // Ngực + bụng có sọc vàng-đen
+    J.body = sph(R * 0.9, J.torso, col.body, 0, 0, L * 0.08, [0.95, 0.95, 1.15]);
+    const abd = sph(R * 1.15, J.torso, col.body, 0, -R * 0.08, -L * 0.42, [0.92, 0.9, 1.5]);
+    for (let i = 0; i < 3; i++) {
+      const band = add(new TH.CylinderGeometry(R * 1.06, R * 1.06, R * 0.26, 12), M(col.patch || '#1a1714'), J.torso, 0, -R * 0.08, -L * (0.24 + i * 0.17));
+      band.rotation.x = Math.PI / 2;
+    }
+    J.headPivot = grp(J.torso, 0, R * 0.05, L * 0.44);
+    buildHead(J.headPivot);
+    // 2 râu
+    for (const k of [-1, 1]) {
+      const ant = add(new TH.CylinderGeometry(R * 0.04, R * 0.05, R * 0.9, 6), M('#1a1714'), J.headPivot, k * R * 0.28, R * 0.55, R * 0.55);
+      ant.rotation.x = 0.65; ant.rotation.z = -k * 0.35;
+    }
+    // 2 cánh trong suốt
+    J.arms = [];
+    const wingMat = ctx.toon(col.extra || '#dceeff', { transparent: true, opacity: 0.48, depthWrite: false });
+    for (const k of [-1, 1]) {
+      const sh = grp(J.torso, k * R * 0.55, R * 0.72, L * 0.04);
+      const wm = add(new TH.SphereGeometry(R * 1.1, 10, 8), wingMat, sh, k * R * 0.85, R * 0.22, -R * 0.45);
+      wm.scale.set(1.2, 0.08, 0.55);
+      J.arms.push({ sh, el: grp(sh), k });
+    }
+    J.armK = 'wings';
+    // 6 chân nhỏ
+    J.legs = [];
+    for (const k of [-1, 1]) {
+      for (const dz of [-0.12, 0.05, 0.22]) {
+        const hip = grp(J.torso, k * R * 0.65, -R * 0.55, L * dz);
+        const knee = grp(hip, 0, -R * 0.45, 0);
+        add(new TH.CylinderGeometry(R * 0.06, R * 0.05, R * 0.6, 5), M('#1a1714'), hip, 0, -R * 0.25, 0);
+        J.legs.push({ hip, knee, k });
+      }
+    }
+    footprint[0] = R * 2.4; footprint[1] = L * 1.5;
+    return abd;
   }
 
   function buildFish() {
@@ -1230,9 +1205,23 @@ export function creature(ctx, p = {}) {
     redrawFace(exprBase, blink, pupil, P.jaw, sleepW);
   };
 
+  // PHẦN B3 + D1: danh sách slot chuẩn để gắn phụ kiện / vật tương tác (seat, hand_r, hand_l, head, back, top)
+  J.slots = {
+    head: J.headPivot || J.torso,
+    torso: J.torso,
+    back: J.torso,
+    seat: J.torso,
+    top: J.headPivot || J.torso,
+    hand_l: (J.arms && J.arms[0] && J.arms[0].el) || J.torso,
+    hand_r: (J.arms && J.arms[1] && J.arms[1].el) || J.torso,
+  };
+
   return {
     g, update, bind, species: sp, S, footprint,
+    approxSpecies: Boolean(approxInfo),
+    bodyPlan: approxInfo ? approxInfo.plan : S.kind,
     set: { expr: (v) => { cur.expr = v; }, look: (v) => { cur.look = v; }, heat: applyHeat },
     joints: J,
+    slots: J.slots,
   };
 }

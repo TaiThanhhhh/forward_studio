@@ -219,10 +219,31 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
     student: { full: false, top: '#3c5a82', stripe: 'ink', hat: 'cap' },
     elder: { full: true, top: '#5c534a', stripe: '#c8bfb2', hat: null },
   };
-  const roleInfo = ROLE_OUTFITS[String(o.outfit || '').toLowerCase()] || null;
-  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = roleInfo ? roleInfo.top : body, bottom = o.pants || S.pants || 'dim';
-  const shoeRole = S.shoe || 'accent', style = (roleInfo && roleInfo.hat) || o.hair || S.style || 'short';
-  const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = Boolean(roleInfo && roleInfo.full) || outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23+29
+  // PHẦN B3: hỗ trợ đọc mảng thuộc tính `outfit: [{slot, kind, color, sleeves, details, bib_number}]` dùng chung với 3D
+  let attrOutfit = null;
+  if (Array.isArray(o.outfit) && o.outfit.length) {
+    const hw = o.outfit.find((it) => it && it.slot === 'headwear');
+    const tp = o.outfit.find((it) => it && it.slot === 'top');
+    const bm = o.outfit.find((it) => it && it.slot === 'bottom');
+    const hatMap2D = {
+      dome_helmet: 'helmet', visor_helmet: 'helmet', cap: 'cap',
+      brimmed_hat: 'cap', tall_hat: 'bun', headband: 'cap', crown: 'helmet',
+    };
+    attrOutfit = {
+      top: tp && tp.color,
+      bottom: bm && bm.color,
+      full: tp ? (tp.sleeves === 'long' || ['coat', 'robe', 'suit'].includes(tp.kind)) : false,
+      hat: hw && hw.kind !== 'none' ? (hatMap2D[hw.kind] || 'cap') : null,
+      bib: tp && (tp.bib_number || (Array.isArray(tp.details) && tp.details.includes('race_bib'))),
+    };
+  }
+  const roleInfo = !attrOutfit ? (ROLE_OUTFITS[String(o.outfit || '').toLowerCase()] || null) : null;
+  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair';
+  const top = (attrOutfit && attrOutfit.top) || (roleInfo ? roleInfo.top : body);
+  const bottom = (attrOutfit && attrOutfit.bottom) || o.pants || S.pants || 'dim';
+  const shoeRole = S.shoe || 'accent', style = (attrOutfit && attrOutfit.hat) || (roleInfo && roleInfo.hat) || o.hair || S.style || 'short';
+  const outfit = Array.isArray(o.outfit) ? S.top : (o.outfit || S.top), lower = o.bottom || S.bottom;
+  const fullSleeve = Boolean((attrOutfit && attrOutfit.full) || (roleInfo && roleInfo.full)) || outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23+29
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
   const fade = (al, isSkin = false) => al * (1 - (isSkin ? 0.36 : 0.66) * xr);
   // ---- chân trong khung hông (hông = gốc), tìm điểm thấp nhất để đặt lên mặt đất ----
@@ -317,7 +338,7 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
   if (outfit === 'hoodie') torso.push(PG([[-0.1 * bd, -0.56], [-0.16 * bd, -0.5], [-0.15 * bd, -0.42], [-0.08 * bd, -0.44]].map(tor), top, { tone: 0.18 }));
   if (outfit === 'shirt') torso.push(PG([[-0.03 * bd, -0.565], [0.05 * bd, -0.555], [0.07 * bd, -0.5], [0.0, -0.52]].map(tor), 'ink', { tone: 0.12 }));
   if (outfit === 'jersey') torso.push(PG([[-0.112 * bd, -0.4], [0.12 * bd, -0.4], [0.115 * bd, -0.36], [-0.11 * bd, -0.36]].map(tor), 'ink', { tone: 0.15, alpha: 0.8 }));
-  if (S.number) torso.push(PG([[-0.01, -0.3], [0.09 * bd, -0.3], [0.095 * bd, -0.2], [-0.005, -0.2]].map(tor), 'ink', { tone: 0.02 }), LN([[0.025, -0.25], [0.07 * bd, -0.25]].map(tor), 'bg', 0.4, { fine: true }));
+  if (S.number || (attrOutfit && attrOutfit.bib)) torso.push(PG([[-0.01, -0.3], [0.09 * bd, -0.3], [0.095 * bd, -0.2], [-0.005, -0.2]].map(tor), 'ink', { tone: 0.02 }), LN([[0.025, -0.25], [0.07 * bd, -0.25]].map(tor), 'bg', 0.4, { fine: true }));
   torso.push(MK('center', ...tor([0, -0.27]), 0.2), MK('chest', ...tor([0.05, -0.4]), 0.11), MK('heart', ...tor([0.04, -0.39]), 0.07), MK('lungs', ...tor([0.0, -0.4]), 0.13),
     MK('belly', ...tor([0.05, -0.16]), 0.1), MK('stomach', ...tor([0.045, -0.24]), 0.07), MK('liver', ...tor([0.02, -0.27]), 0.08), MK('back', ...tor([-0.1, -0.34]), 0.08),
     MK('spine', ...tor([-0.07, -0.22]), 0.1), MK('hip', ...T([0, 0]), 0.1), MK('neck', ...tor([0.0, -0.57]), 0.05));

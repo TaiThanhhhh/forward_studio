@@ -1,0 +1,163 @@
+{
+  "_doc": "Bộ phận trang phục & đạo cụ tham số (PHẦN B3) dùng chung cho 3D (engines/three/outfit.js) và 2D (rig_human.js). Thêm mũ/áo/phụ kiện mới chỉ bằng dữ liệu ở đây.",
+  "headwear": {
+    "none": { "parts": [] },
+    "dome_helmet": {
+      "parts": [
+        { "k": "sphere", "r": 1.08, "at": [0, 0.35, 0], "scale": [1.06, 0.72, 1.14] },
+        { "k": "cylinder", "rt": 1.32, "rb": 1.38, "h": 0.12, "at": [0, 0.18, -0.10], "rot": [0.1, 0, 0], "when_detail": "back_brim" },
+        { "k": "cylinder", "rt": 1.24, "rb": 1.28, "h": 0.10, "at": [0, 0.20, 0.08], "when_detail": "front_brim" },
+        { "k": "box", "size": [0.48, 0.56, 0.12], "at": [0, 0.48, 0.96], "color_role": "accent", "when_detail": "front_shield" },
+        { "k": "box", "size": [0.48, 0.56, 0.12], "at": [0, 0.48, 0.96], "color": "#e0b44c", "when_detail": "brass_shield" },
+        { "k": "box", "size": [0.22, 0.75, 1.55], "at": [0, 0.95, 0.0], "color_role": "accent", "when_detail": "crest" },
+        { "k": "box", "size": [1.10, 0.08, 0.55], "at": [0, 0.24, 0.65], "color": "#111318", "when_detail": "riding_visor" }
+      ]
+    },
+    "cap": {
+      "parts": [
+        { "k": "cylinder", "rt": 1.06, "rb": 0.98, "h": 0.44, "at": [0, 0.54, 0] },
+        { "k": "box", "size": [1.14, 0.08, 0.74], "at": [0, 0.34, 0.74], "color": "#111318" },
+        { "k": "box", "size": [0.24, 0.24, 0.08], "at": [0, 0.54, 0.98], "color_role": "accent", "when_detail": "badge" }
+      ]
+    },
+    "brimmed_hat": {
+      "parts": [
+        { "k": "cylinder", "rt": 1.62, "rb": 1.66, "h": 0.08, "at": [0, 0.28, 0] },
+        { "k": "cylinder", "rt": 0.90, "rb": 1.00, "h": 0.52, "at": [0, 0.56, 0] },
+        { "k": "cylinder", "rt": 1.20, "rb": 1.32, "h": 1.45, "at": [0, -0.35, 0.04], "opacity": 0.42, "color": "#d6dbe0", "when_detail": "mesh_veil" }
+      ]
+    },
+    "tall_hat": {
+      "parts": [
+        { "k": "cylinder", "rt": 0.96, "rb": 0.92, "h": 0.72, "at": [0, 0.72, 0] },
+        { "k": "sphere", "r": 1.02, "at": [0, 1.06, 0], "scale": [1.05, 0.65, 1.05] }
+      ]
+    },
+    "beanie": {
+      "parts": [
+        { "k": "sphere", "r": 1.07, "at": [0, 0.32, 0], "scale": [1.02, 0.86, 1.04] },
+        { "k": "torus", "r": 1.02, "tube": 0.14, "at": [0, 0.18, 0], "rot": [1.5708, 0, 0] }
+      ]
+    },
+    "hood": {
+      "parts": [
+        { "k": "sphere", "r": 1.18, "at": [0, 0.16, -0.14], "scale": [1.08, 1.12, 1.18] }
+      ]
+    },
+    "visor_helmet": {
+      "parts": [
+        { "k": "sphere", "r": 1.28, "at": [0, 0.12, 0], "scale": [1.04, 1.06, 1.06] },
+        { "k": "sphere", "r": 0.88, "at": [0, 0.12, 0.48], "scale": [1.0, 0.84, 0.62], "color_role": "accent" },
+        { "k": "torus", "r": 0.95, "tube": 0.12, "at": [0, -0.78, 0], "rot": [1.5708, 0, 0], "color": "#8a6d3b", "when_detail": "brass_collar" },
+        { "k": "cylinder", "rt": 0.42, "rb": 0.42, "h": 0.18, "at": [0, 0.14, 1.18], "rot": [1.5708, 0, 0], "color": "#9fb4ff", "when_detail": "porthole" }
+      ]
+    },
+    "crown": {
+      "parts": [
+        { "k": "cylinder", "rt": 1.02, "rb": 0.96, "h": 0.42, "at": [0, 0.62, 0] },
+        { "k": "cone", "r": 0.22, "h": 0.38, "at": [0, 0.96, 0.85] },
+        { "k": "cone", "r": 0.20, "h": 0.34, "at": [0.75, 0.94, 0.35] },
+        { "k": "cone", "r": 0.20, "h": 0.34, "at": [-0.75, 0.94, 0.35] }
+      ]
+    },
+    "headband": {
+      "parts": [
+        { "k": "torus", "r": 1.02, "tube": 0.13, "at": [0, 0.36, 0], "rot": [1.5708, 0, 0] }
+      ]
+    }
+  },
+  "tops": {
+    "shirt": { "long_sleeve": false, "skirt_len": 0.0 },
+    "coat": { "long_sleeve": true, "skirt_len": 0.42 },
+    "vest": { "long_sleeve": false, "overlay_scale": 1.09 },
+    "robe": { "long_sleeve": true, "skirt_len": 0.78 },
+    "apron": { "long_sleeve": false, "front_panel": true },
+    "suit": { "long_sleeve": true, "bulk": 1.14 },
+    "armor_plate": { "long_sleeve": false, "breastplate": true, "pauldrons": true }
+  },
+  "bottoms": {
+    "pants": { "full_leg": true },
+    "shorts": { "full_leg": false },
+    "skirt": { "skirt_cone": true },
+    "overalls": { "full_leg": true, "bib_front": true }
+  },
+  "footwear": {
+    "shoes": { "boot_h": 0.0 },
+    "boots": { "boot_h": 0.34 },
+    "sandals": { "boot_h": 0.08 }
+  },
+  "accessories": {
+    "reflective_stripe": { "slot": "torso", "kind": "dual_band", "y": [0.25, 0.62] },
+    "badge": { "slot": "torso", "kind": "plate", "at": [0.45, 0.72, 0.98], "size": [0.28, 0.28, 0.06] },
+    "belt": { "slot": "torso", "kind": "single_band", "y": [0.06] },
+    "backpack": { "slot": "back", "kind": "box", "at": [0, 0.56, -1.25], "size": [1.45, 1.55, 0.75] },
+    "air_tank": { "slot": "back", "kind": "twin_cyl", "at": [0, 0.55, -1.22], "r": 0.36, "h": 1.55 },
+    "cape": { "slot": "back", "kind": "cape", "at": [0, 0.25, -1.08], "size": [1.85, 2.35, 0.08] },
+    "scarf": { "slot": "neck", "kind": "torus", "at": [0, 0.05, 0], "r": 0.72, "tube": 0.16 },
+    "gloves": { "slot": "hands", "kind": "hand_cap" },
+    "glasses": { "slot": "head", "kind": "glasses", "at": [0, 0.08, 0.96] },
+    "mask": { "slot": "head", "kind": "plate", "at": [0, -0.22, 0.98], "size": [1.1, 0.55, 0.24] },
+    "race_bib": { "slot": "torso", "kind": "bib", "at": [0, 0.52, 1.06], "size": [1.05, 0.72, 0.05] }
+  },
+  "hand_props": {
+    "lantern": [
+      { "k": "cylinder", "rt": 0.055, "rb": 0.065, "h": 0.18, "at": [0, -0.11, 0.05], "color": "#f2a33a" },
+      { "k": "cylinder", "rt": 0.075, "rb": 0.075, "h": 0.03, "at": [0, -0.02, 0.05], "color": "#2a221c" }
+    ],
+    "clipboard": [
+      { "k": "box", "size": [0.18, 0.24, 0.025], "at": [0.04, 0, 0.10], "color": "#8c6540" }
+    ],
+    "book": [
+      { "k": "box", "size": [0.18, 0.24, 0.035], "at": [0.04, 0, 0.10], "color": "#3a5d8a" }
+    ],
+    "wrench": [
+      { "k": "cylinder", "rt": 0.022, "rb": 0.022, "h": 0.28, "at": [0, 0, 0.12], "rot": [1.5708, 0, 0], "color": "#8d99ae" }
+    ],
+    "flashlight": [
+      { "k": "cylinder", "rt": 0.024, "rb": 0.020, "h": 0.24, "at": [0, 0, 0.12], "rot": [1.5708, 0, 0], "color": "#2b3240" }
+    ],
+    "mic": [
+      { "k": "cylinder", "rt": 0.016, "rb": 0.016, "h": 0.18, "at": [0, 0.06, 0.08], "color": "#1f242d" },
+      { "k": "sphere", "r": 0.035, "at": [0, 0.16, 0.08], "color": "#9fb4ff" }
+    ],
+    "cane": [
+      { "k": "cylinder", "rt": 0.015, "rb": 0.015, "h": 0.85, "at": [0, -0.40, 0.06], "color": "#4a3525" }
+    ],
+    "smoker": [
+      { "k": "cylinder", "rt": 0.06, "rb": 0.075, "h": 0.18, "at": [0.04, -0.04, 0.10], "color": "#b8c0cc" },
+      { "k": "cone", "r": 0.06, "h": 0.10, "at": [0.04, 0.10, 0.10], "color": "#8d99ae" }
+    ],
+    "spear": [
+      { "k": "cylinder", "rt": 0.016, "rb": 0.016, "h": 1.65, "at": [0.03, 0.15, 0.08], "color": "#6b472a" },
+      { "k": "cone", "r": 0.038, "h": 0.20, "at": [0.03, 1.05, 0.08], "color": "#cfd6df" }
+    ],
+    "shield": [
+      { "k": "box", "size": [0.46, 0.68, 0.045], "at": [-0.08, 0.05, 0.12], "color": "#9e2a2b" }
+    ],
+    "bottle": [
+      { "k": "cylinder", "rt": 0.034, "rb": 0.036, "h": 0.21, "at": [0, 0.02, 0.07], "color": "#4ea8de" }
+    ]
+  },
+  "species_plans": {
+    "insect": {
+      "keywords": ["bee", "honeybee", "wasp", "ant", "beetle", "butterfly", "moth", "fly", "mosquito", "dragonfly", "spider", "bug", "insect"],
+      "defaults": { "kind": "insect", "len": 0.26, "r": 0.075, "w": 0.9, "leg": 0.06, "legR": 0.008, "head": 0.055, "pattern": "stripes", "tones": { "body": "#f2b705", "patch": "#1a1714", "head": "#1f1b16", "extra": "#dceeff" } }
+    },
+    "fish": {
+      "keywords": ["shark", "whale", "dolphin", "tuna", "salmon", "eel", "octopus", "squid", "jellyfish", "ray"],
+      "defaults": { "kind": "fish", "len": 0.65, "r": 0.14, "w": 0.55, "head": 0.12, "pattern": "belly", "tones": { "body": "#5b728a", "belly": "#dce4ec", "fin": "#44586c" } }
+    },
+    "bird": {
+      "keywords": ["eagle", "hawk", "crow", "raven", "owl", "parrot", "pigeon", "seagull", "swan", "flamingo", "bat"],
+      "defaults": { "kind": "bird", "len": 0.26, "r": 0.09, "w": 0.9, "leg": 0.10, "legR": 0.01, "head": 0.065, "neck": [0.06, 1.1], "snout": ["beak", 0.05, 0.02], "tail": ["fan", 0.14, 0.6], "tones": { "body": "#4b3e36", "belly": "#d8cfbe", "beak": "#e0a52c", "paw": "#d4982a" } }
+    },
+    "quad": {
+      "keywords": ["deer", "elk", "moose", "lion", "tiger", "cheetah", "zebra", "giraffe", "elephant", "rhino", "hippo", "goat", "camel", "kangaroo", "lizard", "crocodile", "alligator"],
+      "defaults": { "kind": "quad", "len": 1.1, "r": 0.22, "w": 0.9, "leg": 0.55, "legR": 0.055, "head": 0.15, "neck": [0.22, 0.85], "snout": ["long", 0.16, 0.07], "ears": ["point", 0.11], "tail": ["thin", 0.35, 0.3], "pattern": "belly", "tones": { "body": "#8f6542", "belly": "#d8c3a5", "snout": "#7a5334", "paw": "#2e241c" } }
+    },
+    "biped": {
+      "keywords": ["ape", "monkey", "gorilla", "chimp", "humanoid", "alien", "astronaut", "diver", "soldier", "beekeeper"],
+      "defaults": { "kind": "biped", "human": true, "height": 1.72, "head": 0.125, "hair": "short", "ears": ["human", 0.025], "long_pants": true, "tones": { "skin": "skin", "shirt": "shirt", "pants": "pants", "shoes": "fur_dark", "hair": "hair_black" } }
+    }
+  }
+}

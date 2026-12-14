@@ -89,6 +89,26 @@ def _load_real_sizes():
     return out
 
 
+def _load_outfit_kit():
+    p = os.path.join(ROOT, "config", "outfit_kit.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _load_cast_roles():
+    p = os.path.join(ROOT, "config", "cast_roles.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _needs_outfit_data(params):
+    p = params or {}
+    if p.get("scene_manifest"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and (pr.get("role") or pr.get("outfit") or pr.get("hand_prop") or pr.get("species")):
+            return True
+    return False
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -224,6 +244,9 @@ class ThreeEngine(BrowserEngine):
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
             **({"real_sizes": _load_real_sizes()}
                if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
+            **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
+            **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
+               if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
