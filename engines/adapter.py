@@ -109,6 +109,41 @@ def _needs_outfit_data(params):
     return False
 
 
+def _load_anatomy():
+    p = os.path.join(ROOT, "config", "anatomy.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
+def _scan_bodyparts3d(anatomy):
+    rel = (anatomy or {}).get("bodyparts3d_dir") or "assets/lib/3d/bodyparts3d"
+    base = os.path.join(ROOT, rel)
+    if not os.path.isdir(base):
+        return {}
+    found = {}
+    organs = (anatomy or {}).get("organs") or {}
+    files = {}
+    for dp, _dn, fn in os.walk(base):
+        for f in fn:
+            if f.lower().endswith((".glb", ".gltf")):
+                stem = os.path.splitext(f)[0].lower()
+                files[stem] = "/" + os.path.relpath(os.path.join(dp, f), ROOT).replace("\\", "/")
+    for oname, spec in organs.items():
+        keys = [oname.lower()] + [str(k).lower() for k in (spec.get("bodyparts3d_keys") or [])]
+        for k in keys:
+            if k in files:
+                found[oname] = files[k]
+                break
+    return found
+
+
+def _needs_anatomy_data(params):
+    p = params or {}
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and pr.get("type") == "body":
+            return True
+    return False
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -247,6 +282,10 @@ class ThreeEngine(BrowserEngine):
             **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
             **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
                if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
+            **({"anatomy": _load_anatomy(),
+                **({"bodyparts3d_models": _scan_bodyparts3d(_load_anatomy())}
+                   if _scan_bodyparts3d(_load_anatomy()) else {})}
+               if spec.scene == "stage" and _needs_anatomy_data(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

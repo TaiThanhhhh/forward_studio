@@ -123,6 +123,7 @@ import * as CIN from '../cinema.js';
 import { buildLightRig } from '../lightrigs.js';
 import { getMaterial } from '../materials.js';
 import { makeRecipeProp } from '../recipe.js';
+import { makeBodyProp } from '../anatomy.js';
 
 export function isInsideShotSpec(P) {
   if (!P || typeof P !== 'object') return false;
@@ -443,9 +444,10 @@ export function build(ctx, params) {
     earth: wrapVal(PROPS.planet),
     clock: wrapVal(PROPS.clock),
     hourglass: wrapVal(PROPS.hourglass),
-    // Tổ hợp 3D & Hạt FX 3D & Công thức recipe (B4)
+    // Tổ hợp 3D & Hạt FX 3D & Công thức recipe (B4) & Cơ thể cắt bổ (B5)
     parts: (p) => PROPS.partsProp(ctx, p),
     recipe: (p) => makeRecipeProp(ctx, p),
+    body: (p) => makeBodyProp(ctx, p),
     svgicon: (p) => wrapVal(PROPS.icon3d)({ ...p, icon: { parts: p.icon_parts || [] } }),   // "svg:<tên>" (tool đổi khi dựng job)
     fx: (p) => { const f = PROPS.fx3d(ctx, p); return { g: f.g, tick: (fr) => f.update(fr, p.value), set: { value: (v) => f.setValue(v) } }; },
     // Con vật + người 3D (engines/three/creatures.js) · thiên nhiên nhỏ
@@ -1367,8 +1369,9 @@ export function build(ctx, params) {
     keys = [{ f: OFF, pos: at(c0, F.azim - F.orbit / 2, d), look: [c0.x, c0.y, c0.z], fov: F.fov },
       { f: OFF + N - 1, pos: at(c1, F.azim + F.orbit / 2, d * (1 - F.push)), look: [c1.x, c1.y, c1.z], fov: fovEnd, ease: 'smooth' }];
     camDist = d; camFov = F.fov;
-    // ---- vòng 21: frame.dive {of, part, u, dist, fov} — từ u camera lao vào một bộ phận của prop (nối `zoom_through`)
-    const DV = F.dive;
+    // ---- vòng 21 + B5: frame.dive {of, part, u, dist, fov} hoặc inside_view nhắm vào cơ quan focus của prop `body`
+    const bodyFocusIt = !F.dive && P.inside_view ? items.find((it) => it.o && it.o.getOrganWorldPos && it.p.focus) : null;
+    const DV = F.dive || (bodyFocusIt ? { of: bodyFocusIt.id, part: bodyFocusIt.p.focus, u: 0.45, dist: 0.52, fov: 30 } : null);
     const diveIt = DV && DV.of ? items.find((it) => it.id === DV.of) : null;
     if (diveIt && diveIt.o.g) {
       const fEnd = OFF + N - 1, fStart = OFF + Math.round(Math.max(0.05, Math.min(0.95, DV.u ?? 0.62)) * (N - 1));
@@ -1378,7 +1381,9 @@ export function build(ctx, params) {
         const part = DV.part || 'head', cc = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
         const FR = { head: 0.86, eye: 0.88, top: 0.98, brain: 0.92, chest: 0.66, heart: 0.64, belly: 0.5, center: 0.5, thigh: 0.3, feet: 0.05 };
         let P0 = new THREE.Vector3(cc.x, bb.min.y + sz.y * (FR[part] ?? 0.5), cc.z);
-        const headish = ['head', 'eye', 'brain', 'top'].includes(part);
+        const organPos = diveIt.o.getOrganWorldPos ? diveIt.o.getOrganWorldPos(part) : null;
+        if (organPos) P0.copy(organPos);
+        const headish = !organPos && ['head', 'eye', 'brain', 'top'].includes(part);
         const hm = diveIt.o.joints && diveIt.o.joints.headMesh;       // con vật/người thủ tục: đầu thật (không đoán theo hộp)
         let rH = sz.y * 0.09;                                          // bán kính đầu ≈ 1/11 chiều cao (người nộm)
         if (hm && headish) { hm.getWorldPosition(P0); const hb = new THREE.Box3().setFromObject(hm), hs = hb.getSize(new THREE.Vector3()); if (!hb.isEmpty()) rH = Math.max(hs.x, hs.y, hs.z) / 2; }
