@@ -1,0 +1,29 @@
+{
+  "_doc": "PHẦN D6 + E6 — Tiếng theo động tác & foley mô phỏng dùng tổng hợp sẵn có trong vidlib/audio/sfx.py (tối đa 3 tiếng/giây, lặp nhỏ hơn và duck dưới VO qua mix.lock).",
+  "max_sfx_per_sec": 3,
+  "repeating_duck_db": -16.0,
+  "surfaces": {
+    "track": { "human": "thud", "horse": "thunk", "gain_db": -16.0 },
+    "park_track": { "human": "thud", "horse": "thunk", "gain_db": -16.0 },
+    "street": { "human": "tick", "horse": "click", "gain_db": -15.0 },
+    "meadow": { "human": "thud", "horse": "thud", "gain_db": -17.0 },
+    "meadow_trail": { "human": "thud", "horse": "thud", "gain_db": -17.0 },
+    "default": { "human": "thud", "horse": "thunk", "gain_db": -16.0 }
+  },
+  "actions": {
+    "run": { "sfx": "thud", "repeating": true, "cadence_hz": 2.4, "gain_db": -16.0, "duck_under_vo": true },
+    "jog": { "sfx": "thud", "repeating": true, "cadence_hz": 2.0, "gain_db": -17.0, "duck_under_vo": true },
+    "walk": { "sfx": "thud", "repeating": true, "cadence_hz": 1.5, "gain_db": -18.0, "duck_under_vo": true },
+    "trot": { "sfx": "thunk", "repeating": true, "cadence_hz": 2.2, "gain_db": -15.5, "duck_under_vo": true },
+    "breathe_hard": { "sfx": "whoosh_soft", "repeating": true, "cadence_hz": 0.85, "gain_db": -17.0, "duck_under_vo": true },
+    "fill_level": { "sfx": "splash", "repeating": true, "cadence_hz": 1.6, "gain_db": -14.0, "duck_under_vo": true },
+    "peritoneum_rub": { "sfx": "scrape", "repeating": true, "cadence_hz": 1.4, "gain_db": -15.0, "duck_under_vo": true },
+    "count_stack": { "sfx": "pop", "alt_sfx": "ting", "repeating": false, "gain_db": -10.0, "duck_under_vo": true },
+    "pour": { "sfx": "splash", "repeating": false, "gain_db": -12.0, "duck_under_vo": true },
+    "splash": { "sfx": "splash", "repeating": false, "gain_db": -10.0, "duck_under_vo": true },
+    "foam_on": { "sfx": "bubbles", "repeating": false, "gain_db": -13.0, "duck_under_vo": true },
+    "steam": { "sfx": "sizzle", "repeating": false, "gain_db": -13.0, "duck_under_vo": true },
+    "burn": { "sfx": "sizzle", "repeating": false, "gain_db": -11.0, "duck_under_vo": true },
+    "cut_reveal": { "sfx": "snap", "repeating": false, "gain_db": -11.0, "duck_under_vo": true }
+  }
+}
