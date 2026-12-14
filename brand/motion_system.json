@@ -37,6 +37,7 @@
   "scene_manifest": false,
   "manifest_review": false,
   "ideas_noticed_detail": false,
+  "title_spoken": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

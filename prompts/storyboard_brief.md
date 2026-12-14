@@ -30,7 +30,7 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 {director_skill_block}
 
 ### Vòng câu hỏi (`question_arc` — 5 luật giữ chân bắt buộc cho YouTube Shorts & TikTok)
-1. **Câu hỏi chính ≤ 2.5 s:** nói hoặc hiện một câu hỏi cụ thể, có hình (≤ 12 từ) ngay trong 2.5 giây đầu (không nêu chủ đề chung chung). Frame 0 cho thấy vật chính đang ở trạng thái dở dang/đang diễn ra, to ≥ ¼ khung và đang chuyển động.
+1. **Câu hỏi chính ≤ 2.5 s:** câu nói đầu tiên chứa đúng câu hỏi của `titles[0]` (không chào, không dẫn, không mở bài), nói xong ≤ 2.5 s (≤ 12 từ). Frame 0 cho thấy vật chính đang ở trạng thái dở dang/đang diễn ra, to ≥ ¼ khung và đang chuyển động.
 2. **Đoán sai trước (`wrong_guess`):** Shot 2–3 diễn điều đa số người xem tin, rồi hình chứng minh ngay nó sai (kèm con số gắn trực tiếp lên vật).
 3. **Nhịp câu trả lời nhỏ mỗi 5–8 s (`micro`):** cứ 5–8 giây đóng 1 câu trả lời nhỏ và mở ngay câu hỏi tiếp (*"…nhưng vậy thì tại sao…"*), trùng với cú ngắt nhịp hình (đổi góc/phóng sâu/quét cảnh mới). Không khoảng trống nào > 8 s.
 4. **Giấu đáp án tới 65–85% (`answer_shot` & `answer_keywords`):** đáp án chính là sự kiện trên hình ở 65–85% thời lượng. Trước `answer_shot`: KHÔNG lộ `answer_keywords` trong VO, `text_fx`, `story_hud`, tiêu đề, chữ bìa hay caption TikTok; giữ màu nhấn (`accent`) tắt cho tới đúng `answer_shot`. Chữ trên hình ≤ 6 từ mỗi lần.

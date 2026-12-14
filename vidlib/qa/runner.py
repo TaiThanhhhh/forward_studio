@@ -69,6 +69,7 @@ LABEL_PREFIX_TO_ID = (
     ("dự phòng giấy cắt", "asset_fallback"),
     ("ước lượng loài", "species_approx"),
     ("ước lượng nơi chốn", "location_approx"),
+    ("câu đầu = câu hỏi tiêu đề", "title_spoken"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -238,6 +239,10 @@ def run_all(run_obj):
         from .checks.manifest_qa import run_all_manifest_checks  # noqa: PLC0415
         for mchk in run_all_manifest_checks(run_obj.csb, man_data):
             checks[mchk.label_vi] = (mchk.value, mchk.ok)
+    if run_obj.csb.get("title_spoken") or ms_cfg.get("title_spoken"):
+        from .checks.title_spoken import check_title_spoken  # noqa: PLC0415
+        ts_chk = check_title_spoken(run_obj.csb, vo=run_obj.vo)
+        checks[ts_chk.label_vi] = (ts_chk.value, ts_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)
