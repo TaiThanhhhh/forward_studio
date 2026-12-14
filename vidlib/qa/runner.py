@@ -64,6 +64,11 @@ LABEL_PREFIX_TO_ID = (
     ("tỉ lệ âm thanh thư viện", "audio_library_share"),
     ("khớp vòng lặp", "loop_match"),
     ("hành động khớp động từ", "verb_motion"),
+    ("nhất quán manifest", "manifest_drift"),
+    ("độ phủ manifest", "manifest_coverage"),
+    ("dự phòng giấy cắt", "asset_fallback"),
+    ("ước lượng loài", "species_approx"),
+    ("ước lượng nơi chốn", "location_approx"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -227,6 +232,12 @@ def run_all(run_obj):
     from .checks.verb_motion import check_verb_motion  # noqa: PLC0415
     vm_chk = check_verb_motion(run_obj.csb)
     checks[vm_chk.label_vi] = (vm_chk.value, vm_chk.ok)
+    from ..plan import manifest as manifest_mod  # noqa: PLC0415
+    man_data = manifest_mod.load_manifest(run_obj.proj) or run_obj.csb.get("manifest")
+    if man_data or run_obj.csb.get("manifest_build") or ms_cfg.get("scene_manifest"):
+        from .checks.manifest_qa import run_all_manifest_checks  # noqa: PLC0415
+        for mchk in run_all_manifest_checks(run_obj.csb, man_data):
+            checks[mchk.label_vi] = (mchk.value, mchk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

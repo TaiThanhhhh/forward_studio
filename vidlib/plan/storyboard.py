@@ -258,6 +258,9 @@ def normalize(sb, model_override=None):
     if sb.get("visual_fix_a"):
         from .verb_motion import apply_verb_motion  # noqa: PLC0415
         sb = apply_verb_motion(sb)
+    if sb.get("scene_manifest") and isinstance(sb.get("manifest"), dict):
+        from .manifest_compile import compile_manifest_refs  # noqa: PLC0415
+        sb = compile_manifest_refs(sb, sb["manifest"])
     return sb
 
 

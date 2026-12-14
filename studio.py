@@ -796,6 +796,31 @@ def main(argv=None):
             rec = narratives.recent()
             print("  Tránh lặp (gần nhất):", ", ".join(rec) or "—")
             return 0
+        if cmd == "manifest":
+            from vidlib.plan import manifest_compile  # noqa: PLC0415
+            sub = rest[0] if rest else ""
+            if sub == "sheet" and len(rest) >= 2:
+                ap = argparse.ArgumentParser(prog="studio.py manifest sheet")
+                ap.add_argument("slug")
+                ap.add_argument("--out", default=None)
+                ap.add_argument("--fast", action="store_true")
+                a = ap.parse_args(rest[1:])
+                out = manifest_compile.render_manifest_sheet(a.slug, out_path=a.out, fast_only=a.fast)
+                print(f"Đã tạo trang duyệt manifest: {os.path.relpath(out)}")
+                return 0
+            if sub == "approve" and len(rest) >= 2:
+                ap = argparse.ArgumentParser(prog="studio.py manifest approve")
+                ap.add_argument("slug")
+                ap.add_argument("ids", nargs="*")
+                ap.add_argument("--recurring", action="store_true")
+                a = ap.parse_args(rest[1:])
+                saved = manifest_compile.approve_manifest_items(a.slug, ids=a.ids or None, recurring=a.recurring)
+                print(f"Đã duyệt {len(saved)} mục vào kho kênh assets/registry/:")
+                for p in saved:
+                    print("  " + os.path.relpath(p))
+                return 0
+            print("Cách dùng: python studio.py manifest sheet <slug> | approve <slug> [id...] [--recurring]")
+            return 1
         if cmd == "charsheet":
             from vidlib import tools  # noqa: PLC0415
             print(tools.charsheet(rest[0] if rest else "forward"))
@@ -823,8 +848,8 @@ def main(argv=None):
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
                     "upload-yt", "tiktok-kit", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
                     "versions",
-                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
-                    "perf", "sb", *LEGACY]
+                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "manifest",
+                    "charsheet", "perf", "sb", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)
             print(f"✖ Không có lệnh '{cmd}'" + (f" — ý anh là: {', '.join(near)}?" if near else "")
                   + " · Ý tưởng video cần có dấu cách (vd \"What happens if…\"). Xem: python studio.py help")
