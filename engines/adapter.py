@@ -66,6 +66,14 @@ def _load_hybrid_grammar():
         return json.load(fh)
 
 
+def _load_real_sizes():
+    p = os.path.join(ROOT, "config", "real_sizes.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return (json.load(fh) or {}).get("sizes_m") or {}
+
+
 def _hash_files(paths):
     h = hashlib.sha1()
     for p in sorted(paths):
@@ -196,6 +204,7 @@ class ThreeEngine(BrowserEngine):
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
             **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
+            **({"real_sizes": _load_real_sizes()} if (spec.params or {}).get("physics_sanity") else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)

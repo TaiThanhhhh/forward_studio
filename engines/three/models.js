@@ -236,7 +236,14 @@ export function makeModel(ctx, p) {
     box.union(tmp);
   });
   const sz = box.isEmpty() ? new THREE.Vector3(1, 1, 1) : box.getSize(new THREE.Vector3());
-  const k = p.size ? p.size / Math.max(sz.x, sz.y, sz.z, 1e-6) : (p.h ?? M.h ?? sz.y) / Math.max(sz.y, 1e-6);
+  let tblH = null;
+  if (p.size == null && p.h == null && M.h == null && ctx.job && ctx.job.real_sizes) {
+    const low = String(name || '').toLowerCase();
+    for (const [kw, meters] of Object.entries(ctx.job.real_sizes)) {
+      if (low.includes(kw)) { tblH = Number(meters); break; }
+    }
+  }
+  const k = p.size ? p.size / Math.max(sz.x, sz.y, sz.z, 1e-6) : (p.h ?? M.h ?? tblH ?? sz.y) / Math.max(sz.y, 1e-6);
   const g = ctx.group(ctx.world), inner = new THREE.Group();
   inner.scale.setScalar(k);
   if (!box.isEmpty()) inner.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);

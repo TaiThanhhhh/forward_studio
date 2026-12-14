@@ -303,6 +303,13 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
         fr_flag = ms.get("face_react", False)
     if fr_flag and (shot.get("shot_type") == "face_react" or shot.get("beat") == "face_react" or params.get("face_react")):
         params["face_react"] = True
+    ps_flag = shot.get("physics_sanity")
+    if ps_flag is None:
+        ps_flag = (sb or {}).get("physics_sanity")
+    if ps_flag is None:
+        ps_flag = ms.get("physics_sanity", False)
+    if ps_flag:
+        params["physics_sanity"] = True
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)

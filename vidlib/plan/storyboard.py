@@ -246,6 +246,9 @@ def normalize(sb, model_override=None):
         v.setdefault("file", f"thumbnails/bg_{v['id']}.png")
     sb.setdefault("caption", "")
     sb.setdefault("hashtags", [])
+    if sb.get("physics_sanity"):
+        from .cinema_lint import apply_physics_sanity  # noqa: PLC0415
+        sb = apply_physics_sanity(sb)
     return sb
 
 
