@@ -75,7 +75,7 @@ export function strideOf(name, action) {
   if (S.plan === 'bird') return run ? 0.7 : 0.45;
   return 1.2;
 }
-export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip'];
+export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip', 'drink', 'breathe', 'ride'];
 export const EXPRS = ['neutral', 'happy', 'sad', 'angry', 'shock', 'sleepy', 'sniff', 'love'];
 export const HAIRS = ['short', 'long', 'bun', 'curly', 'cap', 'bald', 'pony', 'afro', 'buzz', 'helmet'];
 export const OUTFITS = [

@@ -880,6 +880,11 @@ export function build(ctx, params) {
       if (tr) { const j = Math.max(0, Math.min(NS - 1, Math.round(f))) * 7; ps.at = [tr[j], tr[j + 1], tr[j + 2]]; ps.q = [tr[j + 3], tr[j + 4], tr[j + 5], tr[j + 6]]; }
       else if (it.p.on) { const op = onPos(it, f); if (op) ps.at = op; }
       else { const fy = fallY(it, f); if (fy !== null) ps.at = [ps.at[0], fy, ps.at[2]]; }
+      if (it.p.ride_of && byIdItem[it.p.ride_of]) {
+        const mPos = posOf(byIdItem[it.p.ride_of], f);
+        const bob = Math.abs(Math.sin((f / FPS) * Math.PI * 2.6)) * 0.045;
+        ps.at = [mPos[0], mPos[1] + (it.p.seat_y ?? 1.18) + bob, mPos[2]];
+      }
       if (env.F !== undefined && TK.length) {                  // vòng 25: hiện/ẩn theo giờ màn hình (đứng hình vẫn hiện/ẩn được)
         const vr = valueAt(it.keysR, 'visible', env.F, 'fr'); if (vr !== undefined) ps.vis = vr !== false;
       }

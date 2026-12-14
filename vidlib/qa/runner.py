@@ -63,6 +63,7 @@ LABEL_PREFIX_TO_ID = (
     ("phụ đề đè vật chính", "caption_overlap"),
     ("tỉ lệ âm thanh thư viện", "audio_library_share"),
     ("khớp vòng lặp", "loop_match"),
+    ("hành động khớp động từ", "verb_motion"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -220,6 +221,9 @@ def run_all(run_obj):
     checks[cm_chk.label_vi] = (cm_chk.value, cm_chk.ok)
     im_chk = check_inside_missing(run_obj.csb)
     checks[im_chk.label_vi] = (im_chk.value, im_chk.ok)
+    from .checks.verb_motion import check_verb_motion  # noqa: PLC0415
+    vm_chk = check_verb_motion(run_obj.csb)
+    checks[vm_chk.label_vi] = (vm_chk.value, vm_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

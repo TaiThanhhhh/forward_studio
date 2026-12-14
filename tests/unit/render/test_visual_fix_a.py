@@ -7,7 +7,9 @@ import unittest
 
 from engines import adapter
 from vidlib.common import ROOT
+from vidlib.plan.verb_motion import apply_verb_motion, detect_verbs
 from vidlib.qa import lightcheck, qagate
+from vidlib.qa.checks.verb_motion import check_verb_motion
 from vidlib.qa.checks.visual_craft import check_place_missing
 from vidlib.render import codeshot
 
@@ -211,6 +213,62 @@ console.log(JSON.stringify(out));
         chk_ok = lightcheck.hook_frame_fill_check(m_ok, csb={"shots": [{"id": "C01"}]}, blocking=True)
         self.assertEqual(chk_ok.severity, "green")
         self.assertIs(chk_ok.ok, True)
+
+
+class TestA3VerbMotion(unittest.TestCase):
+    def test_apply_verb_motion_run_and_ride(self):
+        sb = {
+            "topic": "side stitch",
+            "visual_fix_a": True,
+            "shots": [
+                {
+                    "id": "C01",
+                    "vo": "Runners sprint down the path.",
+                    "code": {
+                        "engine": "three",
+                        "scene": "stage",
+                        "params": {
+                            "set": "apartment_night",
+                            "props": [{"id": "r1", "type": "card2d", "draw": "rig:athlete", "at": [0, 0, 0]}],
+                        },
+                    },
+                },
+                {
+                    "id": "C02",
+                    "vo": "Even horseback riders get stitches.",
+                    "code": {
+                        "engine": "three",
+                        "scene": "stage",
+                        "params": {
+                            "set": "apartment_night",
+                            "props": [{"id": "p1", "type": "adult", "at": [0, 0, 0]}],
+                        },
+                    },
+                },
+            ],
+        }
+        self.assertEqual(detect_verbs(sb["shots"][0]["vo"])[0]["verb"], "run")
+        self.assertEqual(detect_verbs(sb["shots"][1]["vo"])[0]["verb"], "ride")
+        # Trước khi apply: QA verb_motion báo VÀNG
+        chk_before = check_verb_motion(sb)
+        self.assertEqual(chk_before.severity, "yellow")
+        self.assertIsNone(chk_before.ok)
+        # Sau khi apply: người chạy có action 'run', có keys di chuyển, có set 'track'; cưỡi ngựa có horse + rider
+        out = apply_verb_motion(sb)
+        p0 = out["shots"][0]["code"]["params"]
+        self.assertEqual(p0["set"], "track")
+        self.assertEqual(p0["props"][0]["action"], "run")
+        self.assertGreaterEqual(len(p0["props"][0]["keys"]), 2)
+        p1 = out["shots"][1]["code"]["params"]
+        horse = next((pr for pr in p1["props"] if pr.get("type") == "horse"), None)
+        self.assertIsNotNone(horse)
+        self.assertEqual(horse["gait"], "trot")
+        rider = next((pr for pr in p1["props"] if pr.get("id") == "p1"), None)
+        self.assertEqual(rider["ride_of"], horse["id"])
+        # Sau khi apply: QA verb_motion đạt XANH
+        chk_after = check_verb_motion(out)
+        self.assertEqual(chk_after.severity, "green")
+        self.assertIs(chk_after.ok, True)
 
 
 if __name__ == "__main__":

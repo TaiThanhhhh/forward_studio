@@ -255,6 +255,9 @@ def normalize(sb, model_override=None):
     if sb.get("inside_view"):
         from ..qa.checks.visual_craft import apply_inside_view  # noqa: PLC0415
         sb = apply_inside_view(sb)
+    if sb.get("visual_fix_a"):
+        from .verb_motion import apply_verb_motion  # noqa: PLC0415
+        sb = apply_verb_motion(sb)
     return sb
 
 

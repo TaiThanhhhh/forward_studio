@@ -149,6 +149,29 @@ function posePlan(A, t, ph, cycU) {
     P.whole = -PI * 0.36 * s; P.hip = [(72 * s) * D, (38 * s) * D]; P.knee = [16 * D, 44 * D];
     P.sh = [(128 * s) * D, (98 * s) * D]; P.elb = [24 * D, 32 * D]; P.flat = [0, 0];
   } else if (A === 'fall') { const k = clamp(t / 0.75); P.whole = -PI * 0.5 * k * k * (3 - 2 * k); P.sh = [130 * D, 110 * D]; P.knee = [30 * D, 40 * D]; }
+  else if (A === 'drink') {
+    const sip = 0.5 - 0.5 * Math.cos((t * 0.9 + ph) * TAU);
+    P.sh = [(18 + 78 * sip) * D, -4 * D];
+    P.elb = [(28 + 86 * sip) * D, 12 * D];
+    P.head = -0.18 * sip;
+    P.lean = -3 * D * sip;
+  } else if (A === 'breathe') {
+    const br = Math.sin((t * 0.85 + ph) * TAU);
+    P.breath = br * 2.2;
+    P.lean = (4 - 3 * br) * D;
+    P.sh = [(10 - 6 * br) * D, (-6 - 4 * br) * D];
+    P.elb = [24 * D, 20 * D];
+    P.head = -0.06 * br;
+  } else if (A === 'ride') {
+    const trot = Math.sin((t * 2.6 + ph) * TAU);
+    P.hip = [76 * D, 72 * D];
+    P.knee = [88 * D, 84 * D];
+    P.sh = [36 * D, 32 * D];
+    P.elb = [56 * D, 52 * D];
+    P.lean = (10 + 4 * trot) * D;
+    P.lift = 0.04 * (0.5 + 0.5 * trot);
+    P.flat = [0, 0];
+  }
   return P;
 }
 

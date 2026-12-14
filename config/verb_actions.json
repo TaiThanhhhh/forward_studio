@@ -1,0 +1,92 @@
+{
+  "_doc": "Bảng động từ hành động (PHẦN A3) ánh xạ lời đọc → gait 3D, action 2D, di chuyển và bối cảnh đường chạy/cưỡi ngựa. Không hardcode trong JS.",
+  "verbs": [
+    {
+      "verb": "ride",
+      "keywords": ["ride", "rides", "riding", "rider", "riders", "horseback", "gallop", "galloping", "trotting", "mounted"],
+      "gait": "sit",
+      "mount_species": "horse",
+      "mount_gait": "trot",
+      "rider_seat_y": 1.18,
+      "action2d": "ride",
+      "move_dist_m": 2.2,
+      "needs_road": true,
+      "suggested_set": "meadow"
+    },
+    {
+      "verb": "run",
+      "keywords": ["run", "runs", "running", "runner", "runners", "jog", "jogging", "sprint", "sprinting", "marathon", "dash", "dashing"],
+      "gait": "run",
+      "action2d": "run",
+      "move_dist_m": 2.4,
+      "needs_road": true,
+      "suggested_set": "track"
+    },
+    {
+      "verb": "walk",
+      "keywords": ["walk", "walks", "walking", "stroll", "march", "marching", "hike", "hiking", "step", "stepping"],
+      "gait": "walk",
+      "action2d": "walk",
+      "move_dist_m": 1.5,
+      "needs_road": true,
+      "suggested_set": "street"
+    },
+    {
+      "verb": "jump",
+      "keywords": ["jump", "jumps", "jumping", "leap", "leaping", "hop", "hopping", "bounce", "bouncing"],
+      "gait": "jump",
+      "action2d": "jump",
+      "move_dist_m": 0.4,
+      "needs_road": false
+    },
+    {
+      "verb": "fall",
+      "keywords": ["fall", "falls", "falling", "drop", "drops", "dropping", "tumble", "slip", "slips", "trip"],
+      "gait": "fall",
+      "action2d": "fall",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    },
+    {
+      "verb": "breathe",
+      "keywords": ["breathe", "breathes", "breathing", "inhale", "exhale", "pant", "panting", "gasp", "gasping"],
+      "gait": "idle",
+      "action2d": "breathe",
+      "expr": "shock",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    },
+    {
+      "verb": "drink",
+      "keywords": ["drink", "drinks", "drinking", "gulp", "gulping", "sip", "sipping", "swallow", "hydrate"],
+      "gait": "eat",
+      "action2d": "drink",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    },
+    {
+      "verb": "sit",
+      "keywords": ["sit", "sits", "sitting", "seated"],
+      "gait": "sit",
+      "action2d": "sit",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    },
+    {
+      "verb": "wave",
+      "keywords": ["wave", "waves", "waving"],
+      "gait": "wag",
+      "action2d": "wave",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    },
+    {
+      "verb": "point",
+      "keywords": ["point", "points", "pointing"],
+      "gait": "idle",
+      "action2d": "point",
+      "move_dist_m": 0.0,
+      "needs_road": false
+    }
+  ]
+}
