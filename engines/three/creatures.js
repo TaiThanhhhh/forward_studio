@@ -724,6 +724,16 @@ export function creature(ctx, p = {}) {
         const coatCol = isOldEra && p.role === 'firefighter' ? '#2b1d1a' : rs.shirt;
         const stripeCol = isOldEra && p.role === 'firefighter' ? '#d49b4b' : rs.stripe;
         if (J.body && J.body.material && J.body.material.color) J.body.material.color.set(coatCol);
+        // Tay áo & quần đồng bộ màu đồng phục theo vai
+        const longSleeve = ['firefighter', 'police', 'doctor', 'scientist', 'astronaut', 'soldier', 'pilot', 'chef', 'reporter', 'elder'].includes(String(p.role).toLowerCase());
+        for (const arm of J.arms) {
+          if (arm.sh && arm.sh.children[0] && arm.sh.children[0].isMesh) arm.sh.children[0].material = M(coatCol);
+          if (longSleeve && arm.el && arm.el.children[0] && arm.el.children[0].isMesh) arm.el.children[0].material = M(coatCol);
+        }
+        for (const lg of J.legs) {
+          if (lg.hip && lg.hip.children[0] && lg.hip.children[0].isMesh) lg.hip.children[0].material = M(rs.pants);
+          if (lg.knee && lg.knee.children[0] && lg.knee.children[0].isMesh) lg.knee.children[0].material = M(rs.pants);
+        }
         // Dải phản quang / đai áo quanh thân
         if (p.role === 'firefighter' || p.role === 'worker' || p.role === 'police' || p.role === 'astronaut') {
           for (const sy of [torsoL * 0.25, torsoL * 0.62]) {

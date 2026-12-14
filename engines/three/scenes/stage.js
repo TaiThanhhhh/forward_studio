@@ -506,34 +506,36 @@ export function build(ctx, params) {
       bgGrp.add(winFrame);
       const winGlow = new THREE.Mesh(
         new THREE.PlaneGeometry(1.52, 1.12),
-        new THREE.MeshBasicMaterial({ color: 0x5c4224, transparent: true, opacity: 0.85 }),
+        new THREE.MeshBasicMaterial({ color: 0x8c6234, transparent: true, opacity: 0.92 }),
       );
       winGlow.position.set(0.35, BASE + 0.72, -1.61);
       winGlow.userData.noFrame = true;
       bgGrp.add(winGlow);
       // 2 bokeh đèn phố ấm ngoài cửa sổ
-      for (const [bx, by, br, col] of [[-0.08, BASE + 0.88, 0.14, 0xffad5e], [0.68, BASE + 0.56, 0.11, 0x9fb4ff]]) {
+      for (const [bx, by, br, col] of [[-0.08, BASE + 0.88, 0.16, 0xffb866], [0.68, BASE + 0.56, 0.13, 0x9fb4ff]]) {
         const bk = new THREE.Mesh(
           new THREE.CircleGeometry(br, 24),
-          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.42 }),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55 }),
         );
         bk.position.set(bx, by, -1.59);
         bk.userData.noFrame = true;
         bgGrp.add(bk);
       }
-      const warmWin = new THREE.PointLight(0xffb86b, 2.8, 7.5, 1.6);
-      warmWin.position.set(0.55, BASE + 1.05, -1.2);
+      const warmWin = new THREE.PointLight(0xffbe72, 6.8, 12.0, 1.25);
+      warmWin.position.set(0.55, BASE + 1.15, 0.85);
       bgGrp.add(warmWin);
-      const moonFill = new THREE.DirectionalLight(0x8fa8e8, 0.65);
-      moonFill.position.set(-2.5, BASE + 2.8, 1.8);
+      const moonFill = new THREE.DirectionalLight(0x9fb8f0, 1.25);
+      moonFill.position.set(-2.5, BASE + 2.8, 2.2);
       bgGrp.add(moonFill);
+      const roomHemi = new THREE.HemisphereLight(0x88a4dc, 0x4b3424, 1.15);
+      bgGrp.add(roomHemi);
     }
-    // Vật tiền cảnh mờ (depth-of-field framing) ở một mép khung
+    // Vật tiền cảnh mờ (depth-of-field framing) ở sát mép khung
     const fgSide = (String(P.foreground || '').toLowerCase().includes('right')) ? 1 : -1;
     placeFg = ctx.group(ctx.world);
     placeFg.userData.noFrame = true;
-    const fgMat = new THREE.MeshStandardMaterial({ color: 0x0b0e15, roughness: 0.92, metalness: 0.05 });
-    const fgBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.08), fgMat);
+    const fgMat = new THREE.MeshStandardMaterial({ color: 0x161c28, roughness: 0.88, metalness: 0.08 });
+    const fgBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.06), fgMat);
     fgBar.userData.noFrame = true;
     fgBar.userData.ndSkip = true;
     placeFg.add(fgBar);
@@ -914,7 +916,7 @@ export function build(ctx, params) {
     const lo = ax === 'x' ? cen.x : ax === 'y' ? cen.y : cen.z;
     const pos = hi + (lo - hi) * e;
     plane.constant = pos;
-    const rad = Math.max(0.05, (ax === 'y' ? Math.max(sz.x, sz.z) : Math.max(sz.x, sz.y)) * 0.42);
+    const rad = Math.max(0.05, (ax === 'y' ? Math.min(sz.x, sz.z) : ax === 'x' ? Math.min(sz.y, sz.z) : Math.min(sz.x, sz.y)) * 0.48);
     sliceRing.scale.setScalar(rad / 0.18);
     sliceRing.position.set(ax === 'x' ? pos : cen.x, ax === 'y' ? pos : cen.y, ax === 'z' ? pos : cen.z);
     sliceRing.visible = t > 0.02;
@@ -1411,11 +1413,11 @@ export function build(ctx, params) {
         const fwd = new THREE.Vector3(cam.look[0] - cam.pos[0], cam.look[1] - cam.pos[1], cam.look[2] - cam.pos[2]).normalize();
         const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
         const side = placeFg.userData.fgSide || -1;
-        const dFg = Math.max(0.35, Math.min(0.85, camDist * 0.28));
+        const dFg = Math.max(0.38, Math.min(0.85, camDist * 0.28));
         placeFg.position.set(cam.pos[0], cam.pos[1], cam.pos[2])
           .addScaledVector(fwd, dFg)
-          .addScaledVector(right, side * dFg * 0.44);
-        placeFg.position.y -= dFg * 0.14;
+          .addScaledVector(right, side * dFg * 0.58);
+        placeFg.position.y -= dFg * 0.18;
         placeFg.lookAt(cam.pos[0], cam.pos[1], cam.pos[2]);
         if (!P.dof && !(dof.cinf > 0)) {
           dof = { focus: camDist, cinf: 6, near: 1.8 };

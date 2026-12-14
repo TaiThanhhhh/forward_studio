@@ -127,7 +127,7 @@ export function makeCard2D(ctx, p) {
   const w = p.w ?? 0.9, h = p.h ?? (p.draw === 'text' || p.text ? 0.45 : 0.9);
   const look = paper ? (paper.look || 'cutout') : (p.look || (ctx.job.html && ctx.job.html.look) || 'flat');
   const isPx = look === 'pixel16' || look === 'sprite8';
-  const res = p.res || (isPx ? (look === 'sprite8' ? 96 : 160) : 512);
+  const res = p.res || (isPx ? (look === 'sprite8' ? 96 : 160) : (p.face_zoom ? 768 : 512));
   const cw = Math.max(32, Math.round(res * (w / Math.max(w, h))));
   const ch = Math.max(32, Math.round(res * (h / Math.max(w, h))));
   const pal = { ...paletteFromWorld(ctx.job.world), ...(p.palette || {}) };
@@ -158,17 +158,31 @@ export function makeCard2D(ctx, p) {
   const thick = paper ? Math.max(Number(paper.thickness || 0.025), Number(p.thickness || 0)) : Number(p.thickness || 0);
   let mesh;
   if (thick > 0.002) {
-    const geo = new THREE.BoxGeometry(w, h, thick);
-    geo.translate(0, h / 2, 0);
-    const edgeMat = ctx.toon((paper && paper.edge_color) || p.edge_color || pal.ink);
-    mesh = new THREE.Mesh(geo, [edgeMat, edgeMat, edgeMat, edgeMat, mat, mat]);
+    // Tấm giấy cắt có độ dày thật: mặt trước & mặt sau cách nhau `thick`, đổ bóng & nhận đèn, không hiện khung chữ nhật viền rỗng
+    const frontGeo = new THREE.PlaneGeometry(w, h);
+    frontGeo.translate(0, h / 2, thick * 0.5);
+    const backGeo = new THREE.PlaneGeometry(w, h);
+    backGeo.translate(0, h / 2, -thick * 0.5);
+    const midGeo = new THREE.PlaneGeometry(w, h);
+    midGeo.translate(0, h / 2, 0);
+    const edgeCol = (paper && paper.edge_color) || p.edge_color || pal.ink;
+    const midMat = ctx.toon(edgeCol, { map: tex, transparent: true, alphaTest: 0.05, side });
+    mesh = new THREE.Group();
+    const mF = new THREE.Mesh(frontGeo, mat);
+    const mM = new THREE.Mesh(midGeo, midMat);
+    const mB = new THREE.Mesh(backGeo, mat);
+    const wantCast = paper ? (paper.cast !== false) : (p.cast !== false);
+    mF.castShadow = false; mF.receiveShadow = false;
+    mM.castShadow = false; mM.receiveShadow = false;
+    mB.castShadow = wantCast; mB.receiveShadow = false;
+    mesh.add(mF, mM, mB);
   } else {
     const geo = new THREE.PlaneGeometry(w, h);
     geo.translate(0, h / 2, 0);
     mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = paper ? (paper.cast !== false) : (p.cast !== false);
+    mesh.receiveShadow = paper ? (paper.receive !== false) : (p.receive !== false);
   }
-  mesh.castShadow = paper ? (paper.cast !== false) : (p.cast !== false);
-  mesh.receiveShadow = paper ? (paper.receive !== false) : (p.receive !== false);
   if (p.billboard) g.userData.billboard = true;
   g.add(mesh);
 
@@ -210,8 +224,8 @@ export function makeCard2D(ctx, p) {
           colors: p.colors,
         },
       });
-      const drawY = p.face_zoom ? ch * 0.92 : ch * 0.54;
-      const drawS = p.face_zoom ? size * 2.15 : size * 1.05;
+      const drawS = p.face_zoom ? size * 2.25 : ch * 0.51;
+      const drawY = p.face_zoom ? ch * 0.94 : ch - drawS * 0.92;
       drawPrims2d(c2, pr, { x: cw / 2, y: drawY, s: drawS, pal, look, cutEdge, seed });
     } else {
       const fn = ICONS[iconFor(String(spec))] || ICONS.dot;
@@ -327,15 +341,26 @@ export function makeOverlay2D(ctx, items, W, H) {
           drawPrims2d(g, fn({ f, p: 0.6, hash }), { x: clampedX, y: clampedY, s: it.size || 56, pal, look: it.look || 'flat' });
         }
         if (it.text) {
-          const px = it.px || 36;
+          let px = it.px || 36;
           const fam = penFont;
-          const font = `600 ${px}px "${fam}", sans-serif`;
-          g.save();
-          g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
           const hasPin = it.pin !== undefined && it.pin !== null && it.pin !== '';
-          const pinW = hasPin ? px * 1.1 + 12 : 0;
-          const tw = g.measureText(String(it.text)).width, padX = 20, padY = 12;
-          const bw = tw + pinW + padX * 2, bh = px + padY * 2;
+          g.save();
+          const padX = 20, padY = 12;
+          let font = `600 ${px}px "${fam}", sans-serif`;
+          g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+          let pinW = hasPin ? px * 1.1 + 12 : 0;
+          let tw = g.measureText(String(it.text)).width;
+          let bw = tw + pinW + padX * 2;
+          if (bw > W - 80) {
+            const sc = (W - 80) / Math.max(1, bw);
+            px = Math.max(16, Math.floor(px * sc));
+            font = `600 ${px}px "${fam}", sans-serif`;
+            g.font = font;
+            pinW = hasPin ? px * 1.1 + 12 : 0;
+            tw = g.measureText(String(it.text)).width;
+            bw = tw + pinW + padX * 2;
+          }
+          const bh = px + padY * 2;
           const bx0 = Math.max(40, Math.min(W - 40 - bw, clampedX - bw / 2));
           const by0 = clampedY - bh / 2;
           g.shadowColor = 'rgba(0,0,0,0.48)'; g.shadowBlur = 14; g.shadowOffsetY = 4;

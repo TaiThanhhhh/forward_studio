@@ -610,7 +610,10 @@ window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
 const S = await mod.build(ctx, JOB.params || {});
 // WP-X: hậu kỳ 3D theo look 2D (pixel/halftone/misregister/paper) + lớp overlay 2D bám prop 3D trong CÙNG trang
-const POST2D = make3DPost2D(LK, ST, W, H);
+const flatLK = (JOB.params && JOB.params.flat_moment)
+  ? { ...LK, post: { paper: 0.72, posterize: 5, halftone: 5, misregister: 1.2 } }
+  : LK;
+const POST2D = make3DPost2D(flatLK, ST, W, H);
 const OVERLAY2D = S.overlay2d ? makeOverlay2D(ctx, S.overlay2d, W, H) : null;
 let compCanvas = null, compCtx = null;
 if (POST2D || OVERLAY2D) {

@@ -1240,13 +1240,15 @@ export function nightInterior(ctx, presetName = 'workshop', o = {}) {
   const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshBasicMaterial({ color: P.lamp }));
   bulbMesh.position.set(0, H - 1.0, -0.4); root.add(bulbMesh);
 
-  const mainLight = new THREE.PointLight(P.lamp, 5.2, 16, 1.4);
-  mainLight.position.set(0, H - 1.15, -0.3);
+  const mainLight = new THREE.PointLight(P.lamp, 11.5, 22, 1.15);
+  mainLight.position.set(0, H - 1.05, 0.4);
   mainLight.castShadow = true; mainLight.shadow.mapSize.set(1024, 1024); mainLight.shadow.bias = -0.0005;
   root.add(mainLight);
-  const fillLight = new THREE.PointLight('#7e9ed8', 1.5, 14, 1.6);
-  fillLight.position.set(-W * 0.3, H * 0.65, D * 0.25);
+  const fillLight = new THREE.PointLight('#8ab0eb', 3.8, 20, 1.3);
+  fillLight.position.set(-W * 0.32, H * 0.68, D * 0.32);
   root.add(fillLight);
+  const bounceLight = new THREE.HemisphereLight('#94aee0', '#4f3322', 1.35);
+  root.add(bounceLight);
 
   return { root, base: 0, info: { preset: presetName, W, H, D }, frame: { elev: 8, margin: 1.1 } };
 }
