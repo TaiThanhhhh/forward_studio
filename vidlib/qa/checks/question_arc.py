@@ -93,6 +93,19 @@ def _early_texts_before(csb, answer_shot):
         for k in ("label", "title", "text"):
             if top_hud.get(k):
                 out.append((f"story_hud.{k}", str(top_hud[k])))
+        # PHẦN C4: kiểm cả steps[].text trước answer_shot để chặn lộ đáp án trong pill chương
+        pre_sids = {s.get("id") for s in shots}
+        if answer_shot:
+            pre_sids = set()
+            for s in shots:
+                if s.get("id") == answer_shot:
+                    break
+                pre_sids.add(s.get("id"))
+        for idx, st in enumerate(top_hud.get("steps") or []):
+            if isinstance(st, dict) and st.get("text"):
+                st_sid = st.get("shot")
+                if not st_sid or st_sid in pre_sids:
+                    out.append((f"story_hud.steps[{idx}].text", str(st["text"])))
 
     if (csb or {}).get("title"):
         out.append(("title", str(csb["title"])))

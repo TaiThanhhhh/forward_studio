@@ -666,6 +666,34 @@ function drawStoryHud(c) {
   if (!STORY_HUD) return;
   const hud = STORY_HUD, u = clamp(c.f / Math.max(1, N - 1));
   const kind = String(hud.kind || 'meter').toLowerCase();
+  if (kind === 'chapter' && String(hud.style || '').toLowerCase() === 'pill') {
+    const lbl = String(hud.text || '').trim().toUpperCase();
+    if (!lbl) return;
+    const tf = Math.max(1, Number(hud.transition_frames || 6));
+    const tIn = clamp(c.f / tf);
+    const eIn = 1 - Math.pow(1 - tIn, 3);
+    const bCol = hud.border_color || (hud.is_answer ? '#F2A33A' : '#9FB4FF');
+    const y0 = 260, h = 50, cy = y0 + h / 2 - (1 - eIn) * 14;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = eIn;
+    g.font = '700 24px "Inter", sans-serif';
+    const tw = Math.min(W * 0.72, g.measureText(lbl).width);
+    const ir = 16, padX = 18, gap = 12;
+    const pw = padX * 2 + ir * 2 + gap + tw;
+    const px = (W - pw) / 2, py = cy - h / 2;
+    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.beginPath(); g.roundRect(px, py, pw, h, h / 2); g.fill();
+    g.strokeStyle = bCol; g.lineWidth = 2; g.stroke();
+    const icx = px + padX + ir;
+    g.fillStyle = bCol; g.beginPath(); g.arc(icx, cy, ir, 0, TAU); g.fill();
+    g.fillStyle = '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('?', icx, cy + 1);
+    g.fillStyle = '#F2F4F8'; g.textAlign = 'left';
+    g.fillText(lbl, icx + ir + gap, cy + 1);
+    g.restore();
+    return;
+  }
   const role = hud.role || ((kind === 'temp' || kind === 'bpm') ? 'hot' : 'accent');
   const prog = (hud.progress_from !== undefined || hud.progress_to !== undefined)
     ? clamp(lerp(Number(hud.progress_from ?? 0), Number(hud.progress_to ?? 1), u))
