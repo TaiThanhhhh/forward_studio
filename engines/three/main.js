@@ -674,7 +674,7 @@ function _findHeroObj() {
 }
 function _applyFrameFill(st, c) {
   const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
-  if (!ffOn) return;
+  if (!ffOn || (JOB.params && JOB.params.face_react)) return;
   const hero = _findHeroObj();
   if (!hero) return;
   hero.updateMatrixWorld(true);

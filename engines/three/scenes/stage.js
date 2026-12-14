@@ -137,6 +137,7 @@ export function build(ctx, params) {
       if (pr && pr.type === 'card2d') {
         pr.face_zoom = true;
         pr.view = 'front';
+        pr.billboard = true;
         if (!pr.expr || !validExprs.has(pr.expr)) pr.expr = 'shock';
         pr.thickness = Math.max(Number(pr.thickness || 0), 0.025);
         pr.look = pr.look || 'cutout';
