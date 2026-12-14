@@ -638,7 +638,25 @@ def signature(sb, style=None, jobs=None, spine_ctx=None, slug=None):
         if not mid:
             hit = for_text(_shot_text(sh), k=1)
             inf = hit[0][0] if hit else None
-        is_mech = bool(mid) or tok in mech_sc or (eng == "three" and tok not in ("outro", "charsheet")) or (
+        p_dict = p if isinstance(p, dict) else {}
+        fr_dict = p_dict.get("frame") if isinstance(p_dict.get("frame"), dict) else {}
+        props_list = [pr for pr in (p_dict.get("props") or []) if isinstance(pr, dict)]
+        three_is_mech = (
+            eng == "three"
+            and tok not in ("outro", "charsheet")
+            and (
+                bool(p_dict.get("explode"))
+                or bool(p_dict.get("cutaway"))
+                or bool(fr_dict.get("dive"))
+                or any(
+                    pr.get("detail") == "macro"
+                    or pr.get("look") == "xray"
+                    or str(pr.get("type") or "").lower() in ("bone_section", "muscle_fiber")
+                    for pr in props_list
+                )
+            )
+        )
+        is_mech = bool(mid) or (eng != "three" and tok in mech_sc) or three_is_mech or (
             tok == "flow" and c["flow_is_mechanism"]) or (eng == "board" and tok == "silent_film")
         shots.append({"id": sh.get("id"), "beat": sh.get("beat"), "token": tok, "engine": eng, "layout": lay,
                       "move_in": sp.get("move_in"), "move_out": sp.get("move_out"), "verbs": vb, "mechanism": mid,

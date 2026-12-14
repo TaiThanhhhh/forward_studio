@@ -28,6 +28,7 @@
   "face_react": false,
   "physics_sanity": false,
   "cast_match": false,
+  "inside_view": false,
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,

@@ -90,8 +90,10 @@ def lint(sb):
             seen_takes.add(tid)
         where = f"take {tid}" if tid else s["id"]
         props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
-        # [D1] khoảng đen trống
-        if strict and p.get("set", "black") == "black" and not p.get("void_ok"):
+        # [D1] khoảng đen trống (shot có dive / cutaway / explode tự được void_ok)
+        fr_d = p.get("frame") if isinstance(p.get("frame"), dict) else {}
+        auto_void_ok = bool(p.get("void_ok") or p.get("cutaway") or p.get("explode") or fr_d.get("dive"))
+        if strict and p.get("set", "black") == "black" and not auto_void_ok:
             out.append(
                 _issue(
                     lvl,

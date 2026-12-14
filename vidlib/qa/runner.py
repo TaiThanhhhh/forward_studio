@@ -54,6 +54,7 @@ LABEL_PREFIX_TO_ID = (
     ("hạn mức thẻ chữ", "card_share"),
     ("ngữ pháp hybrid", "hybrid_grammar"),
     ("nhân vật & bối cảnh", "cast_match"),
+    ("cảnh nhìn bên trong", "inside_missing"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
     ("nguồn Flow", "flow_source_res"),
@@ -201,6 +202,7 @@ def run_all(run_obj):
         check_card_share,
         check_cast_match,
         check_hybrid_grammar,
+        check_inside_missing,
         check_place_missing,
     )
     pm_chk = check_place_missing(run_obj.csb)
@@ -211,6 +213,8 @@ def run_all(run_obj):
     checks[hg_chk.label_vi] = (hg_chk.value, hg_chk.ok)
     cm_chk = check_cast_match(run_obj.csb)
     checks[cm_chk.label_vi] = (cm_chk.value, cm_chk.ok)
+    im_chk = check_inside_missing(run_obj.csb)
+    checks[im_chk.label_vi] = (im_chk.value, im_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

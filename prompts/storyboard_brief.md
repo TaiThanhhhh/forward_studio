@@ -141,12 +141,10 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
   - Give scenes a NIGHT environment with depth: `"backdrop": "gym" | "bedroom" | "track" | "road" | "city" | "office"
     | "studio" | "lab"` (match the story's place), set `floor` ≈ the feet line. Darkmode = night, not a flat void.
   - **3-layer staging (`place` + `foreground`):** every 3D shot records `"place"` (night setting behind the hero) and `"foreground"` (out-of-focus edge prop); never leave a hero floating on an empty black void.
-  - To show what happens INSIDE, prefer a `lenses` magnifier (ring on the part → zoomed live scene) over a camera
-    dive; freeze the character (`"freeze": u`) before zooming into a moving body part.
+  - **Inside view (`inside_view`):** for every main mechanism, include 1 inside-view shot before 40% duration (max 2/video) using engine `three` tools: `frame.dive` + `zoom_through`, `explode`, or `cutaway: {{"of": "<id>", "plane": "x|y|z", "u": [0.15, 0.78]}}` (with optional prop `look: "xray"`). Per the 4-layer hybrid grammar, inside views live in the 3D World layer or a Flat Moment.
   - **Objects over dashboard cards (`card_share` ≤ 15%, max 1):** show numbers and concepts as physical objects in the scene (stacked objects, physical scales/rulers/thermometers, lightlabels anchored to objects), never floating UI/dashboard cards.
   - No frame templates repeated from recent videos (the tool blocks ≥ 40% repeated frames): every shot = its own
-    mechanism, objects and place. Avoid `xray_cutaway`, `meter`, `dossier`, `hero_stat`, `compare` bars unless the
-    idea truly needs them, and never twice in a row across videos.
+    mechanism, objects and place. In 3D videos, prefer `cutaway`, `explode`, or `frame.dive` over flat 2D cards.
   - Length (channel data, 30/11/2026: 30–33 s videos lead, 45–54 s trail): a viral idea is about **30 s**
     (`"length_profile": "short"`, 24–36 s, 7–8 shots of 3–4.5 s, ~85 spoken words); only a search-role idea that must
     walk through a mechanism uses `"length_profile": "explainer"` (30–45 s). Still one idea per shot, readable pace —

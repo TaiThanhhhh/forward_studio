@@ -429,5 +429,97 @@ def apply_cast_match(sb):
     return out
 
 
+_INSIDE_VO_RX = re.compile(
+    r"\b(inside|how it works|why|filament|internal|core|underneath|microscopic|mechanism|circuit|cell|vessel)\b"
+    r"|bên trong|cơ chế|dây tóc|lõi|tại sao",
+    re.I,
+)
+
+
+def _shot_has_inside_view(s):
+    c = s.get("code") or {}
+    sc = str(c.get("scene") or "").lower()
+    if sc == "xray_cutaway":
+        return True
+    p = c.get("params") or {}
+    fr = p.get("frame") if isinstance(p.get("frame"), dict) else {}
+    if p.get("cutaway") or p.get("explode") or fr.get("dive"):
+        return True
+    for pr in p.get("props") or []:
+        if not isinstance(pr, dict):
+            continue
+        if str(pr.get("look") or "").lower() == "xray":
+            return True
+        if str(pr.get("type") or "").lower() in ("bone_section", "muscle_fiber"):
+            return True
+    return False
+
+
+def check_inside_missing(csb):
+    """VIỆC 10 — QA VÀNG `inside_missing`: lời đọc giải thích cơ chế nhưng thiếu shot vào bên trong."""
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    all_vo = " ".join(str(s.get("vo") or "") for s in shots)
+    needs_inside = bool(_INSIDE_VO_RX.search(all_vo))
+    if not needs_inside:
+        return Check(
+            id="inside_missing",
+            label_vi="cảnh nhìn bên trong (inside_missing)",
+            severity="green",
+            value="không yêu cầu giải thích bên trong",
+            limit="≥ 1 shot dive/cutaway/explode khi VO giải thích cơ chế",
+            ok=True,
+        )
+    inside_ids = [s.get("id", "?") for s in shots if _shot_has_inside_view(s)]
+    if not inside_ids:
+        return Check(
+            id="inside_missing",
+            label_vi="cảnh nhìn bên trong (inside_missing)",
+            severity="yellow",
+            value="VO giải thích cơ chế bên trong nhưng chưa có shot dive/cutaway/explode/xray",
+            limit="≥ 1 shot vào bên trong (đặt trước 40% thời lượng, tối đa 2)",
+            ok=None,
+        )
+    return Check(
+        id="inside_missing",
+        label_vi="cảnh nhìn bên trong (inside_missing)",
+        severity="green",
+        value=f"đạt ({len(inside_ids)} shot bên trong: {', '.join(inside_ids[:2])})",
+        limit="≥ 1 shot vào bên trong (đặt trước 40% thời lượng, tối đa 2)",
+        ok=True,
+    )
+
+
+def apply_inside_view(sb):
+    """VIỆC 10 — Khi cờ `inside_view: true` và chưa có cảnh bên trong, tự gắn cutaway vào shot cơ chế sớm (≤ 40%)."""
+    out = copy.deepcopy(sb)
+    shots = [s for s in out.get("shots") or [] if isinstance(s, dict)]
+    if not shots or any(_shot_has_inside_view(s) for s in shots):
+        return out
+    all_vo = " ".join(str(s.get("vo") or "") for s in shots)
+    if not _INSIDE_VO_RX.search(all_vo):
+        return out
+    # Chọn shot 3D stage sớm (ưu tiên shot 2, nằm trước 40% thời lượng)
+    total = sum(float(s.get("target_sec") or 3.0) for s in shots) or 1.0
+    t_acc = 0.0
+    chosen = None
+    for idx, s in enumerate(shots):
+        c = s.get("code") or {}
+        if c.get("scene") == "stage" and (idx >= 1 or len(shots) == 1) and (t_acc / total) <= 0.45:
+            chosen = s
+            break
+        t_acc += float(s.get("target_sec") or 3.0)
+    if chosen is None:
+        chosen = next((s for s in shots if (s.get("code") or {}).get("scene") == "stage"), None)
+    if chosen is not None:
+        p = chosen.setdefault("code", {}).setdefault("params", {})
+        props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict) and pr.get("id")]
+        tgt_id = props[0]["id"] if props else None
+        if tgt_id:
+            p["cutaway"] = {"of": tgt_id, "plane": "z", "u": [0.12, 0.78]}
+            p["void_ok"] = True
+    return out
+
+
+
 
 

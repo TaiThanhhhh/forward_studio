@@ -841,6 +841,85 @@ export function build(ctx, params) {
   };
   const parseFocusProp = (v) => (typeof v === 'string' ? (v.startsWith('prop:') ? v.slice(5) : v) : null);
 
+  // VIỆC 10 (inside_view): chất liệu viền sáng Fresnel X-ray cho từng prop (`look: "xray"`) và mặt cắt bổ (`cutaway: {of, plane, u}`)
+  const applyXrayLook = (root, colHex) => {
+    const xCol = new THREE.Color(colHex || '#5cd6ff');
+    const xMat = new THREE.ShaderMaterial({
+      uniforms: { uCol: { value: xCol } },
+      vertexShader: 'varying vec3 vN, vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 uCol; varying vec3 vN, vV; void main(){ float f = pow(1. - abs(dot(normalize(vN), normalize(vV))), 2.1); gl_FragColor = vec4(uCol * (0.35 + f * 1.4), clamp(0.14 + f * 0.78, 0.12, 0.92)); }',
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.userData && (o.userData.isFilament || o.userData.isCore)) return;
+      o.material = xMat;
+      o.castShadow = false;
+    });
+  };
+  items.forEach((it) => {
+    if (it.o.g && it.p && String(it.p.look || '').toLowerCase() === 'xray') {
+      applyXrayLook(it.o.g, it.p.xray_color || '#5cd6ff');
+    }
+  });
+
+  let CUTAWAY = null;
+  if (P.cutaway && typeof P.cutaway === 'object') {
+    const cw = P.cutaway;
+    const tgt = (cw.of && byIdItem[cw.of]) || items.find((x) => x.o.g && !x.o.worldSpace);
+    if (tgt && tgt.o.g) {
+      const ax = cw.plane === 'x' ? 'x' : cw.plane === 'y' ? 'y' : 'z';
+      const nVec = ax === 'x' ? new THREE.Vector3(-1, 0, 0) : ax === 'y' ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(0, 0, -1);
+      const plane = new THREE.Plane(nVec, 10.0);
+      const [u0, u1] = Array.isArray(cw.u) ? cw.u : [0.12, 0.78];
+      const f0 = fOf({ u: u0, shot: cw.shot }), f1 = Math.max(f0 + 4, fOf({ u: u1, shot: cw.shot }));
+      const capCol = new THREE.Color(cw.color || '#F2A33A');
+      tgt.o.g.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        const cloned = mats.map((m) => {
+          const cm = m.clone();
+          cm.clippingPlanes = [plane];
+          cm.clipShadows = true;
+          cm.side = THREE.DoubleSide;
+          return cm;
+        });
+        o.material = Array.isArray(o.material) ? cloned : cloned[0];
+      });
+      // Vòng mặt cắt tô màu sáng ngay tại mặt phẳng cắt để thấy rõ ranh giới vỏ ↔ bên trong
+      const sliceRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.012, 12, 48),
+        new THREE.MeshBasicMaterial({ color: capCol, side: THREE.DoubleSide }),
+      );
+      if (ax === 'x') sliceRing.rotation.y = Math.PI / 2;
+      else if (ax === 'y') sliceRing.rotation.x = Math.PI / 2;
+      sliceRing.userData.noFrame = true;
+      ctx.world.add(sliceRing);
+      CUTAWAY = { tgt, ax, plane, f0, f1, sliceRing };
+    }
+  }
+  const applyCutaway = (fs) => {
+    if (!CUTAWAY) return;
+    const { tgt, ax, plane, f0, f1, sliceRing } = CUTAWAY;
+    tgt.o.g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(tgt.o.g);
+    if (box.isEmpty()) return;
+    const sz = box.getSize(new THREE.Vector3());
+    const cen = box.getCenter(new THREE.Vector3());
+    const t = Math.max(0, Math.min(1, (fs - f0) / Math.max(1, f1 - f0)));
+    const e = MO.M.sine(t);
+    const hi = ax === 'x' ? box.max.x : ax === 'y' ? box.max.y : box.max.z;
+    const lo = ax === 'x' ? cen.x : ax === 'y' ? cen.y : cen.z;
+    const pos = hi + (lo - hi) * e;
+    plane.constant = pos;
+    const rad = Math.max(0.05, (ax === 'y' ? Math.max(sz.x, sz.z) : Math.max(sz.x, sz.y)) * 0.42);
+    sliceRing.scale.setScalar(rad / 0.18);
+    sliceRing.position.set(ax === 'x' ? pos : cen.x, ax === 'y' ? pos : cen.y, ax === 'z' ? pos : cen.z);
+    sliceRing.visible = t > 0.02;
+  };
+
   // Move `explode` (exploded view, luật #18: tách lớp theo trục, tối đa 4 nhãn leader line ở 2 bên ngoài vật)
   let EXPLODE = null;
   if (P.explode && typeof P.explode === 'object') {
@@ -1257,6 +1336,7 @@ export function build(ctx, params) {
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
       applyExplode(fs, cam);
+      applyCutaway(fs);
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);
       let lightRig = null;
