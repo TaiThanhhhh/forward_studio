@@ -78,6 +78,7 @@ LABEL_PREFIX_TO_ID = (
     ("hậu quả thấy được sau nguyên nhân", "effect_missing"),
     ("path tracer dự phòng", "pathtrace_fallback"),
     ("hình khớp lời từng shot (shot_match)", "shot_match"),
+    ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -287,6 +288,12 @@ def run_all(run_obj):
                                              fps=run_obj.tl.get("fps", 30))
         sm_chk = sm_mod.check_shot_match(run_obj.csb, sm_frames, man_data, work_dir=run_obj.work)
         checks[sm_chk.label_vi] = (sm_chk.value, sm_chk.ok)
+    from .checks import graphic_risk as gr_mod  # noqa: PLC0415
+    if gr_mod.enabled(run_obj.csb, ms_cfg):
+        gr_samples, gr_f0 = gr_mod.sample_video(final, run_obj.p("qa", "graphic_risk"))
+        gr_chk = gr_mod.check_graphic_risk(run_obj.csb, gr_samples, gr_f0,
+                                           gr_mod.cover_paths(run_obj.proj, getattr(run_obj, "thumbs", [])))
+        checks[gr_chk.label_vi] = (gr_chk.value, gr_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

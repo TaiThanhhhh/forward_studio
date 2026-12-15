@@ -1,0 +1,91 @@
+{
+  "_doc": "PHẦN F4 (cờ graphic_gate) — mức đồ hoạ cho phép theo chính sách YouTube (Violent or graphic content: https://support.google.com/youtube/answer/2802008; Advertiser-friendly content guidelines: https://support.google.com/youtube/answer/6162278). QA graphic_risk: VÀNG cho thân video, ĐỎ nếu thumbnail hoặc khung 0 có hình đồ hoạ/máu/vết thương/cắt mổ lộ nội tạng.",
+  "default_level": "clinical",
+  "levels": {
+    "clinical": {
+      "_doc": "Mô trong khoang cơ thể và mặt cắt sạch được; máu chỉ là sắc đỏ trên mô (không vũng, không phun); vết thương/bỏng là decal dịu màu, không cận cảnh kéo dài > 1,5 s; không dụng cụ đâm vào mắt; không trẻ em bị thương thấy rõ.",
+      "allow_clean_anatomy_cutaway": true,
+      "allow_blood_tint_on_tissue": true,
+      "forbid_blood_pool_or_spray": true,
+      "wound_burn_decal_max_area_share": 0.18,
+      "wound_closeup_max_sec": 1.5,
+      "forbid_eye_puncture": true,
+      "forbid_injured_child": true,
+      "forbid_graphic_on_frame0_or_thumbnail": true
+    }
+  },
+  "blood_color": {
+    "_doc": "Đỏ máu thẫm bão hoà (vd decal cut #6e0f18). Đỏ cảnh báo #FF2D2D và decal viêm #e0343c sáng (V > 0.6) nên không tính. Màu thôi không phân biệt được tường/tim cách điệu đỏ thẫm với máu (đã đo trên 564 khung của 47 video): vì vậy điểm ảnh chỉ báo VÀNG; ĐỎ ở bìa/khung 0 cần dấu hiệu trong storyboard (decal vết thương, cut_reveal, cutaway, từ cấm) ở đúng shot đó.",
+    "hue_deg_max_from_red": 10,
+    "s_min": 0.72,
+    "v_range": [
+      0.15,
+      0.6
+    ]
+  },
+  "blood_share_body_yellow": 0.18,
+  "blood_share_cover_red": 0.03,
+  "sample_fps": 2.0,
+  "sample_size": [
+    270,
+    480
+  ],
+  "wound_decal_kinds": [
+    "cut",
+    "burn",
+    "inflammation"
+  ],
+  "cover_graphic_decal_kinds": [
+    "cut",
+    "burn"
+  ],
+  "cover_graphic_reveals": [
+    "cut_reveal"
+  ],
+  "cover_graphic_params": [
+    "cutaway"
+  ],
+  "closeup_moves_from": "config/camera_moves.json (moves có ecu: true)",
+  "closeup_shot_sizes": [
+    "ecu",
+    "macro"
+  ],
+  "child_types": [
+    "child",
+    "kid",
+    "toddler",
+    "baby",
+    "boy",
+    "girl"
+  ],
+  "forbidden_terms": {
+    "eye_puncture": [
+      "eye puncture",
+      "needle in the eye",
+      "stab the eye",
+      "stabbed in the eye",
+      "pierce the eye",
+      "eye_puncture"
+    ],
+    "injured_child": [
+      "injured child",
+      "bleeding child",
+      "child bleeding",
+      "wounded kid",
+      "injured_child"
+    ],
+    "blood_spray": [
+      "blood spray",
+      "spraying blood",
+      "blood spurts",
+      "spurting blood",
+      "blood_spray"
+    ],
+    "blood_pool": [
+      "pool of blood",
+      "blood pool",
+      "puddle of blood",
+      "blood_pool"
+    ]
+  }
+}

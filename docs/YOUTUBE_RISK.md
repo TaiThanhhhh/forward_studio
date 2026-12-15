@@ -17,6 +17,32 @@ video" chặn đỏ khi ≥ 40% shot lặp khung của 10 video gần nhất).
 | 9 | **Repost / clip người khác** | Shorts ưu tiên nội dung gốc (cập nhật 01/10/2026); reused content không kiếm tiền. | Thấp (mọi hình do tool vẽ) | Sổ quyền; bản TikTok không đóng watermark YouTube. |
 | 10 | **Giọng đọc** | Không có quy định riêng cho TTS; giọng đọc nội dung tự viết là được. | Thấp (về YouTube) | Rủi ro thật là giấy phép thương mại Edge TTS → lồng lại ElevenLabs trước khi bật kiếm tiền. |
 
+## Hình ảnh y khoa, cơ thể và nội dung đồ hoạ (kiếm tiền & hạn chế độ tuổi)
+
+Thêm 16/12/2026 (PHẦN F4). Phần E cho phép cắt mổ tại chỗ (`cut_reveal`), xray, decal bỏng/cắt/viêm, cơ quan trong khoang
+cơ thể. Hình quá thật dễ bị **giới hạn độ tuổi** (mất phần lớn lượt đề xuất) hoặc **hạn chế quảng cáo**.
+
+Chính sách chính thức của YouTube (chỉ dẫn link, đọc bản gốc khi có thay đổi):
+- Violent or graphic content policies: https://support.google.com/youtube/answer/2802008
+- Advertiser-friendly content guidelines: https://support.google.com/youtube/answer/6162278
+
+**Mức của kênh: `clinical`** (`config/graphic_levels.json`, đổi được khi có lý do):
+- Được: mô trong khoang cơ thể, mặt cắt sạch kiểu giáo khoa, sắc đỏ của máu NẰM TRÊN MÔ.
+- Không: vũng máu, máu phun; dụng cụ đâm vào mắt; trẻ em bị thương thấy rõ.
+- Vết thương/bỏng: decal dịu màu, chiếm ≤ 18% khung, không cận cảnh (ECU/macro) kéo dài > 1,5 s.
+- **Thumbnail và khung 0 không bao giờ có máu, vết thương hay cắt mổ lộ nội tạng.** Hình gây sốc ở bìa vừa dễ bị
+  hạn chế quảng cáo vừa là kiểu "giật gân" mà nguyên tắc thân thiện nhà quảng cáo nêu rõ.
+
+**Tool làm gì** (cờ `graphic_gate` trong `brand/motion_system.json`, mặc định tắt): QA `graphic_risk`
+- VÀNG cho thân video: tỉ lệ điểm ảnh đỏ máu thẫm > 18% khung, cận cảnh vết thương > 1,5 s, từ khoá/prop cấm
+  (eye puncture, trẻ em bị thương, máu phun/vũng máu) trong storyboard.
+- ĐỎ (chặn): shot khung 0 hoặc shot làm bìa (`thumbnail.variants[].frame.shot`) có decal cắt/bỏng, `cut_reveal`,
+  `cutaway` hay từ cấm; hoặc khung 0/bìa đỏ máu > 3% KÈM decal vết thương ở đúng shot đó.
+- Màu đỏ thẫm một mình (tường đỏ, trái tim cách điệu) chỉ báo VÀNG "soi bằng mắt" — đã đo trên 564 khung của 47 video
+  cũ: màu không phân biệt được máu với tường đỏ.
+
+Video sức khoẻ/cơ thể vẫn giữ dòng mô tả **"Educational content, not medical advice."** (xem rủi ro #2 ở bảng trên).
+
 ## Nguồn
 - YouTube Help — Channel monetization policies (inauthentic content, reused content): https://support.google.com/youtube/answer/1311392
 - TechCrunch (20/07/2026) — YouTube clarifies policies around AI slop and upsetting videos: https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/
@@ -24,6 +50,8 @@ video" chặn đỏ khi ≥ 40% shot lặp khung của 10 video gần nhất).
 - YouTube Help — Disclosing altered or synthetic content: https://support.google.com/youtube/answer/14328491
 - YouTube Help — Spam, deceptive practices & scams: https://support.google.com/youtube/answer/2801973
 - YouTube Help — Medical misinformation policy: https://support.google.com/youtube/answer/13813322
+- YouTube Help — Violent or graphic content policies: https://support.google.com/youtube/answer/2802008
+- YouTube Help — Advertiser-friendly content guidelines: https://support.google.com/youtube/answer/6162278
 - FTC — YouTube channel owners: is your content directed to children?: https://www.ftc.gov/business-guidance/blog/2019/11/youtube-channel-owners-your-content-directed-children
 - Search Engine Journal — Shorts ưu tiên nội dung gốc: https://searchenginejournal.com/youtube-original-shorts-reposted-clips-reach/591774/
 
