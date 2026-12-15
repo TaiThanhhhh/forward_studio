@@ -332,7 +332,8 @@ const glow = (color, size, parent = world, x = 0, y = 0, z = 0, opacity = 1) => 
 const L = ST.lights || {};
 const hemi = new THREE.HemisphereLight(C(L.hemi_sky || '#ffffff'), C(L.hemi_ground || '#ffffff'), L.hemi ?? 1.2); scene.add(hemi);
 const key = new THREE.DirectionalLight(C(L.key_color || '#ffffff'), L.key ?? 2.2); key.castShadow = ST.shadows !== false;
-key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 3;
+const SHADOW_RES = Number(JOB.shadow_res) || 2048;   // F2: ngân sách render có thể hạ 512
+key.shadow.mapSize.set(SHADOW_RES, SHADOW_RES); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 3;
 scene.add(key); scene.add(key.target);
 const rim = new THREE.DirectionalLight(C(L.rim_color || 'accent'), L.rim ?? 0.0); scene.add(rim); scene.add(rim.target);
 // bầu trời darkmode (tuỳ chọn theo style: world.sky = {top, horizon, bottom}) → dome chuyển sắc màu tối

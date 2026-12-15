@@ -809,11 +809,15 @@ def main(argv=None):
             ap.add_argument("--dry-run", action="store_true")
             ap.add_argument("--render", action="store_true", help="Chạy tiếp pipeline render video sau khi biên dịch")
             ap.add_argument("--fast-sheet", action="store_true", help="Dựng sheet duyệt nhanh không cần render 3D")
+            ap.add_argument("--preview-first", action="store_true",
+                            help="F2: render bản nháp nhỏ + QA hình trước; có ĐỎ thì dừng (mã 15), không render đủ")
+            ap.add_argument("--force", action="store_true", help="F2: vẫn render đủ dù bản nháp có ĐỎ")
             a = ap.parse_args(rest)
             res = make_mod.run_make(
                 prompt=a.prompt, slug=a.slug, review=a.review, resume=a.resume,
-                style=a.style, dry_run=a.dry_run, render_video=a.render,
-                fast_sheet=a.fast_sheet, ai_provider=a.ai,
+                style=a.style, dry_run=a.dry_run, render_video=a.render or a.preview_first,
+                fast_sheet=a.fast_sheet, ai_provider=a.ai, preview_first=True if a.preview_first else None,
+                force=a.force,
             )
             return int(res.get("exit_code") or 0)
         if cmd == "manifest":

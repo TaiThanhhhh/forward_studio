@@ -1,8 +1,9 @@
 """Pipeline stage group: render."""
 import os
+import time
 
 from ... import (boardplan, codeshot, mix, render, textfx, thumbs, vcam)
-from ...common import (ROOT, duration_profile,
+from ...common import (ROOT, duration_profile, load_json,
                        save_json)
 
 
@@ -10,13 +11,29 @@ class RenderStages:
     def s_code(self):
         if self.board and not self.spine():
             self.board_shot_frames()
+        from ...render import budget as budget_mod  # noqa: PLC0415
+        bud = budget_mod.Budget() if budget_mod.enabled(self.csb) else None     # F2: chỉ khi cờ preview_first
         for sid in self.code_jobs:
             seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
             if codeshot.have_all(self.proj, sid, seg["n"]):
                 continue
+            if bud and bud.applied:
+                jp = self.code_jobs[sid]
+                job = load_json(jp, {})
+                if bud.apply(job):
+                    save_json(jp, job)
             self.log(f"  · render shot code {sid}: {seg['n']} frame")
+            t0 = time.time()
             st = codeshot.render_shot(self.proj, sid, log=self.log)
             self.code_stats[sid] = st
+            if bud:
+                step = bud.observe(sid, time.time() - t0, seg["n"] / 30.0)
+                if step:
+                    self.log(f"  ⚠ vượt ngân sách render → {budget_mod.STEP_VI[step]}")
+        if bud:
+            for ln in bud.log_lines():
+                self.log("  " + ln)
+            budget_mod.write_production(self.proj, "render_budget", bud.to_dict())
         if self.code_jobs:
             done = {k: v for k, v in self.code_stats.items() if v.get("sec_per_frame")}
             msg = ", ".join(f"{k} {v['rendered']}f {v['sec_per_frame']}s/f×{v['workers']}w" for k, v in done.items())

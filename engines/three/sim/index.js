@@ -115,8 +115,9 @@ export function bakeSim(spec, totalFrames, fps = 30) {
 
 const BAKE_CACHE = new Map();
 /** Bake có cache theo (spec, frames, fps) — trả {bake, reused}. */
-export function bakeCached(spec, totalFrames, fps = 30) {
-  const key = JSON.stringify([spec, Math.round(totalFrames), fps]);
+export function bakeCached(spec, totalFrames, fps = 30, reuse = false) {
+  // F2 sim_reuse_bake: cùng loại/số hạt/thời lượng dùng chung 1 lần bake (bỏ seed khỏi khoá) để giảm công nướng
+  const key = JSON.stringify([reuse ? { ...spec, seed: 0 } : spec, Math.round(totalFrames), fps]);
   if (BAKE_CACHE.has(key)) return { bake: BAKE_CACHE.get(key), reused: true };
   const bake = bakeSim(spec, totalFrames, fps);
   BAKE_CACHE.set(key, bake);
@@ -268,7 +269,7 @@ export function createSim(ctx, kinds, kind, overrides = {}, fps = 30) {
   g.name = `sim_${kind}`;
   const parts = [];
   const add = (sp) => {
-    const { bake, reused } = bakeCached(sp, simFrames(sp, fps), fps);
+    const { bake, reused } = bakeCached(sp, simFrames(sp, fps), fps, Boolean(ctx.job && ctx.job.sim_reuse_bake));
     const fx = makeSimFx(ctx, sp, bake);
     g.add(fx.g);
     parts.push({ fx, bake, reused });

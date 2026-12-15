@@ -185,12 +185,41 @@ def format_resolution_table(man):
     return rows
 
 
+PREVIEW_BLOCKED_EXIT = 15
+
+
+def _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log):
+    """F2: cờ preview_first → bản nháp + QA hình trước; có ĐỎ (không --force) thì dừng với mã 15, không render đủ."""
+    if fl.get("preview_first"):
+        import copy  # noqa: PLC0415
+
+        from ..plan import storyboard as sb_mod  # noqa: PLC0415
+        from . import preview_gate  # noqa: PLC0415
+        sb_pv = copy.deepcopy(sb)
+        for k in ("preview_first", "shot_match"):
+            if fl.get(k):
+                sb_pv.setdefault(k, True)
+        csb = sb_mod.normalize(sb_pv)
+        res = preview_gate.gate(proj_dir, csb, style=style, manifest=man, force=force, log=log)
+        from ..render import budget  # noqa: PLC0415
+        budget.write_production(proj_dir, "preview", {"ok": res["ok"], "forced": res["forced"],
+                                                      "reds": [f"{r['label']}: {r['value']}" for r in res["reds"]],
+                                                      "sec": res["preview"]["sec"]})
+        if not res["ok"]:
+            return PREVIEW_BLOCKED_EXIT
+    from .run import Run  # noqa: PLC0415
+    return Run(slug_val, dry=dry_run, style=style, no_open=True, look_ok=True).run()
+
+
 def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-night",
-             dry_run=False, render_video=False, fast_sheet=False, flags=None, ai_provider=None, log=print):
+             dry_run=False, render_video=False, fast_sheet=False, flags=None, ai_provider=None, log=print,
+             preview_first=None, force=False):
     """Chạy luồng `studio.py make` đầy đủ hoặc `--resume <slug>`."""
     fl = dict(_motion_flags())
     if flags:
         fl.update(flags)
+    if preview_first is not None:
+        fl["preview_first"] = bool(preview_first)
     need_review = bool(review or fl.get("manifest_review", False))
 
     if resume:
@@ -217,8 +246,7 @@ def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-
         log(_counts_line("Bước 5/5 Biên dịch storyboard", man) + f" → {os.path.relpath(sb_path, ROOT)}")
         rc = 0
         if render_video:
-            from .run import Run  # noqa: PLC0415
-            rc = Run(slug_val, dry=dry_run, style=style, no_open=True, look_ok=True).run()
+            rc = _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log)
         return {"slug": slug_val, "proj": proj_dir, "manifest": man, "sheet": sheet_path, "storyboard": sb_path,
                 "paused_for_review": False, "exit_code": rc, "table": format_resolution_table(man)}
 
@@ -268,8 +296,7 @@ def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-
 
     rc = 0
     if render_video:
-        from .run import Run  # noqa: PLC0415
-        rc = Run(slug_val, dry=dry_run, style=style, no_open=True, look_ok=True).run()
+        rc = _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log)
 
     return {"slug": slug_val, "proj": proj_dir, "manifest": man, "sheet": sheet_path, "storyboard": sb_path,
             "paused_for_review": False, "exit_code": rc, "table": format_resolution_table(man)}
