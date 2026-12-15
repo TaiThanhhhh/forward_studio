@@ -11,6 +11,7 @@ import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 import { makePlatePass } from './looks/plate.js';
+import { applyFilmDayLook } from './looks/film_day.js';
 import {
   NON_HERO_TYPES,
   pickHeroProp,
@@ -85,8 +86,15 @@ const LOOK3D = {
   // Mục 8.2 — "Bản khắc sáng": nét khắc ngà trên nền đen từ depth/normal + gạch chéo bám bề mặt + riso halftone
   plate: { mat: 'standard', rough: 0.78, metal: 0.05, env: 0.7, tm: 1, exposure: 1.08, ink_px: 0, plate: true,
     post: { smaa: true } },
+  // PHẦN E1 — "film_day": ánh sáng ban ngày mềm cho đoạn đời thật, không viền ink, DOF nông, IBL mềm
+  film_day: { mat: 'physical', rough: 0.52, metal: 0.02, env: 1.05, env_kind: 'studio', tm: 1, exposure: 1.12,
+    ink_px: 0, grain: 0.012, film_day: true, post: { smaa: true, bloom: { intensity: 0.25, threshold: 0.92, radius: 0.45 } } },
 };
 const LK = (() => {
+  const segLook = JOB.params && String(JOB.params.segment_look || '').toLowerCase();
+  if (segLook === 'film_day' && (JOB.film_look || (JOB.params && JOB.params.film_look))) {
+    return { ...LOOK3D.film_day, kind: 'film_day' };
+  }
   const raw = ST.look3d || 'toon', o = typeof raw === 'string' ? { kind: raw } : { kind: 'toon', ...raw };
   return { ...(LOOK3D[o.kind] || LOOK3D.toon), ...o };
 })();
@@ -617,6 +625,7 @@ if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loa
 window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
 const S = await mod.build(ctx, JOB.params || {});
+if (LK.film_day) applyFilmDayLook(ctx, JOB.params || {});
 // WP-X: hậu kỳ 3D theo look 2D (pixel/halftone/misregister/paper) + lớp overlay 2D bám prop 3D trong CÙNG trang
 const flatLK = (JOB.params && JOB.params.flat_moment)
   ? { ...LK, post: { paper: 0.72, posterize: 5, halftone: 5, misregister: 1.2 } }

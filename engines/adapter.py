@@ -326,6 +326,7 @@ class ThreeEngine(BrowserEngine):
             **({"real_sizes": _load_real_sizes()}
                if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
             **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
+            **({"film_look": True} if (spec.params or {}).get("film_look") else {}),
             **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
                if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
             **({"anatomy": _load_anatomy(),

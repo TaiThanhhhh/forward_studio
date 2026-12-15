@@ -44,6 +44,20 @@
   "story_fork": false,
   "static_share_gate": false,
   "motion_director": false,
+  "film_look": false,
+  "film_day_look": false,
+  "living_materials": false,
+  "shutter_blur": false,
+  "sim_fx": false,
+  "in_place_reveals": false,
+  "film_pacing": false,
+  "pathtrace": false,
+  "render_budget": {
+    "max_sec_per_video_sec": 12.0,
+    "motion_blur_subframes": 6,
+    "pathtrace_samples": 16,
+    "pathtrace_timeout_sec": 8.0
+  },
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,
