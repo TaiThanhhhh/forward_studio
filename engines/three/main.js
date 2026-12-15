@@ -727,6 +727,7 @@ function _findHeroObj() {
   }
   return null;
 }
+const FILM_LOOK_ON = Boolean(JOB.film_look || (JOB.params && JOB.params.film_look));
 function _applyFrameFill(st, c) {
   const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
   if (!ffOn || (JOB.params && JOB.params.face_react)) return;
@@ -799,6 +800,8 @@ function _applyFrameFill(st, c) {
   const minSafe = Math.max(sphere.radius * 1.18, dist * 0.14);
   const maxSafe = dist * (VISUAL_FIX_A ? 2.2 : 1.65);
   desiredDist = Math.max(minSafe, Math.min(maxSafe, desiredDist));
+  // KIỂM E: frame fill dời máy dọc trục nhìn → dời theo mặt phẳng nét (trước đây nét giữ khoảng cũ → cận tay nhoè cả khung)
+  if (FILM_LOOK_ON && st.dof && st.dof.focus > 0) st.dof = { ...st.dof, focus: Math.max(0.05, st.dof.focus + (desiredDist - dist)) };
   const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
   camera.position.copy(newPos);
   camera.up.set(0, 1, 0);
@@ -990,7 +993,9 @@ window.renderFrame = (f) => {
   window.outCanvas = blurCanvas;
   const dt = (performance.now() - t0) / 1000;
   BLUR.frames += 1; BLUR.sub += n; BLUR.sec += dt;
-  if (!BLUR.degraded && BLUR.frames >= 3 && BLUR.sec / BLUR.frames > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
+  if (BLUR.frames === 1) BLUR.warm = dt;                         // frame đầu gồm biên dịch shader → không tính vào trần
+  const avg = BLUR.frames > 1 ? (BLUR.sec - BLUR.warm) / (BLUR.frames - 1) : 0;
+  if (!BLUR.degraded && BLUR.frames >= 4 && avg > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
     BLUR.n = 3; BLUR.degraded = true;                           // vượt trần thời gian → hạ khung con 6 → 3
   }
   window.renderStats = { ...(window.renderStats || {}), motion_blur_frames: BLUR.frames, motion_blur_subframes: BLUR.n,

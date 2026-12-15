@@ -180,3 +180,28 @@ class TestFoley(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPartEFixture(unittest.TestCase):
+    """KIỂM E: storyboard mẫu xà phòng (cờ Phần E bật) phải hợp lệ, đủ hậu quả thấy được, và khi bước sau không có
+    prop (lựa chọn html) thì hậu quả được dựng ngay trong shot nguyên nhân."""
+
+    def setUp(self):
+        with open(os.path.join(ROOT, "tests", "fixtures", "part_e_soap_film_storyboard.json"), encoding="utf-8") as fh:
+            self.sb = json.load(fh)
+
+    def test_fixture_validates_and_effects_are_visible(self):
+        csb = storyboard.normalize(copy.deepcopy(self.sb))
+        errs, _warns = storyboard.validate(csb)
+        self.assertEqual(errs, [])
+        res = film_pacing.check_effect_missing(csb)
+        self.assertTrue(res.ok, res.value)
+        self.assertIn("3 nguyên nhân", res.value)
+
+    def test_effect_lands_in_cause_shot_when_next_shot_has_no_props(self):
+        shots = [_shot("A", "Now wash it off.", [{"id": "soap", "type": "box"}]),
+                 {"id": "B", "vo": "Your call.", "target_sec": 2.0, "mode": "code",
+                  "code": {"engine": "html", "scene": "fork", "params": {}}}]
+        self.assertIs(film_pacing._effect_shot(shots, 0), shots[0])
+        shots[1] = _shot("B", "Rinsed.", [{"id": "soap", "type": "box"}])
+        self.assertIs(film_pacing._effect_shot(shots, 0), shots[1])

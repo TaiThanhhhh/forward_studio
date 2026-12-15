@@ -175,8 +175,11 @@ def _sim_fx_on(params):
 
 
 def _sim_job_fields(params):
-    """E4: bảng sim_kinds chỉ nhúng khi shot có hành động mô phỏng (splash/foam_on/steam/burn…, hoặc pour khi bật sim_fx)."""
+    """E4: bảng sim_kinds chỉ nhúng khi cờ sim_fx / film_look bật VÀ shot có hành động mô phỏng. Cờ tắt → hành động
+    kind "sim" (splash/foam_on/steam/burn… vốn là no-op từ D3) giữ nguyên không vẽ gì, pour giữ dòng hạt cũ."""
     p = params or {}
+    if not _sim_fx_on(p):
+        return {}
     acts = (_load_prop_actions() or {}).get("actions") or {}
     used = False
     for pr in p.get("props") or []:
@@ -186,11 +189,11 @@ def _sim_job_fields(params):
             name = str(a.get("action") or a.get("name") or a.get("verb") or "").lower()
             d = {**(acts.get(name) or {}), **a}
             kind = str(d.get("kind") or name).lower()
-            if kind == "sim" or (d.get("sim_kind") and _sim_fx_on(p)):
+            if kind == "sim" or d.get("sim_kind"):
                 used = True
     if not used:
         return {}
-    return {"sim_kinds": _load_config_json("sim_kinds.json"), **({"sim_fx": True} if _sim_fx_on(p) else {})}
+    return {"sim_kinds": _load_config_json("sim_kinds.json"), "sim_fx": True}
 
 
 def _needs_prop_actions(params):
@@ -472,9 +475,12 @@ REVEAL_TYPES = ("xray_reveal", "cut_reveal", "micro_zoom")
 
 
 def _reveal_job_fields(params):
-    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi shot có reveals[] (storyboard cũ: job không đổi)."""
-    rv = (params or {}).get("reveals")
+    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi cờ in_place_reveals / film_look bật VÀ shot có reveals[]."""
+    p = params or {}
+    rv = p.get("reveals")
     if not (isinstance(rv, list) and rv):
+        return {}
+    if not (p.get("in_place_reveals") or (p.get("film_look") and p.get("in_place_reveals") is not False)):
         return {}
     out = {"reveals_cfg": _load_config_json("reveals.json")}
     if any(isinstance(r, dict) and r.get("type") == "micro_zoom" for r in rv):

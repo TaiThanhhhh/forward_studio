@@ -277,3 +277,14 @@ class TestShutterBlurWiring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestFrameFillKeepsFocus(unittest.TestCase):
+    """KIỂM E: frame fill dời máy → mặt phẳng nét dời theo (chỉ khi film_look), để cận tay không nhoè cả khung."""
+
+    def test_focus_follows_frame_fill_only_with_film_look(self):
+        with open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8") as fh:
+            src = fh.read()
+        self.assertIn("const FILM_LOOK_ON = Boolean(JOB.film_look || (JOB.params && JOB.params.film_look));", src)
+        self.assertIn("if (FILM_LOOK_ON && st.dof && st.dof.focus > 0) st.dof = { ...st.dof, focus: Math.max(0.05, "
+                      "st.dof.focus + (desiredDist - dist)) };", src)

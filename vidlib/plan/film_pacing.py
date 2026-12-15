@@ -132,6 +132,15 @@ def _auto_fill(sh, cause, spec, sid):
     return {**beat, "target": tid or target.get("type", "prop"), "action": a.get("action", "pulse")}
 
 
+def _effect_shot(shots, i):
+    """Shot phải mang hậu quả: shot ngay sau nếu là cảnh 3D có props; shot cuối / sau là cảnh 2D (fork, bảng) → chính nó."""
+    if i + 1 < len(shots):
+        p = _params(shots[i + 1])
+        if p is not None and p.get("props"):
+            return shots[i + 1]
+    return shots[i]
+
+
 def apply_film_pacing(sb):
     """Áp nhịp phim + luật nguyên nhân→hậu quả lên storyboard (idempotent).
     Ghi `sb['auto_beats']` và `sb['_effect_report']`."""
@@ -162,7 +171,7 @@ def apply_film_pacing(sb):
         causes = find_causes(sh.get("vo"), cfg)
         if not causes:
             continue
-        nxt = shots[i + 1] if i + 1 < len(shots) else sh
+        nxt = _effect_shot(shots, i)
         for cause, word in causes:
             eff = visible_effects(nxt, cfg, sims)
             entry = {"shot": sid, "cause": cause, "word": word, "effect_shot": nxt.get("id", "?"), "effects": sorted(eff)}
@@ -189,7 +198,7 @@ def check_effect_missing(csb):
         causes = find_causes(sh.get("vo"), cfg)
         if not causes:
             continue
-        nxt = shots[i + 1] if i + 1 < len(shots) else sh
+        nxt = _effect_shot(shots, i)
         eff = visible_effects(nxt, cfg, sims)
         for _cause, word in causes:
             total += 1

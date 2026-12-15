@@ -154,7 +154,10 @@ class TestSimJobAndSanity(unittest.TestCase):
         pour_on = self._job({"sim_fx": True, "props": [{"id": "cup", "type": "box", "prop_actions": [{"action": "pour"}]}]}, "pon")
         self.assertIn("pour", pour_on["sim_kinds"]["kinds"])
         self.assertTrue(pour_on["sim_fx"])
-        foam = self._job({"props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]}, "foam")
+        foam_off = self._job({"props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]}, "foamoff")
+        self.assertNotIn("sim_kinds", foam_off)                 # cờ tắt: foam_on giữ no-op như D3 (storyboard cũ không đổi)
+        foam = self._job({"film_look": True, "props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]},
+                         "foam")
         self.assertIn("foam", foam["sim_kinds"]["kinds"])
 
     def test_physics_sanity_flags_bad_sims(self):
