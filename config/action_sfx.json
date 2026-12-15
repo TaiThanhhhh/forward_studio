@@ -24,6 +24,13 @@
     "foam_on": { "sfx": "bubbles", "repeating": false, "gain_db": -13.0, "duck_under_vo": true },
     "steam": { "sfx": "sizzle", "repeating": false, "gain_db": -13.0, "duck_under_vo": true },
     "burn": { "sfx": "sizzle", "repeating": false, "gain_db": -11.0, "duck_under_vo": true },
-    "cut_reveal": { "sfx": "snap", "repeating": false, "gain_db": -11.0, "duck_under_vo": true }
+    "cut_reveal": { "sfx": "snap", "repeating": false, "gain_db": -11.0, "duck_under_vo": true },
+    "xray_reveal": { "sfx": "sparkle", "repeating": false, "gain_db": -15.0, "duck_under_vo": true },
+    "micro_zoom": { "sfx": "riser", "repeating": false, "gain_db": -14.0, "duck_under_vo": true },
+    "drip": { "sfx": "splash", "repeating": false, "gain_db": -16.0, "duck_under_vo": true },
+    "smoke": { "sfx": "sizzle", "repeating": false, "gain_db": -15.0, "duck_under_vo": true },
+    "sparks": { "sfx": "sizzle", "repeating": false, "gain_db": -13.0, "duck_under_vo": true },
+    "dust_puff": { "sfx": "thud", "repeating": false, "gain_db": -14.0, "duck_under_vo": true },
+    "press": { "sfx": "thunk", "repeating": false, "gain_db": -14.0, "duck_under_vo": true }
   }
 }

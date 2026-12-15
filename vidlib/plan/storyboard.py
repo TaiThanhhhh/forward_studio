@@ -275,6 +275,10 @@ def normalize(sb, model_override=None):
         # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
         from .segment_look import assign_segment_looks  # noqa: PLC0415
         sb = assign_segment_looks(sb)
+    if flag("film_pacing") or flag("film_look"):
+        # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
+        from .film_pacing import apply_film_pacing  # noqa: PLC0415
+        sb = apply_film_pacing(sb)
     return sb
 
 

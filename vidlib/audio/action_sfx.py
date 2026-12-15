@@ -135,6 +135,27 @@ def plan_shot_sfx(shot, t_start=0.0, dur_sec=None, fps=30):
                     "reason": f"prop_action_{aname}",
                 })
 
+    # 4. E5/E6 foley: nhìn xuyên / cắt mở / zoom micro (params.reveals[]) — tiếng đặt đúng mốc bắt đầu u0
+    for rv in params.get("reveals") or []:
+        if not isinstance(rv, dict):
+            continue
+        rname = str(rv.get("type") or "").lower()
+        ac = actions_cfg.get(rname)
+        if not ac:
+            continue
+        u = rv.get("u")
+        u0 = float(u[0]) if isinstance(u, list) and u else 0.15
+        tk = t_start + u0 * dur
+        raw.append({
+            "t": round(tk, 3),
+            "frame": int(round(tk * fps)),
+            "sfx": ac.get("sfx", "snap"),
+            "gain_db": float(ac.get("gain_db", -12.0)),
+            "repeating": bool(ac.get("repeating", False)),
+            "duck_under_vo": bool(ac.get("duck_under_vo", True)),
+            "reason": f"reveal_{rname}",
+        })
+
     return _enforce_rate_limit(raw, max_per_sec=max_per_sec)
 
 

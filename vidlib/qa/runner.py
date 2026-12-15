@@ -75,6 +75,7 @@ LABEL_PREFIX_TO_ID = (
     ("clip Mixamo dự phòng", "clip_fallback"),
     ("phủ sự kiện theo câu", "beat_coverage"),
     ("độ lệch vị trí qua cắt cảnh", "cut_jump"),
+    ("hậu quả thấy được sau nguyên nhân", "effect_missing"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -269,6 +270,10 @@ def run_all(run_obj):
         checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
         cj_chk = check_cut_jump(run_obj.csb)
         checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
+    if any(run_obj.csb.get(k) or ms_cfg.get(k) for k in ("film_pacing", "film_look")):
+        from ..plan.film_pacing import check_effect_missing  # noqa: PLC0415
+        em_chk = check_effect_missing(run_obj.csb)
+        checks[em_chk.label_vi] = (em_chk.value, em_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)
