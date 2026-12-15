@@ -258,6 +258,12 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
                 extra = extra + "\n\n" + man_block
             else:
                 extra = man_block
+    from ..publish import experiments as _exp  # noqa: PLC0415
+    if _exp.enabled():                                  # F3: bài học cấp storyboard (rỗng khi chưa đủ mẫu)
+        from ..publish import analytics as _an  # noqa: PLC0415
+        sb_lessons = _an.brief_block(level="storyboard")
+        if sb_lessons:
+            extra = (extra + "\n\n" + sb_lessons) if extra else sb_lessons
     style_id = (plan or {}).get("style") or cfg.get("styles", {}).get("default", "auto")
     active_st = {}
     if style_id and style_id != "auto":

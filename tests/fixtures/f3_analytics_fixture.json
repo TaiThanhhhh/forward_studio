@@ -1,0 +1,857 @@
+{
+ "_doc": "F3 — dữ liệu GIẢ LẬP để thử `studio.py analytics --compare --file …` khi kênh chưa đủ video thật. Không phải số thật.",
+ "made": "2026-12-16T00:00",
+ "rows": [
+  {
+   "id": "vid01",
+   "title": "Fixture video 1",
+   "slug": "fixture-video-01",
+   "views": 111,
+   "engaged": 91,
+   "avg_pct": 79.6,
+   "duration": 30,
+   "drop": {
+    "t": 14.0,
+    "drop": 0.08,
+    "shot": "C05"
+   }
+  },
+  {
+   "id": "vid02",
+   "title": "Fixture video 2",
+   "slug": "fixture-video-02",
+   "views": 120,
+   "engaged": 85,
+   "avg_pct": 65.2,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid03",
+   "title": "Fixture video 3",
+   "slug": "fixture-video-03",
+   "views": 79,
+   "engaged": 64,
+   "avg_pct": 78.6,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid04",
+   "title": "Fixture video 4",
+   "slug": "fixture-video-04",
+   "views": 82,
+   "engaged": 58,
+   "avg_pct": 62.9,
+   "duration": 30,
+   "drop": {
+    "t": 14.0,
+    "drop": 0.08,
+    "shot": "C05"
+   }
+  },
+  {
+   "id": "vid05",
+   "title": "Fixture video 5",
+   "slug": "fixture-video-05",
+   "views": 77,
+   "engaged": 63,
+   "avg_pct": 79.3,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid06",
+   "title": "Fixture video 6",
+   "slug": "fixture-video-06",
+   "views": 97,
+   "engaged": 68,
+   "avg_pct": 60.3,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid07",
+   "title": "Fixture video 7",
+   "slug": "fixture-video-07",
+   "views": 125,
+   "engaged": 102,
+   "avg_pct": 75.3,
+   "duration": 30,
+   "drop": {
+    "t": 14.0,
+    "drop": 0.08,
+    "shot": "C05"
+   }
+  },
+  {
+   "id": "vid08",
+   "title": "Fixture video 8",
+   "slug": "fixture-video-08",
+   "views": 100,
+   "engaged": 71,
+   "avg_pct": 60.7,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid09",
+   "title": "Fixture video 9",
+   "slug": "fixture-video-09",
+   "views": 124,
+   "engaged": 101,
+   "avg_pct": 72.5,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid10",
+   "title": "Fixture video 10",
+   "slug": "fixture-video-10",
+   "views": 142,
+   "engaged": 100,
+   "avg_pct": 61.0,
+   "duration": 30,
+   "drop": {
+    "t": 14.0,
+    "drop": 0.08,
+    "shot": "C05"
+   }
+  },
+  {
+   "id": "vid11",
+   "title": "Fixture video 11",
+   "slug": "fixture-video-11",
+   "views": 98,
+   "engaged": 80,
+   "avg_pct": 77.0,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  },
+  {
+   "id": "vid12",
+   "title": "Fixture video 12",
+   "slug": "fixture-video-12",
+   "views": 144,
+   "engaged": 102,
+   "avg_pct": 67.6,
+   "duration": 30,
+   "drop": {
+    "t": 4.2,
+    "drop": 0.08,
+    "shot": "C02"
+   }
+  }
+ ],
+ "productions": {
+  "fixture-video-01": {
+   "flags_on": [
+    "film_look",
+    "motion_director",
+    "punch_center"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "mystery",
+   "auto_beats": 10,
+   "static_share": 0.04,
+   "dead_air": 0.06,
+   "render_sec": 70.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 74.6
+   }
+  },
+  "fixture-video-02": {
+   "flags_on": [
+    "motion_director",
+    "punch_center"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "mystery",
+   "auto_beats": 11,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 71.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 60.2
+   }
+  },
+  "fixture-video-03": {
+   "flags_on": [
+    "film_look",
+    "motion_director",
+    "punch_center"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "mystery",
+   "auto_beats": 12,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 72.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 73.6
+   }
+  },
+  "fixture-video-04": {
+   "flags_on": [
+    "motion_director"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "mystery",
+   "auto_beats": 13,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 73.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 57.9
+   }
+  },
+  "fixture-video-05": {
+   "flags_on": [
+    "film_look",
+    "motion_director"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 14,
+   "static_share": 0.04,
+   "dead_air": 0.06,
+   "render_sec": 74.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 74.3
+   }
+  },
+  "fixture-video-06": {
+   "flags_on": [
+    "motion_director"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 15,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 75.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 55.3
+   }
+  },
+  "fixture-video-07": {
+   "flags_on": [
+    "film_look",
+    "motion_director"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 16,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 76.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 70.3
+   }
+  },
+  "fixture-video-08": {
+   "flags_on": [
+    "motion_director"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 17,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 77.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": 55.7
+   }
+  },
+  "fixture-video-09": {
+   "flags_on": [
+    "film_look",
+    "motion_director"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 18,
+   "static_share": 0.04,
+   "dead_air": 0.06,
+   "render_sec": 78.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": null
+   }
+  },
+  "fixture-video-10": {
+   "flags_on": [
+    "motion_director"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 19,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 79.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": null
+   }
+  },
+  "fixture-video-11": {
+   "flags_on": [
+    "film_look",
+    "motion_director"
+   ],
+   "segment_looks": [
+    "film_day",
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "hands_ecu",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 20,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 80.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "film_day",
+     "camera_move": "hands_ecu"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": null
+   }
+  },
+  "fixture-video-12": {
+   "flags_on": [
+    "motion_director"
+   ],
+   "segment_looks": [
+    "inside_body",
+    "set:black"
+   ],
+   "camera_moves": [
+    "crash_zoom",
+    "orbit",
+    "push_in"
+   ],
+   "narrative": "myth_bust",
+   "auto_beats": 21,
+   "static_share": 0.04,
+   "dead_air": 0.0,
+   "render_sec": 81.0,
+   "degradations": [],
+   "shots": [
+    {
+     "id": "C01",
+     "beat": "hook",
+     "look": "set:black",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C02",
+     "beat": "setup",
+     "look": "set:black",
+     "camera_move": "orbit"
+    },
+    {
+     "id": "C03",
+     "beat": "escalate",
+     "look": "inside_body",
+     "camera_move": "push_in"
+    },
+    {
+     "id": "C04",
+     "beat": "reveal",
+     "look": "inside_body",
+     "camera_move": "crash_zoom"
+    },
+    {
+     "id": "C05",
+     "beat": "payoff",
+     "look": "set:black",
+     "camera_move": null
+    }
+   ],
+   "studio_manual": {
+    "viewed_vs_swiped_away_pct": null
+   }
+  }
+ }
+}
