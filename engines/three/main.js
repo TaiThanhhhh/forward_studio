@@ -12,6 +12,7 @@ import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 import { makePlatePass } from './looks/plate.js';
 import { applyFilmDayLook } from './looks/film_day.js';
+import * as PTX from './pathtrace.js';
 import {
   NON_HERO_TYPES,
   pickHeroProp,
@@ -992,10 +993,54 @@ window.renderFrame = (f) => {
   if (!BLUR.degraded && BLUR.frames >= 3 && BLUR.sec / BLUR.frames > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
     BLUR.n = 3; BLUR.degraded = true;                           // vượt trần thời gian → hạ khung con 6 → 3
   }
-  window.renderStats = { motion_blur_frames: BLUR.frames, motion_blur_subframes: BLUR.n, motion_blur_sec: +BLUR.sec.toFixed(3),
-    motion_blur_degraded: BLUR.degraded, last_speed: +speed.toFixed(4) };
+  window.renderStats = { ...(window.renderStats || {}), motion_blur_frames: BLUR.frames, motion_blur_subframes: BLUR.n,
+    motion_blur_sec: +BLUR.sec.toFixed(3), motion_blur_degraded: BLUR.degraded, last_speed: +speed.toFixed(4) };
   return true;
 };
+// ---- PHẦN E7: path tracer tuỳ chọn cho shot hero (job.pathtrace chỉ có khi cờ bật + shot đánh dấu). Thiếu WebGL2 /
+// không nạp được module / quá pathtrace_timeout_sec một frame → render WebGL thường + pathtrace_fallback/reason.
+if (JOB.pathtrace) {
+  const PT = { frames: 0, sec: 0, fallback: false, reason: '', on: false, lib: null, tracer: null,
+    samples: Math.max(1, Number(RB.pathtrace_samples) || 16), timeout: Number(RB.pathtrace_timeout_sec) || 8 };
+  const DN = JOB.pathtrace_denoise || { blur_px: 0.6, mix: 0.5 };
+  const plan = PTX.ptPlan(JOB, { webgl2: Boolean(renderer.capabilities && renderer.capabilities.isWebGL2) });
+  if (!plan.on) { PT.fallback = true; PT.reason = plan.reason; } else {
+    const ld = await PTX.ptLoad((p) => import(p), `../../${String(JOB.pathtrace_module || 'vendor/three-gpu-pathtracer/build/index.module.js')}`);
+    if (ld.lib) { PT.lib = ld.lib; PT.on = true; } else { PT.fallback = true; PT.reason = ld.reason; }
+  }
+  let ptCanvas = null, ptCtx = null;
+  const stamp = () => { window.renderStats = { ...(window.renderStats || {}), ...PTX.ptStats(PT) }; };
+  const fallBack = (reason) => { PT.on = false; PT.fallback = true; PT.reason = reason; };
+  stamp();
+  const renderFrameBase = window.renderFrame;
+  window.renderFrame = (f) => {
+    if (!PT.on) { const r = renderFrameBase(f); stamp(); return r; }
+    const st = S.frame(f) || {};
+    renderOnce(f, st);                                           // đặt máy/đèn như thường (đồng thời là ảnh dự phòng)
+    window.outCanvas = baseOut;
+    try {
+      if (!PT.tracer) {
+        PT.tracer = new PT.lib.WebGLPathTracer(renderer);
+        if (PT.tracer.tiles && JOB.pathtrace_tiles) PT.tracer.tiles.set(...JOB.pathtrace_tiles);
+      }
+      PT.tracer.setScene(scene, camera);
+    } catch (e) {
+      fallBack(`error: ${String((e && e.message) || e).slice(0, 120)}`); renderOnce(f, st); stamp(); return true;
+    }
+    const res = PTX.ptRun(PT.tracer, { samples: PT.samples, timeoutSec: PT.timeout, now: () => performance.now() });
+    PT.sec += res.sec;
+    if (!res.ok) { fallBack(res.reason); renderOnce(f, st); stamp(); return true; }
+    PT.frames += 1;
+    if (!ptCanvas) { ptCanvas = document.createElement('canvas'); ptCanvas.width = W; ptCanvas.height = H; ptCtx = ptCanvas.getContext('2d'); }
+    ptCtx.filter = 'none'; ptCtx.globalAlpha = 1; ptCtx.drawImage(renderer.domElement, 0, 0, W, H);
+    ptCtx.filter = `blur(${Number(DN.blur_px) || 0.6}px)`; ptCtx.globalAlpha = Number(DN.mix ?? 0.5);   // khử nhiễu nhẹ
+    ptCtx.drawImage(renderer.domElement, 0, 0, W, H);
+    ptCtx.filter = 'none'; ptCtx.globalAlpha = 1;
+    window.outCanvas = ptCanvas;
+    stamp();
+    return true;
+  };
+}
 // Vòng 28 (WP-2): pass mặt nạ màu phẳng cho vật hero (dùng bởi vidlib/lightcheck.py để đo độ sáng viền rim chính xác)
 const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
 window.renderMask = (f) => {

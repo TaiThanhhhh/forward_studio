@@ -415,6 +415,7 @@ class ThreeEngine(BrowserEngine):
             **_blur_job_fields(spec.params),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
+            **(_pathtrace_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 
@@ -590,6 +591,19 @@ def _blur_job_fields(params):
         return {}
     rb = _render_budget()
     return {"shutter_blur": True, "motion_blur_subframes": int(rb.get("motion_blur_subframes") or 6),
+            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
+
+
+def _pathtrace_job_fields(params):
+    """E7: path tracer chỉ cho shot hero đánh dấu (`pathtrace_shot`) KHI cờ pathtrace bật; ngoài ra job không đổi."""
+    p = params or {}
+    if not (p.get("pathtrace") and p.get("pathtrace_shot")):
+        return {}
+    cfg = _load_config_json("pathtrace.json")
+    rb = _render_budget()
+    return {"pathtrace": True, "pathtrace_module": cfg.get("module") or "vendor/three-gpu-pathtracer/build/index.module.js",
+            "pathtrace_denoise": cfg.get("denoise") or {"blur_px": 0.6, "mix": 0.5},
+            **({"pathtrace_tiles": cfg["tiles"]} if cfg.get("tiles") else {}),
             "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
 
 
