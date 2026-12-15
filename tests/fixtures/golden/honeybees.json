@@ -1,0 +1,1730 @@
+{
+ "topic": "how do honeybees build hexagon combs",
+ "title": "how do honeybees build hexagon combs",
+ "language": "en",
+ "style": "cinema3d-night",
+ "scene_manifest": true,
+ "visual_fix_a": true,
+ "shots": [
+  {
+   "id": "C01",
+   "beat": "hook",
+   "vo": "How do honeybees build perfect hexagon combs without a ruler?",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "worker_bee",
+       "type": "creature",
+       "species": "bee",
+       "role": "worker honeybee",
+       "age_band": "adult",
+       "build": "average",
+       "height_m": 0.015,
+       "skin": "#f2b705",
+       "hair": {
+        "style": "none",
+        "color": "#1a1714"
+       },
+       "outfit": [],
+       "hand_prop": "",
+       "action": "hover",
+       "signature": "",
+       "seed": 237979,
+       "at": [
+        -0.3,
+        0,
+        0
+       ],
+       "manifest_ref": "char:worker_bee"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  },
+  {
+   "id": "C02",
+   "beat": "escalate",
+   "vo": "Inside the beehive, worker honeybees chew warm beeswax into soft rings.",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "worker_bee",
+       "type": "creature",
+       "species": "bee",
+       "role": "worker honeybee",
+       "age_band": "adult",
+       "build": "average",
+       "height_m": 0.015,
+       "skin": "#f2b705",
+       "hair": {
+        "style": "none",
+        "color": "#1a1714"
+       },
+       "outfit": [],
+       "hand_prop": "",
+       "action": "hover",
+       "signature": "",
+       "seed": 237979,
+       "at": [
+        -0.3,
+        0,
+        0
+       ],
+       "manifest_ref": "char:worker_bee"
+      },
+      {
+       "id": "char_worker",
+       "type": "creature",
+       "species": "adult",
+       "role": "worker",
+       "age_band": "adult",
+       "build": "average",
+       "height_m": 1.74,
+       "skin": "#d9b394",
+       "hair": {
+        "style": "short",
+        "color": "#2c221e"
+       },
+       "outfit": [
+        {
+         "slot": "headwear",
+         "kind": "dome_helmet",
+         "color": "#f2b705",
+         "details": [
+          "front_brim"
+         ]
+        },
+        {
+         "slot": "top",
+         "kind": "shirt",
+         "color": "#c97a2b",
+         "sleeves": "long",
+         "details": [
+          "reflective_stripe"
+         ],
+         "accent_color": "#f4d35e"
+        },
+        {
+         "slot": "bottom",
+         "kind": "pants",
+         "color": "#28303d"
+        },
+        {
+         "slot": "footwear",
+         "kind": "boots",
+         "color": "#2a1e16"
+        }
+       ],
+       "hand_prop": "",
+       "action": "idle",
+       "signature": "",
+       "seed": 293298,
+       "at": [
+        0.6000000000000001,
+        0,
+        0
+       ],
+       "manifest_ref": "char:char_worker"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  },
+  {
+   "id": "C03",
+   "beat": "escalate",
+   "vo": "A beekeeper watches rows of cylindrical wax cells pack side by side.",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "worker_bee",
+       "type": "creature",
+       "species": "bee",
+       "role": "worker honeybee",
+       "age_band": "adult",
+       "build": "average",
+       "height_m": 0.015,
+       "skin": "#f2b705",
+       "hair": {
+        "style": "none",
+        "color": "#1a1714"
+       },
+       "outfit": [],
+       "hand_prop": "",
+       "action": "hover",
+       "signature": "",
+       "seed": 237979,
+       "at": [
+        -0.3,
+        0,
+        0
+       ],
+       "manifest_ref": "char:worker_bee"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  },
+  {
+   "id": "C04",
+   "beat": "escalate",
+   "vo": "Body heat warms the wax until surface tension pulls every circle into a hexagon.",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "honeycomb_cell",
+       "type": "recipe",
+       "recipe": {
+        "size_m": 0.14,
+        "parts": [
+         {
+          "name": "center_cell",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0,
+           0,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_0",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0448,
+           0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_1",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0,
+           0.0517,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_2",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0448,
+           0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_3",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0448,
+           -0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_4",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0,
+           -0.0517,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_5",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0448,
+           -0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         }
+        ],
+        "slots": {
+         "top": [
+          0,
+          0.06300000000000001,
+          0
+         ],
+         "inside": [
+          0,
+          0,
+          0
+         ]
+        }
+       },
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "manifest_ref": "obj:honeycomb_cell"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  },
+  {
+   "id": "C05",
+   "beat": "escalate",
+   "vo": "Hexagons store the most honey using the least wax of any repeating shape.",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "honeycomb_cell",
+       "type": "recipe",
+       "recipe": {
+        "size_m": 0.14,
+        "parts": [
+         {
+          "name": "center_cell",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0,
+           0,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_0",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0448,
+           0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_1",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0,
+           0.0517,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_2",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0448,
+           0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_3",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0448,
+           -0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_4",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           -0.0,
+           -0.0517,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         },
+         {
+          "name": "ring_cell_5",
+          "k": "bevel",
+          "shape": [
+           [
+            0.0308,
+            0.0
+           ],
+           [
+            0.0154,
+            0.0267
+           ],
+           [
+            -0.0154,
+            0.0267
+           ],
+           [
+            -0.0308,
+            0.0
+           ],
+           [
+            -0.0154,
+            -0.0267
+           ],
+           [
+            0.0154,
+            -0.0267
+           ]
+          ],
+          "depth": 0.049,
+          "at": [
+           0.0448,
+           -0.0259,
+           0
+          ],
+          "material": "plastic_matte",
+          "color": "#e5a324"
+         }
+        ],
+        "slots": {
+         "top": [
+          0,
+          0.06300000000000001,
+          0
+         ],
+         "inside": [
+          0,
+          0,
+          0
+         ]
+        }
+       },
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "manifest_ref": "obj:honeycomb_cell"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  },
+  {
+   "id": "C06",
+   "beat": "payoff",
+   "vo": "Nature lets physics finish what the honeybee starts.",
+   "target_sec": 3.5,
+   "mode": "code",
+   "location": "loc:beehive_interior",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "props": [
+      {
+       "id": "worker_bee",
+       "type": "creature",
+       "species": "bee",
+       "role": "worker honeybee",
+       "age_band": "adult",
+       "build": "average",
+       "height_m": 0.015,
+       "skin": "#f2b705",
+       "hair": {
+        "style": "none",
+        "color": "#1a1714"
+       },
+       "outfit": [],
+       "hand_prop": "",
+       "action": "hover",
+       "signature": "",
+       "seed": 237979,
+       "at": [
+        -0.3,
+        0,
+        0
+       ],
+       "manifest_ref": "char:worker_bee"
+      }
+     ],
+     "location_spec": {
+      "shell": "inside_object",
+      "time_of_day": "warm_ambient",
+      "dimensions": {
+       "w": 4.2,
+       "h": 3.4,
+       "d": 4.0
+      },
+      "palette": {
+       "wall": "#3a250d",
+       "floor": "#2b1a09",
+       "wax": "#e0a526",
+       "honey": "#d97b14",
+       "accent": "#f2a33a",
+       "lamp": "#ffd77a"
+      },
+      "features": {
+       "hex_wall": true,
+       "warm_shafts": true
+      },
+      "signs": [],
+      "bg_props": []
+     },
+     "shell": "inside_object",
+     "set": "beehive",
+     "scene_manifest": true
+    }
+   },
+   "take": "take_loc_beehive_interior"
+  }
+ ],
+ "takes": [
+  {
+   "id": "take_loc_beehive_interior",
+   "location": "loc:beehive_interior",
+   "shell": "inside_object",
+   "shots": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+   ]
+  }
+ ],
+ "manifest_build": {
+  "char:worker_bee": {
+   "ref": "char:worker_bee",
+   "step": 3,
+   "source": "attribute_character",
+   "type": "creature",
+   "params": {
+    "id": "worker_bee",
+    "type": "creature",
+    "species": "bee",
+    "role": "worker honeybee",
+    "age_band": "adult",
+    "build": "average",
+    "height_m": 0.015,
+    "skin": "#f2b705",
+    "hair": {
+     "style": "none",
+     "color": "#1a1714"
+    },
+    "outfit": [],
+    "hand_prop": "",
+    "action": "hover",
+    "signature": "",
+    "seed": 237979
+   },
+   "species_approx": false,
+   "license": "channel-procedural"
+  },
+  "char:char_worker": {
+   "ref": "char:char_worker",
+   "step": 3,
+   "source": "attribute_character",
+   "type": "creature",
+   "params": {
+    "id": "char_worker",
+    "type": "creature",
+    "species": "adult",
+    "role": "worker",
+    "age_band": "adult",
+    "build": "average",
+    "height_m": 1.74,
+    "skin": "#d9b394",
+    "hair": {
+     "style": "short",
+     "color": "#2c221e"
+    },
+    "outfit": [
+     {
+      "slot": "headwear",
+      "kind": "dome_helmet",
+      "color": "#f2b705",
+      "details": [
+       "front_brim"
+      ]
+     },
+     {
+      "slot": "top",
+      "kind": "shirt",
+      "color": "#c97a2b",
+      "sleeves": "long",
+      "details": [
+       "reflective_stripe"
+      ],
+      "accent_color": "#f4d35e"
+     },
+     {
+      "slot": "bottom",
+      "kind": "pants",
+      "color": "#28303d"
+     },
+     {
+      "slot": "footwear",
+      "kind": "boots",
+      "color": "#2a1e16"
+     }
+    ],
+    "hand_prop": "",
+    "action": "idle",
+    "signature": "",
+    "seed": 293298
+   },
+   "species_approx": false,
+   "license": "channel-procedural"
+  },
+  "loc:beehive_interior": {
+   "ref": "loc:beehive_interior",
+   "step": 3,
+   "source": "location_preset",
+   "preset": "beehive",
+   "type": "location",
+   "params": {
+    "shell": "inside_object",
+    "time_of_day": "warm_ambient",
+    "dimensions": {
+     "w": 4.2,
+     "h": 3.4,
+     "d": 4.0
+    },
+    "palette": {
+     "wall": "#3a250d",
+     "floor": "#2b1a09",
+     "wax": "#e0a526",
+     "honey": "#d97b14",
+     "accent": "#f2a33a",
+     "lamp": "#ffd77a"
+    },
+    "features": {
+     "hex_wall": true,
+     "warm_shafts": true
+    },
+    "signs": [],
+    "bg_props": []
+   },
+   "location_approx": false,
+   "license": "channel-procedural"
+  },
+  "obj:honeycomb_cell": {
+   "ref": "obj:honeycomb_cell",
+   "step": 5,
+   "source": "recipe",
+   "type": "recipe",
+   "params": {
+    "id": "honeycomb_cell",
+    "type": "recipe",
+    "recipe": {
+     "size_m": 0.14,
+     "parts": [
+      {
+       "name": "center_cell",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_0",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        0.0448,
+        0.0259,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_1",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        0.0,
+        0.0517,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_2",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        -0.0448,
+        0.0259,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_3",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        -0.0448,
+        -0.0259,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_4",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        -0.0,
+        -0.0517,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      },
+      {
+       "name": "ring_cell_5",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0308,
+         0.0
+        ],
+        [
+         0.0154,
+         0.0267
+        ],
+        [
+         -0.0154,
+         0.0267
+        ],
+        [
+         -0.0308,
+         0.0
+        ],
+        [
+         -0.0154,
+         -0.0267
+        ],
+        [
+         0.0154,
+         -0.0267
+        ]
+       ],
+       "depth": 0.049,
+       "at": [
+        0.0448,
+        -0.0259,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#e5a324"
+      }
+     ],
+     "slots": {
+      "top": [
+       0,
+       0.06300000000000001,
+       0
+      ],
+      "inside": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "license": "channel-procedural"
+  },
+  "obj:wax_drop": {
+   "ref": "obj:wax_drop",
+   "step": 5,
+   "source": "recipe",
+   "type": "recipe",
+   "params": {
+    "id": "wax_drop",
+    "type": "recipe",
+    "recipe": {
+     "size_m": 0.02,
+     "parts": [
+      {
+       "name": "center_cell",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_0",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        0.0064,
+        0.0037,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_1",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        0.0,
+        0.0074,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_2",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        -0.0064,
+        0.0037,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_3",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        -0.0064,
+        -0.0037,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_4",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        -0.0,
+        -0.0074,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      },
+      {
+       "name": "ring_cell_5",
+       "k": "bevel",
+       "shape": [
+        [
+         0.0044,
+         0.0
+        ],
+        [
+         0.0022,
+         0.0038
+        ],
+        [
+         -0.0022,
+         0.0038
+        ],
+        [
+         -0.0044,
+         0.0
+        ],
+        [
+         -0.0022,
+         -0.0038
+        ],
+        [
+         0.0022,
+         -0.0038
+        ]
+       ],
+       "depth": 0.006999999999999999,
+       "at": [
+        0.0064,
+        -0.0037,
+        0
+       ],
+       "material": "plastic_matte",
+       "color": "#f5c242"
+      }
+     ],
+     "slots": {
+      "top": [
+       0,
+       0.009000000000000001,
+       0
+      ],
+      "inside": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "license": "channel-procedural"
+  }
+ },
+ "_manifest_compiled": true,
+ "_golden": "KIỂM B — dựng lại bằng `studio.py make \"how do honeybees build hexagon combs\"` (manifest tự động, ref đã biên dịch); beat 'explain' → 'escalate' (make.py đã sửa sinh beat hợp lệ)"
+}

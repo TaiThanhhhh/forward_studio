@@ -927,7 +927,8 @@ def stage_creature_errors(params):
         difflib.get_close_matches(str(v), list(opts), n=1, cutoff=0.6))
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
     st = p.get("set")
-    if st is not None and st not in voc["sets"]:
+    loc_spec = isinstance(p.get("location_spec"), dict)        # B: nơi chốn dựng từ manifest → set chỉ là nhãn
+    if st is not None and st not in voc["sets"] and not loc_spec:
         errs.append(f"stage: set '{st}' không có ({'|'.join(voc['sets'])}){hint(st, voc['sets'])}.")
     if p.get("set_opts") is not None and not isinstance(p.get("set_opts"), dict):
         errs.append("stage: set_opts là object {r, seed, flowers, colors…}.")
@@ -943,7 +944,7 @@ def stage_creature_errors(params):
         tag = f"stage: prop '{pr.get('id') or t or i}'"
         sp = pr.get("species") or voc["aliases"].get(t) or "dog"
         sp = voc["aliases"].get(sp, sp)
-        if sp not in voc["species"]:
+        if sp not in voc["species"] and not pr.get("manifest_ref"):   # B: loài từ manifest → engine dựng xấp xỉ
             errs.append(f"{tag}: species '{pr.get('species')}' không có ({'|'.join(voc['species'])})"
                         f"{hint(pr.get('species'), list(voc['species']) + list(voc['aliases']))}.")
         for k in [pr] + [k for k in (pr.get("keys") or []) if isinstance(k, dict)]:
@@ -954,8 +955,10 @@ def stage_creature_errors(params):
             lk = k.get("look")
             if lk is not None and lk != "camera" and not (isinstance(lk, list) and len(lk) == 3 and all(num(x) for x in lk)):
                 errs.append(f"{tag}: look là [x, y, z] (điểm cần nhìn) hoặc \"camera\".")
-        if "hair" in pr and pr["hair"] not in voc["hairs"]:
-            errs.append(f"{tag}: hair '{pr['hair']}' không có ({'|'.join(voc['hairs'])}){hint(pr['hair'], voc['hairs'])}.")
+        hair = pr.get("hair")
+        hstyle = hair.get("style", "short") if isinstance(hair, dict) else hair   # B: manifest ghi {style, color}
+        if "hair" in pr and hstyle not in voc["hairs"] and not (isinstance(hair, dict) and hstyle == "none"):
+            errs.append(f"{tag}: hair '{hstyle}' không có ({'|'.join(voc['hairs'])}){hint(hstyle, voc['hairs'])}.")
         if "face" in pr and pr["face"] not in ("path", "fixed"):
             errs.append(f"{tag}: face là 'path' (quay theo đường đi) hoặc 'fixed'.")
         c = pr.get("color")

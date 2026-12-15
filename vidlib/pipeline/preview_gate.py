@@ -80,7 +80,7 @@ def render_preview(proj, csb, style, out_dir, log=print, render_fn=None):
     try:
         for sh in csb.get("shots") or []:
             sid = sh.get("id")
-            if sh.get("mode") != "code" or not isinstance(sh.get("code"), dict):
+            if not codeshot.is_3d(sh):                       # shot clip ngoài (Flow…) không có bản nháp code
                 skipped.append(sid)
                 continue
             n = nf[sid]

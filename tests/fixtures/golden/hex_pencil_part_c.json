@@ -1,0 +1,474 @@
+{
+ "slug": "why-pencils-have-six-sides",
+ "topic": "Why do wooden pencils have six flat sides?",
+ "title": "Why Do Wooden Pencils Have Six Flat Sides?",
+ "language": "en",
+ "style": "cinema3d-night",
+ "narrative": "two_explanations",
+ "captions": "punch_center",
+ "chapter_pill": true,
+ "title_spoken": true,
+ "clue_arc": true,
+ "static_share_gate": true,
+ "scene_manifest": true,
+ "visual_fix_a": true,
+ "publish": {
+  "titles": [
+   "Why Do Wooden Pencils Have Six Flat Sides? #Shorts #Science"
+  ],
+  "description": "Two explanations for the hexagonal wooden pencil — folklore vs factory math.",
+  "hashtags": [
+   "#Shorts",
+   "#Science"
+  ]
+ },
+ "sources": [
+  {
+   "id": "S1",
+   "title": "How Pencils Are Made — Cedar Slats & Hexagonal Yield",
+   "publisher": "Pencilmakers Association / Britannica",
+   "year": 2023,
+   "url": "https://www.britannica.com/technology/pencil-writing-implement",
+   "kind": "encyclopedia"
+  }
+ ],
+ "claims": [
+  {
+   "id": "K1",
+   "text": "Folklore claims hexagonal pencils were invented mainly to stop them rolling off carpenters' benches.",
+   "source": "S1",
+   "status": "disputed"
+  },
+  {
+   "id": "K2",
+   "text": "Cutting hexagonal pencils lets factories fit nine pencils per standard cedar slat instead of eight round ones.",
+   "value": 9,
+   "unit": "pencils",
+   "source": "S1",
+   "status": "established"
+  }
+ ],
+ "question_arc": {
+  "question": "Why do wooden pencils have six flat sides?",
+  "wrong_guess": "Only to stop them rolling off desks",
+  "micro": [
+   {
+    "shot": "C02",
+    "closes": "Intro detail",
+    "opens": "Did carpenters invent the six sides?"
+   },
+   {
+    "shot": "C04",
+    "closes": "Folklore count",
+    "opens": "Then what actually drove the shape?"
+   }
+  ],
+  "answer_shot": "C05",
+  "answer_keywords": [
+   "nine",
+   "wood slat"
+  ],
+  "clue": {
+   "prop": "obj:wood_slat",
+   "shots": [
+    "C01",
+    "C03"
+   ]
+  },
+  "bonus": "Hexagons save over twelve percent of cedar wood on every cut."
+ },
+ "story_hud": {
+  "kind": "chapter",
+  "style": "pill",
+  "steps": [
+   {
+    "shot": "C01",
+    "text": "SIX SIDES"
+   },
+   {
+    "shot": "C02",
+    "text": "THE FOLKLORE"
+   },
+   {
+    "shot": "C04",
+    "text": "TURNS OUT"
+   },
+   {
+    "shot": "C05",
+    "text": "FACTORY MATH"
+   },
+   {
+    "shot": "C06",
+    "text": "YOUR PICK"
+   }
+  ]
+ },
+ "manifest": {
+  "characters": [
+   {
+    "id": "carpenter",
+    "species": "human",
+    "role": "carpenter",
+    "height_m": 1.75,
+    "outfit": [
+     {
+      "slot": "top",
+      "kind": "shirt",
+      "color": "#4b6a88"
+     },
+     {
+      "slot": "accessory",
+      "kind": "apron",
+      "color": "#7a5230"
+     },
+     {
+      "slot": "bottom",
+      "kind": "pants",
+      "color": "#262b33"
+     }
+    ]
+   }
+  ],
+  "locations": [
+   {
+    "id": "workshop",
+    "shell": "interior",
+    "preset": "workshop"
+   }
+  ],
+  "objects": [
+   {
+    "id": "hex_pencil",
+    "shape": "hexagonal yellow wooden pencil",
+    "size_m": 0.18,
+    "material": "wood_oak"
+   },
+   {
+    "id": "wood_slat",
+    "shape": "flat cedar wood slat block",
+    "size_m": 0.22,
+    "material": "wood_oak"
+   }
+  ]
+ },
+ "shots": [
+  {
+   "id": "C01",
+   "beat": "hook",
+   "vo": "Why do wooden pencils have six flat sides?",
+   "target_sec": 2.2,
+   "location": "loc:workshop",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "set": "workshop",
+     "props": [
+      {
+       "ref": "obj:hex_pencil",
+       "id": "hex_pencil",
+       "at": [
+        0,
+        0.9,
+        0
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "rot": [
+          0,
+          0,
+          15
+         ]
+        },
+        {
+         "u": 1,
+         "rot": [
+          0,
+          180,
+          15
+         ]
+        }
+       ]
+      },
+      {
+       "ref": "obj:wood_slat",
+       "id": "wood_slat",
+       "at": [
+        -0.35,
+        0.85,
+        -0.3
+       ],
+       "scale": 0.5
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "C02",
+   "beat": "setup",
+   "vo": "Popular folklore says carpenters hated round pencils rolling straight off sloped benches.",
+   "target_sec": 3.6,
+   "claims": [
+    "K1"
+   ],
+   "location": "loc:workshop",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "set": "workshop",
+     "props": [
+      {
+       "ref": "char:carpenter",
+       "id": "carpenter",
+       "at": [
+        -0.4,
+        0,
+        0
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "at": [
+          -0.6,
+          0,
+          0
+         ]
+        },
+        {
+         "u": 1,
+         "at": [
+          0.2,
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "ref": "obj:hex_pencil",
+       "id": "hex_pencil",
+       "at": [
+        0.4,
+        0.9,
+        0.2
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "at": [
+          0.2,
+          0.9,
+          0.2
+         ]
+        },
+        {
+         "u": 1,
+         "at": [
+          0.7,
+          0.9,
+          0.2
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "C03",
+   "beat": "escalate",
+   "vo": "One, two, three pencils rolled away before anyone milled flat edges.",
+   "target_sec": 3.6,
+   "claims": [
+    "K1"
+   ],
+   "location": "loc:workshop",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "set": "workshop",
+     "props": [
+      {
+       "ref": "obj:hex_pencil",
+       "id": "hex_pencil",
+       "at": [
+        0,
+        0.9,
+        0
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "at": [
+          -0.3,
+          0.9,
+          0
+         ]
+        },
+        {
+         "u": 1,
+         "at": [
+          0.3,
+          0.9,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "ref": "obj:wood_slat",
+       "id": "wood_slat",
+       "at": [
+        0.35,
+        0.85,
+        -0.3
+       ],
+       "scale": 0.55
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "C04",
+   "beat": "escalate",
+   "vo": "That sounds clever, yet that legend is disputed.",
+   "target_sec": 4.2,
+   "claims": [
+    "K1"
+   ],
+   "location": "loc:workshop",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "set": "workshop",
+     "props": [
+      {
+       "ref": "char:carpenter",
+       "id": "carpenter",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "rot": [
+          0,
+          -25,
+          0
+         ]
+        },
+        {
+         "u": 1,
+         "rot": [
+          0,
+          25,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "C05",
+   "beat": "payoff",
+   "vo": "Turns out a hexagonal cut fits nine pencils into one wood slat instead of eight.",
+   "target_sec": 4.2,
+   "claims": [
+    "K2"
+   ],
+   "location": "loc:workshop",
+   "code": {
+    "engine": "three",
+    "scene": "stage",
+    "params": {
+     "set": "workshop",
+     "props": [
+      {
+       "ref": "obj:wood_slat",
+       "id": "wood_slat",
+       "at": [
+        0,
+        0.92,
+        0
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "scale": 0.8,
+         "rot": [
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "u": 1,
+         "scale": 1.35,
+         "rot": [
+          0,
+          140,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "ref": "obj:hex_pencil",
+       "id": "hex_pencil",
+       "at": [
+        0.22,
+        1.02,
+        0.1
+       ],
+       "keys": [
+        {
+         "u": 0,
+         "rot": [
+          0,
+          0,
+          0
+         ]
+        },
+        {
+         "u": 1,
+         "rot": [
+          0,
+          180,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "C06",
+   "beat": "twist",
+   "vo": "Which explanation do you believe?",
+   "target_sec": 3.0,
+   "code": {
+    "engine": "html",
+    "scene": "fork",
+    "params": {
+     "a": "Anti-roll legend",
+     "b": "9-per-slat math"
+    }
+   }
+  }
+ ],
+ "_golden": "KIỂM C — two_explanations, bút chì lục giác"
+}

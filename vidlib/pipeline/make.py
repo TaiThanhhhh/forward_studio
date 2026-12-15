@@ -111,7 +111,7 @@ def _build_draft_storyboard_from_manifest(slug, prompt, vo_lines, man, style="ci
 
         sh = {
             "id": sid,
-            "beat": "hook" if idx == 0 else ("payoff" if idx == len(vo_lines) - 1 else "explain"),
+            "beat": "hook" if idx == 0 else ("payoff" if idx == len(vo_lines) - 1 else "escalate"),
             "vo": line,
             "target_sec": 3.5,
             "mode": "code",
