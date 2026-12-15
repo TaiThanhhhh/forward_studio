@@ -129,6 +129,7 @@ import { makeBodyProp } from '../anatomy.js';
 import { buildLocation } from '../locations.js';
 import { applyPropActions } from '../prop_actions.js';
 import { attachDecals } from '../decals.js';
+import { attachReveals } from '../reveals.js';
 import * as CM from '../camera_moves.js';
 
 export function isInsideShotSpec(P) {
@@ -562,6 +563,18 @@ export function build(ctx, params) {
   // PHẦN E2: decal lan dần (bẩn/bỏng/ướt/cắt/viêm) — chỉ khi job có khối chất liệu sống (cờ living_materials/film_look)
   const DECALS = Array.isArray(P.decals) && P.decals.length && ctx.job && ctx.job.materials3d_living
     ? attachDecals(ctx, P.decals, byIdItem, { fOf, NS, ease: (n) => MO.M && MO.M[n] }) : null;
+  // E5: nhìn xuyên / cắt mở / zoom micro ngay tại chỗ — chỉ khi job có bảng reveals_cfg (adapter nhúng khi shot dùng reveals[])
+  const REVEALS = Array.isArray(P.reveals) && P.reveals.length && ctx.job && ctx.job.reveals_cfg
+    ? attachReveals(ctx, P.reveals, {
+      byIdItem, items, fOf, camAtF: (Fx) => camAt(Fx), ease: (n) => MO.M && MO.M[n], cfg: ctx.job.reveals_cfg,
+      kits: ctx.job.micro_kits || {},
+      matOf: (name, color) => {
+        const base = name && ctx.pbr ? ctx.pbr(name, color ? { color } : {}) : null;
+        const m = base ? base.clone() : new THREE.MeshStandardMaterial({ color: color || '#cccccc', roughness: 0.55 });
+        if (color && m.color) m.color.set(color);
+        return m;
+      },
+    }) : null;
 
   const lerpV = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => MO.lerp(v, Array.isArray(b) ? b[i] : b, t)) : MO.lerp(a, b, t));
   // giá trị của thuộc tính tại frame f: nội suy giữa 2 key gần nhất CÓ thuộc tính đó (số/vector); chuỗi đổi bậc
@@ -1571,6 +1584,7 @@ export function build(ctx, params) {
       if (DECALS) DECALS.update(fs);
       applyExplode(fs, cam);
       applyCutaway(fs);
+      const RV = REVEALS ? REVEALS.update(fs, F, cam) : null;                // E5: có thể đẩy máy vào focus (sửa cam tại chỗ)
       if (SET && SET.tick) SET.tick(fs);
       placeLights(fs);
       let lightRig = null;
@@ -1655,6 +1669,7 @@ export function build(ctx, params) {
           dof = { focus: camDist, cinf: 6, near: 1.8 };
         }
       }
+      if (RV && RV.dofFocus) dof = { ...dof, focus: RV.dofFocus, ...(RV.noDof ? { cinf: 0 } : {}) };
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
       return { cam, actors, flash, dof, twin, lightRig, ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),

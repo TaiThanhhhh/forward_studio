@@ -414,6 +414,7 @@ class ThreeEngine(BrowserEngine):
             **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
             **_blur_job_fields(spec.params),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
+            **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 
@@ -462,6 +463,62 @@ def validate_three(scene, params):
         errs += stage_cinema_errors(params)
         errs += stage_hero_errors(params)
         errs += stage_decal_errors(params)
+        errs += stage_reveal_errors(params)
+    return errs
+
+
+REVEAL_TYPES = ("xray_reveal", "cut_reveal", "micro_zoom")
+
+
+def _reveal_job_fields(params):
+    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi shot có reveals[] (storyboard cũ: job không đổi)."""
+    rv = (params or {}).get("reveals")
+    if not (isinstance(rv, list) and rv):
+        return {}
+    out = {"reveals_cfg": _load_config_json("reveals.json")}
+    if any(isinstance(r, dict) and r.get("type") == "micro_zoom" for r in rv):
+        out["micro_kits"] = _load_config_json("micro_kits.json")
+    return out
+
+
+def stage_reveal_errors(params):
+    """E5: `reveals[]` — type hợp lệ; xray/cut cần `of` là id prop; `inside` là id prop; micro_zoom: kit/levels có trong
+    config/micro_kits.json; tool cắt có trong config/reveals.json."""
+    p, errs = params or {}, []
+    rv = p.get("reveals")
+    if rv is None:
+        return errs
+    if not isinstance(rv, list):
+        return ["reveals phải là danh sách"]
+    ids = {pr.get("id") for pr in p.get("props") or [] if isinstance(pr, dict)}
+    kits = _load_config_json("micro_kits.json")
+    tools = (_load_config_json("reveals.json").get("tools") or {})
+    for i, r in enumerate(rv):
+        if not isinstance(r, dict):
+            errs.append(f"reveals[{i}] phải là object")
+            continue
+        t = r.get("type")
+        if t not in REVEAL_TYPES:
+            errs.append(f"reveals[{i}].type '{t}' không hợp lệ (chọn: {', '.join(REVEAL_TYPES)})")
+            continue
+        if t != "micro_zoom" and r.get("of") not in ids:
+            errs.append(f"reveals[{i}].of '{r.get('of')}' không phải id prop của shot")
+        for iid in [r["inside"]] if isinstance(r.get("inside"), str) else (r.get("inside") or []):
+            if iid not in ids:
+                errs.append(f"reveals[{i}].inside '{iid}' không phải id prop của shot")
+        if t == "cut_reveal" and r.get("tool") and r["tool"] not in tools:
+            errs.append(f"reveals[{i}].tool '{r['tool']}' không có trong config/reveals.json "
+                        f"(có: {', '.join(sorted(tools))})")
+        if t == "micro_zoom":
+            levels = r.get("levels") or (kits.get("kits") or {}).get(r.get("kit") or "skin_to_bacteria")
+            if not levels:
+                errs.append(f"reveals[{i}].kit '{r.get('kit')}' không có trong config/micro_kits.json")
+            for lv in levels or []:
+                if lv not in (kits.get("levels") or {}):
+                    errs.append(f"reveals[{i}] tầng micro '{lv}' không có trong config/micro_kits.json")
+        u = r.get("u")
+        if u is not None and not (isinstance(u, list) and len(u) == 2 and all(isinstance(x, (int, float)) for x in u)):
+            errs.append(f"reveals[{i}].u phải là [u0, u1]")
     return errs
 
 
@@ -575,7 +632,7 @@ def _needs_living_materials(params):
     """Cờ living_materials / film_look bật, hoặc params dùng decal / tên vật liệu chỉ có ở preset sống.
     Storyboard cũ (không cờ, không tên mới) → không nhúng gì → job_hash giữ nguyên."""
     p = params or {}
-    if p.get("living_materials") or p.get("film_look") or p.get("decals"):
+    if p.get("living_materials") or p.get("film_look") or p.get("decals") or p.get("reveals"):
         return True
     blob = json.dumps(p, ensure_ascii=False)
     return any(f'"{n}"' in blob for n in living_only_names())
