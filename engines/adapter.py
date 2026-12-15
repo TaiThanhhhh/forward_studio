@@ -385,6 +385,8 @@ class ThreeEngine(BrowserEngine):
             **({"gestures": _load_gestures()}
                if spec.scene == "stage" and _needs_gestures(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
+            **({"materials3d_living": materials3d_living()}
+               if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
         }
         return save_job(spec, job)
 
@@ -432,6 +434,28 @@ def validate_three(scene, params):
         errs += stage_dive_errors(params)
         errs += stage_cinema_errors(params)
         errs += stage_hero_errors(params)
+        errs += stage_decal_errors(params)
+    return errs
+
+
+def stage_decal_errors(params):
+    """E2: `decals[]` — loại phải có trong config/materials3d.json → decals.kinds, `of` phải là id prop của shot."""
+    p, errs = params or {}, []
+    decals = p.get("decals")
+    if not decals:
+        return errs
+    if not isinstance(decals, list):
+        return ["stage: decals phải là mảng."]
+    kinds = set((materials3d_living().get("decals") or {}).keys())
+    ids = {str(pr.get("id")) for pr in (p.get("props") or []) if isinstance(pr, dict) and pr.get("id")}
+    for i, d in enumerate(decals):
+        if not isinstance(d, dict):
+            errs.append(f"stage: decals[{i}] phải là object.")
+            continue
+        if d.get("kind") not in kinds:
+            errs.append(f"stage: decals[{i}].kind '{d.get('kind')}' không có (có: {', '.join(sorted(kinds))}).")
+        if str(d.get("of") or "") not in ids:
+            errs.append(f"stage: decals[{i}].of '{d.get('of')}' không phải id prop nào của shot.")
     return errs
 
 
@@ -451,8 +475,43 @@ def materials3d_library():
             for k, v in raw.items() if isinstance(v, dict)}
 
 
+def _materials3d_raw():
+    if not os.path.exists(MATERIALS3D_PATH):
+        return {}
+    with open(MATERIALS3D_PATH, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def materials3d_living():
+    """E2: khối 'chất liệu sống' nhúng vào job (preset ghi đè + anatomy_map + loại decal) — chỉ khi cờ bật / được dùng."""
+    raw = _materials3d_raw()
+    strip = lambda d: {k: {mk: mv for mk, mv in v.items() if mk != "source" and not mk.startswith("_")}  # noqa: E731
+                       for k, v in (d or {}).items() if isinstance(v, dict) and not k.startswith("_")}
+    return {
+        "presets": strip(raw.get("living")),
+        "anatomy_map": dict(raw.get("anatomy_map") or {}),
+        "decals": strip((raw.get("decals") or {}).get("kinds")),
+    }
+
+
+def living_only_names():
+    """Tên vật liệu chỉ có trong khối 'living' (vd organ_wet, soap_foam) — dùng chúng thì phải nhúng khối living."""
+    raw = _materials3d_raw()
+    return set((raw.get("living") or {}).keys()) - set((raw.get("materials") or {}).keys())
+
+
+def _needs_living_materials(params):
+    """Cờ living_materials / film_look bật, hoặc params dùng decal / tên vật liệu chỉ có ở preset sống.
+    Storyboard cũ (không cờ, không tên mới) → không nhúng gì → job_hash giữ nguyên."""
+    p = params or {}
+    if p.get("living_materials") or p.get("film_look") or p.get("decals"):
+        return True
+    blob = json.dumps(p, ensure_ascii=False)
+    return any(f'"{n}"' in blob for n in living_only_names())
+
+
 def materials3d_vocab():
-    return tuple(sorted(materials3d_library().keys()))
+    return tuple(sorted(set(materials3d_library().keys()) | living_only_names()))
 
 
 def stage_hero_errors(params):

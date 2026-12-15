@@ -13,7 +13,8 @@ ALLOWED_KINDS = frozenset({"lathe", "bevel", "pattern", "strand", "box", "cylind
 
 
 def valid_materials():
-    return set(((load_json(MATERIALS_PATH, {}) or {}).get("materials") or {}).keys())
+    raw = load_json(MATERIALS_PATH, {}) or {}
+    return set((raw.get("materials") or {}).keys()) | set((raw.get("living") or {}).keys())    # E2: + preset sống
 
 
 def _part_bbox(pt):

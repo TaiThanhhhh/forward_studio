@@ -31,9 +31,13 @@ function organMat(ctx, spec, isFocus, hasFocus) {
 
   // Thử lấy chất liệu PBR từ materials3d nếu có, rồi clone chỉnh màu/độ trong/emissive cho focus
   let m;
-  if (ctx.pbr && spec.material && spec.material !== 'translucent_membrane' && spec.material !== 'soft_tissue') {
+  // E2: bật chất liệu sống → cơ quan dùng preset ướt/niêm mạc/xương (config/materials3d.json → anatomy_map)
+  const lv = ctx.job && ctx.job.materials3d_living;
+  const matName = lv && lv.anatomy_map && lv.anatomy_map[spec.material] ? lv.anatomy_map[spec.material] : spec.material;
+  if (ctx.pbr && matName && (matName !== spec.material
+      || (spec.material !== 'translucent_membrane' && spec.material !== 'soft_tissue'))) {
     try {
-      const base = ctx.pbr(spec.material, { color: spec.color });
+      const base = ctx.pbr(matName, { color: spec.color });
       m = base.clone ? base.clone() : base;
     } catch (_) {
       m = null;
