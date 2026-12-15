@@ -77,6 +77,7 @@ LABEL_PREFIX_TO_ID = (
     ("độ lệch vị trí qua cắt cảnh", "cut_jump"),
     ("hậu quả thấy được sau nguyên nhân", "effect_missing"),
     ("path tracer dự phòng", "pathtrace_fallback"),
+    ("hình khớp lời từng shot (shot_match)", "shot_match"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -280,6 +281,12 @@ def run_all(run_obj):
         pt_chk = check_pathtrace_fallback(getattr(run_obj, "code_stats", None) or load_json(
             os.path.join(run_obj.work, "code_stats.json"), {}))
         checks[pt_chk.label_vi] = (pt_chk.value, pt_chk.ok)
+    from .checks import shot_match as sm_mod  # noqa: PLC0415
+    if sm_mod.enabled(run_obj.csb, ms_cfg):
+        sm_frames = sm_mod.frames_from_video(final, run_obj.tl.get("segments") or [], run_obj.p("qa", "shot_match"),
+                                             fps=run_obj.tl.get("fps", 30))
+        sm_chk = sm_mod.check_shot_match(run_obj.csb, sm_frames, man_data, work_dir=run_obj.work)
+        checks[sm_chk.label_vi] = (sm_chk.value, sm_chk.ok)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

@@ -67,5 +67,9 @@
     "accent_max_area_share": 0.10,
     "specimen_ring": true,
     "plate_number_prefix": "PLATE NO."
-  }
+  },
+  "shot_match": false,
+  "preview_first": false,
+  "flag_experiments": false,
+  "graphic_gate": false
 }

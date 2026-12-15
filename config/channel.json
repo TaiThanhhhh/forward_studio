@@ -407,7 +407,7 @@
       "question_arc",
       "video_brightness",
       "dead_air",
-      "hook_frame_fill"
+      "hook_frame_fill", "shot_match"
     ],
     "_doc_blocking": "Cổng QA (vidlib/qa/runner.py + vidlib/qagate.py): danh sách id tiếng Anh cố định. Đổi nhãn tiếng Việt không đổi luật chặn.",
     "true_peak_max": -1.0,
