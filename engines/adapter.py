@@ -169,6 +169,30 @@ def _load_prop_actions():
     return _load_config_json("prop_actions.json")
 
 
+def _sim_fx_on(params):
+    p = params or {}
+    return bool(p.get("sim_fx")) or (bool(p.get("film_look")) and p.get("sim_fx") is not False)
+
+
+def _sim_job_fields(params):
+    """E4: bảng sim_kinds chỉ nhúng khi shot có hành động mô phỏng (splash/foam_on/steam/burn…, hoặc pour khi bật sim_fx)."""
+    p = params or {}
+    acts = (_load_prop_actions() or {}).get("actions") or {}
+    used = False
+    for pr in p.get("props") or []:
+        for a in (pr.get("prop_actions") or []) if isinstance(pr, dict) else []:
+            if not isinstance(a, dict):
+                continue
+            name = str(a.get("action") or a.get("name") or a.get("verb") or "").lower()
+            d = {**(acts.get(name) or {}), **a}
+            kind = str(d.get("kind") or name).lower()
+            if kind == "sim" or (d.get("sim_kind") and _sim_fx_on(p)):
+                used = True
+    if not used:
+        return {}
+    return {"sim_kinds": _load_config_json("sim_kinds.json"), **({"sim_fx": True} if _sim_fx_on(p) else {})}
+
+
 def _needs_prop_actions(params):
     p = params or {}
     if p.get("motion_director"):
@@ -389,6 +413,7 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
             **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
             **_blur_job_fields(spec.params),
+            **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 

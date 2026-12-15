@@ -1,7 +1,35 @@
 // PHẦN D3 — Thực thi động tác có tham số cho mọi prop/recipe/model (dữ liệu từ config/prop_actions.json).
 // Dùng easing từ lib/motion với anticipation (lùi nhẹ trước) và overshoot (vượt rồi về), không thêm if/else tên hành động mới.
 
+import { createSim } from './sim/index.js';
+
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+
+/** E4: hành động mô phỏng (kind "sim", hoặc pour khi bật sim_fx) — nhóm hạt đặt trong thế giới tại vị trí prop + offset. */
+function runSim(ctx, item, spec, name, f, f0, fps, idx) {
+  const kinds = ctx.job && ctx.job.sim_kinds;
+  if (!kinds) return;
+  const st = item._paState;
+  st.sims = st.sims || {};
+  let S = st.sims[idx];
+  if (!S) {
+    S = createSim(ctx, kinds, spec.sim_kind || name, spec, fps);
+    if (!S) { st.sims[idx] = false; return; }
+    (ctx.world || item.o.g.parent || item.o.g).add(S.g);
+    st.sims[idx] = S;
+  }
+  if (!S) return;
+  const g = item.o.g;
+  g.updateMatrixWorld(true);
+  const off = Array.isArray(spec.offset) ? spec.offset : [0, 0, 0];
+  // điểm phát = offset trong hệ của prop (miệng bình nghiêng theo bình) → đổi sang hệ của nhóm cha (world có thể dời BASE)
+  const p = new ctx.THREE.Vector3(off[0], off[1], off[2]);
+  g.localToWorld(p);
+  const parent = S.g.parent;
+  if (parent && parent.worldToLocal) { parent.updateMatrixWorld(true); parent.worldToLocal(p); }
+  S.g.position.copy(p);
+  S.update(f - f0);
+}
 
 function easeWithAnticipOvershoot(MO, t, easeName = 'smooth', anticip = 0, overshoot = 0) {
   const u = clamp(t, 0, 1);
@@ -53,8 +81,20 @@ export function applyPropActions(ctx, item, actions, f, fps, totalFrames, fOf = 
     const name = String(rawAct.action || rawAct.name || rawAct.verb || '').toLowerCase();
     const def = catalog[name] || {};
     const spec = { ...def, ...rawAct };
-    const kind = String(spec.kind || name).toLowerCase();
+    let kind = String(spec.kind || name).toLowerCase();
     const f0 = resolveActionFrame(spec, fps, totalFrames, fOf);
+    // E4: pour/flow có sim_kind → dùng mô phỏng nước thật khi job bật sim_fx (tắt cờ → giữ dòng hạt cũ)
+    if (kind === 'stream' && spec.sim_kind && ctx.job && ctx.job.sim_fx && ctx.job.sim_kinds) kind = 'sim';
+    if (kind === 'sim') {
+      if (spec.tilt_deg && f >= f0) {
+        const tt = clamp((f - f0) / Math.max(1, Number(spec.dur_sec ?? 0.8) * fps));
+        g.rotation.z += (Number(spec.tilt_deg) * Math.PI / 180) * Math.sin(Math.min(1, tt * 1.6) * Math.PI * 0.5);
+      }
+      // chỉ tham số do storyboard ghi mới ghi đè bảng sim (count/color mặc định của dòng hạt cũ không lọt vào)
+      runSim(ctx, item, { ...rawAct, sim_kind: spec.sim_kind, offset: rawAct.offset ?? def.offset }, name, f, f0, fps,
+        actions.indexOf(rawAct));
+      continue;
+    }
     const durF = Math.max(1, Number(spec.dur_frames ?? (Number(spec.dur_sec ?? spec.dur ?? 0.8) * fps)));
     if (f < f0) continue;
     const t = clamp((f - f0) / durF, 0, 1);

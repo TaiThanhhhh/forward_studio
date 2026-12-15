@@ -10,7 +10,7 @@
     "shrink": { "kind": "scale_to", "from": 1.0, "to": 0.05, "dur_sec": 0.45, "ease": "easeIn", "anticipation": 0.12, "overshoot": 0.0 },
     "open": { "kind": "hinge", "part": "lid", "axis": "x", "deg": -105, "dur_sec": 0.55, "ease": "back", "anticipation": 0.10, "overshoot": 0.10 },
     "close": { "kind": "hinge", "part": "lid", "axis": "x", "deg": 0, "from_deg": -105, "dur_sec": 0.45, "ease": "easeIn", "anticipation": 0.08, "overshoot": 0.06 },
-    "pour": { "kind": "stream", "mode": "pour", "tilt_deg": 55, "dur_sec": 1.2, "color": "#4ab7e8", "count": 18 },
+    "pour": { "kind": "stream", "mode": "pour", "tilt_deg": 55, "dur_sec": 1.2, "color": "#4ab7e8", "count": 18, "sim_kind": "pour" },
     "fill_level": { "kind": "liquid", "from": 0.15, "to": 0.85, "slosh": 0.22, "dur_sec": 1.1, "ease": "sine" },
     "break": { "kind": "shatter", "spread": 0.32, "drop": 0.18, "dur_sec": 0.7, "ease": "easeOut" },
     "melt": { "kind": "melt", "amount": 0.65, "dur_sec": 1.4, "ease": "sine" },
@@ -20,6 +20,11 @@
     "splash": { "kind": "sim", "sim_kind": "splash", "dur_sec": 0.8 },
     "foam_on": { "kind": "sim", "sim_kind": "foam", "dur_sec": 1.2 },
     "steam": { "kind": "sim", "sim_kind": "steam", "dur_sec": 1.4 },
-    "burn": { "kind": "sim", "sim_kind": "fire", "dur_sec": 1.2 }
+    "burn": { "kind": "sim", "sim_kind": "fire", "dur_sec": 1.2 },
+    "drip": { "kind": "sim", "sim_kind": "drip", "dur_sec": 1.5 },
+    "smoke": { "kind": "sim", "sim_kind": "smoke", "dur_sec": 2.0 },
+    "sparks": { "kind": "sim", "sim_kind": "sparks", "dur_sec": 0.6 },
+    "dust_puff": { "kind": "sim", "sim_kind": "dust", "dur_sec": 1.2 },
+    "press": { "kind": "squash_vol", "amount": 0.32, "dur_sec": 0.7, "ease": "back", "anticipation": 0.0, "overshoot": 0.1 }
   }
 }
