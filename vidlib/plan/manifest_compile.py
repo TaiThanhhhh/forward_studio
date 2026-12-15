@@ -5,7 +5,7 @@ import os
 import shutil
 import tempfile
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from ..common import ROOT, save_json
 from . import asset_resolve, locations, manifest as manifest_mod
@@ -125,13 +125,25 @@ def _render_three_angles(stage_params, y_angles_deg, w=260, h=260, tmp_parent=No
         return [None] * n
 
 
+def _sheet_font(size):
+    """Font có đủ dấu tiếng Việt cho nhãn trang duyệt (font mặc định của PIL làm vỡ dấu: "NH N VẬT")."""
+    for name in ("BeVietnamPro-SemiBold.ttf", "Inter-Bold.otf"):
+        p = os.path.join(ROOT, "assets", "fonts", name)
+        if os.path.exists(p):
+            try:
+                return ImageFont.truetype(p, size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
 def _placeholder_tile(w, h, title, subtitle="", bg=(28, 32, 42)):
     im = Image.new("RGB", (w, h), bg)
     dr = ImageDraw.Draw(im)
     dr.rectangle([4, 4, w - 5, h - 5], outline=(110, 130, 170), width=2)
-    dr.text((14, h // 2 - 18), str(title)[:28], fill=(242, 244, 248))
+    dr.text((14, h // 2 - 18), str(title)[:28], fill=(242, 244, 248), font=_sheet_font(13))
     if subtitle:
-        dr.text((14, h // 2 + 6), str(subtitle)[:32], fill=(242, 163, 58))
+        dr.text((14, h // 2 + 6), str(subtitle)[:32], fill=(242, 163, 58), font=_sheet_font(13))
     return im
 
 
@@ -168,7 +180,7 @@ def render_manifest_sheet(slug_or_dir, manifest=None, out_path=None, fast_only=F
                 tile = im if im is not None else _placeholder_tile(tw, th, lbl, tag)
                 dr = ImageDraw.Draw(tile)
                 dr.rectangle([0, th - 24, tw, th], fill=(10, 12, 18))
-                dr.text((6, th - 19), lbl[:32], fill=(242, 244, 248))
+                dr.text((6, th - 20), lbl[:32], fill=(242, 244, 248), font=_sheet_font(12))
                 out.append(tile)
             return out
 
@@ -234,7 +246,7 @@ def render_manifest_sheet(slug_or_dir, manifest=None, out_path=None, fast_only=F
     dr = ImageDraw.Draw(sheet)
     y = pad
     for hdr, imgs in rows_imgs:
-        dr.text((pad, y + 6), hdr, fill=(242, 163, 58))
+        dr.text((pad, y + 6), hdr, fill=(242, 163, 58), font=_sheet_font(15))
         y += header_h
         x = pad
         for im in imgs:

@@ -111,6 +111,12 @@ def normalize_license(raw):
         return "CC0-1.0"
     if low in ("cc-by", "cc-by-4.0", "cc by", "cc by 4.0", "by", "attribution"):
         return "CC-BY-4.0"
+    # dạng chữ đầy đủ (vd GSO: "Creative Commons Attribution 4.0 International") — NC/ND/SA đã bị chặn ở trên
+    cc_by = r"(creative commons )?(attribution|cc[- ]?by)[- ]?(4\.0)?( international)?( license| public license)?"
+    if re.fullmatch(cc_by, low):
+        return "CC-BY-4.0" if "4.0" in low or "creative commons" in low else None
+    if re.fullmatch(r"(creative commons )?(cc0|zero)[- ]?(1\.0)?( universal)?( public domain dedication)?", low):
+        return "CC0-1.0"
     if low == "mit":
         return "MIT"
     if low == "isc":
@@ -491,23 +497,8 @@ def ingest_remote(source, query=None, limit=20):
         return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
 
     if src in ("smithsonian", "bodyparts3d"):
-        # Hỗ trợ chế độ danh sách URL / gói tải cục bộ qua --local hoặc API Smithsonian Open Access
         if src == "smithsonian":
-            q = urllib.parse.quote(query or "skeleton")
-            url = f"https://api.si.edu/openaccess/api/v1.0/search?q={q}+AND+online_media_type:3D+Models&rows={limit}"
-            api_key = os.environ.get("SI_API_KEY", "").strip()
-            if api_key:
-                url += f"&api_key={api_key}"
-            try:
-                data = _http_json(url)
-                rows = ((data.get("response") or {}).get("rows") or [])[:limit]
-            except Exception as ex:  # noqa: BLE001
-                return {"source": src, "ingested": 0, "rejected": [{"name": src, "reason": str(ex)[:120]}], "items": []}
-            for r in rows:
-                title = r.get("title") or r.get("id") or "si-item"
-                slug = "si-" + _safe_slug(title)[:42]
-                rejected.append({"name": slug, "reason": "metadata_only_needs_glb_resource"})
-            return {"source": src, "ingested": len(added), "rejected": rejected, "items": added}
+            return _ingest_smithsonian(query, limit, out_dir)
         # bodyparts3d: người dùng tải gói OBJ từ lifesciencedb.jp/bp3d/ rồi nạp qua --local <zip>
         return {
             "source": "bodyparts3d",
@@ -517,6 +508,75 @@ def ingest_remote(source, query=None, limit=20):
         }
 
     return {"source": src, "ingested": 0, "rejected": rejected, "items": added}
+
+
+def _si_pick_glb(resources):
+    """Chọn GLB chuẩn không nén Draco (trimesh không đọc Draco), ưu tiên bản ≤ 150k tam giác."""
+    urls = [str(r.get("url") or "") for r in resources or [] if isinstance(r, dict)]
+    glbs = [u for u in urls if u.lower().endswith(".glb") and "draco" not in u.lower()]
+    glbs.sort(key=lambda u: (0 if "150k" in u or "100k" in u else 1, len(u)))
+    return glbs[0] if glbs else None
+
+
+def _ingest_smithsonian(query, limit, out_dir):
+    """Smithsonian Open Access (api.si.edu): CHỈ nhận media 3D có `usage.access == "CC0"` ghi trên từng media.
+    Khoá API: SI_API_KEY (api.data.gov, miễn phí); không có thì dùng DEMO_KEY (giới hạn lượt/giờ)."""
+    added, rejected = [], []
+    api_key = os.environ.get("SI_API_KEY", "").strip() or "DEMO_KEY"
+    q = urllib.parse.quote(f'{query or "skull"} AND "3d_package"')
+    url = f"https://api.si.edu/openaccess/api/v1.0/search?q={q}&rows={max(1, min(int(limit), 100)) * 2}&api_key={api_key}"
+    try:
+        rows = ((_http_json(url).get("response") or {}).get("rows") or [])
+    except Exception as ex:  # noqa: BLE001
+        return {"source": "smithsonian", "ingested": 0, "rejected": [{"name": "smithsonian", "reason": str(ex)[:120]}],
+                "items": []}
+    for row in rows:
+        if len(added) >= limit:
+            break
+        title = str(row.get("title") or row.get("id") or "si-item")
+        dn = ((row.get("content") or {}).get("descriptiveNonRepeating") or {})
+        media = [m for m in ((dn.get("online_media") or {}).get("media") or []) if "3d" in str(m.get("type", "")).lower()]
+        if not media:
+            rejected.append({"name": title, "reason": "no_3d_media"})
+            continue
+        m = media[0]
+        ok, norm_lic, reason = validate_license(str((m.get("usage") or {}).get("access") or ""))
+        if not ok:
+            rejected.append({"name": title, "reason": reason})
+            continue
+        glb_url = _si_pick_glb(m.get("resources"))
+        if not glb_url:
+            rejected.append({"name": title, "reason": "no_plain_glb_resource"})
+            continue
+        slug = "si-" + _safe_slug(title)[:42]
+        sub = os.path.join(out_dir, slug)
+        os.makedirs(sub, exist_ok=True)
+        raw = os.path.join(sub, f"{slug}.src.glb")
+        dst = os.path.join(sub, f"{slug}.glb")
+        try:
+            with open(raw, "wb") as fh:
+                fh.write(_http_bytes(glb_url, timeout=180))
+            norm = asset_norm.normalize_to_glb(raw, dst, name=slug)
+        except Exception as ex:  # noqa: BLE001
+            rejected.append({"name": slug, "reason": str(ex)[:100]})
+            continue
+        finally:
+            if os.path.exists(raw):
+                os.remove(raw)
+        if not norm.get("ok"):
+            rejected.append({"name": slug, "reason": norm.get("reject_reason") or "normalize_failed"})
+            continue
+        added.append({
+            "name": slug, "pack": "smithsonian", "file": A.rel(dst), "url": glb_url, "license": norm_lic,
+            "look": "pbr", "group": "prop", "author": "Smithsonian Institution",
+            "attribution": SOURCE_META["smithsonian"]["attribution"], "dims": norm["dims"], "tris": norm["tris"],
+            "bbox": norm["bbox"], "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.25, 3),
+            "keywords": A.tokens(title), "tags": ["smithsonian", "pbr", "specimen"], "render": norm["render"],
+            "sha256": A.sha256_file(dst),
+        })
+    if added:
+        _upsert_index("smithsonian", SOURCE_META["smithsonian"], added)
+    return {"source": "smithsonian", "ingested": len(added), "rejected": rejected, "items": added}
 
 
 def _upsert_index(pack_id, pack_meta, items):

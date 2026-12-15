@@ -13,7 +13,8 @@ class Round16VisualUpgradesTests(unittest.TestCase):
     def test_code_terminal_and_chat_prompt_registered_and_valid(self):
         self.assertIn("code_terminal", html.BEATS)
         self.assertIn("chat_prompt", html.BEATS)
-        demo = json.loads(open(os.path.join(ROOT, "engines", "html", "demo.json"), encoding="utf-8").read())
+        with open(os.path.join(ROOT, "engines", "html", "demo.json"), encoding="utf-8") as fh:
+            demo = json.load(fh)
         self.assertEqual(html.validate("code_terminal", demo["code_terminal"]), [])
         self.assertEqual(html.validate("chat_prompt", demo["chat_prompt"]), [])
         self.assertTrue(html.validate("code_terminal", {}))
@@ -53,10 +54,12 @@ console.log('OK_NODE_BEATS');
         self.assertIn("OK_NODE_BEATS", r.stdout)
 
     def test_three_studio_softbox_and_literal_visual_law_present(self):
-        main_js = open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8") as fh:
+            main_js = fh.read()
         self.assertIn("PMREMGenerator", main_js)
         self.assertIn("#fff6eb", main_js)
-        brief_md = open(os.path.join(ROOT, "prompts", "storyboard_brief.md"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "prompts", "storyboard_brief.md"), encoding="utf-8") as fh:
+            brief_md = fh.read()
         self.assertIn("Literal Visual Law", brief_md)
 
     def test_fast_tech_autopsy_with_new_beats_scores_high(self):

@@ -2904,6 +2904,13 @@ function fork(c0, P) {
       const { g } = c;
       const cx = c.A.cx;
       const topY = q ? c.A.top + 86 : c.A.top + 40;
+      // C7: không khung đứng yên — đẩy máy chậm 4% cả cảnh (inOutSine của lib/motion) + dải sáng quét chéo trên HAI thẻ
+      // cùng pha (hai thẻ luôn sáng như nhau, không thiên vị phe nào).
+      const u = c.clamp(c.f / Math.max(1, c.N - 1));
+      const push = 1 + 0.04 * (c.MO.M.sine || c.MO.M.smooth)(u);
+      const midY = (c.A.top + c.A.bottom) / 2;
+      g.save();
+      g.translate(cx, midY); g.scale(push, push); g.translate(-cx, -midY);
       if (q) {
         c.text(q, cx, c.A.top + 48, { size: 46, maxW: c.A.x1 - c.A.x0 - 20, k: c.k(1, 8), weight: 800 });
       }
@@ -2940,7 +2947,22 @@ function fork(c0, P) {
         g.restore();
         c.text(cd.tag, ccx, cy - cardH / 2 + 68, { size: 36, font: 'mono', role: 'bg', k, enter: 'none', weight: 900, quiet: true });
         c.text(cd.label, ccx, cy + 28, { size: 42, role: 'ink', k, enter: 'none', maxW: cardW - 36, weight: 800 });
+        // dải sáng quét chéo (chu kỳ 2.2 s), cắt trong khung thẻ
+        const sw = ((c.f / (c.FPS * 2.2)) % 1) * (cardW + cardH * 1.6) - cardH * 0.8;
+        g.save();
+        g.globalAlpha = k * 0.16;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(cd.x, cy - cardH / 2, cardW, cardH, 22); else g.rect(cd.x, cy - cardH / 2, cardW, cardH);
+        g.clip();
+        const gr = g.createLinearGradient(cd.x + sw - 90, cy - cardH / 2, cd.x + sw + 90, cy + cardH / 2);
+        if (gr) {
+          gr.addColorStop(0, 'rgba(159,180,255,0)'); gr.addColorStop(0.5, 'rgba(232,238,255,1)'); gr.addColorStop(1, 'rgba(159,180,255,0)');
+          g.fillStyle = gr;
+          g.fillRect(cd.x, cy - cardH / 2, cardW, cardH);
+        }
+        g.restore();
       }
+      g.restore();
     },
   };
 }

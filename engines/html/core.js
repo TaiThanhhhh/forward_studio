@@ -12,12 +12,13 @@ import { ICONS, iconFor, partsIcon } from './icons.js';
 import { LOOKS, mergeLook } from './looks.js';
 import { BEATS, TOOLS } from './beats.js';
 import { loadMedia } from './media.js';
-import { rigPrims, rigAnchors, partOf, isRig } from './rig2d.js';
+import { rigPrims, rigAnchors, partOf, isRig, setRigData } from './rig2d.js';
 import { makePost2D } from './post2d.js';
 
 window.stage = 'job';
 const qs = new URLSearchParams(location.search);
 const JOB = await (await fetch(qs.get('job'), { cache: 'no-store' })).json();
+setRigData({ roles: JOB.rig_roles, gestures: JOB.gestures });   // B3 vai 2D + D5 cử chỉ: dữ liệu từ config (chỉ có khi cần)
 const W = JOB.width || 1080, H = JOB.height || 1920, N = Math.max(1, JOB.frames | 0), FPS = JOB.fps || 30;
 window.stage = 'fonts';
 await Promise.all((JOB.fonts || []).map(async (f) => {
@@ -539,7 +540,7 @@ const icon = (name, o = {}) => {
   if (isRig(name)) {                                  // nhân vật hoạt hình 2D "rig:<loài>[:hành động][:biểu cảm]" (rig2d.js)
     const seed = o.seed ?? strSeed(name), fUse = o.f !== undefined ? o.f : cur.fs;
     const args = { editorial: DEFAULT_EDITORIAL, heat, ...(o.p !== undefined ? { p: o.p } : {}), ...(o.args || {}) };
-    draw(applyHeat(rigPrims(name, { f: fUse, fps: FPS, seed, role: o.role, args })), { ...o, seed });
+    draw(applyHeat(rigPrims(name, { f: fUse, fps: FPS, seed, role: o.role, args, dur: JOB.frames / FPS })), { ...o, seed });
     return;
   }
   const fn = ICONS[iconFor(name)] || ICONS.dot;
@@ -563,7 +564,7 @@ function iconAnchors(name, o = {}) {
   let unit = GENERIC_PARTS;
   if (isRig(name)) {
     const seed = o.seed ?? strSeed(name), heat = clamp(o.heat ?? (o.args && o.args.heat) ?? 0);
-    unit = rigAnchors(name, { f: cur.fs, fps: FPS, seed, role: o.role, args: { editorial: DEFAULT_EDITORIAL, heat, ...(o.args || {}) } });
+    unit = rigAnchors(name, { f: cur.fs, fps: FPS, seed, role: o.role, dur: JOB.frames / FPS, args: { editorial: DEFAULT_EDITORIAL, heat, ...(o.args || {}) } });
   }
   const out = {};
   for (const [k, [ux, uy, ur]] of Object.entries(unit)) { const X = ux * sx, Y = uy * sy; out[k] = [x0 + X * cr - Y * sr, y0 + X * sr + Y * cr, Math.max(2, ur * s)]; }

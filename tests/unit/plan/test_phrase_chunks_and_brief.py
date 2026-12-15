@@ -138,7 +138,8 @@ class VoiceBreath(unittest.TestCase):
 
     def test_hand_icon_and_drawn_hand_lint(self):
         import re
-        src = open("engines/html/icons.js", encoding="utf-8").read()
+        with open("engines/html/icons.js", encoding="utf-8") as fh:
+            src = fh.read()
         self.assertTrue(re.search(r"hand: \(\{ role, fingers = 4, mark_extra", src))
         from vidlib import retention
         rect = {"k": "rect", "w": 0.17, "h": 0.7}

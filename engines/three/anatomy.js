@@ -401,7 +401,7 @@ export function makeBodyProp(ctx, p = {}) {
   const bodyBright = Boolean(ctx.job && ctx.job.body_bright);
 
   const root = ctx.group ? ctx.group(ctx.world) : new THREE.Group();
-  if (!ctx.group && ctx.world) ctx.world.add(root);
+  if (!ctx.group && ctx.world && typeof ctx.world.add === 'function') ctx.world.add(root);
   root.name = p.id || 'body';
 
   const cut = String(p.cut || 'front').toLowerCase();

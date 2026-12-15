@@ -1277,6 +1277,16 @@ export function build(ctx, params) {
       apply(S(OFF)); ctx.world.updateMatrixWorld(true);
       boxNoFx(tgtIt.o.g, tb);
       if (!tb.isEmpty()) { tb.getCenter(tc); tb.getSize(tsz); }
+      // B5: mục tiêu là prop `body` → nhắm tâm cơ quan focus (hoặc camera.organ), không nhắm hộp bao vỏ thân (đỉnh đầu)
+      const organName = CAM_OBJ.organ || tgtIt.p.focus;
+      const organPos = organName && tgtIt.o.getOrganWorldPos ? tgtIt.o.getOrganWorldPos(organName) : null;
+      if (organPos) {
+        const oe = tgtIt.o.organs && tgtIt.o.organs[String(organName).toLowerCase()];
+        const ob = new THREE.Box3();
+        if (oe && oe.g) boxNoFx(oe.g, ob);
+        tc.copy(organPos);
+        if (!ob.isEmpty()) { ob.getSize(tsz); tb.copy(ob); } else tb.makeEmpty();
+      }
     }
     const lookC = CAM_OBJ.look ? [CAM_OBJ.look[0], CAM_OBJ.look[1] + BASE, CAM_OBJ.look[2]] : [tc.x, tc.y, tc.z];
     camLensMm = CAM_OBJ.lens ?? (CAM_OBJ.move === 'macro_slide' ? 85 : 50);

@@ -41,7 +41,13 @@ def assign_segment_looks(sb):
                     cam.setdefault("lens", 65)
                     cam.setdefault("aperture", 2.4)
 
-        if prev_look and prev_look != look and not sh.get("transition_in"):
-            sh["transition_in"] = "zoom_through" if look == "night_stage" else "cut"
+        if prev_look and prev_look != look:
+            # Đổi look giữa hai đoạn: vào night_stage bằng zoom_through; trở ra film_day bằng (match) cut.
+            # Chạy SAU luật D7 nên chỉ nâng "cut" trơn (không phải match cut gọi lại) lên zoom_through.
+            cur = sh.get("transition_in")
+            if look == "night_stage" and cur in (None, "", "cut") and not sh.get("match_cut_of"):
+                sh["transition_in"] = "zoom_through"
+            elif not cur:
+                sh["transition_in"] = "cut"
         prev_look = look
     return sb

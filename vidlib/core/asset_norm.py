@@ -119,9 +119,11 @@ def normalize_to_glb(src_path, dst_glb, name="", desired_h=None, compress=True):
             if os.path.abspath(src_path) != os.path.abspath(dst_glb):
                 shutil.copy2(src_path, dst_glb)
         else:
-            # Không có trimesh để chuyển OBJ/FBX sang GLB: ghi file đích nếu có sẵn hoặc báo cần requirements-assets.txt
-            if os.path.abspath(src_path) != os.path.abspath(dst_glb):
-                shutil.copy2(src_path, dst_glb)
+            # Không chuyển được OBJ/FBX sang GLB (thiếu trimesh hoặc file hỏng): TỪ CHỐI rõ ràng —
+            # trước đây copy nguyên OBJ thành ".glb" khiến bước đo lỗi JSON khó hiểu.
+            return {"ok": False, "path": dst_glb, "dims": [0, 0, 0], "tris": 0, "bbox": None, "scale_applied": 1.0,
+                    "compressed": False, "render": {},
+                    "reject_reason": "needs_trimesh (pip install -r requirements-assets.txt) hoặc file nguồn hỏng"}
 
     compressed = False
     if compress and dst_glb.lower().endswith(".glb") and shutil.which("gltf-transform"):

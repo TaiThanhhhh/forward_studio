@@ -66,7 +66,10 @@ class RenderStages:
         cap_preset = getattr(self, "cap_preset", None) or autocaptions.resolve_preset(
             self.csb, self.want_captions, self.sb["style_resolved"]
         )
-        cap_layer = autocaptions.Layer(self.vo, cap_preset, self.sb["style_resolved"]) if cap_preset != "off" else None
+        cap_layer = (autocaptions.Layer(self.vo, cap_preset, self.sb["style_resolved"], sb=self.csb)
+                     if cap_preset != "off" else None)
+        from ...render import hud as _hud  # noqa: PLC0415
+        cap_layer = _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
         self.rinfo = render.render(self.proj, self.csb, self.tl, layer, self.trims, self.ingested, self.cams, vid,
                                    captions=cap_layer)
         self.loud = mix.master(vid, os.path.join(self.work, "mix.wav"), final)

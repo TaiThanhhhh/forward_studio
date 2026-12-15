@@ -1107,19 +1107,22 @@ export function creature(ctx, p = {}) {
   };
   if (p.heat !== undefined) applyHeat(p.heat);
   const v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), qInv = new THREE.Quaternion();
+  // Số chân của body plan có thể nhiều hơn số góc gait sinh ra (côn trùng 6 chân, gait 2 pha): chân i dùng
+  // pha i % n — với thứ tự trái 0-1-2 / phải 0-1-2 của buildInsect đó chính là dáng đi kiềng ba chân.
+  const legAt = (P, i) => { const L = P.legs || []; return L.length ? (L[i % L.length] || [0, 0]) : [0, 0]; };
   const apply = (P) => {
     rig.position.set(P.x || 0, P.y, P.z || 0); rig.rotation.set(0, P.yaw, P.roll);
     if (S.kind === 'quad') {
       J.torso.rotation.set(P.pitch, 0, 0);
       J.body.scale.set(S.w * (1 + P.br * 0.6), 1 + P.br, 1);
-      J.legs.forEach((lg, i) => { lg.hip.rotation.set(-(P.legs[i][0] + P.pitch), 0, 0); lg.knee.rotation.set(P.legs[i][1], 0, 0); });
+      J.legs.forEach((lg, i) => { const g = legAt(P, i); lg.hip.rotation.set(-(g[0] + P.pitch), 0, 0); lg.knee.rotation.set(g[1], 0, 0); });
     } else if (S.kind === 'fish') {
       J.torso.rotation.set(P.pitch, 0, 0);
       (J.fins || []).forEach(({ g: fg, k }) => { fg.rotation.set(0, k * (0.5 + P.fin), 0); });
     } else {
       J.torso.rotation.set(P.pitch, 0, P.roll * 0.3);
-      J.legs.forEach((lg, i) => { lg.hip.rotation.set(-(P.legs[i][0] + (S.kind === 'bird' ? 0 : 0)), 0, 0); lg.knee.rotation.set(P.legs[i][1], 0, 0); });
-      if (S.kind === 'biped') J.legs.forEach((lg, i) => { lg.hip.rotation.x = -(P.legs[i][0]) - (P.pitch - (J.lean0 || 0)) * (P.sleep || Math.abs(P.pitch) > 1.2 ? 0 : 1); });
+      J.legs.forEach((lg, i) => { const g = legAt(P, i); lg.hip.rotation.set(-g[0], 0, 0); lg.knee.rotation.set(g[1], 0, 0); });
+      if (S.kind === 'biped') J.legs.forEach((lg, i) => { lg.hip.rotation.x = -(legAt(P, i)[0]) - (P.pitch - (J.lean0 || 0)) * (P.sleep || Math.abs(P.pitch) > 1.2 ? 0 : 1); });
       (J.arms || []).forEach((am, i) => {
         const [a, e, o] = P.arms[i] || [0, 0, 0];
         if (J.armK === 'wings') { am.sh.rotation.set(0, 0, am.k * (0.1 + 1.3 * (P.flap || 0) * (0.5 + 0.5 * Math.sin(TAU * 8 * curT)))); return; }

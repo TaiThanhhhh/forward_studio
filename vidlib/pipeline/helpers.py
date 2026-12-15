@@ -39,7 +39,8 @@ def project_for(arg):
     """Ý tưởng hoặc slug/đường dẫn → (thư mục dự án, ý tưởng, mới tạo?)."""
     if os.path.isdir(arg) and os.path.exists(os.path.join(arg, "idea.txt")):
         p = os.path.abspath(arg)
-        return p, open(os.path.join(p, "idea.txt"), encoding="utf-8").read().strip(), False
+        with open(os.path.join(p, "idea.txt"), encoding="utf-8") as fh:
+            return p, fh.read().strip(), False
     for cand in (arg, slugify(arg)):
         p = os.path.join(PROJECTS, cand)
         if os.path.isdir(p):

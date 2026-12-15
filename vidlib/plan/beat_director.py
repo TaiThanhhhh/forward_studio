@@ -90,6 +90,9 @@ def direct_beats(sb, manifest=None, vo=None):
     """Tự điền sự kiện thấy được theo câu VO, ghi vào `sb['auto_beats']` và phát hiện động từ chưa có mapping."""
     if not isinstance(sb, dict):
         return sb
+    if sb.get("_beats_directed"):
+        # Idempotent: normalize() có thể chạy lại trên storyboard đã đạo diễn → không nhân đôi prop_actions/cues
+        return sb
     auto_beats = []
     unmapped_verbs = set()
     sfx_cfg = _load_action_sfx().get("actions") or {}
@@ -120,13 +123,26 @@ def direct_beats(sb, manifest=None, vo=None):
 
         # Luật: tối đa 1 chuyển động máy mỗi shot (gợi ý nếu chưa có camera move)
         if not params.get("camera") and code.get("scene") == "stage":
-            has_body = any(isinstance(pr, dict) and pr.get("type") == "body" for pr in props)
-            mv = "macro_slide" if has_body else "push_in"
-            params["camera"] = {"move": mv}
-            auto_beats.append({
-                "shot": sid, "kind": "camera", "target": "camera",
-                "action": mv, "u": 0.0, "reason": "auto camera move (max 1/shot)",
-            })
+            body = next((pr for pr in props if isinstance(pr, dict) and pr.get("type") == "body"), None)
+            if body is not None and params.get("inside_view"):
+                # inside_view + body: cú dive vào tâm cơ quan focus (stage.js) CHÍNH là chuyển động máy duy nhất
+                auto_beats.append({
+                    "shot": sid, "kind": "camera", "target": body.get("id", "body"),
+                    "action": "inside_view_dive", "u": 0.45, "reason": "inside_view dive to focus organ (max 1/shot)",
+                })
+            else:
+                cam = {"move": "push_in"}
+                if body is not None:
+                    # push_in nhắm tâm cơ quan focus (không phải macro_slide trượt trên đỉnh vỏ thân)
+                    if body.get("id"):
+                        cam["of"] = body["id"]
+                    if body.get("focus"):
+                        cam["organ"] = body["focus"]
+                params["camera"] = cam
+                auto_beats.append({
+                    "shot": sid, "kind": "camera", "target": cam.get("of", "camera"),
+                    "action": "push_in", "u": 0.0, "reason": "auto camera move (max 1/shot)",
+                })
 
         chars = [pr for pr in props if _is_character_prop(pr)]
         objs = [pr for pr in props if isinstance(pr, dict) and not _is_character_prop(pr)]
@@ -231,6 +247,7 @@ def direct_beats(sb, manifest=None, vo=None):
             cues.append({"u": b["u"], "sfx": b["sfx"]})
 
     sb["auto_beats"] = auto_beats
+    sb["_beats_directed"] = True
     sb["_unmapped_verbs"] = sorted(unmapped_verbs)
     from . import transitions  # noqa: PLC0415
     transitions.apply_transition_rules(sb)

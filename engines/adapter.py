@@ -89,14 +89,21 @@ def _load_real_sizes():
     return out
 
 
+def _load_config_json(*parts):
+    """Đọc config/<parts...> (đóng file đúng cách — không để ResourceWarning khi chạy unittest)."""
+    p = os.path.join(ROOT, "config", *parts)
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def _load_outfit_kit():
-    p = os.path.join(ROOT, "config", "outfit_kit.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("outfit_kit.json")
 
 
 def _load_cast_roles():
-    p = os.path.join(ROOT, "config", "cast_roles.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("cast_roles.json")
 
 
 def _needs_outfit_data(params):
@@ -110,8 +117,7 @@ def _needs_outfit_data(params):
 
 
 def _load_anatomy():
-    p = os.path.join(ROOT, "config", "anatomy.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("anatomy.json")
 
 
 def _scan_bodyparts3d(anatomy):
@@ -145,8 +151,7 @@ def _needs_anatomy_data(params):
 
 
 def _load_location_presets():
-    p = os.path.join(ROOT, "config", "locations", "presets.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("locations", "presets.json")
 
 
 def _needs_location_presets(params):
@@ -161,8 +166,7 @@ def _needs_location_presets(params):
 
 
 def _load_prop_actions():
-    p = os.path.join(ROOT, "config", "prop_actions.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("prop_actions.json")
 
 
 def _needs_prop_actions(params):
@@ -176,8 +180,7 @@ def _needs_prop_actions(params):
 
 
 def _load_gestures():
-    p = os.path.join(ROOT, "config", "gestures.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    return _load_config_json("gestures.json")
 
 
 def _needs_gestures(params):
@@ -188,6 +191,47 @@ def _needs_gestures(params):
         if isinstance(pr, dict) and (pr.get("gestures") or pr.get("gesture")):
             return True
     return False
+
+
+def _local_hdri(params):
+    """E1: đường dẫn HDRI .hdr cục bộ cho shot film_day (chỉ khi cờ film_look bật và file thật sự có — không commit HDRI).
+    Chọn theo `params.hdri` (tên file) nếu có, không thì file đầu tiên theo tên trong thư mục
+    styles/film-day.json → world.hdri_dir."""
+    p = params or {}
+    if not p.get("film_look") or str(p.get("segment_look") or "") != "film_day":
+        return None
+    rel = "assets/lib/3d/polyhaven/hdri"
+    sp = os.path.join(ROOT, "styles", "film-day.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as fh:
+            rel = ((json.load(fh).get("world") or {}).get("hdri_dir")) or rel
+    base = os.path.join(ROOT, rel)
+    if not os.path.isdir(base):
+        return None
+    files = sorted(f for f in os.listdir(base) if f.lower().endswith(".hdr"))
+    want = str(p.get("hdri") or "")
+    pick = next((f for f in files if f == want or os.path.splitext(f)[0] == want), files[0] if files else None)
+    return "/" + "/".join([rel.strip("/"), pick]) if pick else None
+
+
+def _rig_roles_for(params):
+    """B3 (2D): bảng vai cho rig giấy cắt — {vai: cast_roles[vai].rig2d} — CHỈ các vai shot thật sự dùng
+    (rig:<vai> hoặc args.outfit = <vai>), để job.json của shot không dùng vai giữ nguyên (job_hash không đổi)."""
+    roles = (_load_cast_roles().get("roles") or {})
+    if not roles:
+        return {}
+    blob = json.dumps(params or {}, ensure_ascii=False).lower()
+    used = {k: v["rig2d"] for k, v in roles.items()
+            if isinstance(v, dict) and v.get("rig2d") and (f'"{k}"' in blob or f"rig:{k}" in blob)}
+    return used
+
+
+def _html_needs_gestures(params):
+    """D5 (2D): nhúng config/gestures.json khi cờ motion_director bật hoặc actor có `gestures`."""
+    p = params or {}
+    if p.get("motion_director"):
+        return True
+    return '"gestures"' in json.dumps(p, ensure_ascii=False)
 
 
 def _hash_files(paths):
@@ -327,6 +371,7 @@ class ThreeEngine(BrowserEngine):
                if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
             **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
             **({"film_look": True} if (spec.params or {}).get("film_look") else {}),
+            **({"hdri": _local_hdri(spec.params)} if _local_hdri(spec.params) else {}),
             **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
                if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
             **({"anatomy": _load_anatomy(),
@@ -793,6 +838,11 @@ class HtmlEngine(BrowserEngine):
             "beat": spec.beat,
             "engine_rev": self.rev(),
         }
+        rr = _rig_roles_for(params)
+        if rr:
+            job["rig_roles"] = rr
+        if _html_needs_gestures(params):
+            job["gestures"] = _load_gestures()
         return save_job(spec, with_spine(job, spec))
 
 

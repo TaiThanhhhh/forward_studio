@@ -248,3 +248,69 @@ def question_hud_for_shot(sb, shot_idx):
     ans_kws = qa_arc.get("answer_keywords") or []
     stamp = str(ans_kws[0]).upper() if ans_kws else "ANSWER"
     return {"mode": "answer", "label": "ANSWER", "text": stamp, "role": "accent", "start_sec": 0.0}
+
+
+class ChapterPillLayer:
+    """PHẦN C4 — vẽ pill chương trong bước ghép cuối (compose) cho shot KHÔNG phải html (3D three, clip, ảnh…).
+    Shot html đã tự vẽ pill trong engines/html/core.js (job.story_hud) nên bỏ qua để không vẽ hai lần.
+    Trượt-mờ 6 frame ở shot mà nhãn đổi; các shot sau giữ nhãn đứng yên."""
+
+    def __init__(self, sb, tl, fps=30, layout_grid=None):
+        self.sb = sb if isinstance(sb, dict) else {}
+        hud = self.sb.get("story_hud") if isinstance(self.sb.get("story_hud"), dict) else {}
+        self.hud = hud
+        self.on = bool(
+            str(hud.get("kind") or "").lower() == "chapter"
+            and str(hud.get("style") or "").lower() == "pill"
+            and _chapter_pill_enabled(self.sb)
+        )
+        self.fps = float(fps or 30)
+        self.layout_grid = layout_grid
+        self.starts = {s.get("sid"): int(s.get("start_f", 0)) for s in (tl or {}).get("segments", [])}
+
+    @staticmethod
+    def _is_html(shot):
+        code = (shot or {}).get("code") if isinstance((shot or {}).get("code"), dict) else {}
+        return str(code.get("engine") or "").lower() == "html"
+
+    def draw(self, img, t_abs, shot=None):
+        if not self.on or not isinstance(shot, dict) or shot.get("story_hud") is False or self._is_html(shot):
+            return img
+        if shot.get("beat") == "outro" or shot.get("id") == "OUTRO":
+            return img
+        info = resolve_chapter_step(self.sb, self.hud, shot.get("id"))
+        if not info.get("text"):
+            return img
+        fa = int(round(float(t_abs) * self.fps))
+        fin = fa - self.starts.get(shot.get("id"), fa) if info.get("changed") else 6
+        out = draw_chapter_pill_rgba(img, info["text"], frame_in_step=fin, is_answer=info["is_answer"],
+                                     layout_grid=self.layout_grid)
+        return out.convert(img.mode) if out.mode != img.mode else out
+
+
+class OverlayChain:
+    """Ghép nhiều lớp phủ cuối (pill chương → phụ đề) thành một đối tượng có cùng giao diện `draw(img, t_abs, shot)`."""
+
+    def __init__(self, layers):
+        self.layers = [ly for ly in layers if ly is not None]
+
+    def draw(self, img, t_abs, shot=None):
+        for ly in self.layers:
+            img = ly.draw(img, t_abs, shot=shot)
+        return img
+
+    def __getattr__(self, name):          # thuộc tính của lớp phụ đề (vd last_draw_info) cho QA cũ
+        for ly in self.layers:
+            if hasattr(ly, name):
+                return getattr(ly, name)
+        raise AttributeError(name)
+
+
+def with_chapter_pill(captions, sb, tl, fps=None):
+    """Trả về lớp phủ cuối: phụ đề + pill chương (chỉ khi cờ chapter_pill bật và story_hud kind=chapter style=pill)."""
+    from ..core import common as _common  # noqa: PLC0415 — FPS theo định dạng hiện hành
+
+    pill = ChapterPillLayer(sb, tl, fps=fps or _common.FPS)
+    if not pill.on:
+        return captions
+    return OverlayChain([pill, captions])

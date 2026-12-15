@@ -625,7 +625,21 @@ if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loa
 window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
 const S = await mod.build(ctx, JOB.params || {});
-if (LK.film_day) applyFilmDayLook(ctx, JOB.params || {});
+if (LK.film_day) {
+  applyFilmDayLook(ctx, JOB.params || {});
+  // E1: HDRI CC0 Poly Haven tải cục bộ (assets/lib/3d/polyhaven/hdri, gitignore) → IBL thật qua RGBELoader + PMREM.
+  // Không có file / nạp lỗi → giữ env "studio" dựng bằng code ở trên (không chặn render).
+  if (JOB.hdri) {
+    try {
+      const { RGBELoader } = await import('../../vendor/three/addons/loaders/RGBELoader.js');
+      const hdr = await new RGBELoader().loadAsync(JOB.hdri);
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromEquirectangular(hdr).texture; pm.dispose(); hdr.dispose();
+      window.meta_hdri = JOB.hdri;
+    } catch (e) { window.meta_hdri_error = String(e && e.message || e); }
+  }
+}
 // WP-X: hậu kỳ 3D theo look 2D (pixel/halftone/misregister/paper) + lớp overlay 2D bám prop 3D trong CÙNG trang
 const flatLK = (JOB.params && JOB.params.flat_moment)
   ? { ...LK, post: { paper: 0.72, posterize: 5, halftone: 5, misregister: 1.2 } }

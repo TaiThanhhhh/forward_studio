@@ -9,7 +9,7 @@ import copy
 import os
 import re
 
-from ..common import StudioError, channel, duration_profile, flow_models, load_json, save_json
+from ..common import ROOT, StudioError, channel, duration_profile, flow_models, load_json, save_json
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
@@ -246,6 +246,13 @@ def normalize(sb, model_override=None):
         v.setdefault("file", f"thumbnails/bg_{v['id']}.png")
     sb.setdefault("caption", "")
     sb.setdefault("hashtags", [])
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+
+    def flag(name):
+        """Cờ PHẦN A–F bật ở storyboard (ưu tiên) hoặc brand/motion_system.json (mặc định false → không đổi baseline).
+        Ba cờ cũ physics_sanity/cast_match/inside_view vẫn chỉ đọc storyboard như trước."""
+        return bool(sb[name]) if name in sb else bool(ms.get(name, False))
+
     if sb.get("physics_sanity"):
         from .cinema_lint import apply_physics_sanity  # noqa: PLC0415
         sb = apply_physics_sanity(sb)
@@ -255,15 +262,19 @@ def normalize(sb, model_override=None):
     if sb.get("inside_view"):
         from ..qa.checks.visual_craft import apply_inside_view  # noqa: PLC0415
         sb = apply_inside_view(sb)
-    if sb.get("visual_fix_a"):
+    if flag("visual_fix_a"):
         from .verb_motion import apply_verb_motion  # noqa: PLC0415
         sb = apply_verb_motion(sb)
-    if sb.get("scene_manifest") and isinstance(sb.get("manifest"), dict):
+    if flag("scene_manifest") and isinstance(sb.get("manifest"), dict):
         from .manifest_compile import compile_manifest_refs  # noqa: PLC0415
         sb = compile_manifest_refs(sb, sb["manifest"])
-    if sb.get("motion_director"):
+    if flag("motion_director"):
         from .beat_director import direct_beats  # noqa: PLC0415
         sb = direct_beats(sb, manifest=sb.get("manifest"))
+    if flag("film_look") or flag("film_day_look"):
+        # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
+        from .segment_look import assign_segment_looks  # noqa: PLC0415
+        sb = assign_segment_looks(sb)
     return sb
 
 

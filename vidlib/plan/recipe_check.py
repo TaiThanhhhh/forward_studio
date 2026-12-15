@@ -136,8 +136,9 @@ def save_cached(desc, recipe, size_m=None, cache_dir=CACHE_DIR):
     return p
 
 
-def procedural_fallback_recipe(desc, size_m=0.25, material="plastic_matte", color="#d8dde6"):
-    """Sinh recipe hình học đơn giản hợp lệ (cho vật hình học cơ bản hoặc chế độ offline)."""
+def procedural_fallback_recipe(desc, size_m=0.25, material="plastic_matte", color=None):
+    """Sinh recipe hình học đơn giản hợp lệ (cho vật hình học cơ bản hoặc chế độ offline).
+    `color` = màu của vật trong manifest; None → màu mặc định theo dạng vật (tổ ong vàng sáp, bình xanh…)."""
     s = max(0.02, float(size_m or 0.25))
     low = str(desc or "").lower()
     mats = valid_materials()
@@ -162,6 +163,15 @@ def procedural_fallback_recipe(desc, size_m=0.25, material="plastic_matte", colo
                 "color": color or "#e5a324",
             })
         return {"size_m": s, "parts": parts, "slots": {"top": [0, s * 0.45, 0], "inside": [0, 0, 0]}}
+
+    if any(k in low for k in ("drop", "droplet", "bead", "blob", "tear")):
+        # Giọt (sáp, nước, mồ hôi): lathe hình giọt lệ, đáy tròn, chóp nhọn
+        r = s * 0.36
+        prof = [[0.001, 0.0], [r * 0.55, s * 0.04], [r * 0.92, s * 0.18], [r, s * 0.34], [r * 0.82, s * 0.52],
+                [r * 0.48, s * 0.74], [r * 0.16, s * 0.92], [0.001, s]]
+        part = {"name": "drop", "k": "lathe", "profile": [[round(a, 4), round(b, 4)] for a, b in prof],
+                "at": [0, 0, 0], "material": mat, "color": color or "#e8b04a"}
+        return {"size_m": s, "parts": [part], "slots": {"top": [0, s, 0]}}
 
     if any(k in low for k in ("bottle", "flask", "jar", "cup", "mug", "thermometer")):
         r = s * 0.22

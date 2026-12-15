@@ -60,7 +60,13 @@
           "kind": "boots",
           "color": "#101217"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#1c222d",
+        "stripe": "#f2a33a",
+        "hat": "helmet"
+      }
     },
     "police": {
       "keywords_en": [
@@ -111,7 +117,13 @@
           "kind": "boots",
           "color": "#111318"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#1d2d4a",
+        "stripe": "#d8c47a",
+        "hat": "cap"
+      }
     },
     "doctor": {
       "keywords_en": [
@@ -153,7 +165,13 @@
           "kind": "boots",
           "color": "#1d222b"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "ink",
+        "stripe": "#4ea8de",
+        "hat": null
+      }
     },
     "nurse": {
       "keywords_en": [
@@ -192,7 +210,13 @@
           "kind": "boots",
           "color": "#e2e6ec"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#4a8eb8",
+        "stripe": "ink",
+        "hat": null
+      }
     },
     "scientist": {
       "keywords_en": [
@@ -238,7 +262,13 @@
           "kind": "boots",
           "color": "#1c2026"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "ink",
+        "stripe": "#9fb4ff",
+        "hat": null
+      }
     },
     "worker": {
       "keywords_en": [
@@ -291,7 +321,13 @@
           "kind": "boots",
           "color": "#2a1e16"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#c97a2b",
+        "stripe": "#f4d35e",
+        "hat": "helmet"
+      }
     },
     "chef": {
       "keywords_en": [
@@ -339,7 +375,13 @@
           "kind": "boots",
           "color": "#14161a"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "ink",
+        "stripe": "#d94e4e",
+        "hat": "bun"
+      }
     },
     "astronaut": {
       "keywords_en": [
@@ -387,7 +429,13 @@
           "kind": "boots",
           "color": "#333942"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "ink",
+        "stripe": "#e05a3a",
+        "hat": "helmet"
+      }
     },
     "soldier": {
       "keywords_en": [
@@ -435,7 +483,13 @@
           "kind": "boots",
           "color": "#1a1714"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#3f4a36",
+        "stripe": "#73825e",
+        "hat": "helmet"
+      }
     },
     "pilot": {
       "keywords_en": [
@@ -483,7 +537,13 @@
           "kind": "boots",
           "color": "#111318"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#1c2436",
+        "stripe": "#e0b84c",
+        "hat": "cap"
+      }
     },
     "farmer": {
       "keywords_en": [
@@ -531,7 +591,13 @@
           "kind": "boots",
           "color": "#2d1f15"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#6e4b32",
+        "stripe": "#a67c52",
+        "hat": "cap"
+      }
     },
     "reporter": {
       "keywords_en": [
@@ -573,7 +639,13 @@
           "kind": "boots",
           "color": "#181a20"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#35445c",
+        "stripe": "#e8523a",
+        "hat": null
+      }
     },
     "student": {
       "keywords_en": [
@@ -620,7 +692,13 @@
           "kind": "boots",
           "color": "#20242b"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": false,
+        "top": "#3c5a82",
+        "stripe": "ink",
+        "hat": "cap"
+      }
     },
     "elder": {
       "keywords_en": [
@@ -665,7 +743,13 @@
           "kind": "boots",
           "color": "#211d19"
         }
-      ]
+      ],
+      "rig2d": {
+        "full": true,
+        "top": "#5c534a",
+        "stripe": "#c8bfb2",
+        "hat": null
+      }
     }
   },
   "places": {
@@ -742,5 +826,6 @@
         "tiệm sửa xe"
       ]
     }
-  }
+  },
+  "_doc_rig2d": "rig2d: màu áo/sọc/mũ/tay dài cho nhân vật giấy cắt 2D (engines/html/rig_human.js đọc qua job.rig_roles) — cùng nguồn với outfit[] của 3D."
 }

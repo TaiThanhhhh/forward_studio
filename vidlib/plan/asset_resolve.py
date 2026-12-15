@@ -269,7 +269,7 @@ def resolve_location(loc, style="cinema3d-night", registry_dir=None):
 
 def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, recipe_fn=None, budget_state=None):
     oid = str(obj.get("id") or "object")
-    shape_desc = str(obj.get("shape") or obj.get("name") or oid).strip()
+    shape_desc = str(obj.get("shape_desc") or obj.get("shape") or obj.get("name") or oid).strip()
     size_m = float(obj.get("size_m") or 0.25)
     fl = flags if flags is not None else _motion_flags()
     organs_set = _anatomy_organs()
@@ -362,9 +362,13 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
 
     # Bước 5: Recipe (B4) kèm cache — cho vật hình học đơn giản hoặc khi có recipe_fn
     if recipe_fn is not None or _is_simple_geometric(f"{oid} {shape_desc}"):
-        gen = recipe_fn or (lambda d, s, _e, _a: recipe_check.procedural_fallback_recipe(d, size_m=s))
+        o_mat = str(obj.get("material") or "plastic_matte")
+        o_col = obj.get("color") or None
+        gen = recipe_fn or (lambda d, s, _e, _a: recipe_check.procedural_fallback_recipe(
+            d, size_m=s, material=o_mat, color=o_col))
         rec_res = recipe_check.build_or_retry_recipe(
-            f"{oid}: {shape_desc}",
+            # màu + vật liệu thuộc khoá cache: cùng hình nhưng khác màu manifest thì không dùng lại bản cũ
+            f"{oid}: {shape_desc} | material={o_mat} | color={o_col or ''}",
             size_m,
             generator_fn=gen,
         )

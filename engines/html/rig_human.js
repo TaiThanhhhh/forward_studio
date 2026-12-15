@@ -6,6 +6,7 @@
 // Cơ quan x-ray vẽ bằng đạo cụ chi tiết (icons_detail.js): não, tim, phổi, gan, dạ dày + cột sống có đĩa đệm (p = nén),
 // cơ chân (muscles), mạch máu (vessels), kho nhiên liệu glycogen (fuel, p = còn bao nhiêu).
 import { DETAIL_ICONS, bikeParts } from './icons_detail.js';
+import * as MO from '../../lib/motion/motion.js';
 
 const TAU = Math.PI * 2, PI = Math.PI, D = PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -76,6 +77,59 @@ const SHOE_MID = [[-0.07, 0.04], [0.214, 0.04], [0.205, 0.068], [-0.062, 0.068]]
 const SHOE_OUT = [[-0.06, 0.064], [0.204, 0.064], [0.198, 0.078], [-0.056, 0.078]];
 const SHOE_LOW = [[-0.056, 0.078], [0.07, 0.078], [0.198, 0.078]];
 const FOOT_BARE = [[-0.04, -0.05], [0.04, -0.04], [0.17, 0.02], [0.205, 0.05], [0.19, 0.075], [-0.055, 0.075], [-0.07, 0.02]];
+
+// ---------- dữ liệu nạp từ job (không bảng cứng trong JS) ----------
+// roles: config/cast_roles.json → <vai>.rig2d {top, stripe, hat, full} · gestures/idle: config/gestures.json (D5, dùng
+// chung tên với creatures.js 3D). core.js gọi setRigData(job) một lần trước khi vẽ.
+const RIG_DATA = { roles: {}, gestures: {}, idle: null };
+export function setRigData(d = {}) {
+  RIG_DATA.roles = (d && d.roles) || {};
+  RIG_DATA.gestures = (d && d.gestures && (d.gestures.gestures || d.gestures)) || {};
+  RIG_DATA.idle = (d && d.gestures && d.gestures.idle_breathing) || null;
+}
+function roleRig2d(outfit) {
+  if (typeof outfit !== 'string' || !outfit) return null;
+  const r = RIG_DATA.roles[outfit.toLowerCase()];
+  return (r && (r.rig2d || r)) || null;
+}
+/** D5 (2D): lớp diễn xuất chung — cử chỉ từ gestures.json (anticipation lùi nhẹ → khoá khớp có easing → giữ hold_frames →
+ *  nhả), và thở nhẹ khi đứng idle (không bao giờ đứng cứng). Khớp 3D → 2D: armR/armL → vai gần/xa, elbowR/elbowL → khuỷu,
+ *  torsoPitch → nghiêng thân, headPitch → cúi đầu. Không có dữ liệu (cờ motion_director tắt) → giữ nguyên dáng cũ. */
+function actPose(P, A, t, ph, o = {}) {
+  if (RIG_DATA.idle && (A === 'idle' || A === 'talk' || A === 'point')) {
+    const ib = RIG_DATA.idle, b = Math.sin((t * (ib.freq_hz || 0.28) + ph) * TAU);
+    P.lean += (ib.chest_amp || 0.018) * b; P.sh = [P.sh[0] + (ib.shoulder_amp || 0.03) * b, P.sh[1] + (ib.shoulder_amp || 0.03) * b];
+    P.breath = P.breath * 0.5 + b;
+  }
+  const list = Array.isArray(o.gestures) ? o.gestures : [];
+  const fps = o.fps || 30;
+  for (const g of list) {
+    const spec = g && RIG_DATA.gestures[g.name];
+    if (!spec) continue;
+    const t0 = g.t ?? (g.f !== undefined ? g.f / fps : (g.u !== undefined && o.dur ? g.u * o.dur : null));
+    if (t0 === null || t0 === undefined) continue;
+    const dur = spec.dur_sec || 0.6, hold = (g.hold_frames ?? spec.hold_frames ?? 0) / fps, ant = spec.anticipation || 0;
+    const lt = t - t0;
+    if (lt < -0.12 || lt > dur + hold + 0.3) continue;
+    const ease = MO.M[spec.ease] || MO.M.sine;                                     // easing chỉ từ lib/motion
+    let w;
+    if (lt < 0) w = -ant * Math.sin(((lt + 0.12) / 0.12) * PI * 0.5);               // anticipation: lùi nhẹ trước khi vào
+    else if (lt < dur * 0.6) w = ease(clamp(lt / (dur * 0.6)));                       // vào (back = vượt rồi về)
+    else if (lt < dur * 0.6 + hold + dur * 0.15) w = 1;                               // giữ dáng
+    else w = 1 - ease(clamp((lt - dur * 0.75 - hold) / (dur * 0.25 + 0.3)));          // nhả
+    const J = spec.joints || {};
+    const osc = spec.osc_hz ? Math.sin(lt * spec.osc_hz * TAU) : 1;
+    const k = (name) => (J[name] || 0) * w * (J.oscField === name ? osc : 1);
+    const wave = J.waveAmp ? J.waveAmp * Math.sin(lt * (spec.osc_hz || 3) * TAU) * w : 0;
+    P.sh = [P.sh[0] - k('armR') + wave, P.sh[1] - k('armL')];
+    P.elb = [P.elb[0] - k('elbowR'), P.elb[1] - k('elbowL')];
+    P.lean += k('torsoPitch');
+    P.head += k('headPitch') + 0.4 * k('headYaw');
+    P.lift += 0.2 * k('shoulderLift');
+    if (spec.expr && w > 0.5) P.expr = spec.expr;
+  }
+  return P;
+}
 
 /** pose theo hành động → góc khớp (rad) + thân. */
 /** vòng 26: run cơ ở tay (`tremor` = biên độ độ, keyframe được) — hai sin 6.3/7.1 Hz < fps/4 nên không răng cưa ở 30 fps,
@@ -202,23 +256,7 @@ function placeIcon(name, cx, cy, half, args = {}, o = {}) {
 export function human(S, A, X, t, ph, body, blink, o = {}) {
   const view = o.view || S.view || 'side';                                       // vòng 23: góc nhìn side | front | back
   if ((view === 'front' || view === 'back') && FRONT_ACTIONS.includes(A)) return humanFront(S, A, X, t, ph, body, blink, o, view === 'back');
-  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9;
-  const ROLE_OUTFITS = {
-    firefighter: { full: true, top: '#1c222d', stripe: '#f2a33a', hat: 'helmet' },
-    police: { full: true, top: '#1d2d4a', stripe: '#d8c47a', hat: 'cap' },
-    doctor: { full: true, top: 'ink', stripe: '#4ea8de', hat: null },
-    nurse: { full: true, top: '#4a8eb8', stripe: 'ink', hat: null },
-    scientist: { full: true, top: 'ink', stripe: '#9fb4ff', hat: null },
-    worker: { full: true, top: '#c97a2b', stripe: '#f4d35e', hat: 'helmet' },
-    chef: { full: true, top: 'ink', stripe: '#d94e4e', hat: 'bun' },
-    astronaut: { full: true, top: 'ink', stripe: '#e05a3a', hat: 'helmet' },
-    soldier: { full: true, top: '#3f4a36', stripe: '#73825e', hat: 'helmet' },
-    pilot: { full: true, top: '#1c2436', stripe: '#e0b84c', hat: 'cap' },
-    farmer: { full: true, top: '#6e4b32', stripe: '#a67c52', hat: 'cap' },
-    reporter: { full: true, top: '#35445c', stripe: '#e8523a', hat: null },
-    student: { full: false, top: '#3c5a82', stripe: 'ink', hat: 'cap' },
-    elder: { full: true, top: '#5c534a', stripe: '#c8bfb2', hat: null },
-  };
+  const P = actPose(tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), A, t, ph, o), bd = o.build || S.build || 1, ground = 0.9;
   // PHẦN B3: hỗ trợ đọc mảng thuộc tính `outfit: [{slot, kind, color, sleeves, details, bib_number}]` dùng chung với 3D
   let attrOutfit = null;
   if (Array.isArray(o.outfit) && o.outfit.length) {
@@ -237,7 +275,7 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
       bib: tp && (tp.bib_number || (Array.isArray(tp.details) && tp.details.includes('race_bib'))),
     };
   }
-  const roleInfo = !attrOutfit ? (ROLE_OUTFITS[String(o.outfit || '').toLowerCase()] || null) : null;
+  const roleInfo = !attrOutfit ? roleRig2d(o.outfit) : null;
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair';
   const top = (attrOutfit && attrOutfit.top) || (roleInfo ? roleInfo.top : body);
   const bottom = (attrOutfit && attrOutfit.bottom) || o.pants || S.pants || 'dim';
@@ -538,17 +576,8 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
 
 /** người nhìn chính diện (back = sau lưng). S = loài, A = hành động (FRONT_ACTIONS), o như human(). */
 export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
-  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
-  const ROLE_FRONT = {
-    firefighter: { top: '#1c222d', hat: 'helmet' }, police: { top: '#1d2d4a', hat: 'cap' },
-    doctor: { top: 'ink', hat: null }, nurse: { top: '#4a8eb8', hat: null },
-    scientist: { top: 'ink', hat: null }, worker: { top: '#c97a2b', hat: 'helmet' },
-    chef: { top: 'ink', hat: 'bun' }, astronaut: { top: 'ink', hat: 'helmet' },
-    soldier: { top: '#3f4a36', hat: 'helmet' }, pilot: { top: '#1c2436', hat: 'cap' },
-    farmer: { top: '#6e4b32', hat: 'cap' }, reporter: { top: '#35445c', hat: null },
-    student: { top: '#3c5a82', hat: 'cap' }, elder: { top: '#5c534a', hat: null },
-  };
-  const rf = ROLE_FRONT[String(o.outfit || '').toLowerCase()] || null;
+  const P = actPose(tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), A, t, ph, o), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
+  const rf = roleRig2d(o.outfit);
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = rf ? rf.top : body, bottom = o.pants || S.pants || 'dim';
   const style = (rf && rf.hat) || o.hair || S.style || 'short', outfit = o.outfit || S.top || 'tee', lower = o.bottom || S.bottom || 'shorts';
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];

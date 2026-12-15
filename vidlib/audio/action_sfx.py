@@ -139,15 +139,74 @@ def plan_shot_sfx(shot, t_start=0.0, dur_sec=None, fps=30):
 
 
 def plan_storyboard_sfx(sb, tl=None, fps=30):
-    """Sinh toàn bộ danh sách tiếng theo động tác cho cả storyboard, đảm bảo ≤ 3 tiếng/giây toàn cục."""
+    """Sinh toàn bộ danh sách tiếng theo động tác cho cả storyboard, đảm bảo ≤ 3 tiếng/giây toàn cục.
+    Có `tl` (timeline thật) thì dùng mốc bắt đầu/độ dài từng segment; không có thì cộng dồn `target_sec`."""
     cfg = load_config()
     max_per_sec = int(cfg.get("max_sfx_per_sec") or 3)
+    segs = {s.get("sid"): s for s in ((tl or {}).get("segments") or []) if isinstance(s, dict)}
     all_ev = []
     t = 0.0
     for sh in (sb or {}).get("shots") or []:
         if not isinstance(sh, dict):
             continue
-        dur = float(sh.get("target_sec") or 3.0)
-        all_ev.extend(plan_shot_sfx(sh, t_start=t, dur_sec=dur, fps=fps))
-        t += dur
+        seg = segs.get(sh.get("id"))
+        if seg is not None:
+            t0, dur = int(seg.get("start_f", 0)) / float(fps), int(seg.get("n", 0)) / float(fps)
+        else:
+            t0, dur = t, float(sh.get("target_sec") or 3.0)
+        all_ev.extend(plan_shot_sfx(sh, t_start=t0, dur_sec=max(0.5, dur), fps=fps))
+        t = t0 + dur
     return _enforce_rate_limit(all_ev, max_per_sec=max_per_sec)
+
+
+def _voice_active(vo, t, win=0.06, thr=0.02):
+    """Lời đọc có đang nói ở giây t không (đỉnh biên độ cửa sổ ±win so với đỉnh toàn bài)."""
+    a = (vo or {}).get("audio") if isinstance(vo, dict) else None
+    sr = (vo or {}).get("sr") if isinstance(vo, dict) else None
+    if a is None or not sr or not len(a):
+        return False
+    import numpy as np  # noqa: PLC0415
+
+    mono = np.abs(np.asarray(a, dtype=np.float32))
+    if mono.ndim > 1:
+        mono = mono.max(axis=1)
+    i0, i1 = max(0, int((t - win) * sr)), min(len(mono), int((t + win) * sr))
+    if i1 <= i0:
+        return False
+    peak = float(mono.max()) or 1.0
+    return float(mono[i0:i1].max()) > thr * peak
+
+
+def merge_into_cues(existing, events, vo=None, max_per_sec=None, duck_db=None):
+    """Gộp sự kiện D6 vào bảng cue trộn âm `[(giây, tên)]` của pipeline.
+
+    - Trần `max_sfx_per_sec` tính CẢ cue sẵn có (chuyển cảnh, text_fx, cue engine): tiếng động tác chỉ chen vào
+      cửa sổ 1 s còn chỗ.
+    - Trả về (cues_mới, gains) với gains[(round(t, 2), tên)] = dB cộng thêm (≤ 0) để `stems.build_stems` đặt mức:
+      mức đích `gain_db` của config so với mức thư viện `sfx.level_db`, và tiếng `duck_under_vo` bị hạ thêm
+      `duck_db` (config/mix.json → ducking.duck_db) khi lời đọc đang nói.
+    """
+    from . import sfx as sfxlib  # noqa: PLC0415
+
+    cfg = load_config()
+    cap = int(max_per_sec or cfg.get("max_sfx_per_sec") or 3)
+    if duck_db is None:
+        from . import mix as mixlib  # noqa: PLC0415
+
+        duck_db = float(((mixlib.cfg() or {}).get("ducking") or {}).get("duck_db", 6.0))
+    base = [(float(t), str(n)) for t, n in (existing or [])]
+    times = sorted(t for t, _n in base)
+    added, gains = [], {}
+    for ev in sorted(events or [], key=lambda e: (float(e["t"]), 1 if e.get("repeating") else 0)):
+        t = float(ev["t"])
+        if sum(1 for x in times if abs(x - t) < 0.5) >= cap:
+            continue
+        name = str(ev.get("sfx") or "pop")
+        off = min(0.0, float(ev.get("gain_db", sfxlib.level_db(name))) - float(sfxlib.level_db(name)))
+        if ev.get("duck_under_vo") and _voice_active(vo, t):
+            off -= abs(duck_db)
+        added.append((round(t, 3), name))
+        gains[(round(t, 2), name)] = round(off, 2)
+        times.append(t)
+        times.sort()
+    return base + added, gains

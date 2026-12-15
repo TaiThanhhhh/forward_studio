@@ -11,7 +11,9 @@
 
 // plan = bộ xương; body [nửa dài, nửa cao]; legs = chiều dài chân; head = bán kính đầu; snout [dài, cao]; ears/tail = kiểu.
 // role = vai màu thân (ghi đè bằng role của icon), belly/muzzle/spots = vai màu phụ.
-import { HUMAN_STRIDE, human } from './rig_human.js';
+import { HUMAN_STRIDE, human, setRigData } from './rig_human.js';
+
+export { setRigData };
 
 export const SPECIES = {
   dog: { plan: 'quad', body: [0.46, 0.21], legs: 0.34, legw: 0.07, head: 0.25, snout: [0.2, 0.12], ears: 'floppy', tail: 'wag', role: 'accent', belly: 'ink', nose: 'bg' },
@@ -638,7 +640,7 @@ function build(name, o) {
     species: sp, hair: a.hair || r.hair, skin: a.colors?.skin, pants: a.colors?.pants,
     hairRole: a.colors?.hair, editorial, heat, cycle: a.cycle, gaze: a.gaze, talk: a.talk,
     ...(S.plan === 'human' ? { xray: a.xray, organs: Array.isArray(a.organs) ? a.organs : a.organs ? [a.organs] : [], p: a.p, bpm: a.bpm, sweat: a.sweat,
-      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit || (OUTFITS.includes(r.raw) ? r.raw : undefined), bottom: a.bottom, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
+      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit || (OUTFITS.includes(r.raw) ? r.raw : undefined), bottom: a.bottom, gestures: a.gestures, fps, dur: o.dur, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
   });
   const faceDir = a.face === 'editorial' ? r.face : (a.face || r.face);
   if (faceDir === 'left') prims = mirror(prims);

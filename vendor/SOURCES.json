@@ -87,27 +87,32 @@
   },
   "files": {
     "three-addons": {
-      "_doc": "Addon three.js r160 (tag r160 = commit d04539a7673693dbefdc1efd3eb2ffd1cfd1fb89) — dùng để nạp mô hình glTF/GLB trong engines/three/models.js",
+      "_doc": "Addon three.js r160 (tag r160 = commit d04539a76736ff500cae883d6a38b3dd8643c548) — dùng để nạp mô hình glTF/GLB trong engines/three/models.js · RGBELoader.js: nạp HDRI .hdr (Poly Haven CC0, tải cục bộ, không commit) làm IBL cho look film_day (E1)",
       "repo": "mrdoob/three.js",
       "tag": "r160",
-      "sha": "d04539a7673693dbefdc1efd3eb2ffd1cfd1fb89",
+      "sha": "d04539a76736ff500cae883d6a38b3dd8643c548",
       "license": "MIT (vendor/three/LICENSE)",
       "fetched": "2026-11-22",
       "items": [
         {
           "path": "vendor/three/addons/loaders/GLTFLoader.js",
-          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a7673693dbefdc1efd3eb2ffd1cfd1fb89/examples/jsm/loaders/GLTFLoader.js",
+          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a76736ff500cae883d6a38b3dd8643c548/examples/jsm/loaders/GLTFLoader.js",
           "sha256": "d073b438e6a07e1359741dd5d6c76c953420cc0d4fd84eb1bdde94315540e6a3"
         },
         {
           "path": "vendor/three/addons/utils/SkeletonUtils.js",
-          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a7673693dbefdc1efd3eb2ffd1cfd1fb89/examples/jsm/utils/SkeletonUtils.js",
+          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a76736ff500cae883d6a38b3dd8643c548/examples/jsm/utils/SkeletonUtils.js",
           "sha256": "83748c5072a5ce96e9d68d8efda908a1f1a06c0b5fd2618edc3e54a361a8fd5b"
         },
         {
           "path": "vendor/three/addons/utils/BufferGeometryUtils.js",
-          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a7673693dbefdc1efd3eb2ffd1cfd1fb89/examples/jsm/utils/BufferGeometryUtils.js",
+          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a76736ff500cae883d6a38b3dd8643c548/examples/jsm/utils/BufferGeometryUtils.js",
           "sha256": "9be041e96308775d00e2695cc607645b9a9b64fd7c0e759dd8f7c00a8d92becb"
+        },
+        {
+          "path": "vendor/three/addons/loaders/RGBELoader.js",
+          "url": "https://raw.githubusercontent.com/mrdoob/three.js/d04539a76736ff500cae883d6a38b3dd8643c548/examples/jsm/loaders/RGBELoader.js",
+          "sha256": "f0e87d0008d9484d31358b32befd1bf80e4301f77573cc9a7cf7d871cc3f64b4"
         }
       ]
     }

@@ -110,7 +110,26 @@ def check_args(args):
 
 
 def outfits():
-    return list(_arr("OUTFITS"))
+    """Kiểu áo 2D (OUTFITS trong rig2d.js) + mọi vai trong config/cast_roles.json (thêm vai mới chỉ bằng dữ liệu)."""
+    out = list(_arr("OUTFITS"))
+    for k in _cast_role_names():
+        if k not in out:
+            out.append(k)
+    return out
+
+
+def _cast_role_names():
+    import json  # noqa: PLC0415
+    import os  # noqa: PLC0415
+
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    p = os.path.join(root, "config", "cast_roles.json")
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8") as fh:
+        d = json.load(fh)
+    roles = d.get("roles", d) if isinstance(d, dict) else {}
+    return [k for k, v in roles.items() if isinstance(v, dict) and not k.startswith("_")]
 
 
 def parts():

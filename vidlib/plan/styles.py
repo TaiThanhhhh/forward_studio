@@ -43,6 +43,8 @@ def auto_ok(name):
     """Style có vào vòng chọn tự động không: không thuộc styles/archive/, không dùng engine experimental."""
     if textstyle.is_archived(name):
         return False
+    if textstyle.load_style(name).get("segment_only"):     # E1 film-day: look theo đoạn, không phải style cả video
+        return False
     if not allow_experimental() and engine(name) in EXPERIMENTAL_ENGINES:
         return False
     from .. import atlas  # noqa: PLC0415
