@@ -753,7 +753,8 @@ function _applyFrameFill(st, c) {
   if (!(sphere.radius > 1e-4)) return;
 
   const camSpec = (P.camera && !Array.isArray(P.camera)) ? P.camera : {};
-  const isMacro = camSpec.move === 'macro_slide' || P.shot_size === 'ecu' || st.shotSize === 'ecu'
+  const mvSpec = (JOB.camera_moves && JOB.camera_moves.moves && JOB.camera_moves.moves[camSpec.move]) || {};   // E3: dữ liệu
+  const isMacro = Boolean(mvSpec.ecu) || P.shot_size === 'ecu' || st.shotSize === 'ecu'
     || props.some((p) => p && p.detail === 'macro');
   let targetFill;
   if (P.fill !== undefined && P.fill !== null) {
@@ -804,8 +805,8 @@ function _applyFrameFill(st, c) {
   camera.rotateZ(rx(c.roll || 0));
   camera.updateMatrixWorld();
 }
-window.renderFrame = (f) => {
-  const st = S.frame(f) || {};
+const renderOnce = (f, st0 = null) => {
+  const st = st0 || S.frame(f) || {};
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -922,6 +923,77 @@ window.renderFrame = (f) => {
       compCtx.restore();
     }
   }
+  return true;
+};
+// ---- PHẦN E3: nhoè chuyển động kiểu màn trập (góc 180°) — CHỈ cho frame có chuyển động nhanh trên màn hình
+// Đo vận tốc màn hình của vật lớn + máy giữa f−0.5 và f+0.5; vượt ngưỡng → render N khung con đều trong [f−0.25, f+0.25]
+// rồi trộn trung bình (2D canvas, running average). Trần thời gian: render_budget.max_sec_per_video_sec → hạ N 6→3.
+const BLUR_ON = Boolean(JOB.shutter_blur) && JOB.scene === 'stage';
+const RB = JOB.render_budget || {};
+const BLUR = { n: Math.max(2, Math.min(16, JOB.motion_blur_subframes || RB.motion_blur_subframes || 6)), thr: JOB.motion_blur_threshold ?? 0.015,
+  frames: 0, sub: 0, sec: 0, degraded: false, frameBudget: (Number(RB.max_sec_per_video_sec) || 12) / (JOB.fps || 30) };
+const baseOut = window.outCanvas;
+let blurCanvas = null, blurCtx = null;
+const _bsph = new THREE.Sphere(), _bv = new THREE.Vector3();
+const _setCam = (st) => {
+  const c = st.cam;
+  camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
+  camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _applyFrameFill(st, c);
+};
+const _screenPts = () => {
+  scene.updateMatrixWorld(true);
+  const out = [];
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.visible || !o.geometry || o.userData.billboard || o.userData.text !== undefined) return;
+    for (let p = o.parent; p; p = p.parent) if (!p.visible) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    if (!o.geometry.boundingSphere) return;
+    _bsph.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+    _bv.copy(_bsph.center).project(camera);
+    if (_bv.z < -1 || _bv.z > 1) return;
+    const dist = Math.max(1e-3, _bsph.center.distanceTo(camera.position));
+    const rScr = _bsph.radius / (dist * Math.tan((camera.fov * Math.PI) / 360));   // bán kính ≈ tỉ lệ nửa chiều cao khung
+    if (rScr < 0.04 || rScr > 4) return;                                        // bỏ hạt nhỏ & nền/sàn khổng lồ
+    out.push([o.uuid, _bv.x, _bv.y]);
+  });
+  return out;
+};
+/** Vận tốc màn hình lớn nhất (tỉ lệ chiều cao khung / frame) giữa f−0.5 và f+0.5. */
+window.screenSpeed = (f) => {
+  const a = S.frame(f - 0.5) || {}; _setCam(a); const pa = new Map(_screenPts().map((q) => [q[0], q]));
+  const b = S.frame(f + 0.5) || {}; _setCam(b); const pb = _screenPts();
+  let v = 0;
+  for (const q of pb) { const r = pa.get(q[0]); if (r) v = Math.max(v, Math.hypot((q[1] - r[1]) * (W / H), q[2] - r[2]) / 2); }
+  return v;
+};
+window.renderStats = null;
+window.renderFrame = (f) => {
+  const st = S.frame(f) || {};
+  if (!BLUR_ON && !st.blur) { window.outCanvas = baseOut; return renderOnce(f, st); }
+  const t0 = performance.now();
+  const speed = window.screenSpeed(f);
+  if (!st.blur && speed <= BLUR.thr) { window.outCanvas = baseOut; return renderOnce(f); }
+  if (!blurCanvas) {
+    blurCanvas = document.createElement('canvas'); blurCanvas.width = W; blurCanvas.height = H;
+    blurCtx = blurCanvas.getContext('2d');
+  }
+  const n = BLUR.n;
+  blurCtx.globalCompositeOperation = 'source-over';
+  for (let k = 0; k < n; k++) {
+    renderOnce(f - 0.25 + (0.5 * (k + 0.5)) / n);
+    blurCtx.globalAlpha = 1 / (k + 1);                          // trung bình chạy: acc = acc·k/(k+1) + mới/(k+1)
+    blurCtx.drawImage(baseOut, 0, 0);
+  }
+  blurCtx.globalAlpha = 1;
+  window.outCanvas = blurCanvas;
+  const dt = (performance.now() - t0) / 1000;
+  BLUR.frames += 1; BLUR.sub += n; BLUR.sec += dt;
+  if (!BLUR.degraded && BLUR.frames >= 3 && BLUR.sec / BLUR.frames > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
+    BLUR.n = 3; BLUR.degraded = true;                           // vượt trần thời gian → hạ khung con 6 → 3
+  }
+  window.renderStats = { motion_blur_frames: BLUR.frames, motion_blur_subframes: BLUR.n, motion_blur_sec: +BLUR.sec.toFixed(3),
+    motion_blur_degraded: BLUR.degraded, last_speed: +speed.toFixed(4) };
   return true;
 };
 // Vòng 28 (WP-2): pass mặt nạ màu phẳng cho vật hero (dùng bởi vidlib/lightcheck.py để đo độ sáng viền rim chính xác)

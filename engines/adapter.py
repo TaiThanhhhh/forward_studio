@@ -387,6 +387,8 @@ class ThreeEngine(BrowserEngine):
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
             **({"materials3d_living": materials3d_living()}
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
+            **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
+            **_blur_job_fields(spec.params),
         }
         return save_job(spec, job)
 
@@ -462,7 +464,51 @@ def stage_decal_errors(params):
 MATERIALS3D_PATH = os.path.join(ROOT, "config", "materials3d.json")
 HERO_DETAIL_LEVELS = ("far", "mid", "macro")
 LIGHT_RIG_NAMES = ("three_point", "rim_macro", "product_soft", "practical_night", "silhouette")
-CAMERA_MOVES = ("push_in", "pull_out", "orbit_slow", "crane_down", "rack", "macro_slide")
+CAMERA_MOVES_PATH = os.path.join(ROOT, "config", "camera_moves.json")
+
+
+def camera_moves_table():
+    """E3: bảng move máy (config/camera_moves.json) — bỏ trường _doc khi nhúng vào job."""
+    if not os.path.exists(CAMERA_MOVES_PATH):
+        return {}
+    with open(CAMERA_MOVES_PATH, encoding="utf-8") as fh:
+        raw = json.load(fh)
+
+    def strip(v):
+        if isinstance(v, dict):
+            return {k: strip(x) for k, x in v.items() if not str(k).startswith("_")}
+        if isinstance(v, list):
+            return [strip(x) for x in v]
+        return v
+
+    return strip(raw)
+
+
+CAMERA_MOVES = tuple((camera_moves_table().get("moves") or {}).keys())
+
+
+def _uses_camera_object(params):
+    cam = (params or {}).get("camera")
+    return isinstance(cam, dict) and bool(cam)
+
+
+def _render_budget():
+    p = os.path.join(ROOT, "brand", "motion_system.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return dict(json.load(fh).get("render_budget") or {})
+
+
+def _blur_job_fields(params):
+    """E3: trường nhoè màn trập chỉ nhúng khi cờ shutter_blur bật (hoặc film_look bật mà shutter_blur không tắt hẳn)."""
+    p = params or {}
+    on = bool(p.get("shutter_blur")) or (bool(p.get("film_look")) and p.get("shutter_blur") is not False)
+    if not on:
+        return {}
+    rb = _render_budget()
+    return {"shutter_blur": True, "motion_blur_subframes": int(rb.get("motion_blur_subframes") or 6),
+            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
 
 
 def materials3d_library():
@@ -532,6 +578,12 @@ def stage_hero_errors(params):
             errs.append("stage: camera.lens là tiêu cự mm trong khoảng 10..300.")
         if "aperture" in cam and not (isinstance(cam["aperture"], (int, float)) and 0.95 <= cam["aperture"] <= 32):
             errs.append("stage: camera.aperture là f-stop trong khoảng 0.95..32.")
+        ids = {str(pr.get("id")) for pr in (p.get("props") or []) if isinstance(pr, dict) and pr.get("id")}
+        if cam.get("from") is not None and str(cam.get("from")) not in ids:
+            errs.append(f"stage: camera.from '{cam.get('from')}' không phải id prop/nhân vật nào của shot.")
+        hh = cam.get("handheld")
+        if hh is not None and not isinstance(hh, (bool, dict)):
+            errs.append("stage: camera.handheld là true/false hoặc {amp, freq, seed}.")
     ex = p.get("explode")
     if isinstance(ex, dict):
         ax = ex.get("axis", "y")

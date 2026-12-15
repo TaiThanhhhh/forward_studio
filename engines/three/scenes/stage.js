@@ -129,6 +129,7 @@ import { makeBodyProp } from '../anatomy.js';
 import { buildLocation } from '../locations.js';
 import { applyPropActions } from '../prop_actions.js';
 import { attachDecals } from '../decals.js';
+import * as CM from '../camera_moves.js';
 
 export function isInsideShotSpec(P) {
   if (!P || typeof P !== 'object') return false;
@@ -1268,6 +1269,8 @@ export function build(ctx, params) {
   let camLensMm = null, camAperture = null, camFocusSpec = null, camFocusPull = null;
   let keys;
   const CAM_OBJ = P.camera && !Array.isArray(P.camera) && typeof P.camera === 'object' ? P.camera : null;
+  const CAM_TABLE = (ctx.job && ctx.job.camera_moves) || null;
+  let CAM_BLUR = null, CAM_HH = null;              // E3: cửa sổ nhoè bắt buộc (crash_zoom) + lớp rung tay
   if (Array.isArray(P.camera) && P.camera.length) {
     keys = P.camera.map((k) => ({ ...k, f: realF(k), pos: k.pos && [k.pos[0], k.pos[1] + BASE, k.pos[2]], look: k.look && [k.look[0], k.look[1] + BASE, k.look[2]],
       fov: fovOfKey(k, 38), lens: k.lens, path: k.path && k.path.map((q) => [q[0], q[1] + BASE, q[2]]) })).sort((a, b) => a.f - b.f);
@@ -1276,7 +1279,8 @@ export function build(ctx, params) {
     camFov = k0.fov;
     camLensMm = k0.lens ?? null;
   } else if (CAM_OBJ) {
-    // Object camera: { move: push_in|pull_out|orbit_slow|crane_down|rack|macro_slide, of, lens, aperture, focus, focus_pull, ease, dist, elev, azim, angle, span }
+    // Object camera: { move (config/camera_moves.json: push_in…macro_slide, pov, over_shoulder, hands_ecu, follow_lock, crash_zoom,
+    //   handheld, snap_tilt), of, from, lens, aperture, focus, focus_pull, ease, dist, elev, azim, angle, span, handheld }
     const tgtIt = (CAM_OBJ.of && byIdItem[CAM_OBJ.of]) || items.find((it) => it.o.g && it.p.frame !== false) || null;
     const tb = new THREE.Box3(), tc = new THREE.Vector3(0, BASE, 0), tsz = new THREE.Vector3(0.5, 0.5, 0.5);
     if (tgtIt && tgtIt.o.g) {
@@ -1295,77 +1299,42 @@ export function build(ctx, params) {
       }
     }
     const lookC = CAM_OBJ.look ? [CAM_OBJ.look[0], CAM_OBJ.look[1] + BASE, CAM_OBJ.look[2]] : [tc.x, tc.y, tc.z];
-    camLensMm = CAM_OBJ.lens ?? (CAM_OBJ.move === 'macro_slide' ? 85 : 50);
+    // PHẦN E3: move có tên đọc từ config/camera_moves.json (job.camera_moves) — không if/else theo tên move ở đây
+    const MV = CM.moveSpec(CAM_TABLE, CAM_OBJ.move);
+    const filmDay = String(P.segment_look || '').toLowerCase() === 'film_day' && Boolean(P.film_look);
+    camLensMm = CAM_OBJ.lens ?? CM.lensFor(MV, filmDay);
     camFov = CAM_OBJ.fov ?? lensToFov(camLensMm);
-    camAperture = CAM_OBJ.aperture ?? (CAM_OBJ.move === 'macro_slide' ? 2.4 : null);
+    camAperture = CAM_OBJ.aperture ?? MV.aperture ?? (filmDay ? 2.4 : null);
     camFocusSpec = CAM_OBJ.focus ?? (CAM_OBJ.of ? `prop:${CAM_OBJ.of}` : null);
     camFocusPull = Array.isArray(CAM_OBJ.focus_pull) ? CAM_OBJ.focus_pull : null;
-    const mv = CAM_OBJ.move || 'push_in';
     const ease = CAM_OBJ.ease || 'sine'; // luật #2: inOutSine mặc định
     const spanR = Math.max(0.15, Math.max(tsz.x, tsz.y, tsz.z));
     // Luật #1: vật hero chiếm 1/3–1/2 chiều cao khung dọc → tính khoảng cách mặc định theo FOV
     const vt = Math.tan((camFov * Math.PI) / 360);
     const dAuto = (Math.max(tsz.y, tsz.x * 1.4, 0.2) / (0.42 * 2 * vt)) + spanR * 0.4;
     const d0 = CAM_OBJ.dist ?? dAuto;
-    const az0 = CAM_OBJ.azim ?? 18, el0 = CAM_OBJ.elev ?? (mv === 'macro_slide' ? 10 : 14);
+    const az0 = CAM_OBJ.azim ?? 18, el0 = CAM_OBJ.elev ?? MV.elev ?? 14;
     const ptAt = (az, el, dd, c = lookC) => [
       c[0] + dd * Math.sin(deg(az)) * Math.cos(deg(el)),
       c[1] + dd * Math.sin(deg(el)),
       c[2] + dd * Math.cos(deg(az)) * Math.cos(deg(el)),
     ];
-    const fMid = OFF + Math.round((N - 1) * 0.5), fEnd = OFF + N - 1;
-    if (mv === 'push_in') {
-      keys = [
-        { f: OFF, pos: ptAt(az0 - 6, el0, d0 * 1.18), look: lookC, fov: camFov },
-        { f: fMid, pos: ptAt(az0, el0 - 1, d0 * 1.0), look: lookC, fov: camFov, ease },
-        { f: fEnd, pos: ptAt(az0 + 8, el0 - 2, d0 * 0.82), look: lookC, fov: camFov, ease },
-      ];
-    } else if (mv === 'pull_out') {
-      keys = [
-        { f: OFF, pos: ptAt(az0 - 4, el0 - 2, d0 * 0.80), look: lookC, fov: camFov },
-        { f: fMid, pos: ptAt(az0 + 2, el0, d0 * 1.02), look: lookC, fov: camFov, ease },
-        { f: fEnd, pos: ptAt(az0 + 10, el0 + 3, d0 * 1.28), look: lookC, fov: camFov, ease },
-      ];
-    } else if (mv === 'orbit_slow') {
-      const ang = CAM_OBJ.angle ?? 75; // luật #2: 60–120° cả clip, 3–4 keyframe
-      keys = [0, 1 / 3, 2 / 3, 1].map((u) => ({
-        f: OFF + Math.round(u * (N - 1)),
-        pos: ptAt(az0 - ang * 0.5 + ang * u, el0 + Math.sin(u * Math.PI) * 3, d0 * (1.06 - 0.12 * u)),
-        look: lookC,
-        fov: camFov,
-        ease,
-      }));
-    } else if (mv === 'crane_down') {
-      keys = [
-        { f: OFF, pos: ptAt(az0, el0 + 28, d0 * 1.12), look: lookC, fov: camFov },
-        { f: fMid, pos: ptAt(az0 + 5, el0 + 12, d0 * 0.98), look: lookC, fov: camFov, ease },
-        { f: fEnd, pos: ptAt(az0 + 10, Math.max(2, el0 - 4), d0 * 0.88), look: lookC, fov: camFov, ease },
-      ];
-    } else if (mv === 'rack') {
-      // Kéo nét + đẩy nhẹ (focus_pull đảm nhận chuyển nét, camera trôi tối thiểu)
-      keys = [
-        { f: OFF, pos: ptAt(az0, el0, d0 * 1.03), look: lookC, fov: camFov },
-        { f: fEnd, pos: ptAt(az0 + 4, el0, d0 * 0.96), look: lookC, fov: camFov, ease },
-      ];
-    } else if (mv === 'macro_slide') {
-      // Trượt sát mặt đỉnh vật hero góc thấp (kiểu graze-face-tour / macro mặt gai lốp)
-      const topY = CAM_OBJ.look ? lookC[1] : (tb.isEmpty() ? lookC[1] : tb.max.y);
-      const slideD = CAM_OBJ.dist ?? Math.max(0.32, spanR * 0.65);
-      const slideSpan = CAM_OBJ.span ?? slideD * 0.34;
-      const lk = [lookC[0], topY, lookC[2]];
-      keys = [
-        { f: OFF, pos: [lk[0] + slideSpan, topY + slideD * 0.22, lk[2] + slideD * 0.85], look: [lk[0] - slideSpan * 0.12, topY + slideD * 0.04, lk[2]], fov: camFov },
-        { f: fMid, pos: [lk[0] + slideSpan * 0.30, topY + slideD * 0.19, lk[2] + slideD * 0.76], look: [lk[0] - slideSpan * 0.08, topY + slideD * 0.04, lk[2]], fov: camFov, ease },
-        { f: fEnd, pos: [lk[0] - slideSpan * 0.20, topY + slideD * 0.17, lk[2] + slideD * 0.68], look: [lk[0] - slideSpan * 0.05, topY + slideD * 0.04, lk[2]], fov: camFov, ease },
-      ];
-      // Macro lấy nét ngay bề mặt đang trượt qua thay vì tâm vật lớn
-      if (CAM_OBJ.focus === undefined) camFocusSpec = slideD * 0.85;
-    } else {
-      keys = [
-        { f: OFF, pos: ptAt(az0, el0, d0), look: lookC, fov: camFov },
-        { f: fEnd, pos: ptAt(az0 + 8, el0, d0 * 0.92), look: lookC, fov: camFov, ease },
-      ];
-    }
+    const fromIt = CAM_OBJ.from ? byIdItem[CAM_OBJ.from] : (MV.mode === 'rig' ? items.find((it) => it.o.creature || it.o.joints) : null);
+    const centerAt = (Fs) => {
+      if (!tgtIt || !tgtIt.o.g) return lookC;
+      apply(S(Fs)); ctx.world.updateMatrixWorld(true);
+      const bb = new THREE.Box3(); boxNoFx(tgtIt.o.g, bb);
+      const cc = bb.isEmpty() ? new THREE.Vector3(...lookC) : bb.getCenter(new THREE.Vector3());
+      return [cc.x, cc.y, cc.z];
+    };
+    const built = CM.buildKeys(MV, {
+      THREE, lookC, tb, spanR, d0, az0, el0, camFov, OFF, N, ease, CAM: CAM_OBJ, ptAt, centerAt,
+      rig: MV.mode === 'rig' ? CM.rigAnchors(THREE, fromIt, lookC) : null, fallback: CAM_TABLE && CAM_TABLE.fallback,
+    });
+    keys = built.keys;
+    if (built.focus !== undefined && CAM_OBJ.focus === undefined) camFocusSpec = built.focus;   // macro: nét ngay mặt trượt
+    CAM_BLUR = CM.blurWindow(MV, keys);
+    CAM_HH = CM.handheldSpec(CAM_TABLE, MV, CAM_OBJ);
     camDist = d0;
   } else {
     const box = new THREE.Box3(), tmp = new THREE.Box3(), cards = [];
@@ -1595,7 +1564,7 @@ export function build(ctx, params) {
     frame(f) {
       const F = OFF + f, fs = S(F);
       CIN.ghostTick(fs);
-      const cam = camAt(F);                                            // camera trước → nhân vật "look: camera" đúng frame
+      const cam = CAM_HH ? CM.applyHandheld(camAt(F), F, CAM_HH, FPS, kicks.map((k) => k.f)) : camAt(F);   // E3: + rung tay
       // vòng 26: máy không chui xuống dưới mặt đất của bối cảnh có sàn (cú quay quanh el < 0 từng lộ mặt dưới sàn)
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
@@ -1688,7 +1657,7 @@ export function build(ctx, params) {
       }
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
-      return { cam, actors, flash, dof, twin, lightRig,
+      return { cam, actors, flash, dof, twin, lightRig, ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),
         bgColor: brightBgColor, fogColor: brightFogColor, dayLight: brightDayLight,
         shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
         shadowExt: P.shadow_ext ?? Math.max(3, camDist) };
