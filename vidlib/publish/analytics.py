@@ -139,7 +139,7 @@ def project_meta(slug):
             "voice": voice.get("name") if isinstance(voice, dict) else voice, "narrative": plan.get("narrative"),
             "hook": next((s.get("vo") for s in sb.get("shots") or [] if s.get("vo")), ""),
             "cover": f"{(v or {}).get('id', '')} “{(v or {}).get('text') or (v or {}).get('number') or ''}”",
-            "segments": segs, **({"production": prod} if (prod := load_json(os.path.join(proj, "production.json"), None))
+            "segments": segs, **({"production": prod} if (prod := load_json(os.path.join(proj, "production.json"), {}))
                                  else {})}
 
 

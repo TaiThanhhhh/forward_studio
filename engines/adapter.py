@@ -835,7 +835,14 @@ def creature_vocab():
     return {"species": tuple(re.findall(r"^\s{2}(\w+): \{", body, re.M)),
             "aliases": dict(re.findall(r"(\w+): '(\w+)'", ali)),
             "gaits": arr(src, "GAITS"), "exprs": arr(src, "EXPRS"), "hairs": arr(src, "HAIRS"),
-            "sets": arr(psrc, "SETS") + cinema_sets()}
+            "sets": arr(psrc, "SETS") + cinema_sets() + data_location_sets()}
+
+
+def data_location_sets():
+    """B8: nơi chốn chỉ bằng dữ liệu (config/locations/presets.json) — stage.js dựng qua buildLocation khi set trùng tên."""
+    presets = (_load_location_presets() or {}).get("presets") or {}
+    taken = set(cinema_sets())
+    return tuple(k for k in presets if not k.startswith("_") and k not in taken)
 
 
 def cinema_sets():
