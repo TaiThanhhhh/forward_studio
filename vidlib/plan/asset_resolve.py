@@ -22,7 +22,8 @@ REGISTRY_DIR = os.path.join(ROOT, "assets", "registry")
 
 HERO_NAMES = (
     "tire", "bolt", "coin", "phone", "bulb",
-    "ice_cube", "water_drop", "muscle_fiber", "bone_section",
+    "ice_cube", "water_drop", "muscle_fiber", "bone_section", "finger",
+    "subpixel_grid", "food_block",
 )
 
 HERO_ALIASES = {
@@ -39,6 +40,11 @@ HERO_ALIASES = {
     "droplet": "water_drop",
     "muscle fiber": "muscle_fiber",
     "bone section": "bone_section",
+    "fingertip": "finger",
+    "knuckle": "finger",
+    "subpixel": "subpixel_grid",
+    "pixel grid": "subpixel_grid",
+    "food block": "food_block",
 }
 
 SIMPLE_GEOM_HINTS = (

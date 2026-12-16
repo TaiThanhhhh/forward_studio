@@ -942,22 +942,65 @@ export function hand(ctx, p = {}) {
   const heel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 16), skin); heel.position.set(0, -0.004, 0.036); heel.scale.set(1.35, 0.55, 1); root.add(heel);
   const fingers = [[-0.032, 0.052, 0.0088, 0.84, 0.06], [-0.011, 0.058, 0.0094, 1, 0.02], [0.01, 0.056, 0.0092, 0.95, -0.02], [0.029, 0.048, 0.008, 0.78, -0.06]];
   const curl = p.curl ?? 0.28;
-  fingers.forEach(([x, z0, r, k, sp]) => {
+  // tuần 27: đầu ngón (đốt xa + đầu ngón cái) dùng vật liệu riêng + lưới mịn hơn để `wrinkle` có chỗ tạo nếp (chỉ khi dùng)
+  const wantsWrinkle = p.wrinkle !== undefined || (Array.isArray(p.keys) && p.keys.some((k) => k && k.wrinkle !== undefined));
+  const tipSkin = wantsWrinkle ? skin.clone() : skin;
+  const baseSkin = skin.color.clone();
+  const joints = [], tips = [], pullG = [];
+  fingers.forEach(([x, z0, r, k, sp], fi) => {
     let parent = root, z = -z0 + 0.008;
     const lens = [0.036 * k, 0.024 * k, 0.017 * k];
     for (let j = 0; j < 3; j++) {
       const jg = new THREE.Group(); jg.position.set(j ? 0 : x, j ? 0 : 0.002, j ? -lens[j - 1] : z);
-      jg.rotation.set(curl * (0.22 + 0.24 * j), j ? 0 : sp, 0); parent.add(jg);
-      const gg = new THREE.CapsuleGeometry(r * (1 - 0.12 * j), lens[j], 6, 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
-      const me = new THREE.Mesh(gg, skin); me.castShadow = true; jg.add(me); parent = jg;
+      jg.rotation.set(curl * (0.22 + 0.24 * j), j ? 0 : sp, 0); parent.add(jg); joints.push([jg, j]);
+      if (j === 0 && fi === 1) pullG.push([jg, jg.position.z]);
+      const tip = wantsWrinkle && j === 2;
+      const gg = new THREE.CapsuleGeometry(r * (1 - 0.12 * j), lens[j], tip ? 10 : 6, tip ? 40 : 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
+      const me = new THREE.Mesh(gg, tip ? tipSkin : skin); me.castShadow = true; jg.add(me); parent = jg;
+      if (tip) tips.push({ g: gg, r: r * (1 - 0.24), len: lens[j], seed: fi * 1.7 });
     }
   });
   const th = new THREE.Group(); th.position.set(-0.042, -0.002, 0.018); th.rotation.set(0.28, 0.62, 0.18); root.add(th);
   const tBase = new THREE.CapsuleGeometry(0.012, 0.028, 6, 14); tBase.rotateX(Math.PI / 2); tBase.translate(0, 0, -0.016); th.add(new THREE.Mesh(tBase, skin));
-  const tTip = new THREE.CapsuleGeometry(0.0095, 0.024, 6, 14); tTip.rotateX(Math.PI / 2); tTip.translate(0, 0.004, -0.044); th.add(new THREE.Mesh(tTip, skin));
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.068, 1.1, 24), sleeve); arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055, 0.61); root.add(arm);
+  const tTip = new THREE.CapsuleGeometry(0.0095, 0.024, wantsWrinkle ? 10 : 6, wantsWrinkle ? 40 : 14); tTip.rotateX(Math.PI / 2); tTip.translate(0, 0.004, -0.044);
+  th.add(new THREE.Mesh(tTip, tipSkin));
+  if (wantsWrinkle) tips.push({ g: tTip, r: 0.0095, len: 0.024, seed: 9.1 });
+  // nếp nhăn do nước: rãnh dọc lõm vào ở mặt đệm (+y, lòng bàn tay ngửa), đệm ngón xẹp nhẹ, da tái — hình học thật
+  tips.forEach((t) => {
+    const pos = t.g.attributes.position;
+    t.base = Float32Array.from(pos.array); t.nrm = Float32Array.from(t.g.attributes.normal.array);
+    t.g.boundingBox = null; t.g.computeBoundingBox(); t.z0 = t.g.boundingBox.min.z; t.z1 = t.g.boundingBox.max.z;
+  });
+  const setWrinkle = (w) => {
+    const W = Math.max(0, Math.min(1, Number(w) || 0));
+    tips.forEach((t) => {
+      const pos = t.g.attributes.position, a = pos.array;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = t.base[i * 3], by = t.base[i * 3 + 1], bz = t.base[i * 3 + 2];
+        const nx = t.nrm[i * 3], ny = t.nrm[i * 3 + 1], nz = t.nrm[i * 3 + 2];
+        const pad = Math.max(0, ny) ** 0.7 * 0.8 + 0.2;                                   // mặt đệm nhăn rõ, mu ngón nhẹ
+        const along = (bz - t.z0) / Math.max(1e-6, t.z1 - t.z0);                          // 0 = đầu ngón, 1 = khớp
+        const reach = Math.max(0, 1 - Math.max(0, along - 0.15) / 0.85) ** 0.6;           // nếp tập trung ở đầu ngón
+        // rãnh chạy dọc ngón (theo x ngang ngón), uốn lượn nhẹ theo chiều dài — giống nếp nhăn thật, không dồn về chóp
+        const ridge = 0.5 + 0.5 * Math.sin((bx / t.r) * 9.5 + 1.3 * Math.sin(bz * 420 + t.seed) + t.seed);
+        const d = -W * t.r * (0.05 + 0.2 * pad * reach * ridge ** 1.6);
+        a[i * 3] = bx + nx * d; a[i * 3 + 1] = by + ny * d; a[i * 3 + 2] = bz + nz * d;
+      }
+      pos.needsUpdate = true; t.g.computeVertexNormals();
+    });
+    if (tipSkin !== skin) tipSkin.color.copy(baseSkin).lerp(new THREE.Color('#d8b3a6'), 0.45 * W);
+  };
+  const setCurl = (v) => joints.forEach(([jg, j]) => { jg.rotation.x = Number(v) * (0.22 + 0.24 * j); });
+  // kéo duỗi ngón trỏ dọc trục (bẻ khớp): tối đa ~8 mm, ngón vẫn dính vào bàn tay
+  const setPull = (v) => pullG.forEach(([jg, z0]) => { jg.position.z = z0 - 0.008 * Math.max(0, Math.min(1, Number(v) || 0)); });
+  if (p.wrinkle) setWrinkle(p.wrinkle);
+  if (p.pull) setPull(p.pull);
+  // arm_len (m, mặc định 1.1 như cũ): cảnh cận tay dùng ống tay ngắn để máy tự canh nhắm vào bàn tay, không vào ống tay áo
+  const armL = Math.max(0.12, Number(p.arm_len ?? 1.1));
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05 + 0.018 * armL / 1.1, armL, 24), sleeve);
+  arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055 * armL / 1.1, 0.06 + armL / 2); root.add(arm);
   const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.08, 20), skin); wrist.rotation.x = Math.PI / 2; wrist.position.set(0, -0.004, 0.07); root.add(wrist);
-  return { g: root };
+  return { g: root, set: { curl: setCurl, pull: setPull, ...(wantsWrinkle ? { wrinkle: setWrinkle } : {}) } };
 }
 
 // ---------- dữ liệu viết bằng ánh sáng ----------

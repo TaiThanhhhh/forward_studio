@@ -756,6 +756,9 @@ function _applyFrameFill(st, c) {
   if (!(sphere.radius > 1e-4)) return;
 
   const camSpec = (P.camera && !Array.isArray(P.camera)) ? P.camera : {};
+  // tuần 27: shot khai rõ điểm nhìn (`camera.look`, hoặc `organ` + `dist`) = bố cục có chủ đích (vd. cận ĐẦU ngón của một vật dài) →
+  // frame_fill không lùi máy cho lọt cả hộp bao và không kéo tâm nhìn về tâm hộp (chỉ khi visual_fix_a bật).
+  if (VISUAL_FIX_A && (Array.isArray(camSpec.look) || (camSpec.organ && camSpec.dist !== undefined))) return;
   const mvSpec = (JOB.camera_moves && JOB.camera_moves.moves && JOB.camera_moves.moves[camSpec.move]) || {};   // E3: dữ liệu
   const isMacro = Boolean(mvSpec.ecu) || P.shot_size === 'ecu' || st.shotSize === 'ecu'
     || props.some((p) => p && p.detail === 'macro');

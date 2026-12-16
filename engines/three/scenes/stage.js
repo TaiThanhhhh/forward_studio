@@ -68,6 +68,9 @@
 //   props[].detail: far|mid|macro · props[].material: rubber_new|rubber_worn|rubber_hair|asphalt_wet|steel_brushed|chrome
 //                   |plastic_matte|glass|ice|water|skin|fabric|paper|muscle_tissue|bone_ivory
 //   hero types: tire · bolt · coin · phone · bulb · ice_cube · water_drop · muscle_fiber · bone_section
+//               · finger{wrinkle, xray, gap, bubble 0..1 keyable, neighbors, skin} (ngón tay macro dựng đứng, đệm hướng máy)
+//               · subpixel_grid{cols, rows, pitch, r, g, b 0..1 keyable} (lưới điểm ảnh RGB phát sáng)
+//               · food_block{size, shell_in, heat, conduct 0..1 keyable} (khối thức ăn cắt đôi, mặt cắt đọc nhiệt)
 //   light_rig: three_point|rim_macro|product_soft|practical_night|silhouette · light_sweep: {u:[u0,u1], color, width, intensity}
 //   void_ok: bool · idle: bool · explode: {of, axis: x|y|z, u:[u0,u1], spread, hold, stagger_sec, reassemble, labels:[{text,part,color}]}
 //   camera (dict hoặc key): {move: push_in|pull_out|orbit_slow|crane_down|rack|macro_slide, of, lens (mm), aperture (f-stop), focus, dolly_zoom}
@@ -504,6 +507,9 @@ export function build(ctx, params) {
     water_drop: (p) => PROPS.HERO.water_drop(ctx, p),
     muscle_fiber: (p) => PROPS.HERO.muscle_fiber(ctx, p),
     bone_section: (p) => PROPS.HERO.bone_section(ctx, p),
+    finger: (p) => PROPS.HERO.finger(ctx, p),
+    subpixel_grid: (p) => PROPS.HERO.subpixel_grid(ctx, p),
+    food_block: (p) => PROPS.HERO.food_block(ctx, p),
   };
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });

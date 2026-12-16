@@ -98,7 +98,13 @@ function buildTorsoShell(ctx, torso, cut, skinColor, bodyBright) {
   ];
   let phiStart = 0;
   let phiLength = Math.PI * 2;
-  if (cut === 'front') {
+  // tuần 27 (R9): lathe đặt x = sin(phi)·r, z = cos(phi)·r → khe mở phải căn giữa phi = 0 mới là MẶT TRƯỚC (+z).
+  // Bản cũ (0.65π..2.35π) mở khe ở hông +x nên hai viền xanh nằm bên phải thân. Sửa có cờ visual_fix_a (job cũ giữ y hệt).
+  const vfa = Boolean(ctx.job && ctx.job.visual_fix_a);
+  if (cut === 'front' && vfa) {
+    phiStart = Math.PI * 0.17;
+    phiLength = Math.PI * 1.66;
+  } else if (cut === 'front') {
     phiStart = Math.PI * 0.65;
     phiLength = Math.PI * 1.7;
   } else if (cut === 'side') {
@@ -136,7 +142,7 @@ function buildTorsoShell(ctx, torso, cut, skinColor, bodyBright) {
     const rimMat = new THREE.MeshBasicMaterial({
       color: bodyBright ? 0xc26e5c : 0x7aa8cc,
       transparent: true,
-      opacity: 0.52,
+      opacity: vfa && cut === 'front' ? 0.26 : 0.52,     // R9: khe trước nằm ngay trên tạng → viền mảnh, mờ hơn
     });
     for (const ang of [phiStart, phiStart + phiLength]) {
       const pts = profile.map(([r, y]) => new THREE.Vector3(
@@ -145,7 +151,7 @@ function buildTorsoShell(ctx, torso, cut, skinColor, bodyBright) {
         Math.cos(ang) * r * depthRatio,
       ));
       const curve = new THREE.CatmullRomCurve3(pts);
-      const rim = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.0045, 8, false), rimMat);
+      const rim = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, vfa && cut === 'front' ? 0.0025 : 0.0045, 8, false), rimMat);
       grp.add(rim);
     }
   }
@@ -345,36 +351,48 @@ function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
     const inst = HERO.pattern(ctx, vGeo, transforms, mat);
     g.add(inst);
   } else if (shape === 'double_membrane') {
-    // Hai lớp màng bụng (visceral trong + parietal ngoài) ôm khoang bụng, trượt & cọ nhau đỏ dần
-    const outerGeo = new THREE.CylinderGeometry(sz[0] * 0.48, sz[0] * 0.44, sz[1], 28, 1, true, -Math.PI * 0.65, Math.PI * 1.3);
-    outerGeo.scale(1, 1, sz[2] / Math.max(0.05, sz[0]));
-    const innerGeo = new THREE.CylinderGeometry(sz[0] * 0.42, sz[0] * 0.39, sz[1] * 0.92, 28, 1, true, -Math.PI * 0.62, Math.PI * 1.24);
-    innerGeo.scale(1, 1, sz[2] / Math.max(0.05, sz[0]));
+    // tuần 27 (WP-2): hai lớp màng bụng là VỎ MỎNG ôm mặt trong thành bụng (trước + hai bên), hở trên/dưới, KHÔNG nắp
+    // (bản cũ là 2 ống trụ đặc trông như cái lọ che dạ dày). Lớp ngoài = parietal (dán thành bụng), lớp trong = visceral
+    // (bọc tạng). Vùng ma sát là mảnh vỏ nằm GIỮA hai lớp ở hông phải-dưới sườn, đỏ dần theo thời gian (tick).
+    const shell = (k, th0, th1, ph0, ph1, seg = 40) => {
+      const geo = new THREE.SphereGeometry(1, seg, Math.max(8, Math.round(seg * 0.6)), ph0, ph1 - ph0, th0, th1 - th0);
+      geo.scale(sz[0] * 0.5 * k, sz[1] * 0.5 * k, sz[2] * 0.5 * k);
+      return geo;
+    };
+    const FRONT = Math.PI / 2;                      // SphereGeometry: +z ở phi = π/2
     const outerMat = mat.clone();
-    outerMat.opacity = isFocus ? 0.56 : 0.24;
-    const innerMat = mat.clone();
-    innerMat.opacity = isFocus ? 0.64 : 0.28;
-    const outer = new THREE.Mesh(outerGeo, outerMat);
+    outerMat.side = THREE.DoubleSide; outerMat.transparent = true; outerMat.depthWrite = false;
+    outerMat.opacity = isFocus ? 0.3 : 0.12;
+    const innerMat = outerMat.clone();
+    innerMat.color = new THREE.Color(spec.color || '#d4889a').offsetHSL(0, 0.05, 0.08);
+    innerMat.opacity = isFocus ? 0.24 : 0.1;
+    const outer = new THREE.Mesh(shell(0.96, 0.42, Math.PI - 0.32, FRONT - 1.95, FRONT + 1.95), outerMat);
     outer.name = 'peritoneum_parietal';
-    const inner = new THREE.Mesh(innerGeo, innerMat);
+    const inner = new THREE.Mesh(shell(0.86, 0.5, Math.PI - 0.4, FRONT - 1.8, FRONT + 1.8), innerMat);
     inner.name = 'peritoneum_visceral';
+    inner.renderOrder = 2; outer.renderOrder = 3;
 
-    // Vùng ma sát phía dưới bên phải sườn (nơi đau xóc hông)
+    // Vùng ma sát: mảnh vỏ giữa hai lớp, phía phải cơ thể (−x), ngang dưới bờ sườn
     const fricCol = new THREE.Color(spec.friction_color || '#ff3b2f');
     const fricMat = new THREE.MeshBasicMaterial({
-      color: fricCol,
-      transparent: true,
-      opacity: isFocus ? 0.25 : 0.08,
-      side: THREE.DoubleSide,
-      depthWrite: false,
+      color: fricCol, transparent: true, opacity: isFocus ? 0.25 : 0.08, side: THREE.DoubleSide,
+      depthWrite: false, blending: THREE.AdditiveBlending,
     });
-    const fricPatch = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), fricMat);
-    fricPatch.scale.set(0.95, 1.35, 0.38);
-    fricPatch.position.set(-sz[0] * 0.36, sz[1] * 0.16, sz[2] * 0.28);
-    g.add(outer, inner, fricPatch);
+    // đốm mềm (alpha hướng tâm) thay mảng vuông cứng: UV của mảnh cầu chạy 0..1 trong vùng mảnh
+    if (typeof document !== 'undefined') {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+      const c2 = cv.getContext('2d'), gr = c2.createRadialGradient(32, 32, 2, 32, 32, 31);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#a0a0a0'); gr.addColorStop(1, '#000000');
+      c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64);
+      fricMat.alphaMap = new THREE.CanvasTexture(cv);
+    }
+    const fricPatch = new THREE.Mesh(shell(0.975, 0.85, 1.75, FRONT - 1.6, FRONT - 0.35, 24), fricMat);
+    fricPatch.renderOrder = 4;
+    g.add(inner, outer, fricPatch);
     refs.outer = outer;
     refs.inner = inner;
     refs.frictionPatch = fricPatch;
+    refs.frictionShell = true;
     refs.baseColor = new THREE.Color(spec.color || '#d4889a');
     refs.frictionColor = fricCol;
   } else if (shape === 'muscle_grid') {
@@ -530,7 +548,12 @@ export function makeBodyProp(ctx, p = {}) {
         const fp = built.peritoneum.refs.frictionPatch;
         const glow = Math.min(1, 0.22 + u * 0.72 + Math.abs(ph) * 0.18);
         fp.material.opacity = built.peritoneum.isFocus ? glow : glow * 0.35;
-        fp.scale.setScalar(0.85 + glow * 0.38);
+        if (built.peritoneum.refs.frictionShell) {
+          // WP-2: mảnh ma sát nằm trên mặt màng → không phình to (sẽ lòi khỏi thân); thay vào đó hai lớp màng ửng đỏ dần
+          const r = built.peritoneum.refs, k = built.peritoneum.isFocus ? 0.75 * Math.max(0, glow - 0.2) : 0.15 * glow;
+          r.outer.material.color.copy(r.baseColor).lerp(r.frictionColor, k);
+          r.inner.material.color.copy(r.baseColor).lerp(r.frictionColor, k * 0.8);
+        } else fp.scale.setScalar(0.85 + glow * 0.38);
       }
     }
   };

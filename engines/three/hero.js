@@ -1,14 +1,15 @@
 // Vòng 28 (WP-1) — Thư viện vật HERO dựng thủ tục chi tiết cao cho cận cảnh macro (engine three.js).
 // 5 hình học dùng chung: strand (sợi thon cong đầu tròn, instanced ≥ 2000), lathe (tròn xoay từ profile),
 // pattern (lặp theo chu vi/lưới), bevel (bo cạnh tránh cạnh sắc "đồ hoạ lập trình"), wear (mòn/bẩn tất định).
-// 9 vật hero: tire, bolt, coin, phone, bulb, ice_cube, water_drop, muscle_fiber, bone_section.
+// 12 vật hero: tire, bolt, coin, phone, bulb, ice_cube, water_drop, muscle_fiber, bone_section, finger,
+// subpixel_grid, food_block.
 // Mỗi vật hỗ trợ detail: "far" | "mid" | "macro" và vai màu "hot" | "cold" | "ink" | hex, 100% tất định.
 
 import { getMaterial, hsh, resolveRoleColor } from './materials.js';
 
 export const HERO_NAMES = [
   'tire', 'bolt', 'coin', 'phone', 'bulb',
-  'ice_cube', 'water_drop', 'muscle_fiber', 'bone_section',
+  'ice_cube', 'water_drop', 'muscle_fiber', 'bone_section', 'finger', 'subpixel_grid', 'food_block',
 ];
 export const DETAIL_LEVELS = ['far', 'mid', 'macro'];
 
@@ -1178,6 +1179,229 @@ export function bone_section(ctx, p = {}) {
   };
 }
 
+/**
+ * 10. `finger` — Ngón tay macro dựng đứng (đầu ngón +y, đệm ngón hướng +z về máy), cỡ thật ~9 cm từ khớp đốt bàn.
+ *   lathe có phình ở khớp + nếp gấp khớp ở mặt đệm, móng tay bóng (mặt lưng −z), phần lòng bàn tay phía dưới,
+ *   `neighbors: true` thêm 2 ngón bên cạnh. Kênh keyable (set):
+ *   wrinkle 0..1 — nếp nhăn do nước: rãnh dọc ở đệm đầu ngón, đệm xẹp nhẹ, da tái;
+ *   xray 0..1    — da trong suốt dần, lộ xương đốt ngón + bao khớp đốt bàn–ngón (MCP) có dịch khớp;
+ *   gap 0..1     — kéo tách khớp MCP (phóng đại tới ~4 mm để thấy được);
+ *   bubble 0..1  — bọt khí hình thành trong dịch khớp khi áp suất tụt (Kawchuk 2015: tiếng "rắc" = bọt hình thành).
+ */
+export function finger(ctx, p = {}) {
+  const { THREE } = ctx;
+  const g = ctx.group(ctx.world);
+  const seed = p.seed ?? 17;
+  const R = 0.0098;
+  const skinCol = p.skin || p.color || '#c48b72';
+  const skinMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(skinCol), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45,
+    sheen: 0.6, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ffc9b0'), transparent: false,
+  });
+  const baseSkin = skinMat.color.clone();
+  const nailMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#e9c3b8'), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08,
+  });
+  const boneMat = getMaterial(ctx, 'bone_ivory', { seed });
+  const fluidMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#7fc4ff'), roughness: 0.1, transparent: true, opacity: 0.38, depthWrite: false,
+    emissive: new THREE.Color('#2f6fae'), emissiveIntensity: 0.25,
+  });
+  const gasMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#ffffff'), roughness: 0.05, transparent: true, opacity: 0.85,
+    emissive: new THREE.Color('#dff1ff'), emissiveIntensity: 0.9, clearcoat: 1,
+  });
+
+  // ---- một ngón: lathe dọc trục y, dẹt nhẹ theo z (ngón thật không tròn đều) ----
+  const prof = [
+    [R * 1.0, -0.012], [R * 1.06, 0.0], [R * 1.0, 0.012], [R * 0.94, 0.03], [R * 0.99, 0.044],
+    [R * 0.92, 0.056], [R * 0.87, 0.067], [R * 0.9, 0.074], [R * 0.84, 0.081], [R * 0.64, 0.0865],
+    [R * 0.32, 0.0889], [R * 0.02, 0.0894],
+  ];
+  const buildDigit = (k, s, withDetail) => {
+    const dg = new THREE.Group();
+    const geo = lathe(ctx, prof.map(([r, y]) => [r * s, y * k]), { detail: withDetail ? 'macro' : 'mid' });
+    geo.scale(1, 1, 0.86);
+    // nếp gấp khớp ở mặt đệm (+z): 2 rãnh mảnh tại khớp giữa và khớp xa — luôn có, cho ngón "thật"
+    const pos = geo.attributes.position, nrm = geo.attributes.normal;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i), nz = nrm.getZ(i);
+      if (nz <= 0.15) continue;
+      let d = 0;
+      for (const cy of [0.0425 * k, 0.0465 * k, 0.0675 * k]) d += Math.exp(-(((y - cy) / 0.0009) ** 2));
+      const w = 0.00045 * Math.min(1, d) * nz;
+      pos.setXYZ(i, pos.getX(i) - nrm.getX(i) * w, y - nrm.getY(i) * w, pos.getZ(i) - nz * w);
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, skinMat); mesh.castShadow = true; mesh.receiveShadow = true; dg.add(mesh);
+    // móng tay: vỏ lathe mỏng phủ mặt lưng (−z) phần đầu ngón
+    const nailProf = prof.filter(([, y]) => y >= 0.066 && y <= 0.0875).map(([r, y]) => [r * s * 1.045, y * k]);
+    const nail = new THREE.Mesh(lathe(ctx, nailProf, { detail: 'mid', phiStart: Math.PI * 0.72, phiLength: Math.PI * 0.56 }), nailMat);
+    nail.scale.set(1, 1, 0.86); dg.add(nail);
+    return { dg, geo, mesh };
+  };
+
+  const lift = new THREE.Group(); g.add(lift);                 // phần ngón bị kéo khi `gap`
+  const main = buildDigit(1, 1, true); lift.add(main.dg);
+  if (p.neighbors) {
+    [[-0.021, 0.93, 0.95, -0.05], [0.021, 0.9, 0.93, 0.06]].forEach(([x, k, s, rz]) => {
+      const n = buildDigit(k, s, false); n.dg.position.set(x, -0.002, -0.002); n.dg.rotation.z = rz; g.add(n.dg);
+    });
+  }
+  // lòng bàn tay phía dưới (máy cận thường cắt khỏi khung; đủ để ngón không "mọc từ hư không")
+  const palmGeo = new THREE.SphereGeometry(1, 40, 24); palmGeo.scale(0.05, 0.1, 0.017);
+  const palm = new THREE.Mesh(palmGeo, skinMat); palm.position.set(0, -0.094, -0.002); palm.castShadow = true; g.add(palm);
+
+  // ---- bên trong (xray): xương đốt ngón + đầu xương bàn + bao khớp MCP + bọt khí ----
+  const inner = new THREE.Group(); inner.visible = false; g.add(inner);
+  const boneSeg = (y0, y1, r0, r1) => {
+    const b = new THREE.Mesh(lathe(ctx, [[r0 * 0.8, y0], [r0, y0 + 0.002], [r1 * 0.85, (y0 + y1) / 2], [r1, y1 - 0.002], [r1 * 0.8, y1]], { detail: 'mid' }), boneMat);
+    return b;
+  };
+  const phal = new THREE.Group(); lift.add(phal); phal.visible = false;
+  phal.add(boneSeg(0.0035, 0.041, 0.0052, 0.0044), boneSeg(0.0465, 0.066, 0.0042, 0.0036), boneSeg(0.0705, 0.084, 0.0034, 0.0022));
+  const meta = new THREE.Mesh(lathe(ctx, [[0.0045, -0.05], [0.0047, -0.02], [0.0058, -0.006], [0.0042, -0.0012], [0.0001, -0.0006]], { detail: 'mid' }), boneMat);
+  inner.add(meta);
+  const capsule = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), fluidMat); inner.add(capsule);
+  const gas = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), gasMat); gas.visible = false; inner.add(gas);
+
+  const S = { wrinkle: 0, xray: 0, gap: 0, bubble: 0 };
+  const geoBase = Float32Array.from(main.geo.attributes.position.array);
+  const nrmBase = Float32Array.from(main.geo.attributes.normal.array);
+  const applyWrinkle = () => {
+    const W = clamp(S.wrinkle), a = main.geo.attributes.position.array;
+    for (let i = 0; i < a.length / 3; i++) {
+      const bx = geoBase[i * 3], by = geoBase[i * 3 + 1], bz = geoBase[i * 3 + 2];
+      const nx = nrmBase[i * 3], ny = nrmBase[i * 3 + 1], nz = nrmBase[i * 3 + 2];
+      let d = 0;
+      if (W > 0 && by > 0.044) {
+        const padw = Math.max(0, nz) ** 0.6 * 0.85 + 0.15;
+        const reach = by > 0.066 ? 1 : 0.45 * (by - 0.044) / 0.022;          // đầu ngón nhăn nhất, đốt giữa nhẹ
+        const ridge = 0.5 + 0.5 * Math.sin((bx / R) * 8.5 + 0.7 * Math.sin(by * 700 + seed) + seed);
+        d = -W * R * (0.03 + 0.075 * padw * reach * ridge ** 2.2);
+      }
+      a[i * 3] = bx + nx * d; a[i * 3 + 1] = by + ny * d; a[i * 3 + 2] = bz + nz * d;
+    }
+    main.geo.attributes.position.needsUpdate = true; main.geo.computeVertexNormals();
+    skinMat.color.copy(baseSkin).lerp(new THREE.Color('#dcb5a8'), 0.4 * W);
+  };
+  const applyInside = () => {
+    const X = clamp(S.xray), G = clamp(S.gap), B = clamp(S.bubble);
+    skinMat.transparent = X > 0.01; skinMat.opacity = 1 - 0.8 * X; skinMat.depthWrite = X < 0.5;
+    inner.visible = X > 0.02; phal.visible = X > 0.02;
+    lift.position.y = 0.004 * G;
+    const gapY = 0.004 * G;
+    capsule.position.set(0, 0.0012 + gapY / 2, 0); capsule.scale.set(0.0072, 0.0058 + gapY / 2, 0.0066);
+    gas.visible = B > 0.01;
+    const gr = 0.0032 * B; gas.position.set(0, 0.0012 + gapY / 2, 0.0004); gas.scale.set(gr, gr * 0.8, gr * 0.9);
+  };
+  if (p.wrinkle) { S.wrinkle = p.wrinkle; applyWrinkle(); }
+  ['xray', 'gap', 'bubble'].forEach((k) => { if (p[k] !== undefined) S[k] = p[k]; });
+  applyInside();
+  return {
+    g,
+    set: {
+      wrinkle: (v) => { if (Math.abs(v - S.wrinkle) > 1e-4) { S.wrinkle = v; applyWrinkle(); } },
+      xray: (v) => { S.xray = v; applyInside(); },
+      gap: (v) => { S.gap = v; applyInside(); },
+      bubble: (v) => { S.bubble = v; applyInside(); },
+    },
+  };
+}
+
+/**
+ * 11. `subpixel_grid` — Mặt màn hình LCD/OLED soi macro: lưới điểm ảnh, mỗi điểm = 3 vạch R | G | B phát sáng.
+ *   cols × rows điểm ảnh (mặc định 9 × 15), pitch (m). Kênh keyable: r, g, b 0..1 = độ sáng từng loại vạch
+ *   (vàng = r 1, g 1, b 0). Vạch tắt vẫn thấy mờ (tối 8%) để người xem biết NÓ CÓ Ở ĐÓ nhưng không sáng.
+ */
+export function subpixel_grid(ctx, p = {}) {
+  const { THREE } = ctx;
+  const g = ctx.group(ctx.world);
+  const cols = Math.max(1, Math.round(p.cols ?? 9)), rows = Math.max(1, Math.round(p.rows ?? 15));
+  const pitch = p.pitch ?? 0.03;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(cols * pitch + pitch * 0.4, rows * pitch + pitch * 0.4, pitch * 0.2),
+    new THREE.MeshStandardMaterial({ color: '#050608', roughness: 0.55, metalness: 0.2 }));
+  back.position.z = -pitch * 0.12; g.add(back);
+  const bar = new THREE.BoxGeometry(pitch * 0.24, pitch * 0.78, pitch * 0.06);
+  const base = [new THREE.Color('#ff2a1f'), new THREE.Color('#2bff4a'), new THREE.Color('#2f5bff')];
+  const chans = base.map((col, ci) => {
+    const mat = new THREE.MeshBasicMaterial({ color: col.clone(), toneMapped: false });
+    const im = new THREE.InstancedMesh(bar, mat, cols * rows);
+    const m4 = new THREE.Matrix4();
+    let i = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      m4.makeTranslation((c - (cols - 1) / 2) * pitch + (ci - 1) * pitch * 0.31, (r - (rows - 1) / 2) * pitch, 0);
+      im.setMatrixAt(i++, m4);
+    }
+    im.instanceMatrix.needsUpdate = true; g.add(im);
+    return { mat, col };
+  });
+  const S = [1, 1, 1];
+  const apply = () => chans.forEach((ch, i) => ch.mat.color.copy(ch.col).multiplyScalar(0.08 + 0.92 * clamp(S[i]) * (p.gain ?? 1.6)));
+  ['r', 'g', 'b'].forEach((k, i) => { if (p[k] !== undefined) S[i] = Number(p[k]); });
+  apply();
+  return {
+    g,
+    set: {
+      r: (v) => { S[0] = v; apply(); },
+      g: (v) => { S[1] = v; apply(); },
+      b: (v) => { S[2] = v; apply(); },
+    },
+  };
+}
+
+/**
+ * 12. `food_block` — Khối thức ăn cắt đôi (mặt cắt hướng +z về máy), cỡ mặc định 18 × 12 × 16 cm (khối đồ ăn đông lạnh lớn — đủ dày để còn lõi lạnh).
+ *   Mặt cắt tô màu theo độ sâu tính từ bề mặt: lớp vỏ dày `shell_in` inch (mặc định 1.25) nóng cam, lõi xanh lạnh.
+ *   Kênh keyable: heat 0..1 — lớp vỏ nóng dần (vi sóng chỉ vào ~1–1,5 inch); conduct 0..1 — nhiệt lan dần vào lõi
+ *   (dẫn nhiệt), 1 = chín đều. Vỏ ngoài + mặt dưới màu thức ăn (`color`), mặt cắt đọc nhiệt.
+ */
+export function food_block(ctx, p = {}) {
+  const { THREE } = ctx;
+  const g = ctx.group(ctx.world);
+  const [W, H, D] = p.size || [0.18, 0.12, 0.16];
+  const shell = (p.shell_in ?? 1.25) * 0.0254;
+  const crust = new THREE.Color(p.color || '#6e4127');
+  const cold = new THREE.Color(p.cold || '#5d8fc9'), raw = new THREE.Color(p.raw || '#c9a27c');
+  const hot = new THREE.Color(p.hot || '#ff7a1f');
+  const bodyMat = new THREE.MeshStandardMaterial({ color: crust, roughness: 0.78 });
+  const half = new THREE.Mesh(new THREE.BoxGeometry(W, H, D / 2, 1, 1, 1), bodyMat);
+  half.position.z = -D / 4; half.castShadow = true; half.receiveShadow = true; g.add(half);
+  // mặt cắt: lưới mịn, màu đỉnh theo khoảng cách tới mép (x, y) — đáy nằm trên đĩa nên mép dưới cũng tính
+  const N = 48;
+  const faceGeo = new THREE.PlaneGeometry(W * 0.998, H * 0.998, N, Math.round(N * H / W));
+  const cols = new Float32Array(faceGeo.attributes.position.count * 3);
+  faceGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  const faceMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62 });
+  const face = new THREE.Mesh(faceGeo, faceMat); face.position.z = 0.0005; g.add(face);
+  const S = { heat: 0, conduct: 0 };
+  const c = new THREE.Color();
+  const apply = () => {
+    const pos = faceGeo.attributes.position, Hh = clamp(S.heat), Cc = clamp(S.conduct);
+    const maxDepth = Math.min(W, H) / 2;
+    const front = shell + (maxDepth - shell + 0.004) * Cc;          // biên nóng lan vào trong theo `conduct`
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const depth = Math.min(W / 2 - Math.abs(x), H / 2 - Math.abs(y));
+      const t = Hh * (1 - THREE.MathUtils.smoothstep(depth, front - 0.006, front + 0.006));
+      c.copy(cold).lerp(raw, Math.min(1, Cc * 0.6)).lerp(hot, t);
+      const grain = 0.94 + 0.12 * hsh(i, 41);                       // vân hạt thức ăn, tất định
+      cols[i * 3] = c.r * grain; cols[i * 3 + 1] = c.g * grain; cols[i * 3 + 2] = c.b * grain;
+    }
+    faceGeo.attributes.color.needsUpdate = true;
+  };
+  if (p.heat !== undefined) S.heat = p.heat;
+  if (p.conduct !== undefined) S.conduct = p.conduct;
+  apply();
+  return {
+    g,
+    set: {
+      heat: (v) => { S.heat = v; apply(); },
+      conduct: (v) => { S.conduct = v; apply(); },
+    },
+  };
+}
+
 export const HEROES = {
   tire,
   bolt,
@@ -1188,4 +1412,7 @@ export const HEROES = {
   water_drop,
   muscle_fiber,
   bone_section,
+  finger,
+  subpixel_grid,
+  food_block,
 };
