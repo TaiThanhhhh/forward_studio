@@ -24,6 +24,8 @@ function organMat(ctx, spec, isFocus, hasFocus) {
   const { THREE } = ctx;
   const col = new THREE.Color(spec.color || '#d87a7a');
   const accent = new THREE.Color((ctx.world && ctx.world.accent) || '#F2A33A');
+  // R19: `focus_tint` 0..1 (prop body) — 1 = như cũ (focus ám màu accent); 0 = giữ màu thật của cơ quan (tim đỏ)
+  const ft = Math.max(0, Math.min(1, spec.focus_tint ?? 1));
   let opacity = spec.opacity ?? 0.9;
   if (hasFocus && !isFocus) opacity = Math.min(opacity, 0.34);
   if (isFocus) opacity = Math.max(opacity, 0.92);
@@ -45,7 +47,7 @@ function organMat(ctx, spec, isFocus, hasFocus) {
   }
   if (!m) {
     m = new THREE.MeshPhysicalMaterial({
-      color: isFocus ? col.clone().lerp(accent, 0.22) : col,
+      color: isFocus ? col.clone().lerp(accent, 0.22 * ft) : col,
       roughness: spec.material === 'bone' ? 0.55 : spec.material === 'translucent_membrane' ? 0.22 : 0.34,
       metalness: 0.02,
       clearcoat: spec.material === 'bone' ? 0.12 : 0.45,
@@ -56,13 +58,13 @@ function organMat(ctx, spec, isFocus, hasFocus) {
       side: spec.material === 'translucent_membrane' ? THREE.DoubleSide : THREE.FrontSide,
     });
   } else {
-    m.color = isFocus ? col.clone().lerp(accent, 0.22) : col;
+    m.color = isFocus ? col.clone().lerp(accent, 0.22 * ft) : col;
     m.transparent = transparent;
     m.opacity = opacity;
     m.depthWrite = !transparent || opacity > 0.75;
   }
   if (isFocus) {
-    m.emissive = accent.clone().lerp(col, 0.35);
+    m.emissive = accent.clone().lerp(col, 0.35 + 0.65 * (1 - ft));
     m.emissiveIntensity = 0.38;
   } else if (hasFocus) {
     m.emissive = new THREE.Color(0x000000);
@@ -158,6 +160,119 @@ function buildTorsoShell(ctx, torso, cut, skinColor, bodyBright) {
   return grp;
 }
 
+
+// Vòng 3 tuần 27 (story_film) — reviewer: "stomach + chi tiết cơ quan nội tạng bên trong tôi muốn chi tiết hơn nữa".
+// Ống bán kính thay đổi theo đường cong (dạ dày chữ J, tá tràng, đại tràng có múi) dựng tay theo khung Frenet.
+function varTube(THREE, pts, rOf, seg = 64, rad = 18) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((q) => (q.isVector3 ? q : new THREE.Vector3(...q))));
+  const fr = curve.computeFrenetFrames(seg, false), pos = [], idx = [];
+  for (let i = 0; i <= seg; i++) {
+    const u = i / seg, P = curve.getPointAt(u), N = fr.normals[i], B = fr.binormals[i], r = rOf(u);
+    for (let j = 0; j <= rad; j++) {
+      const a = (j / rad) * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a);
+      pos.push(P.x + r * (cs * N.x + sn * B.x), P.y + r * (cs * N.y + sn * B.y), P.z + r * (cs * N.z + sn * B.z));
+    }
+  }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < rad; j++) {
+    const a = i * (rad + 1) + j, b = a + rad + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  return { geo, curve, frames: fr };
+}
+const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function lerpProfile(prof, u) {                       // prof = [[u, v], …] tăng dần → nội suy mượt
+  for (let i = 0; i < prof.length - 1; i++) {
+    const [u0, v0] = prof[i], [u1, v1] = prof[i + 1];
+    if (u <= u1) return v0 + (v1 - v0) * smoothstep(0, 1, (u - u0) / Math.max(1e-6, u1 - u0));
+  }
+  return prof[prof.length - 1][1];
+}
+
+function buildOrganDetailed(ctx, name, shape, spec, mat, sz, g, refs, isFocus) {
+  const { THREE } = ctx;
+  const tint = (hex, op) => { const m2 = mat.clone(); m2.color = new THREE.Color(hex); if (op !== undefined) { m2.opacity = op; m2.transparent = op < 0.98; } return m2; };
+  const tube = (pts, r, m, seg = 24) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), seg, r, 8, false), m);
+  if (shape === 'sac_liquid') {
+    // dạ dày chữ J: thực quản → tâm vị → đáy vị phồng (trên, phải màn hình) → thân vị → hang vị hẹp → môn vị → tá tràng chữ C
+    const k = sz[0] / 0.12;
+    const P = [[0.004, 0.058], [0.03, 0.066], [0.05, 0.03], [0.046, -0.014], [0.026, -0.048], [-0.004, -0.058], [-0.03, -0.046], [-0.042, -0.026]]
+      .map(([x, y], i) => [x * k, y * k, (0.004 + 0.006 * Math.sin(i * 0.8)) * k]);
+    const rProf = [[0, 0.016], [0.12, 0.036], [0.3, 0.038], [0.55, 0.033], [0.75, 0.025], [0.92, 0.015], [1, 0.011]];
+    const body = varTube(THREE, P, (u) => lerpProfile(rProf, u) * k, 72, 22);
+    const sac = new THREE.Mesh(body.geo, mat);
+    const capA = new THREE.Mesh(new THREE.SphereGeometry(0.016 * k, 14, 10), mat); capA.position.copy(body.curve.getPointAt(0));
+    g.add(sac, capA);
+    const eso = tube([[0.004 * k, 0.058 * k, 0.004 * k], [0.0, 0.085 * k, 0.0], [-0.004 * k, 0.13 * k, -0.006 * k]], 0.0085 * k, tint('#e7a7a0'), 16);
+    const duo = varTube(THREE, [[-0.042 * k, -0.026 * k, 0.008 * k], [-0.058 * k, -0.034 * k, 0.004 * k], [-0.064 * k, -0.06 * k, 0.0], [-0.05 * k, -0.082 * k, -0.004 * k], [-0.026 * k, -0.084 * k, -0.006 * k]],
+      (u) => (0.011 - 0.002 * u) * k, 32, 12);
+    g.add(eso, new THREE.Mesh(duo.geo, tint('#e3a089')));
+    // nếp niêm mạc (rugae) chạy dọc mặt trong — thấy qua thành dạ dày trong
+    const rug = tint('#b8485a', 0.45);
+    for (const a of [-0.6, 0.5, 2.5]) {
+      const rp = [];
+      for (let i = 0; i <= 18; i++) {
+        const u = 0.1 + (i / 18) * 0.78, Pc = body.curve.getPointAt(u), fi = Math.round(u * 72), N = body.frames.normals[fi], B = body.frames.binormals[fi];
+        const r = lerpProfile(rProf, u) * k * 0.62, aa = a + Math.sin(u * 14 + a) * 0.12;
+        rp.push(new THREE.Vector3(Pc.x + r * (Math.cos(aa) * N.x + Math.sin(aa) * B.x), Pc.y + r * (Math.cos(aa) * N.y + Math.sin(aa) * B.y), Pc.z + r * (Math.cos(aa) * N.z + Math.sin(aa) * B.z)));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 36, 0.0016 * k, 6, false), rug));
+    }
+    // mạch máu bờ cong lớn (ngoài, đỏ + xanh) và bờ cong nhỏ (trong), có nhánh ôm thành dạ dày
+    const red = tint('#d0283a', 0.95), blue = tint('#4058c8', 0.9);
+    const along = (side, off, m, r) => {
+      const vp = [];
+      for (let i = 0; i <= 20; i++) {
+        const u = 0.08 + (i / 20) * 0.86, Pc = body.curve.getPointAt(u), fi = Math.round(u * 72), N = body.frames.normals[fi];
+        const rr = lerpProfile(rProf, u) * k * (1.03 + off);
+        vp.push(new THREE.Vector3(Pc.x - side * N.x * rr, Pc.y - side * N.y * rr, Pc.z - side * N.z * rr + 0.004 * k));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(vp), 40, r, 6, false), m));
+      return vp;
+    };
+    const gc = along(1, 0, red, 0.0019 * k); along(1, 0.08, blue, 0.0016 * k); along(-1, 0, red, 0.0015 * k);
+    for (let i = 2; i < gc.length - 2; i += 3) {
+      const a0 = gc[i], ctr = body.curve.getPointAt(0.08 + (i / 20) * 0.86), dir = new THREE.Vector3().subVectors(ctr, a0).normalize();
+      const mid = a0.clone().addScaledVector(dir, 0.012 * k).add(new THREE.Vector3(0, 0, 0.016 * k));
+      const end = a0.clone().addScaledVector(dir, 0.03 * k).add(new THREE.Vector3(0, 0, 0.02 * k));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a0, mid, end]), 8, 0.0011 * k, 5, false), red));
+    }
+    return true;
+  }
+  if (shape === 'coiled_tube') {
+    // ruột non cuộn dày ở giữa + khung đại tràng có múi (haustra) bao quanh: lên – ngang – xuống
+    const small = tint(spec.color || '#d89588'), colon = tint('#c98b6a');
+    const pts = [];
+    let x = 0, y = sz[1] * 0.18, z = 0;
+    for (let i = 0; i < 90; i++) {
+      const a = i * 0.9, rr = sz[0] * 0.2 * (0.55 + 0.45 * Math.sin(i * 0.23));
+      x = Math.cos(a) * rr; z = Math.sin(a * 0.7) * sz[2] * 0.18; y = sz[1] * 0.22 - (i / 89) * sz[1] * 0.5 + Math.sin(a) * 0.012;
+      pts.push(new THREE.Vector3(x, y, z));
+    }
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 360, 0.0105, 10, false), small));
+    const W = sz[0] * 0.48, H = sz[1] * 0.42;
+    const cp = [[-W, -H, 0.0], [-W * 1.02, 0, 0.01], [-W * 0.92, H * 0.95, 0.02], [0, H * 1.08, 0.03], [W * 0.92, H * 0.95, 0.02], [W * 1.02, 0, 0.01], [W * 0.9, -H * 0.9, 0.0], [W * 0.5, -H * 1.15, -0.01]];
+    const col = varTube(THREE, cp, (u) => 0.019 * (0.86 + 0.14 * Math.abs(Math.sin(u * Math.PI * 26))), 220, 14);
+    g.add(new THREE.Mesh(col.geo, colon));
+    return true;
+  }
+  if (shape === 'liver_wedge') {
+    // gan: thuỳ phải lớn (trái màn hình) + thuỳ trái mỏng vắt qua, dây chằng liềm, túi mật xanh dưới bờ
+    const rl = new THREE.SphereGeometry(1, 28, 20); rl.scale(sz[0] * 0.38, sz[1] * 0.5, sz[2] * 0.5);
+    const right = new THREE.Mesh(rl, mat); right.position.set(-sz[0] * 0.12, 0, 0); right.rotation.z = -0.2;
+    const ll = new THREE.SphereGeometry(1, 24, 16); ll.scale(sz[0] * 0.32, sz[1] * 0.26, sz[2] * 0.36);
+    const left = new THREE.Mesh(ll, mat); left.position.set(sz[0] * 0.26, sz[1] * 0.12, 0.004); left.rotation.z = -0.35;
+    const gb = new THREE.SphereGeometry(1, 16, 12); gb.scale(0.012, 0.024, 0.012);
+    const gall = new THREE.Mesh(gb, tint('#4f9a4a', 0.95)); gall.position.set(-sz[0] * 0.02, -sz[1] * 0.38, sz[2] * 0.26); gall.rotation.z = 0.5;
+    const lig = tube([[sz[0] * 0.06, sz[1] * 0.42, sz[2] * 0.2], [sz[0] * 0.07, 0, sz[2] * 0.3], [sz[0] * 0.05, -sz[1] * 0.3, sz[2] * 0.24]], 0.0016, tint('#f2d7c0'), 12);
+    g.add(right, left, gall, lig);
+    return true;
+  }
+  return false;
+}
+
 function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
   const { THREE } = ctx;
   const g = new THREE.Group();
@@ -168,8 +283,12 @@ function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
   const mat = organMat(ctx, spec, isFocus, hasFocus);
   const refs = {};
   const shape = String(spec.shape || 'ellipsoid').toLowerCase();
+  const DETAILED = Boolean(ctx.job && (ctx.job.story_film || (ctx.job.params && ctx.job.params.story_film)));
+  const detailedDone = DETAILED && ['coiled_tube', 'liver_wedge'].includes(shape) && buildOrganDetailed(ctx, name, shape, spec, mat, sz, g, refs, isFocus);
 
-  if (shape === 'lungs_lobes') {
+  if (detailedDone) {
+    // vòng 3 tuần 27: đã dựng bản chi tiết (ruột, gan)
+  } else if (shape === 'lungs_lobes') {
     // Hai thuỳ phổi hữu cơ + khí quản & phế quản (không còn 2 khối elip trơn)
     const lobeProf = [
       [0.002, -0.11],
@@ -254,14 +373,17 @@ function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
       new THREE.Vector3(0.010, -0.055, 0.004),
       new THREE.Vector3(-0.036, -0.042, 0),
     ];
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const sacGeo = new THREE.TubeGeometry(curve, 24, sz[0] * 0.34, 16, false);
-    const sac = new THREE.Mesh(sacGeo, mat);
-    const cap1 = new THREE.Mesh(new THREE.SphereGeometry(sz[0] * 0.34, 14, 12), mat);
-    cap1.position.copy(pts[0]);
-    const cap2 = new THREE.Mesh(new THREE.SphereGeometry(sz[0] * 0.26, 14, 12), mat);
-    cap2.position.copy(pts[pts.length - 1]);
-    g.add(sac, cap1, cap2);
+    if (DETAILED) buildOrganDetailed(ctx, name, shape, spec, mat, sz, g, refs, isFocus);
+    else {
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const sacGeo = new THREE.TubeGeometry(curve, 24, sz[0] * 0.34, 16, false);
+      const sac = new THREE.Mesh(sacGeo, mat);
+      const cap1 = new THREE.Mesh(new THREE.SphereGeometry(sz[0] * 0.34, 14, 12), mat);
+      cap1.position.copy(pts[0]);
+      const cap2 = new THREE.Mesh(new THREE.SphereGeometry(sz[0] * 0.26, 14, 12), mat);
+      cap2.position.copy(pts[pts.length - 1]);
+      g.add(sac, cap1, cap2);
+    }
 
     // Mực chất lỏng bên trong túi dạ dày
     const liqCol = new THREE.Color(spec.liquid_color || '#4ab7e8');
@@ -278,37 +400,60 @@ function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
     const liqPivot = new THREE.Group();
     liqPivot.name = 'stomach_liquid';
     const level = Math.max(0.15, Math.min(0.85, Number(spec.liquid_level ?? 0.52)));
-    const liqGeo = new THREE.SphereGeometry(sz[0] * 0.31, 18, 14, 0, Math.PI * 2, Math.PI * (1 - level), Math.PI * level);
+    const liqR = sz[0] * (DETAILED ? 0.27 : 0.31);
+    const liqGeo = new THREE.SphereGeometry(liqR, 18, 14, 0, Math.PI * 2, Math.PI * (1 - level), Math.PI * level);
     liqGeo.scale(1.15, 0.92, 0.86);
     const liqMesh = new THREE.Mesh(liqGeo, liqMat);
-    liqMesh.position.set(0.008, -0.018, 0.004);
-    const surfR = sz[0] * 0.31 * Math.sin(Math.PI * (1 - level)) * 1.12;
+    const liqC = DETAILED ? [0.03 * sz[0] / 0.12, -0.018, 0.006] : [0.008, -0.018, 0.004];
+    liqMesh.position.set(...liqC);
+    const surfR = liqR * Math.sin(Math.PI * (1 - level)) * 1.12;
     const surf = new THREE.Mesh(new THREE.CircleGeometry(Math.max(0.015, surfR), 20), liqMat);
     surf.rotation.x = -Math.PI / 2;
-    surf.position.set(0.008, -0.018 + sz[0] * 0.31 * Math.cos(Math.PI * (1 - level)) * 0.92, 0.004);
+    surf.position.set(liqC[0], liqC[1] + liqR * Math.cos(Math.PI * (1 - level)) * 0.92, liqC[2]);
     liqPivot.add(liqMesh, surf);
     g.add(liqPivot);
     refs.liquid = liqPivot;
   } else if (shape === 'heart_chambers') {
-    const hProf = [
-      [0.003, -0.058],
-      [0.032, -0.025],
-      [0.048, 0.018],
-      [0.042, 0.048],
-      [0.012, 0.058],
-    ];
-    const hGeo = HERO.lathe(ctx, hProf, { detail: 'mid', smooth: true });
-    hGeo.scale(1.0, 1.0, 0.82);
-    const body = new THREE.Mesh(hGeo, mat);
-    body.rotation.z = 0.28;
-    const aortaCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.005, 0.04, 0),
-      new THREE.Vector3(-0.012, 0.072, -0.005),
-      new THREE.Vector3(0.018, 0.075, -0.012),
-      new THREE.Vector3(0.022, 0.04, -0.02),
-    ]);
-    const aorta = new THREE.Mesh(new THREE.TubeGeometry(aortaCurve, 14, 0.010, 10, false), mat);
-    g.add(body, aorta);
+    // Vòng 2 tuần 27: tim giải phẫu nhận ra được (reviewer: "vật phải nhận ra ngay") — bản cũ (lathe + 1 ống) trông như
+    // quả tạ ấm. Khối thất hình nón lệch, mỏm chúc xuống-trái (bên phải màn hình), rãnh liên thất có mạch vành, hai tâm
+    // nhĩ, cung động mạch chủ đỏ + 3 nhánh, thân động mạch phổi, tĩnh mạch chủ trên xanh (quy ước sách giáo khoa).
+    const vg = new THREE.SphereGeometry(1, 40, 30);
+    const vp = vg.attributes.position;
+    for (let i = 0; i < vp.count; i++) {
+      let x = vp.getX(i), y = vp.getY(i), z = vp.getZ(i);
+      const t = (y + 1) / 2;                                  // 0 mỏm … 1 đáy
+      const w = 0.22 + 0.78 * Math.pow(Math.sin(Math.min(1, t * 1.25) * Math.PI / 2), 0.8);
+      x *= w; z *= w;
+      x += (1 - t) * 0.42;                                    // mỏm lệch sang phải màn hình
+      const groove = Math.exp(-Math.pow((x - (0.12 - 0.3 * (1 - t))) / 0.09, 2)) * (z > 0 ? 0.06 : 0);
+      z -= groove;
+      vp.setXYZ(i, x * 0.046, y * 0.052 - 0.008, z * 0.038);
+    }
+    vg.computeVertexNormals();
+    const body = new THREE.Mesh(vg, mat);
+    body.rotation.z = -0.18;
+    const tint = (hex, k = 1) => {
+      const m2 = mat.clone();
+      m2.color = new THREE.Color(hex);
+      if (m2.emissive) m2.emissive = new THREE.Color(hex).multiplyScalar(0.25 * k);
+      return m2;
+    };
+    const red = tint('#c4232b'), blue = tint('#3d5fc4'), fat = tint('#e8c46a', 0.6), atr = tint('#b3343b');
+    const tube = (pts, r, m, seg = 20) => new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), seg, r, 12, false), m);
+    const cap = (q, r, m) => { const c = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), m); c.position.set(...q); return c; };
+    const ra = new THREE.Mesh(new THREE.SphereGeometry(0.021, 20, 16), atr); ra.position.set(-0.03, 0.036, 0.006);
+    ra.scale.set(1, 0.85, 0.9);
+    const la = new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 16), atr); la.position.set(0.024, 0.04, -0.014);
+    const arch = [[0.0, 0.03, 0.004], [-0.004, 0.068, 0.002], [0.012, 0.088, -0.006], [0.032, 0.082, -0.014], [0.04, 0.05, -0.022], [0.04, 0.0, -0.026]];
+    const aorta = tube(arch, 0.0105, red, 32);
+    const branches = [[0.002, 0.082], [0.014, 0.09], [0.026, 0.088]].map(([bx, by]) => tube([[bx, by - 0.004, -0.006], [bx - 0.002, by + 0.016, -0.007], [bx - 0.004, by + 0.026, -0.008]], 0.004, red, 8));
+    const pulm = tube([[0.012, 0.03, 0.02], [0.016, 0.056, 0.018], [0.02, 0.066, 0.004], [0.034, 0.064, -0.004]], 0.0085, blue, 20);
+    const svc = tube([[-0.034, 0.04, 0.0], [-0.032, 0.07, -0.002], [-0.03, 0.098, -0.004]], 0.0085, blue, 12);
+    const cor1 = tube([[0.006, 0.028, 0.033], [0.012, 0.006, 0.036], [0.022, -0.02, 0.028], [0.03, -0.044, 0.014]], 0.0022, fat, 24);
+    const cor2 = tube([[-0.006, 0.03, 0.03], [-0.028, 0.018, 0.026], [-0.036, -0.004, 0.014]], 0.002, red, 16);
+    g.add(body, ra, la, aorta, ...branches, pulm, svc, cor1, cor2,
+      cap([-0.03, 0.098, -0.004], 0.0085, blue), ...[[0.002, 0.082], [0.014, 0.09], [0.026, 0.088]].map(([bx, by]) => cap([bx - 0.004, by + 0.026, -0.008], 0.004, red)));
     refs.heart = g;
   } else if (shape === 'liver_wedge') {
     const geo = new THREE.SphereGeometry(1, 22, 16);
@@ -376,7 +521,8 @@ function buildOrganProcedural(ctx, name, spec, isFocus, hasFocus) {
     const fricCol = new THREE.Color(spec.friction_color || '#ff3b2f');
     const fricMat = new THREE.MeshBasicMaterial({
       color: fricCol, transparent: true, opacity: isFocus ? 0.25 : 0.08, side: THREE.DoubleSide,
-      depthWrite: false, blending: THREE.AdditiveBlending,
+      // cộng sáng trên da hồng gần như mất hút → khi là focus dùng hoà trộn thường (đỏ đặc dần), không focus thì cộng nhẹ
+      depthWrite: false, blending: isFocus ? THREE.NormalBlending : THREE.AdditiveBlending,
     });
     // đốm mềm (alpha hướng tâm) thay mảng vuông cứng: UV của mảnh cầu chạy 0..1 trong vùng mảnh
     if (typeof document !== 'undefined') {
@@ -470,6 +616,7 @@ export function makeBodyProp(ctx, p = {}) {
     const item = buildOrganProcedural(ctx, name, {
       ...spec,
       ...(p.liquid_level !== undefined && name === 'stomach' ? { liquid_level: p.liquid_level } : {}),
+      ...(p.focus_tint !== undefined ? { focus_tint: Number(p.focus_tint) } : {}),
     }, isFocus, hasFocus);
     inner.add(item.g);
     built[name] = { ...item, isFocus, fromBodyParts3D: false };
@@ -485,6 +632,9 @@ export function makeBodyProp(ctx, p = {}) {
   let statePose = pose;
   let stateLiquid = p.liquid_level ?? null;
 
+  // Vòng 2 tuần 27 (story_film): cả thân nảy 5,2 Hz (|sin| bước chạy) + xoay ±3° trên cận cảnh X-quang đọc thành RUNG
+  // MÁY (jitter đo 97 % ở shot tim). Chế độ êm: nhấp nhô 1 lần/sải, biên độ nhỏ, tim lub-dub nhẹ, màng bụng cọ chậm.
+  const CALM = Boolean(ctx.job && (ctx.job.story_film || (ctx.job.params && ctx.job.params.story_film)));
   const tick = (f) => {
     const t = f / fps;
     const u = Math.max(0, Math.min(1, f / Math.max(1, totalFrames - 1)));
@@ -492,12 +642,12 @@ export function makeBodyProp(ctx, p = {}) {
     // Nhịp thở: khi chạy thở nhanh & sâu hơn
     const breathFreq = isRun ? 0.85 : 0.38;
     const breath = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * breathFreq); // 0..1
-    const strideFreq = isRun ? 2.6 : 0.0;
+    const strideFreq = isRun ? (CALM ? 1.3 : 2.6) : 0.0;
     const stride = isRun ? Math.sin(t * Math.PI * 2 * strideFreq) : 0;
 
     // Thân nhấp nhô nhẹ theo nhịp chạy
-    inner.position.y = yShift + (isRun ? Math.abs(stride) * 0.022 : 0);
-    inner.rotation.y = isRun ? stride * 0.055 : 0;
+    inner.position.y = yShift + (isRun ? (CALM ? (0.5 + 0.5 * stride) * 0.005 : Math.abs(stride) * 0.022) : 0);
+    inner.rotation.y = isRun ? stride * (CALM ? 0.012 : 0.055) : 0;
 
     // 1. Phổi phồng-xẹp theo nhịp thở
     if (built.lungs && built.lungs.refs.leftLobe) {
@@ -517,8 +667,14 @@ export function makeBodyProp(ctx, p = {}) {
     // 3. Tim đập theo nhịp
     if (built.heart && built.heart.g) {
       const hr = isRun ? 2.2 : 1.15;
-      const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * hr)), 6);
-      built.heart.g.scale.setScalar(1.0 + beat * 0.075);
+      if (CALM) {                                   // lub-dub: co nhanh rồi giãn chậm, biên độ 3,5 %
+        const ph = (t * hr) % 1;
+        const lub = Math.exp(-Math.pow((ph - 0.12) / 0.07, 2)), dub = 0.55 * Math.exp(-Math.pow((ph - 0.32) / 0.07, 2));
+        built.heart.g.scale.setScalar(1.0 - 0.035 * (lub + dub));
+      } else {
+        const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * hr)), 6);
+        built.heart.g.scale.setScalar(1.0 + beat * 0.075);
+      }
     }
 
     // 4. Chất lỏng trong dạ dày sóng sánh theo nhịp bước khi pose run
@@ -540,7 +696,7 @@ export function makeBodyProp(ctx, p = {}) {
 
     // 5. Hai lớp màng bụng (peritoneum) trượt cọ ngược pha & vùng tiếp xúc đỏ dần
     if (built.peritoneum && built.peritoneum.refs.inner && built.peritoneum.refs.outer) {
-      const amp = isRun ? 0.020 : 0.008;
+      const amp = isRun ? (CALM ? 0.010 : 0.020) : 0.008;
       const ph = Math.sin(t * Math.PI * 2 * (isRun ? strideFreq : breathFreq));
       built.peritoneum.refs.inner.position.y = ph * amp;
       built.peritoneum.refs.outer.position.y = -ph * amp * 0.7;

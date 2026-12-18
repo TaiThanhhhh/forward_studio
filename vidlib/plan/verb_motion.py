@@ -109,8 +109,12 @@ def apply_verb_motion(sb):
         verbs = detect_verbs(vo)
         if not verbs:
             continue
-        v = verbs[0]
         props = p.setdefault("props", [])
+        # Lời nhắc tới nhiều động từ ("riders and runners") → động từ khớp hành động tác giả đã ghi cho nhân vật thắng
+        # (vòng 2 tuần 27: C05 "what do riders and runners have in common?" từng đặt người chạy lên lưng ngựa tự sinh).
+        authored = {str(pr.get("action") or "").lower() for pr in props
+                    if isinstance(pr, dict) and pr.get("type") == "card2d" and pr.get("action")}
+        v = next((e for e in verbs if str(e.get("action2d") or e.get("verb") or "").lower() in authored), verbs[0])
         verb_name = v.get("verb")
         dist = float(v.get("move_dist_m") or 0.0)
 
@@ -126,9 +130,27 @@ def apply_verb_motion(sb):
                 (pr for pr in props if isinstance(pr, dict) and (
                     str(pr.get("type") or "").lower() == mount_sp
                     or str(pr.get("species") or "").lower() == mount_sp
+                    # tuần 27 (R12): ngựa cắt giấy `card2d rig:horse` cũng là con ngựa — trước đây bị bỏ qua nên tool
+                    # thêm ngựa 3D thứ hai và lấy nhầm chính con ngựa 2D làm "người cưỡi" (nhấc lên y = 1,18 m)
+                    or (_is_card2d_char(pr) and str(pr.get("draw") or "").lower() == f"rig:{mount_sp}")
                 )),
                 None,
             )
+            authored_rider = next(
+                (pr for pr in props if isinstance(pr, dict) and pr is not horse and (
+                    _is_card2d_char(pr) or str(pr.get("type") or "").lower() in _HUMAN_3D_TYPES)),
+                None,
+            )
+            seated = authored_rider is not None and (
+                str(authored_rider.get("action") or authored_rider.get("gait") or "").lower() in ("sit", "ride")
+                or "seat_y" in authored_rider)
+            if horse is not None and authored_rider is not None and (
+                    horse.get("keys") or authored_rider.get("keys") or seated):
+                # Tác giả đã tự dựng ngựa + người (có khoá/ngồi sẵn) → giữ nguyên bố cục; chỉ ghim người ĐANG NGỒI lên
+                # lưng ngựa (stage.js `ride_of` + `seat_y`), người đứng/chạy cạnh ngựa thì để yên
+                if seated:
+                    authored_rider.setdefault("ride_of", horse.get("id", "mount_horse"))
+                continue
             if horse is None:
                 horse = {"id": "mount_horse", "type": mount_sp, "gait": v.get("mount_gait", "trot"), "at": [-1.0, 0.0, 0.0]}
                 props.append(horse)

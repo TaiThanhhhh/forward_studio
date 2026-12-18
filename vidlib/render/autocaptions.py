@@ -269,6 +269,18 @@ class Layer:
         self.pill_rgb = _hex_rgb(cfg.get("pill") or pal.get("a") or "#1849F7", (24, 73, 247))
         self._nudge_cache = {}
         self.last_draw_info = None
+        # story_film (S5): bản đồ hộp bao vật chính (vidlib/render/subject_map.py) — None = hành vi cũ
+        self.subject_map = None
+        self.subject_report = {}
+
+    def subject_overlap_report(self):
+        """{chunk_idx: {band, overlap, dur}} → tỉ lệ thời lượng phụ đề đè vật chính (cho QA caption_over_subject)."""
+        tot = sum(v["dur"] for v in self.subject_report.values()) or 0.0
+        bad = sum(v["dur"] for v in self.subject_report.values() if v["overlap"] > 0.12)
+        top = sum(v["dur"] for v in self.subject_report.values() if v["band"] == "top")
+        return {"caption_sec": round(tot, 2), "over_subject_sec": round(bad, 2),
+                "over_subject_share": round(bad / tot, 4) if tot else 0.0, "top_band_sec": round(top, 2),
+                "chunks": {str(k): v for k, v in sorted(self.subject_report.items())}}
 
     def _active_chunk_with_idx(self, t_abs):
         for idx, ch in enumerate(self.chunks):
@@ -283,6 +295,16 @@ class Layer:
     def _choose_cy(self, img, chunk_idx, shot_id=None):
         """Zone C Smart Vertical Nudge (và dải 50–60% cho punch_center né hộp bao vật chính, rơi về y=1395)."""
         iw, ih = img.size
+        if self.subject_map and chunk_idx is not None and self.preset != "punch_center" and ih == 1920:
+            from .subject_map import BANDS  # noqa: PLC0415
+            ch = self.chunks[chunk_idx]
+            band = self.subject_map.band(ch["start"], ch["end"])
+            if chunk_idx not in self.subject_report:
+                self.subject_report[chunk_idx] = {
+                    "band": band, "overlap": round(self.subject_map.overlap_share(ch["start"], ch["end"], band), 4),
+                    "dur": round(float(ch["end"]) - float(ch["start"]), 3)}
+            if band == "top":
+                return BANDS["top"]["cap"], 0.0
         if self.preset == "punch_center":
             cands = [int(round(ih * 0.55)), int(round(ih * 0.50)), int(round(ih * 0.60))]
             fallback_y = min(ih - 60, int(round(1395 * (ih / 1920.0))))

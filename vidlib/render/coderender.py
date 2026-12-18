@@ -327,6 +327,11 @@ def meta(job_path):
     with serve() as port, sync_playwright() as p:
         b, pg, gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
         m = pg.evaluate("window.meta")
+        # story_film (S5): hộp bao vật chính theo khung để phụ đề né vật — chỉ engine three khi cờ bật
+        boxes = pg.evaluate("typeof window.subjectBoxes === 'function' ? window.subjectBoxes(3) : null")
+        if boxes:
+            m["subject_boxes"] = boxes
+            m["cap_safe"] = pg.evaluate("window.capSafe || null")
         b.close()
     return m
 

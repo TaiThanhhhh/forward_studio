@@ -357,7 +357,7 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
 
 
 PASS_FLAGS = ("scene_manifest", "motion_director", "film_look", "film_day_look", "living_materials", "shutter_blur",
-              "sim_fx", "in_place_reveals", "film_pacing", "pathtrace")
+              "sim_fx", "in_place_reveals", "film_pacing", "pathtrace", "story_film")
 
 
 def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):

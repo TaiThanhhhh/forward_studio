@@ -212,9 +212,11 @@ def merge_into_cues(existing, events, vo=None, max_per_sec=None, duck_db=None):
     cfg = load_config()
     cap = int(max_per_sec or cfg.get("max_sfx_per_sec") or 3)
     if duck_db is None:
-        from . import mix as mixlib  # noqa: PLC0415
+        # tuần 27 (R14): `from . import mix` trả về HÀM stems.mix (gói vidlib.audio `from .stems import *` che module
+        # con `mix`) → AttributeError ở stage audio mỗi khi motion_director bật. Import thẳng hàm cfg của module.
+        from .mix import cfg as mix_cfg  # noqa: PLC0415
 
-        duck_db = float(((mixlib.cfg() or {}).get("ducking") or {}).get("duck_db", 6.0))
+        duck_db = float(((mix_cfg() or {}).get("ducking") or {}).get("duck_db", 6.0))
     base = [(float(t), str(n)) for t, n in (existing or [])]
     times = sorted(t for t, _n in base)
     added, gains = [], {}

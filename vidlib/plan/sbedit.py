@@ -491,7 +491,7 @@ def preview_path(proj, sid):
 def strip_text(params):
     """Bản params KHÔNG chữ (nền bìa: chữ bìa không đè chữ cảnh) — bỏ nhãn, tiêu đề, kicker, tiêu đề/nhãn kính lúp."""
     p = dict(params or {})
-    for k in ("labels", "title", "kicker", "index", "story_hud"):
+    for k in ("labels", "title", "kicker", "index", "story_hud", "overlay2d"):   # R16: nhãn bám vật cũng là chữ
         p.pop(k, None)
     if p.get("lenses"):
         p["lenses"] = [{k: v for k, v in L.items() if k not in ("title", "labels")} for L in p["lenses"]]
@@ -536,10 +536,38 @@ def shot_job(proj, sid, no_text=False):
         shot = {**shot, "code": {**shot["code"], "params": strip_text(shot["code"]["params"])}}
     seg = segs.get(shot["id"])
     n = int(seg["n"]) if seg and seg.get("n") else max(2, round(float(shot.get("target_sec") or 2) * FPS))
-    spec = codeshot.spec_for(proj, sb, shot, n, style)
+    vo_marks, vo_seg = _preview_marks(proj, sb, shot, seg, n)
+    spec = codeshot.spec_for(proj, sb, shot, n, style, vo=vo_marks, seg=vo_seg)
     spec.work = os.path.join(proj, "work", "preview", shot["id"] + ("_clean" if no_text else ""))
     return {"engine": spec.engine, "scene": spec.scene, "job": adapter.get(spec.engine).job(spec), "n": n, "shot": shot,
             "style": style, "work": spec.work}
+
+
+def _preview_marks(proj, sb, shot, seg, n):
+    """Mốc từ cho bản xem trước (tuần 27, R11): trước đây `shot_job` không truyền `vo` nên MỌI shot có
+    `at: {"word": …}` (motion_director tự chèn) đều không xem trước được. Có VO → lấy từ của đúng câu đọc thuộc shot,
+    thời gian TƯƠNG ĐỐI theo đầu câu (timeline đã lắp có đệm đầu shot cộng dồn, ghép thẳng thời gian thô của
+    vo.process vào sẽ lệch dần); chưa có VO → rải đều các từ trên thời lượng shot (như cổng preview_first).
+    Shot không có mốc từ → (None, None): job y hệt cũ. Luôn trả seg=None (thời gian tương đối theo shot)."""
+    from . import wordsync  # noqa: PLC0415
+    params = (shot.get("code") or {}).get("params") or {}
+    if not wordsync.has_word_at(params):
+        return None, None
+    ids = [s.get("id") for s in sb.get("shots") or []]
+    idx = ids.index(shot.get("id")) if shot.get("id") in ids else None
+    if seg and idx is not None:
+        try:
+            from ..audio import vo as volib  # noqa: PLC0415
+            marks = volib.process(proj, sb, log=lambda _m: None) or {}
+        except Exception:  # noqa: BLE001 — xem trước không được chết vì giọng đọc hỏng; rơi về mốc rải đều
+            marks = {}
+        lines = [ln for ln in marks.get("lines") or [] if (ln.get("shots") or []) == [idx]]
+        if len(lines) == 1 and lines[0].get("words"):
+            t0 = float(lines[0]["words"][0]["start"])
+            return [{"w": w["w"], "start": round(float(w["start"]) - t0, 3), "end": round(float(w["end"]) - t0, 3)}
+                    for w in lines[0]["words"]], None
+    from ..pipeline.preview_gate import draft_marks  # noqa: PLC0415
+    return draft_marks(shot, n / FPS), None
 
 
 def preview(proj, sid, u=0.5, log=print, no_text=False):

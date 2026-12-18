@@ -729,6 +729,7 @@ function _findHeroObj() {
   return null;
 }
 const FILM_LOOK_ON = Boolean(JOB.film_look || (JOB.params && JOB.params.film_look));
+const FF_STABLE = { on: Boolean(JOB.story_film || (JOB.params && JOB.params.story_film)), sampling: false, samples: [], k: null };
 function _applyFrameFill(st, c) {
   const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
   if (!ffOn || (JOB.params && JOB.params.face_react)) return;
@@ -781,7 +782,7 @@ function _applyFrameFill(st, c) {
   const lookV = new THREE.Vector3(...c.look);
   const posV = new THREE.Vector3(...c.pos);
   // Nếu nhân vật / vật chính lệch biên mạnh làm bị cắt ở mép trái/phải → kéo tâm nhìn về tâm hộp bao
-  if (VISUAL_FIX_A && (ndc.minX < -0.88 || ndc.maxX > 0.88)) {
+  if (VISUAL_FIX_A && !FF_STABLE.on && (ndc.minX < -0.88 || ndc.maxX > 0.88)) {
     const center = box.getCenter(new THREE.Vector3());
     lookV.lerp(center, 0.75);
   }
@@ -804,6 +805,12 @@ function _applyFrameFill(st, c) {
   const minSafe = Math.max(sphere.radius * 1.18, dist * 0.14);
   const maxSafe = dist * (VISUAL_FIX_A ? 2.2 : 1.65);
   desiredDist = Math.max(minSafe, Math.min(maxSafe, desiredDist));
+  // Vòng 2 tuần 27 (story_film): tỉ lệ lùi/tiến máy KHOÁ một giá trị cho cả shot (trung vị đo ở 5 frame lúc nạp trang) —
+  // trước đây tính lại MỖI frame theo hộp bao vật đang xoay/đổi hình → máy co giật, nhảy cỡ ở cuối shot.
+  if (FF_STABLE.on) {
+    if (FF_STABLE.sampling) { FF_STABLE.samples.push(desiredDist / dist); return; }
+    if (FF_STABLE.k !== null) desiredDist = Math.max(minSafe, dist * FF_STABLE.k);
+  }
   // KIỂM E: frame fill dời máy dọc trục nhìn → dời theo mặt phẳng nét (trước đây nét giữ khoảng cũ → cận tay nhoè cả khung)
   if (FILM_LOOK_ON && st.dof && st.dof.focus > 0) st.dof = { ...st.dof, focus: Math.max(0.05, st.dof.focus + (desiredDist - dist)) };
   const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
@@ -813,12 +820,30 @@ function _applyFrameFill(st, c) {
   camera.rotateZ(rx(c.roll || 0));
   camera.updateMatrixWorld();
 }
+// Vòng 2 tuần 27 (story_film, S5): chừa dải phụ đề. Nhân vật phủ cả dải trên (y 292–455) lẫn dải dưới (1262–1452) →
+// phụ đề không có chỗ né (QA caption_over_subject: 100 % ở shot người đạp xe). Một độ hạ bố cục `lift` (NDC) + hệ số lùi
+// máy `k` CỐ ĐỊNH cho cả shot (đo lúc nạp trang) — không đổi theo frame nên không sinh giựt.
+const CAP_SAFE = { k: 1, lift: 0 };
+function _applyCapSafe(c) {
+  if (!FF_STABLE.on || (CAP_SAFE.k === 1 && CAP_SAFE.lift === 0)) return;
+  const look = new THREE.Vector3(...c.look);
+  const pos = look.clone().add(camera.position.clone().sub(look).multiplyScalar(CAP_SAFE.k));
+  const d = pos.distanceTo(look), t = Math.tan((camera.fov * Math.PI / 180) / 2);
+  const upV = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+  const sh = upV.multiplyScalar(CAP_SAFE.lift * d * t);
+  camera.position.copy(pos.add(sh));
+  camera.up.set(0, 1, 0);
+  camera.lookAt(look.add(sh));
+  camera.rotateZ(rx(c.roll || 0));
+  camera.updateMatrixWorld();
+}
 const renderOnce = (f, st0 = null) => {
   const st = st0 || S.frame(f) || {};
   const c = st.cam;
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   _applyFrameFill(st, c);
+  _applyCapSafe(c);
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);
@@ -948,6 +973,7 @@ const _setCam = (st) => {
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   _applyFrameFill(st, c);
+  _applyCapSafe(c);
 };
 const _screenPts = () => {
   scene.updateMatrixWorld(true);
@@ -975,6 +1001,84 @@ window.screenSpeed = (f) => {
   for (const q of pb) { const r = pa.get(q[0]); if (r) v = Math.max(v, Math.hypot((q[1] - r[1]) * (W / H), q[2] - r[2]) / 2); }
   return v;
 };
+// Vòng 2 tuần 27 (story_film, S5): hộp bao màn hình (px 1080×1920) của vật chính + nhân vật theo khung → phụ đề và chip
+// nguồn né vật đang được nói (reviewer: "sub bị đè lên khung ảnh đang nói"). Chỉ định nghĩa khi bật story_film.
+if (JOB.story_film || (JOB.params && JOB.params.story_film)) {
+  window.subjectBoxes = (step = 3) => {
+    const props = (JOB.params && Array.isArray(JOB.params.props)) ? JOB.params.props : [];
+    const out = [];
+    for (let f = 0; f < (JOB.frames || 1); f += Math.max(1, step)) {
+      const st = S.frame(f) || {};
+      if (!st.cam) continue;
+      _setCam(st);
+      const box = new THREE.Box3();
+      let hero = _findHeroObj();
+      // Cảnh X-quang: thân người phủ kín khung → chủ thể thật là CƠ QUAN đang được nói (focus), không phải cả thân;
+      // nếu lấy cả thân thì dải phụ đề nào cũng "đè" 100 % và hệ thống không né được tim/màng bụng.
+      const bodyP = props.find((p) => p && p.type === 'body' && p.focus);
+      if (hero && bodyP) hero = hero.getObjectByName(`organ_${String(bodyP.focus).toLowerCase()}`) || hero;
+      if (hero) {                                  // hero tự khai phần chính (vd. khoang khớp ngón khi X-quang đang bật)
+        const fo = hero.getObjectByName('subject_focus');
+        let vis = Boolean(fo);
+        for (let o = fo; o && vis && o !== hero; o = o.parent) vis = o.visible;
+        if (vis) hero = fo;
+      }
+      // Nhân vật cắt giấy (card2d): tấm thẻ rộng `w` nhưng hình người chỉ chiếm ~60 % bề ngang, phần còn lại trong suốt →
+      // hộp bao tấm thẻ báo "chạm mép" giả và làm CAP_SAFE lùi máy quá tay (tickle C01 vòng 2). Co bề ngang quanh tâm.
+      const CARD_FX = Number(JOB.card_fill_x ?? 0.6);
+      const charBox = (o, p) => {
+        const b = new THREE.Box3().setFromObject(o);
+        if (b.isEmpty() || String(p.type) !== 'card2d') return b;
+        const c = b.getCenter(new THREE.Vector3()), hx = (b.max.x - b.min.x) / 2 * CARD_FX, hz = (b.max.z - b.min.z) / 2 * CARD_FX;
+        b.min.x = c.x - hx; b.max.x = c.x + hx; b.min.z = c.z - hz; b.max.z = c.z + hz;
+        return b;
+      };
+      const chars = [];
+      if (typeof S.objectOf === 'function') {
+        for (let i = 0; i < props.length; i++) {
+          const p = props[i];
+          if (!p || !isCharacterProp(p) || p.frame === false) continue;
+          const co = S.objectOf(p.id || `${p.type}${i}`);
+          if (co && co.visible) chars.push([co, p]);
+        }
+      }
+      const heroChar = hero ? chars.find(([o]) => o === hero) : null;
+      if (hero && !heroChar) { hero.updateMatrixWorld(true); box.union(new THREE.Box3().setFromObject(hero)); }
+      for (const [co, p] of chars) { co.updateMatrixWorld(true); box.union(charBox(co, p)); }
+      if (box.isEmpty()) continue;
+      const n = projectBoxNDC(box, camera, THREE);
+      const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      out.push({ f, box: [cl((n.minX + 1) / 2 * W, 0, W), cl((1 - n.maxY) / 2 * H, 0, H),
+        cl((n.maxX + 1) / 2 * W, 0, W), cl((1 - n.minY) / 2 * H, 0, H)].map((v) => Math.round(v)) });
+    }
+    return out;
+  };
+}
+if (FF_STABLE.on) {
+  const nF = Math.max(1, Number(JOB.frames) || 1);
+  FF_STABLE.sampling = true;
+  for (const u of [0, 0.25, 0.5, 0.75, 1]) { const st = S.frame(Math.round(u * (nF - 1))) || {}; if (st.cam) _setCam(st); }
+  FF_STABLE.sampling = false;
+  const sm = FF_STABLE.samples.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  FF_STABLE.k = sm.length ? sm[Math.floor(sm.length / 2)] : null;
+}
+if (FF_STABLE.on && typeof window.subjectBoxes === 'function') {
+  const nF = Math.max(1, Number(JOB.frames) || 1), TOP_FREE = 480, BOT_FREE = 1238, FLOOR_PX = 1880, K_MAX = 2.2;
+  for (let it = 0; it < 10; it++) {
+    const bx = window.subjectBoxes(Math.max(1, Math.floor(nF / 6)));
+    if (!bx.length) break;
+    const top = Math.min(...bx.map((b) => b.box[1])), bot = Math.max(...bx.map((b) => b.box[3]));
+    const l = Math.min(...bx.map((b) => b.box[0])), r = Math.max(...bx.map((b) => b.box[2]));
+    if ((l <= 6 || r >= W - 6) && CAP_SAFE.k < K_MAX) { CAP_SAFE.k = Math.min(K_MAX, CAP_SAFE.k * 1.12); continue; }   // chạm mép trái/phải
+    if (r < 140 || l > 940 || top >= TOP_FREE || bot <= BOT_FREE) break;
+    const need = TOP_FREE + 12 - top;
+    if (bot + need <= FLOOR_PX) CAP_SAFE.lift += need / (H / 2);
+    else if (CAP_SAFE.k < K_MAX) CAP_SAFE.k = Math.min(K_MAX, CAP_SAFE.k * 1.15);
+    // hết đường lùi (push_in phóng vật lớn dần): hạ bố cục phần còn được — trước đây kẹt ở k trần, lift 0, phụ đề đè vật
+    else { if (bot < FLOOR_PX) CAP_SAFE.lift += (FLOOR_PX - bot) / (H / 2); break; }
+  }
+}
+window.capSafe = CAP_SAFE;   // chẩn đoán: coderender.meta() ghi vào meta.json (k, lift) để soát phụ đề né vật
 window.renderStats = null;
 window.renderFrame = (f) => {
   const st = S.frame(f) || {};
@@ -1058,6 +1162,7 @@ window.renderMask = (f) => {
   camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
   camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   _applyFrameFill(st, c);
+  _applyCapSafe(c);
   const swap = [];
   scene.traverse((o) => {
     if (!o.isMesh) return;

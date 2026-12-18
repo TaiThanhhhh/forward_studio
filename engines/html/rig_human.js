@@ -216,6 +216,23 @@ function posePlan(A, t, ph, cycU) {
     P.sh = [(10 - 6 * br) * D, (-6 - 4 * br) * D];
     P.elb = [24 * D, 20 * D];
     P.head = -0.06 * br;
+  } else if (A === 'tickle') {                          // vòng 2 tuần 27: với tay vào nách người bên cạnh, ngón ngoáy nhẹ
+    const wig = Math.sin((t * 3.2 + ph) * TAU), reach = clamp(t / 0.6);
+    P.sh = [(20 + 58 * reach) * D, (14 + 40 * reach) * D]; P.elb = [(40 - 12 * reach + 8 * wig) * D, (46 + 6 * wig) * D];
+    P.lean = (6 * reach) * D; P.head = 0.05;
+  } else if (A === 'squirm') {                          // bị cù: kẹp tay khép nách, người vặn qua lại, đầu ngửa cười
+    const k = Math.sin((t * 1.7 + ph) * TAU);
+    P.sh = [(-4 + 6 * k) * D, (-8 - 6 * k) * D]; P.elb = [112 * D, 108 * D];
+    P.lean = (-6 + 9 * k) * D; P.head = -0.1 + 0.1 * k; P.knee = [(10 + 8 * k) * D, (10 - 8 * k) * D]; P.hip = [(6 + 6 * k) * D, (6 - 6 * k) * D];
+  } else if (A === 'pull_finger') {                     // hai tay trước ngực: tay gần nắm ngón tay kia rồi kéo dứt khoát (bẻ khớp)
+    const c = ((t * 0.5 + ph) % 1), q = c < 0.45 ? 0 : clamp((c - 0.45) / 0.3), pull = q * q * (3 - 2 * q);
+    P.sh = [(52 - 10 * pull) * D, 48 * D]; P.elb = [(78 - 34 * pull) * D, 84 * D]; P.lean = 4 * D; P.head = 0.12;
+  } else if (A === 'wash') {                          // rửa bát ở bồn: hai tay chúi xuống trước bụng, cọ luân phiên, cúi nhìn
+    const k = Math.sin((t * 1.6 + ph) * TAU);
+    P.sh = [(30 + 9 * k) * D, (32 - 9 * k) * D]; P.elb = [(64 + 14 * k) * D, (62 - 14 * k) * D]; P.lean = 6 * D; P.head = 0.2;
+  } else if (A === 'crack_knuckles') {                 // đan tay đẩy ra trước, khuỷu duỗi dần
+    const k = 0.5 - 0.5 * Math.cos((t * 0.7 + ph) * TAU);
+    P.sh = [(48 + 22 * k) * D, (46 + 22 * k) * D]; P.elb = [(96 - 70 * k) * D, (96 - 70 * k) * D]; P.lean = 3 * D; P.head = 0.08;
   } else if (A === 'ride') {
     const trot = Math.sin((t * 2.6 + ph) * TAU);
     P.hip = [76 * D, 72 * D];
@@ -328,6 +345,21 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
     R.push(limb(S0, el, sc([0.05, 0.054, 0.05, 0.042, 0.034], bd), sc([0.048, 0.052, 0.048, 0.04, 0.032], bd), sl, { tone: tone(far) }));
     R.push(limb(el, wr, sc([0.034, 0.04, 0.034, 0.027, 0.022], bd), sc([0.032, 0.036, 0.03, 0.024, 0.02], bd), sl, { tone: tone(far) + 0.04 }));
     R.push(E(fist[0], fist[1], 0.042 * bd, 0.04 * bd, skin, { tone: tone(far) + 0.06 }));
+    if (A === 'drink' && !far) {
+      // Vòng 2 tuần 27: "uống" phải thấy CHAI (review: tay đưa lên miệng không cầm gì). Chai nằm trong nắm tay, miệng chai
+      // xoay từ hướng lên (cầm) sang hướng về môi, đáy chai chổng lên khi ngửa uống (theo góc cẳng tay).
+      const sip = clamp((P.sh[0] / D - 18) / 78);
+      const m = Math.PI + sip * (Math.PI - 0.6);
+      const dirv = (a) => [Math.sin(a), Math.cos(a)];
+      const mv = dirv(m), pv = [mv[1], -mv[0]], hw = 0.024 * bd;
+      const b0 = [fist[0] - mv[0] * 0.06, fist[1] - mv[1] * 0.06], b1 = [fist[0] + mv[0] * 0.08, fist[1] + mv[1] * 0.08];
+      const n0 = [fist[0] + mv[0] * 0.1, fist[1] + mv[1] * 0.1];
+      R.push(PG([[b0[0] + pv[0] * hw, b0[1] + pv[1] * hw], [b1[0] + pv[0] * hw, b1[1] + pv[1] * hw],
+        [n0[0] + pv[0] * hw * 0.5, n0[1] + pv[1] * hw * 0.5], [n0[0] - pv[0] * hw * 0.5, n0[1] - pv[1] * hw * 0.5],
+        [b1[0] - pv[0] * hw, b1[1] - pv[1] * hw], [b0[0] - pv[0] * hw, b0[1] - pv[1] * hw]], 'cold'));
+      R.push(E(n0[0] + mv[0] * 0.012, n0[1] + mv[1] * 0.012, hw * 0.55, hw * 0.55, 'ink'));
+      R.push(E(fist[0], fist[1], 0.042 * bd, 0.04 * bd, skin, { tone: 0.06 }));     // ngón tay ôm trước thân chai
+    }
     if (outfit === 'tee' || outfit === 'jersey') R.push(limb(S0, along(S0, LEN.upper * 0.45, ua), sc([0.06, 0.062, 0.06], bd), sc([0.058, 0.06, 0.058], bd), top, { tone: tone(far) }));
     else if (!fullSleeve) R.push(E(S0[0], S0[1] + 0.005, 0.058 * bd, 0.05 * bd, skin, { tone: tone(far) }));
     if (!far) R.push(LN([along(S0, 0.07, ua), along(S0, 0.22, ua)], 'bg', 0.25, { fine: true, alpha: 0.18 }));
@@ -512,7 +544,9 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
 // mặt phẳng dọc) rồi CHIẾU lên mặt phẳng trán: đoạn chi gập về phía máy quay ngắn lại theo cos(góc) — đùi đưa ra trước
 // khi chạy ngắn đi, bàn chân nhấc lên; thân nghiêng (squat/deadlift) thấp và ngắn lại. Tạ đòn nằm ngang qua vai (squat)
 // hay trước đùi (deadlift) với bánh tạ nhìn cạnh ở hai đầu — kiểu nhìn quen thuộc trong phòng gym.
-export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit', 'plug_ears', 'talk', 'skate', 'slip'];
+export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit', 'plug_ears', 'talk', 'skate', 'slip',
+  // vòng 3 tuần 27: động tác tay nhìn CHÍNH DIỆN (reviewer: cù/bẻ khớp/rửa tay ở khung nghiêng không đọc được)
+  'tickle_self', 'tickle', 'squirm', 'wash', 'crack_knuckles', 'pull_finger', 'look_hand', 'stir', 'shrug'];
 
 function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
   const H = [], rx = hr * 0.84, ry = hr * 1.04, hp = (pts) => pts.map(([x, y]) => [hc[0] + x * rx, hc[1] + y * ry]);
@@ -530,7 +564,7 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
         : [[-0.92, 0.2], [-0.8, 0.82], [-0.3, 1.15], [0, 1.2], [0.3, 1.15], [0.8, 0.82], [0.92, 0.2], [0.55, 0.5], [0.22, 0.42], [0, 0.5], [-0.22, 0.42], [-0.55, 0.5]];
       H.push(PG(hp(bp), hair, { alpha: o.beard === 'stubble' ? 0.45 : 1, fine: o.beard === 'stubble' }));
     }
-    const ey = -0.02, ex = 0.38, closed = blink >= 1 || X === 'sleepy' || A === 'sleep', open = X === 'shock' ? 1.45 : X === 'angry' ? 0.7 : 1;
+    const ey = -0.02, ex = 0.38, closed = blink >= 1 || X === 'sleepy' || X === 'laugh' || A === 'sleep', open = X === 'shock' ? 1.45 : X === 'angry' ? 0.7 : 1;
     const gx = (o.gaze && o.gaze[0]) || 0, gy = (o.gaze && o.gaze[1]) || 0;
     const br = { sad: [0.06, -0.05], angry: [-0.06, 0.06], shock: [-0.08, -0.08], happy: [0, -0.03] }[X] || [0, 0];
     for (const s of [-1, 1]) {
@@ -549,6 +583,8 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
     H.push(LN(hp([[0.02, 0.12], [0.1, 0.36], [-0.04, 0.4]]), skin, 0.4, { fine: true, tone: 0.32 }));
     const my = 0.62, talk = clamp(Number(o.talk) || 0);
     if (talk > 0.05 || X === 'shock') H.push(E(hc[0], hc[1] + my * ry, 0.2 * rx, (0.05 + 0.12 * Math.max(talk, X === 'shock' ? 0.7 : 0)) * ry, 'bg', { fine: true }));
+    else if (X === 'laugh') H.push(PG(hp([[-0.3, my - 0.08], [0.3, my - 0.08], [0.24, my + 0.06], [0.12, my + 0.16], [0, my + 0.19], [-0.12, my + 0.16], [-0.24, my + 0.06]]), 'bg', { fine: true }),
+      PG(hp([[-0.14, my + 0.1], [0.14, my + 0.1], [0.08, my + 0.16], [-0.08, my + 0.16]]), 'hot', { fine: true, tone: 0.2 }));
     else if (X === 'happy' || X === 'love') H.push(LN(hp([[-0.24, my - 0.05], [0, my + 0.07], [0.24, my - 0.05]]), 'bg', 0.4, { fine: true }));
     else if (X === 'sad') H.push(LN(hp([[-0.22, my + 0.06], [0, my - 0.03], [0.22, my + 0.06]]), 'bg', 0.4, { fine: true }));
     else if (X === 'angry' || A === 'tired' || A === 'squat' || A === 'deadlift') H.push(PG(hp([[-0.22, my - 0.03], [0.22, my - 0.03], [0.2, my + 0.07], [-0.2, my + 0.07]]), 'ink', { fine: true, tone: 0.1 }));
@@ -573,6 +609,52 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
     MK('brain', hc[0], hc[1] - 0.3 * ry, hr * 0.62), MK('mouth', hc[0], hc[1] + 0.62 * ry, hr * 0.16), MK('ear', hc[0] + rx, hc[1] + 0.08 * ry, hr * 0.2), MK('nose', hc[0], hc[1] + 0.3 * ry, hr * 0.1));
   return { back: hairBack, H };
 }
+
+// Vòng 3 tuần 27 — vị trí khuỷu/bàn tay cho động tác tay nhìn chính diện. s = +1 tay phía phải màn hình (gần), -1 tay kia.
+// o.toward (+1/-1) = phía người bên cạnh (cù). Trả {el, hd, fingers?} trong toạ độ rig (y xuống).
+const FRONT_HANDS = {
+  tickle_self: ({ s, t, ph, sw, ysh }) => {             // tự cù: hai tay đặt vào sườn mình, ngón ngoáy — mặt tỉnh bơ
+    const w = Math.sin((t * 3.5 + ph) * TAU) * 0.006;   // ≤ 3.5 Hz: nhanh hơn đọc thành rung hình (QA jitter)
+    return { el: [s * (sw + 0.12), ysh + 0.15], hd: [s * (sw * 0.86), ysh + 0.25 + w], fingers: { n: 4, len: 0.04, dir: s > 0 ? Math.PI : 0, spread: 0.9, wiggle: 0.35 } };
+  },
+  tickle: ({ s, t, ph, sw, ysh, o }) => {               // cù người bên cạnh: hai tay với sang sườn người kia, ngón ngoáy
+    const dir = Math.sign(o.toward || 1), reach = clamp(t / 0.5), w = Math.sin((t * 3.5 + ph + (s > 0 ? 0 : 0.3)) * TAU) * 0.008;
+    const near = s === dir;
+    const hd = near ? [dir * (sw + 0.12 + 0.22 * reach), ysh + 0.2 + w] : [dir * (sw + 0.06 + 0.2 * reach), ysh + 0.29 + w];
+    const el = near ? [dir * (sw + 0.1 + 0.06 * reach), ysh + 0.2] : [dir * (0.02 + 0.08 * reach), ysh + 0.27];
+    return { el, hd, fingers: { n: 4, len: 0.04, dir: dir > 0 ? 0 : Math.PI, spread: 0.9, wiggle: 0.4 } };
+  },
+  squirm: ({ s, t, ph, sw, ysh }) => {                  // bị cù: khuỷu kẹp sườn, hai tay co lên ngực, người vặn (rot ở keys)
+    const k = Math.sin((t * 2.4 + ph) * TAU) * 0.012;
+    return { el: [s * (sw + 0.015), ysh + 0.2 + k], hd: [s * (sw * 0.42), ysh + 0.1 - k] };
+  },
+  wash: ({ s, t, ph, sw, ysh }) => {                    // rửa tay/bát: hai bàn tay cọ nhau trước bụng
+    const k = Math.sin((t * 1.8 + ph) * TAU);
+    return { el: [s * (sw + 0.05), ysh + 0.24], hd: [s * 0.035 + k * 0.03, ysh + 0.38 + s * k * 0.01], fingers: { n: 3, len: 0.035, dir: s > 0 ? Math.PI * 0.9 : Math.PI * 0.1, spread: 0.4 } };
+  },
+  crack_knuckles: ({ s, t, ph, sw, ysh }) => {          // đan tay trước ngực rồi đẩy ra: khuỷu duỗi dần
+    const k = 0.5 - 0.5 * Math.cos((t * 0.7 + ph) * TAU);
+    return { el: [s * (sw + 0.13 - 0.07 * k), ysh + 0.18 - 0.02 * k], hd: [s * 0.02, ysh + 0.2 - 0.04 * k], fingers: { n: 4, len: 0.03, dir: s > 0 ? Math.PI : 0, spread: 0.6 } };
+  },
+  pull_finger: ({ s, i, t, ph, sw, ysh }) => {          // tay gần nắm một ngón của tay kia rồi kéo dứt khoát
+    const c = ((t * 0.5 + ph) % 1), q = c < 0.45 ? 0 : clamp((c - 0.45) / 0.3), pull = q * q * (3 - 2 * q);   // kéo có gia tốc, không giật
+    if (s > 0) return { el: [sw + 0.12, ysh + 0.2], hd: [0.05 + 0.06 * pull, ysh + 0.22] };
+    return { el: [-(sw + 0.1), ysh + 0.2], hd: [-0.02, ysh + 0.22], fingers: { n: 4, len: 0.05, dir: 0, spread: 0.5 } };
+  },
+  look_hand: ({ s, sw, ysh, hc }) => {                  // giơ một bàn tay trước mặt soi đầu ngón (ngón nhăn)
+    if (s > 0) return { el: [sw + 0.1, ysh + 0.16], hd: [sw * 0.6, hc[1] + 0.12], fingers: { n: 4, len: 0.055, dir: -Math.PI / 2, spread: 0.7, thumb: true } };
+    return { el: [-(sw + 0.03), ysh + 0.25], hd: [-(sw + 0.02), ysh + 0.48] };
+  },
+  stir: ({ s, t, ph, sw, ysh }) => {                    // khuấy: tay gần quay vòng nhỏ, tay kia giữ bát
+    const a = (t * 1.3 + ph) * TAU;
+    if (s > 0) return { el: [sw + 0.1, ysh + 0.22], hd: [0.06 + Math.cos(a) * 0.035, ysh + 0.33 + Math.sin(a) * 0.012] };
+    return { el: [-(sw + 0.08), ysh + 0.26], hd: [-0.08, ysh + 0.37] };
+  },
+  shrug: ({ s, t, ph, sw, ysh }) => {                   // nhún vai, hai tay ngửa (không có gì xảy ra)
+    const k = 0.5 - 0.5 * Math.cos(clamp(t / 0.6) * PI);
+    return { el: [s * (sw + 0.1), ysh + 0.24 - 0.04 * k], hd: [s * (sw + 0.18), ysh + 0.2 - 0.06 * k], fingers: { n: 4, len: 0.035, dir: s > 0 ? -0.3 : Math.PI + 0.3, spread: 0.6 } };
+  },
+};
 
 /** người nhìn chính diện (back = sau lưng). S = loài, A = hành động (FRONT_ACTIONS), o như human(). */
 export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
@@ -653,7 +735,7 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
   torso.push(MK('center', 0, ty(0.45), 0.2), MK('chest', 0, ty(0.78), 0.12), MK('heart', ox * 0.045, ty(0.74), 0.06), MK('lungs', 0, ty(0.75), 0.14), MK('belly', 0, ty(0.3), 0.1),
     MK('stomach', ox * 0.04, ty(0.5), 0.07), MK('liver', -ox * 0.05, ty(0.53), 0.08), MK('back', 0, ty(0.7), 0.1), MK('spine', 0, ty(0.5), 0.1), MK('hip', 0, hy, 0.12), MK('neck', 0, ynk, 0.05));
   // ---- tay (chiếu) ----
-  const arms = [];
+  const arms = [], fingerFx = [];
   for (const i of [0, 1]) {
     const s = i ? -1 : 1, S0 = [s * sw, ysh + 0.025];
     let el, hd;
@@ -663,6 +745,7 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
     else if (A === 'point' && s > 0) { el = [S0[0] + LEN.upper * 0.98, S0[1] - 0.04]; hd = [el[0] + LEN.fore * 0.98, el[1] - 0.06]; }
     else if (A === 'wave' && s > 0) { const k = Math.sin((t * 2.2 + ph) * TAU); el = [S0[0] + 0.2, S0[1] - 0.16]; hd = [el[0] + 0.05 + k * 0.06, el[1] - 0.24]; }
     else if (A === 'cheer' || A === 'jump') { const k = Math.abs(Math.sin((t * (A === 'jump' ? 0.85 : 1.8) + ph) * PI)); el = [S0[0] + s * 0.16, S0[1] - 0.24 - k * 0.04]; hd = [el[0] + s * 0.1, el[1] - 0.26 - k * 0.03]; }
+    else if (FRONT_HANDS[A]) { const q = FRONT_HANDS[A]({ s, i, t, ph, sw, ysh, hy, hc, o }); el = q.el; hd = q.hd; if (q.fingers) fingerFx.push({ hd, s, ...q.fingers }); }
     else {
       const phi = P.sh[i] + lean, psi = phi + P.elb[i], abd = A === 'curl' ? 0.04 : A === 'run' ? 0.06 : 0.1, tx = P.tremor_x || 0;
       el = [S0[0] + s * (0.02 + abd * 0.5) + tx * 0.55, S0[1] + LEN.upper * Math.cos(phi)];
@@ -681,6 +764,15 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
     const near = (s > 0) !== back;
     arms.push(MK(near ? 'hand' : 'hand_far', hd[0], hd[1], 0.05), MK(near ? 'elbow' : 'elbow_far', el[0], el[1], 0.04));
     if (near) arms.push(MK('shoulder', S0[0], S0[1], 0.06), MK('arm', (S0[0] + el[0]) / 2, (S0[1] + el[1]) / 2, 0.06));
+  }
+  // ngón tay (vòng 3 tuần 27): ngón ngoáy khi cù, xoè khi soi bàn tay, đan khi bẻ khớp — vẽ trên bàn tay, nét mảnh
+  for (const F0 of fingerFx) {
+    const n = F0.n ?? 4, len = F0.len ?? 0.045, base = F0.dir ?? -Math.PI / 2, spread = F0.spread ?? 0.5;
+    for (let k = 0; k < n; k++) {
+      const a = base + (k - (n - 1) / 2) * spread / Math.max(1, n - 1) + (F0.wiggle ? Math.sin((t * 3.5 + k * 0.25 + ph) * TAU) * F0.wiggle : 0);
+      arms.push(LN([[F0.hd[0], F0.hd[1]], [F0.hd[0] + Math.cos(a) * len, F0.hd[1] + Math.sin(a) * len]], 'skin', 0.75, { tone: 0.04 }));
+    }
+    if (F0.thumb) arms.push(LN([[F0.hd[0], F0.hd[1] + 0.01], [F0.hd[0] + F0.s * 0.035, F0.hd[1] - 0.01]], 'skin', 0.8, { tone: 0.08 }));
   }
   // ---- ráp: tóc sau, (đòn squat sau đầu), chân, (đòn deadlift), thân, đầu, tay ----
   let L = A === 'squat' ? [...head.back, ...barPrims, ...legPrims, ...torso, ...head.H, ...arms]

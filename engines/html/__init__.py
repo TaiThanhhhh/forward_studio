@@ -452,8 +452,9 @@ def _living_errors(a, tag, ids):
         if "tremor" in k and not (_n(k["tremor"]) and 0 <= k["tremor"] <= 8):
             errs.append(f"{tag}: tremor là số độ 0..8 (run ở khớp tay của nhân vật người; 2–4 = run mỏi thấy rõ).")
         for ax in ("sx", "sy"):
-            if ax in k and not (_n(k[ax]) and 0.05 <= k[ax] <= 3):
-                errs.append(f"{tag}: {ax} là hệ số co giãn 0.05..3 (1 = nguyên cỡ; sx nhỏ = tờ ảnh nghiêng thành cạnh).")
+            if ax in k and not (_n(k[ax]) and 0.05 <= abs(k[ax]) <= 3):      # âm = lật gương (tay trái ↔ tay phải)
+                errs.append(f"{tag}: {ax} là hệ số co giãn 0.05..3 (1 = nguyên cỡ; sx nhỏ = tờ ảnh nghiêng thành cạnh; "
+                            "âm = lật gương).")
         fp = k.get("focus")
         if fp is not None and fp is not False and fp not in part_names():
             errs.append(f"{tag}: focus '{fp}' không phải bộ phận (có: {'|'.join(part_names())}).")

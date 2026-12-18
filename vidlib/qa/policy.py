@@ -66,15 +66,22 @@ def _icons_of(params):
         elif isinstance(x, list):
             for v in x:
                 walk(v, key)
-        elif isinstance(x, str) and key == "organs":
+        elif isinstance(x, str) and key in ("organs", "show"):     # R23: `show` của lát cắt body = cơ quan hiện ra
             out.add(f"org:{x}")
-        elif isinstance(x, str) and key in ("icon", "visual_icon", "shell_icon", "core_icon", "lottie", "rive", "type"):
+        elif isinstance(x, str) and key == "focus":                 # R23: cơ quan được làm nổi quyết định khung
+            out.add(f"focus:{x.strip().lower()}")
+        # R23: `draw` (rig:<loài> của card2d) mới là cái người xem thấy — type "card2d" chung cho mọi nhân vật 2D
+        elif isinstance(x, str) and key in ("icon", "visual_icon", "shell_icon", "core_icon", "lottie", "rive", "type",
+                                            "draw"):
             s = x.strip().lower()
             if s.startswith("rig:"):
                 p = s.split(":")
                 s = ":".join(p[:3])
             out.add(s)
     walk(params or {})
+    st = (params or {}).get("set")                          # R23: sân khấu stage (track/gym/street…) cũng là bối cảnh
+    if isinstance(st, str) and st and st != "black":
+        out.add("set:" + st.lower())
     bd = (params or {}).get("backdrop")                     # vòng 22: bối cảnh là một phần của khung
     if bd:
         out.add("bd:" + str(bd.get("kind") if isinstance(bd, dict) else bd))

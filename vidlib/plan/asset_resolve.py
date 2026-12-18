@@ -23,7 +23,7 @@ REGISTRY_DIR = os.path.join(ROOT, "assets", "registry")
 HERO_NAMES = (
     "tire", "bolt", "coin", "phone", "bulb",
     "ice_cube", "water_drop", "muscle_fiber", "bone_section", "finger",
-    "subpixel_grid", "food_block",
+    "subpixel_grid", "food_block", "brain_v2", "dish", "water_molecules", "retina_cones",
 )
 
 HERO_ALIASES = {

@@ -1490,7 +1490,8 @@ function scene(c0, P) {
   }
   // vòng 26: vật mờ lướt tiền cảnh chỉ bật khi ghi `depth.fg: true` — mặc định cũ tự chèn vào mọi shot, kể cả hook, và
   // khán giả khó tính đọc nó là vết bẩn bay qua chủ thể (GPS 0.7 s, cơ bắp 1/6/13.5/30 s)
-  const DO = { layers: true, fg: false, dof: 1, fog: 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
+  // vòng 3 tuần 27 (story_film): reviewer "object bị mờ" — DOF 2D giảm còn 0.2 (nền chỉ hơi mềm, vật nào cũng đọc được)
+  const DO = { layers: true, fg: false, dof: P.story_film ? 0.2 : 1, fog: P.story_film ? 0.12 : 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
   const seed = P.seed !== undefined ? (num(P.seed) | 0) : (c0.strSeed(JSON.stringify([P.title, P.kicker, acts.map((a) => a.id || a.icon)])) >>> 0);
   const proj = (c, cam, x, y, z) => {                  // điểm thế giới (0..1 khung, z) → [x px, y px, tỉ lệ phối cảnh, độ sâu so với camera]
     const d = (z || 0) - cam.z, s = (cam.zoom || 1) / Math.max(0.12, 1 + d / 2);   // tiêu cự 2: z = 2 → nhỏ một nửa; zoom = phóng 2D về điểm nhìn

@@ -269,3 +269,71 @@ Rà soát các mâu thuẫn giữa `CLAUDE.md`, `.claude/skills/black-lab-toon/S
    - **Luật thắng:** Giữ cờ `--cover` tắt mặc định cho tới khi kênh đạt YPP.
 6. **Cổng QA xếp loại theo chuỗi nhãn tiếng Việt:** Trước đây đổi chữ nhãn là đổi luật chặn.
    - **Luật thắng:** Mỗi kiểm QA dùng `id` tiếng Anh cố định trong `qa.blocking`; nhãn tiếng Việt chỉ để hiển thị.
+
+## D-030 · Vòng 2 tuần 27/12 — "story_film": mỗi video là một phim ngắn liền mạch (2026-12-17)
+Bối cảnh: chủ kênh duyệt 7 video tuần 27/12 và chê chung: hình giựt (nhất là lúc chuyển cảnh), vật đứng xoay/phồng-xẹp thay vì kể chuyện, nhân vật chạy tại chỗ, phụ đề và chip nguồn đè chân nhân vật, cột/thanh đen giữa khung, bối cảnh trống, không có giải pháp cuối video. Spec đầy đủ ở `docs/WEEK27_ROUND2_STORY_FILM_MASTER_PROMPT.md`.
+
+1. **Một cờ, mặc định tắt:** gom mọi thay đổi sau cờ `story_film` (`brand/motion_system.json`, storyboard ghi đè được).
+   - **Vì sao:** luật repo yêu cầu cờ mới mặc định false và `baseline_check --slugs bench-tire-hairs` không đổi; 7 video tuần 27 bật cờ trong storyboard.
+2. **Đo giựt thay vì đoán:** thêm `vidlib/qa/checks/jitter.py` (osc_share / twos_share / spike) vào `qa.blocking`.
+   - **Nguyên nhân gốc tìm được:** (a) frame_fill tính lại khoảng cách máy MỖI frame → nhảy zoom khi bbox đổi; nay story_film lấy mẫu 5 frame, dùng hệ số trung vị cố định; (b) nhịp phồng-xẹp `scale_wave` do linter "đoạn chết" ép vào.
+3. **"Đoạn chết" đếm cả chuyển động liên tục (khi story_film):** nhân vật card2d đang làm động tác, vật `travel`, model chạy clip, vật tự động (water_molecules), và đoạn nội suy kênh số giữa hai khoá đều tính là "hình đổi".
+   - **Vì sao:** trước đây chỉ đếm mốc khoá → shot kể chuyện liền mạch bị coi là chết và tool chèn nhịp giả; đây là một nguồn giựt người xem nhìn thấy.
+4. **Đi tới thật + máy bám:** động từ di chuyển (run/ride/cycle…) tự có `travel` theo `config/locomotion.json` và máy `follow_lock`; trừ set trong nhà (`never_auto_travel_sets`) và `stationary: true`. Người cưỡi (`ride_of`) đi theo con ngựa.
+5. **Bối cảnh có đồ thật, lặp theo quãng chạy:** `config/set_dressing.json` (biến thể chọn theo `dress` → từ khoá trong `place` → mặc định theo set). Đồ bày biện `role: "dressing"`, `frame: false`, bỏ qua lint vật lý/cỡ và story_lint.
+6. **Hành động thay cho xoay:** vật được nhắc trong lời phải làm đúng việc (`named_actor_idle`); vật máy móc có thể có "người làm hộ" qua `acts_for` (đèn lò vi sóng bật dần), không bắt xoay lò.
+7. **Giải pháp cuối video là bắt buộc:** `question_arc.takeaway {shot, text, source}` (story_lint error khi thiếu).
+8. **Không làm vòng này (ghi rõ để làm sau):** explain2d/series_looks (S8), story_spine (S2), robot "stroke" prop_action (dùng clip Wave), bồn tắm (dùng bồn rửa bếp), zoom vi mô Purkinje.
+9. **TTS:** ElevenLabs hết quota (239/10000 ký tự) → render tuần này với `TTS_PROVIDER=auto` (tự chuyển sang Edge Neural); không đổi mặc định repo.
+10. **Phụ đề né vật — `CAP_SAFE` (engine three, chỉ khi story_film):** đo hộp bao chủ thể lúc nạp trang (5 mẫu frame) → một hệ số lùi máy `k` (≤ 2.2) và một độ hạ bố cục `lift` CỐ ĐỊNH cho cả shot (không đổi theo frame nên không sinh giựt), sao cho dải phụ đề trên (y 292–455) hoặc dưới (1262–1452) trống. Khi đã lùi tới trần mà push_in vẫn phóng vật lớn dần, hạ bố cục phần còn được (trước đây kẹt ở `k` trần, `lift` 0). `meta.json` ghi `cap_safe` để soát.
+11. **Chủ thể thật của shot:** X-quang thân người → cơ quan đang `focus`; hero tự khai phần chính bằng mesh tên `subject_focus` (khoang khớp ngón khi X-quang). Phụ đề né phần đó, không né cả bàn tay phủ khung.
+12. **Đo giựt bỏ dải phụ đề trên** (`TOP_CAPTION_BAND`): chữ phụ đề đổi từng từ từng bị đếm là giựt (lò vi sóng 37 % → 3 %).
+13. **Mép khung của hook đo theo hộp bao chủ thể** (`subject_edge_clip`) khi story_film — số đo theo ảnh cũ đếm cả bối cảnh tràn mép.
+14. **Câu hỏi mở đầu đọc bằng tông `hook`** (`config/voice.json` `edge_hook_question_tone`) — tông "question" của Edge chậm 15 %, đẩy câu hỏi quá 2.5 s.
+15. **Lời đọc cũ không được dùng để lint:** `timeline_fresh` so chữ `audio/vo_alignment.json` với VO hiện tại (bỏ số) trước khi tính giây từng shot.
+16. **Không bám sàn cho vật cắm rễ / shot nhìn cố định** (finger/hand/knuckle, `camera.look`): bám sàn từng nhấc ngón tay lên, cận cảnh thành mảng da. Tự-sửa "lơ lửng" của `apply_physics_sanity` coi sàn phòng −0.76 của set tabletop là mặt đỡ hợp lệ (trước đây kéo người đứng dưới sàn lên đứng trên mặt bàn).
+17. **`stationary: true` giữ nguyên chỗ:** xoá khoá `at`/gait mà verb_motion sinh từ "as you go"; động từ khớp hành động tác giả đã ghi thắng danh từ khác trong câu ("riders and runners" không còn đặt người chạy lên ngựa).
+18. **Đạo cụ cầm tay:** hành động `drink` vẽ chai nước trong nắm tay; điện thoại có chân đế đặt gốc ở đáy (không còn lún nửa máy dưới mặt bàn); nhãn bám vật của story_film không lên dải phụ đề trên (minY 500, OCR từng đọc 0 %).
+19. **Bối cảnh không lặp giữa các video cùng tuần:** thêm `riverside_trail` (side stitch, khác công viên của heart rate), `dining_room` (knuckles, khác bàn học của screens và phòng khách của tickle); bàn nước phòng khách dời ra sau nhân vật (từng là khối tiền cảnh che người), sàn phòng khách kéo dài tới máy quay.
+20. **`camera.keys` ghi đè keyframe của move có tên cho riêng một shot** (dữ liệu, không if/else): cú lao vào màn hình đúng lúc "Let's zoom in", kéo lùi lộ lưới điểm ảnh, vòng quanh hai bác sĩ. Cổng "như slide" (`motion_red` 4.5 %) giữ nguyên; video story_film đạt nhờ chuyển động có lý do kể chuyện chứ không nhờ hạ ngưỡng. Không dùng keys cho shot nhân vật đang làm động tác tay lặp (C10 knuckles sinh dao động 41 %).
+21. **Nền kéo về phía máy:** set street/track nhận `front` (m), set tabletop có sàn nhận `floor_front` (m), set gym/bedroom dùng `d` + `at` — đáy khung không còn mảng đen khi CAP_SAFE hạ bố cục. Bật cho các biến thể bày biện trong `config/set_dressing.json`.
+22. **OCR nhãn viên thuốc:** thêm biến thể "ruột nhãn" (gọt viền 8 px) — viền màu làm Tesseract đọc rác dù chữ rõ ("INSIDE OUT?" 0 % → 95 %). Đây là sửa thước đo, chữ trên hình không đổi.
+23. **Hành động `wash`** (rửa bát ở bồn) cho nhân vật cắt giấy; câu chuyện fingers mở và khép bằng cảnh rửa bát thay vì cận ngón tay trơ trọi.
+24. **Hộp bao nhân vật cắt giấy co về hình người** (`card_fill_x`, mặc định 0.6 bề ngang tấm thẻ): tấm thẻ trong suốt hai bên từng làm QA báo "chạm mép" giả và CAP_SAFE lùi máy quá tay. Tường phòng khách đổi sang gỗ ấm buổi tối — tường gần đen bị đo là "khung trống" ở shot hook.
+
+
+## D-031 · Vòng 3 tuần 27/12 — mỗi câu một cảnh, giải thích bằng 2D, không vật mờ / người thừa (2026-12-18)
+Bối cảnh: chủ kênh duyệt lại 7 video story_film (render 18/12 sáng) và chê chung: vật bị mờ; nhân vật 2D đứng lẫn trong vật 3D;
+nhân vật quơ tay vô mục đích hoặc thừa ở mép khung; một câu dài kéo máy lê thê; phần giải thích (đầu ngón, 3 loại tế bào nón)
+làm 3D khó hiểu — muốn 2D như các tuần trước; cù lét / rửa tay không đúng hành động; side stitch + heart rate cần nền nhiều đồ và
+nội tạng chi tiết hơn. Yêu cầu: "videos nào cũng vậy" → sửa ở tool, không chỉ ở kịch bản.
+
+1. **Luật kịch bản mới trong `story_lint` (chặn khi story_film):** `one_line_per_shot` (mỗi câu một shot; tách câu giữ "Dr." và số
+   thập phân), `shot_variety` (hai shot liền nhau cùng engine + nơi + vật chính + khung máy; 2D tính cả dolly `z`), `idle_extra`
+   (người chỉ đứng/nói/chỉ/vẫy mà câu không nhắc tới).
+2. **Không mờ:** three — story_film kẹp `dof.cinf ≤ 2.2` (mặc định, `dof_cinf_max` ghi đè) và không phóng mờ tiền cảnh; html —
+   DOF 2D 1 → 0.2, sương 0.25 → 0.12. Ngoài story_film giữ nguyên (baseline không đổi).
+3. **Nhân vật giấy không đứng trong đồ:** stage.js đo khối của từng card2d đứng yên và hộp bao đồ bày biện; đồ thấp (≤ 55 % chiều
+   cao người) → người đứng sau mép sau, đồ cao → người đứng trước; đồ cắt ngang hẳn thì ẩn món đồ đó.
+4. **Góc máy quanh nhân vật giấy ≤ ±30°** (`story_film._card_angle`) — lệch 70–110° thấy tấm thẻ thành bóng mờ / cạnh giấy.
+5. **Khoá đi tự sinh của verb_motion không chặn máy bám theo:** cặp khoá u0→u1 "sine" chỉ đổi x được nhận diện là tự sinh và thay
+   bằng tốc độ thật + `follow_lock` (trước đây "halfway through a run" làm người chạy rời khung).
+6. **Bộ 2D mới:** 12 icon chi tiết (đầu ngón cắt dọc, bàn tay nhăn với ngón không nhăn, khớp ngón + bọt khí, điểm ảnh RGB, phổ,
+   tế bào nón, nhãn cầu cắt, bát cắt đôi với lõi lạnh đúng chỗ, lò vi sóng, phân tử nước, tay robot cầm lông, não + tiểu não);
+   4 phông (phòng tắm, bếp, phòng khách, phòng khám); 9 động tác nhìn chính diện có bàn tay (tự cù, cù người khác, giãy, rửa, bẻ
+   khớp, kéo ngón, nhìn tay, khuấy, nhún vai) + mặt cười `laugh`. `sx` âm = lật gương (tay trái ↔ phải).
+7. **Nội tạng chi tiết khi story_film** (anatomy.js `buildOrganDetailed`): dạ dày hình J + thực quản + tá tràng + nếp niêm mạc +
+   mạch bờ cong; ruột non cuộn dày + khung đại tràng có ngấn; gan hai thuỳ + túi mật + dây chằng liềm.
+8. **Nền 3D nhiều đồ hơn:** `riverside_trail` 9 → 21 món (đèn cột, bụi hoa, cỏ, cây, đá, cây nước, thùng, giếng, núi xa, mây,
+   cối xay gió), `riding_arena` + 5 món; `repeat.max_items` 60 → 110.
+9. **Kịch bản tuần 27 viết lại (v3):** 5 video sang 2D (fingers, screens, tickle, knuckles, microwave); side stitch + heart rate
+   giữ 3D, tách câu. Bản v2 lưu ở `projects/_archive_week27_v3/`.
+10. **Giới hạn còn lại (ghi thật):** nhân vật 2D là rig vector đơn giản (không phải người thật); hành động bàn tay đọc rõ ở cỡ
+    cận/trung, ở toàn cảnh ngón tay nhỏ; tim trong 3D chưa thêm chi tiết mới (chỉ dạ dày/ruột/gan).
+11. **QA rung (jitter) bỏ khung bay giữa ô 2D:** shot html trong "một cú máy liền" (spine) bay sang ô kế ~L khung đầu/cuối — có
+    chủ đích như điểm cắt. `jitter.with_spine_frames` đọc `spine.L` từ `work/code/<sid>/job.json`, `measure` bỏ L+1 khung hai
+    đầu. Đã thử tắt spine khi story_film: hết rung nhưng sinh đỏ "như slide" + dead_air → giữ spine (dáng đã duyệt tuần trước).
+12. **Chuyển động nhỏ không đọc thành rung:** ngón ngoáy / tay cù ≤ 3.5 Hz (trước 9–11 Hz), kéo ngón có gia tốc smoothstep, màu
+    nhiệt `food_section` nội suy liên tục (bậc màu nhấp nháy khi p tăng). Kịch bản 2D tránh `burst`/`sparkle` liên tiếp.
+13. **shot_match đọc diễn viên 2D khi story_film** (`declared_text(actors=True)`): id, icon, động tác rig ("rig:casual:tickle_self")
+    và phông html được tính là chữ khai báo — trước đây cảnh 2D chỉ có nhãn nên khớp lời ≈ 0.

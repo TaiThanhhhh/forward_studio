@@ -149,6 +149,11 @@ def vo_cfg(sb=None):
             vc.update((textstyle.load_style(style) or {}).get("vo") or {})
         except Exception:  # noqa: BLE001
             pass
+    # R27 (tuần 27/12): storyboard tự chỉnh khoảng thở (vd pre_payoff_pause_ms) mà không đổi lời → không phải đọc lại
+    # giọng (khoá cache TTS chỉ gồm lời). Không có `vo_overrides` = như cũ.
+    ov = (sb or {}).get("vo_overrides")
+    if isinstance(ov, dict):
+        vc.update({k: v for k, v in ov.items() if k.endswith("_ms") or k == "pad_all_lines"})
     return vc
 
 

@@ -110,6 +110,11 @@ def _tone_segments(lines, cfg):
     segs, tones = [], cfg.get("edge_tone") or {}
     for i, ln in enumerate(lines):
         b = ln.get("beat") or "setup"
+        if i == 0 and b == "hook" and cfg.get("edge_hook_question_tone"):
+            # Vòng 2 tuần 27: câu hỏi MỞ ĐẦU đọc theo nhịp hook, không chậm kiểu câu hỏi giữa video (-15 %) — cổng
+            # question_arc đòi câu hỏi đầu xong ≤ 2,5 s; "Why do fingers wrinkle in water?" đọc chậm mất 2,8 s.
+            segs.append((i, [ln], str(cfg["edge_hook_question_tone"])))
+            continue
         if "question" in tones and strip_tags(ln.get("text") or "").rstrip().endswith("?"):
             segs.append((i, [ln], "question"))
             continue

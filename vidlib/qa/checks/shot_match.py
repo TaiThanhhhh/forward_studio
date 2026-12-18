@@ -105,10 +105,20 @@ def manifest_captions(shot, manifest):
     return caps
 
 
-def declared_text(shot):
-    """Thứ shot khai báo sẽ hiện: loại prop, id, recipe, nhãn/thẻ chữ, nơi chốn."""
+def declared_text(shot, actors=False):
+    """Thứ shot khai báo sẽ hiện: loại prop, id, recipe, nhãn/thẻ chữ, nơi chốn. actors=True (story_film): cả diễn viên
+    của cảnh 2D html (id + icon "rig:casual:tickle_self" → "casual tickle self") và phông — cảnh 2D không có `props`
+    nên trước đây hook "Why can't you tickle yourself?" chấm 0 dù hình đúng là người tự cù."""
     prm = _params(shot)
     bits = [str(prm.get("set") or ""), str(prm.get("location") or ""), str(prm.get("scene") or "")]
+    if actors:
+        bd = prm.get("backdrop")
+        bits.append(str((bd or {}).get("kind") if isinstance(bd, dict) else (bd or "")))
+        for a in prm.get("actors") or []:
+            if isinstance(a, dict):
+                bits.append(str(a.get("id") or ""))
+                if isinstance(a.get("icon"), str):
+                    bits.append(a["icon"].replace("rig:", "").replace(":", " "))
     for p in _props(shot):
         for k in ("type", "id", "organ", "recipe_name", "text", "label", "title", "caption", "species", "role"):
             v = p.get(k)
@@ -117,7 +127,7 @@ def declared_text(shot):
         rc = p.get("recipe")
         if isinstance(rc, dict):
             bits.extend(str(pt.get("name") or "") for pt in rc.get("parts") or [] if isinstance(pt, dict))
-    for lb in prm.get("labels") or []:
+    for lb in (prm.get("labels") or []) + (prm.get("overlay2d") or []):    # overlay2d: nhãn chữ thật trên hình
         if isinstance(lb, dict):
             bits.append(str(lb.get("text") or ""))
     return " ".join(b for b in bits if b).replace("_", " ")
@@ -132,11 +142,11 @@ def _expand(words, rules):
     return out
 
 
-def fallback_score(shot, manifest=None, rules=None):
+def fallback_score(shot, manifest=None, rules=None, actors=False):
     """Điểm tất định 0..1: danh từ (kèm đồng nghĩa) so với khai báo + caption manifest; trung bình 2 điểm cao nhất."""
     rules = rules or load_rules()
     nouns = vo_nouns(shot.get("vo") or shot.get("text") or "", rules)
-    target = declared_text(shot) + " " + " ".join(manifest_captions(shot, manifest))
+    target = declared_text(shot, actors) + " " + " ".join(manifest_captions(shot, manifest))
     if not nouns:
         return 1.0, []
     tv = _hashed_embed(target)
@@ -311,7 +321,7 @@ def score_shots(csb, frames_by_shot, manifest=None, rules=None, scorer=None):
                 if fval >= forb_thr and fval >= float(per_frame[k[0]]) + margin:
                     row["hits"].append({"what": forbidden[k[1]], "score": round(fval, 3), "frame": paths[k[0]]})
         else:
-            sc, top = fallback_score(sh, manifest, rules)
+            sc, top = fallback_score(sh, manifest, rules, actors=bool((csb or {}).get("story_film")))
             row.update(backend="khai báo + bộ dò hình", score=sc, threshold=thr_fb, matched=top,
                        worst=paths[len(paths) // 2])
         if shell and shell in set(det.get("shells") or []):

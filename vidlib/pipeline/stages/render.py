@@ -85,10 +85,17 @@ class RenderStages:
         )
         cap_layer = (autocaptions.Layer(self.vo, cap_preset, self.sb["style_resolved"], sb=self.csb)
                      if cap_preset != "off" else None)
+        from ...plan import story_film as _sf  # noqa: PLC0415
+        if cap_layer is not None and _sf.enabled(self.csb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
+            from ...render import subject_map as _smap  # noqa: PLC0415
+            cap_layer.subject_map = _smap.load(self.proj, self.tl.get("segments") or []) or None
         from ...render import hud as _hud  # noqa: PLC0415
         cap_layer = _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
         self.rinfo = render.render(self.proj, self.csb, self.tl, layer, self.trims, self.ingested, self.cams, vid,
                                    captions=cap_layer)
+        _cl = getattr(cap_layer, "inner", cap_layer)
+        if getattr(_cl, "subject_map", None):
+            save_json(os.path.join(self.work, "caption_subject.json"), _cl.subject_overlap_report())
         self.loud = mix.master(vid, os.path.join(self.work, "mix.wav"), final)
         self.head("render", f"{os.path.relpath(final, ROOT)} · nguồn {self.rinfo['kinds']} · "
                             f"{self.loud['output_lufs']} LUFS / TP {self.loud['output_tp']} dBTP "

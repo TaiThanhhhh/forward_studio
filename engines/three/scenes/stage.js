@@ -67,10 +67,10 @@
 // VÒNG 28 — PBR + Hero + Light Rigs + Macro Optics + Instanced Physics:
 //   props[].detail: far|mid|macro · props[].material: rubber_new|rubber_worn|rubber_hair|asphalt_wet|steel_brushed|chrome
 //                   |plastic_matte|glass|ice|water|skin|fabric|paper|muscle_tissue|bone_ivory
-//   hero types: tire · bolt · coin · phone · bulb · ice_cube · water_drop · muscle_fiber · bone_section
+//   hero types: tire · bolt · coin · phone{screen_color, screen_gain, value} · bulb · ice_cube · water_drop · muscle_fiber · bone_section
 //               · finger{wrinkle, xray, gap, bubble 0..1 keyable, neighbors, skin} (ngón tay macro dựng đứng, đệm hướng máy)
 //               · subpixel_grid{cols, rows, pitch, r, g, b 0..1 keyable} (lưới điểm ảnh RGB phát sáng)
-//               · food_block{size, shell_in, heat, conduct 0..1 keyable} (khối thức ăn cắt đôi, mặt cắt đọc nhiệt)
+//               · food_block{size, shell_in, heat, conduct 0..1 keyable, crust_heat} (khối thức ăn cắt đôi, mặt cắt đọc nhiệt)
 //   light_rig: three_point|rim_macro|product_soft|practical_night|silhouette · light_sweep: {u:[u0,u1], color, width, intensity}
 //   void_ok: bool · idle: bool · explode: {of, axis: x|y|z, u:[u0,u1], spread, hold, stagger_sec, reassemble, labels:[{text,part,color}]}
 //   camera (dict hoặc key): {move: push_in|pull_out|orbit_slow|crane_down|rack|macro_slide, of, lens (mm), aperture (f-stop), focus, dolly_zoom}
@@ -510,6 +510,10 @@ export function build(ctx, params) {
     finger: (p) => PROPS.HERO.finger(ctx, p),
     subpixel_grid: (p) => PROPS.HERO.subpixel_grid(ctx, p),
     food_block: (p) => PROPS.HERO.food_block(ctx, p),
+    brain_v2: (p) => PROPS.HERO.brain_v2(ctx, p),
+    dish: (p) => PROPS.HERO.dish(ctx, p),
+    water_molecules: (p) => PROPS.HERO.water_molecules(ctx, p),
+    retina_cones: (p) => PROPS.HERO.retina_cones(ctx, p),
   };
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });
@@ -546,6 +550,35 @@ export function build(ctx, params) {
       });
     }
     if (p.truth && TRUTHS.includes(p.truth) && o.g) o.ghost = CIN.ghostify(ctx, o.g, p.truth, { opacity: p.truth_opacity, color: p.truth_color });
+    // Vòng 2 tuần 27 (story_film, S6 ground_contact): vật dựng quanh tâm (điện thoại, hộp…) đặt `at` y = 0 trên mặt bàn/sàn
+    // bị lún nửa thân ("màn hình bị lún dưới bàn") → dời nội dung lên để ĐÁY hộp bao chạm mặt đỡ. Bỏ qua: cảnh bên trong
+    // / nền đen (vật lơ lửng có chủ đích), `floating`, nhân vật, vật đặt cao hơn mặt (y ≠ 0), `ground_snap: false`.
+    // Không snap: vật "mọc" từ mặt đỡ (ngón tay/bàn tay cắm xuống mặt bàn) và shot khai điểm nhìn cố định `camera.look`
+    // (bố cục theo toạ độ gốc — snap nâng ngón tay lên 3–4 cm, máy chui vào đầu ngón thành một khối màu da).
+    const camLook = P.camera && !Array.isArray(P.camera) && Array.isArray(P.camera.look);
+    if (P.story_film && o.g && p.ground_snap !== false && !p.floating && !IS_INSIDE_SHOT && !camLook
+        && !['finger', 'hand', 'knuckle', 'knuckles'].includes(String(p.type))
+        && !['black', 'inside_body'].includes(String(P.set || '')) && p.type !== 'card2d' && !p.ride_of
+        && Math.abs(Number((p.at || [0, 0, 0])[1]) || 0) < 1e-6) {
+      o.g.updateMatrixWorld(true);
+      const gb = new THREE.Box3().setFromObject(o.g);
+      const lift = gb.isEmpty() ? 0 : o.g.position.y - gb.min.y;
+      if (lift > 0.002 && lift < 5) o.g.children.forEach((ch) => { ch.position.y += lift; });
+    }
+    // Đồ bày biện (config/set_dressing.json) KHÔNG được lấn hành lang hành động: cụm cây/nhà to (bán kính vài mét) đặt
+    // ở z = -3 vẫn tràn ra trước người chạy → máy bám thấy tán cây che kín nhân vật (render vòng 2: "chỉ thấy đôi giày").
+    // Lùi vật ra sau để mép gần nhất (bán kính ngang lớn nhất, tính cả khi xoay) ≤ `clear_z` (mặc định -0.9 m).
+    // Mặt bàn (tabletop) có thang đo cm — đồ trên bàn đã được bố trí tay trong config, không áp quy tắc này.
+    if (p.role === 'dressing' && o.g && Array.isArray(p.at) && Number(p.at[2]) < 0 && String(P.set || '') !== 'tabletop') {
+      o.g.updateMatrixWorld(true);
+      const db = new THREE.Box3().setFromObject(o.g);
+      if (!db.isEmpty()) {
+        const ox = o.g.position.x, oz = o.g.position.z;
+        const r = Math.max(Math.abs(db.min.x - ox), Math.abs(db.max.x - ox), Math.abs(db.min.z - oz), Math.abs(db.max.z - oz));
+        const clear = Number(P.dress_clear_z ?? -0.9);
+        if (Number(p.at[2]) + r > clear) p.at = [p.at[0], p.at[1], clear - r];
+      }
+    }
     const base = { at: p.at || [0, 0, 0], rot: p.rot || [0, 0, 0], scale: p.scale ?? 1, value: p.value, hot: p.hot, heat: p.heat, tilt: p.tilt,
       pose: p.pose, text: p.text, visible: p.visible ?? true, opacity: p.opacity, expr: p.expr, armL: p.armL, armR: p.armR,
       ...(p.offset ? { offset: p.offset } : {}) };
@@ -604,10 +637,35 @@ export function build(ctx, params) {
     }
     return ks[ks.length - 1][prop];
   };
+  // Vòng 2 tuần 27 (story_film, S3): `travel` = di chuyển thật trong không gian (reviewer: "người chạy tại chỗ",
+  // "cưỡi ngựa mà không chạy tiến tới"). travel: số m/s (hướng +x) | {speed, dir: [x, z], from_u, to_u, anchor: mid|start}.
+  // Mặc định `anchor: mid` — nhân vật đi QUA vị trí đã khai ở giữa shot, nên bố cục cũ vẫn đúng ở u = 0.5.
+  const travelOf = (it) => {
+    if (it.travelC !== undefined) return it.travelC;
+    const tv = it.p.travel;
+    const spd = typeof tv === 'number' ? tv : Number(tv && (tv.speed ?? tv.mps) || 0);
+    if (!tv || !(Math.abs(spd) > 1e-6)) return (it.travelC = null);
+    const d = (tv && Array.isArray(tv.dir)) ? tv.dir : [1, 0];
+    const dl = Math.hypot(d[0], d[d.length > 2 ? 2 : 1]) || 1;
+    const dir = [d[0] / dl, d.length > 2 ? d[2] / dl : d[1] / dl];
+    const f0 = Math.round(Number(tv.from_u ?? 0) * (N - 1)), f1 = Math.round(Number(tv.to_u ?? 1) * (N - 1));
+    const total = spd * Math.max(0, f1 - f0) / FPS;
+    const start = (tv.anchor === 'start') ? 0 : -total / 2;
+    return (it.travelC = { spd, dir, f0, f1, start });
+  };
+  const travelAt = (it, f) => {
+    const tc = travelOf(it);
+    if (!tc) return null;
+    const ff = Math.max(tc.f0, Math.min(tc.f1, f));
+    const s = tc.start + tc.spd * (ff - tc.f0) / FPS;
+    return [tc.dir[0] * s, tc.dir[1] * s];
+  };
   const pose = (it, f) => {
     const at = valueAt(it.keys, 'at', f), rot = valueAt(it.keys, 'rot', f), sc = valueAt(it.keys, 'scale', f);
     const vis = valueAt(it.keys, 'visible', f);
-    return { at: [at[0], at[1] + BASE, at[2]], rot, sc: Array.isArray(sc) ? sc : [sc, sc, sc], vis: vis !== false };
+    const tv = it.p.travel ? travelAt(it, f) : null;
+    const x = tv ? at[0] + tv[0] : at[0], z = tv ? at[2] + tv[1] : at[2];
+    return { at: [x, at[1] + BASE, z], rot, sc: Array.isArray(sc) ? sc : [sc, sc, sc], vis: vis !== false };
   };
   // nhân vật: bảng pha/tốc độ/hướng/dáng tính MỘT LẦN từ keyframe (hàm thuần theo frame, worker nào cũng như nhau)
   items.forEach((it) => {
@@ -717,7 +775,66 @@ export function build(ctx, params) {
       const roomHemi = new THREE.HemisphereLight(0x88a4dc, 0x4b3424, 1.15);
       bgGrp.add(roomHemi);
     }
-    // Vật tiền cảnh mờ (depth-of-field framing) ở sát mép khung
+    // Vật tiền cảnh mờ (depth-of-field framing) ở sát mép khung.
+    // story_film: KHÔNG dựng thanh hộp đen giả (reviewer: "cái cây giữa màn hình") — tiền cảnh chỉ là vật thật khai báo.
+  }
+  // Vòng 3 tuần 27 (story_film): reviewer "nhân vật 2D nằm bên trong object 3D — video nào cũng vậy" — thẻ người giấy
+  // đặt toạ độ tay xuyên qua quầy bếp/bàn/ghế. Mỗi thẻ nhân vật đứng yên (không travel/ride_of) được dời ra khỏi khối
+  // vật nó xuyên qua: vật thấp (bàn, quầy ≤ 55 % chiều cao người) → người đứng SAU mép sau của vật (như người đứng sau
+  // quầy); vật cao → người đứng TRƯỚC mép trước. Đồ bày biện (role dressing) xuyên người thì ẩn đi. Sàn/tường/vật rộng
+  // > 3 m không tính. Chỉ khi story_film → baseline không đổi.
+  if (P.story_film && !IS_INSIDE_SHOT) {
+    const cards = items.filter((it) => it.p.type === 'card2d' && it.o.g && !it.p.travel && !it.p.ride_of && !it.p.no_clear
+      && (it.p.role === 'character' || String(it.p.draw || '').startsWith('rig:')));
+    if (cards.length) {
+      ctx.world.updateMatrixWorld(true);
+      const cardSet = new Set(cards.map((c) => c.o.g));
+      const inCard = (obj) => { for (let q = obj; q; q = q.parent) if (cardSet.has(q)) return true; return false; };
+      const solids = [];                                   // khối đặc: con trực tiếp của world/nhóm set, kèm prop khai báo
+      const pushSolid = (obj, item) => {
+        if (!obj || inCard(obj) || obj.userData.noFrame === true && !item) return;
+        const b = new THREE.Box3().setFromObject(obj);
+        if (b.isEmpty()) return;
+        const sx = b.max.x - b.min.x, sz = b.max.z - b.min.z, sy = b.max.y - b.min.y;
+        if (sx > 3 || sz > 3 || sy < 0.03) return;          // sàn, tường, vật rộng (nền) không phải "đồ vật"
+        solids.push({ obj, item, b });
+      };
+      for (const it of items) {
+        if (cardSet.has(it.o.g) || !it.o.g || it.p.frame === false || it.p.ride_of || ['glow', 'fx'].includes(it.p.type) || it.o.worldSpace) continue;
+        const ps0 = pose(it, 0);
+        it.o.g.position.set(...ps0.at); it.o.g.scale.set(...ps0.sc); it.o.g.updateMatrixWorld(true);
+        pushSolid(it.o.g, it);
+      }
+      for (const c of cards) { const ps0 = pose(c, 0); c.o.g.position.set(...ps0.at); c.o.g.updateMatrixWorld(true); }
+      const itemGs = new Set(items.map((it) => it.o.g).filter(Boolean));
+      for (const top of ctx.world.children) {
+        if (itemGs.has(top) || cardSet.has(top) || top.isLight || top.isCamera) continue;
+        const kids = top.children && top.children.length ? top.children : [top];
+        for (const k of kids) if (!k.isLight) pushSolid(k, null);
+      }
+      for (const c of cards) {
+        const ps = pose(c, 0);
+        const at = ps.at, w = Number(c.p.w ?? 1.2) * (ps.sc ? ps.sc[0] : 1), h = Number(c.p.h ?? 2.0) * (ps.sc ? ps.sc[1] : 1);
+        const vol = new THREE.Box3(new THREE.Vector3(at[0] - w * 0.3, at[1] + 0.05, at[2] - 0.12), new THREE.Vector3(at[0] + w * 0.3, at[1] + h * 0.9, at[2] + 0.12));
+        let dz = 0;
+        for (const s of solids) {
+          if (!s.b.intersectsBox(vol)) continue;
+          if (!s.item && s.obj.userData && s.obj.userData.role === 'dressing') { s.obj.visible = false; continue; }
+          if (s.item && s.item.p.role === 'dressing') { s.obj.visible = false; continue; }
+          const low = (s.b.max.y - at[1]) <= h * 0.55;
+          const want = low ? (s.b.min.z - 0.14) - at[2] : (s.b.max.z + 0.14) - at[2];
+          if (Math.abs(want) > Math.abs(dz)) dz = want;
+        }
+        if (Math.abs(dz) > 1e-3 && Math.abs(dz) < 2.5) {
+          const shift = (k) => { if (Array.isArray(k.at)) k.at = [k.at[0], k.at[1], k.at[2] + dz]; };
+          c.keys.forEach(shift);                            // keysR là cùng các object (bản sắp xếp lại) → không dời hai lần
+          c.p.at = [at[0], at[1] - BASE, at[2] + dz];
+          c.cleared_dz = dz;
+        }
+      }
+    }
+  }
+  if (PLACE_LAYERS && !IS_INSIDE_SHOT && !useInsideBackdrop && !P.story_film) {
     const fgSide = (String(P.foreground || '').toLowerCase().includes('right')) ? 1 : -1;
     placeFg = ctx.group(ctx.world);
     placeFg.userData.noFrame = true;
@@ -970,7 +1087,7 @@ export function build(ctx, params) {
       if (it.p.ride_of && byIdItem[it.p.ride_of]) {
         const mPos = posOf(byIdItem[it.p.ride_of], f);
         const bob = Math.abs(Math.sin((f / FPS) * Math.PI * 2.6)) * 0.045;
-        ps.at = [mPos[0], mPos[1] + (it.p.seat_y ?? 1.18) + bob, mPos[2]];
+        ps.at = [mPos[0] + (it.p.seat_x ?? 0), mPos[1] + (it.p.seat_y ?? 1.18) + bob, mPos[2] + (it.p.seat_z ?? 0)];   // R17: seat_x/z (mặc định 0 = như cũ)
       }
       if (env.F !== undefined && TK.length) {                  // vòng 25: hiện/ẩn theo giờ màn hình (đứng hình vẫn hiện/ẩn được)
         const vr = valueAt(it.keysR, 'visible', env.F, 'fr'); if (vr !== undefined) ps.vis = vr !== false;
@@ -1319,7 +1436,10 @@ export function build(ctx, params) {
     }
     const lookC = CAM_OBJ.look ? [CAM_OBJ.look[0], CAM_OBJ.look[1] + BASE, CAM_OBJ.look[2]] : [tc.x, tc.y, tc.z];
     // PHẦN E3: move có tên đọc từ config/camera_moves.json (job.camera_moves) — không if/else theo tên move ở đây
-    const MV = CM.moveSpec(CAM_TABLE, CAM_OBJ.move);
+    // `camera.keys` (tuỳ chọn) thay keyframe tương đối của move có tên cho riêng shot này — vd. "Let's zoom in" = đẩy chậm
+    // rồi lao vào màn hình đúng cuối câu (vòng 2 tuần 27). Không khai keys = giữ nguyên move trong config.
+    const MV0 = CM.moveSpec(CAM_TABLE, CAM_OBJ.move);
+    const MV = Array.isArray(CAM_OBJ.keys) && CAM_OBJ.keys.length ? { ...MV0, mode: MV0.mode || 'orbit', keys: CAM_OBJ.keys } : MV0;
     const filmDay = String(P.segment_look || '').toLowerCase() === 'film_day' && Boolean(P.film_look);
     camLensMm = CAM_OBJ.lens ?? CM.lensFor(MV, filmDay);
     camFov = CAM_OBJ.fov ?? lensToFov(camLensMm);
@@ -1676,6 +1796,9 @@ export function build(ctx, params) {
         }
       }
       if (RV && RV.dofFocus) dof = { ...dof, focus: RV.dofFocus, ...(RV.noDof ? { cinf: 0 } : {}) };
+      // Vòng 3 tuần 27 (story_film): reviewer "object bị mờ" ở 4/7 video — khẩu độ macro f/2.8 làm nhoè cả vật chính lẫn
+      // bối cảnh. Story-film kẹp vòng nhoè (cinf, px) ở mức "nền hơi mềm": vật và bối cảnh luôn đọc được.
+      if (P.story_film && dof && dof.cinf > 0) dof = { ...dof, cinf: Math.min(dof.cinf, Number(P.dof_cinf_max ?? 2.2)), near: Math.min(dof.near ?? 1, 1) };
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
       return { cam, actors, flash, dof, twin, lightRig, ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),

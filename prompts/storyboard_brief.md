@@ -29,6 +29,8 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 
 {director_skill_block}
 
+{story_film_block}
+
 ### Vòng câu hỏi (`question_arc` — 5 luật giữ chân bắt buộc cho YouTube Shorts & TikTok)
 1. **Câu hỏi chính ≤ 2.5 s:** câu nói đầu tiên chứa đúng câu hỏi của `titles[0]` (không chào, không dẫn, không mở bài), nói xong ≤ 2.5 s (≤ 12 từ). Frame 0 cho thấy vật chính đang ở trạng thái dở dang/đang diễn ra, to ≥ ¼ khung và đang chuyển động.
 2. **Đoán sai trước (`wrong_guess`):** Shot 2–3 diễn điều đa số người xem tin, rồi hình chứng minh ngay nó sai (kèm con số gắn trực tiếp lên vật).

@@ -79,6 +79,8 @@ LABEL_PREFIX_TO_ID = (
     ("path tracer dự phòng", "pathtrace_fallback"),
     ("hình khớp lời từng shot (shot_match)", "shot_match"),
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
+    ("độ giựt hình (jitter)", "jitter"),
+    ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -167,6 +169,11 @@ def run_all(run_obj):
         checks[ff_chk.label_vi] = (ff_chk.value, ff_chk.ok)
         ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
         vfa_on = bool(run_obj.csb.get("visual_fix_a") or ms.get("visual_fix_a", False))
+        hm = lc.get("hook_metrics") or {}
+        if (run_obj.csb.get("story_film") or ms.get("story_film")) and hm.get("sid"):
+            ec = lightcheck.subject_edge_clip(run_obj.work, hm["sid"])     # hộp bao thật của engine, không phải Otsu
+            if ec is not None:
+                hm.update(edge_clip=ec, edge_clip_source="subject_boxes")
         hff_chk = lightcheck.hook_frame_fill_check(lc, csb=run_obj.csb, blocking=vfa_on)
         checks[hff_chk.label_vi] = (hff_chk.value, hff_chk.ok)
     cons = lightcheck.measure_shot_consistency(final, run_obj.tl.get("segments") or [])
@@ -294,6 +301,22 @@ def run_all(run_obj):
         gr_chk = gr_mod.check_graphic_risk(run_obj.csb, gr_samples, gr_f0,
                                            gr_mod.cover_paths(run_obj.proj, getattr(run_obj, "thumbs", [])))
         checks[gr_chk.label_vi] = (gr_chk.value, gr_chk.ok)
+    from .checks import jitter as jit_mod  # noqa: PLC0415
+    from ..plan import story_film as sf_mod  # noqa: PLC0415
+    sf_on = sf_mod.enabled(run_obj.csb, ms_cfg)
+    if sf_on or run_obj.csb.get("jitter_gate"):
+        jt_chk, _jm = jit_mod.run(final, jit_mod.with_spine_frames(run_obj.tl.get("segments") or [], run_obj.work),
+                                  work_dir=run_obj.work, blocking=sf_on)
+        checks[jt_chk.label_vi] = (jt_chk.value, jt_chk.ok)
+    if sf_on:
+        cs = load_json(os.path.join(run_obj.work, "caption_subject.json"), None)
+        if cs is None:
+            checks["phụ đề né vật chính (caption_over_subject)"] = (
+                "không có hộp bao vật chính (engine chưa ghi subject_boxes)", None)
+        else:
+            share = float(cs.get("over_subject_share") or 0.0)
+            checks["phụ đề né vật chính (caption_over_subject)"] = (
+                f"đè vật {share * 100:.1f}% thời lượng phụ đề · dải trên {cs.get('top_band_sec', 0)} s", share <= 0.04)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

@@ -19,7 +19,8 @@ from . import action_lexicon
 TWIST_RE = re.compile(r"\b(but|turns out|actually|yet|instead|except|until)\b", re.I)
 PROP_VERB_MAP = (
     (re.compile(r"\b(pour|pours|pouring|spill)\b", re.I), "pour", "splash"),
-    (re.compile(r"\b(slosh|sloshes|sloshing|fill|fills|filling|water|liquid|drink)\b", re.I), "fill_level", "water_slosh"),
+    # R15: "water_slosh" không có trong assets/sfx → dùng "splash"
+    (re.compile(r"\b(slosh|sloshes|sloshing|fill|fills|filling|water|liquid|drink)\b", re.I), "fill_level", "splash"),
     (re.compile(r"\b(spin|spins|spinning|rotate|twirl)\b", re.I), "spin", "whoosh"),
     (re.compile(r"\b(bounce|bounces|bouncing|hop|trot)\b", re.I), "bounce", "pop"),
     (re.compile(r"\b(grow|grows|expand|expands|inflate|inflates|swell)\b", re.I), "grow", "whoosh"),
@@ -42,6 +43,29 @@ COMMON_VERBS_RE = re.compile(
     r"rub|rubbing|tug|tugs|pull|pulls|push|pushes|chew|chews|swim|fly|climb|throw|catch|squeeze|stretch)\b",
     re.I,
 )
+
+
+_COUNT_WORDS = r"(?:one|two|three|four|five|\d+)"
+
+# story_film (vòng 2 tuần 27): các "động tác" chỉ làm vật phồng/xoay/nảy tại chỗ — chính là nguồn "giựt giựt" reviewer
+# chê ở cả 7 video. Ở chế độ phim, chuyển động liên tục đến từ nhân vật đi trong không gian + máy bám theo.
+STORY_FILM_SKIP_ACTIONS = {"pulse", "bounce", "spin", "count_stack", "grow", "shrink"}
+
+
+def _story_film_on(sb):
+    if "story_film" in sb:
+        return bool(sb.get("story_film"))
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    return bool(ms.get("story_film", False))
+
+
+def _counts_prop(s_low, tok):
+    """tuần 27 (R13): `count_stack` (nhân bản vật thành chồng) chỉ khi câu ĐẾM chính vật đó ("two cups", "stack of
+    coins") — trước đây mọi số đếm trong câu đều kích hoạt, vd "big drinks two hours before" → chồng 5 cái ấm."""
+    if re.search(r"\b(count|counts|counting|stack|stacks|stacked)\b", s_low):
+        return True
+    stem = re.escape(str(tok or "").lower()[:4])
+    return bool(stem) and bool(re.search(rf"\b{_COUNT_WORDS}\s+(?:\w+\s+)?{stem}", s_low))
 
 
 def _split_sentences(vo_text):
@@ -97,6 +121,7 @@ def direct_beats(sb, manifest=None, vo=None):
     unmapped_verbs = set()
     sfx_cfg = _load_action_sfx().get("actions") or {}
     lex = action_lexicon.load_lexicon()
+    sf = _story_film_on(sb)
     mapped_kw = {str(kw).lower() for spec in lex.values() for kw in (spec.get("keywords") or [])}
 
     for sh in sb.get("shots") or []:
@@ -181,8 +206,9 @@ def direct_beats(sb, manifest=None, vo=None):
                 kw = tw.group(1)
                 u_hit = _word_u(sent, kw, u0, u1)
                 ch = chars[0]
-                ch.setdefault("keys", []).append({"u": u_hit, "expr": "shock", "hold_frames": 7})
-                ch.setdefault("gestures", []).append({"name": "gasp", "u": u_hit, "hold_frames": 7})
+                hold = 0 if sf else 7          # story_film: không khoá dáng 7 khung (đứng hình giữa lúc máy đang trôi)
+                ch.setdefault("keys", []).append({"u": u_hit, "expr": "shock", **({"hold_frames": hold} if hold else {})})
+                ch.setdefault("gestures", []).append({"name": "gasp", "u": u_hit, **({"hold_frames": hold} if hold else {})})
                 auto_beats.append({
                     "shot": sid, "kind": "twist_reaction", "target": ch.get("id", "char"),
                     "action": "face_react+gasp", "word": kw, "u": u_hit, "hold_frames": 7,
@@ -192,14 +218,28 @@ def direct_beats(sb, manifest=None, vo=None):
 
             # 3. Đồ vật được nhắc trong câu → động tác theo động từ hoặc glow_on/pulse
             for pr in objs:
+                if pr.get("auto_actions") is False:      # R22b: tác giả tự lo hiệu ứng (vd. heat/conduct của food_block)
+                    continue
                 matched_tok = _prop_matches_sentence(pr, s_low)
                 if not matched_tok:
                     continue
-                chosen_act, chosen_sfx = "glow_on", "ting"
+                if sf and pr.get("type") == "body":
+                    continue            # lát cắt cơ thể tự có chuyển động sinh lý (thở, sóng sánh, màng cọ)
+                # R20: glow_on trên lát cắt `body` làm cả thân ám màu accent — cơ quan focus đã nổi sẵn → chỉ pulse
+                chosen_act, chosen_sfx = ("pulse", "ting") if pr.get("type") == "body" else ("glow_on", "ting")
                 for rx, pa_name, pa_sfx in PROP_VERB_MAP:
                     if rx.search(s_low):
+                        if pa_name == "count_stack" and not _counts_prop(s_low, matched_tok):
+                            continue
                         chosen_act, chosen_sfx = pa_name, pa_sfx
                         break
+                if sf:
+                    if chosen_act in STORY_FILM_SKIP_ACTIONS:
+                        chosen_act, chosen_sfx = "glow_on", None
+                    if chosen_act == "glow_on":
+                        chosen_sfx = None       # không "ting" mỗi lần gọi tên vật
+                        if any(pa.get("action") == "glow_on" for pa in pr.get("prop_actions") or []):
+                            continue            # mỗi vật sáng lên một lần mỗi shot là đủ
                 u_hit = _word_u(sent, matched_tok, u0, u1)
                 pr.setdefault("prop_actions", []).append({
                     "action": chosen_act, "at": {"word": matched_tok, "u": u_hit},
@@ -212,13 +252,14 @@ def direct_beats(sb, manifest=None, vo=None):
                 sent_events += 1
 
             # 4. Nếu câu vẫn chưa có sự kiện nào → tự điền pulse trên vật/nhân vật chính
-            if sent_events == 0 and props:
+            if sent_events == 0 and props and not sf:
                 target = props[0]
-                first_w = (re.findall(r"[a-zA-Z]{4,}", sent) or ["beat"])[0].lower()
+                words = re.findall(r"[a-zA-Z]{4,}", sent) or re.findall(r"[a-zA-Z]+", sent)
+                first_w = (words or ["beat"])[0].lower()
                 u_hit = _word_u(sent, first_w, u0, u1)
-                target.setdefault("prop_actions", []).append({
-                    "action": "pulse", "at": {"word": first_w, "u": u_hit}, "dur_sec": 0.6,
-                })
+                # R22: câu cực ngắn ("No.") không có từ ≥ 4 chữ → mốc theo từ có thật, không thì chỉ theo u
+                at = {"word": first_w, "u": u_hit} if words else {"u": u_hit}
+                target.setdefault("prop_actions", []).append({"action": "pulse", "at": at, "dur_sec": 0.6})
                 auto_beats.append({
                     "shot": sid, "kind": "prop_action", "target": target.get("id", "hero"),
                     "action": "pulse", "word": first_w, "u": u_hit, "sfx": "pop",
@@ -226,7 +267,7 @@ def direct_beats(sb, manifest=None, vo=None):
                 })
 
         # 5. Đảm bảo có thay đổi thấy được ít nhất mỗi 1.5 s trong shot dài
-        if dur_sec > 1.5 and props:
+        if dur_sec > 1.5 and props and not sf:
             n_slots = int(dur_sec // 1.5)
             existing_us = [b["u"] for b in auto_beats if b["shot"] == sid and isinstance(b.get("u"), (int, float))]
             for k in range(1, n_slots + 1):

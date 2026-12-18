@@ -189,7 +189,10 @@ export function makeCard2D(ctx, p) {
   let curText = p.text || '';
   let curAction = p.action, curExpr = p.expr;
   const drawFrame = (f) => {
-    const step = look === 'sprite8' || look === 'cutout' ? 2 : 1;
+    // Vòng 2 tuần 27 (story_film): `anim_step: 1` vẽ nhân vật đủ 30 khung/giây — vẽ bước 2 (15 khung) trong khi máy quay
+    // chạy 30 khung là nguồn "nhân vật giật giật". Không khai thì giữ như cũ (baseline).
+    const step = p.anim_step != null ? Math.max(1, Math.round(Number(p.anim_step) || 1))
+      : (look === 'sprite8' || look === 'cutout' ? 2 : 1);
     const fs = Math.floor(f / step) * step;
     c2.clearRect(0, 0, cw, ch);
     if (p.bg) { c2.fillStyle = p.bg; c2.fillRect(0, 0, cw, ch); }
@@ -276,7 +279,10 @@ export function makeOverlay2D(ctx, items, W, H) {
   const penBg = (hgInk && hgInk.bg) || null;
   const grid = ctx.job.layout_grid || { header: [250, 370], stage: [390, 1240] };
   const captionsOn = ctx.job.captions_on !== false;
-  const minY = (grid.header && grid.header[0]) || 250;
+  // story_film: phụ đề + chip nguồn có thể lên DẢI TRÊN (y 292–455, vidlib/render/subject_map.BANDS) → nhãn bám vật không
+  // được nằm ở đó (OCR vòng 2: "SAME PACE" ở y 279–339 bị phụ đề đè, đọc 0 %).
+  const storyFilm = Boolean(ctx.job && (ctx.job.story_film || (ctx.job.params && ctx.job.params.story_film)));
+  const minY = storyFilm ? 500 : ((grid.header && grid.header[0]) || 250);
   const maxY = captionsOn ? Math.min(H - 220, ((grid.stage && grid.stage[1]) || 1240) - 36) : H - 220;
   const visualFixA = Boolean((ctx.job && ctx.job.visual_fix_a) || (ctx.params && ctx.params.visual_fix_a));
   const safePadX = visualFixA ? 56 : 40;

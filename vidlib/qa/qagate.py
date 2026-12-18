@@ -17,7 +17,7 @@ DEFAULT_BLOCKING = [
     "corrupt_file", "platform_metadata", "rights_forbidden", "duplicate_frame",
     "text_on_object", "motion", "ocr_readable", "facts_ledger", "seo_shorts", "hook", "cast",
     "retention_script", "question_arc", "video_brightness", "dead_air", "hook_frame_fill", "shot_match",
-    "graphic_risk",
+    "graphic_risk", "jitter", "caption_over_subject",
 ]
 
 

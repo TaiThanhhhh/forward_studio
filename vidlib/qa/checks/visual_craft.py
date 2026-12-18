@@ -454,14 +454,15 @@ def _shot_has_inside_view(s):
         return True
     p = c.get("params") or {}
     fr = p.get("frame") if isinstance(p.get("frame"), dict) else {}
-    if p.get("cutaway") or p.get("explode") or fr.get("dive"):
+    if p.get("cutaway") or p.get("explode") or fr.get("dive") or p.get("inside_view"):
         return True
     for pr in p.get("props") or []:
         if not isinstance(pr, dict):
             continue
         if str(pr.get("look") or "").lower() == "xray":
             return True
-        if str(pr.get("type") or "").lower() in ("bone_section", "muscle_fiber"):
+        # R18: lát cắt giải phẫu (`body`) cũng là cảnh bên trong — không thì kính cutaway bị gắn thừa vào shot khác
+        if str(pr.get("type") or "").lower() in ("bone_section", "muscle_fiber", "body"):
             return True
     return False
 

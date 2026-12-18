@@ -77,8 +77,9 @@ export function strideOf(name, action) {
   if (S.plan === 'bird') return run ? 0.7 : 0.45;
   return 1.2;
 }
-export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip', 'drink', 'breathe', 'ride'];
-export const EXPRS = ['neutral', 'happy', 'sad', 'angry', 'shock', 'sleepy', 'sniff', 'love'];
+export const ACTIONS = ['idle', 'walk', 'run', 'jump', 'point', 'cheer', 'sit', 'sniff', 'sleep', 'eat', 'fall', 'wave', 'tired', 'curl', 'squat', 'cycle', 'deadlift', 'crunch', 'leg_ext', 'plug_ears', 'talk', 'skate', 'slip', 'drink', 'breathe', 'ride', 'tickle', 'squirm', 'pull_finger', 'crack_knuckles', 'wash',
+  'tickle_self', 'look_hand', 'stir', 'shrug'];
+export const EXPRS = ['neutral', 'happy', 'sad', 'angry', 'shock', 'sleepy', 'sniff', 'love', 'laugh'];
 export const HAIRS = ['short', 'long', 'bun', 'curly', 'cap', 'bald', 'pony', 'afro', 'buzz', 'helmet'];
 export const OUTFITS = [
   'singlet', 'tank', 'tee', 'jersey', 'hoodie', 'shirt', 'labcoat',
@@ -640,7 +641,7 @@ function build(name, o) {
     species: sp, hair: a.hair || r.hair, skin: a.colors?.skin, pants: a.colors?.pants,
     hairRole: a.colors?.hair, editorial, heat, cycle: a.cycle, gaze: a.gaze, talk: a.talk,
     ...(S.plan === 'human' ? { xray: a.xray, organs: Array.isArray(a.organs) ? a.organs : a.organs ? [a.organs] : [], p: a.p, bpm: a.bpm, sweat: a.sweat,
-      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit || (OUTFITS.includes(r.raw) ? r.raw : undefined), bottom: a.bottom, gestures: a.gestures, fps, dur: o.dur, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build } : {}),
+      view: a.view || r.view, tremor: a.tremor, tremor_t: Math.max(0, (o.f ?? 0) - (a.t0 ? a.t0 * fps : 0)) / fps, outfit: a.outfit || (OUTFITS.includes(r.raw) ? r.raw : undefined), bottom: a.bottom, gestures: a.gestures, fps, dur: o.dur, beard: a.beard ?? S.beard, glasses: a.glasses ?? S.glasses, build: a.build, toward: a.toward } : {}),
   });
   const faceDir = a.face === 'editorial' ? r.face : (a.face || r.face);
   if (faceDir === 'left') prims = mirror(prims);

@@ -312,11 +312,34 @@ _EVENT_SCENES = {"scene", "stage"}      # beat khác (counter, graph, process…
 STILL_ACTS = {"idle", "stand", "still", "sit", "pose", "rest"}
 
 
+_NUM_WORDS = set("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                 "seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand "
+                 "million billion and point percent".split())
+
+
+def _norm_words(t):
+    """Từ của lời đọc, bỏ thẻ [tông], dấu câu và mọi token số (TTS đọc "1912" thành chữ)."""
+    ws = re.sub(r"[^a-z0-9]+", " ", re.sub(r"\[[^\]]*\]", " ", str(t or "").lower())).split()
+    return [w for w in ws if not any(c.isdigit() for c in w) and w not in _NUM_WORDS]
+
+
+def timeline_fresh(sb, slug):
+    """Timeline còn khớp lời hiện tại? (vòng 2 tuần 27: sửa lời rồi chạy lại → linter đọc timeline CŨ, báo video > 45 s
+    và "đoạn chết" theo độ dài shot cũ, chặn pipeline trước cả bước đọc lại giọng). So với toàn văn audio/vo_alignment."""
+    ap = os.path.join(PROJECTS, slug, "audio", "vo_alignment.json")
+    al = load_json(ap) if os.path.exists(ap) else None
+    if not isinstance(al, dict) or not al.get("text"):
+        return True
+    said = _norm_words(al["text"])
+    now = [w for s in sb.get("shots") or [] if isinstance(s, dict) for w in _norm_words(s.get("vo"))]
+    return not now or said == now
+
+
 def _shot_secs(sb, slug=None):
     """{sid: (t0, dur)} — ưu tiên work/timeline.json (độ dài thật theo VO), không có thì target_sec/gen_sec."""
     out = {}
     tp = os.path.join(PROJECTS, slug, "work", "timeline.json") if slug else ""
-    tl = load_json(tp) if tp and os.path.exists(tp) else None
+    tl = load_json(tp) if tp and os.path.exists(tp) and timeline_fresh(sb, slug) else None
     if isinstance(tl, dict) and tl.get("segments"):
         fps = float(tl.get("fps") or 30)
         for s in tl["segments"]:
@@ -351,6 +374,42 @@ def _us(node, sid=None, take=False, acc=None):
     return acc
 
 
+def story_film_on(sb):
+    if "story_film" in sb:
+        return bool(sb.get("story_film"))
+    ms = load_json(os.path.join(os.path.dirname(PROJECTS), "brand", "motion_system.json"), {}) or {}
+    return bool(ms.get("story_film"))
+
+
+CONT_TYPES = {"water_molecules"}        # vật tự chuyển động liên tục mỗi frame (tick)
+
+
+def _continuous_us(p):
+    """Vòng 2 tuần 27 (story_film): chuyển động LIÊN TỤC trong stage cũng là "hình đổi" — nhân vật đang chạy/đạp/uống/cù
+    (card2d action ≠ đứng yên), vật `travel` đi qua cảnh, model chạy clip anim, vật tự động (tick), và đoạn nội suy giữa
+    hai khoá có kênh số khác nhau (lớp nhiệt lan, đèn sáng dần…). Trước đây chỉ đếm mốc khoá → shot kể chuyện liền
+    mạch bị coi là "đoạn chết" và tool chèn nhịp phồng-xẹp vô nghĩa (reviewer: "giựt giựt")."""
+    out = []
+    for pr in p.get("props") or []:
+        if not isinstance(pr, dict) or pr.get("role") == "dressing":
+            continue
+        act = str(pr.get("action") or "").lower()
+        anim = str(pr.get("anim") or "").lower()
+        if (pr.get("type") == "card2d" and act and act not in STILL_ACTS) or pr.get("travel") \
+                or (anim and anim not in ("idle", "none", "false")) or pr.get("type") in CONT_TYPES:
+            out += [i / 10 for i in range(11)]
+            continue
+        keys = sorted((k for k in pr.get("keys") or [] if isinstance(k, dict) and isinstance(k.get("u"), (int, float))),
+                      key=lambda k: k["u"])
+        for a, b in zip(keys, keys[1:]):
+            ch = [c for c, v in b.items() if c not in ("u", "ease") and a.get(c) is not None and v != a.get(c)
+                  and (isinstance(v, (int, float)) or isinstance(v, list)) and not isinstance(v, bool)]
+            if ch:
+                n = max(1, int((b["u"] - a["u"]) * 10))
+                out += [a["u"] + (b["u"] - a["u"]) * i / n for i in range(n + 1)]
+    return out
+
+
 def dead_air(sb, slug=None):
     """[(sid, t0_abs, t1_abs, trong_vách)] — các khoảng không có sự kiện hình, chỉ cho shot dàn cảnh (html `scene`,
     three.js `stage`): máy chỉ bám theo vật (`follow`) không tính là sự kiện — vật nằm giữa khung đứng yên trên màn."""
@@ -368,6 +427,8 @@ def dead_air(sb, slug=None):
             if len(act) == 3 and act[0] == "rig" and act[2] not in STILL_ACTS:
                 end = float(a["freeze"]) if isinstance(a.get("freeze"), (int, float)) and a["freeze"] > 0 else 1.0
                 us += [i / 10 for i in range(int(end * 10) + 1)]
+        if story_film_on(sb) and not take:
+            us += _continuous_us(p)
         t0, d = secs[s["id"]]
         marks = sorted({0.0, 1.0} | {round(u, 4) for u in us})
         for a, b in zip(marks, marks[1:]):

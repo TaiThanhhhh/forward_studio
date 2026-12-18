@@ -399,6 +399,12 @@ _AIR_EXEMPT = frozenset({
 })
 
 
+def _supports(st):
+    """Mặt đỡ hợp lệ (y, toạ độ storyboard): mặt bàn 0; set tabletop còn có SÀN PHÒNG -0.76 (BASE mặt bàn 0.76) —
+    vòng 2 tuần 27: tự-sửa "lún sàn" kéo người đứng dưới sàn bếp/phòng khám lên đứng trên mặt bàn."""
+    return (0.0, -0.76) if st == "tabletop" else (0.0,)
+
+
 def lookup_real_size(model_name):
     """Tra cỡ thật (mét) từ config/real_sizes.json theo từ khoá tên model."""
     p = os.path.join(ROOT, "config", "real_sizes.json")
@@ -497,6 +503,8 @@ def lint_physics_sanity(sb):
         for pr in p.get("props") or []:
             if not isinstance(pr, dict):
                 continue
+            if pr.get("role") == "dressing":
+                continue    # story_film S4: đồ bày biện từ config/set_dressing.json (cỡ thật, toạ độ theo mặt đỡ)
             pid = pr.get("id") or pr.get("type") or "?"
             pt = str(pr.get("type") or "").lower()
             has_phys = bool(pr.get("body") or pr.get("fall"))
@@ -553,7 +561,7 @@ def lint_physics_sanity(sb):
             is_static_y = (max(ys_all) - min(ys_all)) < 0.01
             if not has_phys and not exempt_air and st in _FLOOR_SETS and is_static_y:
                 y0 = ys_all[0]
-                if abs(y0) > 0.03:
+                if min(abs(y0 - v) for v in _supports(st)) > 0.03:
                     kind_err = "lơ lửng" if y0 > 0 else "lún sàn"
                     out.append(_issue(
                         "warn", where,
@@ -640,13 +648,15 @@ def apply_physics_sanity(sb):
                     continue
 
             ys_all = [q[1][1] for q in pts]
-            if not exempt_air and st in _FLOOR_SETS and (max(ys_all) - min(ys_all)) < 0.01:
-                if abs(ys_all[0]) > 0.03:
+            if not exempt_air and st in _FLOOR_SETS and (max(ys_all) - min(ys_all)) < 0.01 \
+                    and pr.get("role") != "dressing":
+                sup = min(_supports(st), key=lambda v: abs(ys_all[0] - v))
+                if abs(ys_all[0] - sup) > 0.03:
                     if isinstance(pr.get("at"), list) and len(pr["at"]) >= 3:
-                        pr["at"][1] = 0.0
+                        pr["at"][1] = sup
                     for k in pr.get("keys") or []:
                         if isinstance(k, dict) and isinstance(k.get("at"), list) and len(k["at"]) >= 3:
-                            k["at"][1] = 0.0
+                            k["at"][1] = sup
 
             keys = [k for k in pr.get("keys") or [] if isinstance(k, dict) and isinstance(k.get("at"), list)]
             if len(keys) >= 2 and not pr.get("ease_reason"):

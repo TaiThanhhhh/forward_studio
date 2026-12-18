@@ -8,6 +8,7 @@
 
 Vào `qareport` mức VÀNG (cảnh báo, không chặn cứng xuất bản).
 """
+import json
 import os
 
 import cv2
@@ -312,6 +313,25 @@ def _hook_allows_edge_fg(csb):
         isinstance(pr, dict) and (pr.get("edge_foreground") or pr.get("foreground_edge"))
         for pr in (p.get("props") or [])
     )
+
+
+def subject_edge_clip(work_dir, sid, width=1080, pad=6):
+    """Tỉ lệ khung mà hộp bao NHÂN VẬT/VẬT CHÍNH (engine `subject_boxes`, story_film) chạm mép trái/phải; None khi thiếu.
+
+    Vòng 2 tuần 27: mặt nạ Otsu trên video cuối coi cả phố có đèn/cây bày biện là "vật chính" → báo cắt mép 42–80 %
+    trong khi người chạy nằm gọn giữa khung. Có hộp bao thật từ engine thì đo trên hộp bao."""
+    mp = os.path.join(work_dir or "", "code", str(sid), "meta.json")
+    if not work_dir or not os.path.exists(mp):
+        return None
+    try:
+        with open(mp, encoding="utf-8") as fh:
+            boxes = [b.get("box") for b in (json.load(fh).get("subject_boxes") or []) if isinstance(b, dict)]
+    except (OSError, ValueError):
+        return None
+    boxes = [b for b in boxes if isinstance(b, list) and len(b) == 4]
+    if not boxes:
+        return None
+    return round(sum(1 for b in boxes if b[0] <= pad or b[2] >= width - pad) / len(boxes), 3)
 
 
 def hook_frame_fill_check(m, csb=None, blocking=False):

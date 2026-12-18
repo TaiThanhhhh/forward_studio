@@ -93,7 +93,7 @@ Lịch giữ nguyên ngày và slug; tiêu đề đổi theo luật §0.
 | C05 | payoff (answer) | Less blood comes back to the heart, so each beat pushes out less. | Tim cắt bổ: mỗi nhịp bơm ít hơn (`stroke volume ↓`) |
 | C06 | twist | To keep up, the heart beats faster. That's cardiac drift. | Đồng hồ nhịp tăng đúng từ "drift", accent bật |
 | C07 | bonus | In one study, drinking enough to replace sweat kept the drift smallest. | Bình nước, vòng về frame 0 |
-**Nguồn:** Fujii et al. 2023 β-blockade (`pubmed 37306400`: 134 → 148 bpm, phút 10–60, 57% VO2max); Montain & Coyle 1992 J Appl Physiol (`pubmed 1447078`: tăng nhịp tim tỉ lệ thuận mức mất nước, r = 0,99; uống nhiều nhất → trôi ít nhất); Coyle & González-Alonso 2001 (`pubmed 11337829`).
+**Nguồn:** Laginestra et al. 2023, Am J Physiol Regul Integr Comp Physiol (β1-blockade; `pubmed 37306400`: 134 → 148 bpm, phút 10–60, 57% VO2max); Montain & Coyle 1992 J Appl Physiol (`pubmed 1447078`: tăng nhịp tim tỉ lệ thuận mức mất nước, r = 0,99; uống nhiều nhất → trôi ít nhất); Coyle & González-Alonso 2001 (`pubmed 11337829`).
 
 ### 3.2 T2 28/12 — `do-microwaves-cook-from-the-inside-out` · Everyday Physics Myths · True
 **Title 1:** *Do Microwaves Cook From the Inside Out? No.*
@@ -115,7 +115,7 @@ Lịch giữ nguyên ngày và slug; tiêu đề đổi theo luật §0.
 | C05 | answer | It squeezes the blood vessels under your fingertips. | Inside đầu ngón: mạch máu co lại |
 | C06 | twist | The pad shrinks, and the skin folds into ridges. | Đệm ngón xẹp, nếp nhăn sâu đúng từ "ridges" |
 | C07 | bonus | One study found wrinkly fingers grip wet marbles faster. Another found no difference. | Viên bi ướt, vòng về frame 0 |
-**Nguồn:** *Comparison of the finger wrinkling test…* (PubMed 907018: 24 bệnh nhân tổn thương thần kinh hoàn toàn không nhăn); Wilder-Smith & Chow 2003 (Muscle Nerve 27:307–311; PubMed 12826076); Kareklas, Nettle & Smulders 2013 (Biol Lett; 12% nhanh hơn với vật ướt); Haseleu et al. 2014 (PubMed 24416318: không ảnh hưởng).
+**Nguồn:** *Comparison of the finger wrinkling test…* (PubMed 907018: 24 bệnh nhân tổn thương thần kinh hoàn toàn không nhăn); Wilder-Smith & Chow 2003 (Microvascular Research 66(1):68–72; PubMed 12826076); Kareklas, Nettle & Smulders 2013 (Biol Lett; PubMed 23302867 — vật chìm được chuyển nhanh hơn; KHÔNG dùng con số "12%": chưa kiểm được trong abstract); Haseleu et al. 2014 (PubMed 24416318: không ảnh hưởng).
 
 ### 3.4 T4 30/12 — `why-screens-make-yellow-without-yellow-pixels` · Behind the Screen · True
 **Title 1:** *How Screens Make Yellow With No Yellow Pixels*
@@ -177,3 +177,54 @@ Lịch giữ nguyên ngày và slug; tiêu đề đổi theo luật §0.
 - Không đăng, không hẹn giờ, không đổi tiêu đề video đã đăng, không merge `main`.
 - Không bật cờ mặc định trong `brand/motion_system.json`.
 - Không commit file trong `projects/` (gitignore) hay file tài sản 3D.
+
+---
+
+## 6. Nhật ký thực thi 17/12 (bổ sung sau khi làm — đọc trước khi làm lại)
+
+### 6.1 Sửa nguồn & kịch bản so với §3
+| Video | Đã sửa | Vì sao |
+|---|---|---|
+| Nhịp tim | Tác giả S1 = **Laginestra** et al. 2023 (không phải "Fujii"); bỏ chuỗi "ít máu về tim → mỗi nhát bóp ít hơn → tim đập nhanh" | S1 và Coyle 2001 nói **ngược chiều**: nhịp tim tăng mới làm thể tích nhát bóp giảm (nhóm chẹn β1: HR không trôi, SV tăng 13%). Kịch bản mới: số 134 → 148 (lab, đạp xe) → nóng lên + mất nước → càng nóng/khô tim càng nhanh (Montain & Coyle) → "cardiac drift" → uống bù ~81% mồ hôi thì tăng ít nhất |
+| Nhịp tim | PMID Montain & Coyle trong storyboard cũ (1400058) là bài vasopressin → đúng là **1447078** | Kiểm bằng NCBI esummary |
+| Ngón tay | Wilder-Smith & Chow ở *Microvascular Research*, không phải *Muscle Nerve*; bỏ "12%" | Kiểm bằng NCBI efetch |
+| Màn hình | Nguồn: LaValle *Virtual Reality* node182 ("Yellow = Green + Red", metamerism) + node181 (ba loại nón) + Stockman & Sharpe 2000 (PMID 10814758). Bỏ trang MIT OCW chung chung. Thêm "almost any screen" | Một số TV từng có điểm ảnh vàng (hedge) |
+| Khớp ngón | Thêm deWeber 2011 (PMID 21383216, n = 215) để n = 1 của Unger có chỗ dựa; twist = "tiếng rắc là bọt **hình thành**, không phải vỡ" (Kawchuk 2015 CL4); 20 phút = Kawchuk 2015 phần Introduction | Ig Nobel (improbable.com) trả 403 → dùng BBC + Wikipedia ref cho chi tiết "left hand, 50+ years" |
+| Tự cù | PMID NeuroReport đúng là **10943682** (storyboard cũ ghi 10620382 = bài giáo dục học) | NCBI esummary |
+
+### 6.2 Sửa pipeline R11–R24 (mặc định giữ hành vi cũ; test `tests/unit/plan/test_week27_pipeline_fixes.py`)
+| # | Chỗ | Sửa |
+|---|---|---|
+| R11 | `sbedit._preview_marks` | preview lấy mốc từ VO/nháp → `at: {word}` không vỡ khi chưa có giọng |
+| R12 | `verb_motion` | không thêm ngựa 3D khi đã vẽ ngựa 2D + người cưỡi |
+| R13 | `beat_director._counts_prop` | đếm prop đúng loại |
+| R14 | `action_sfx` | import `mix.cfg` đúng tên |
+| R15 | `beat_director` | sfx fill_level = `splash` (không có `water_slosh`) |
+| R16 | `sbedit.strip_text` | bỏ cả `overlay2d` → khung bìa sạch nhãn |
+| R17 | `stage.js` ride_of | `seat_x/seat_y/seat_z` (người cưỡi ngồi lưng ngựa; quầng sáng bám thân người chạy) |
+| R18 | `visual_craft._shot_has_inside_view` | nhận `inside_view` / prop `body` → không gắn ống kính cắt lớp nhầm shot |
+| R19 | `anatomy.js` | `focus_tint` 0..1 (mặc định 1 = như cũ) |
+| R20 | `beat_director` | prop `body` dùng `pulse` thay `glow_on` (tim/thân không bị nhuộm vàng) |
+| R21 | `storyboard._alias_prop_key_pos` | key prop viết `pos` bị engine bỏ qua im lặng → đổi sang `at` (khi `at` không phải mốc từ) |
+| R22 | `beat_director` | câu ngắn: neo vào từ thật, không thì `{u}`; `auto_actions: false` tắt hành động tự sinh |
+| R23 | `policy._icons_of` | khung lặp tính cả `draw` rig, cơ quan `show`/`focus`, `set:` → rig/set/cơ quan khác ≠ cùng khung |
+| R24 | `text.build_loop_frame_outro` | outro loop_frame bỏ prop_actions/gestures/do; chỉ bỏ `at` khi là mốc từ |
+| R25 | `hero.js` phone | `screen_color` / `screen_gain` tuỳ chọn (mặc định vai `cold` như cũ) |
+| R26 | `hero.js` food_block | `crust_heat` 0..1 tuỳ chọn: vỏ ngoài ấm theo `heat` (mặc định 0 = vỏ giữ màu cũ) — để nhãn "HOT EDGE" chỉ vào chỗ trông nóng |
+| R27 | `voices.vo_cfg` | `vo_overrides` trong storyboard (chỉ khoá `*_ms`/`pad_all_lines`): chỉnh khoảng thở, ví dụ `pre_payoff_pause_ms`, mà không đổi lời nên không phải đọc lại giọng. Không khai báo thì giữ như cũ |
+
+### 6.3 Bài học dàn cảnh (đọc trước khi viết storyboard tuần sau)
+- **Một key không thể vừa có `at` mốc từ vừa có `at` toạ độ** (dict Python giữ cái sau) → dời vị trí theo `u`.
+- `physics_sanity` hạ prop xuống sàn (y = 0): vật lơ lửng (lông vũ, quầng sáng) cần `floating: true`.
+- `camera.look` tắt frame_fill (khi visual_fix_a) — dùng cho cận macro; vật rộng (lò vi sóng) trong khung 9:16 → máy key tay `camera: [{u,pos,look}]` để không bị dolly tự động cắt mép.
+- Set đêm có cột/đèn tiền cảnh ở mép → `edge_foreground: true` ở shot hook khi nhân vật chính không bị cắt (đã soi preview).
+- `cast_match: false` khi chủ thể là vật (lò vi sóng, ngón tay) — tránh chèn đầu bếp/nhân vật khổng lồ.
+- `shot_match` dự phòng so danh từ trong lời với thứ shot **khai báo** → thêm `label` mô tả ("yellow screen", "knuckles hand") cho prop hero.
+- Hook: luật QA bắt câu hỏi nói xong ≤ 2,5 s; reviewer + linter muốn mở bằng sự thật → **lời = câu hỏi, nhãn trên hình = con số/sự thật** (không lặp phụ đề).
+- Ba shot X-quang khớp dùng set `black` + `rim_macro` (khác mặt bàn video ngón tay) → không lặp khung giữa các video.
+- `apply_inside_view` tự gắn `cutaway` vào shot stage sớm nhất khi lời có "inside/nerve…" mà không shot nào khai báo inside view → ngón tay thành vỏ rỗng. Video không cần X-quang: đặt cờ `inside_view: false` ở storyboard.
+- Prop `hand` (lòng bàn tay ngửa + ống tay áo rỗng) không dùng được ở cự ly cận — thay bằng `finger` (có `neighbors`, `xray/gap/bubble`).
+- Quầng "tim" bám `rig:marathoner` (h 2.0): `ride_of` + `seat_x 0.15, seat_y 1.33, seat_z 0.12` = ngực trước (1.08 = bụng, 1.45 = cổ).
+- Giọng trong storyboard cũ phải có trong `config/voice.json → pools` (Natasha đã bị bỏ → video tự cù dùng Matilda).
+- Đối chiếu nguồn từng nhãn: "NEVER" (Unger: tay phải bẻ "rarely") và "3 CONES" (3 **loại** nón) là hai lỗi reviewer bắt được ở vòng 1.
+- **Credit ElevenLabs:** giọng được tổng hợp nguyên bài một lần, khoá cache = toàn bộ lời. Đổi một chữ là đọc lại cả bài (khoảng 350–450 credit). Gói 10 000 credit đã cạn sau khoảng 3 vòng × 7 video. Khi đã hết credit thì có hai cách không tốn thêm: (1) dời câu giữa hai shot liền nhau mà chuỗi nối không đổi (tag âm thanh chỉ gắn ở beat hook/twist), để đẩy mốc đáp án; (2) dùng `vo_overrides.pre_payoff_pause_ms`.

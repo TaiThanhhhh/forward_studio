@@ -202,7 +202,7 @@ def ocr_report(events, proj, code_jobs, code_texts, out_dir):
             miss = ocr.missing_glyphs(want.replace(chr(10), " "), font) if font else []
             sims, found = [], ""
             if avail:
-                imgs = ([tex, ImageOps.invert(tex)] if tex is not None else []) + [_plate_text(crop)]
+                imgs = ([tex, ImageOps.invert(tex)] if tex is not None else []) + [_plate_text(crop)] + _pill_inner(crop)
                 for img in imgs:
                     for psm in (6, 7, 11):
                         got = " ".join(w["text"] for w in ocr._run(img, psm, ocr.langmod.ocr_lang()))
@@ -332,6 +332,17 @@ def _similar_in(found, want):
     if len(f) <= len(w):
         return _similar(f, w)
     return max(_similar(f[i:i + len(w)], w) for i in range(len(f) - len(w) + 1))
+
+
+def _pill_inner(crop, pad=8):
+    """Nhãn dạng viên thuốc (overlay2d): viền màu bao quanh chữ làm Tesseract đọc rác ("C", "¥ F") dù người xem đọc rõ
+    (vòng 2 tuần 27: "INSIDE OUT?" 0 %). Gọt viền `pad` px → ruột nhãn; thêm bản xám đảo phóng 2×."""
+    w, h = crop.size
+    if w <= 4 * pad or h <= 3 * pad:
+        return []
+    inner = crop.crop((pad, pad, w - pad, h - pad))
+    gi = ImageOps.invert(inner.convert("L")).resize(((w - 2 * pad) * 2, (h - 2 * pad) * 2))
+    return [_plate_text(inner), gi]
 
 
 def _plate_text(crop):
