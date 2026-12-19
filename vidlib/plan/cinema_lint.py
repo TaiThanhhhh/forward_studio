@@ -399,6 +399,12 @@ _AIR_EXEMPT = frozenset({
 })
 
 
+def _supports(st):
+    """Mặt đỡ hợp lệ (y, toạ độ storyboard): mặt bàn 0; set tabletop còn có SÀN PHÒNG -0.76 (BASE mặt bàn 0.76) —
+    vòng 2 tuần 27: tự-sửa "lún sàn" kéo người đứng dưới sàn bếp/phòng khám lên đứng trên mặt bàn."""
+    return (0.0, -0.76) if st == "tabletop" else (0.0,)
+
+
 def lookup_real_size(model_name):
     """Tra cỡ thật (mét) từ config/real_sizes.json theo từ khoá tên model."""
     p = os.path.join(ROOT, "config", "real_sizes.json")
@@ -426,6 +432,58 @@ def _prop_positions(pr):
     return pts
 
 
+def _sim_tables():
+    def rd(name):
+        p = os.path.join(ROOT, "config", name)
+        if not os.path.exists(p):
+            return {}
+        with open(p, encoding="utf-8") as fh:
+            return json.load(fh)
+    return rd("sim_kinds.json"), (rd("prop_actions.json").get("actions") or {})
+
+
+def sim_sanity_issues(pid, pr):
+    """E4 — [P5] mô phỏng (prop_actions kind sim) phải có hướng rơi/tốc độ/tỉ lệ hợp lý (mức VÀNG): loại rơi (nước,
+    tia lửa) cần trọng lực âm ~9.8 m/s² ±50%; hơi/khói/lửa phải bốc lên; tốc độ, cỡ hạt, số hạt trong trần."""
+    acts = pr.get("prop_actions") or []
+    if not acts:
+        return []
+    kinds, table = _sim_tables()
+    lim = kinds.get("limits") or {}
+    out = []
+    for a in acts:
+        if not isinstance(a, dict):
+            continue
+        name = str(a.get("action") or a.get("name") or a.get("verb") or "").lower()
+        d = {**(table.get(name) or {}), **a}
+        sk = d.get("sim_kind") or name
+        if str(d.get("kind") or name).lower() != "sim" and not d.get("sim_kind"):
+            continue
+        base = (kinds.get("kinds") or {}).get(sk)
+        if not base:
+            continue
+        spec = {**base, **(a.get("sim") or {}), **{k: a[k] for k in ("speed", "dir", "size", "count") if k in a}}
+        gmin, gmax = (lim.get("gravity_range") or [-14.7, -4.9])
+        g = float(spec.get("gravity", -9.8))
+        if sk in (lim.get("falls") or []) and not (gmin <= g <= gmax):
+            out.append(f"[P5] '{pid}' mô phỏng {sk}: trọng lực {g:+.1f} m/s² sai (cần {gmin}…{gmax}, rơi xuống).")
+        if sk in (lim.get("rises") or []):
+            lift = float(spec.get("buoyancy", 0)) + g
+            dy = (spec.get("dir") or [0, 1, 0])[1]
+            if lift <= 0 or dy < 0:
+                out.append(f"[P5] '{pid}' mô phỏng {sk}: hơi/khói/lửa phải bốc lên (lực nâng {lift:+.2f}, dir.y {dy:+.2f}).")
+        mx = float(lim.get("max_speed", 4.0))
+        if float(spec.get("speed", 0)) > mx:
+            out.append(f"[P5] '{pid}' mô phỏng {sk}: tốc độ {spec.get('speed')} m/s quá nhanh (≤ {mx}).")
+        ms = float(lim.get("max_size_m", 0.25))
+        if max(float(spec.get("size", 0)), float(spec.get("size_end", 0))) > ms:
+            out.append(f"[P5] '{pid}' mô phỏng {sk}: hạt quá to (> {ms} m).")
+        mc = int(lim.get("max_count", 400))
+        if int(spec.get("count", 0)) > mc:
+            out.append(f"[P5] '{pid}' mô phỏng {sk}: {spec.get('count')} hạt vượt trần {mc}.")
+    return out
+
+
 def lint_physics_sanity(sb):
     """VIỆC 8 — Mở rộng cinema_lint (mức VÀNG) bắt vật lý sai:
     (a) quỹ đạo ném lên rồi rơi / dừng lơ lửng giữa không trung không có fall/body;
@@ -445,6 +503,8 @@ def lint_physics_sanity(sb):
         for pr in p.get("props") or []:
             if not isinstance(pr, dict):
                 continue
+            if pr.get("role") == "dressing":
+                continue    # story_film S4: đồ bày biện từ config/set_dressing.json (cỡ thật, toạ độ theo mặt đỡ)
             pid = pr.get("id") or pr.get("type") or "?"
             pt = str(pr.get("type") or "").lower()
             has_phys = bool(pr.get("body") or pr.get("fall"))
@@ -455,6 +515,8 @@ def lint_physics_sanity(sb):
                     or pr.get("wall") or pr.get("ceiling")
                 )
             )
+
+            out.extend(_issue("warn", where, m) for m in sim_sanity_issues(pid, pr))
 
             if pt.startswith("model:") and pr.get("size") is None and pr.get("h") is None:
                 tbl = lookup_real_size(pt)
@@ -499,7 +561,7 @@ def lint_physics_sanity(sb):
             is_static_y = (max(ys_all) - min(ys_all)) < 0.01
             if not has_phys and not exempt_air and st in _FLOOR_SETS and is_static_y:
                 y0 = ys_all[0]
-                if abs(y0) > 0.03:
+                if min(abs(y0 - v) for v in _supports(st)) > 0.03:
                     kind_err = "lơ lửng" if y0 > 0 else "lún sàn"
                     out.append(_issue(
                         "warn", where,
@@ -586,13 +648,15 @@ def apply_physics_sanity(sb):
                     continue
 
             ys_all = [q[1][1] for q in pts]
-            if not exempt_air and st in _FLOOR_SETS and (max(ys_all) - min(ys_all)) < 0.01:
-                if abs(ys_all[0]) > 0.03:
+            if not exempt_air and st in _FLOOR_SETS and (max(ys_all) - min(ys_all)) < 0.01 \
+                    and pr.get("role") != "dressing":
+                sup = min(_supports(st), key=lambda v: abs(ys_all[0] - v))
+                if abs(ys_all[0] - sup) > 0.03:
                     if isinstance(pr.get("at"), list) and len(pr["at"]) >= 3:
-                        pr["at"][1] = 0.0
+                        pr["at"][1] = sup
                     for k in pr.get("keys") or []:
                         if isinstance(k, dict) and isinstance(k.get("at"), list) and len(k["at"]) >= 3:
-                            k["at"][1] = 0.0
+                            k["at"][1] = sup
 
             keys = [k for k in pr.get("keys") or [] if isinstance(k, dict) and isinstance(k.get("at"), list)]
             if len(keys) >= 2 and not pr.get("ease_reason"):

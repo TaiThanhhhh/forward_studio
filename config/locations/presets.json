@@ -1,0 +1,133 @@
+{
+  "_doc": "B8 — Bảng nơi chốn theo thuộc tính. Nơi chốn mới chỉ cần thêm dữ liệu ở đây hoặc trong manifest.json, không sửa JS.",
+  "presets": {
+    "fire_station": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 9.0, "h": 4.4, "d": 8.0 },
+      "palette": { "wall": "#3a1f1c", "floor": "#202226", "door": "#632620", "accent": "#f2a33a", "lamp": "#ffba66" },
+      "features": { "pole": true, "rack": true, "bayDoor": true },
+      "signs": ["ENGINE CO. 6"],
+      "bg_props": []
+    },
+    "workshop": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 8.5, "h": 4.0, "d": 7.5 },
+      "palette": { "wall": "#252930", "floor": "#1d1f23", "door": "#363b42", "accent": "#f2a33a", "lamp": "#ffbe6e" },
+      "features": { "bench": true, "shelves": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "meeting_room": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 8.0, "h": 3.6, "d": 7.0 },
+      "palette": { "wall": "#23262d", "floor": "#2a2018", "door": "#3d2c1e", "accent": "#9fb4ff", "lamp": "#ffe0b2" },
+      "features": { "table": true, "window": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "newsroom": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 9.0, "h": 3.8, "d": 7.5 },
+      "palette": { "wall": "#1b212d", "floor": "#1c2028", "door": "#2a3240", "accent": "#4ea8de", "lamp": "#c8ddff" },
+      "features": { "monitors": true, "window": true },
+      "signs": ["LIVE DESK"],
+      "bg_props": []
+    },
+    "garage": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 8.8, "h": 4.2, "d": 8.0 },
+      "palette": { "wall": "#282b30", "floor": "#1b1d20", "door": "#3d424a", "accent": "#f2a33a", "lamp": "#ffd48a" },
+      "features": { "bayDoor": true, "bench": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "apartment_night": {
+      "shell": "street",
+      "time_of_day": "night",
+      "cinema_builder": "apartment_night",
+      "dimensions": { "w": 24.0, "h": 30.0, "d": 20.0 },
+      "palette": { "wall": "#1b202a", "floor": "#13161d", "accent": "#f2a33a", "lamp": "#ffb85c" },
+      "features": { "street_lamps": true, "rain": false },
+      "signs": [],
+      "bg_props": []
+    },
+    "rain_street": {
+      "shell": "street",
+      "time_of_day": "night",
+      "cinema_builder": "rain_street",
+      "dimensions": { "w": 24.0, "h": 24.0, "d": 24.0 },
+      "palette": { "wall": "#141922", "floor": "#0e1218", "accent": "#9fb4ff", "lamp": "#ffb85c" },
+      "features": { "street_lamps": true, "rain": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "park_track": {
+      "shell": "outdoor",
+      "time_of_day": "day",
+      "dimensions": { "w": 18.0, "h": 10.0, "d": 14.0 },
+      "palette": { "floor": "#3d6b3c", "track": "#a84432", "sky_top": "#87bce8", "sky_bot": "#e3f0fa", "accent": "#f2a33a", "lamp": "#fff6e5" },
+      "features": { "running_lanes": 4, "trees": 6, "rail": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "beehive": {
+      "shell": "inside_object",
+      "time_of_day": "day",
+      "dimensions": { "w": 4.2, "h": 3.4, "d": 4.0 },
+      "palette": { "wall": "#8a5a18", "floor": "#6e430f", "wax": "#e0a526", "honey": "#d97b14", "accent": "#f2a33a", "lamp": "#ffd77a" },
+      "features": { "hex_wall": true, "warm_shafts": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "submarine": {
+      "shell": "interior",
+      "time_of_day": "night",
+      "dimensions": { "w": 5.2, "h": 3.2, "d": 8.0 },
+      "palette": { "wall": "#243038", "floor": "#1a2228", "door": "#32444f", "accent": "#f2a33a", "lamp": "#9be3d8" },
+      "features": { "portholes": 3, "pipes": true, "hull_ribs": true },
+      "signs": ["DEPTH 120M"],
+      "bg_props": []
+    },
+    "roman_arena": {
+      "shell": "outdoor",
+      "time_of_day": "day",
+      "dimensions": { "w": 22.0, "h": 12.0, "d": 22.0 },
+      "palette": { "floor": "#c7ab7c", "wall": "#a88f68", "sky_top": "#76aee0", "sky_bot": "#efe4cf", "accent": "#c84032", "lamp": "#fff0d1" },
+      "features": { "arena_wall": true, "arches": 8 },
+      "signs": [],
+      "bg_props": []
+    },
+    "inside_body": {
+      "shell": "inside_body",
+      "time_of_day": "inside",
+      "dimensions": { "w": 2.0, "h": 2.0, "d": 2.0 },
+      "palette": { "wall": "#2c1116", "floor": "#1d0b10", "accent": "#f2a33a", "lamp": "#ff9e8a" },
+      "features": { "tissue_backdrop": true },
+      "signs": [],
+      "bg_props": []
+    },
+    "meadow_trail": {
+      "shell": "outdoor",
+      "time_of_day": "day",
+      "dimensions": { "w": 18.0, "h": 10.0, "d": 14.0 },
+      "palette": { "floor": "#4b7b3e", "track": "#9c7c54", "sky_top": "#8ac0eb", "sky_bot": "#e8f4fc", "accent": "#f2a33a", "lamp": "#fff6e5" },
+      "features": { "dirt_path": true, "trees": 5 },
+      "signs": [],
+      "bg_props": []
+    },
+    "kitchen_counter": {
+      "shell": "macro",
+      "time_of_day": "day",
+      "dimensions": { "w": 3.4, "h": 2.4, "d": 2.0 },
+      "palette": { "wall": "#d8d4cc", "floor": "#a69c8e", "accent": "#f2a33a", "lamp": "#fff5e4" },
+      "features": { "counter_top": true, "backsplash": true },
+      "signs": [],
+      "bg_props": []
+    }
+  }
+}

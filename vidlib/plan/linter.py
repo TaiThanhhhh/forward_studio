@@ -7,7 +7,7 @@ import re
 
 from .. import compiler
 from .. import lang, tts
-from ..common import block, channel, duration_profile, spoken_syllables
+from ..common import ROOT, block, channel, duration_profile, load_json, spoken_syllables
 
 TEXT_RISK = re.compile(
     r"(\"[^\"]{2,}\"|“[^”]{2,}”|(?<![A-Za-z])'[A-Za-z][^']{3,}'(?![A-Za-z])|\b(text|texts|caption|subtitle|subtitles|letters?|words?|"
@@ -396,6 +396,9 @@ def lint(sb, proj=None):
     from .. import cinema_lint, wordsync  # noqa: PLC0415  (vòng 25: Measured Cinema; vòng 28 WP-4: wordsync)
     out += cinema_lint.lint(sb)
     out += wordsync.lint_storyboard(sb)
+    from . import story_film, story_lint  # noqa: PLC0415  (vòng 2 tuần 27: phim ngắn liền mạch)
+    if story_film.enabled(sb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
+        out += story_lint.lint(sb)
     return out
 
 

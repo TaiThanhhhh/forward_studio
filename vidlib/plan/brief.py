@@ -156,6 +156,11 @@ def _three_help():
             + "\n".join(stage) + "\n```")
 
 
+def _story_film_block(plan):
+    from .story_film import brief_block  # noqa: PLC0415  (vòng 2 tuần 27)
+    return brief_block(plan).replace("{", "{{").replace("}", "}}")
+
+
 def identity_block():
     """Vòng 24: nhận diện kênh (định vị, giọng điệu, khán giả, series) — channel.json → identity."""
     from .. import identity  # noqa: PLC0415
@@ -247,6 +252,23 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
             "Tight single-idea paradox with 1 mid-video re-hook around 12–16s."
         )
     b = brand()
+    man_block = ""
+    if proj:
+        from . import manifest as _man  # noqa: PLC0415
+
+        man_data = _man.load_manifest(proj)
+        if man_data:
+            man_block = _man.brief_block(man_data)
+            if extra:
+                extra = extra + "\n\n" + man_block
+            else:
+                extra = man_block
+    from ..publish import experiments as _exp  # noqa: PLC0415
+    if _exp.enabled():                                  # F3: bài học cấp storyboard (rỗng khi chưa đủ mẫu)
+        from ..publish import analytics as _an  # noqa: PLC0415
+        sb_lessons = _an.brief_block(level="storyboard")
+        if sb_lessons:
+            extra = (extra + "\n\n" + sb_lessons) if extra else sb_lessons
     style_id = (plan or {}).get("style") or cfg.get("styles", {}).get("default", "auto")
     active_st = {}
     if style_id and style_id != "auto":
@@ -285,6 +307,7 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         "motion_block": motionplan.brief_block(idea, slug, plan, proj, d0).replace("{", "{{").replace("}", "}}"),
         "director_skill_block": director_skill.brief_block().replace("{", "{{").replace("}", "}}"),
         "identity_block": identity_block().replace("{", "{{").replace("}", "}}"),
+        "story_film_block": _story_film_block(plan),
     }
     return re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl).replace("{{", "{").replace("}}", "}")
 

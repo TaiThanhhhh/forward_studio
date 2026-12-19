@@ -79,6 +79,11 @@ function makeHeightField(kind, N, seed) {
         const bundle = 0.5 + 0.5 * Math.sin(u * Math.PI * 16 + fbmTile(u, v, 4, 2, seed) * 2.5);
         const stria = 0.5 + 0.5 * Math.sin(v * Math.PI * 48);
         val = 0.65 * bundle + 0.35 * stria;
+      } else if (kind === 'wrinkle') {
+        // E2: nếp nhăn mềm của mô ướt (ridge noise kéo giãn + gợn nhỏ) — cho organ_wet / mucosa
+        const r1 = 1 - Math.abs(2 * fbmTile(u, v * 0.6, 5, 3, seed) - 1);
+        const r2 = 1 - Math.abs(2 * fbmTile(u * 1.7, v, 9, 2, seed + 31) - 1);
+        val = 0.55 * Math.pow(r1, 1.6) + 0.3 * Math.pow(r2, 2.2) + 0.15 * fbmTile(u, v, 24, 2, seed + 5);
       } else if (kind === 'porous') {
         // Lỗ xốp xương tự nhiên
         const p = fbmTile(u, v, 10, 3, seed);
@@ -170,9 +175,40 @@ export function resolveRoleColor(ctx, roleOrHex, fallback) {
  * Tôn trọng look 3D của style: look vật lý/standard dùng MeshPhysicalMaterial thật (kèm normal/roughness thủ tục);
  * look đặc biệt (toon/wire/xray/gouraud) giữ bản sắc của look bằng cách rơi về `ctx.toon(...)`.
  */
+/** E2: bảng vật liệu hiệu lực — preset sống (job.materials3d_living, chỉ có khi cờ bật) ghi đè bảng gốc cùng tên. */
+export function materialLibrary(ctx) {
+  const base = (ctx.job && ctx.job.materials3d) || {};
+  const liv = ctx.job && ctx.job.materials3d_living && ctx.job.materials3d_living.presets;
+  return liv ? { ...base, ...liv } : base;
+}
+
+/** E2: tên vật liệu của cơ quan B5 khi bật chất liệu sống (anatomy_map: soft_tissue → organ_wet …); tắt cờ → giữ nguyên. */
+export function livingName(ctx, name) {
+  const lv = ctx.job && ctx.job.materials3d_living;
+  return (lv && lv.anatomy_map && lv.anatomy_map[name]) || name;
+}
+
+/**
+ * E2: tham số vật lý "sống" suy ra từ preset (thuần, test được trong Node):
+ * wetness 0..1 → clearcoat ≥ wetness, clearcoatRoughness tiến về 0.06, roughness giảm tới 50%.
+ */
+export function wetParams(spec, overrides = {}) {
+  const w = clamp(Number(overrides.wetness ?? spec.wetness ?? 0), 0, 1);
+  const rough = Number(overrides.roughness ?? spec.roughness ?? 0.6);
+  const cc = overrides.clearcoat ?? spec.clearcoat;
+  const ccr = overrides.clearcoatRoughness ?? spec.clearcoatRoughness ?? 0.1;
+  if (w <= 0) return { wetness: 0, roughness: rough, clearcoat: cc, clearcoatRoughness: ccr };
+  return {
+    wetness: w,
+    roughness: rough * (1 - 0.5 * w),
+    clearcoat: Math.max(Number(cc ?? 0), w),
+    clearcoatRoughness: ccr + (0.06 - ccr) * w,
+  };
+}
+
 export function getMaterial(ctx, nameOrSpec, overrides = {}) {
   const { THREE } = ctx;
-  const lib = (ctx.job && ctx.job.materials3d) || {};
+  const lib = materialLibrary(ctx);
   const spec = typeof nameOrSpec === 'string'
     ? (lib[nameOrSpec] || null)
     : (nameOrSpec && typeof nameOrSpec === 'object' ? nameOrSpec : null);
@@ -194,16 +230,24 @@ export function getMaterial(ctx, nameOrSpec, overrides = {}) {
   const seed = overrides.seed ?? 7;
   const maps = spec.proc ? proceduralMaps(ctx, spec.proc, seed) : null;
   const envBase = (ctx.look3d && ctx.look3d.env) ?? 0.85;
+  const wet = wetParams(spec, overrides);
   const matOpts = {
     color: new THREE.Color(baseColor),
-    roughness: maps ? 1.0 : (overrides.roughness ?? spec.roughness ?? 0.6),
+    roughness: maps ? (wet.wetness > 0 ? 1.0 - 0.5 * wet.wetness : 1.0) : wet.roughness,
     metalness: overrides.metalness ?? spec.metalness ?? 0.0,
     ior: overrides.ior ?? spec.ior ?? 1.5,
     envMapIntensity: (overrides.envMapIntensity ?? spec.envMapIntensity ?? 1.0) * envBase,
   };
-  if (spec.clearcoat !== undefined || overrides.clearcoat !== undefined) {
-    matOpts.clearcoat = overrides.clearcoat ?? spec.clearcoat;
-    matOpts.clearcoatRoughness = overrides.clearcoatRoughness ?? spec.clearcoatRoughness ?? 0.1;
+  if (wet.clearcoat !== undefined) {
+    matOpts.clearcoat = wet.clearcoat;
+    matOpts.clearcoatRoughness = wet.clearcoatRoughness;
+  }
+  // E2: màng mỏng giao thoa (bọt xà phòng) — iridescence của MeshPhysicalMaterial
+  const iri = overrides.iridescence ?? spec.iridescence;
+  if (iri !== undefined) {
+    matOpts.iridescence = iri;
+    matOpts.iridescenceIOR = overrides.iridescenceIOR ?? spec.iridescenceIOR ?? 1.3;
+    matOpts.iridescenceThicknessRange = overrides.iridescenceThicknessRange ?? spec.iridescenceThicknessRange ?? [100, 400];
   }
   if (spec.sheen !== undefined || overrides.sheen !== undefined) {
     matOpts.sheen = overrides.sheen ?? spec.sheen;
@@ -231,8 +275,11 @@ export function getMaterial(ctx, nameOrSpec, overrides = {}) {
   if (overrides.side !== undefined) matOpts.side = overrides.side;
   if (overrides.transparent !== undefined) matOpts.transparent = overrides.transparent;
   if (overrides.opacity !== undefined) matOpts.opacity = overrides.opacity;
-  if (overrides.emissive !== undefined) matOpts.emissive = new THREE.Color(ctx.C(overrides.emissive));
-  if (overrides.emissiveIntensity !== undefined) matOpts.emissiveIntensity = overrides.emissiveIntensity;
+  else if (spec.opacity !== undefined && spec.opacity < 1) { matOpts.opacity = spec.opacity; matOpts.transparent = true; }
+  const emi = overrides.emissive ?? spec.emissive;
+  if (emi !== undefined) matOpts.emissive = new THREE.Color(ctx.C(emi));
+  const emiI = overrides.emissiveIntensity ?? spec.emissiveIntensity;
+  if (emiI !== undefined) matOpts.emissiveIntensity = emiI;
 
   const mat = new THREE.MeshPhysicalMaterial(matOpts);
 

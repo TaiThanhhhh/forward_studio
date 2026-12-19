@@ -1,0 +1,105 @@
+{
+  "_doc": "PHẦN D2 — Từ điển động tác: động từ → clip Mixamo ưu tiên (tự tải vào assets/lib/mixamo/) → gait/cử chỉ thủ tục → rig2d.",
+  "mixamo_dir": "assets/lib/mixamo",
+  "actions": {
+    "run": {
+      "keywords": ["run", "runs", "running", "sprint", "sprints", "sprinting", "dash"],
+      "mixamo_clip": "Running",
+      "procedural_gait": "run",
+      "rig2d_action": "run",
+      "stride_m": 1.35
+    },
+    "jog": {
+      "keywords": ["jog", "jogs", "jogging"],
+      "mixamo_clip": "Jogging",
+      "procedural_gait": "trot",
+      "rig2d_action": "run",
+      "stride_m": 1.05
+    },
+    "walk": {
+      "keywords": ["walk", "walks", "walking", "stroll", "step"],
+      "mixamo_clip": "Walking",
+      "procedural_gait": "walk",
+      "rig2d_action": "walk",
+      "stride_m": 0.72
+    },
+    "ride": {
+      "keywords": ["ride", "rides", "riding", "rider", "horseback", "gallop"],
+      "mixamo_clip": "Horseback_Riding",
+      "procedural_gait": "idle",
+      "pose": "ride",
+      "rig2d_action": "ride",
+      "stride_m": 0.0
+    },
+    "fall": {
+      "keywords": ["fall", "falls", "falling", "trip", "slip", "drop"],
+      "mixamo_clip": "Falling",
+      "procedural_gait": "fall",
+      "rig2d_action": "idle",
+      "stride_m": 0.0
+    },
+    "breathe_hard": {
+      "keywords": ["breathe", "breathing", "breath", "pant", "panting", "inhale", "exhale", "gasp"],
+      "mixamo_clip": "Breathing_Idle",
+      "procedural_gait": "idle",
+      "gesture": "catch_breath",
+      "rig2d_action": "breathe",
+      "stride_m": 0.0
+    },
+    "drink": {
+      "keywords": ["drink", "drinks", "drinking", "sip", "sipping", "gulp", "swallow"],
+      "mixamo_clip": "Drinking",
+      "procedural_gait": "idle",
+      "pose": "hold",
+      "rig2d_action": "drink",
+      "stride_m": 0.0
+    },
+    "point": {
+      "keywords": ["point", "points", "pointing", "show", "shows"],
+      "mixamo_clip": "Pointing",
+      "procedural_gait": "idle",
+      "gesture": "point",
+      "rig2d_action": "point",
+      "stride_m": 0.0
+    },
+    "shrug": {
+      "keywords": ["shrug", "shrugs", "confused", "wonder", "mystery", "unknown"],
+      "mixamo_clip": "Shrugging",
+      "procedural_gait": "idle",
+      "gesture": "shrug",
+      "rig2d_action": "idle",
+      "stride_m": 0.0
+    },
+    "clutch_side": {
+      "keywords": ["stitch", "clutch", "cramp", "ache", "stab", "pain", "hurt", "hurts"],
+      "mixamo_clip": "Pain_Gesture",
+      "procedural_gait": "walk",
+      "gesture": "hand_to_side",
+      "rig2d_action": "tired",
+      "stride_m": 0.5
+    },
+    "jump": {
+      "keywords": ["jump", "jumps", "jumping", "leap", "hop", "bounce"],
+      "mixamo_clip": "Jumping",
+      "procedural_gait": "jump",
+      "rig2d_action": "jump",
+      "stride_m": 0.9
+    },
+    "wave": {
+      "keywords": ["wave", "waves", "waving", "greet"],
+      "mixamo_clip": "Waving",
+      "procedural_gait": "idle",
+      "gesture": "wave",
+      "rig2d_action": "wave",
+      "stride_m": 0.0
+    },
+    "sit": {
+      "keywords": ["sit", "sits", "sitting", "seated"],
+      "mixamo_clip": "Sitting",
+      "procedural_gait": "sit",
+      "pose": "sit_on",
+      "rig2d_action": "sit",
+      "stride_m": 0.0
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_doc": "PHẦN E6 — nhịp kiểu phim + nguyên nhân→hậu quả (cờ film_pacing hoặc film_look). shot_sec: gợi ý độ dài shot đoạn film_day. causes: động từ nguyên nhân trong câu VO (khớp đầu từ) → shot NGAY SAU (hoặc chính shot nếu là shot cuối) phải có hậu quả thấy được (effects: state | decal | organ | sim | reaction | reveal). Thiếu → tự điền `auto` vào shot đó và ghi vào storyboard.auto_beats. auto.kind: prop_action (gắn vào vật không phải nhân vật đầu tiên, hoặc nhân vật nếu không có vật) | decal (thêm decals[] lên vật) | reaction (nhân vật đổi nét mặt + cử chỉ, giữ 7 frame). Thêm động từ mới = thêm dữ liệu.",
+  "shot_sec": [1.5, 3.0],
+  "cut_on_action": true,
+  "causes": {
+    "scrub":  {"words": ["scrub", "scrubs", "scrubbing", "rub", "rubs", "rubbing", "lather", "lathers"], "auto": {"kind": "prop_action", "action": "foam_on"}},
+    "wash":   {"words": ["wash", "washes", "washing", "rinse", "rinses", "rinsing"], "auto": {"kind": "decal", "decal": "dirt", "mode": "dissolve", "also": "splash"}},
+    "pour":   {"words": ["pour", "pours", "pouring", "spill", "spills"], "auto": {"kind": "prop_action", "action": "pour"}},
+    "burn":   {"words": ["burn", "burns", "burning", "ignite", "ignites", "scorch"], "auto": {"kind": "decal", "decal": "burn", "also": "burn"}},
+    "touch":  {"words": ["touch", "touches", "touching", "poke", "pokes", "press", "presses"], "auto": {"kind": "reaction", "expr": "shock", "gesture": "gasp"}},
+    "drink":  {"words": ["drink", "drinks", "drinking", "sip", "sips", "swallow", "swallows"], "auto": {"kind": "prop_action", "action": "fill_level"}},
+    "run":    {"words": ["run", "runs", "running", "sprint", "sprints"], "auto": {"kind": "reaction", "expr": "shock", "gesture": "catch_breath"}},
+    "heat":   {"words": ["heat", "heats", "boil", "boils", "boiling", "cook", "cooks"], "auto": {"kind": "prop_action", "action": "steam"}},
+    "drop":   {"words": ["drop", "drops", "dropped", "splash", "splashes"], "auto": {"kind": "prop_action", "action": "splash"}},
+    "cut":    {"words": ["cut", "cuts", "slice", "slices", "slit"], "auto": {"kind": "reveal", "type": "cut_reveal", "tool": "knife"}}
+  },
+  "state_keys": ["state", "set", "color", "fill", "liquid_level", "glow", "organ_color", "expr", "pose"],
+  "sim_actions_from": "config/prop_actions.json kind=sim hoặc có sim_kind"
+}

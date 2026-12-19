@@ -120,6 +120,32 @@
         "answer_shot": "Tipping-point collapse at 65-85% duration"
       }
     },
+    "what_if_irony": {
+      "name": "Giả định trớ trêu (vui + cái giá giấu kín)",
+      "shape": "What-if irony: hook states both the dream benefit and hidden price in one sentence → drop the viewer into an ordinary everyday moment within the first 8s (You-anchor) → show 3–4 strange symptoms, each with the refrain 'everyone blamed X' → one character notices an overlooked detail → reveal the hidden cause → rapid callback montage revisiting each earlier symptom using its original scene → Ending fork (one A/B choice question <= 12 words on frame 0 layout).",
+      "visual": "Keep every symptom in a distinct camera frame so the callback sequence match-cuts back to the exact earlier angles; end with `fork` A/B cards on the opening framing.",
+      "tags": ["what if", "forever", "never", "disappear", "free", "infinite", "wish", "price", "catch", "symptom", "irony"],
+      "strong": ["\\bwhat if\\b.*\\b(never|forever|always|everyone)\\b"],
+      "moves": ["push_through", "pan_r", "pull"],
+      "question_arc_map": {
+        "wrong_guess": "Shots 2–4 (each symptom repeats 'everyone blamed X' before the hidden cause flips all of them)",
+        "micro": "Every symptom closes one surface guess and deepens the puzzle (every 5–8s)",
+        "answer_shot": "Hidden cause + callback montage at 65–85% duration"
+      }
+    },
+    "two_explanations": {
+      "name": "Hai lời giải thích (dân gian vs đo được)",
+      "shape": "Two explanations: open on an overlooked everyday detail → tell the popular folklore/legend as a vivid mini-story with a visual Count ramp (stacking items on screen as the count climbs) → explicitly label the folklore claim status 'hypothetical' or 'disputed' → pivot with 'turns out…' → show the measurable scientific explanation → Ending fork ('Which one do you believe?' <= 12 words, A/B cards on frame 0 layout).",
+      "visual": "Use `count_stack` / visual Count ramp during the folklore story, flip accent at 'turns out…', and finish on a balanced `fork` A/B scene matching frame 0.",
+      "tags": ["why", "origin", "legend", "folklore", "history", "actually", "believe", "real reason", "myth", "detail", "everyday"],
+      "strong": ["\\bwhich one\\b", "\\btwo (reasons|theories|explanations)\\b"],
+      "moves": ["pan_r", "dive", "pull"],
+      "question_arc_map": {
+        "wrong_guess": "Shots 2–3 (the popular legend/folklore story, marked hypothetical/disputed)",
+        "micro": "Count ramp steps build curiosity before 'turns out…' flips to the measured explanation",
+        "answer_shot": "Measured explanation at 65–85% duration, followed by A/B ending fork"
+      }
+    },
     "mystery": {
       "name": "Bí ẩn có lời giải",
       "shape": "Mystery: open with a strange documented fact that seems impossible. Offer the intuitive guess and kill it via But/Therefore evidence. Zoom into the real cause clue by clue (evidence → re-hook reversal → mechanism). The payoff is the mechanism; the twist adds the one detail that makes it even stranger.",

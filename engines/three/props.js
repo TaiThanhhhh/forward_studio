@@ -1555,15 +1555,24 @@ export function setScene(ctx, name, o = {}, ext = { cx: 0, cz: 0, sx: 1, sz: 1 }
     }
     if (o.wall !== false) {
       const full = o.full === true || (ctx.job && ctx.job.world && ctx.job.world.darkmode_env === true);
-      const wh = full ? 2.4 : 1.9, wc = setCol(ctx, o, 'wall'), wallT = stex(ctx, tx('tilesFlat', seed, wc, shadeHexP(wc, -25), 64, 4), 3, 2);
+      const wh = o.wall_h ?? (full ? 2.4 : 1.9), wc = setCol(ctx, o, 'wall'), wallT = stex(ctx, tx('tilesFlat', seed, wc, shadeHexP(wc, -25), 64, 4), 3, 2);
       const wg = new THREE.PlaneGeometry(w * (full ? 1.9 : 1.5), wh, 12, 6);
       fadeGeo(ctx, wg, (x, y) => (1 - (full ? 0.55 : 1.0) * sstep(-0.1, wh / 2, y)) * (1 - (full ? 0.65 : 1.0) * sstep(0.25 * w, 0.75 * w, Math.abs(x))) * (full ? 0.88 : 0.75));
-      setMesh(ctx, wg, mapMat(wallT, 'wall'), root, 0, top + wh / 2 - 0.45, -d / 2 - 0.25);
+      setMesh(ctx, wg, mapMat(wallT, 'wall'), root, 0, top + wh / 2 - 0.45, -d / 2 - (o.wall_gap ?? 0.25));   // wall_gap: chừa chỗ tủ/kệ sau bàn (set_dressing)
       if (o.corner !== false) {
         const cg = new THREE.PlaneGeometry(d * 1.6, wh, 6, 6);
         fadeGeo(ctx, cg, (x, y) => (1 - (full ? 0.55 : 1.0) * sstep(-0.1, wh / 2, y)) * (1 - (full ? 0.65 : 1.0) * sstep(-0.1 * d, 0.7 * d, -x)) * (full ? 0.72 : 0.55));
         setMesh(ctx, cg, mapMat(wallT, 'wall'), root, -w * 0.62, top + wh / 2 - 0.45, -d * 0.25).rotation.y = Math.PI / 2;
       }
+    }
+    if (o.floor) {                                 // sàn phòng dưới bàn (set_dressing: tủ/kệ/tủ lạnh đứng trên sàn, không lơ lửng)
+      // floor_front (m, mặc định 1.0): sàn trải về phía máy bao xa trước mép bàn — cảnh rộng story_film cần ~4 m, nếu không
+      // đáy khung là mảng đen (reviewer tuần 27: "khối đen tiền cảnh").
+      const ff = Number(o.floor_front ?? 1.0), fw = w * 2.2, fd = d + (o.wall_gap ?? 0.25) + 1.0 + ff;
+      const flg = new THREE.PlaneGeometry(fw, fd, 12, 6); flg.rotateX(-Math.PI / 2);
+      fadeGeo(ctx, flg, (x) => 1 - 0.7 * sstep(0.3 * fw, 0.5 * fw, Math.abs(x)));
+      setMesh(ctx, flg, mapMat(stex(ctx, tx('planks', seed + 5, setCol(ctx, o, 'wood_dark'), px), Math.max(1, Math.round(fw / 0.9)), Math.max(1, Math.round(fd / 0.9))), 'wood_dark'),
+        root, 0, 0.001, -fd / 2 + d / 2 + ff);
     }
     return { root, base: top, frame: { elev: 16 }, table: { w, d, x: root.position.x, z: root.position.z } };
   }
@@ -1574,6 +1583,13 @@ export function setScene(ctx, name, o = {}, ext = { cx: 0, cz: 0, sx: 1, sz: 1 }
     const rg = new THREE.PlaneGeometry(W, D, 14, 6); rg.rotateX(-Math.PI / 2);
     fadeGeo(ctx, rg, (x, y, z) => kx(x) * (1 - 0.6 * sstep(0.1 * D, 0.5 * D, z)));
     setMesh(ctx, rg, mapMat(stex(ctx, tx('asphalt', seed, setCol(ctx, o, 'asphalt'), setCol(ctx, o, 'road_line'), px), Math.max(1, Math.round(W / 1.6)), 1), 'asphalt'), root);
+    // `front` (m, tuỳ chọn): dải nền kéo về phía máy — cảnh story_film hạ bố cục cho phụ đề thì mép trước của đường lộ ra
+    // thành mảng đen ở đáy khung (reviewer tuần 27). Tối dần tiếp từ mép đường, không có cạnh cứng.
+    if (Number(o.front) > 0) {
+      const fz = Number(o.front), ag = new THREE.PlaneGeometry(W, fz, 14, 4); ag.rotateX(-Math.PI / 2);
+      fadeGeo(ctx, ag, (x, y, z) => kx(x) * 0.4 * (1 - 0.55 * sstep(-fz / 2, fz / 2, z)));
+      setMesh(ctx, ag, mapMat(stex(ctx, tx('asphalt', seed + 7, setCol(ctx, o, 'asphalt'), setCol(ctx, o, 'asphalt'), px), Math.max(1, Math.round(W / 1.6)), 1), 'asphalt'), root, 0, -0.002, D / 2 + fz / 2);
+    }
     const sw = 1.1, cc = setCol(ctx, o, 'curb'), tt = stex(ctx, tx('tilesFlat', seed + 1, cc, shadeHexP(cc, -30), 64, 4), Math.round(W / 0.6), 2);
     const sg = fadeGeo(ctx, new THREE.BoxGeometry(W, 0.12, sw, 14, 1, 2), (x) => kx(x) * 0.85);
     setMesh(ctx, sg, mapMat(tt, 'curb'), root, 0, 0.06, -D / 2 - sw / 2);
@@ -1632,7 +1648,7 @@ export function setScene(ctx, name, o = {}, ext = { cx: 0, cz: 0, sx: 1, sz: 1 }
         ctx.add(new THREE.BoxGeometry(fw, fh, 0.06), fr, wx + fx, wy + fy, -D / 2 + 0.04, root);
       }
     }
-    if (isGym) {                                   // giá squat, giá tạ đơn, đĩa tạ dựng tường
+    if (isGym && o.equipment !== false) {          // giá squat (equipment:false = phòng lab gắng sức, không phải phòng tạ), giá tạ đơn, đĩa tạ dựng tường
       const mc = ctx.toon(SC('metal')), pc = ctx.toon(SC('plate'));
       const rx = -W * 0.36, rz = -D / 2 + 0.45;
       for (const dx of [-0.55, 0.55]) for (const dz of [-0.25, 0.25]) ctx.add(new THREE.BoxGeometry(0.07, 2.2, 0.07), mc, rx + dx, 1.1, rz + dz, root);
@@ -1647,7 +1663,7 @@ export function setScene(ctx, name, o = {}, ext = { cx: 0, cz: 0, sx: 1, sz: 1 }
         for (const e of [-0.13, 0.13]) { const hd = ctx.add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 8), pc, dx0 - 0.6 + k * 0.24, yy, -D / 2 + 0.4 + e, root); hd.rotation.x = Math.PI / 2; }
       }
       for (const [k, wx] of [[0, W * 0.42], [1, W * 0.45]]) { const pl = ctx.add(new THREE.CylinderGeometry(0.28 - k * 0.06, 0.28 - k * 0.06, 0.05, 24), pc, wx, 0.3 - k * 0.06, -D / 2 + 0.12 + k * 0.06, root); pl.rotation.x = Math.PI / 2 - 0.12; }
-    } else {                                       // tủ đầu giường + đèn ngủ ấm
+    } else if (!isGym) {                           // tủ đầu giường + đèn ngủ ấm
       const wd = ctx.toon(setCol(ctx, o, 'wood_dark'));
       ctx.add(new THREE.BoxGeometry(0.5, 0.55, 0.4), wd, -W * 0.32, 0.275, -D / 2 + 0.35, root);
       ctx.add(new THREE.CylinderGeometry(0.03, 0.05, 0.35, 8), wd, -W * 0.32, 0.72, -D / 2 + 0.35, root);
@@ -1684,6 +1700,11 @@ export function setScene(ctx, name, o = {}, ext = { cx: 0, cz: 0, sx: 1, sz: 1 }
     const trackG = new THREE.PlaneGeometry(W, D, 18, 6); trackG.rotateX(-Math.PI / 2);
     fadeGeo(ctx, trackG, (x, y, z) => kx(x) * kf(z));
     setMesh(ctx, trackG, mapMat(tTex, 'tartan'), root, 0, 0.003, 0);
+    if (Number(o.front) > 0) {                       // `front`: như set street — nền kéo về phía máy, tối dần
+      const fz = Number(o.front), ag = new THREE.PlaneGeometry(W, fz, 18, 4); ag.rotateX(-Math.PI / 2);
+      fadeGeo(ctx, ag, (x, y, z) => kx(x) * 0.28 * (1 - 0.55 * sstep(-fz / 2, fz / 2, z)));
+      setMesh(ctx, ag, mapMat(tTex, 'tartan'), root, 0, 0.001, D / 2 + fz / 2);
+    }
     // vạch xuất phát / về đích ô cờ (checkered finish line) + dải viền tinh tế
     if (o.finish !== false) {
       const fx = o.finish_x ?? (W * 0.22);

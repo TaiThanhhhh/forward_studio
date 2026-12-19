@@ -95,9 +95,10 @@ def video_parser(prog="video"):
     ap.add_argument("--sample", action="store_true",
                     help="dựng mẫu shot hook có tiếng (≤ 6 s) + tờ tiếp xúc 3×4 cả storyboard rồi dừng duyệt (exit 14)")
     ap.add_argument("--captions",
-                    choices=["studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "off"],
+                    choices=["studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight",
+                             "punch_center", "off"],
                     help="phụ đề burn-in kiểu Studio/CapCut (studio_clean|capcut_pop|capcut_pill|capcut_box|"
-                         "vox_highlight|off)")
+                         "vox_highlight|punch_center|off)")
     fl = ap.add_mutually_exclusive_group()
     fl.add_argument("--flow", dest="flow", action="store_const", const=True,
                     help="hôm nay dùng clip Flow (chỉ chọn style có Flow)")
@@ -621,6 +622,24 @@ def run_assets(argv):
     if sub == "fetch":
         args = ["svg"] + [a for a in rest if a != "svg"] if "svg" in rest else rest
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_fetch.py"), *args])
+    if sub == "ingest":
+        from vidlib.core import asset_ingest  # noqa: PLC0415
+
+        ap = argparse.ArgumentParser(prog="studio.py assets ingest")
+        ap.add_argument("source", help="polyhaven | smithsonian | gso | sketchfab | bodyparts3d | mixamo | local")
+        ap.add_argument("--query", default=None)
+        ap.add_argument("--limit", type=int, default=20)
+        ap.add_argument("--local", dest="local_zip", default=None)
+        ap.add_argument("--look", default="lowpoly")
+        a = ap.parse_args(rest)
+        if a.local_zip:
+            res = asset_ingest.ingest_local_zip(a.local_zip, source_name=a.source, look=a.look, limit=a.limit)
+        else:
+            res = asset_ingest.ingest_remote(a.source, query=a.query, limit=a.limit)
+        print(f"✔ ingest {res['source']}: nạp {res['ingested']} model · từ chối {len(res['rejected'])}")
+        for rej in res["rejected"][:10]:
+            print(f"  ✖ {rej['name']}: {rej['reason']}")
+        return 0
     if sub == "sheet":
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_sheet.py"), *rest])
     if sub == "check":
@@ -778,6 +797,54 @@ def main(argv=None):
             rec = narratives.recent()
             print("  Tránh lặp (gần nhất):", ", ".join(rec) or "—")
             return 0
+        if cmd == "make":
+            from vidlib.pipeline import make as make_mod  # noqa: PLC0415
+            ap = argparse.ArgumentParser(prog="studio.py make", description="Một lệnh từ prompt tới video (B1)")
+            ap.add_argument("prompt", nargs="?", default=None, help="Prompt ý tưởng video")
+            ap.add_argument("--slug", default=None, help="Đặt slug dự án")
+            ap.add_argument("--review", action="store_true", help="Dừng sau sheet để duyệt/sửa manifest.json")
+            ap.add_argument("--resume", default=None, metavar="SLUG", help="Chạy tiếp dự án sau khi sửa manifest.json")
+            ap.add_argument("--style", default="cinema3d-night")
+            ap.add_argument("--ai", choices=["claude", "gemini"], default=None)
+            ap.add_argument("--dry-run", action="store_true")
+            ap.add_argument("--render", action="store_true", help="Chạy tiếp pipeline render video sau khi biên dịch")
+            ap.add_argument("--fast-sheet", action="store_true", help="Dựng sheet duyệt nhanh không cần render 3D")
+            ap.add_argument("--preview-first", action="store_true",
+                            help="F2: render bản nháp nhỏ + QA hình trước; có ĐỎ thì dừng (mã 15), không render đủ")
+            ap.add_argument("--force", action="store_true", help="F2: vẫn render đủ dù bản nháp có ĐỎ")
+            a = ap.parse_args(rest)
+            res = make_mod.run_make(
+                prompt=a.prompt, slug=a.slug, review=a.review, resume=a.resume,
+                style=a.style, dry_run=a.dry_run, render_video=a.render or a.preview_first,
+                fast_sheet=a.fast_sheet, ai_provider=a.ai, preview_first=True if a.preview_first else None,
+                force=a.force,
+            )
+            return int(res.get("exit_code") or 0)
+        if cmd == "manifest":
+            from vidlib.plan import manifest_compile  # noqa: PLC0415
+            sub = rest[0] if rest else ""
+            if sub == "sheet" and len(rest) >= 2:
+                ap = argparse.ArgumentParser(prog="studio.py manifest sheet")
+                ap.add_argument("slug")
+                ap.add_argument("--out", default=None)
+                ap.add_argument("--fast", action="store_true")
+                a = ap.parse_args(rest[1:])
+                out = manifest_compile.render_manifest_sheet(a.slug, out_path=a.out, fast_only=a.fast)
+                print(f"Đã tạo trang duyệt manifest: {os.path.relpath(out)}")
+                return 0
+            if sub == "approve" and len(rest) >= 2:
+                ap = argparse.ArgumentParser(prog="studio.py manifest approve")
+                ap.add_argument("slug")
+                ap.add_argument("ids", nargs="*")
+                ap.add_argument("--recurring", action="store_true")
+                a = ap.parse_args(rest[1:])
+                saved = manifest_compile.approve_manifest_items(a.slug, ids=a.ids or None, recurring=a.recurring)
+                print(f"Đã duyệt {len(saved)} mục vào kho kênh assets/registry/:")
+                for p in saved:
+                    print("  " + os.path.relpath(p))
+                return 0
+            print("Cách dùng: python studio.py manifest sheet <slug> | approve <slug> [id...] [--recurring]")
+            return 1
         if cmd == "charsheet":
             from vidlib import tools  # noqa: PLC0415
             print(tools.charsheet(rest[0] if rest else "forward"))
@@ -805,8 +872,8 @@ def main(argv=None):
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
                     "upload-yt", "tiktok-kit", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
                     "versions",
-                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives", "charsheet",
-                    "perf", "sb", *LEGACY]
+                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives",
+                    "make", "manifest", "charsheet", "perf", "sb", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)
             print(f"✖ Không có lệnh '{cmd}'" + (f" — ý anh là: {', '.join(near)}?" if near else "")
                   + " · Ý tưởng video cần có dấu cách (vd \"What happens if…\"). Xem: python studio.py help")

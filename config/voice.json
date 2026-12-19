@@ -651,5 +651,7 @@
     "_doc": "Vòng 27: giây lặng chèn giữa các đoạn Edge — trước câu twist/payoff và sau câu hỏi (≤ 0.8 s).",
     "before_twist": 0.3,
     "after_question": 0.25
-  }
+  },
+  "edge_hook_question_tone": "hook",
+  "_doc_edge_hook_question_tone": "Vòng 2 tuần 27: câu hỏi mở đầu (dòng 0, beat hook) đọc theo tông này thay vì 'question' (-15 %) để xong ≤ 2,5 s."
 }

@@ -29,6 +29,10 @@
     "answer_keywords": [
       "keyword that would spoil the main answer if shown early"
     ],
+    "clue": {
+      "prop": "<id trong manifest>",
+      "shots": ["C01", "C03"]
+    },
     "bonus": "One surprising bonus line after the main answer (<= 16 words)"
   },
   "story_hud": {

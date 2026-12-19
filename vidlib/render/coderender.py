@@ -141,8 +141,27 @@ def worker(url, out_dir, frames, quality, channel_name, gpu, resume):
             n += 1
             print(f"F {f}", flush=True)
         dt = time.time() - t0
+        rs = pg.evaluate("window.renderStats || null")              # E3/E7: thống kê nhoè / path tracer của worker này
+        if rs:
+            print("STATS " + json.dumps(rs), flush=True)
         print(f"DONE {n} {dt:.3f}", flush=True)
         b.close()
+
+
+def merge_render_stats(parts):
+    """Gộp thống kê của các worker (E3 nhoè màn trập, E7 path tracer) — chỉ những khoá thật sự có."""
+    out = {}
+    for rs in parts:
+        for k, v in (rs or {}).items():
+            if k in ("motion_blur_frames", "motion_blur_sec", "pathtrace_frames", "pathtrace_sec"):
+                out[k] = round(out.get(k, 0) + float(v or 0), 3) if k.endswith("_sec") else int(out.get(k, 0) + int(v or 0))
+            elif k in ("motion_blur_degraded", "pathtrace_fallback"):
+                out[k] = bool(out.get(k)) or bool(v)
+            elif k == "motion_blur_subframes":
+                out[k] = min(int(v), out.get(k, int(v)))
+            elif k == "pathtrace_reason" and v:
+                out.setdefault(k, str(v))
+    return out
 
 
 def job_hash(job):
@@ -171,7 +190,7 @@ def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
     nw = max(1, min(workers or c["workers"], len(todo), 16))
     chunks = [todo[i * len(todo) // nw:(i + 1) * len(todo) // nw] for i in range(nw)]
     t0 = time.time()
-    gl, done, procs = "", 0, []
+    gl, done, procs, wstats = "", 0, [], []
     with serve() as port:
         url = url_for(port, job_path)
         for ch in chunks:
@@ -197,6 +216,9 @@ def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
                 last[0] = time.time()
                 if line.startswith("GL "):
                     gl = line[3:].strip()
+                elif line.startswith("STATS "):
+                    with contextlib.suppress(ValueError):
+                        wstats.append(json.loads(line[6:]))
                 elif line.startswith("F "):
                     with lock:
                         done += 1
@@ -226,7 +248,8 @@ def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
         raise StudioError("Render code-shot lỗi (chạy lại để RESUME):\n" + "\n".join(errs))
     dt = time.time() - t0
     st = {"frames": len(frames), "rendered": len(todo), "sec": round(dt, 2), "sec_per_frame": round(dt / len(todo), 3),
-          "sec_per_frame_per_worker": round(dt * nw / len(todo), 3), "workers": nw, "gl": gl}
+          "sec_per_frame_per_worker": round(dt * nw / len(todo), 3), "workers": nw, "gl": gl,
+          **merge_render_stats(wstats)}
     save_json(os.path.join(out_dir, "_stats.json"), st)
     return st
 
@@ -304,6 +327,11 @@ def meta(job_path):
     with serve() as port, sync_playwright() as p:
         b, pg, gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
         m = pg.evaluate("window.meta")
+        # story_film (S5): hộp bao vật chính theo khung để phụ đề né vật — chỉ engine three khi cờ bật
+        boxes = pg.evaluate("typeof window.subjectBoxes === 'function' ? window.subjectBoxes(3) : null")
+        if boxes:
+            m["subject_boxes"] = boxes
+            m["cap_safe"] = pg.evaluate("window.capSafe || null")
         b.close()
     return m
 

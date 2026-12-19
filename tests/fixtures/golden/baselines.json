@@ -1,0 +1,224 @@
+{
+ "hex_pencil_part_c": {
+  "shots": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06"
+  ],
+  "void_ratio": 0.855,
+  "hero_area": 0.093,
+  "bg_luma_median": 20.0,
+  "hero_bg_contrast": 130.3,
+  "static_share": 0.3636,
+  "dead_air_share": 0.1818,
+  "shot_match": {
+   "C01": {
+    "score": 0.684,
+    "level": "green",
+    "hits": []
+   },
+   "C02": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C03": {
+    "score": 0.503,
+    "level": "green",
+    "hits": []
+   },
+   "C04": {
+    "score": 0.0,
+    "level": "yellow",
+    "hits": []
+   },
+   "C05": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C06": {
+    "score": 0.0,
+    "level": "yellow",
+    "hits": []
+   }
+  }
+ },
+ "honeybees": {
+  "shots": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06"
+  ],
+  "void_ratio": 0.793,
+  "hero_area": 0.198,
+  "bg_luma_median": 19.1,
+  "hero_bg_contrast": 151.8,
+  "static_share": 0.4684,
+  "dead_air_share": 0.3165,
+  "shot_match": {
+   "C01": {
+    "score": 0.5,
+    "level": "green",
+    "hits": []
+   },
+   "C02": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C03": {
+    "score": 0.042,
+    "level": "yellow",
+    "hits": []
+   },
+   "C04": {
+    "score": 0.0,
+    "level": "yellow",
+    "hits": []
+   },
+   "C05": {
+    "score": 0.018,
+    "level": "yellow",
+    "hits": []
+   },
+   "C06": {
+    "score": 0.526,
+    "level": "green",
+    "hits": []
+   }
+  }
+ },
+ "side_stitch": {
+  "shots": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08"
+  ],
+  "void_ratio": 0.845,
+  "hero_area": 0.152,
+  "bg_luma_median": 4.9,
+  "hero_bg_contrast": 147.5,
+  "static_share": 0.1573,
+  "dead_air_share": 0.0,
+  "shot_match": {
+   "C01": {
+    "score": 0.5,
+    "level": "green",
+    "hits": []
+   },
+   "C02": {
+    "score": 0.513,
+    "level": "green",
+    "hits": []
+   },
+   "C03": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C04": {
+    "score": 0.5,
+    "level": "green",
+    "hits": []
+   },
+   "C05": {
+    "score": 0.5,
+    "level": "green",
+    "hits": []
+   },
+   "C06": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C07": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C08": {
+    "score": 0.012,
+    "level": "yellow",
+    "hits": []
+   }
+  }
+ },
+ "soap_film_part_e": {
+  "shots": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08",
+   "C09"
+  ],
+  "void_ratio": 0.01,
+  "hero_area": 0.643,
+  "bg_luma_median": 71.7,
+  "hero_bg_contrast": 134.4,
+  "static_share": 0.1545,
+  "dead_air_share": 0.0,
+  "shot_match": {
+   "C01": {
+    "score": 0.514,
+    "level": "green",
+    "hits": []
+   },
+   "C02": {
+    "score": 0.5,
+    "level": "green",
+    "hits": []
+   },
+   "C03": {
+    "score": 0.521,
+    "level": "green",
+    "hits": []
+   },
+   "C04": {
+    "score": 0.504,
+    "level": "green",
+    "hits": []
+   },
+   "C05": {
+    "score": 0.007,
+    "level": "yellow",
+    "hits": []
+   },
+   "C06": {
+    "score": 1.0,
+    "level": "green",
+    "hits": []
+   },
+   "C07": {
+    "score": 0.524,
+    "level": "green",
+    "hits": []
+   },
+   "C08": {
+    "score": 0.504,
+    "level": "green",
+    "hits": []
+   },
+   "C09": {
+    "score": 0.0,
+    "level": "yellow",
+    "hits": []
+   }
+  }
+ }
+}

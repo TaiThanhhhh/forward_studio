@@ -23,6 +23,48 @@ LOOKS = ["toon3d-lab", "retro90-lowpoly-black"]
 SVG_LOOKS = ["flat-vector-black", "line-boil-black", "sketchnote-black"]
 OUT3D = os.path.join(ROOT, "qa", "assets3d")
 OUT2D = os.path.join(ROOT, "qa", "assetlib")
+THUMBS_DIR = os.path.join(ROOT, "assets", "lib", "3d", "_thumbs")
+
+
+def render_four_angle_thumbs(names, style="cinema3d-night", log=print):
+    """PHẦN B0 — Render 4 góc (0°, 90°, 180°, 270°) mỗi model vào assets/lib/3d/_thumbs/ + kiểm tỉ lệ dims."""
+    from vidlib.core import asset_norm  # noqa: PLC0415
+
+    os.makedirs(THUMBS_DIR, exist_ok=True)
+    out = {}
+    angles = [0, 90, 180, 270]
+    for nm in names:
+        e = A.models().get(nm)
+        if not e:
+            continue
+        work = os.path.join(THUMBS_DIR, "_work", nm)
+        props = [{
+            "id": "m0",
+            "type": f"model:{nm}",
+            "at": [0, 0, 0],
+            "size": 0.9,
+            "keys": [{"u": i / 3.0, "rot": [0, ang, 0]} for i, ang in enumerate(angles)],
+        }]
+        spec = adapter.ShotSpec(
+            sid="THM", engine="three", scene="stage",
+            params={"set": "black", "void_ok": True, "props": props, "blob": False},
+            frames=4, fps=30, width=384, height=384, style=style, work=work,
+        )
+        job = adapter.get("three").job(spec)
+        fdir = os.path.join(work, "frames")
+        coderender.render(job, fdir, frames=[0, 1, 2, 3], workers=1, log=lambda *_: None)
+        grid = Image.new("RGB", (384 * 2, 384 * 2), (24, 24, 28))
+        for i in range(4):
+            fp = os.path.join(fdir, f"f{i:04d}.jpg")
+            if os.path.isfile(fp):
+                grid.paste(Image.open(fp).convert("RGB").resize((384, 384)), ((i % 2) * 384, (i // 2) * 384))
+        dst = os.path.join(THUMBS_DIR, f"{nm}.jpg")
+        grid.save(dst, quality=86)
+        est_h = asset_norm.target_height_m(nm, e.get("h"))
+        scale_chk = asset_norm.check_scale_sanity(e.get("dims") or [0, e.get("h") or 0, 0], est_h)
+        out[nm] = {"thumb": A.rel(dst), "scale_check": scale_chk}
+        log(f"  ✓ thumb 4 góc {nm} → {A.rel(dst)} ({scale_chk['note']})")
+    return out
 
 
 def pages_of(names, per=COLS * ROWS):

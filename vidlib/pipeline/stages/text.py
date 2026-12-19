@@ -20,10 +20,15 @@ def build_loop_frame_outro(csb):
     params = copy.deepcopy((s0.get("code") or {}).get("params") or {})
     # Đảo / đưa mọi key prop về đúng trạng thái u=0 ở cuối shot (u=1) để khớp frame 0
     for pr in params.get("props") or []:
+        if isinstance(pr, dict):
+            # R24: OUTRO không có VO — sự kiện theo từ của shot 1 (prop_actions/gestures/do) không căn được → bỏ
+            for k in ("prop_actions", "gestures", "do"):
+                pr.pop(k, None)
         if isinstance(pr, dict) and isinstance(pr.get("keys"), list) and len(pr["keys"]) >= 1:
             k0 = copy.deepcopy(pr["keys"][0])
             k0["u"] = 1.0
-            k0.pop("at", None)
+            if isinstance(k0.get("at"), dict):        # R24: chỉ bỏ mốc thời gian; `at: [x, y, z]` là vị trí frame 0
+                k0.pop("at", None)
             k0.pop("t", None)
             k_start = copy.deepcopy(k0)
             k_start["u"] = 0.0

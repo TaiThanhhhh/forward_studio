@@ -28,7 +28,10 @@
   "stroke": 8,
   "stroke_color": "#06070A",
   "shadow": {
-    "offset": [0, 6],
+    "offset": [
+      0,
+      6
+    ],
     "color": "#06070A"
   },
   "intro": "fade",
@@ -55,7 +58,12 @@
     "engraving",
     "plate"
   ],
-  "voice_tags": ["calm", "curious", "storyteller", "crisp"],
+  "voice_tags": [
+    "calm",
+    "curious",
+    "storyteller",
+    "crisp"
+  ],
   "palette": {
     "ink": "#F2EDE0",
     "a": "#FF6B2B",
@@ -108,5 +116,11 @@
     "settle": "spring",
     "exit": "easeOut",
     "stagger_frames": 3
-  }
+  },
+  "asset_looks": [
+    "pbr"
+  ],
+  "asset_looks_flat": [
+    "lowpoly"
+  ]
 }

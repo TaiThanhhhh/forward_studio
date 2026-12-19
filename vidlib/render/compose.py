@@ -355,6 +355,7 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
     prev_clean, first_frame, first_rendered, loop_aligned = None, None, None, None
     from .. import facts  # noqa: PLC0415
     cite = facts.CiteChip(sb)
+    cite.subject_map = getattr(captions, "subject_map", None)     # story_film (S5): chip né vật cùng phụ đề
     outro_dir = codeshot.frames_dir(proj, "OUTRO")
     spine_ids, prev_sid = spine_shot_ids(proj, sb), None
     style_res = sb.get("style_resolved") or sb.get("style")
@@ -417,7 +418,8 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                     img = apply_transition_out(img, next_trans, i, seg["n"], zt_out)
                 if not is_outro:
                     img = layer.draw(img.copy() if img is clean else img, clean, seg, shot, fa, t_abs)
-                    img = cite.draw(img, shot, i, seg["n"])        # vòng 21: chip nguồn "Source: …" (sổ dữ kiện)
+                    # vòng 21: chip nguồn "Source: …" (sổ dữ kiện); story_film: né vật theo dải phụ đề
+                    img = cite.draw(img, shot, i, seg["n"], t0=seg["start_f"] / FPS)
                     if captions is not None:
                         img = captions.draw(img, t_abs, shot=shot)
                 if first_frame is None:

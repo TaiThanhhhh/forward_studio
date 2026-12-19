@@ -189,7 +189,10 @@ export function makeCard2D(ctx, p) {
   let curText = p.text || '';
   let curAction = p.action, curExpr = p.expr;
   const drawFrame = (f) => {
-    const step = look === 'sprite8' || look === 'cutout' ? 2 : 1;
+    // Vòng 2 tuần 27 (story_film): `anim_step: 1` vẽ nhân vật đủ 30 khung/giây — vẽ bước 2 (15 khung) trong khi máy quay
+    // chạy 30 khung là nguồn "nhân vật giật giật". Không khai thì giữ như cũ (baseline).
+    const step = p.anim_step != null ? Math.max(1, Math.round(Number(p.anim_step) || 1))
+      : (look === 'sprite8' || look === 'cutout' ? 2 : 1);
     const fs = Math.floor(f / step) * step;
     c2.clearRect(0, 0, cw, ch);
     if (p.bg) { c2.fillStyle = p.bg; c2.fillRect(0, 0, cw, ch); }
@@ -276,8 +279,13 @@ export function makeOverlay2D(ctx, items, W, H) {
   const penBg = (hgInk && hgInk.bg) || null;
   const grid = ctx.job.layout_grid || { header: [250, 370], stage: [390, 1240] };
   const captionsOn = ctx.job.captions_on !== false;
-  const minY = (grid.header && grid.header[0]) || 250;
+  // story_film: phụ đề + chip nguồn có thể lên DẢI TRÊN (y 292–455, vidlib/render/subject_map.BANDS) → nhãn bám vật không
+  // được nằm ở đó (OCR vòng 2: "SAME PACE" ở y 279–339 bị phụ đề đè, đọc 0 %).
+  const storyFilm = Boolean(ctx.job && (ctx.job.story_film || (ctx.job.params && ctx.job.params.story_film)));
+  const minY = storyFilm ? 500 : ((grid.header && grid.header[0]) || 250);
   const maxY = captionsOn ? Math.min(H - 220, ((grid.stage && grid.stage[1]) || 1240) - 36) : H - 220;
+  const visualFixA = Boolean((ctx.job && ctx.job.visual_fix_a) || (ctx.params && ctx.params.visual_fix_a));
+  const safePadX = visualFixA ? 56 : 40;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
   let lastBoxes = [];
@@ -308,11 +316,20 @@ export function makeOverlay2D(ctx, items, W, H) {
         const off = it.offset || [0, -100];
         const x = anchor ? anchor[0] + (off[0] || 0) : (it.x ?? 0.5) * W;
         const y = anchor ? anchor[1] + (off[1] || 0) : (it.y ?? 0.24) * H;
-        const clampedX = Math.max(120, Math.min(W - 120, x));
-        let clampedY = Math.max(minY, Math.min(maxY, y));
+        const isCircle = it.kind === 'circle' || it.kind === 'ring' || it.radius !== undefined || it.circle !== undefined;
+        let rad = isCircle ? Number(it.radius ?? it.r ?? (typeof it.circle === 'number' ? it.circle : 120)) : 0;
+        if (visualFixA && isCircle) {
+          const maxRad = Math.min((W - safePadX * 2) * 0.45, (maxY - minY) * 0.45);
+          rad = Math.max(24, Math.min(rad, maxRad));
+        }
+        const padXClamp = isCircle && visualFixA ? Math.max(120, safePadX + rad + 12) : 120;
+        const padYMin = isCircle && visualFixA ? minY + rad + 12 : minY;
+        const padYMax = isCircle && visualFixA ? Math.max(padYMin, maxY - rad - 12) : maxY;
+        const clampedX = Math.max(padXClamp, Math.min(W - padXClamp, x));
+        let clampedY = Math.max(padYMin, Math.min(padYMax, y));
         for (const pb of placed) {
           if (Math.abs(clampedX - pb.x) < 280 && Math.abs(clampedY - pb.y) < 76) {
-            clampedY = Math.max(minY, Math.min(maxY, clampedY >= pb.y ? pb.y + 78 : pb.y - 78));
+            clampedY = Math.max(padYMin, Math.min(padYMax, clampedY >= pb.y ? pb.y + 78 : pb.y - 78));
           }
         }
         placed.push({ x: clampedX, y: clampedY });
@@ -326,14 +343,26 @@ export function makeOverlay2D(ctx, items, W, H) {
 
         g.save();
         g.globalAlpha = alpha;
-        if (anchor && it.arrow !== false) {
+        if (isCircle && rad > 0) {
+          g.save();
+          g.strokeStyle = accent;
+          g.lineWidth = Number(it.line_width ?? it.stroke_width ?? 6);
+          if (it.dash) g.setLineDash(Array.isArray(it.dash) ? it.dash : [14, 10]);
+          g.beginPath();
+          g.arc(clampedX, clampedY, rad, 0, Math.PI * 2);
+          g.stroke();
+          g.restore();
+        }
+        if (anchor && it.arrow !== false && !isCircle) {
+          const ax = visualFixA ? Math.max(safePadX, Math.min(W - safePadX, anchor[0])) : anchor[0];
+          const ay = visualFixA ? Math.max(minY, Math.min(maxY, anchor[1])) : anchor[1];
           g.save();
           g.strokeStyle = accent;
           g.lineWidth = penArrowW;
           g.globalAlpha = alpha * 0.82;
-          g.beginPath(); g.moveTo(clampedX, clampedY + 22); g.lineTo(anchor[0], anchor[1]); g.stroke();
+          g.beginPath(); g.moveTo(clampedX, clampedY + 22); g.lineTo(ax, ay); g.stroke();
           g.fillStyle = accent;
-          g.beginPath(); g.arc(anchor[0], anchor[1], 5, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(ax, ay, 5, 0, Math.PI * 2); g.fill();
           g.restore();
         }
         if (it.icon) {

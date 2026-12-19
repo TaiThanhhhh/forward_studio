@@ -126,21 +126,162 @@ def aliases():
     return {k: v for k, v in (index().get("aliases") or {}).items() if not k.startswith("_")}
 
 
-def lookup(name):
-    """Tên chính xác → bí danh → khớp từ khoá tốt nhất (điểm trung bình ≥ 1: mỗi từ trúng tên/từ khoá/tag).
-    (tên, mục) hoặc (None, gợi ý)."""
+def _motion_flag(name, default=False):
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    return bool(ms.get(name, default))
+
+
+def semantic_threshold():
+    return float(((index().get("semantic") or {}).get("threshold")) or 0.30)
+
+
+NEVER_AUTO_LOOKS = ("fantasy",)
+
+
+def pack_look(pack_id, entry=None):
+    """Look của một gói/mô hình ('pbr' | 'lowpoly' | 'fantasy' | 'toy')."""
+    if isinstance(entry, dict) and entry.get("look"):
+        return str(entry["look"]).lower()
+    pk = packs().get(pack_id) or {}
+    return str(pk.get("look") or "lowpoly").lower()
+
+
+def allowed_looks_for_style(style_name="cinema3d-night", flat_moment=False):
+    """Danh sách look 3D style cho phép. `fantasy` không bao giờ tự chọn; `lowpoly` chỉ trong khoảnh khắc dẹt
+    nếu hybrid_grammar cho phép."""
+    sp = os.path.join(ROOT, "styles", f"{style_name}.json")
+    st = load_json(sp, {}) or {}
+    looks = [str(x).lower() for x in (st.get("asset_looks") or ["pbr"]) if str(x).lower() not in NEVER_AUTO_LOOKS]
+    if flat_moment:
+        hg = load_json(os.path.join(ROOT, "config", "hybrid_grammar.json"), {}) or {}
+        if hg.get("enabled", True) is not False:
+            for lk in st.get("asset_looks_flat") or ["lowpoly"]:
+                lk_l = str(lk).lower()
+                if lk_l not in NEVER_AUTO_LOOKS and lk_l not in looks:
+                    looks.append(lk_l)
+    return looks or ["pbr"]
+
+
+def lookup_with_score(name, semantic=None, allowed_looks=None, group=None, threshold=None, strict=None, style=None,
+                      flat_moment=False):
+    """Tìm model theo cờ `semantic_lookup` / `scene_manifest`:
+    Trả về (tên, mục, điểm) hoặc (None, gợi_ý, 0.0). Không bao giờ trả vật khác nghĩa khi semantic bật."""
     m = models()
+    pks = packs()
+    ok_lic = set(allowed_licenses())
+    if allowed_looks is not None:
+        ok_looks = {str(x).lower() for x in allowed_looks}
+    elif style:
+        ok_looks = set(allowed_looks_for_style(style, flat_moment=flat_moment))
+    else:
+        ok_looks = None
     n = str(name or "").strip().lower()
-    if n in m:
-        return n, m[n]
+    use_sem = _motion_flag("semantic_lookup", False) if semantic is None else bool(semantic)
+    use_strict = _motion_flag("scene_manifest", False) if strict is None else bool(strict)
+
+    def _passes(entry):
+        if not isinstance(entry, dict) or entry.get("status") == "rejected":
+            return False
+        pk = pks.get(entry.get("pack")) or {}
+        lic = entry.get("license") or pk.get("license") or ""
+        if lic and lic not in ok_lic:
+            return False
+        lk = str(entry.get("look") or pk.get("look") or "lowpoly").lower()
+        if ok_looks is not None:
+            if lk not in ok_looks:
+                return False
+        elif (use_sem or use_strict) and lk in NEVER_AUTO_LOOKS:
+            return False
+        if group and str(entry.get("group") or "").lower() != str(group).lower():
+            return False
+        return True
+
+    if n in m and _passes(m[n]):
+        return n, m[n], 1.0
     a = aliases().get(n)
-    if a in m:
-        return a, m[a]
+    if a in m and _passes(m[a]):
+        if use_sem:
+            from . import semantic_index  # noqa: PLC0415
+
+            if not semantic_index._is_conflicting_match(n, a, m[a]):
+                return a, m[a], 0.98
+        else:
+            return a, m[a], 0.98
+
+    if use_sem:
+        from . import semantic_index  # noqa: PLC0415
+
+        th = semantic_threshold() if threshold is None else float(threshold)
+        hits = semantic_index.query_semantic(
+            n, m, packs_dict=pks, allowed_licenses=ok_lic,
+            allowed_looks=ok_looks, group=group, threshold=th, top_k=8,
+        )
+        if hits:
+            return hits[0][1], hits[0][2], float(hits[0][0])
+        return None, [], 0.0
+
     hits = search(n, limit=8)
-    if hits and hits[0][0] >= 1.0:
-        return hits[0][1], hits[0][2]
-    sugg = [h[1] for h in hits[:6]] or difflib.get_close_matches(n, list(m), n=6, cutoff=0.5)
-    return None, sugg
+    hits_ok = [h for h in hits if _passes(h[2])]
+    if use_strict:
+        return None, [h[1] for h in hits_ok[:6]], 0.0
+
+    if hits_ok and hits_ok[0][0] >= 1.0:
+        return hits_ok[0][1], hits_ok[0][2], float(hits_ok[0][0])
+    sugg = [h[1] for h in hits_ok[:6]] or difflib.get_close_matches(n, list(m), n=6, cutoff=0.5)
+    return None, sugg, 0.0
+
+
+def lookup(name, semantic=None, allowed_looks=None, group=None, threshold=None, strict=None):
+    """Tên chính xác → bí danh → (nếu semantic_lookup bật: tìm theo nghĩa đạt ngưỡng; ngược lại: khớp từ khoá).
+    Trả về (tên, mục) hoặc (None, gợi ý)."""
+    n, e, _sc = lookup_with_score(
+        name, semantic=semantic, allowed_looks=allowed_looks, group=group, threshold=threshold, strict=strict,
+    )
+    return n, e
+
+
+def cc_by_credits_for_storyboard(sb):
+    """Gom mọi dòng ghi công CC-BY-4.0 cho các model 3D xuất hiện trong storyboard (hoặc manifest.build)."""
+    m = models()
+    pks = packs()
+    names = []
+    for sh in (sb or {}).get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        p = ((sh.get("code") or {}).get("params")) or {}
+        for pr in p.get("props") or []:
+            if isinstance(pr, dict) and str(pr.get("type") or "").startswith("model:"):
+                names.append(str(pr["type"])[6:])
+    for b in ((sb or {}).get("manifest_build") or {}).values():
+        if isinstance(b, dict) and b.get("model"):
+            names.append(str(b["model"]))
+    lines = []
+    seen = set()
+    for raw_n in names:
+        nm = str(raw_n).strip().lower()
+        e = m.get(nm)
+        if not e:
+            nm2, e2 = lookup(nm, semantic=False, strict=True)
+            e = e2 if nm2 else None
+        if not isinstance(e, dict):
+            continue
+        pk = pks.get(e.get("pack")) or {}
+        lic = str(e.get("license") or pk.get("license") or "")
+        if "CC-BY" not in lic.upper():
+            continue
+        attr = e.get("attribution") or pk.get("attribution") or (
+            f"{e.get('author') or pk.get('title', e.get('pack', '3D Asset'))} ({lic})"
+        )
+        if attr not in seen:
+            seen.add(attr)
+            lines.append(attr)
+    return lines
+
+
+def cc_by_credits_block(sb):
+    """Dòng '3D Credits: ...' gắn tự động vào mô tả YouTube/TikTok khi video dùng model CC-BY."""
+    lines = cc_by_credits_for_storyboard(sb)
+    return ("3D Credits: " + "; ".join(lines)) if lines else ""
 
 
 # ---------------------------------------------------------------------------------------------------- animation names

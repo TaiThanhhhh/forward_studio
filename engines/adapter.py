@@ -41,6 +41,7 @@ class ShotSpec:
     beat: str | None = None
     index: list | None = None  # [thứ tự shot, tổng số shot] — look dùng cho số mục "03 / 07"
     spine: dict | None = None  # engine html "một cú máy liền": {L, prev, next} (vidlib/spine.py)
+    vo: str | None = None  # lời đọc của shot (dùng cho visual_fix_a chọn vật chính theo lời đọc)
 
 
 @dataclass
@@ -67,11 +68,197 @@ def _load_hybrid_grammar():
 
 
 def _load_real_sizes():
+    out = {}
+    ap = os.path.join(ROOT, "config", "assets3d.json")
+    if os.path.exists(ap):
+        try:
+            with open(ap, encoding="utf-8") as fh:
+                vs = ((json.load(fh) or {}).get("vocab") or {}).get("sizes") or {}
+            for k, v in vs.items():
+                if isinstance(v, list) and len(v) == 2:
+                    out[str(k).lower()] = round((float(v[0]) + float(v[1])) * 0.5, 4)
+                elif isinstance(v, (int, float)):
+                    out[str(k).lower()] = float(v)
+        except Exception:  # noqa: BLE001
+            pass
     p = os.path.join(ROOT, "config", "real_sizes.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as fh:
+            for k, v in ((json.load(fh) or {}).get("sizes_m") or {}).items():
+                out[str(k).lower()] = float(v)
+    return out
+
+
+def _load_config_json(*parts):
+    """Đọc config/<parts...> (đóng file đúng cách — không để ResourceWarning khi chạy unittest)."""
+    p = os.path.join(ROOT, "config", *parts)
     if not os.path.exists(p):
         return {}
     with open(p, encoding="utf-8") as fh:
-        return (json.load(fh) or {}).get("sizes_m") or {}
+        return json.load(fh)
+
+
+def _load_outfit_kit():
+    return _load_config_json("outfit_kit.json")
+
+
+def _load_cast_roles():
+    return _load_config_json("cast_roles.json")
+
+
+def _needs_outfit_data(params):
+    p = params or {}
+    if p.get("scene_manifest"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and (pr.get("role") or pr.get("outfit") or pr.get("hand_prop") or pr.get("species")):
+            return True
+    return False
+
+
+def _load_anatomy():
+    return _load_config_json("anatomy.json")
+
+
+def _scan_bodyparts3d(anatomy):
+    rel = (anatomy or {}).get("bodyparts3d_dir") or "assets/lib/3d/bodyparts3d"
+    base = os.path.join(ROOT, rel)
+    if not os.path.isdir(base):
+        return {}
+    found = {}
+    organs = (anatomy or {}).get("organs") or {}
+    files = {}
+    for dp, _dn, fn in os.walk(base):
+        for f in fn:
+            if f.lower().endswith((".glb", ".gltf")):
+                stem = os.path.splitext(f)[0].lower()
+                files[stem] = "/" + os.path.relpath(os.path.join(dp, f), ROOT).replace("\\", "/")
+    for oname, spec in organs.items():
+        keys = [oname.lower()] + [str(k).lower() for k in (spec.get("bodyparts3d_keys") or [])]
+        for k in keys:
+            if k in files:
+                found[oname] = files[k]
+                break
+    return found
+
+
+def _needs_anatomy_data(params):
+    p = params or {}
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and pr.get("type") == "body":
+            return True
+    return False
+
+
+def _load_location_presets():
+    return _load_config_json("locations", "presets.json")
+
+
+def _needs_location_presets(params):
+    p = params or {}
+    if p.get("scene_manifest") or p.get("location_spec"):
+        return True
+    s = str(p.get("set") or "").strip().lower()
+    if not s or s in ("black", "lab", "track", "stadium", "diorama", "meadow", "tabletop", "street",
+                      "gym", "bedroom", "apartment_night", "rain_street"):
+        return False
+    return True
+
+
+def _load_prop_actions():
+    return _load_config_json("prop_actions.json")
+
+
+def _sim_fx_on(params):
+    p = params or {}
+    return bool(p.get("sim_fx")) or (bool(p.get("film_look")) and p.get("sim_fx") is not False)
+
+
+def _sim_job_fields(params):
+    """E4: bảng sim_kinds chỉ nhúng khi cờ sim_fx / film_look bật VÀ shot có hành động mô phỏng. Cờ tắt → hành động
+    kind "sim" (splash/foam_on/steam/burn… vốn là no-op từ D3) giữ nguyên không vẽ gì, pour giữ dòng hạt cũ."""
+    p = params or {}
+    if not _sim_fx_on(p):
+        return {}
+    acts = (_load_prop_actions() or {}).get("actions") or {}
+    used = False
+    for pr in p.get("props") or []:
+        for a in (pr.get("prop_actions") or []) if isinstance(pr, dict) else []:
+            if not isinstance(a, dict):
+                continue
+            name = str(a.get("action") or a.get("name") or a.get("verb") or "").lower()
+            d = {**(acts.get(name) or {}), **a}
+            kind = str(d.get("kind") or name).lower()
+            if kind == "sim" or d.get("sim_kind"):
+                used = True
+    if not used:
+        return {}
+    return {"sim_kinds": _load_config_json("sim_kinds.json"), "sim_fx": True}
+
+
+def _needs_prop_actions(params):
+    p = params or {}
+    if p.get("motion_director"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and pr.get("prop_actions"):
+            return True
+    return False
+
+
+def _load_gestures():
+    return _load_config_json("gestures.json")
+
+
+def _needs_gestures(params):
+    p = params or {}
+    if p.get("motion_director"):
+        return True
+    for pr in p.get("props") or []:
+        if isinstance(pr, dict) and (pr.get("gestures") or pr.get("gesture")):
+            return True
+    return False
+
+
+def _local_hdri(params):
+    """E1: đường dẫn HDRI .hdr cục bộ cho shot film_day (chỉ khi cờ film_look bật và file thật sự có — không commit HDRI).
+    Chọn theo `params.hdri` (tên file) nếu có, không thì file đầu tiên theo tên trong thư mục
+    styles/film-day.json → world.hdri_dir."""
+    p = params or {}
+    if not p.get("film_look") or str(p.get("segment_look") or "") != "film_day":
+        return None
+    rel = "assets/lib/3d/polyhaven/hdri"
+    sp = os.path.join(ROOT, "styles", "film-day.json")
+    if os.path.exists(sp):
+        with open(sp, encoding="utf-8") as fh:
+            rel = ((json.load(fh).get("world") or {}).get("hdri_dir")) or rel
+    base = os.path.join(ROOT, rel)
+    if not os.path.isdir(base):
+        return None
+    files = sorted(f for f in os.listdir(base) if f.lower().endswith(".hdr"))
+    want = str(p.get("hdri") or "")
+    pick = next((f for f in files if f == want or os.path.splitext(f)[0] == want), files[0] if files else None)
+    return "/" + "/".join([rel.strip("/"), pick]) if pick else None
+
+
+def _rig_roles_for(params):
+    """B3 (2D): bảng vai cho rig giấy cắt — {vai: cast_roles[vai].rig2d} — CHỈ các vai shot thật sự dùng
+    (rig:<vai> hoặc args.outfit = <vai>), để job.json của shot không dùng vai giữ nguyên (job_hash không đổi)."""
+    roles = (_load_cast_roles().get("roles") or {})
+    if not roles:
+        return {}
+    blob = json.dumps(params or {}, ensure_ascii=False).lower()
+    used = {k: v["rig2d"] for k, v in roles.items()
+            if isinstance(v, dict) and v.get("rig2d") and (f'"{k}"' in blob or f"rig:{k}" in blob)}
+    return used
+
+
+def _html_needs_gestures(params):
+    """D5 (2D): nhúng config/gestures.json khi cờ motion_director bật hoặc actor có `gestures`."""
+    p = params or {}
+    if p.get("motion_director"):
+        return True
+    return '"gestures"' in json.dumps(p, ensure_ascii=False)
 
 
 def _hash_files(paths):
@@ -202,10 +389,36 @@ class ThreeEngine(BrowserEngine):
             "beat": spec.beat,
             "engine_rev": self.rev(spec.scene),
             **({"frame_fill": True} if (spec.params or {}).get("frame_fill") else {}),
+            **({"visual_fix_a": True} if (spec.params or {}).get("visual_fix_a") else {}),
+            **({"body_bright": True} if (spec.params or {}).get("body_bright") else {}),
+            **({"vo": spec.vo} if spec.vo and (spec.params or {}).get("visual_fix_a") else {}),
             **({"hybrid_grammar": _load_hybrid_grammar()} if (spec.params or {}).get("hybrid_grammar") else {}),
             **({"grade_lock": True} if (spec.params or {}).get("grade_lock") else {}),
-            **({"real_sizes": _load_real_sizes()} if (spec.params or {}).get("physics_sanity") else {}),
+            **({"real_sizes": _load_real_sizes()}
+               if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
+            **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
+            **({"film_look": True} if (spec.params or {}).get("film_look") else {}),
+            **({"hdri": _local_hdri(spec.params)} if _local_hdri(spec.params) else {}),
+            **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
+               if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
+            **({"anatomy": _load_anatomy(),
+                **({"bodyparts3d_models": _scan_bodyparts3d(_load_anatomy())}
+                   if _scan_bodyparts3d(_load_anatomy()) else {})}
+               if spec.scene == "stage" and _needs_anatomy_data(spec.params) else {}),
+            **({"location_presets": _load_location_presets()}
+               if spec.scene == "stage" and _needs_location_presets(spec.params) else {}),
+            **({"prop_actions": _load_prop_actions()}
+               if spec.scene == "stage" and _needs_prop_actions(spec.params) else {}),
+            **({"gestures": _load_gestures()}
+               if spec.scene == "stage" and _needs_gestures(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
+            **({"materials3d_living": materials3d_living()}
+               if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
+            **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
+            **_blur_job_fields(spec.params),
+            **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
+            **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
+            **(_pathtrace_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 
@@ -253,13 +466,151 @@ def validate_three(scene, params):
         errs += stage_dive_errors(params)
         errs += stage_cinema_errors(params)
         errs += stage_hero_errors(params)
+        errs += stage_decal_errors(params)
+        errs += stage_reveal_errors(params)
+    return errs
+
+
+REVEAL_TYPES = ("xray_reveal", "cut_reveal", "micro_zoom")
+
+
+def _reveal_job_fields(params):
+    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi cờ in_place_reveals / film_look bật VÀ shot có reveals[]."""
+    p = params or {}
+    rv = p.get("reveals")
+    if not (isinstance(rv, list) and rv):
+        return {}
+    if not (p.get("in_place_reveals") or (p.get("film_look") and p.get("in_place_reveals") is not False)):
+        return {}
+    out = {"reveals_cfg": _load_config_json("reveals.json")}
+    if any(isinstance(r, dict) and r.get("type") == "micro_zoom" for r in rv):
+        out["micro_kits"] = _load_config_json("micro_kits.json")
+    return out
+
+
+def stage_reveal_errors(params):
+    """E5: `reveals[]` — type hợp lệ; xray/cut cần `of` là id prop; `inside` là id prop; micro_zoom: kit/levels có trong
+    config/micro_kits.json; tool cắt có trong config/reveals.json."""
+    p, errs = params or {}, []
+    rv = p.get("reveals")
+    if rv is None:
+        return errs
+    if not isinstance(rv, list):
+        return ["reveals phải là danh sách"]
+    ids = {pr.get("id") for pr in p.get("props") or [] if isinstance(pr, dict)}
+    kits = _load_config_json("micro_kits.json")
+    tools = (_load_config_json("reveals.json").get("tools") or {})
+    for i, r in enumerate(rv):
+        if not isinstance(r, dict):
+            errs.append(f"reveals[{i}] phải là object")
+            continue
+        t = r.get("type")
+        if t not in REVEAL_TYPES:
+            errs.append(f"reveals[{i}].type '{t}' không hợp lệ (chọn: {', '.join(REVEAL_TYPES)})")
+            continue
+        if t != "micro_zoom" and r.get("of") not in ids:
+            errs.append(f"reveals[{i}].of '{r.get('of')}' không phải id prop của shot")
+        for iid in [r["inside"]] if isinstance(r.get("inside"), str) else (r.get("inside") or []):
+            if iid not in ids:
+                errs.append(f"reveals[{i}].inside '{iid}' không phải id prop của shot")
+        if t == "cut_reveal" and r.get("tool") and r["tool"] not in tools:
+            errs.append(f"reveals[{i}].tool '{r['tool']}' không có trong config/reveals.json "
+                        f"(có: {', '.join(sorted(tools))})")
+        if t == "micro_zoom":
+            levels = r.get("levels") or (kits.get("kits") or {}).get(r.get("kit") or "skin_to_bacteria")
+            if not levels:
+                errs.append(f"reveals[{i}].kit '{r.get('kit')}' không có trong config/micro_kits.json")
+            for lv in levels or []:
+                if lv not in (kits.get("levels") or {}):
+                    errs.append(f"reveals[{i}] tầng micro '{lv}' không có trong config/micro_kits.json")
+        u = r.get("u")
+        if u is not None and not (isinstance(u, list) and len(u) == 2 and all(isinstance(x, (int, float)) for x in u)):
+            errs.append(f"reveals[{i}].u phải là [u0, u1]")
+    return errs
+
+
+def stage_decal_errors(params):
+    """E2: `decals[]` — loại phải có trong config/materials3d.json → decals.kinds, `of` phải là id prop của shot."""
+    p, errs = params or {}, []
+    decals = p.get("decals")
+    if not decals:
+        return errs
+    if not isinstance(decals, list):
+        return ["stage: decals phải là mảng."]
+    kinds = set((materials3d_living().get("decals") or {}).keys())
+    ids = {str(pr.get("id")) for pr in (p.get("props") or []) if isinstance(pr, dict) and pr.get("id")}
+    for i, d in enumerate(decals):
+        if not isinstance(d, dict):
+            errs.append(f"stage: decals[{i}] phải là object.")
+            continue
+        if d.get("kind") not in kinds:
+            errs.append(f"stage: decals[{i}].kind '{d.get('kind')}' không có (có: {', '.join(sorted(kinds))}).")
+        if str(d.get("of") or "") not in ids:
+            errs.append(f"stage: decals[{i}].of '{d.get('of')}' không phải id prop nào của shot.")
     return errs
 
 
 MATERIALS3D_PATH = os.path.join(ROOT, "config", "materials3d.json")
 HERO_DETAIL_LEVELS = ("far", "mid", "macro")
 LIGHT_RIG_NAMES = ("three_point", "rim_macro", "product_soft", "practical_night", "silhouette")
-CAMERA_MOVES = ("push_in", "pull_out", "orbit_slow", "crane_down", "rack", "macro_slide")
+CAMERA_MOVES_PATH = os.path.join(ROOT, "config", "camera_moves.json")
+
+
+def camera_moves_table():
+    """E3: bảng move máy (config/camera_moves.json) — bỏ trường _doc khi nhúng vào job."""
+    if not os.path.exists(CAMERA_MOVES_PATH):
+        return {}
+    with open(CAMERA_MOVES_PATH, encoding="utf-8") as fh:
+        raw = json.load(fh)
+
+    def strip(v):
+        if isinstance(v, dict):
+            return {k: strip(x) for k, x in v.items() if not str(k).startswith("_")}
+        if isinstance(v, list):
+            return [strip(x) for x in v]
+        return v
+
+    return strip(raw)
+
+
+CAMERA_MOVES = tuple((camera_moves_table().get("moves") or {}).keys())
+
+
+def _uses_camera_object(params):
+    cam = (params or {}).get("camera")
+    return isinstance(cam, dict) and bool(cam)
+
+
+def _render_budget():
+    p = os.path.join(ROOT, "brand", "motion_system.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p, encoding="utf-8") as fh:
+        return dict(json.load(fh).get("render_budget") or {})
+
+
+def _blur_job_fields(params):
+    """E3: trường nhoè màn trập chỉ nhúng khi cờ shutter_blur bật (hoặc film_look bật mà shutter_blur không tắt hẳn)."""
+    p = params or {}
+    on = bool(p.get("shutter_blur")) or (bool(p.get("film_look")) and p.get("shutter_blur") is not False)
+    if not on:
+        return {}
+    rb = _render_budget()
+    return {"shutter_blur": True, "motion_blur_subframes": int(rb.get("motion_blur_subframes") or 6),
+            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
+
+
+def _pathtrace_job_fields(params):
+    """E7: path tracer chỉ cho shot hero đánh dấu (`pathtrace_shot`) KHI cờ pathtrace bật; ngoài ra job không đổi."""
+    p = params or {}
+    if not (p.get("pathtrace") and p.get("pathtrace_shot")):
+        return {}
+    cfg = _load_config_json("pathtrace.json")
+    rb = _render_budget()
+    return {"pathtrace": True, "pathtrace_module": cfg.get("module") or "vendor/three-gpu-pathtracer/build/index.module.js",
+            "pathtrace_denoise": cfg.get("denoise") or {"blur_px": 0.6, "mix": 0.5},
+            **({"pathtrace_tiles": cfg["tiles"]} if cfg.get("tiles") else {}),
+            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
 
 
 def materials3d_library():
@@ -272,8 +623,43 @@ def materials3d_library():
             for k, v in raw.items() if isinstance(v, dict)}
 
 
+def _materials3d_raw():
+    if not os.path.exists(MATERIALS3D_PATH):
+        return {}
+    with open(MATERIALS3D_PATH, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def materials3d_living():
+    """E2: khối 'chất liệu sống' nhúng vào job (preset ghi đè + anatomy_map + loại decal) — chỉ khi cờ bật / được dùng."""
+    raw = _materials3d_raw()
+    strip = lambda d: {k: {mk: mv for mk, mv in v.items() if mk != "source" and not mk.startswith("_")}  # noqa: E731
+                       for k, v in (d or {}).items() if isinstance(v, dict) and not k.startswith("_")}
+    return {
+        "presets": strip(raw.get("living")),
+        "anatomy_map": dict(raw.get("anatomy_map") or {}),
+        "decals": strip((raw.get("decals") or {}).get("kinds")),
+    }
+
+
+def living_only_names():
+    """Tên vật liệu chỉ có trong khối 'living' (vd organ_wet, soap_foam) — dùng chúng thì phải nhúng khối living."""
+    raw = _materials3d_raw()
+    return set((raw.get("living") or {}).keys()) - set((raw.get("materials") or {}).keys())
+
+
+def _needs_living_materials(params):
+    """Cờ living_materials / film_look bật, hoặc params dùng decal / tên vật liệu chỉ có ở preset sống.
+    Storyboard cũ (không cờ, không tên mới) → không nhúng gì → job_hash giữ nguyên."""
+    p = params or {}
+    if p.get("living_materials") or p.get("film_look") or p.get("decals") or p.get("reveals"):
+        return True
+    blob = json.dumps(p, ensure_ascii=False)
+    return any(f'"{n}"' in blob for n in living_only_names())
+
+
 def materials3d_vocab():
-    return tuple(sorted(materials3d_library().keys()))
+    return tuple(sorted(set(materials3d_library().keys()) | living_only_names()))
 
 
 def stage_hero_errors(params):
@@ -294,6 +680,12 @@ def stage_hero_errors(params):
             errs.append("stage: camera.lens là tiêu cự mm trong khoảng 10..300.")
         if "aperture" in cam and not (isinstance(cam["aperture"], (int, float)) and 0.95 <= cam["aperture"] <= 32):
             errs.append("stage: camera.aperture là f-stop trong khoảng 0.95..32.")
+        ids = {str(pr.get("id")) for pr in (p.get("props") or []) if isinstance(pr, dict) and pr.get("id")}
+        if cam.get("from") is not None and str(cam.get("from")) not in ids:
+            errs.append(f"stage: camera.from '{cam.get('from')}' không phải id prop/nhân vật nào của shot.")
+        hh = cam.get("handheld")
+        if hh is not None and not isinstance(hh, (bool, dict)):
+            errs.append("stage: camera.handheld là true/false hoặc {amp, freq, seed}.")
     ex = p.get("explode")
     if isinstance(ex, dict):
         ax = ex.get("axis", "y")
@@ -443,7 +835,14 @@ def creature_vocab():
     return {"species": tuple(re.findall(r"^\s{2}(\w+): \{", body, re.M)),
             "aliases": dict(re.findall(r"(\w+): '(\w+)'", ali)),
             "gaits": arr(src, "GAITS"), "exprs": arr(src, "EXPRS"), "hairs": arr(src, "HAIRS"),
-            "sets": arr(psrc, "SETS") + cinema_sets()}
+            "sets": arr(psrc, "SETS") + cinema_sets() + data_location_sets()}
+
+
+def data_location_sets():
+    """B8: nơi chốn chỉ bằng dữ liệu (config/locations/presets.json) — stage.js dựng qua buildLocation khi set trùng tên."""
+    presets = (_load_location_presets() or {}).get("presets") or {}
+    taken = set(cinema_sets())
+    return tuple(k for k in presets if not k.startswith("_") and k not in taken)
 
 
 def cinema_sets():
@@ -535,7 +934,8 @@ def stage_creature_errors(params):
         difflib.get_close_matches(str(v), list(opts), n=1, cutoff=0.6))
     num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
     st = p.get("set")
-    if st is not None and st not in voc["sets"]:
+    loc_spec = isinstance(p.get("location_spec"), dict)        # B: nơi chốn dựng từ manifest → set chỉ là nhãn
+    if st is not None and st not in voc["sets"] and not loc_spec:
         errs.append(f"stage: set '{st}' không có ({'|'.join(voc['sets'])}){hint(st, voc['sets'])}.")
     if p.get("set_opts") is not None and not isinstance(p.get("set_opts"), dict):
         errs.append("stage: set_opts là object {r, seed, flowers, colors…}.")
@@ -551,7 +951,7 @@ def stage_creature_errors(params):
         tag = f"stage: prop '{pr.get('id') or t or i}'"
         sp = pr.get("species") or voc["aliases"].get(t) or "dog"
         sp = voc["aliases"].get(sp, sp)
-        if sp not in voc["species"]:
+        if sp not in voc["species"] and not pr.get("manifest_ref"):   # B: loài từ manifest → engine dựng xấp xỉ
             errs.append(f"{tag}: species '{pr.get('species')}' không có ({'|'.join(voc['species'])})"
                         f"{hint(pr.get('species'), list(voc['species']) + list(voc['aliases']))}.")
         for k in [pr] + [k for k in (pr.get("keys") or []) if isinstance(k, dict)]:
@@ -562,8 +962,10 @@ def stage_creature_errors(params):
             lk = k.get("look")
             if lk is not None and lk != "camera" and not (isinstance(lk, list) and len(lk) == 3 and all(num(x) for x in lk)):
                 errs.append(f"{tag}: look là [x, y, z] (điểm cần nhìn) hoặc \"camera\".")
-        if "hair" in pr and pr["hair"] not in voc["hairs"]:
-            errs.append(f"{tag}: hair '{pr['hair']}' không có ({'|'.join(voc['hairs'])}){hint(pr['hair'], voc['hairs'])}.")
+        hair = pr.get("hair")
+        hstyle = hair.get("style", "short") if isinstance(hair, dict) else hair   # B: manifest ghi {style, color}
+        if "hair" in pr and hstyle not in voc["hairs"] and not (isinstance(hair, dict) and hstyle == "none"):
+            errs.append(f"{tag}: hair '{hstyle}' không có ({'|'.join(voc['hairs'])}){hint(hstyle, voc['hairs'])}.")
         if "face" in pr and pr["face"] not in ("path", "fixed"):
             errs.append(f"{tag}: face là 'path' (quay theo đường đi) hoặc 'fixed'.")
         c = pr.get("color")
@@ -659,6 +1061,11 @@ class HtmlEngine(BrowserEngine):
             "beat": spec.beat,
             "engine_rev": self.rev(),
         }
+        rr = _rig_roles_for(params)
+        if rr:
+            job["rig_roles"] = rr
+        if _html_needs_gestures(params):
+            job["gestures"] = _load_gestures()
         return save_job(spec, with_spine(job, spec))
 
 

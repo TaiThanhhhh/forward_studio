@@ -10,6 +10,7 @@ nhãn True / Disputed / Hypothetical), người dùng chọn → pipeline chạy
 Vai trò (vòng 24): "search" = câu người ta gõ tìm đều đặn (`search_phrase`, tool kiểm bằng gợi ý tìm kiếm YouTube —
 vidlib/keywords.py) · "viral" = giải trí, lan bằng chia sẻ. Một tháng cần cả hai (identity.search_share).
 """
+import datetime
 import os
 import re
 
@@ -143,10 +144,25 @@ def table(ideas):
     return "\n".join(rows)
 
 
-def pick_score(it, hist=()):
-    """Điểm chọn = score của AI + cân lịch đăng: vai trò đang thiếu so với identity.search_share (+1.5), cụm search có
-    thật trong gợi ý YouTube (+0.5) / không thấy (−2), nhóm chủ đề (identity.mix) đang vượt tỉ lệ mục tiêu > 20 điểm
-    trong các video gần nhất (−1.5) hoặc đang thiếu > 20 điểm (+1)."""
+def _date_peg_within_days(date_peg, days=21, today=None):
+    """True nếu `date_peg` chứa ngày YYYY-MM-DD nằm trong [today, today + days]."""
+    raw = str(date_peg or "").strip()
+    if not raw:
+        return False
+    ref = today or datetime.date.today()
+    m = re.search(r"(\d{4})-(\d{2})-(\d{2})", raw)
+    if not m:
+        return False
+    try:
+        target = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return False
+    delta = (target - ref).days
+    return 0 <= delta <= int(days)
+
+
+def pick_score(it, hist=(), today=None):
+    """Điểm chọn = score của AI + cân lịch đăng + thưởng chi tiết bị bỏ qua (+1.0) & date_peg trong 21 ngày (+0.5)."""
     sc = float(it.get("score") or 0)
     roles = [h["role"] for h in hist if h.get("role")]
     if it.get("role") in ROLES and roles:
@@ -164,6 +180,10 @@ def pick_score(it, hist=()):
             sc -= 1.5
         elif share < target - 0.2:
             sc += 1.0
+    if str(it.get("noticed_detail") or "").strip():
+        sc += 1.0
+    if _date_peg_within_days(it.get("date_peg"), days=21, today=today):
+        sc += 0.5
     return sc
 
 

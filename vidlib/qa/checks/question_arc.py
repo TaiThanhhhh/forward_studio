@@ -93,6 +93,19 @@ def _early_texts_before(csb, answer_shot):
         for k in ("label", "title", "text"):
             if top_hud.get(k):
                 out.append((f"story_hud.{k}", str(top_hud[k])))
+        # PHẦN C4: kiểm cả steps[].text trước answer_shot để chặn lộ đáp án trong pill chương
+        pre_sids = {s.get("id") for s in shots}
+        if answer_shot:
+            pre_sids = set()
+            for s in shots:
+                if s.get("id") == answer_shot:
+                    break
+                pre_sids.add(s.get("id"))
+        for idx, st in enumerate(top_hud.get("steps") or []):
+            if isinstance(st, dict) and st.get("text"):
+                st_sid = st.get("shot")
+                if not st_sid or st_sid in pre_sids:
+                    out.append((f"story_hud.steps[{idx}].text", str(st["text"])))
 
     if (csb or {}).get("title"):
         out.append(("title", str(csb["title"])))
@@ -246,4 +259,72 @@ def check_accent_reveal(frames_before, frames_answer, accent_hex="#F2A33A", befo
         value=f"trước {before_share * 100:.2f}% · đáp án {answer_share * 100:.2f}%",
         limit="≤0.5% trước đáp án · ≥2% tại đáp án",
         ok=True if ok else None,
+    )
+
+
+def _shot_has_prop(shot, prop_id):
+    target = _norm(str(prop_id or "").replace("obj:", "").replace("char:", "").replace("_", " "))
+    target_raw = _norm(str(prop_id or ""))
+    props = ((shot.get("code") or {}).get("params") or {}).get("props") or []
+    for pr in props:
+        if not isinstance(pr, dict):
+            continue
+        for cand in (pr.get("id"), pr.get("ref"), pr.get("manifest_ref"), pr.get("focus"), pr.get("type")):
+            if not cand:
+                continue
+            cn = _norm(str(cand).replace("obj:", "").replace("char:", "").replace("_", " "))
+            if cn == target or _norm(str(cand)) == target_raw:
+                return True
+    return False
+
+
+def check_question_clue(csb):
+    """PHẦN C3 — QA `question_clue` (VÀNG):
+    `clue.prop` phải xuất hiện ở shot 1 và ít nhất 1 shot giữa trước `answer_shot`;
+    tên vật manh mối không được xuất hiện trong VO các shot trước `answer_shot`.
+    """
+    qa_obj = (csb or {}).get("question_arc") or {}
+    clue = qa_obj.get("clue")
+    if not isinstance(clue, dict) or not str(clue.get("prop") or "").strip():
+        return Check(
+            id="question_clue",
+            label_vi="cài manh mối (question_clue)",
+            severity="green",
+            value="không khai clue",
+            ok=True,
+        )
+
+    prop_id = str(clue["prop"]).strip()
+    clue_name = prop_id.replace("obj:", "").replace("char:", "").replace("_", " ").strip()
+    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
+    ans_shot = str(qa_obj.get("answer_shot") or "").strip()
+
+    pre_shots = []
+    for sh in shots:
+        if ans_shot and sh.get("id") == ans_shot:
+            break
+        pre_shots.append(sh)
+
+    issues = []
+    if not shots or not _shot_has_prop(shots[0], prop_id):
+        issues.append(f"thiếu manh mối '{prop_id}' ở shot đầu")
+
+    mid_hits = [sh.get("id", "?") for sh in pre_shots[1:] if _shot_has_prop(sh, prop_id)]
+    if not mid_hits:
+        issues.append(f"thiếu manh mối '{prop_id}' ở ≥ 1 shot giữa trước {ans_shot or 'đáp án'}")
+
+    for sh in pre_shots:
+        vo_txt = str(sh.get("vo") or "")
+        if clue_name and _contains_kw(vo_txt, clue_name):
+            issues.append(f"lộ tên manh mối '{clue_name}' trong VO tại {sh.get('id', '?')}")
+
+    ok = not issues
+    return Check(
+        id="question_clue",
+        label_vi="cài manh mối (question_clue)",
+        severity="green" if ok else "yellow",
+        value=f"đạt ({prop_id} ở shot 1 & {', '.join(mid_hits)})" if ok else "; ".join(issues[:3]),
+        limit="có ở shot 1 + ≥1 shot giữa, không gọi tên trước answer_shot",
+        ok=ok,
+        detail="; ".join(issues),
     )

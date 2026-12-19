@@ -880,5 +880,10 @@
     "verdict": "WRONG: IT'S 3",
     "verdict_role": "hot",
     "note": "Model only saw IDs: 496 · 675 · 15717"
+  },
+  "fork": {
+    "question": "Which one do you believe?",
+    "a": "Anti-roll folklore",
+    "b": "9-per-slat wood savings"
   }
 }

@@ -29,12 +29,15 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
 
 {director_skill_block}
 
+{story_film_block}
+
 ### Vòng câu hỏi (`question_arc` — 5 luật giữ chân bắt buộc cho YouTube Shorts & TikTok)
-1. **Câu hỏi chính ≤ 2.5 s:** nói hoặc hiện một câu hỏi cụ thể, có hình (≤ 12 từ) ngay trong 2.5 giây đầu (không nêu chủ đề chung chung). Frame 0 cho thấy vật chính đang ở trạng thái dở dang/đang diễn ra, to ≥ ¼ khung và đang chuyển động.
+1. **Câu hỏi chính ≤ 2.5 s:** câu nói đầu tiên chứa đúng câu hỏi của `titles[0]` (không chào, không dẫn, không mở bài), nói xong ≤ 2.5 s (≤ 12 từ). Frame 0 cho thấy vật chính đang ở trạng thái dở dang/đang diễn ra, to ≥ ¼ khung và đang chuyển động.
 2. **Đoán sai trước (`wrong_guess`):** Shot 2–3 diễn điều đa số người xem tin, rồi hình chứng minh ngay nó sai (kèm con số gắn trực tiếp lên vật).
 3. **Nhịp câu trả lời nhỏ mỗi 5–8 s (`micro`):** cứ 5–8 giây đóng 1 câu trả lời nhỏ và mở ngay câu hỏi tiếp (*"…nhưng vậy thì tại sao…"*), trùng với cú ngắt nhịp hình (đổi góc/phóng sâu/quét cảnh mới). Không khoảng trống nào > 8 s.
 4. **Giấu đáp án tới 65–85% (`answer_shot` & `answer_keywords`):** đáp án chính là sự kiện trên hình ở 65–85% thời lượng. Trước `answer_shot`: KHÔNG lộ `answer_keywords` trong VO, `text_fx`, `story_hud`, tiêu đề, chữ bìa hay caption TikTok; giữ màu nhấn (`accent`) tắt cho tới đúng `answer_shot`. Chữ trên hình ≤ 6 từ mỗi lần.
 5. **Thưởng thêm & kết vòng (`bonus`):** sau đáp án chỉ đúng 1 câu thưởng thêm ≤ 16 từ, rồi kết vòng về frame 0.
+6. **Cài manh mối (`question_arc.clue`):** vật trả lời xuất hiện nhỏ, màu trung tính, không nhãn ở shot 1 và ít nhất 1 shot trước `answer_shot`; không câu VO nào gọi tên nó trước `answer_shot`. Tới `answer_shot` máy đi tới đúng vật đó và màu nhấn (`accent`) bật lên.
 
 ### The 5 Viral Agency Screenwriting Laws (MANDATORY — 3-Second & Rewatch Test)
 1. **Cold-Open Paradox (0–2 s):** Zero lecture preamble, zero definitions, zero "Did you know", zero greetings. Frame 0 starts mid-action or on the visual extremity/paradox stated as cold fact ("A man sold the Eiffel Tower. Twice."), paired with an opening impact (`sub_drop` or visceral motion).
@@ -91,6 +94,9 @@ prompts from the semantic fields you write. **Do not write long prompts**: descr
    - **Title:** the search phrase first, ≤ 60 characters before the tool's hashtags (phones show ~40); the tool
      appends 1–2 topic hashtags and `#Shorts`.
 
+- **Count ramp:** when counting up, add one new visible item per step on screen while highlighting the number in accent captions.
+- **You-anchor:** place the viewer inside a concrete everyday moment within the first 8 seconds ("You lace up…", "You reach for…").
+- **Ending fork:** optionally close with one A/B side-picking question ≤ 12 words ("Which one do you believe?") over two equal dark A/B cards (`fork` scene) reusing frame 0's camera/layout for a seamless loop. Still STRICTLY ban asking to like, subscribe, comment, or follow.
 - Sentences of about 8–15 words. Contractions ("it's", "don't", "won't"). Plain spoken English.
 - **Numbers as words in the VO** ("one thousand degrees", not "1,000°C"). Digits belong in `text_fx`.
 - Never describe what the viewer already sees. Say the cause, the mechanism, the surprise.

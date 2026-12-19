@@ -155,5 +155,12 @@
     "default_light_rig": "three_point",
     "bloom_fog": "smaa_only",
     "accent_colors_max": 2
-  }
+  },
+  "asset_looks": [
+    "pbr",
+    "lowpoly"
+  ],
+  "asset_looks_flat": [
+    "lowpoly"
+  ]
 }

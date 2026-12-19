@@ -6,6 +6,7 @@
 // Cơ quan x-ray vẽ bằng đạo cụ chi tiết (icons_detail.js): não, tim, phổi, gan, dạ dày + cột sống có đĩa đệm (p = nén),
 // cơ chân (muscles), mạch máu (vessels), kho nhiên liệu glycogen (fuel, p = còn bao nhiêu).
 import { DETAIL_ICONS, bikeParts } from './icons_detail.js';
+import * as MO from '../../lib/motion/motion.js';
 
 const TAU = Math.PI * 2, PI = Math.PI, D = PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -76,6 +77,59 @@ const SHOE_MID = [[-0.07, 0.04], [0.214, 0.04], [0.205, 0.068], [-0.062, 0.068]]
 const SHOE_OUT = [[-0.06, 0.064], [0.204, 0.064], [0.198, 0.078], [-0.056, 0.078]];
 const SHOE_LOW = [[-0.056, 0.078], [0.07, 0.078], [0.198, 0.078]];
 const FOOT_BARE = [[-0.04, -0.05], [0.04, -0.04], [0.17, 0.02], [0.205, 0.05], [0.19, 0.075], [-0.055, 0.075], [-0.07, 0.02]];
+
+// ---------- dữ liệu nạp từ job (không bảng cứng trong JS) ----------
+// roles: config/cast_roles.json → <vai>.rig2d {top, stripe, hat, full} · gestures/idle: config/gestures.json (D5, dùng
+// chung tên với creatures.js 3D). core.js gọi setRigData(job) một lần trước khi vẽ.
+const RIG_DATA = { roles: {}, gestures: {}, idle: null };
+export function setRigData(d = {}) {
+  RIG_DATA.roles = (d && d.roles) || {};
+  RIG_DATA.gestures = (d && d.gestures && (d.gestures.gestures || d.gestures)) || {};
+  RIG_DATA.idle = (d && d.gestures && d.gestures.idle_breathing) || null;
+}
+function roleRig2d(outfit) {
+  if (typeof outfit !== 'string' || !outfit) return null;
+  const r = RIG_DATA.roles[outfit.toLowerCase()];
+  return (r && (r.rig2d || r)) || null;
+}
+/** D5 (2D): lớp diễn xuất chung — cử chỉ từ gestures.json (anticipation lùi nhẹ → khoá khớp có easing → giữ hold_frames →
+ *  nhả), và thở nhẹ khi đứng idle (không bao giờ đứng cứng). Khớp 3D → 2D: armR/armL → vai gần/xa, elbowR/elbowL → khuỷu,
+ *  torsoPitch → nghiêng thân, headPitch → cúi đầu. Không có dữ liệu (cờ motion_director tắt) → giữ nguyên dáng cũ. */
+function actPose(P, A, t, ph, o = {}) {
+  if (RIG_DATA.idle && (A === 'idle' || A === 'talk' || A === 'point')) {
+    const ib = RIG_DATA.idle, b = Math.sin((t * (ib.freq_hz || 0.28) + ph) * TAU);
+    P.lean += (ib.chest_amp || 0.018) * b; P.sh = [P.sh[0] + (ib.shoulder_amp || 0.03) * b, P.sh[1] + (ib.shoulder_amp || 0.03) * b];
+    P.breath = P.breath * 0.5 + b;
+  }
+  const list = Array.isArray(o.gestures) ? o.gestures : [];
+  const fps = o.fps || 30;
+  for (const g of list) {
+    const spec = g && RIG_DATA.gestures[g.name];
+    if (!spec) continue;
+    const t0 = g.t ?? (g.f !== undefined ? g.f / fps : (g.u !== undefined && o.dur ? g.u * o.dur : null));
+    if (t0 === null || t0 === undefined) continue;
+    const dur = spec.dur_sec || 0.6, hold = (g.hold_frames ?? spec.hold_frames ?? 0) / fps, ant = spec.anticipation || 0;
+    const lt = t - t0;
+    if (lt < -0.12 || lt > dur + hold + 0.3) continue;
+    const ease = MO.M[spec.ease] || MO.M.sine;                                     // easing chỉ từ lib/motion
+    let w;
+    if (lt < 0) w = -ant * Math.sin(((lt + 0.12) / 0.12) * PI * 0.5);               // anticipation: lùi nhẹ trước khi vào
+    else if (lt < dur * 0.6) w = ease(clamp(lt / (dur * 0.6)));                       // vào (back = vượt rồi về)
+    else if (lt < dur * 0.6 + hold + dur * 0.15) w = 1;                               // giữ dáng
+    else w = 1 - ease(clamp((lt - dur * 0.75 - hold) / (dur * 0.25 + 0.3)));          // nhả
+    const J = spec.joints || {};
+    const osc = spec.osc_hz ? Math.sin(lt * spec.osc_hz * TAU) : 1;
+    const k = (name) => (J[name] || 0) * w * (J.oscField === name ? osc : 1);
+    const wave = J.waveAmp ? J.waveAmp * Math.sin(lt * (spec.osc_hz || 3) * TAU) * w : 0;
+    P.sh = [P.sh[0] - k('armR') + wave, P.sh[1] - k('armL')];
+    P.elb = [P.elb[0] - k('elbowR'), P.elb[1] - k('elbowL')];
+    P.lean += k('torsoPitch');
+    P.head += k('headPitch') + 0.4 * k('headYaw');
+    P.lift += 0.2 * k('shoulderLift');
+    if (spec.expr && w > 0.5) P.expr = spec.expr;
+  }
+  return P;
+}
 
 /** pose theo hành động → góc khớp (rad) + thân. */
 /** vòng 26: run cơ ở tay (`tremor` = biên độ độ, keyframe được) — hai sin 6.3/7.1 Hz < fps/4 nên không răng cưa ở 30 fps,
@@ -149,6 +203,46 @@ function posePlan(A, t, ph, cycU) {
     P.whole = -PI * 0.36 * s; P.hip = [(72 * s) * D, (38 * s) * D]; P.knee = [16 * D, 44 * D];
     P.sh = [(128 * s) * D, (98 * s) * D]; P.elb = [24 * D, 32 * D]; P.flat = [0, 0];
   } else if (A === 'fall') { const k = clamp(t / 0.75); P.whole = -PI * 0.5 * k * k * (3 - 2 * k); P.sh = [130 * D, 110 * D]; P.knee = [30 * D, 40 * D]; }
+  else if (A === 'drink') {
+    const sip = 0.5 - 0.5 * Math.cos((t * 0.9 + ph) * TAU);
+    P.sh = [(18 + 78 * sip) * D, -4 * D];
+    P.elb = [(28 + 86 * sip) * D, 12 * D];
+    P.head = -0.18 * sip;
+    P.lean = -3 * D * sip;
+  } else if (A === 'breathe') {
+    const br = Math.sin((t * 0.85 + ph) * TAU);
+    P.breath = br * 2.2;
+    P.lean = (4 - 3 * br) * D;
+    P.sh = [(10 - 6 * br) * D, (-6 - 4 * br) * D];
+    P.elb = [24 * D, 20 * D];
+    P.head = -0.06 * br;
+  } else if (A === 'tickle') {                          // vòng 2 tuần 27: với tay vào nách người bên cạnh, ngón ngoáy nhẹ
+    const wig = Math.sin((t * 3.2 + ph) * TAU), reach = clamp(t / 0.6);
+    P.sh = [(20 + 58 * reach) * D, (14 + 40 * reach) * D]; P.elb = [(40 - 12 * reach + 8 * wig) * D, (46 + 6 * wig) * D];
+    P.lean = (6 * reach) * D; P.head = 0.05;
+  } else if (A === 'squirm') {                          // bị cù: kẹp tay khép nách, người vặn qua lại, đầu ngửa cười
+    const k = Math.sin((t * 1.7 + ph) * TAU);
+    P.sh = [(-4 + 6 * k) * D, (-8 - 6 * k) * D]; P.elb = [112 * D, 108 * D];
+    P.lean = (-6 + 9 * k) * D; P.head = -0.1 + 0.1 * k; P.knee = [(10 + 8 * k) * D, (10 - 8 * k) * D]; P.hip = [(6 + 6 * k) * D, (6 - 6 * k) * D];
+  } else if (A === 'pull_finger') {                     // hai tay trước ngực: tay gần nắm ngón tay kia rồi kéo dứt khoát (bẻ khớp)
+    const c = ((t * 0.5 + ph) % 1), q = c < 0.45 ? 0 : clamp((c - 0.45) / 0.3), pull = q * q * (3 - 2 * q);
+    P.sh = [(52 - 10 * pull) * D, 48 * D]; P.elb = [(78 - 34 * pull) * D, 84 * D]; P.lean = 4 * D; P.head = 0.12;
+  } else if (A === 'wash') {                          // rửa bát ở bồn: hai tay chúi xuống trước bụng, cọ luân phiên, cúi nhìn
+    const k = Math.sin((t * 1.6 + ph) * TAU);
+    P.sh = [(30 + 9 * k) * D, (32 - 9 * k) * D]; P.elb = [(64 + 14 * k) * D, (62 - 14 * k) * D]; P.lean = 6 * D; P.head = 0.2;
+  } else if (A === 'crack_knuckles') {                 // đan tay đẩy ra trước, khuỷu duỗi dần
+    const k = 0.5 - 0.5 * Math.cos((t * 0.7 + ph) * TAU);
+    P.sh = [(48 + 22 * k) * D, (46 + 22 * k) * D]; P.elb = [(96 - 70 * k) * D, (96 - 70 * k) * D]; P.lean = 3 * D; P.head = 0.08;
+  } else if (A === 'ride') {
+    const trot = Math.sin((t * 2.6 + ph) * TAU);
+    P.hip = [76 * D, 72 * D];
+    P.knee = [88 * D, 84 * D];
+    P.sh = [36 * D, 32 * D];
+    P.elb = [56 * D, 52 * D];
+    P.lean = (10 + 4 * trot) * D;
+    P.lift = 0.04 * (0.5 + 0.5 * trot);
+    P.flat = [0, 0];
+  }
   return P;
 }
 
@@ -179,27 +273,32 @@ function placeIcon(name, cx, cy, half, args = {}, o = {}) {
 export function human(S, A, X, t, ph, body, blink, o = {}) {
   const view = o.view || S.view || 'side';                                       // vòng 23: góc nhìn side | front | back
   if ((view === 'front' || view === 'back') && FRONT_ACTIONS.includes(A)) return humanFront(S, A, X, t, ph, body, blink, o, view === 'back');
-  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9;
-  const ROLE_OUTFITS = {
-    firefighter: { full: true, top: '#1c222d', stripe: '#f2a33a', hat: 'helmet' },
-    police: { full: true, top: '#1d2d4a', stripe: '#d8c47a', hat: 'cap' },
-    doctor: { full: true, top: 'ink', stripe: '#4ea8de', hat: null },
-    nurse: { full: true, top: '#4a8eb8', stripe: 'ink', hat: null },
-    scientist: { full: true, top: 'ink', stripe: '#9fb4ff', hat: null },
-    worker: { full: true, top: '#c97a2b', stripe: '#f4d35e', hat: 'helmet' },
-    chef: { full: true, top: 'ink', stripe: '#d94e4e', hat: 'bun' },
-    astronaut: { full: true, top: 'ink', stripe: '#e05a3a', hat: 'helmet' },
-    soldier: { full: true, top: '#3f4a36', stripe: '#73825e', hat: 'helmet' },
-    pilot: { full: true, top: '#1c2436', stripe: '#e0b84c', hat: 'cap' },
-    farmer: { full: true, top: '#6e4b32', stripe: '#a67c52', hat: 'cap' },
-    reporter: { full: true, top: '#35445c', stripe: '#e8523a', hat: null },
-    student: { full: false, top: '#3c5a82', stripe: 'ink', hat: 'cap' },
-    elder: { full: true, top: '#5c534a', stripe: '#c8bfb2', hat: null },
-  };
-  const roleInfo = ROLE_OUTFITS[String(o.outfit || '').toLowerCase()] || null;
-  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = roleInfo ? roleInfo.top : body, bottom = o.pants || S.pants || 'dim';
-  const shoeRole = S.shoe || 'accent', style = (roleInfo && roleInfo.hat) || o.hair || S.style || 'short';
-  const outfit = o.outfit || S.top, lower = o.bottom || S.bottom, fullSleeve = Boolean(roleInfo && roleInfo.full) || outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23+29
+  const P = actPose(tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), A, t, ph, o), bd = o.build || S.build || 1, ground = 0.9;
+  // PHẦN B3: hỗ trợ đọc mảng thuộc tính `outfit: [{slot, kind, color, sleeves, details, bib_number}]` dùng chung với 3D
+  let attrOutfit = null;
+  if (Array.isArray(o.outfit) && o.outfit.length) {
+    const hw = o.outfit.find((it) => it && it.slot === 'headwear');
+    const tp = o.outfit.find((it) => it && it.slot === 'top');
+    const bm = o.outfit.find((it) => it && it.slot === 'bottom');
+    const hatMap2D = {
+      dome_helmet: 'helmet', visor_helmet: 'helmet', cap: 'cap',
+      brimmed_hat: 'cap', tall_hat: 'bun', headband: 'cap', crown: 'helmet',
+    };
+    attrOutfit = {
+      top: tp && tp.color,
+      bottom: bm && bm.color,
+      full: tp ? (tp.sleeves === 'long' || ['coat', 'robe', 'suit'].includes(tp.kind)) : false,
+      hat: hw && hw.kind !== 'none' ? (hatMap2D[hw.kind] || 'cap') : null,
+      bib: tp && (tp.bib_number || (Array.isArray(tp.details) && tp.details.includes('race_bib'))),
+    };
+  }
+  const roleInfo = !attrOutfit ? roleRig2d(o.outfit) : null;
+  const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair';
+  const top = (attrOutfit && attrOutfit.top) || (roleInfo ? roleInfo.top : body);
+  const bottom = (attrOutfit && attrOutfit.bottom) || o.pants || S.pants || 'dim';
+  const shoeRole = S.shoe || 'accent', style = (attrOutfit && attrOutfit.hat) || (roleInfo && roleInfo.hat) || o.hair || S.style || 'short';
+  const outfit = Array.isArray(o.outfit) ? S.top : (o.outfit || S.top), lower = o.bottom || S.bottom;
+  const fullSleeve = Boolean((attrOutfit && attrOutfit.full) || (roleInfo && roleInfo.full)) || outfit === 'hoodie' || outfit === 'shirt' || outfit === 'labcoat';   // vòng 23+29
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
   const fade = (al, isSkin = false) => al * (1 - (isSkin ? 0.36 : 0.66) * xr);
   // ---- chân trong khung hông (hông = gốc), tìm điểm thấp nhất để đặt lên mặt đất ----
@@ -246,6 +345,21 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
     R.push(limb(S0, el, sc([0.05, 0.054, 0.05, 0.042, 0.034], bd), sc([0.048, 0.052, 0.048, 0.04, 0.032], bd), sl, { tone: tone(far) }));
     R.push(limb(el, wr, sc([0.034, 0.04, 0.034, 0.027, 0.022], bd), sc([0.032, 0.036, 0.03, 0.024, 0.02], bd), sl, { tone: tone(far) + 0.04 }));
     R.push(E(fist[0], fist[1], 0.042 * bd, 0.04 * bd, skin, { tone: tone(far) + 0.06 }));
+    if (A === 'drink' && !far) {
+      // Vòng 2 tuần 27: "uống" phải thấy CHAI (review: tay đưa lên miệng không cầm gì). Chai nằm trong nắm tay, miệng chai
+      // xoay từ hướng lên (cầm) sang hướng về môi, đáy chai chổng lên khi ngửa uống (theo góc cẳng tay).
+      const sip = clamp((P.sh[0] / D - 18) / 78);
+      const m = Math.PI + sip * (Math.PI - 0.6);
+      const dirv = (a) => [Math.sin(a), Math.cos(a)];
+      const mv = dirv(m), pv = [mv[1], -mv[0]], hw = 0.024 * bd;
+      const b0 = [fist[0] - mv[0] * 0.06, fist[1] - mv[1] * 0.06], b1 = [fist[0] + mv[0] * 0.08, fist[1] + mv[1] * 0.08];
+      const n0 = [fist[0] + mv[0] * 0.1, fist[1] + mv[1] * 0.1];
+      R.push(PG([[b0[0] + pv[0] * hw, b0[1] + pv[1] * hw], [b1[0] + pv[0] * hw, b1[1] + pv[1] * hw],
+        [n0[0] + pv[0] * hw * 0.5, n0[1] + pv[1] * hw * 0.5], [n0[0] - pv[0] * hw * 0.5, n0[1] - pv[1] * hw * 0.5],
+        [b1[0] - pv[0] * hw, b1[1] - pv[1] * hw], [b0[0] - pv[0] * hw, b0[1] - pv[1] * hw]], 'cold'));
+      R.push(E(n0[0] + mv[0] * 0.012, n0[1] + mv[1] * 0.012, hw * 0.55, hw * 0.55, 'ink'));
+      R.push(E(fist[0], fist[1], 0.042 * bd, 0.04 * bd, skin, { tone: 0.06 }));     // ngón tay ôm trước thân chai
+    }
     if (outfit === 'tee' || outfit === 'jersey') R.push(limb(S0, along(S0, LEN.upper * 0.45, ua), sc([0.06, 0.062, 0.06], bd), sc([0.058, 0.06, 0.058], bd), top, { tone: tone(far) }));
     else if (!fullSleeve) R.push(E(S0[0], S0[1] + 0.005, 0.058 * bd, 0.05 * bd, skin, { tone: tone(far) }));
     if (!far) R.push(LN([along(S0, 0.07, ua), along(S0, 0.22, ua)], 'bg', 0.25, { fine: true, alpha: 0.18 }));
@@ -294,7 +408,7 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
   if (outfit === 'hoodie') torso.push(PG([[-0.1 * bd, -0.56], [-0.16 * bd, -0.5], [-0.15 * bd, -0.42], [-0.08 * bd, -0.44]].map(tor), top, { tone: 0.18 }));
   if (outfit === 'shirt') torso.push(PG([[-0.03 * bd, -0.565], [0.05 * bd, -0.555], [0.07 * bd, -0.5], [0.0, -0.52]].map(tor), 'ink', { tone: 0.12 }));
   if (outfit === 'jersey') torso.push(PG([[-0.112 * bd, -0.4], [0.12 * bd, -0.4], [0.115 * bd, -0.36], [-0.11 * bd, -0.36]].map(tor), 'ink', { tone: 0.15, alpha: 0.8 }));
-  if (S.number) torso.push(PG([[-0.01, -0.3], [0.09 * bd, -0.3], [0.095 * bd, -0.2], [-0.005, -0.2]].map(tor), 'ink', { tone: 0.02 }), LN([[0.025, -0.25], [0.07 * bd, -0.25]].map(tor), 'bg', 0.4, { fine: true }));
+  if (S.number || (attrOutfit && attrOutfit.bib)) torso.push(PG([[-0.01, -0.3], [0.09 * bd, -0.3], [0.095 * bd, -0.2], [-0.005, -0.2]].map(tor), 'ink', { tone: 0.02 }), LN([[0.025, -0.25], [0.07 * bd, -0.25]].map(tor), 'bg', 0.4, { fine: true }));
   torso.push(MK('center', ...tor([0, -0.27]), 0.2), MK('chest', ...tor([0.05, -0.4]), 0.11), MK('heart', ...tor([0.04, -0.39]), 0.07), MK('lungs', ...tor([0.0, -0.4]), 0.13),
     MK('belly', ...tor([0.05, -0.16]), 0.1), MK('stomach', ...tor([0.045, -0.24]), 0.07), MK('liver', ...tor([0.02, -0.27]), 0.08), MK('back', ...tor([-0.1, -0.34]), 0.08),
     MK('spine', ...tor([-0.07, -0.22]), 0.1), MK('hip', ...T([0, 0]), 0.1), MK('neck', ...tor([0.0, -0.57]), 0.05));
@@ -430,7 +544,9 @@ export function human(S, A, X, t, ph, body, blink, o = {}) {
 // mặt phẳng dọc) rồi CHIẾU lên mặt phẳng trán: đoạn chi gập về phía máy quay ngắn lại theo cos(góc) — đùi đưa ra trước
 // khi chạy ngắn đi, bàn chân nhấc lên; thân nghiêng (squat/deadlift) thấp và ngắn lại. Tạ đòn nằm ngang qua vai (squat)
 // hay trước đùi (deadlift) với bánh tạ nhìn cạnh ở hai đầu — kiểu nhìn quen thuộc trong phòng gym.
-export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit', 'plug_ears', 'talk', 'skate', 'slip'];
+export const FRONT_ACTIONS = ['idle', 'walk', 'run', 'jump', 'cheer', 'wave', 'point', 'tired', 'curl', 'squat', 'deadlift', 'sit', 'plug_ears', 'talk', 'skate', 'slip',
+  // vòng 3 tuần 27: động tác tay nhìn CHÍNH DIỆN (reviewer: cù/bẻ khớp/rửa tay ở khung nghiêng không đọc được)
+  'tickle_self', 'tickle', 'squirm', 'wash', 'crack_knuckles', 'pull_finger', 'look_hand', 'stir', 'shrug'];
 
 function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
   const H = [], rx = hr * 0.84, ry = hr * 1.04, hp = (pts) => pts.map(([x, y]) => [hc[0] + x * rx, hc[1] + y * ry]);
@@ -448,7 +564,7 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
         : [[-0.92, 0.2], [-0.8, 0.82], [-0.3, 1.15], [0, 1.2], [0.3, 1.15], [0.8, 0.82], [0.92, 0.2], [0.55, 0.5], [0.22, 0.42], [0, 0.5], [-0.22, 0.42], [-0.55, 0.5]];
       H.push(PG(hp(bp), hair, { alpha: o.beard === 'stubble' ? 0.45 : 1, fine: o.beard === 'stubble' }));
     }
-    const ey = -0.02, ex = 0.38, closed = blink >= 1 || X === 'sleepy' || A === 'sleep', open = X === 'shock' ? 1.45 : X === 'angry' ? 0.7 : 1;
+    const ey = -0.02, ex = 0.38, closed = blink >= 1 || X === 'sleepy' || X === 'laugh' || A === 'sleep', open = X === 'shock' ? 1.45 : X === 'angry' ? 0.7 : 1;
     const gx = (o.gaze && o.gaze[0]) || 0, gy = (o.gaze && o.gaze[1]) || 0;
     const br = { sad: [0.06, -0.05], angry: [-0.06, 0.06], shock: [-0.08, -0.08], happy: [0, -0.03] }[X] || [0, 0];
     for (const s of [-1, 1]) {
@@ -467,6 +583,8 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
     H.push(LN(hp([[0.02, 0.12], [0.1, 0.36], [-0.04, 0.4]]), skin, 0.4, { fine: true, tone: 0.32 }));
     const my = 0.62, talk = clamp(Number(o.talk) || 0);
     if (talk > 0.05 || X === 'shock') H.push(E(hc[0], hc[1] + my * ry, 0.2 * rx, (0.05 + 0.12 * Math.max(talk, X === 'shock' ? 0.7 : 0)) * ry, 'bg', { fine: true }));
+    else if (X === 'laugh') H.push(PG(hp([[-0.3, my - 0.08], [0.3, my - 0.08], [0.24, my + 0.06], [0.12, my + 0.16], [0, my + 0.19], [-0.12, my + 0.16], [-0.24, my + 0.06]]), 'bg', { fine: true }),
+      PG(hp([[-0.14, my + 0.1], [0.14, my + 0.1], [0.08, my + 0.16], [-0.08, my + 0.16]]), 'hot', { fine: true, tone: 0.2 }));
     else if (X === 'happy' || X === 'love') H.push(LN(hp([[-0.24, my - 0.05], [0, my + 0.07], [0.24, my - 0.05]]), 'bg', 0.4, { fine: true }));
     else if (X === 'sad') H.push(LN(hp([[-0.22, my + 0.06], [0, my - 0.03], [0.22, my + 0.06]]), 'bg', 0.4, { fine: true }));
     else if (X === 'angry' || A === 'tired' || A === 'squat' || A === 'deadlift') H.push(PG(hp([[-0.22, my - 0.03], [0.22, my - 0.03], [0.2, my + 0.07], [-0.2, my + 0.07]]), 'ink', { fine: true, tone: 0.1 }));
@@ -492,19 +610,56 @@ function frontHead(hc, hr, style, hair, skin, X, blink, o, back, A) {
   return { back: hairBack, H };
 }
 
+// Vòng 3 tuần 27 — vị trí khuỷu/bàn tay cho động tác tay nhìn chính diện. s = +1 tay phía phải màn hình (gần), -1 tay kia.
+// o.toward (+1/-1) = phía người bên cạnh (cù). Trả {el, hd, fingers?} trong toạ độ rig (y xuống).
+const FRONT_HANDS = {
+  tickle_self: ({ s, t, ph, sw, ysh }) => {             // tự cù: hai tay đặt vào sườn mình, ngón ngoáy — mặt tỉnh bơ
+    const w = Math.sin((t * 3.5 + ph) * TAU) * 0.006;   // ≤ 3.5 Hz: nhanh hơn đọc thành rung hình (QA jitter)
+    return { el: [s * (sw + 0.12), ysh + 0.15], hd: [s * (sw * 0.86), ysh + 0.25 + w], fingers: { n: 4, len: 0.04, dir: s > 0 ? Math.PI : 0, spread: 0.9, wiggle: 0.35 } };
+  },
+  tickle: ({ s, t, ph, sw, ysh, o }) => {               // cù người bên cạnh: hai tay với sang sườn người kia, ngón ngoáy
+    const dir = Math.sign(o.toward || 1), reach = clamp(t / 0.5), w = Math.sin((t * 3.5 + ph + (s > 0 ? 0 : 0.3)) * TAU) * 0.008;
+    const near = s === dir;
+    const hd = near ? [dir * (sw + 0.12 + 0.22 * reach), ysh + 0.2 + w] : [dir * (sw + 0.06 + 0.2 * reach), ysh + 0.29 + w];
+    const el = near ? [dir * (sw + 0.1 + 0.06 * reach), ysh + 0.2] : [dir * (0.02 + 0.08 * reach), ysh + 0.27];
+    return { el, hd, fingers: { n: 4, len: 0.04, dir: dir > 0 ? 0 : Math.PI, spread: 0.9, wiggle: 0.4 } };
+  },
+  squirm: ({ s, t, ph, sw, ysh }) => {                  // bị cù: khuỷu kẹp sườn, hai tay co lên ngực, người vặn (rot ở keys)
+    const k = Math.sin((t * 2.4 + ph) * TAU) * 0.012;
+    return { el: [s * (sw + 0.015), ysh + 0.2 + k], hd: [s * (sw * 0.42), ysh + 0.1 - k] };
+  },
+  wash: ({ s, t, ph, sw, ysh }) => {                    // rửa tay/bát: hai bàn tay cọ nhau trước bụng
+    const k = Math.sin((t * 1.8 + ph) * TAU);
+    return { el: [s * (sw + 0.05), ysh + 0.24], hd: [s * 0.035 + k * 0.03, ysh + 0.38 + s * k * 0.01], fingers: { n: 3, len: 0.035, dir: s > 0 ? Math.PI * 0.9 : Math.PI * 0.1, spread: 0.4 } };
+  },
+  crack_knuckles: ({ s, t, ph, sw, ysh }) => {          // đan tay trước ngực rồi đẩy ra: khuỷu duỗi dần
+    const k = 0.5 - 0.5 * Math.cos((t * 0.7 + ph) * TAU);
+    return { el: [s * (sw + 0.13 - 0.07 * k), ysh + 0.18 - 0.02 * k], hd: [s * 0.02, ysh + 0.2 - 0.04 * k], fingers: { n: 4, len: 0.03, dir: s > 0 ? Math.PI : 0, spread: 0.6 } };
+  },
+  pull_finger: ({ s, i, t, ph, sw, ysh }) => {          // tay gần nắm một ngón của tay kia rồi kéo dứt khoát
+    const c = ((t * 0.5 + ph) % 1), q = c < 0.45 ? 0 : clamp((c - 0.45) / 0.3), pull = q * q * (3 - 2 * q);   // kéo có gia tốc, không giật
+    if (s > 0) return { el: [sw + 0.12, ysh + 0.2], hd: [0.05 + 0.06 * pull, ysh + 0.22] };
+    return { el: [-(sw + 0.1), ysh + 0.2], hd: [-0.02, ysh + 0.22], fingers: { n: 4, len: 0.05, dir: 0, spread: 0.5 } };
+  },
+  look_hand: ({ s, sw, ysh, hc }) => {                  // giơ một bàn tay trước mặt soi đầu ngón (ngón nhăn)
+    if (s > 0) return { el: [sw + 0.1, ysh + 0.16], hd: [sw * 0.6, hc[1] + 0.12], fingers: { n: 4, len: 0.055, dir: -Math.PI / 2, spread: 0.7, thumb: true } };
+    return { el: [-(sw + 0.03), ysh + 0.25], hd: [-(sw + 0.02), ysh + 0.48] };
+  },
+  stir: ({ s, t, ph, sw, ysh }) => {                    // khuấy: tay gần quay vòng nhỏ, tay kia giữ bát
+    const a = (t * 1.3 + ph) * TAU;
+    if (s > 0) return { el: [sw + 0.1, ysh + 0.22], hd: [0.06 + Math.cos(a) * 0.035, ysh + 0.33 + Math.sin(a) * 0.012] };
+    return { el: [-(sw + 0.08), ysh + 0.26], hd: [-0.08, ysh + 0.37] };
+  },
+  shrug: ({ s, t, ph, sw, ysh }) => {                   // nhún vai, hai tay ngửa (không có gì xảy ra)
+    const k = 0.5 - 0.5 * Math.cos(clamp(t / 0.6) * PI);
+    return { el: [s * (sw + 0.1), ysh + 0.24 - 0.04 * k], hd: [s * (sw + 0.18), ysh + 0.2 - 0.06 * k], fingers: { n: 4, len: 0.035, dir: s > 0 ? -0.3 : Math.PI + 0.3, spread: 0.6 } };
+  },
+};
+
 /** người nhìn chính diện (back = sau lưng). S = loài, A = hành động (FRONT_ACTIONS), o như human(). */
 export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
-  const P = tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
-  const ROLE_FRONT = {
-    firefighter: { top: '#1c222d', hat: 'helmet' }, police: { top: '#1d2d4a', hat: 'cap' },
-    doctor: { top: 'ink', hat: null }, nurse: { top: '#4a8eb8', hat: null },
-    scientist: { top: 'ink', hat: null }, worker: { top: '#c97a2b', hat: 'helmet' },
-    chef: { top: 'ink', hat: 'bun' }, astronaut: { top: 'ink', hat: 'helmet' },
-    soldier: { top: '#3f4a36', hat: 'helmet' }, pilot: { top: '#1c2436', hat: 'cap' },
-    farmer: { top: '#6e4b32', hat: 'cap' }, reporter: { top: '#35445c', hat: null },
-    student: { top: '#3c5a82', hat: 'cap' }, elder: { top: '#5c534a', hat: null },
-  };
-  const rf = ROLE_FRONT[String(o.outfit || '').toLowerCase()] || null;
+  const P = actPose(tremorize(posePlan(A, t, ph, o.cycle), o.tremor, o.tremor_t ?? t), A, t, ph, o), bd = o.build || S.build || 1, ground = 0.9, fem = S.female;
+  const rf = roleRig2d(o.outfit);
   const skin = o.skin || 'skin', hair = o.hairRole || S.hairRole || 'hair', top = rf ? rf.top : body, bottom = o.pants || S.pants || 'dim';
   const style = (rf && rf.hat) || o.hair || S.style || 'short', outfit = o.outfit || S.top || 'tee', lower = o.bottom || S.bottom || 'shorts';
   const xr = clamp(Number(o.xray) || 0), organs = o.organs || [];
@@ -580,7 +735,7 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
   torso.push(MK('center', 0, ty(0.45), 0.2), MK('chest', 0, ty(0.78), 0.12), MK('heart', ox * 0.045, ty(0.74), 0.06), MK('lungs', 0, ty(0.75), 0.14), MK('belly', 0, ty(0.3), 0.1),
     MK('stomach', ox * 0.04, ty(0.5), 0.07), MK('liver', -ox * 0.05, ty(0.53), 0.08), MK('back', 0, ty(0.7), 0.1), MK('spine', 0, ty(0.5), 0.1), MK('hip', 0, hy, 0.12), MK('neck', 0, ynk, 0.05));
   // ---- tay (chiếu) ----
-  const arms = [];
+  const arms = [], fingerFx = [];
   for (const i of [0, 1]) {
     const s = i ? -1 : 1, S0 = [s * sw, ysh + 0.025];
     let el, hd;
@@ -590,6 +745,7 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
     else if (A === 'point' && s > 0) { el = [S0[0] + LEN.upper * 0.98, S0[1] - 0.04]; hd = [el[0] + LEN.fore * 0.98, el[1] - 0.06]; }
     else if (A === 'wave' && s > 0) { const k = Math.sin((t * 2.2 + ph) * TAU); el = [S0[0] + 0.2, S0[1] - 0.16]; hd = [el[0] + 0.05 + k * 0.06, el[1] - 0.24]; }
     else if (A === 'cheer' || A === 'jump') { const k = Math.abs(Math.sin((t * (A === 'jump' ? 0.85 : 1.8) + ph) * PI)); el = [S0[0] + s * 0.16, S0[1] - 0.24 - k * 0.04]; hd = [el[0] + s * 0.1, el[1] - 0.26 - k * 0.03]; }
+    else if (FRONT_HANDS[A]) { const q = FRONT_HANDS[A]({ s, i, t, ph, sw, ysh, hy, hc, o }); el = q.el; hd = q.hd; if (q.fingers) fingerFx.push({ hd, s, ...q.fingers }); }
     else {
       const phi = P.sh[i] + lean, psi = phi + P.elb[i], abd = A === 'curl' ? 0.04 : A === 'run' ? 0.06 : 0.1, tx = P.tremor_x || 0;
       el = [S0[0] + s * (0.02 + abd * 0.5) + tx * 0.55, S0[1] + LEN.upper * Math.cos(phi)];
@@ -608,6 +764,15 @@ export function humanFront(S, A, X, t, ph, body, blink, o = {}, back = false) {
     const near = (s > 0) !== back;
     arms.push(MK(near ? 'hand' : 'hand_far', hd[0], hd[1], 0.05), MK(near ? 'elbow' : 'elbow_far', el[0], el[1], 0.04));
     if (near) arms.push(MK('shoulder', S0[0], S0[1], 0.06), MK('arm', (S0[0] + el[0]) / 2, (S0[1] + el[1]) / 2, 0.06));
+  }
+  // ngón tay (vòng 3 tuần 27): ngón ngoáy khi cù, xoè khi soi bàn tay, đan khi bẻ khớp — vẽ trên bàn tay, nét mảnh
+  for (const F0 of fingerFx) {
+    const n = F0.n ?? 4, len = F0.len ?? 0.045, base = F0.dir ?? -Math.PI / 2, spread = F0.spread ?? 0.5;
+    for (let k = 0; k < n; k++) {
+      const a = base + (k - (n - 1) / 2) * spread / Math.max(1, n - 1) + (F0.wiggle ? Math.sin((t * 3.5 + k * 0.25 + ph) * TAU) * F0.wiggle : 0);
+      arms.push(LN([[F0.hd[0], F0.hd[1]], [F0.hd[0] + Math.cos(a) * len, F0.hd[1] + Math.sin(a) * len]], 'skin', 0.75, { tone: 0.04 }));
+    }
+    if (F0.thumb) arms.push(LN([[F0.hd[0], F0.hd[1] + 0.01], [F0.hd[0] + F0.s * 0.035, F0.hd[1] - 0.01]], 'skin', 0.8, { tone: 0.08 }));
   }
   // ---- ráp: tóc sau, (đòn squat sau đầu), chân, (đòn deadlift), thân, đầu, tay ----
   let L = A === 'squat' ? [...head.back, ...barPrims, ...legPrims, ...torso, ...head.H, ...arms]

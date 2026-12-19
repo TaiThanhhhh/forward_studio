@@ -1,0 +1,295 @@
+{
+  "_doc": "PHẦN E5 — micro_zoom: các tầng cỡ micro dựng thủ tục. Toạ độ phần tử theo ĐƠN VỊ KHUNG (chiều cao khung = 1, bề ngang hiện ≈ ±0.28), vùng rải `region` (bán kính), cao `z` trên mặt nền; size [min,max] theo đơn vị khung. shape chỉ là hình học chung: sphere | capsule | disc | ring | strand | blob | crease | chain | cell. material: tên preset (materials3d/living) hoặc bỏ trống = nhựa mềm; color ghi đè màu. view_h_m = chiều cao THẬT của khung lúc bắt đầu tầng (cho thước tỉ lệ góc màn hình: số đổi theo độ phóng đại). Thêm bộ mới = thêm dữ liệu ở đây.",
+  "push_ratio": 8,
+  "levels": {
+    "skin_surface": {
+      "view_h_m": 0.06,
+      "bar_hint": "10 mm",
+      "backdrop": {
+        "color": "#d9a58a",
+        "material": "skin"
+      },
+      "elements": [
+        {
+          "shape": "crease",
+          "count": 70,
+          "size": [
+            0.25,
+            0.6
+          ],
+          "thick": 0.007,
+          "color": "#a8705a",
+          "region": 0.9,
+          "z": 0.001,
+          "seed": 3
+        },
+        {
+          "shape": "crease",
+          "count": 40,
+          "size": [
+            0.15,
+            0.35
+          ],
+          "thick": 0.005,
+          "color": "#b98068",
+          "region": 0.9,
+          "z": 0.001,
+          "seed": 13
+        },
+        {
+          "shape": "disc",
+          "count": 260,
+          "size": [
+            0.008,
+            0.016
+          ],
+          "color": "#7a4a3a",
+          "region": 0.9,
+          "z": 0.0015,
+          "seed": 4
+        },
+        {
+          "shape": "strand",
+          "count": 9,
+          "size": [
+            0.16,
+            0.28
+          ],
+          "thick": 0.004,
+          "color": "#3b2a22",
+          "region": 0.8,
+          "z": 0.002,
+          "seed": 5
+        },
+        {
+          "shape": "blob",
+          "count": 24,
+          "size": [
+            0.008,
+            0.018
+          ],
+          "color": "#f1e3c2",
+          "material": "water",
+          "region": 0.8,
+          "z": 0.004,
+          "seed": 6
+        }
+      ]
+    },
+    "pores_oil": {
+      "view_h_m": 0.0008,
+      "bar_hint": "100 µm",
+      "backdrop": {
+        "color": "#d69a86",
+        "material": "skin"
+      },
+      "elements": [
+        {
+          "shape": "ring",
+          "count": 1,
+          "size": [
+            0.22,
+            0.22
+          ],
+          "color": "#b9715e",
+          "region": 0.0,
+          "z": 0.0,
+          "seed": 1
+        },
+        {
+          "shape": "disc",
+          "count": 1,
+          "size": [
+            0.18,
+            0.18
+          ],
+          "color": "#4a221b",
+          "region": 0.0,
+          "z": 0.003,
+          "seed": 2
+        },
+        {
+          "shape": "strand",
+          "count": 1,
+          "size": [
+            0.7,
+            0.7
+          ],
+          "thick": 0.03,
+          "color": "#4a3328",
+          "region": 0.0,
+          "z": 0.02,
+          "seed": 3,
+          "tilt": 0.9
+        },
+        {
+          "shape": "blob",
+          "count": 26,
+          "size": [
+            0.02,
+            0.06
+          ],
+          "color": "#efd37a",
+          "material": "water",
+          "region": 0.45,
+          "z": 0.01,
+          "seed": 4
+        },
+        {
+          "shape": "crease",
+          "count": 26,
+          "size": [
+            0.25,
+            0.6
+          ],
+          "thick": 0.012,
+          "color": "#b47b66",
+          "region": 0.9,
+          "z": 0.001,
+          "seed": 5
+        }
+      ]
+    },
+    "bacteria_rods_cocci": {
+      "view_h_m": 1.2e-05,
+      "bar_hint": "2 µm",
+      "backdrop": {
+        "color": "#e0b2a2",
+        "material": "mucosa"
+      },
+      "elements": [
+        {
+          "shape": "capsule",
+          "count": 34,
+          "size": [
+            0.09,
+            0.15
+          ],
+          "thick": 0.032,
+          "color": "#6fae4f",
+          "material": "organ_wet",
+          "region": 0.55,
+          "z": 0.02,
+          "seed": 7
+        },
+        {
+          "shape": "chain",
+          "count": 9,
+          "size": [
+            0.035,
+            0.045
+          ],
+          "links": 4,
+          "color": "#8b6fc4",
+          "material": "organ_wet",
+          "region": 0.5,
+          "z": 0.02,
+          "seed": 8
+        },
+        {
+          "shape": "sphere",
+          "count": 20,
+          "size": [
+            0.03,
+            0.045
+          ],
+          "color": "#d9a441",
+          "material": "organ_wet",
+          "region": 0.6,
+          "z": 0.02,
+          "seed": 9
+        },
+        {
+          "shape": "blob",
+          "count": 18,
+          "size": [
+            0.04,
+            0.09
+          ],
+          "color": "#f4e3b0",
+          "material": "water",
+          "region": 1.0,
+          "z": 0.005,
+          "seed": 10
+        }
+      ]
+    },
+    "cells": {
+      "view_h_m": 0.0001,
+      "bar_hint": "20 µm",
+      "backdrop": {
+        "color": "#e7c3b5",
+        "material": "mucosa"
+      },
+      "elements": [
+        {
+          "shape": "cell",
+          "count": 16,
+          "size": [
+            0.12,
+            0.18
+          ],
+          "color": "#f0b3a8",
+          "color2": "#8f4d6b",
+          "material": "organ_wet",
+          "region": 0.9,
+          "z": 0.01,
+          "seed": 11
+        }
+      ]
+    },
+    "molecules": {
+      "view_h_m": 2e-08,
+      "bar_hint": "5 nm",
+      "backdrop": {
+        "color": "#1c2a3a"
+      },
+      "elements": [
+        {
+          "shape": "chain",
+          "count": 12,
+          "size": [
+            0.025,
+            0.035
+          ],
+          "links": 7,
+          "color": "#f2c14e",
+          "material": "glass",
+          "region": 0.8,
+          "z": 0.02,
+          "seed": 12
+        },
+        {
+          "shape": "sphere",
+          "count": 30,
+          "size": [
+            0.02,
+            0.03
+          ],
+          "color": "#5cc3e8",
+          "material": "glass",
+          "region": 1.0,
+          "z": 0.01,
+          "seed": 13
+        }
+      ]
+    }
+  },
+  "kits": {
+    "skin_to_bacteria": [
+      "skin_surface",
+      "pores_oil",
+      "bacteria_rods_cocci"
+    ],
+    "skin_to_cells": [
+      "skin_surface",
+      "pores_oil",
+      "cells"
+    ],
+    "surface_to_molecules": [
+      "skin_surface",
+      "cells",
+      "molecules"
+    ]
+  }
+}

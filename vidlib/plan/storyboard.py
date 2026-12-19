@@ -9,7 +9,7 @@ import copy
 import os
 import re
 
-from ..common import StudioError, channel, duration_profile, flow_models, load_json, save_json
+from ..common import ROOT, StudioError, channel, duration_profile, flow_models, load_json, save_json
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
@@ -122,6 +122,28 @@ def migrate(sb):
     return sb, done
 
 
+def _alias_prop_key_pos(shot):
+    """R21: key prop viết `pos: [x, y, z]` (giống key camera) bị engine bỏ qua im lặng — stage đọc vị trí từ `at`.
+    Đổi `pos` → `at` khi key chưa có `at` dạng toạ độ (`at` dạng dict là mốc thời gian theo từ, giữ nguyên)."""
+    params = (shot.get("code") or {}).get("params") if isinstance(shot.get("code"), dict) else None
+    if not isinstance(params, dict):
+        return
+    for pr in params.get("props") or []:
+        if not isinstance(pr, dict):
+            continue
+        for k in pr.get("keys") or []:
+            if not isinstance(k, dict) or "pos" not in k:
+                continue
+            pos = k.get("pos")
+            if not (isinstance(pos, (list, tuple)) and len(pos) == 3):
+                continue
+            if "at" not in k:
+                k["at"] = list(pos)
+                del k["pos"]
+            elif isinstance(k["at"], dict):     # mốc theo từ + toạ độ → tách thành 2 key cùng mốc
+                continue
+
+
 def normalize(sb, model_override=None):
     """Điền mặc định + chuẩn hoá kiểu dữ liệu. Không gọi compiler (stage `prompts` lo phần đó)."""
     sb = copy.deepcopy(sb)
@@ -169,6 +191,7 @@ def normalize(sb, model_override=None):
             s["id"] = f"C0{s['id'][1]}"
         s.setdefault("beat", "hook" if i == 0 else "escalate")
         s.setdefault("vo", "")
+        _alias_prop_key_pos(s)
         s["onscreen"] = [o if isinstance(o, dict) else {"text": str(o)} for o in _list(s.get("onscreen"))]
         for o in s["onscreen"]:
             o.setdefault("kind", "caption")
@@ -246,6 +269,13 @@ def normalize(sb, model_override=None):
         v.setdefault("file", f"thumbnails/bg_{v['id']}.png")
     sb.setdefault("caption", "")
     sb.setdefault("hashtags", [])
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+
+    def flag(name):
+        """Cờ PHẦN A–F bật ở storyboard (ưu tiên) hoặc brand/motion_system.json (mặc định false → không đổi baseline).
+        Ba cờ cũ physics_sanity/cast_match/inside_view vẫn chỉ đọc storyboard như trước."""
+        return bool(sb[name]) if name in sb else bool(ms.get(name, False))
+
     if sb.get("physics_sanity"):
         from .cinema_lint import apply_physics_sanity  # noqa: PLC0415
         sb = apply_physics_sanity(sb)
@@ -255,6 +285,27 @@ def normalize(sb, model_override=None):
     if sb.get("inside_view"):
         from ..qa.checks.visual_craft import apply_inside_view  # noqa: PLC0415
         sb = apply_inside_view(sb)
+    if flag("visual_fix_a"):
+        from .verb_motion import apply_verb_motion  # noqa: PLC0415
+        sb = apply_verb_motion(sb)
+    if flag("scene_manifest") and isinstance(sb.get("manifest"), dict):
+        from .manifest_compile import compile_manifest_refs  # noqa: PLC0415
+        sb = compile_manifest_refs(sb, sb["manifest"])
+    if flag("motion_director"):
+        from .beat_director import direct_beats  # noqa: PLC0415
+        sb = direct_beats(sb, manifest=sb.get("manifest"))
+    if flag("film_look") or flag("film_day_look"):
+        # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
+        from .segment_look import assign_segment_looks  # noqa: PLC0415
+        sb = assign_segment_looks(sb)
+    if flag("film_pacing") or flag("film_look"):
+        # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
+        from .film_pacing import apply_film_pacing  # noqa: PLC0415
+        sb = apply_film_pacing(sb)
+    if flag("story_film"):
+        # Vòng 2 tuần 27: phim liền mạch — chuyển cảnh êm, không phồng/xoay giả, nhân vật 30 khung/giây
+        from .story_film import apply_story_film  # noqa: PLC0415
+        sb = apply_story_film(sb)
     return sb
 
 

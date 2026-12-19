@@ -942,22 +942,65 @@ export function hand(ctx, p = {}) {
   const heel = new THREE.Mesh(new THREE.SphereGeometry(0.028, 24, 16), skin); heel.position.set(0, -0.004, 0.036); heel.scale.set(1.35, 0.55, 1); root.add(heel);
   const fingers = [[-0.032, 0.052, 0.0088, 0.84, 0.06], [-0.011, 0.058, 0.0094, 1, 0.02], [0.01, 0.056, 0.0092, 0.95, -0.02], [0.029, 0.048, 0.008, 0.78, -0.06]];
   const curl = p.curl ?? 0.28;
-  fingers.forEach(([x, z0, r, k, sp]) => {
+  // tuần 27: đầu ngón (đốt xa + đầu ngón cái) dùng vật liệu riêng + lưới mịn hơn để `wrinkle` có chỗ tạo nếp (chỉ khi dùng)
+  const wantsWrinkle = p.wrinkle !== undefined || (Array.isArray(p.keys) && p.keys.some((k) => k && k.wrinkle !== undefined));
+  const tipSkin = wantsWrinkle ? skin.clone() : skin;
+  const baseSkin = skin.color.clone();
+  const joints = [], tips = [], pullG = [];
+  fingers.forEach(([x, z0, r, k, sp], fi) => {
     let parent = root, z = -z0 + 0.008;
     const lens = [0.036 * k, 0.024 * k, 0.017 * k];
     for (let j = 0; j < 3; j++) {
       const jg = new THREE.Group(); jg.position.set(j ? 0 : x, j ? 0 : 0.002, j ? -lens[j - 1] : z);
-      jg.rotation.set(curl * (0.22 + 0.24 * j), j ? 0 : sp, 0); parent.add(jg);
-      const gg = new THREE.CapsuleGeometry(r * (1 - 0.12 * j), lens[j], 6, 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
-      const me = new THREE.Mesh(gg, skin); me.castShadow = true; jg.add(me); parent = jg;
+      jg.rotation.set(curl * (0.22 + 0.24 * j), j ? 0 : sp, 0); parent.add(jg); joints.push([jg, j]);
+      if (j === 0 && fi === 1) pullG.push([jg, jg.position.z]);
+      const tip = wantsWrinkle && j === 2;
+      const gg = new THREE.CapsuleGeometry(r * (1 - 0.12 * j), lens[j], tip ? 10 : 6, tip ? 40 : 14); gg.rotateX(Math.PI / 2); gg.translate(0, 0, -lens[j] / 2);
+      const me = new THREE.Mesh(gg, tip ? tipSkin : skin); me.castShadow = true; jg.add(me); parent = jg;
+      if (tip) tips.push({ g: gg, r: r * (1 - 0.24), len: lens[j], seed: fi * 1.7 });
     }
   });
   const th = new THREE.Group(); th.position.set(-0.042, -0.002, 0.018); th.rotation.set(0.28, 0.62, 0.18); root.add(th);
   const tBase = new THREE.CapsuleGeometry(0.012, 0.028, 6, 14); tBase.rotateX(Math.PI / 2); tBase.translate(0, 0, -0.016); th.add(new THREE.Mesh(tBase, skin));
-  const tTip = new THREE.CapsuleGeometry(0.0095, 0.024, 6, 14); tTip.rotateX(Math.PI / 2); tTip.translate(0, 0.004, -0.044); th.add(new THREE.Mesh(tTip, skin));
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.068, 1.1, 24), sleeve); arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055, 0.61); root.add(arm);
+  const tTip = new THREE.CapsuleGeometry(0.0095, 0.024, wantsWrinkle ? 10 : 6, wantsWrinkle ? 40 : 14); tTip.rotateX(Math.PI / 2); tTip.translate(0, 0.004, -0.044);
+  th.add(new THREE.Mesh(tTip, tipSkin));
+  if (wantsWrinkle) tips.push({ g: tTip, r: 0.0095, len: 0.024, seed: 9.1 });
+  // nếp nhăn do nước: rãnh dọc lõm vào ở mặt đệm (+y, lòng bàn tay ngửa), đệm ngón xẹp nhẹ, da tái — hình học thật
+  tips.forEach((t) => {
+    const pos = t.g.attributes.position;
+    t.base = Float32Array.from(pos.array); t.nrm = Float32Array.from(t.g.attributes.normal.array);
+    t.g.boundingBox = null; t.g.computeBoundingBox(); t.z0 = t.g.boundingBox.min.z; t.z1 = t.g.boundingBox.max.z;
+  });
+  const setWrinkle = (w) => {
+    const W = Math.max(0, Math.min(1, Number(w) || 0));
+    tips.forEach((t) => {
+      const pos = t.g.attributes.position, a = pos.array;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = t.base[i * 3], by = t.base[i * 3 + 1], bz = t.base[i * 3 + 2];
+        const nx = t.nrm[i * 3], ny = t.nrm[i * 3 + 1], nz = t.nrm[i * 3 + 2];
+        const pad = Math.max(0, ny) ** 0.7 * 0.8 + 0.2;                                   // mặt đệm nhăn rõ, mu ngón nhẹ
+        const along = (bz - t.z0) / Math.max(1e-6, t.z1 - t.z0);                          // 0 = đầu ngón, 1 = khớp
+        const reach = Math.max(0, 1 - Math.max(0, along - 0.15) / 0.85) ** 0.6;           // nếp tập trung ở đầu ngón
+        // rãnh chạy dọc ngón (theo x ngang ngón), uốn lượn nhẹ theo chiều dài — giống nếp nhăn thật, không dồn về chóp
+        const ridge = 0.5 + 0.5 * Math.sin((bx / t.r) * 9.5 + 1.3 * Math.sin(bz * 420 + t.seed) + t.seed);
+        const d = -W * t.r * (0.05 + 0.2 * pad * reach * ridge ** 1.6);
+        a[i * 3] = bx + nx * d; a[i * 3 + 1] = by + ny * d; a[i * 3 + 2] = bz + nz * d;
+      }
+      pos.needsUpdate = true; t.g.computeVertexNormals();
+    });
+    if (tipSkin !== skin) tipSkin.color.copy(baseSkin).lerp(new THREE.Color('#d8b3a6'), 0.45 * W);
+  };
+  const setCurl = (v) => joints.forEach(([jg, j]) => { jg.rotation.x = Number(v) * (0.22 + 0.24 * j); });
+  // kéo duỗi ngón trỏ dọc trục (bẻ khớp): tối đa ~8 mm, ngón vẫn dính vào bàn tay
+  const setPull = (v) => pullG.forEach(([jg, z0]) => { jg.position.z = z0 - 0.008 * Math.max(0, Math.min(1, Number(v) || 0)); });
+  if (p.wrinkle) setWrinkle(p.wrinkle);
+  if (p.pull) setPull(p.pull);
+  // arm_len (m, mặc định 1.1 như cũ): cảnh cận tay dùng ống tay ngắn để máy tự canh nhắm vào bàn tay, không vào ống tay áo
+  const armL = Math.max(0.12, Number(p.arm_len ?? 1.1));
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05 + 0.018 * armL / 1.1, armL, 24), sleeve);
+  arm.rotation.x = Math.PI / 2 + 0.08; arm.position.set(0, -0.055 * armL / 1.1, 0.06 + armL / 2); root.add(arm);
   const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.08, 20), skin); wrist.rotation.x = Math.PI / 2; wrist.position.set(0, -0.004, 0.07); root.add(wrist);
-  return { g: root };
+  return { g: root, set: { curl: setCurl, pull: setPull, ...(wantsWrinkle ? { wrinkle: setWrinkle } : {}) } };
 }
 
 // ---------- dữ liệu viết bằng ánh sáng ----------
@@ -1151,106 +1194,11 @@ export function fallSpeed(t, vt, g = 9.81) { if (t <= 0) return 0; if (!vt || !N
 /** Thời điểm rơi hết quãng h (giải ngược bằng chia đôi). */
 export function fallTime(h, vt, g = 9.81) { let a = 0, b = 60; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (fallDist(m, vt, g) < h) a = m; else b = m; } return (a + b) / 2; }
 
-// ---------- VIỆC 9: Bộ dựng nội thất đêm có tham số (fire_station, workshop, meeting_room, newsroom, garage) ----------
-const INTERIOR_PRESETS = {
-  fire_station: { wall: '#3a1f1c', floor: '#202226', door: '#632620', accent: '#f2a33a', lamp: '#ffba66', w: 9.0, h: 4.4, d: 8.0, pole: true, rack: true, bayDoor: true, sign: 'ENGINE CO. 6' },
-  workshop:     { wall: '#252930', floor: '#1d1f23', door: '#363b42', accent: '#f2a33a', lamp: '#ffbe6e', w: 8.5, h: 4.0, d: 7.5, bench: true, shelves: true },
-  meeting_room: { wall: '#23262d', floor: '#2a2018', door: '#3d2c1e', accent: '#9fb4ff', lamp: '#ffe0b2', w: 8.0, h: 3.6, d: 7.0, table: true, window: true },
-  newsroom:     { wall: '#1b212d', floor: '#1c2028', door: '#2a3240', accent: '#4ea8de', lamp: '#c8ddff', w: 9.0, h: 3.8, d: 7.5, monitors: true, window: true },
-  garage:       { wall: '#282b30', floor: '#1b1d20', door: '#3d424a', accent: '#f2a33a', lamp: '#ffd48a', w: 8.8, h: 4.2, d: 8.0, bayDoor: true, bench: true },
-};
+import { buildLocation } from './locations.js';
 
 export function nightInterior(ctx, presetName = 'workshop', o = {}) {
-  const { THREE } = ctx;
-  const P = { ...(INTERIOR_PRESETS[presetName] || INTERIOR_PRESETS.workshop), ...o };
-  const root = new THREE.Group(); ctx.world.add(root);
-  const W = P.w, H = P.h, D = P.d;
-  const wallM = new THREE.MeshStandardMaterial({ color: P.wall, roughness: 0.88, metalness: 0.08 });
-  const floorM = new THREE.MeshStandardMaterial({ color: P.floor, roughness: 0.62, metalness: 0.12 });
-  const trimM = new THREE.MeshStandardMaterial({ color: '#14171d', roughness: 0.78, metalness: 0.25 });
-  const doorM = new THREE.MeshStandardMaterial({ color: P.door, roughness: 0.72, metalness: 0.18 });
-
-  // Sàn, tường sau, 2 tường bên, trần
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorM);
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; root.add(floor);
-  const backW = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.2), wallM);
-  backW.position.set(0, H / 2, -D / 2); backW.receiveShadow = true; root.add(backW);
-  for (const s of [-1, 1]) {
-    const sw = new THREE.Mesh(new THREE.BoxGeometry(0.2, H, D), wallM);
-    sw.position.set(s * W / 2, H / 2, 0); sw.receiveShadow = true; root.add(sw);
-  }
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), trimM);
-  ceil.rotation.x = Math.PI / 2; ceil.position.y = H; root.add(ceil);
-
-  // Cửa gara / cửa lớn phía sau hoặc cửa sổ đêm
-  if (P.bayDoor) {
-    const dw = W * 0.44, dh = H * 0.72;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(dw + 0.24, dh + 0.16, 0.16), trimM);
-    frame.position.set(-W * 0.14, dh / 2, -D / 2 + 0.12); root.add(frame);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(dw, dh, 0.12), doorM);
-    door.position.set(-W * 0.14, dh / 2, -D / 2 + 0.14); root.add(door);
-    // Ô kính nhỏ trên cửa có ánh đèn đêm xuyên qua
-    for (let i = -1; i <= 1; i++) {
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(dw * 0.24, dh * 0.18), new THREE.MeshBasicMaterial({ color: '#394b6e' }));
-      pane.position.set(-W * 0.14 + i * dw * 0.29, dh * 0.76, -D / 2 + 0.21); root.add(pane);
-    }
-  }
-  if (P.window) {
-    const wf = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.8, 0.12), trimM);
-    wf.position.set(0, H * 0.58, -D / 2 + 0.12); root.add(wf);
-    const wg = new THREE.Mesh(new THREE.PlaneGeometry(3.15, 1.56), new THREE.MeshBasicMaterial({ color: '#263859' }));
-    wg.position.set(0, H * 0.58, -D / 2 + 0.19); root.add(wg);
-  }
-
-  // Đạo cụ nền đặc trưng từng preset
-  if (P.pole) {
-    // Cột trượt đồng của trạm cứu hoả
-    const poleM = new THREE.MeshStandardMaterial({ color: '#d8b468', roughness: 0.25, metalness: 0.85 });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, H, 16), poleM);
-    pole.position.set(W * 0.26, H / 2, -D * 0.18); pole.castShadow = true; root.add(pole);
-  }
-  if (P.rack) {
-    // Tủ đỏ + cuộn vòi cứu hoả ở tường phải
-    const cabM = new THREE.MeshStandardMaterial({ color: '#8f241d', roughness: 0.5, metalness: 0.25 });
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.45), cabM);
-    cab.position.set(W * 0.34, 0.85, -D / 2 + 0.35); cab.castShadow = true; root.add(cab);
-    const hose = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 10, 24), new THREE.MeshStandardMaterial({ color: '#c9a675', roughness: 0.8 }));
-    hose.position.set(W * 0.34, 1.18, -D / 2 + 0.62); root.add(hose);
-  }
-  if (P.bench) {
-    const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.85), new THREE.MeshStandardMaterial({ color: '#4a3525', roughness: 0.78 }));
-    top.position.set(W * 0.22, 0.84, -D / 2 + 0.6); top.receiveShadow = true; root.add(top);
-  }
-  if (P.table) {
-    const tb = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 1.2), new THREE.MeshStandardMaterial({ color: '#3b2b1e', roughness: 0.65 }));
-    tb.position.set(0, 0.76, -0.4); tb.receiveShadow = true; root.add(tb);
-  }
-  if (P.monitors) {
-    for (let i = -1; i <= 1; i++) {
-      const scr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.52, 0.05), new THREE.MeshBasicMaterial({ color: '#2b557a' }));
-      scr.position.set(i * 1.15, 1.35, -D / 2 + 0.45); root.add(scr);
-    }
-  }
-
-  // Đèn treo trần có lý do (chụp đèn + bóng sáng ấm + đèn điểm đổ bóng + đèn phụ lạnh)
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 8), trimM);
-  cord.position.set(0, H - 0.45, -0.4); root.add(cord);
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.18, 18, 1, true), trimM);
-  shade.position.set(0, H - 0.92, -0.4); root.add(shade);
-  const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshBasicMaterial({ color: P.lamp }));
-  bulbMesh.position.set(0, H - 1.0, -0.4); root.add(bulbMesh);
-
-  const mainLight = new THREE.PointLight(P.lamp, 11.5, 22, 1.15);
-  mainLight.position.set(0, H - 1.05, 0.4);
-  mainLight.castShadow = true; mainLight.shadow.mapSize.set(1024, 1024); mainLight.shadow.bias = -0.0005;
-  root.add(mainLight);
-  const fillLight = new THREE.PointLight('#8ab0eb', 3.8, 20, 1.3);
-  fillLight.position.set(-W * 0.32, H * 0.68, D * 0.32);
-  root.add(fillLight);
-  const bounceLight = new THREE.HemisphereLight('#94aee0', '#4f3322', 1.35);
-  root.add(bounceLight);
-
-  return { root, base: 0, info: { preset: presetName, W, H, D }, frame: { elev: 8, margin: 1.1 } };
+  const res = buildLocation(ctx, presetName, o);
+  return { ...res, info: { ...(res.info || {}), preset: presetName } };
 }
 
 export const SET_BUILDERS = {

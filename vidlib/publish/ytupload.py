@@ -116,6 +116,10 @@ def build_payload(sb, title_idx=0, privacy="private", category_id=None, made_for
     src_line = facts.description_block(sb)
     if src_line and "source" not in description.lower():
         description = f"{description}\n\n{src_line}".strip()
+    from .. import assets3d as _a3d  # noqa: PLC0415
+    cred_line = _a3d.cc_by_credits_block(sb)
+    if cred_line and cred_line.lower() not in description.lower():
+        description = f"{description}\n\n{cred_line}".strip()
     from .. import policy  # noqa: PLC0415 — vòng 22: video sức khoẻ ghi rõ là nội dung giáo dục (AI persona / y tế)
     disc = policy.disclaimer_for(sb)
     if disc and disc.lower() not in description.lower():

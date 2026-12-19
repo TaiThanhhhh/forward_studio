@@ -29,6 +29,35 @@
   "physics_sanity": true,
   "cast_match": true,
   "inside_view": true,
+  "visual_fix_a": false,
+  "body_bright": false,
+  "asset_ingest": false,
+  "semantic_lookup": false,
+  "asset_generate": false,
+  "scene_manifest": false,
+  "manifest_review": false,
+  "ideas_noticed_detail": false,
+  "title_spoken": false,
+  "clue_arc": false,
+  "chapter_pill": false,
+  "punch_center_captions": false,
+  "story_fork": false,
+  "static_share_gate": false,
+  "motion_director": false,
+  "film_look": false,
+  "film_day_look": false,
+  "living_materials": false,
+  "shutter_blur": false,
+  "sim_fx": false,
+  "in_place_reveals": false,
+  "film_pacing": false,
+  "pathtrace": false,
+  "render_budget": {
+    "max_sec_per_video_sec": 12.0,
+    "motion_blur_subframes": 6,
+    "pathtrace_samples": 16,
+    "pathtrace_timeout_sec": 8.0
+  },
   "sfx_pack": "config/sfx_pack.json",
   "plate": {
     "hatch_period_px": 7.0,
@@ -38,5 +67,11 @@
     "accent_max_area_share": 0.10,
     "specimen_ring": true,
     "plate_number_prefix": "PLATE NO."
-  }
+  },
+  "shot_match": false,
+  "preview_first": false,
+  "flag_experiments": false,
+  "graphic_gate": false,
+  "_doc_story_film": "Vòng 2 tuần 27 (17/12/2026, docs/WEEK27_ROUND2_STORY_FILM_MASTER_PROMPT.md): mỗi video là một phim ngắn liền mạch. Bật trong storyboard: nhân vật giấy vẽ đủ 30 khung/giây, không tự chèn pulse/squash lấp chỗ trống, chuyển cảnh chỉ cut/match/fade, orbit ≤ 20°, không thanh tiền cảnh giả, không punch-in/kick hậu kỳ, QA jitter/continuity/caption_over_subject… thành ĐỎ. Mặc định false để baseline không đổi.",
+  "story_film": false
 }

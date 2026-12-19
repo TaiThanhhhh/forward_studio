@@ -34,6 +34,7 @@ khung cuối khớp khung đầu.
 3D (nhân vật 2D chỉ được vào thế giới 3D dưới dạng giấy cắt có độ dày, nhận đèn và đổ bóng theo `config/hybrid_grammar.json`) ·
 cận cảnh siêu thực ghê rợn · rơi tịnh tiến đều · bloom chói, nhạc "epic" chung chung · (2D) tiêu đề slide,
 băng dính headline, so sánh trái–phải trên nền trống, lia giữa các ô.
+- **Ngoại lệ có kiểm soát (PHẦN C4 — `chapter_pill`):** nhãn chương `story_hud` kiểu `{"kind": "chapter", "style": "pill"}` đặt trong Zone A (`y 260–310`, nền đen alpha 0,72, viền 2 px `#9FB4FF` đổi sang `#F2A33A` từ `answer_shot`, tối đa 2–4 từ in hoa, không đè vật chính) là ngoại lệ duy nhất được phép của luật "không tiêu đề đầu khung".
 
 Phát hiện thêm khi dựng vòng 25: mặt cửa hàng phẳng sáng ở gần trông như **bảng trắng** → tầng trệt ban đêm dùng cửa cuốn
 đóng, chỉ vài cửa hàng sáng mờ · đèn bám vật đi theo nhân vật xuống đất làm khung cuối tối đen → luôn có đèn tĩnh ở nơi

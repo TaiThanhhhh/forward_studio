@@ -12,12 +12,13 @@ import { ICONS, iconFor, partsIcon } from './icons.js';
 import { LOOKS, mergeLook } from './looks.js';
 import { BEATS, TOOLS } from './beats.js';
 import { loadMedia } from './media.js';
-import { rigPrims, rigAnchors, partOf, isRig } from './rig2d.js';
+import { rigPrims, rigAnchors, partOf, isRig, setRigData } from './rig2d.js';
 import { makePost2D } from './post2d.js';
 
 window.stage = 'job';
 const qs = new URLSearchParams(location.search);
 const JOB = await (await fetch(qs.get('job'), { cache: 'no-store' })).json();
+setRigData({ roles: JOB.rig_roles, gestures: JOB.gestures });   // B3 vai 2D + D5 cử chỉ: dữ liệu từ config (chỉ có khi cần)
 const W = JOB.width || 1080, H = JOB.height || 1920, N = Math.max(1, JOB.frames | 0), FPS = JOB.fps || 30;
 window.stage = 'fonts';
 await Promise.all((JOB.fonts || []).map(async (f) => {
@@ -539,7 +540,7 @@ const icon = (name, o = {}) => {
   if (isRig(name)) {                                  // nhân vật hoạt hình 2D "rig:<loài>[:hành động][:biểu cảm]" (rig2d.js)
     const seed = o.seed ?? strSeed(name), fUse = o.f !== undefined ? o.f : cur.fs;
     const args = { editorial: DEFAULT_EDITORIAL, heat, ...(o.p !== undefined ? { p: o.p } : {}), ...(o.args || {}) };
-    draw(applyHeat(rigPrims(name, { f: fUse, fps: FPS, seed, role: o.role, args })), { ...o, seed });
+    draw(applyHeat(rigPrims(name, { f: fUse, fps: FPS, seed, role: o.role, args, dur: JOB.frames / FPS })), { ...o, seed });
     return;
   }
   const fn = ICONS[iconFor(name)] || ICONS.dot;
@@ -563,7 +564,7 @@ function iconAnchors(name, o = {}) {
   let unit = GENERIC_PARTS;
   if (isRig(name)) {
     const seed = o.seed ?? strSeed(name), heat = clamp(o.heat ?? (o.args && o.args.heat) ?? 0);
-    unit = rigAnchors(name, { f: cur.fs, fps: FPS, seed, role: o.role, args: { editorial: DEFAULT_EDITORIAL, heat, ...(o.args || {}) } });
+    unit = rigAnchors(name, { f: cur.fs, fps: FPS, seed, role: o.role, dur: JOB.frames / FPS, args: { editorial: DEFAULT_EDITORIAL, heat, ...(o.args || {}) } });
   }
   const out = {};
   for (const [k, [ux, uy, ur]] of Object.entries(unit)) { const X = ux * sx, Y = uy * sy; out[k] = [x0 + X * cr - Y * sr, y0 + X * sr + Y * cr, Math.max(2, ur * s)]; }
@@ -666,6 +667,34 @@ function drawStoryHud(c) {
   if (!STORY_HUD) return;
   const hud = STORY_HUD, u = clamp(c.f / Math.max(1, N - 1));
   const kind = String(hud.kind || 'meter').toLowerCase();
+  if (kind === 'chapter' && String(hud.style || '').toLowerCase() === 'pill') {
+    const lbl = String(hud.text || '').trim().toUpperCase();
+    if (!lbl) return;
+    const tf = Math.max(1, Number(hud.transition_frames || 6));
+    const tIn = clamp(c.f / tf);
+    const eIn = 1 - Math.pow(1 - tIn, 3);
+    const bCol = hud.border_color || (hud.is_answer ? '#F2A33A' : '#9FB4FF');
+    const y0 = 260, h = 50, cy = y0 + h / 2 - (1 - eIn) * 14;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = eIn;
+    g.font = '700 24px "Inter", sans-serif';
+    const tw = Math.min(W * 0.72, g.measureText(lbl).width);
+    const ir = 16, padX = 18, gap = 12;
+    const pw = padX * 2 + ir * 2 + gap + tw;
+    const px = (W - pw) / 2, py = cy - h / 2;
+    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.beginPath(); g.roundRect(px, py, pw, h, h / 2); g.fill();
+    g.strokeStyle = bCol; g.lineWidth = 2; g.stroke();
+    const icx = px + padX + ir;
+    g.fillStyle = bCol; g.beginPath(); g.arc(icx, cy, ir, 0, TAU); g.fill();
+    g.fillStyle = '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('?', icx, cy + 1);
+    g.fillStyle = '#F2F4F8'; g.textAlign = 'left';
+    g.fillText(lbl, icx + ir + gap, cy + 1);
+    g.restore();
+    return;
+  }
   const role = hud.role || ((kind === 'temp' || kind === 'bpm') ? 'hot' : 'accent');
   const prog = (hud.progress_from !== undefined || hud.progress_to !== undefined)
     ? clamp(lerp(Number(hud.progress_from ?? 0), Number(hud.progress_to ?? 1), u))

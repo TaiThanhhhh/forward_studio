@@ -1,0 +1,23 @@
+{
+  "_doc": "PHẦN E4 — mô phỏng thấy được (cờ sim_fx hoặc film_look). Mỗi loại sim = tham số cho bộ tích phân hạt chung trong engines/three/sim/index.js (bake theo seed, tất định). render: drops (giọt nước PBR) | bubbles (bong bóng xà phòng iridescence, InstancedMesh) | puffs (hơi/khói/bụi mờ dần) | sparks (tia lửa phát sáng) | flame (lưỡi lửa nhỏ lập loè). Đơn vị: mét, giây; gravity âm = rơi; buoyancy dương = bốc lên. floor: va chạm mặt sàn/đáy vật chứa (y tương đối so với gốc); bounce/friction khi chạm; ripple: vòng gợn trên mặt khi giọt chạm. Nhúng vào job (sim_kinds) chỉ khi shot dùng hành động sim.",
+  "kinds": {
+    "pour":   {"render": "drops", "sustain": true, "count": 300, "rate": 260, "speed": 0.9, "dir": [0.55, -0.2, 0], "cone_deg": 4, "gravity": -9.8, "drag": 0.4, "size": 0.0045, "size_end": 0.004, "life": 0.8, "floor": -0.32, "bounce": 0.12, "friction": 0.5, "ripple": true, "color": "#9fd3ff", "sfx": "pour"},
+    "splash": {"render": "drops", "count": 60, "rate": 400, "speed": 1.1, "dir": [0, 1, 0], "cone_deg": 40, "gravity": -9.8, "drag": 0.6, "size": 0.008, "size_end": 0.005, "life": 0.7, "floor": 0.0, "bounce": 0.08, "friction": 0.5, "ripple": true, "color": "#9fd3ff", "sfx": "splash"},
+    "drip":   {"render": "drops", "count": 6, "rate": 4, "speed": 0.05, "dir": [0, -1, 0], "cone_deg": 2, "gravity": -9.8, "drag": 0.1, "size": 0.014, "size_end": 0.014, "life": 1.0, "floor": -0.3, "bounce": 0.0, "friction": 0.0, "ripple": true, "color": "#9fd3ff", "sfx": "drip"},
+    "foam":   {"render": "bubbles", "count": 60, "rate": 50, "speed": 0.12, "dir": [0, 1, 0], "cone_deg": 70, "gravity": -0.25, "drag": 2.2, "size": 0.012, "size_jitter": 0.7, "size_end": 0.02, "life": 3.0, "floor": 0.0, "bounce": 0.0, "friction": 0.9, "stick": true, "color": "#ffffff", "sfx": "foam"},
+    "steam":  {"render": "puffs", "sustain": true, "count": 34, "rate": 22, "speed": 0.18, "dir": [0, 1, 0], "cone_deg": 18, "gravity": 0.0, "buoyancy": 0.35, "drag": 1.2, "size": 0.04, "size_end": 0.16, "life": 1.6, "alpha": 0.42, "color": "#b9c4ce", "turbulence": 0.08, "sfx": "steam"},
+    "smoke":  {"render": "puffs", "sustain": true, "count": 30, "rate": 16, "speed": 0.14, "dir": [0, 1, 0], "cone_deg": 14, "gravity": 0.0, "buoyancy": 0.28, "drag": 1.0, "size": 0.035, "size_end": 0.16, "life": 2.0, "alpha": 0.4, "color": "#6d6a66", "turbulence": 0.1, "sfx": "steam"},
+    "fire":   {"render": "flame", "sustain": true, "count": 120, "rate": 110, "speed": 0.3, "dir": [0, 1, 0], "cone_deg": 8, "gravity": 0.0, "buoyancy": 0.9, "drag": 1.5, "size": 0.03, "size_end": 0.006, "life": 0.45, "alpha": 0.9, "spread": 0.035, "heat_h": 0.05, "color": "#f0561a", "color_core": "#ffd36a", "turbulence": 0.06, "sparks": 10, "sfx": "burn"},
+    "sparks": {"render": "sparks", "count": 30, "rate": 120, "speed": 1.4, "dir": [0, 1, 0], "cone_deg": 50, "gravity": -9.8, "drag": 0.8, "size": 0.005, "size_end": 0.002, "life": 0.6, "floor": 0.0, "bounce": 0.3, "friction": 0.6, "color": "#ffb347", "sfx": "sizzle"},
+    "dust":   {"render": "puffs", "count": 26, "rate": 200, "speed": 0.45, "dir": [0, 0.35, 0], "cone_deg": 80, "gravity": -0.4, "drag": 2.4, "size": 0.02, "size_end": 0.09, "life": 1.4, "alpha": 0.35, "color": "#b8a58a", "turbulence": 0.05, "floor": 0.0, "bounce": 0.0, "friction": 0.9, "sfx": "thud"}
+  },
+  "limits": {
+    "_doc": "physics_sanity (VÀNG): loại có floor/rơi phải gravity trong [-14.7, -4.9] (±50% của 9.8) trừ bọt/bụi nhẹ (falls=false); tốc độ đầu ≤ max_speed; hạt ≤ max_size_m",
+    "falls": ["pour", "splash", "drip", "sparks"],
+    "gravity_range": [-14.7, -4.9],
+    "rises": ["steam", "smoke", "fire"],
+    "max_speed": 4.0,
+    "max_size_m": 0.25,
+    "max_count": 400
+  }
+}

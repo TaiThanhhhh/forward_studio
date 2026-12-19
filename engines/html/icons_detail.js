@@ -545,6 +545,149 @@ export const DETAIL_ICONS = {
     return range(8, (i) => { const on = (v >> (7 - i)) & 1; return r(6 + i * 24, 76, 20, 48, 3, on ? (role || 'accent') : 'dim', { tone: on ? 0 : 0.55 }); })
       .concat(range(8, (i) => r(10 + i * 24, 132, 12, 3, 1, 'dim', { fine: true, alpha: 0.5 })));
   },
+  // ======= vòng 3 tuần 27 — hình giải thích 2D (reviewer: "sao không là cảnh 2D giải thích cho đúng?") =======
+  fingertip: ({ p = 0, f = 0, signal = 0 }) => {                  // mặt cắt dọc đầu ngón (móng trên, đầu ngón bên phải); p = mạch co → đệm xẹp, da nhăn
+    const k = clamp(p), sy = (y, base) => base - (base - y) * (1 - 0.38 * k);
+    const pad = `M30 ${sy(100, 134)} L128 ${sy(98, 134)} C156 ${sy(98, 134)} 172 ${sy(108, 134)} 170 ${sy(122, 134)} C166 132 150 134 128 133 L30 132 Z`;
+    const bot = 140 - 5 * k;
+    const out = [
+      ...F(`M4 62 L120 57 C150 55 176 66 186 90 C192 108 184 128 164 ${bot - 4} C140 ${bot} 120 ${bot} 4 ${bot} Z`, 'skin'),
+      ...F(`M4 66 L120 61 C148 60 170 70 180 90 C184 104 180 118 166 ${bot - 9} L4 ${bot - 6} Z`, 'skin', { tone: 0.06 }),
+      ...F(pad, '#f2c27a', { alpha: 0.95 }),
+      ...F('M8 76 L112 74 C130 74 142 80 142 88 C142 96 130 100 112 98 L8 96 Z', '#efe3cf'),
+      ...F('M116 55 C140 50 164 57 176 72 L171 77 C158 66 140 61 118 63 Z', '#f6ddd2'),
+      ...S('M8 112 C60 112 120 114 150 112 C166 110 172 100 168 92', '#e0483d', 1.5 * (1 - 0.7 * k) + 0.25),
+      ...S('M8 121 C60 122 118 123 152 121 C164 120 170 112 168 104', '#7f6fe0', 1.0 * (1 - 0.6 * k) + 0.2),
+      ...S('M8 89 C60 91 110 94 150 100 C160 102 168 104 172 110', '#ffd166', 0.7),
+    ];
+    for (let i = 0; i < 5; i++) out.push(...S(`M${132 + i * 7} ${sy(116, 134)} q 3 ${-8 * (1 - 0.6 * k)} 6 0`, '#e0483d', 0.35, { fine: true, alpha: 0.8 }));
+    if (k > 0.05) for (let i = 0; i < 8; i++) out.push(...S(`M${36 + i * 17} ${bot - 1} q 5 ${-9 * k} 10 0`, 'skin', 0.55, { tone: 0.5, fine: true, alpha: Math.min(1, k * 1.6) }));
+    if (signal) { const t = ((f * 0.03) % 1), x = 8 + t * 160; out.push(c(x, 89 + t * 16, 4.5, '#ffd166', { fine: true }), c(x, 89 + t * 16, 9, '#ffd166', { alpha: 0.25, fine: true })); }
+    return out;
+  },
+  hand_up: ({ p = 0, smooth = -1, role }) => {                     // bàn tay mở, lòng bàn tay hướng người xem; p = nhăn đầu ngón; smooth = ngón (0..3) không nhăn (dây thần kinh đứt)
+    const R0 = role || 'skin', k = clamp(p), xs = [54, 82, 110, 138], tops = [34, 20, 24, 42];
+    const out = [...F('M50 196 L48 122 C48 110 56 104 66 104 L150 104 C160 104 166 112 166 124 L160 196 Z', R0)];
+    out.push(...F('M58 162 C42 152 26 132 20 116 C16 104 26 96 36 104 C46 116 56 128 66 136 Z', R0, { tone: 0.04 }));
+    xs.forEach((x, i) => {
+      out.push(r(x - 1, tops[i], 26, 96, 13, R0, { tone: i % 2 ? 0.02 : 0.06 }));
+      for (const yy of [tops[i] + 36, tops[i] + 62]) out.push(ln([[x + 4, yy], [x + 21, yy]], R0, 0.4, { tone: 0.4, fine: true, alpha: 0.7 }));
+      if (k > 0.05 && i !== smooth) for (let w = 0; w < 4; w++) out.push(ln(range(7, (j) => [x + 3 + j * 3.4, tops[i] + 7 + w * 6 + Math.sin(j * 1.9 + w) * 1.8 * k]), R0, 0.4, { tone: 0.5, fine: true, alpha: Math.min(1, k * 1.5) }));
+    });
+    if (k > 0.05 && smooth !== -2) for (let w = 0; w < 3; w++) out.push(ln(range(6, (j) => [24 + j * 3, 104 + w * 5 + Math.sin(j * 2 + w) * 1.5 * k]), R0, 0.35, { tone: 0.5, fine: true, alpha: Math.min(1, k * 1.5) }));
+    out.push(...S('M66 150 C90 140 120 138 150 146 M70 170 C96 160 122 160 146 168', R0, 0.4, { tone: 0.35, fine: true, alpha: 0.7 }));
+    return out;
+  },
+  knuckle: ({ p = 0, f = 0 }) => {                                  // mặt cắt khớp ngón (MCP): xương bàn trái, đốt ngón phải; p 0..0.55 kéo giãn khe, > 0.55 bọt khí bung ra
+    const k = clamp(p), g = 4 + 18 * Math.min(1, k / 0.55), b = k > 0.55 ? clamp((k - 0.55) / 0.35) : 0, cx = 138 + g / 2;
+    const out = [
+      ...F(`M${cx - 6} 64 C${cx + 30} 58 ${cx + 30} 142 ${cx - 6} 136 C${cx - 44} 142 ${cx - 44} 58 ${cx - 6} 64 Z`, '#ffb3a1', { alpha: 0.28 }),
+      ...F('M0 82 L106 78 C124 76 136 88 136 100 C136 112 124 124 106 122 L0 118 Z', '#efe3cf'),
+      ...S('M118 80 C130 86 136 94 136 100 C136 106 130 114 118 120', '#bfe3ff', 1.4),
+      ...F(`M${cx - g / 2 + 2} 92 C${cx + g / 2 - 4} 88 ${cx + g / 2 - 4} 112 ${cx - g / 2 + 2} 108 Z`, '#9fd8ff', { alpha: 0.6 }),
+      ...F(`M${140 + g} 78 C${134 + g} 92 ${134 + g} 108 ${140 + g} 122 L200 118 L200 82 Z`, '#efe3cf'),
+      ...S(`M${140 + g} 80 C${135 + g} 92 ${135 + g} 108 ${140 + g} 120`, '#bfe3ff', 1.3),
+      ...S(`M${cx - 30} 66 C${cx - 10} 54 ${cx + 14} 54 ${cx + 34} 68 M${cx - 30} 134 C${cx - 10} 146 ${cx + 14} 146 ${cx + 34} 132`, '#ff9e8a', 1.0, { alpha: 0.9 }),
+    ];
+    if (b > 0) { const rr = 3 + 9 * b; out.push(c(cx, 100, rr, 'ink', { alpha: 0.95 }), c(cx - rr * 0.35, 100 - rr * 0.35, rr * 0.3, 'bg', { alpha: 0.35, fine: true })); }
+    if (k > 0.2 && b === 0) for (let i = 0; i < 3; i++) out.push(ln([[cx - g / 2 - 4, 76 + i * 24], [cx + g / 2 + 4, 76 + i * 24]], 'ink', 0.25, { fine: true, alpha: 0.35 + 0.2 * Math.sin(f * 0.4 + i) }));
+    return out;
+  },
+  subpixels: ({ p = 0, cols = 5, rows = 6, dim_r = 0, dim_g = 0 }) => {   // điểm ảnh màn hình: mỗi ô = 3 vạch R G B; p = vạch XANH DƯƠNG tắt dần
+    const out = [r(0, 0, 200, 200, 6, '#05060a')], cw = 200 / cols, ch = 200 / rows;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const x0 = x * cw + cw * 0.1, y0 = y * ch + ch * 0.1, bw = cw * 0.8 / 3 - 2, bh = ch * 0.8;
+      [['#ff3b30', 1 - dim_r], ['#2fd35a', 1 - dim_g], ['#3a6bff', 1 - clamp(p)]].forEach(([col, a], j) => {
+        out.push(r(x0 + j * (bw + 3), y0, bw, bh, 3, col, { alpha: 0.12 + 0.88 * a }));
+        if (a > 0.3) out.push(r(x0 + j * (bw + 3) - 2, y0 - 2, bw + 4, bh + 4, 4, col, { alpha: 0.12 * a, fine: true }));
+      });
+    }
+    return out;
+  },
+  spectrum: ({ p = 0 }) => {                                        // phổ ánh sáng: dải cầu vồng + đường cường độ; p 0 = một vạch VÀNG thật, 1 = hai vạch ĐỎ + LỤC
+    const cols = ['#7b3cff', '#4b4bff', '#2f8bff', '#22c4e0', '#22d38a', '#5ee03a', '#c8e83a', '#ffe23a', '#ffb02e', '#ff7a2a', '#ff3b30', '#d4202a'];
+    const out = cols.map((col, i) => r(10 + i * 15, 150, 15.5, 18, 0, col));
+    const peak = (x0, w, h) => (x) => h * Math.exp(-(((x - x0) / w) ** 2));
+    const yel = peak(120, 6, 100), red = peak(165, 7, 100), grn = peak(88, 7, 100), k = clamp(p);
+    const pts = range(91, (i) => { const x = 10 + i * 2; return [x, 146 - ((1 - k) * yel(x) + k * Math.max(red(x), grn(x)))]; });
+    out.push(pg([[10, 146], ...pts, [190, 146]], 'ink', { alpha: 0.9 }), ln([[10, 146], [190, 146]], 'dim', 0.5));
+    return out;
+  },
+  cones: ({ p = 1, s = 0.1, m = 0.7, l = 0.8 }) => {                // 3 tế bào nón S/M/L (đoạn ngoài xếp đĩa, thân, sợi trục) + cột đo kích thích; p = mức hiện (0→1)
+    const out = [], spec = [['#4b6bff', s, 40], ['#2fd35a', m, 100], ['#ff3b30', l, 160]];
+    for (const [col, lv, x] of spec) {
+      out.push(...F(`M${x - 13} 26 L${x + 13} 26 L${x + 6} 84 L${x - 6} 84 Z`, col, { alpha: 0.9 }));
+      for (let d = 0; d < 7; d++) out.push(ln([[x - 11 + d * 0.9, 32 + d * 7.5], [x + 11 - d * 0.9, 32 + d * 7.5]], 'bg', 0.3, { fine: true, alpha: 0.5 }));
+      out.push(e(x, 96, 9, 12, col, { tone: 0.35 }), ln([[x, 108], [x, 126]], col, 0.7, { tone: 0.3 }));
+      const h = 54 * clamp(lv) * clamp(p);
+      out.push(r(x - 12, 132, 24, 56, 4, 'dim', { alpha: 0.5 }), r(x - 12, 188 - h, 24, h, 4, col));
+    }
+    return out;
+  },
+  eye_section: ({ p = 0, ray = '#ffe23a' }) => {                    // mặt cắt nhãn cầu nhìn nghiêng: giác mạc trái, mống mắt, thể thuỷ tinh, võng mạc phải (p = sáng), dây thị giác
+    const k = clamp(p), arc = (r0, a0, a1, n = 24) => range(n + 1, (i) => { const a = a0 + (a1 - a0) * i / n; return [110 + Math.cos(a) * r0, 100 + Math.sin(a) * r0]; });
+    const out = [c(110, 100, 74, 'ink', { tone: 0.12 }), c(110, 100, 68, '#141a26'),
+      ln(arc(66, -1.25, 1.25), '#ff7a6a', 2.6, { alpha: 0.55 + 0.45 * k }),
+      pg([[44, 66], ...arc(76, PI + 0.5, PI - 0.5, 16).reverse(), [44, 134]], '#9fd8ff', { alpha: 0.35 }),
+      r(46, 70, 7, 20, 3, '#4b6bff'), r(46, 110, 7, 20, 3, '#4b6bff'), e(62, 100, 9, 22, '#e6f4ff', { alpha: 0.9 }),
+      pg([[176, 92], [200, 94], [200, 108], [176, 108]], '#ffd166', { tone: 0.2 })];
+    out.push(ln([[0, 82], [62, 90], [174, 100]], ray, 0.8, { alpha: 0.9 }), ln([[0, 118], [62, 110], [174, 100]], ray, 0.8, { alpha: 0.9 }));
+    if (k > 0.05) out.push(c(174, 100, 4 + 10 * k, ray, { alpha: 0.45, fine: true }));
+    return out;
+  },
+  food_section: ({ p = 0, cut = true, f = 0 }) => {                         // bát đồ ăn cắt đôi: p 0..0.45 sóng hâm nóng lớp ngoài ~1 inch ở MỌI mặt; 0.45..1 dẫn nhiệt vào lõi
+    const out = [...F('M10 64 L190 64 C188 120 166 178 100 184 C34 178 12 120 10 64 Z', 'ink', { tone: 0.04 })];
+    const cx = 100, cy = 112, hw = 80, hh = 56;
+    const shape = (sx, sy2) => `M${cx - hw * sx} ${cy - hh * sy2} L${cx + hw * sx} ${cy - hh * sy2} C${cx + hw * sx - 2 * sx} ${cy + hh * 0.3 * sy2} ${cx + hw * 0.7 * sx} ${cy + hh * sy2} ${cx} ${cy + hh * sy2} C${cx - hw * 0.7 * sx} ${cy + hh * sy2} ${cx - hw * sx + 2 * sx} ${cy + hh * 0.3 * sy2} ${cx - hw * sx} ${cy - hh * sy2} Z`;
+    if (!cut) { out.push(e(100, 66, 88, 12, '#f2a24a'), e(100, 64, 80, 9, '#ffcf6b', { alpha: 0.9 })); return out; }
+    const wave = clamp(p / 0.45), cond = clamp((p - 0.45) / 0.55), band = 24, N = 12;
+    const temp = (d) => { const w = d < band ? wave : 0; const cd = cond * Math.max(0, 1 - (d - band) / (40 * cond + 1e-3)); return Math.max(w, Math.min(0.75, cd + (d >= band ? 0 : 0))); };
+    const STOPS = [[0, [61, 139, 255]], [0.12, [158, 195, 255]], [0.35, [255, 179, 71]], [0.6, [255, 122, 42]], [0.85, [255, 74, 42]]];
+    const colOf = (t) => {                                   // màu nhiệt LIÊN TỤC (bậc màu cũ nhấp nháy khi p tăng dần — QA jitter)
+      let i = 0; while (i < STOPS.length - 2 && t > STOPS[i + 1][0]) i++;
+      const [a0, c0] = STOPS[i], [a1, c1] = STOPS[i + 1], k = clamp((t - a0) / (a1 - a0));
+      return '#' + c0.map((v, j) => Math.round(v + (c1[j] - v) * k).toString(16).padStart(2, '0')).join('');
+    };
+    for (let i = 0; i < N; i++) { const d = i * (hh / N); const sx = 1 - d / hw, sy2 = 1 - d / hh; if (sy2 <= 0.02) break; out.push(...F(shape(sx, sy2), colOf(temp(d + hh / N / 2)))); }
+    out.push(...S(shape(1, 1), 'ink', 0.5, { tone: 0.2 }));
+    for (let i = 0; i < 4 && wave > 0.5; i++) out.push(...S(`M${40 + i * 40} 54 c -6 -10 6 -16 0 -26`, 'ink', 0.5, { alpha: 0.35 + 0.15 * Math.sin(f * 0.15 + i), fine: true }));
+    return out;
+  },
+  microwave: ({ p = 0, f = 0 }) => {                                // lò vi sóng nhìn chính diện: cửa kính trái (đèn trong lò sáng theo p, đĩa xoay), bảng nút phải
+    const out = [r(4, 40, 192, 124, 10, 'ink', { tone: 0.12 }), r(14, 50, 124, 104, 6, '#0d1117'),
+      r(20, 56, 112, 92, 4, '#ffcf6b', { alpha: 0.12 + 0.6 * clamp(p) }),
+      e(76, 132, 40, 7, 'ink', { tone: 0.3, alpha: 0.8 }), e(76 + Math.sin(f * 0.08) * 4, 120, 22, 13, '#ffffff', { alpha: 0.85 }),
+      r(146, 50, 42, 26, 3, '#0d1117'), r(150, 56, 34, 14, 2, '#2fd35a', { alpha: 0.5 + 0.5 * clamp(p) }),
+      ...range(6, (i) => c(156 + (i % 2) * 22, 92 + Math.floor(i / 2) * 16, 5, 'dim', { tone: 0.2 })), r(130, 62, 4, 80, 2, 'dim', { tone: 0.4 }),
+      r(12, 164, 18, 8, 2, 'dim'), r(170, 164, 18, 8, 2, 'dim')];
+    return out;
+  },
+  h2o: ({ p = 0, f = 0, n = 9, field = 1 }) => {                  // phân tử nước H₂O (O đỏ, 2 H trắng) xoay theo trường đổi chiều; p = nóng (rung mạnh, màu ấm)
+    const out = [], k = clamp(p), cols = Math.ceil(Math.sqrt(n));
+    for (let i = 0; i < n; i++) {
+      const gx = 30 + (i % cols) * (140 / Math.max(1, cols - 1)), gy = 40 + Math.floor(i / cols) * (120 / Math.max(1, Math.ceil(n / cols) - 1));
+      const jx = Math.sin(f * 0.9 + i * 2.1) * 4 * k, jy = Math.cos(f * 1.1 + i * 1.3) * 4 * k;
+      const a = field * Math.sin(f * 0.25) * 1.2 + i * 0.15 * (1 - field);
+      const x = gx + jx, y = gy + jy, hl = 15, sp = 0.91;
+      for (const sg of [-1, 1]) { const hx = x + Math.cos(a + PI / 2 + sg * sp) * hl, hy = y + Math.sin(a + PI / 2 + sg * sp) * hl; out.push(ln([[x, y], [hx, hy]], 'ink', 0.6, { tone: 0.3 }), c(hx, hy, 6.5, '#f4f6fb')); }
+      out.push(c(x, y, 11, k > 0.5 ? '#ff6a3a' : '#ff4d4d'));
+    }
+    return out;
+  },
+  robot_arm: ({ p = 0, f = 0, sweep = 1 }) => {                     // cánh tay robot thí nghiệm cầm lông vũ: đế, 2 đoạn, cổ tay; lông vũ quét qua lại (sweep, p = biên độ hiện)
+    const a = Math.sin(f * 0.22) * 0.35 * sweep * clamp(p + 0.0001), sh = [44, 170], el = [44 + Math.cos(-1.1) * 70, 170 + Math.sin(-1.1) * 70];
+    const wr = [el[0] + Math.cos(-0.25 + a) * 66, el[1] + Math.sin(-0.25 + a) * 66], tip = [wr[0] + Math.cos(0.6 + a) * 40, wr[1] + Math.sin(0.6 + a) * 40];
+    return [r(14, 172, 60, 22, 6, 'dim', { tone: 0.1 }), c(sh[0], sh[1], 12, '#ffb02e'),
+      ln([sh, el], '#e8eef8', 3.2), c(el[0], el[1], 10, '#ffb02e'), ln([el, wr], '#e8eef8', 2.6), c(wr[0], wr[1], 8, '#ffb02e'),
+      ln([wr, tip], '#f6f0e2', 0.6), ...range(9, (i) => { const t = 0.2 + i * 0.09, x = wr[0] + (tip[0] - wr[0]) * t, y = wr[1] + (tip[1] - wr[1]) * t; return ln([[x, y], [x - 8 + 3 * Math.sin(i), y + 12]], '#f6f0e2', 0.45, { fine: true }); })];
+  },
+  brain_cb: ({ p = 0, f = 0, role }) => {                           // não nghiêng + TIỂU NÃO sáng theo p (vùng so khớp dự đoán)
+    const base = DETAIL_ICONS.brain({ role: role || 'hot', f }), k = clamp(p);
+    const cb = base[4] ? { ...base[4], role: k > 0.05 ? 'accent' : base[4].role, tone: k > 0.05 ? 0.3 * (1 - k) : base[4].tone } : null;
+    const out = base.map((q, i) => (i === 4 && cb ? cb : (i < 6 && k > 0.05 ? { ...q, alpha: (q.alpha ?? 1) * (1 - 0.45 * k) } : q)));
+    if (k > 0.05) out.push(e(74, 146, 40, 24, 'accent', { alpha: 0.25 * k + 0.06 * Math.sin(f * 0.2), fine: true }));
+    return out;
+  },
 };
 
 export const DETAIL_ALIASES = [
@@ -565,9 +708,15 @@ export const DETAIL_ALIASES = [
   [['endorphin', 'peptide', 'protein chain', 'hormone'], 'peptide'], [['endocannabinoid', 'anandamide', 'cannabinoid'], 'lipidchain'],
   [['caffeine molecule', 'caffeine'], 'caffeine'], [['adenosine'], 'adenosine'], [['receptor', 'adenosine receptor', 'binding site'], 'receptor'],
   [['coffee bean', 'bean'], 'coffeebean'], [['running shoe', 'sneaker', 'trainer'], 'shoe'],
+  [['fingertip cross section', 'finger pad', 'fingertip'], 'fingertip'], [['open hand', 'palm', 'raised hand'], 'hand_up'],
+  [['knuckle joint', 'knuckle', 'finger joint', 'joint capsule'], 'knuckle'], [['subpixel', 'subpixels', 'pixel grid', 'rgb pixels'], 'subpixels'],
+  [['light spectrum', 'spectrum', 'rainbow'], 'spectrum'], [['cone cells', 'cones', 'cone cell'], 'cones'], [['eyeball', 'retina', 'eye cross section'], 'eye_section'],
+  [['microwave oven', 'microwave'], 'microwave'], [['water molecules', 'water molecule'], 'h2o'], [['robot arm', 'robotic arm'], 'robot_arm'],
+  [['cerebellum'], 'brain_cb'],
   [['research paper', 'study', 'journal', 'paper'], 'paper'], [['noise', 'static', 'diffusion', 'denoise', 'latent image'], 'denoise'], [['bits', 'binary', 'register', 'byte'], 'bits'],
 ];
 export const DETAIL_GROUP = ['laptop', 'phone', 'chip', 'keyboard', 'server', 'gpu', 'film', 'reel', 'drawing', 'pencil', 'brain', 'neuron', 'bloodcell',
   'rbc', 'macrophage', 'chomper', 'bike', 'fatcell', 'fat', 'glycogen', 'glucose', 'bread', 'pasta', 'vertebra', 'spine', 'disc', 'muscle', 'musclefiber', 'fiber',
   'mitochondria', 'heart', 'lungs', 'liver', 'capillary', 'vesselwall', 'peptide', 'lipidchain', 'caffeine', 'adenosine', 'receptor', 'cup',
-  'coffeebean', 'bed', 'shoe', 'paper', 'bits', 'denoise'];
+  'coffeebean', 'bed', 'shoe', 'paper', 'bits', 'denoise', 'fingertip', 'hand_up', 'knuckle', 'subpixels', 'spectrum', 'cones', 'eye_section',
+  'food_section', 'microwave', 'h2o', 'robot_arm', 'brain_cb'];

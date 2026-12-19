@@ -452,12 +452,19 @@ class CiteChip:
         self._cache[text] = im
         return im
 
-    def draw(self, img, shot, i, n):
+    def draw(self, img, shot, i, n, t0=None):
         text = self.first.get((shot or {}).get("id"))
         if not text or n <= 0:
             return img
         s0 = max(6, self.hook_at) if shot.get("id") == self.hook else 6
         end = min(n - 1, s0 + self.dur)
+        cy = self.cy
+        sm = getattr(self, "subject_map", None)
+        if sm and t0 is not None and self.h == 1920:
+            # story_film (S5): chip đi cùng dải phụ đề không đè vật chính
+            from ..common import FPS  # noqa: PLC0415
+            from ..render.subject_map import BANDS  # noqa: PLC0415
+            cy = BANDS[sm.band(t0 + s0 / FPS, t0 + end / FPS)]["chip"]
         k = min(1.0, max(0.0, (i - s0) / 8.0)) * min(1.0, max(0.0, (end - i) / 8.0))
         if k <= 0.01:
             return img
@@ -468,5 +475,5 @@ class CiteChip:
             sp.putalpha(a)
         out = img.convert("RGBA") if img.mode != "RGBA" else img.copy()
         x = max(16, (self.w - sp.width) // 2)
-        out.alpha_composite(sp, (x, int(self.cy - sp.height / 2)))
+        out.alpha_composite(sp, (x, int(cy - sp.height / 2)))
         return out.convert("RGB")

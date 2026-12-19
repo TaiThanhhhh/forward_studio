@@ -270,7 +270,7 @@ def sfx_events(sb, tl, text_sfx=(), vo=None, code_cues=()):
     return out
 
 
-def build_stems(proj, sb, tl, vo, events, music_path, stem_dir):
+def build_stems(proj, sb, tl, vo, events, music_path, stem_dir, cue_gains=None):
     """Ghi stems/voice.wav, music.wav, sfx.wav. Trả về (dict đường dẫn, thông tin)."""
     cfg = channel()["audio"]
     mcfg = mixlib.cfg()
@@ -347,22 +347,23 @@ def build_stems(proj, sb, tl, vo, events, music_path, stem_dir):
         a = sfxlib.load(name, sr)
         i0 = int(round(t * sr))
         a = a[: max(0, n - i0)]
-        s[i0:i0 + len(a)] += a * db2amp(sfxlib.level_db(name))
+        s[i0:i0 + len(a)] += a * db2amp(sfxlib.level_db(name) + (cue_gains or {}).get((round(t, 2), name), 0.0))
     if np.abs(s).max() > 0:
         paths["sfx"] = os.path.join(stem_dir, "sfx.wav")
         write_wav(paths["sfx"], s, sr)
     return paths, info
 
 
-def mix(proj, sb, tl, vo, text_sfx, music_path, out_wav, code_cues=()):
-    """Cue table → stems → mix.py khoá mức → out_wav (chưa master)."""
+def mix(proj, sb, tl, vo, text_sfx, music_path, out_wav, code_cues=(), cue_gains=None):
+    """Cue table → stems → mix.py khoá mức → out_wav (chưa master).
+    cue_gains: {(round(t, 2), tên): dB} — mức riêng từng tiếng (D6: tiếng lặp nhỏ hơn, duck dưới lời đọc)."""
     events = sfx_events(sb, tl, text_sfx, vo, code_cues)
     mcfg = mixlib.cfg()
     stop = twist_time(tl, sb)
     if stop and mcfg["payoff"].get("hit") and not any(abs(t - stop) < 0.1 for t, _ in events):
         events = sorted(events + [(round(stop, 3), mcfg["payoff"]["hit"])])
     stem_dir = os.path.join(os.path.dirname(out_wav), "stems")
-    paths, info = build_stems(proj, sb, tl, vo, events, music_path, stem_dir)
+    paths, info = build_stems(proj, sb, tl, vo, events, music_path, stem_dir, cue_gains=cue_gains)
     rep = mixlib.lock_files(paths, out_wav, channel()["audio"]["sample_rate"])
     return {"sfx": [{"t": t, "name": nm, "db": sfxlib.level_db(nm)} for t, nm in events], "music": info["music"],
             "music_mood": info.get("music_mood"), "music_stop": info["music_stop"], "levels": rep,

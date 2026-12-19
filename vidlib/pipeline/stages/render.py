@@ -1,8 +1,9 @@
 """Pipeline stage group: render."""
 import os
+import time
 
 from ... import (boardplan, codeshot, mix, render, textfx, thumbs, vcam)
-from ...common import (ROOT, duration_profile,
+from ...common import (ROOT, duration_profile, load_json,
                        save_json)
 
 
@@ -10,13 +11,29 @@ class RenderStages:
     def s_code(self):
         if self.board and not self.spine():
             self.board_shot_frames()
+        from ...render import budget as budget_mod  # noqa: PLC0415
+        bud = budget_mod.Budget() if budget_mod.enabled(self.csb) else None     # F2: chỉ khi cờ preview_first
         for sid in self.code_jobs:
             seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
             if codeshot.have_all(self.proj, sid, seg["n"]):
                 continue
+            if bud and bud.applied:
+                jp = self.code_jobs[sid]
+                job = load_json(jp, {})
+                if bud.apply(job):
+                    save_json(jp, job)
             self.log(f"  · render shot code {sid}: {seg['n']} frame")
+            t0 = time.time()
             st = codeshot.render_shot(self.proj, sid, log=self.log)
             self.code_stats[sid] = st
+            if bud:
+                step = bud.observe(sid, time.time() - t0, seg["n"] / 30.0)
+                if step:
+                    self.log(f"  ⚠ vượt ngân sách render → {budget_mod.STEP_VI[step]}")
+        if bud:
+            for ln in bud.log_lines():
+                self.log("  " + ln)
+            budget_mod.write_production(self.proj, "render_budget", bud.to_dict())
         if self.code_jobs:
             done = {k: v for k, v in self.code_stats.items() if v.get("sec_per_frame")}
             msg = ", ".join(f"{k} {v['rendered']}f {v['sec_per_frame']}s/f×{v['workers']}w" for k, v in done.items())
@@ -66,9 +83,19 @@ class RenderStages:
         cap_preset = getattr(self, "cap_preset", None) or autocaptions.resolve_preset(
             self.csb, self.want_captions, self.sb["style_resolved"]
         )
-        cap_layer = autocaptions.Layer(self.vo, cap_preset, self.sb["style_resolved"]) if cap_preset != "off" else None
+        cap_layer = (autocaptions.Layer(self.vo, cap_preset, self.sb["style_resolved"], sb=self.csb)
+                     if cap_preset != "off" else None)
+        from ...plan import story_film as _sf  # noqa: PLC0415
+        if cap_layer is not None and _sf.enabled(self.csb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
+            from ...render import subject_map as _smap  # noqa: PLC0415
+            cap_layer.subject_map = _smap.load(self.proj, self.tl.get("segments") or []) or None
+        from ...render import hud as _hud  # noqa: PLC0415
+        cap_layer = _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
         self.rinfo = render.render(self.proj, self.csb, self.tl, layer, self.trims, self.ingested, self.cams, vid,
                                    captions=cap_layer)
+        _cl = getattr(cap_layer, "inner", cap_layer)
+        if getattr(_cl, "subject_map", None):
+            save_json(os.path.join(self.work, "caption_subject.json"), _cl.subject_overlap_report())
         self.loud = mix.master(vid, os.path.join(self.work, "mix.wav"), final)
         self.head("render", f"{os.path.relpath(final, ROOT)} · nguồn {self.rinfo['kinds']} · "
                             f"{self.loud['output_lufs']} LUFS / TP {self.loud['output_tp']} dBTP "

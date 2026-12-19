@@ -139,7 +139,8 @@ def project_meta(slug):
             "voice": voice.get("name") if isinstance(voice, dict) else voice, "narrative": plan.get("narrative"),
             "hook": next((s.get("vo") for s in sb.get("shots") or [] if s.get("vo")), ""),
             "cover": f"{(v or {}).get('id', '')} “{(v or {}).get('text') or (v or {}).get('number') or ''}”",
-            "segments": segs}
+            "segments": segs, **({"production": prod} if (prod := load_json(os.path.join(proj, "production.json"), {}))
+                                 else {})}
 
 
 # ------------------------------------------------------------------ thu thập
@@ -459,9 +460,13 @@ def latest():
     return load_json(fs[-1], None) if fs else None
 
 
-def brief_block():
-    """Bài học từ báo cáo gần nhất cho brief ý tưởng (tiếng Anh; rỗng nếu chưa có báo cáo)."""
+def brief_block(level="idea"):
+    """Bài học từ báo cáo gần nhất cho brief ý tưởng (tiếng Anh; rỗng nếu chưa có báo cáo).
+    F3: level="storyboard" → 3–5 bài học cấp storyboard (loại shot / camera / dead_air hay làm rơi người xem)."""
     d = latest()
+    if level == "storyboard":
+        from . import experiments  # noqa: PLC0415
+        return experiments.storyboard_lessons((d or {}).get("rows") or [])
     if not d or not d.get("rows"):
         return ""
     rows = [r for r in d["rows"] if r.get("avg_pct") is not None and r.get("views", 0) >= 30]   # ít view = nhiễu
@@ -505,7 +510,12 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="studio.py analytics")
     ap.add_argument("--days", type=int, default=28, help="cửa sổ so sánh xu hướng (mặc định 28 ngày)")
     ap.add_argument("--auth", action="store_true", help="chỉ xin quyền đọc số liệu (một lần)")
+    ap.add_argument("--compare", action="store_true",
+                    help="F3: so cờ/đặc điểm ↔ giữ chân trên báo cáo gần nhất (không gọi API)")
+    ap.add_argument("--file", default=None, help="với --compare: reports/analytics-*.json hoặc fixture {rows, productions}")
     a = ap.parse_args(argv)
+    if a.compare:
+        return compare_main(a.file)
     if a.auth:
         services()
         print("✔ Đã có quyền đọc số liệu YouTube Analytics.")
@@ -514,6 +524,23 @@ def main(argv):
     print(f"✔ Báo cáo: {os.path.relpath(path, ROOT)}")
     for x in an["advice"]:
         print(f"  - {x}")
+    return 0
+
+
+def compare_main(path=None, log=print):
+    """`studio.py analytics --compare`: đọc báo cáo (hoặc fixture), so nhóm, ghi reports/compare-<ngày>.md."""
+    from . import experiments  # noqa: PLC0415
+    d = load_json(path, None) if path else latest()
+    if not d or not d.get("rows"):
+        log("✖ Chưa có reports/analytics-*.json (hoặc file không có rows). Chạy `python studio.py analytics` trước.")
+        return 1
+    res = experiments.compare(d["rows"], d.get("productions"))
+    md = experiments.compare_md(res)
+    os.makedirs(REPORTS, exist_ok=True)
+    out = os.path.join(REPORTS, f"compare-{date.today().isoformat()}.md")
+    save_text(out, md)
+    log(md)
+    log(f"✔ Báo cáo so sánh: {os.path.relpath(out, ROOT)}")
     return 0
 
 

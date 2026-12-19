@@ -162,6 +162,11 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
                 return self.finish("done")
             self.s_thumbnails()
             verdict = self.s_qa()
+            try:                                                    # F3: production.json (chỉ khi cờ flag_experiments)
+                from ..publish import experiments  # noqa: PLC0415
+                experiments.record_run(self)
+            except Exception as ex:  # noqa: BLE001
+                self.log(f"  ⚠ không ghi được production.json: {ex}")
             if verdict == "red" and not self.accept_qa:
                 self.state.pop("qa", None)                          # lần sau vẫn chạy lại QA (AUD-902)
                 save_json(self.state_path, self.state)

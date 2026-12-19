@@ -1490,7 +1490,8 @@ function scene(c0, P) {
   }
   // vòng 26: vật mờ lướt tiền cảnh chỉ bật khi ghi `depth.fg: true` — mặc định cũ tự chèn vào mọi shot, kể cả hook, và
   // khán giả khó tính đọc nó là vết bẩn bay qua chủ thể (GPS 0.7 s, cơ bắp 1/6/13.5/30 s)
-  const DO = { layers: true, fg: false, dof: 1, fog: 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
+  // vòng 3 tuần 27 (story_film): reviewer "object bị mờ" — DOF 2D giảm còn 0.2 (nền chỉ hơi mềm, vật nào cũng đọc được)
+  const DO = { layers: true, fg: false, dof: P.story_film ? 0.2 : 1, fog: P.story_film ? 0.12 : 0.25, ...(P.depth && typeof P.depth === 'object' ? P.depth : {}) };
   const seed = P.seed !== undefined ? (num(P.seed) | 0) : (c0.strSeed(JSON.stringify([P.title, P.kicker, acts.map((a) => a.id || a.icon)])) >>> 0);
   const proj = (c, cam, x, y, z) => {                  // điểm thế giới (0..1 khung, z) → [x px, y px, tỉ lệ phối cảnh, độ sâu so với camera]
     const d = (z || 0) - cam.z, s = (cam.zoom || 1) / Math.max(0.12, 1 + d / 2);   // tiêu cự 2: z = 2 → nhỏ một nửa; zoom = phóng 2D về điểm nhìn
@@ -2892,7 +2893,82 @@ function chat_prompt(c0, P) {
   };
 }
 
-export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt };
+// PHẦN C6 — Cảnh kết ngã ba A/B (`fork`): hai thẻ tối sáng như nhau, ≤ 4 từ mỗi thẻ, nhãn tròn A / B.
+function fork(c0, P) {
+  const optA = String((P.a && P.a.label) || P.a || 'OPTION A').split(/\s+/).slice(0, 4).join(' ');
+  const optB = String((P.b && P.b.label) || P.b || 'OPTION B').split(/\s+/).slice(0, 4).join(' ');
+  const q = String(P.question || P.title || '').trim();
+  return {
+    cues: [{ f: 2, name: 'pop' }, { f: 8, name: 'pop' }],
+    texts: names(q, 'A', optA, 'B', optB),
+    draw(c) {
+      const { g } = c;
+      const cx = c.A.cx;
+      const topY = q ? c.A.top + 86 : c.A.top + 40;
+      // C7: không khung đứng yên — đẩy máy chậm 4% cả cảnh (inOutSine của lib/motion) + dải sáng quét chéo trên HAI thẻ
+      // cùng pha (hai thẻ luôn sáng như nhau, không thiên vị phe nào).
+      const u = c.clamp(c.f / Math.max(1, c.N - 1));
+      const push = 1 + 0.04 * (c.MO.M.sine || c.MO.M.smooth)(u);
+      const midY = (c.A.top + c.A.bottom) / 2;
+      g.save();
+      g.translate(cx, midY); g.scale(push, push); g.translate(-cx, -midY);
+      if (q) {
+        c.text(q, cx, c.A.top + 48, { size: 46, maxW: c.A.x1 - c.A.x0 - 20, k: c.k(1, 8), weight: 800 });
+      }
+      const gap = 28;
+      const cardW = Math.min(410, ((c.A.x1 - c.A.x0) - gap) / 2);
+      const cardH = 310;
+      const cy = Math.min(c.A.bottom - cardH / 2 - 40, topY + (c.A.bottom - topY) * 0.46);
+      const cards = [
+        { tag: 'A', label: optA, x: cx - gap / 2 - cardW, f0: 2 },
+        { tag: 'B', label: optB, x: cx + gap / 2, f0: 6 },
+      ];
+      const breathe = 1 + Math.sin(c.f * 0.1) * 0.012;
+      for (const cd of cards) {
+        const k = c.k(cd.f0, 8);
+        const sc = (0.9 + 0.1 * c.EASE.out(k)) * breathe;
+        const ccx = cd.x + cardW / 2;
+        g.save();
+        g.globalAlpha = k;
+        g.translate(ccx, cy);
+        g.scale(sc, sc);
+        g.fillStyle = '#12161F';
+        g.strokeStyle = '#9FB4FF';
+        g.lineWidth = 3;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 22);
+        else g.rect(-cardW / 2, -cardH / 2, cardW, cardH);
+        g.fill();
+        g.stroke();
+        // Nhãn tròn A / B sáng như nhau ở hai thẻ
+        g.fillStyle = '#F2A33A';
+        g.beginPath();
+        g.arc(0, -cardH / 2 + 56, 30, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+        c.text(cd.tag, ccx, cy - cardH / 2 + 68, { size: 36, font: 'mono', role: 'bg', k, enter: 'none', weight: 900, quiet: true });
+        c.text(cd.label, ccx, cy + 28, { size: 42, role: 'ink', k, enter: 'none', maxW: cardW - 36, weight: 800 });
+        // dải sáng quét chéo (chu kỳ 2.2 s), cắt trong khung thẻ
+        const sw = ((c.f / (c.FPS * 2.2)) % 1) * (cardW + cardH * 1.6) - cardH * 0.8;
+        g.save();
+        g.globalAlpha = k * 0.16;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(cd.x, cy - cardH / 2, cardW, cardH, 22); else g.rect(cd.x, cy - cardH / 2, cardW, cardH);
+        g.clip();
+        const gr = g.createLinearGradient(cd.x + sw - 90, cy - cardH / 2, cd.x + sw + 90, cy + cardH / 2);
+        if (gr) {
+          gr.addColorStop(0, 'rgba(159,180,255,0)'); gr.addColorStop(0.5, 'rgba(232,238,255,1)'); gr.addColorStop(1, 'rgba(159,180,255,0)');
+          g.fillStyle = gr;
+          g.fillRect(cd.x, cy - cardH / 2, cardW, cardH);
+        }
+        g.restore();
+      }
+      g.restore();
+    },
+  };
+}
+
+export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork };
 
 // ---- công cụ nội bộ (KHÔNG cho storyboard dùng): bảng xem đạo cụ theo look — scripts/icon_sheet.py
 function catalog(c0, P) {

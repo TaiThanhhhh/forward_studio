@@ -1,0 +1,2847 @@
+{
+  "slug": "why-soap-still-cleans-when-dirty",
+  "topic": "Why does soap still clean even when it looks dirty?",
+  "title": "Why Does Soap Still Clean Even When It Looks Dirty?",
+  "language": "en",
+  "style": "cinema3d-night",
+  "narrative": "two_explanations",
+  "captions": "punch_center",
+  "title_spoken": true,
+  "film_look": true,
+  "in_place_reveals": true,
+  "sim_fx": true,
+  "film_pacing": true,
+  "pathtrace": true,
+  "publish": {
+    "titles": [
+      "Why Does Soap Still Clean Even When It Looks Dirty? #Shorts #Science"
+    ],
+    "description": "Bar soap looks grimy but rinses itself clean: soap molecules wrap oil and germs into micelles that water washes away. Educational content, not medical advice.",
+    "hashtags": [
+      "#Shorts",
+      "#Science",
+      "#Soap"
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Microbial contamination of bar soap in use",
+      "publisher": "Heinze & Yackovich, Epidemiology and Infection",
+      "year": 1988,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/3402545/",
+      "kind": "paper"
+    },
+    {
+      "id": "S2",
+      "title": "How soap works (micelles)",
+      "publisher": "Britannica",
+      "year": 2024,
+      "url": "https://www.britannica.com/science/soap",
+      "kind": "encyclopedia"
+    }
+  ],
+  "claims": [
+    {
+      "id": "K1",
+      "text": "Bacteria deliberately added to bar soap were not transferred to hands after washing.",
+      "source": "S1",
+      "status": "established"
+    },
+    {
+      "id": "K2",
+      "text": "Soap molecules have a water-loving head and an oil-loving tail and form micelles around oil.",
+      "source": "S2",
+      "status": "established"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "segment_look": "film_day",
+      "target_sec": 3.0,
+      "vo": "Why does soap still clean even when it looks dirty?",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "person",
+              "type": "adult",
+              "at": [
+                0,
+                0,
+                -0.42
+              ],
+              "h": 1.72,
+              "pose": "carry",
+              "outfit": "casual"
+            },
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "sink",
+              "type": "box",
+              "at": [
+                0.0,
+                0.9,
+                0.08
+              ],
+              "size": [
+                0.5,
+                0.012,
+                0.36
+              ],
+              "material": "steel_brushed",
+              "color": "#aab3bb",
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "at": [
+                0.25,
+                1.05,
+                0.085
+              ],
+              "floating": true,
+              "role": "hero",
+              "prop_actions": [
+                {
+                  "action": "foam_on",
+                  "u": 0.35,
+                  "offset": [
+                    0,
+                    0.03,
+                    0
+                  ],
+                  "sim": {
+                    "spread": 0.03
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jug",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.2,
+                "parts": [
+                  {
+                    "name": "body",
+                    "k": "cylinder",
+                    "rt": 0.05,
+                    "rb": 0.06,
+                    "h": 0.16,
+                    "at": [
+                      0,
+                      0.08,
+                      0
+                    ],
+                    "material": "glass",
+                    "color": "#e8f1f8"
+                  },
+                  {
+                    "name": "handle",
+                    "k": "torus",
+                    "r": 0.04,
+                    "tube": 0.008,
+                    "at": [
+                      -0.06,
+                      0.09,
+                      0
+                    ],
+                    "rot": [
+                      0,
+                      0,
+                      90
+                    ],
+                    "material": "glass"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                1.3,
+                0.12
+              ],
+              "floating": true,
+              "frame": false,
+              "prop_actions": [
+                {
+                  "action": "pour",
+                  "u": 0.0,
+                  "dur_sec": 2.8,
+                  "offset": [
+                    0.05,
+                    0.16,
+                    0
+                  ],
+                  "floor": -0.4
+                }
+              ]
+            }
+          ],
+          "camera": {
+            "move": "hands_ecu",
+            "from": "person",
+            "of": "soap"
+          },
+          "decals": [
+            {
+              "kind": "dirt",
+              "of": "soap",
+              "u0": 0.3,
+              "u1": 0.95,
+              "spread_from": 0.45,
+              "spread_to": 0.05
+            }
+          ]
+        }
+      },
+      "mode": "code"
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "segment_look": "film_day",
+      "target_sec": 2.8,
+      "vo": "That gray crust on the bar looks like pure grime.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "dish",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.16,
+                "parts": [
+                  {
+                    "name": "dish",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.07,
+                        0.0
+                      ],
+                      [
+                        0.08,
+                        0.012
+                      ],
+                      [
+                        0.075,
+                        0.014
+                      ],
+                      [
+                        0,
+                        0.006
+                      ]
+                    ],
+                    "material": "glass",
+                    "color": "#dfeaf2"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.9,
+                0.05
+              ],
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.906,
+                0.05
+              ],
+              "role": "hero"
+            }
+          ],
+          "camera": {
+            "move": "crash_zoom",
+            "of": "soap"
+          },
+          "decals": [
+            {
+              "kind": "dirt",
+              "of": "soap",
+              "u0": 0.0,
+              "u1": 0.4,
+              "spread_from": 0.3,
+              "spread_to": 0.32
+            }
+          ]
+        }
+      },
+      "mode": "code"
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "segment_look": "film_day",
+      "target_sec": 3.2,
+      "vo": "But scrub it under water, and the crust melts into lather.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "person",
+              "type": "adult",
+              "at": [
+                0,
+                0,
+                -0.42
+              ],
+              "h": 1.72,
+              "pose": "carry",
+              "outfit": "casual"
+            },
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "sink",
+              "type": "box",
+              "at": [
+                0.0,
+                0.9,
+                0.08
+              ],
+              "size": [
+                0.5,
+                0.012,
+                0.36
+              ],
+              "material": "steel_brushed",
+              "color": "#aab3bb",
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "at": [
+                0.25,
+                1.05,
+                0.085
+              ],
+              "floating": true,
+              "role": "hero",
+              "prop_actions": [
+                {
+                  "action": "foam_on",
+                  "u": 0.1,
+                  "offset": [
+                    0,
+                    0.03,
+                    0
+                  ],
+                  "sim": {
+                    "spread": 0.035
+                  }
+                },
+                {
+                  "action": "splash",
+                  "u": 0.35,
+                  "offset": [
+                    0,
+                    0.03,
+                    0
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "jug",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.2,
+                "parts": [
+                  {
+                    "name": "body",
+                    "k": "cylinder",
+                    "rt": 0.05,
+                    "rb": 0.06,
+                    "h": 0.16,
+                    "at": [
+                      0,
+                      0.08,
+                      0
+                    ],
+                    "material": "glass",
+                    "color": "#e8f1f8"
+                  },
+                  {
+                    "name": "handle",
+                    "k": "torus",
+                    "r": 0.04,
+                    "tube": 0.008,
+                    "at": [
+                      -0.06,
+                      0.09,
+                      0
+                    ],
+                    "rot": [
+                      0,
+                      0,
+                      90
+                    ],
+                    "material": "glass"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                1.3,
+                0.12
+              ],
+              "floating": true,
+              "frame": false,
+              "prop_actions": [
+                {
+                  "action": "pour",
+                  "u": 0.0,
+                  "dur_sec": 2.8,
+                  "offset": [
+                    0.05,
+                    0.16,
+                    0
+                  ],
+                  "floor": -0.4
+                }
+              ]
+            }
+          ],
+          "camera": {
+            "move": "hands_ecu",
+            "from": "person",
+            "of": "soap"
+          },
+          "decals": [
+            {
+              "kind": "dirt",
+              "of": "soap",
+              "u0": 0.1,
+              "u1": 0.8,
+              "spread_from": 0.5,
+              "spread_to": 0.0
+            }
+          ]
+        }
+      },
+      "claims": [
+        "K1"
+      ],
+      "mode": "code"
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "segment_look": "film_day",
+      "target_sec": 3.4,
+      "pathtrace": true,
+      "vo": "Look inside the bar: the grime never gets past the surface.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "dish",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.16,
+                "parts": [
+                  {
+                    "name": "dish",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.07,
+                        0.0
+                      ],
+                      [
+                        0.08,
+                        0.012
+                      ],
+                      [
+                        0.075,
+                        0.014
+                      ],
+                      [
+                        0,
+                        0.006
+                      ]
+                    ],
+                    "material": "glass",
+                    "color": "#dfeaf2"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.9,
+                0.05
+              ],
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.906,
+                0.05
+              ],
+              "role": "hero"
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "pos": [
+                0.1,
+                1.02,
+                0.26
+              ],
+              "look": [
+                0.1,
+                0.925,
+                0.05
+              ]
+            }
+          ],
+          "reveals": [
+            {
+              "type": "xray_reveal",
+              "of": "soap",
+              "u": [
+                0.15,
+                0.8
+              ]
+            }
+          ]
+        }
+      },
+      "mode": "code"
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "segment_look": "film_day",
+      "target_sec": 3.8,
+      "vo": "The real dirt is on your hands, where germs hide inside a thin film of oil.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "person",
+              "type": "adult",
+              "at": [
+                0,
+                0,
+                -0.42
+              ],
+              "h": 1.72,
+              "pose": "carry",
+              "outfit": "casual"
+            },
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "sink",
+              "type": "box",
+              "at": [
+                0.0,
+                0.9,
+                0.08
+              ],
+              "size": [
+                0.5,
+                0.012,
+                0.36
+              ],
+              "material": "steel_brushed",
+              "color": "#aab3bb",
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "attach": {
+                "to": "person",
+                "slot": "hand_r"
+              }
+            }
+          ],
+          "camera": {
+            "move": "hands_ecu",
+            "from": "person",
+            "of": "soap"
+          },
+          "reveals": [
+            {
+              "type": "micro_zoom",
+              "of": "person",
+              "focus": "hand_l",
+              "kit": "skin_to_bacteria",
+              "u": [
+                0.08,
+                0.98
+              ]
+            }
+          ]
+        }
+      },
+      "mode": "code"
+    },
+    {
+      "id": "C06",
+      "beat": "payoff",
+      "segment_look": "night_stage",
+      "transition_in": "zoom_through",
+      "target_sec": 4.0,
+      "vo": "Soap molecules grab oil with one end and water with the other, wrapping germs into tiny balls.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "micelle",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.48,
+                "parts": [
+                  {
+                    "name": "oil",
+                    "k": "sphere",
+                    "r": 0.12,
+                    "material": "plastic_matte",
+                    "color": "#f2c14e"
+                  },
+                  {
+                    "name": "germ",
+                    "k": "cylinder",
+                    "r": 0.028,
+                    "h": 0.11,
+                    "rot": [
+                      0,
+                      0,
+                      60
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#5fae45"
+                  },
+                  {
+                    "name": "heads",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.034
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          0.0277,
+                          0.1933,
+                          0.0431
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0843,
+                          0.18,
+                          -0.0223
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0979,
+                          0.1667,
+                          -0.0514
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0435,
+                          0.1533,
+                          0.1208
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0551,
+                          0.14,
+                          -0.1318
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1405,
+                          0.1267,
+                          0.065
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.157,
+                          0.1133,
+                          0.05
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0862,
+                          0.1,
+                          -0.1502
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0394,
+                          0.0867,
+                          0.1759
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1527,
+                          0.0733,
+                          -0.1064
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1891,
+                          0.06,
+                          -0.0253
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1247,
+                          0.0467,
+                          0.1492
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.009,
+                          0.0333,
+                          -0.197
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.141,
+                          0.02,
+                          0.1405
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1997,
+                          0.0067,
+                          -0.0084
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1529,
+                          -0.0067,
+                          -0.1287
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0257,
+                          -0.02,
+                          0.1973
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1133,
+                          -0.0333,
+                          -0.1614
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1899,
+                          -0.0467,
+                          0.0419
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1651,
+                          -0.06,
+                          0.0956
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0558,
+                          -0.0733,
+                          -0.1775
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0763,
+                          -0.0867,
+                          0.1633
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1601,
+                          -0.1,
+                          -0.0662
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1548,
+                          -0.1133,
+                          -0.0564
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0714,
+                          -0.1267,
+                          0.1373
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.037,
+                          -0.14,
+                          -0.138
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1083,
+                          -0.1533,
+                          0.069
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1089,
+                          -0.1667,
+                          0.0192
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0531,
+                          -0.18,
+                          -0.0692
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0044,
+                          -0.1933,
+                          0.051
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#4fb3ea"
+                  },
+                  {
+                    "name": "tails",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.016
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          0.0205,
+                          0.1431,
+                          0.0319
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0624,
+                          0.1332,
+                          -0.0165
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0724,
+                          0.1233,
+                          -0.038
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0322,
+                          0.1135,
+                          0.0894
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0407,
+                          0.1036,
+                          -0.0975
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1039,
+                          0.0937,
+                          0.0481
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1162,
+                          0.0839,
+                          0.037
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0638,
+                          0.074,
+                          -0.1112
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0292,
+                          0.0641,
+                          0.1301
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.113,
+                          0.0543,
+                          -0.0787
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1399,
+                          0.0444,
+                          -0.0187
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0923,
+                          0.0345,
+                          0.1104
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0066,
+                          0.0247,
+                          -0.1458
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1043,
+                          0.0148,
+                          0.1039
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1478,
+                          0.0049,
+                          -0.0062
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1132,
+                          -0.0049,
+                          -0.0953
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.019,
+                          -0.0148,
+                          0.146
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0839,
+                          -0.0247,
+                          -0.1194
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1405,
+                          -0.0345,
+                          0.031
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1222,
+                          -0.0444,
+                          0.0707
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0413,
+                          -0.0543,
+                          -0.1314
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0565,
+                          -0.0641,
+                          0.1208
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1184,
+                          -0.074,
+                          -0.049
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1146,
+                          -0.0839,
+                          -0.0418
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0529,
+                          -0.0937,
+                          0.1016
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0274,
+                          -0.1036,
+                          -0.1021
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0801,
+                          -0.1135,
+                          0.0511
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0806,
+                          -0.1233,
+                          0.0142
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0393,
+                          -0.1332,
+                          -0.0512
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0033,
+                          -0.1431,
+                          0.0378
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f6e7b5"
+                  }
+                ]
+              },
+              "at": [
+                0,
+                0.9,
+                0
+              ],
+              "keys": [
+                {
+                  "u": 0,
+                  "rot": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "scale": 0.6
+                },
+                {
+                  "u": 1,
+                  "rot": [
+                    0,
+                    160,
+                    12
+                  ],
+                  "scale": 1.0
+                }
+              ]
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "pos": [
+                0,
+                0.95,
+                1.2
+              ],
+              "look": [
+                0,
+                0.9,
+                0
+              ]
+            },
+            {
+              "u": 1,
+              "pos": [
+                0.15,
+                0.95,
+                0.85
+              ],
+              "look": [
+                0,
+                0.9,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "claims": [
+        "K2"
+      ],
+      "mode": "code"
+    },
+    {
+      "id": "C07",
+      "beat": "payoff",
+      "segment_look": "night_stage",
+      "target_sec": 3.4,
+      "vo": "Rinse, and the water carries those balls away, germs and all.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "micelle",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.48,
+                "parts": [
+                  {
+                    "name": "oil",
+                    "k": "sphere",
+                    "r": 0.12,
+                    "material": "plastic_matte",
+                    "color": "#f2c14e"
+                  },
+                  {
+                    "name": "germ",
+                    "k": "cylinder",
+                    "r": 0.028,
+                    "h": 0.11,
+                    "rot": [
+                      0,
+                      0,
+                      60
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#5fae45"
+                  },
+                  {
+                    "name": "heads",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.034
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          -0.0213,
+                          0.1933,
+                          0.0466
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0268,
+                          0.18,
+                          -0.083
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0961,
+                          0.1667,
+                          0.0546
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1252,
+                          0.1533,
+                          0.0286
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0812,
+                          0.14,
+                          -0.1175
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0212,
+                          0.1267,
+                          0.1533
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1269,
+                          0.1133,
+                          -0.1051
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.173,
+                          0.1,
+                          -0.0086
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1267,
+                          0.0867,
+                          0.1282
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.007,
+                          0.0733,
+                          -0.1859
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1235,
+                          0.06,
+                          0.1454
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.193,
+                          0.0467,
+                          -0.0243
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1609,
+                          0.0333,
+                          -0.114
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.042,
+                          0.02,
+                          0.1945
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1008,
+                          0.0067,
+                          -0.1726
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1909,
+                          -0.0067,
+                          0.0591
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1799,
+                          -0.02,
+                          0.085
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0746,
+                          -0.0333,
+                          -0.1826
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0674,
+                          -0.0467,
+                          0.1824
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1696,
+                          -0.06,
+                          -0.0873
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1795,
+                          -0.0733,
+                          -0.049
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0962,
+                          -0.0867,
+                          0.1524
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0308,
+                          -0.1,
+                          -0.1704
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1311,
+                          -0.1133,
+                          0.0998
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1541,
+                          -0.1267,
+                          0.0141
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0961,
+                          -0.14,
+                          -0.1057
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0005,
+                          -0.1533,
+                          0.1284
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.075,
+                          -0.1667,
+                          -0.0812
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0869,
+                          -0.18,
+                          0.0073
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0405,
+                          -0.1933,
+                          0.0313
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#4fb3ea"
+                  },
+                  {
+                    "name": "tails",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.016
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          -0.0158,
+                          0.1431,
+                          0.0345
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0198,
+                          0.1332,
+                          -0.0614
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0711,
+                          0.1233,
+                          0.0404
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0926,
+                          0.1135,
+                          0.0212
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0601,
+                          0.1036,
+                          -0.087
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0157,
+                          0.0937,
+                          0.1135
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0939,
+                          0.0839,
+                          -0.0778
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.128,
+                          0.074,
+                          -0.0064
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0937,
+                          0.0641,
+                          0.0949
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0052,
+                          0.0543,
+                          -0.1376
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0914,
+                          0.0444,
+                          0.1076
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1428,
+                          0.0345,
+                          -0.018
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1191,
+                          0.0247,
+                          -0.0844
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0311,
+                          0.0148,
+                          0.1439
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0746,
+                          0.0049,
+                          -0.1277
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1413,
+                          -0.0049,
+                          0.0438
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1332,
+                          -0.0148,
+                          0.0629
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0552,
+                          -0.0247,
+                          -0.1351
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0499,
+                          -0.0345,
+                          0.135
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1255,
+                          -0.0444,
+                          -0.0646
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1328,
+                          -0.0543,
+                          -0.0362
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0712,
+                          -0.0641,
+                          0.1128
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0228,
+                          -0.074,
+                          -0.1261
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.097,
+                          -0.0839,
+                          0.0738
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1141,
+                          -0.0937,
+                          0.0104
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0711,
+                          -0.1036,
+                          -0.0782
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0003,
+                          -0.1135,
+                          0.095
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0555,
+                          -0.1233,
+                          -0.0601
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0643,
+                          -0.1332,
+                          0.0054
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.03,
+                          -0.1431,
+                          0.0232
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f6e7b5"
+                  }
+                ]
+              },
+              "at": [
+                0,
+                0.9,
+                0
+              ],
+              "keys": [
+                {
+                  "u": 0,
+                  "at": [
+                    -0.1,
+                    0.9,
+                    0
+                  ]
+                },
+                {
+                  "u": 1,
+                  "at": [
+                    0.75,
+                    0.85,
+                    0
+                  ],
+                  "ease": "easeIn"
+                }
+              ]
+            },
+            {
+              "id": "micelle_b",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.48,
+                "parts": [
+                  {
+                    "name": "oil",
+                    "k": "sphere",
+                    "r": 0.12,
+                    "material": "plastic_matte",
+                    "color": "#f2c14e"
+                  },
+                  {
+                    "name": "germ",
+                    "k": "cylinder",
+                    "r": 0.028,
+                    "h": 0.11,
+                    "rot": [
+                      0,
+                      0,
+                      60
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#5fae45"
+                  },
+                  {
+                    "name": "heads",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.034
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          -0.0507,
+                          0.1933,
+                          0.0072
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0553,
+                          0.18,
+                          -0.0674
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.006,
+                          0.1667,
+                          0.1104
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0917,
+                          0.1533,
+                          -0.0899
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1427,
+                          0.14,
+                          0.0048
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1176,
+                          0.1267,
+                          0.1007
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0199,
+                          0.1133,
+                          -0.1636
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1007,
+                          0.1,
+                          0.1409
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1763,
+                          0.0867,
+                          -0.0373
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1603,
+                          0.0733,
+                          -0.0946
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0557,
+                          0.06,
+                          0.1825
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0838,
+                          0.0467,
+                          -0.1755
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1829,
+                          0.0333,
+                          0.0738
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1864,
+                          0.02,
+                          0.0697
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0907,
+                          0.0067,
+                          -0.1781
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0534,
+                          -0.0067,
+                          0.1926
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1687,
+                          -0.02,
+                          -0.1055
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1939,
+                          -0.0333,
+                          -0.0359
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1171,
+                          -0.0467,
+                          0.1553
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0182,
+                          -0.06,
+                          -0.1899
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1382,
+                          -0.0733,
+                          0.1246
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1802,
+                          -0.0867,
+                          0.0014
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1268,
+                          -0.1,
+                          -0.118
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0131,
+                          -0.1133,
+                          0.1643
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0951,
+                          -0.1267,
+                          -0.1221
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1408,
+                          -0.14,
+                          0.0238
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1078,
+                          -0.1533,
+                          0.0698
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0279,
+                          -0.1667,
+                          -0.107
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0408,
+                          -0.18,
+                          0.077
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0482,
+                          -0.1933,
+                          -0.0172
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#4fb3ea"
+                  },
+                  {
+                    "name": "tails",
+                    "k": "pattern",
+                    "unit": {
+                      "k": "sphere",
+                      "r": 0.016
+                    },
+                    "transforms": [
+                      {
+                        "pos": [
+                          -0.0375,
+                          0.1431,
+                          0.0053
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0409,
+                          0.1332,
+                          -0.0499
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0044,
+                          0.1233,
+                          0.0817
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0679,
+                          0.1135,
+                          -0.0665
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1056,
+                          0.1036,
+                          0.0035
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.087,
+                          0.0937,
+                          0.0745
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0147,
+                          0.0839,
+                          -0.1211
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0745,
+                          0.074,
+                          0.1043
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1305,
+                          0.0641,
+                          -0.0276
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1186,
+                          0.0543,
+                          -0.07
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0412,
+                          0.0444,
+                          0.135
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.062,
+                          0.0345,
+                          -0.1299
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1353,
+                          0.0247,
+                          0.0546
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1379,
+                          0.0148,
+                          0.0516
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0671,
+                          0.0049,
+                          -0.1318
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0395,
+                          -0.0049,
+                          0.1425
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1249,
+                          -0.0148,
+                          -0.0781
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1435,
+                          -0.0247,
+                          -0.0265
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0867,
+                          -0.0345,
+                          0.1149
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0134,
+                          -0.0444,
+                          -0.1405
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1023,
+                          -0.0543,
+                          0.0922
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.1334,
+                          -0.0641,
+                          0.001
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0938,
+                          -0.074,
+                          -0.0873
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0097,
+                          -0.0839,
+                          0.1216
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0704,
+                          -0.0937,
+                          -0.0903
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.1042,
+                          -0.1036,
+                          0.0176
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0798,
+                          -0.1135,
+                          0.0516
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0206,
+                          -0.1233,
+                          -0.0792
+                        ]
+                      },
+                      {
+                        "pos": [
+                          0.0302,
+                          -0.1332,
+                          0.057
+                        ]
+                      },
+                      {
+                        "pos": [
+                          -0.0357,
+                          -0.1431,
+                          -0.0127
+                        ]
+                      }
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f6e7b5"
+                  }
+                ]
+              },
+              "at": [
+                -0.6,
+                1.2,
+                -0.3
+              ],
+              "keys": [
+                {
+                  "u": 0,
+                  "at": [
+                    -0.5,
+                    1.2,
+                    -0.3
+                  ],
+                  "scale": 0.7
+                },
+                {
+                  "u": 1,
+                  "at": [
+                    0.6,
+                    1.12,
+                    -0.3
+                  ],
+                  "scale": 0.7,
+                  "ease": "easeIn"
+                }
+              ]
+            }
+          ],
+          "camera": [
+            {
+              "u": 0,
+              "pos": [
+                0.2,
+                0.98,
+                1.5
+              ],
+              "look": [
+                0.2,
+                0.95,
+                0
+              ]
+            }
+          ]
+        }
+      },
+      "claims": [
+        "K2"
+      ],
+      "mode": "code"
+    },
+    {
+      "id": "C08",
+      "beat": "payoff",
+      "segment_look": "film_day",
+      "target_sec": 2.8,
+      "vo": "So the crusty bar rinses itself clean every single time.",
+      "code": {
+        "engine": "three",
+        "scene": "stage",
+        "params": {
+          "set": "black",
+          "props": [
+            {
+              "id": "counter",
+              "type": "box",
+              "at": [
+                0,
+                0,
+                0.05
+              ],
+              "size": [
+                1.6,
+                0.9,
+                0.6
+              ],
+              "material": "plastic_matte",
+              "color": "#cfc6b8",
+              "frame": false
+            },
+            {
+              "id": "dish",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.16,
+                "parts": [
+                  {
+                    "name": "dish",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.07,
+                        0.0
+                      ],
+                      [
+                        0.08,
+                        0.012
+                      ],
+                      [
+                        0.075,
+                        0.014
+                      ],
+                      [
+                        0,
+                        0.006
+                      ]
+                    ],
+                    "material": "glass",
+                    "color": "#dfeaf2"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.9,
+                0.05
+              ],
+              "frame": false
+            },
+            {
+              "id": "soap",
+              "type": "recipe",
+              "recipe": {
+                "size_m": 0.1,
+                "parts": [
+                  {
+                    "name": "bar",
+                    "k": "lathe",
+                    "profile": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        0.042,
+                        0.002
+                      ],
+                      [
+                        0.05,
+                        0.012
+                      ],
+                      [
+                        0.047,
+                        0.024
+                      ],
+                      [
+                        0.03,
+                        0.03
+                      ],
+                      [
+                        0,
+                        0.031
+                      ]
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ece3d2"
+                  }
+                ],
+                "parts_inside": [
+                  {
+                    "name": "core",
+                    "k": "sphere",
+                    "r": 0.026,
+                    "at": [
+                      0,
+                      0.016,
+                      0
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#f4efe2"
+                  },
+                  {
+                    "name": "fat_a",
+                    "k": "sphere",
+                    "r": 0.007,
+                    "at": [
+                      0.018,
+                      0.015,
+                      0.01
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  },
+                  {
+                    "name": "fat_b",
+                    "k": "sphere",
+                    "r": 0.006,
+                    "at": [
+                      -0.016,
+                      0.017,
+                      -0.008
+                    ],
+                    "material": "plastic_matte",
+                    "color": "#ffe7a3"
+                  }
+                ]
+              },
+              "at": [
+                0.1,
+                0.906,
+                0.05
+              ],
+              "role": "hero"
+            }
+          ],
+          "camera": {
+            "move": "push_in",
+            "of": "soap"
+          },
+          "decals": [
+            {
+              "kind": "wet",
+              "of": "soap",
+              "u0": 0.0,
+              "u1": 0.6,
+              "spread_from": 0.1,
+              "spread_to": 0.6
+            }
+          ]
+        }
+      },
+      "claims": [
+        "K1"
+      ],
+      "mode": "code"
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "target_sec": 3.0,
+      "vo": "Would you still use the crusty bar?",
+      "code": {
+        "engine": "html",
+        "scene": "fork",
+        "params": {
+          "a": "Yes, it rinses clean",
+          "b": "No, toss it"
+        }
+      },
+      "mode": "code"
+    }
+  ]
+}

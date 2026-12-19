@@ -1,0 +1,1727 @@
+{
+  "_doc": "Vòng 2 tuần 27 (story_film, S4 — reviewer: 'bối cảnh thưa, xung quanh trống', 'lab đạp xe không phải phòng gym', 'cưỡi ngựa trong sân vận động'). Bày biện nơi chốn bằng mô hình CC0 có sẵn (config/assets3d.json): vidlib/plan/story_film.py chọn biến thể theo params.dress, rồi theo chữ trong params.place (keywords), rồi theo set mặc định; thêm các prop `model:` với frame:false (không làm to set, không thành chủ thể), role 'dressing'. Toạ độ: [x, y, z] mét quanh tâm vùng đặt prop; y cộng BASE của set (tabletop: mặt bàn y = 0, sàn y = -0.76). `repeat`: lặp dọc trục x trên cả quãng đường nhân vật đi (travel) — cảnh dài ra theo người chạy, không chỉ ở giữa. `h` bỏ trống = chiều cao thật trong kho mô hình. Thêm nơi chốn = thêm dữ liệu ở đây, không sửa code.",
+  "defaults_by_set": {
+    "tabletop": "home_desk",
+    "street": "city_park_path",
+    "track": "track_side",
+    "gym": "exercise_lab",
+    "bedroom": "living_room"
+  },
+  "keywords": [
+    [
+      "dining|dinner table|dining room",
+      "dining_room"
+    ],
+    [
+      "riverside|river trail|trail|countryside|morning run",
+      "riverside_trail"
+    ],
+    [
+      "kitchen|sink|stove|microwave|lasagna|dishes",
+      "home_kitchen"
+    ],
+    [
+      "arena|riding|horse|stable|paddock",
+      "riding_arena"
+    ],
+    [
+      "exercise lab|physiology|ergometer|vo2|sports lab|test lab",
+      "exercise_lab"
+    ],
+    [
+      "clinic|doctor|exam room|hospital",
+      "clinic_room"
+    ],
+    [
+      "neuro|brain lab|scanner|psychology lab",
+      "neuro_lab"
+    ],
+    [
+      "lab|laboratory|research|study room",
+      "research_bench"
+    ],
+    [
+      "living room|sofa|couch|lounge",
+      "living_room"
+    ],
+    [
+      "park|path|street|sidewalk|road|city",
+      "city_park_path"
+    ],
+    [
+      "track|stadium|running lane",
+      "track_side"
+    ],
+    [
+      "desk|office|study|bedroom desk|workspace|gaming",
+      "home_desk"
+    ]
+  ],
+  "variants": {
+    "home_kitchen": {
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.15,
+        "wall_h": 2.6,
+        "floor": true,
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:kitchencounter-straight-a",
+          "at": [
+            -1.35,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:kitchencounter-sink",
+          "at": [
+            -0.55,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:stove-multi",
+          "at": [
+            0.3,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:kitchencounter-straight-a",
+          "at": [
+            1.1,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:fridge-a",
+          "at": [
+            1.95,
+            -0.76,
+            -1.25
+          ]
+        },
+        {
+          "type": "model:pot-a-stew",
+          "h": 0.2,
+          "at": [
+            0.18,
+            0.2,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:pan-a",
+          "h": 0.08,
+          "at": [
+            0.48,
+            0.2,
+            -1.28
+          ]
+        },
+        {
+          "type": "model:jar-a-large",
+          "h": 0.24,
+          "at": [
+            -1.5,
+            0.2,
+            -1.38
+          ]
+        },
+        {
+          "type": "model:jar-b-medium",
+          "h": 0.18,
+          "at": [
+            -1.3,
+            0.2,
+            -1.4
+          ]
+        },
+        {
+          "type": "model:dishrack-plates",
+          "h": 0.25,
+          "at": [
+            1.05,
+            0.2,
+            -1.35
+          ]
+        },
+        {
+          "type": "model:papertowel",
+          "h": 0.26,
+          "at": [
+            -0.85,
+            0.0,
+            -0.32
+          ]
+        },
+        {
+          "type": "model:cuttingboard",
+          "h": 0.03,
+          "at": [
+            0.72,
+            0.0,
+            -0.22
+          ],
+          "rot": [
+            0,
+            12,
+            0
+          ]
+        },
+        {
+          "type": "model:tomato",
+          "h": 0.07,
+          "at": [
+            0.66,
+            0.03,
+            -0.18
+          ]
+        },
+        {
+          "type": "model:onion",
+          "h": 0.08,
+          "at": [
+            0.82,
+            0.03,
+            -0.26
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.35,
+          "at": [
+            -1.85,
+            -0.76,
+            -1.0
+          ]
+        },
+        {
+          "type": "model:lamp-table",
+          "h": 0.45,
+          "at": [
+            1.45,
+            0.2,
+            -1.4
+          ]
+        }
+      ]
+    },
+    "home_desk": {
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.0,
+        "wall_h": 2.6,
+        "floor": true,
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:lamp-table",
+          "h": 0.5,
+          "at": [
+            -0.78,
+            0.0,
+            -0.32
+          ]
+        },
+        {
+          "type": "model:book-set",
+          "h": 0.22,
+          "at": [
+            0.82,
+            0.0,
+            -0.34
+          ]
+        },
+        {
+          "type": "model:mug-full",
+          "h": 0.1,
+          "at": [
+            0.55,
+            0.0,
+            -0.12
+          ]
+        },
+        {
+          "type": "model:alarm-clock",
+          "h": 0.1,
+          "at": [
+            -0.5,
+            0.0,
+            -0.36
+          ]
+        },
+        {
+          "type": "model:pictureframe-standing-a",
+          "h": 0.2,
+          "at": [
+            -0.3,
+            0.0,
+            -0.4
+          ],
+          "rot": [
+            0,
+            10,
+            0
+          ]
+        },
+        {
+          "type": "model:cactus-small-a",
+          "h": 0.14,
+          "at": [
+            0.3,
+            0.0,
+            -0.42
+          ]
+        },
+        {
+          "type": "model:binder-notebook",
+          "h": 0.04,
+          "at": [
+            0.7,
+            0.0,
+            0.05
+          ],
+          "rot": [
+            0,
+            -14,
+            0
+          ]
+        },
+        {
+          "type": "model:shelf-b-large-decorated",
+          "at": [
+            -1.35,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:cabinet-medium-decorated",
+          "at": [
+            1.35,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            2.0,
+            -0.76,
+            -0.9
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.8,
+          "at": [
+            -2.0,
+            -0.76,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:pictureframe-large-a",
+          "h": 0.6,
+          "at": [
+            0.2,
+            0.75,
+            -1.2
+          ]
+        },
+        {
+          "type": "model:chair-b-furniture",
+          "at": [
+            0.9,
+            -0.76,
+            -0.8
+          ],
+          "rot": [
+            0,
+            180,
+            0
+          ]
+        },
+        {
+          "type": "model:rug-rectangle-stripes-a",
+          "h": 0.02,
+          "at": [
+            0.0,
+            -0.76,
+            0.3
+          ]
+        }
+      ]
+    },
+    "research_bench": {
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.0,
+        "wall_h": 2.6,
+        "floor": true,
+        "colors": {
+          "wall": "#d6dbe0",
+          "wood": "#c9ccd1"
+        },
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:vintage-microscope",
+          "h": 0.38,
+          "at": [
+            -0.78,
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "type": "model:retro-multimeter",
+          "h": 0.12,
+          "at": [
+            0.78,
+            0.0,
+            -0.3
+          ],
+          "rot": [
+            0,
+            -20,
+            0
+          ]
+        },
+        {
+          "type": "model:clipboard",
+          "h": 0.03,
+          "at": [
+            0.55,
+            0.0,
+            0.05
+          ],
+          "rot": [
+            0,
+            18,
+            0
+          ]
+        },
+        {
+          "type": "model:jar-b-small",
+          "h": 0.12,
+          "at": [
+            -0.45,
+            0.0,
+            -0.4
+          ]
+        },
+        {
+          "type": "model:jar-c-small",
+          "h": 0.1,
+          "at": [
+            -0.32,
+            0.0,
+            -0.42
+          ]
+        },
+        {
+          "type": "model:binder-notebook",
+          "h": 0.05,
+          "at": [
+            0.3,
+            0.0,
+            -0.42
+          ]
+        },
+        {
+          "type": "model:television",
+          "h": 0.45,
+          "at": [
+            0.0,
+            0.0,
+            -0.5
+          ]
+        },
+        {
+          "type": "model:shelf-a-big",
+          "at": [
+            -1.4,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:cabinet-medium",
+          "at": [
+            1.4,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.7,
+          "at": [
+            2.05,
+            -0.76,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            -2.05,
+            -0.76,
+            -0.9
+          ]
+        },
+        {
+          "type": "model:chair-stool-furniture",
+          "at": [
+            0.6,
+            -0.76,
+            0.8
+          ]
+        }
+      ]
+    },
+    "clinic_room": {
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.1,
+        "wall_h": 2.6,
+        "floor": true,
+        "colors": {
+          "wall": "#dfe6e8",
+          "wood": "#e8ecee"
+        },
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:bed-single-a",
+          "at": [
+            -1.6,
+            -0.76,
+            -1.0
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ]
+        },
+        {
+          "type": "model:cabinet-medium",
+          "at": [
+            1.35,
+            -0.76,
+            -1.25
+          ]
+        },
+        {
+          "type": "model:clipboard",
+          "h": 0.03,
+          "at": [
+            0.6,
+            0.0,
+            0.0
+          ],
+          "rot": [
+            0,
+            15,
+            0
+          ]
+        },
+        {
+          "type": "model:jar-a-small",
+          "h": 0.12,
+          "at": [
+            -0.7,
+            0.0,
+            -0.35
+          ]
+        },
+        {
+          "type": "model:jar-d-small",
+          "h": 0.1,
+          "at": [
+            -0.55,
+            0.0,
+            -0.4
+          ]
+        },
+        {
+          "type": "model:digital-wrist-watch",
+          "h": 0.03,
+          "at": [
+            0.75,
+            0.0,
+            -0.3
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.8,
+          "at": [
+            2.0,
+            -0.76,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:chair-a-furniture",
+          "at": [
+            0.55,
+            -0.76,
+            -0.72
+          ],
+          "rot": [
+            0,
+            200,
+            0
+          ]
+        },
+        {
+          "type": "model:pictureframe-medium",
+          "h": 0.4,
+          "at": [
+            0.0,
+            0.8,
+            -1.25
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            -2.1,
+            -0.76,
+            -0.5
+          ]
+        },
+        {
+          "type": "model:binder-notebook",
+          "h": 0.05,
+          "at": [
+            0.35,
+            0.0,
+            -0.42
+          ]
+        }
+      ]
+    },
+    "neuro_lab": {
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.0,
+        "wall_h": 2.6,
+        "floor": true,
+        "colors": {
+          "wall": "#cfd6de"
+        },
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:television",
+          "h": 0.5,
+          "at": [
+            -0.55,
+            0.0,
+            -0.45
+          ],
+          "rot": [
+            0,
+            12,
+            0
+          ]
+        },
+        {
+          "type": "model:television",
+          "h": 0.5,
+          "at": [
+            0.55,
+            0.0,
+            -0.45
+          ],
+          "rot": [
+            0,
+            -12,
+            0
+          ]
+        },
+        {
+          "type": "model:classic-laptop",
+          "h": 0.2,
+          "at": [
+            0.0,
+            0.0,
+            -0.25
+          ]
+        },
+        {
+          "type": "model:clipboard",
+          "h": 0.03,
+          "at": [
+            0.8,
+            0.0,
+            0.05
+          ]
+        },
+        {
+          "type": "model:retro-multimeter",
+          "h": 0.12,
+          "at": [
+            -0.85,
+            0.0,
+            -0.2
+          ]
+        },
+        {
+          "type": "model:robot",
+          "h": 0.55,
+          "at": [
+            -1.25,
+            -0.76,
+            -0.6
+          ],
+          "anim": false
+        },
+        {
+          "type": "model:shelf-a-big",
+          "at": [
+            1.4,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:cabinet-medium",
+          "at": [
+            -1.4,
+            -0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.7,
+          "at": [
+            2.05,
+            -0.76,
+            -0.7
+          ]
+        },
+        {
+          "type": "model:chair-stool-furniture",
+          "at": [
+            -1.3,
+            -0.76,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            -2.1,
+            -0.76,
+            -0.6
+          ]
+        },
+        {
+          "type": "model:binder-notebook",
+          "h": 0.05,
+          "at": [
+            0.3,
+            0.0,
+            0.05
+          ]
+        }
+      ]
+    },
+    "living_room": {
+      "set": "bedroom",
+      "set_opts": {
+        "d": 6.0,
+        "at": [
+          0.0,
+          1.4
+        ],
+        "colors": {
+          "wall": "#7a6656"
+        }
+      },
+      "items": [
+        {
+          "type": "model:couch-pillows",
+          "at": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "type": "model:table-low",
+          "at": [
+            -1.25,
+            0.0,
+            -0.6
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            -1.6,
+            0.0,
+            -1.1
+          ]
+        },
+        {
+          "type": "model:armchair-pillows",
+          "at": [
+            1.75,
+            0.0,
+            -0.4
+          ],
+          "rot": [
+            0,
+            -60,
+            0
+          ]
+        },
+        {
+          "type": "model:shelf-b-large-decorated",
+          "at": [
+            -2.3,
+            0.0,
+            -1.2
+          ]
+        },
+        {
+          "type": "model:television",
+          "h": 0.55,
+          "at": [
+            2.3,
+            0.55,
+            -1.2
+          ],
+          "rot": [
+            0,
+            -30,
+            0
+          ]
+        },
+        {
+          "type": "model:cabinet-small-decorated",
+          "at": [
+            2.3,
+            0.0,
+            -1.2
+          ],
+          "rot": [
+            0,
+            -30,
+            0
+          ]
+        },
+        {
+          "type": "model:rug-oval-a",
+          "h": 0.02,
+          "at": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.9,
+          "at": [
+            -1.0,
+            0.0,
+            -1.35
+          ]
+        },
+        {
+          "type": "model:pictureframe-large-b",
+          "h": 0.6,
+          "at": [
+            0.0,
+            1.6,
+            -1.55
+          ]
+        },
+        {
+          "type": "model:mug-full",
+          "h": 0.1,
+          "at": [
+            -1.1,
+            0.42,
+            -0.6
+          ]
+        },
+        {
+          "type": "model:book-single",
+          "h": 0.04,
+          "at": [
+            -1.4,
+            0.42,
+            -0.55
+          ],
+          "rot": [
+            0,
+            25,
+            0
+          ]
+        }
+      ]
+    },
+    "exercise_lab": {
+      "set": "gym",
+      "set_opts": {
+        "equipment": false,
+        "colors": {
+          "wall": "#d4d9de",
+          "rubber": "#3a4048"
+        },
+        "d": 6.0,
+        "at": [
+          0.0,
+          1.4
+        ]
+      },
+      "items": [
+        {
+          "type": "model:table-medium",
+          "at": [
+            1.05,
+            0.0,
+            -1.1
+          ]
+        },
+        {
+          "type": "model:television",
+          "h": 0.5,
+          "at": [
+            0.96,
+            0.76,
+            -1.15
+          ],
+          "rot": [
+            0,
+            -15,
+            0
+          ]
+        },
+        {
+          "type": "model:classic-laptop",
+          "h": 0.2,
+          "at": [
+            1.24,
+            0.76,
+            -1.0
+          ],
+          "rot": [
+            0,
+            -25,
+            0
+          ]
+        },
+        {
+          "type": "model:clipboard",
+          "h": 0.03,
+          "at": [
+            0.81,
+            0.76,
+            -0.95
+          ]
+        },
+        {
+          "type": "model:retro-multimeter",
+          "h": 0.12,
+          "at": [
+            1.4,
+            0.76,
+            -1.2
+          ]
+        },
+        {
+          "type": "model:cabinet-medium",
+          "at": [
+            -1.24,
+            0.0,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:shelf-a-big",
+          "at": [
+            -0.68,
+            0.0,
+            -1.35
+          ]
+        },
+        {
+          "type": "model:chair-stool-furniture",
+          "at": [
+            1.55,
+            0.0,
+            -0.95
+          ]
+        },
+        {
+          "type": "model:potted-plant",
+          "h": 0.9,
+          "at": [
+            1.61,
+            0.0,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:lamp-standing",
+          "at": [
+            -1.67,
+            0.0,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:digital-wrist-watch",
+          "h": 0.03,
+          "at": [
+            0.62,
+            0.76,
+            -1.15
+          ]
+        },
+        {
+          "type": "model:jug",
+          "h": 0.25,
+          "at": [
+            -1.24,
+            1.0,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:pictureframe-large-a",
+          "h": 0.7,
+          "at": [
+            0.0,
+            1.7,
+            -1.55
+          ]
+        }
+      ]
+    },
+    "city_park_path": {
+      "set": "street",
+      "set_opts": {
+        "buildings": 0,
+        "lamp": false,
+        "trees": false,
+        "front": 5.0
+      },
+      "items": [
+        {
+          "type": "model:trees-b-large",
+          "at": [
+            0.0,
+            0.0,
+            -6.0
+          ],
+          "repeat": 4.2,
+          "jitter": 0.8,
+          "h": 3.4
+        },
+        {
+          "type": "model:bush",
+          "at": [
+            1.3,
+            0.0,
+            -1.85
+          ],
+          "repeat": 2.6,
+          "jitter": 0.5,
+          "h": 0.8,
+          "colors": "keep"
+        },
+        {
+          "type": "model:streetlight",
+          "at": [
+            2.0,
+            0.0,
+            -1.75
+          ],
+          "repeat": 8.0
+        },
+        {
+          "type": "model:bench",
+          "at": [
+            -1.6,
+            0.0,
+            -1.9
+          ],
+          "repeat": 8.0,
+          "colors": "keep"
+        },
+        {
+          "type": "model:trash-a",
+          "at": [
+            -0.6,
+            0.0,
+            -1.9
+          ],
+          "repeat": 16.0,
+          "colors": "keep"
+        },
+        {
+          "type": "model:building-a",
+          "at": [
+            0.0,
+            0.0,
+            -11.0
+          ],
+          "repeat": 6.5,
+          "jitter": 1.0,
+          "cycle": [
+            "model:building-a",
+            "model:building-c",
+            "model:building-e",
+            "model:building-g"
+          ]
+        },
+        {
+          "type": "model:car-sedan",
+          "at": [
+            3.0,
+            0.0,
+            -5.5
+          ],
+          "repeat": 14.0,
+          "rot": [
+            0,
+            90,
+            0
+          ],
+          "cycle": [
+            "model:car-sedan",
+            "model:car-hatchback",
+            "model:car-taxi"
+          ]
+        },
+        {
+          "type": "model:firehydrant",
+          "at": [
+            4.2,
+            0.0,
+            -1.9
+          ],
+          "repeat": 16.0,
+          "colors": "keep"
+        }
+      ]
+    },
+    "track_side": {
+      "set": "track",
+      "set_opts": {
+        "cones": true,
+        "front": 5.0
+      },
+      "items": [
+        {
+          "type": "model:trees-a-large",
+          "at": [
+            0.0,
+            0.0,
+            -5.2
+          ],
+          "repeat": 3.6,
+          "jitter": 0.7
+        },
+        {
+          "type": "model:streetlight",
+          "at": [
+            1.5,
+            0.0,
+            -3.4
+          ],
+          "repeat": 9.0,
+          "h": 6.0
+        },
+        {
+          "type": "model:bench",
+          "at": [
+            -1.2,
+            0.0,
+            -2.9
+          ],
+          "repeat": 7.0
+        },
+        {
+          "type": "model:bush",
+          "at": [
+            0.6,
+            0.0,
+            -3.6
+          ],
+          "repeat": 2.4,
+          "jitter": 0.5
+        },
+        {
+          "type": "model:trash-b",
+          "at": [
+            3.2,
+            0.0,
+            -2.9
+          ],
+          "repeat": 14.0
+        },
+        {
+          "type": "model:banner",
+          "h": 1.6,
+          "at": [
+            -3.0,
+            0.0,
+            -3.9
+          ],
+          "repeat": 12.0
+        }
+      ]
+    },
+    "riding_arena": {
+      "set": "track",
+      "set_opts": {
+        "finish": false,
+        "cones": false,
+        "lanes": 2,
+        "colors": {
+          "tartan": "#b08f62",
+          "track_line": "#bda27a",
+          "infield": "#5d7a3c",
+          "stadium_base": "#2b2520"
+        },
+        "front": 5.0
+      },
+      "items": [
+        {
+          "type": "model:fence",
+          "at": [
+            0.0,
+            0.0,
+            -1.55
+          ],
+          "repeat": 1.9
+        },
+        {
+          "type": "model:trees-b-medium",
+          "at": [
+            0.0,
+            0.0,
+            -7.5
+          ],
+          "repeat": 4.5,
+          "jitter": 0.8
+        },
+        {
+          "type": "model:barrel",
+          "at": [
+            2.2,
+            0.0,
+            -2.2
+          ],
+          "repeat": 9.0
+        },
+        {
+          "type": "model:sack",
+          "at": [
+            -2.6,
+            0.0,
+            -2.3
+          ],
+          "repeat": 9.0
+        },
+        {
+          "type": "model:lantern-standing",
+          "at": [
+            0.8,
+            0.0,
+            -2.0
+          ],
+          "repeat": 6.0
+        },
+        {
+          "type": "model:tent",
+          "h": 2.4,
+          "at": [
+            -4.5,
+            0.0,
+            -6.5
+          ],
+          "repeat": 18.0
+        },
+        {
+          "type": "model:wheelbarrow",
+          "at": [
+            4.0,
+            0.0,
+            -2.6
+          ],
+          "repeat": 18.0
+        },
+        {
+          "type": "model:home-b",
+          "h": 4.0,
+          "at": [
+            7.0,
+            0.0,
+            -8.0
+          ],
+          "repeat": 20.0
+        },
+        {
+          "type": "model:bucket-water",
+          "at": [
+            -1.1,
+            0.0,
+            -1.8
+          ],
+          "repeat": 9.0,
+          "h": 0.35
+        },
+        {
+          "type": "model:crate-a-big",
+          "at": [
+            3.4,
+            0.0,
+            -2.4
+          ],
+          "repeat": 12.0,
+          "h": 0.6
+        },
+        {
+          "type": "model:barrel",
+          "at": [
+            3.9,
+            0.0,
+            -2.2
+          ],
+          "repeat": 12.0,
+          "h": 0.6
+        },
+        {
+          "type": "model:fence-gate",
+          "at": [
+            -3.0,
+            0.0,
+            -1.75
+          ],
+          "repeat": 15.0,
+          "h": 1.0
+        },
+        {
+          "type": "model:grass",
+          "at": [
+            0.7,
+            0.0,
+            -2.2
+          ],
+          "repeat": 2.4,
+          "jitter": 0.6,
+          "h": 0.3
+        },
+        {
+          "type": "model:hills-a-trees",
+          "at": [
+            0.0,
+            0.0,
+            -18.0
+          ],
+          "repeat": 13.0,
+          "h": 4.0
+        },
+        {
+          "type": "model:cloud",
+          "at": [
+            2.0,
+            7.0,
+            -20.0
+          ],
+          "repeat": 11.0,
+          "jitter": 1.4,
+          "h": 1.6
+        }
+      ],
+      "_doc": " Vòng 3 (18/12): thêm xô nước, thùng gỗ, cổng rào, cỏ, đồi + mây xa (bối cảnh dày hơn)."
+    },
+    "riverside_trail": {
+      "_doc": "Đường mòn ven sông buổi sáng (vòng 2 tuần 27) — khác hẳn city_park_path để hai video chạy bộ cùng tuần không lặp khung. Vòng 3 (18/12): reviewer 'background tôi cần chi tiết hơn, nhiều object hơn' → thêm đèn lối đi, hoa, cỏ, cây tầng giữa, đá, cây nước, thùng, giếng, núi + mây + cối xay gió xa (3 lớp gần–giữa–xa).",
+      "set": "street",
+      "set_opts": {
+        "buildings": 0,
+        "lamp": false,
+        "trees": false,
+        "colors": {
+          "asphalt": "#a88a62",
+          "road_line": "#a88a62",
+          "curb": "#7f9a58"
+        },
+        "front": 5.0
+      },
+      "items": [
+        {
+          "type": "model:fence-wood-straight",
+          "at": [
+            0.0,
+            0.0,
+            -1.7
+          ],
+          "repeat": 2.0,
+          "h": 0.75
+        },
+        {
+          "type": "model:tree-pine-yellow-large",
+          "at": [
+            0.0,
+            0.0,
+            -5.5
+          ],
+          "repeat": 4.6,
+          "jitter": 0.9,
+          "h": 3.6
+        },
+        {
+          "type": "model:tree-single-b",
+          "at": [
+            1.8,
+            0.0,
+            -3.2
+          ],
+          "repeat": 7.0,
+          "jitter": 0.6,
+          "h": 2.4
+        },
+        {
+          "type": "model:rock-single-a",
+          "at": [
+            -1.4,
+            0.0,
+            -1.9
+          ],
+          "repeat": 5.5,
+          "jitter": 0.5,
+          "h": 0.35
+        },
+        {
+          "type": "model:grass-small",
+          "at": [
+            0.6,
+            0.0,
+            -1.75
+          ],
+          "repeat": 1.7,
+          "jitter": 0.4,
+          "h": 0.25
+        },
+        {
+          "type": "model:bench",
+          "at": [
+            3.2,
+            0.0,
+            -2.0
+          ],
+          "repeat": 11.0
+        },
+        {
+          "type": "model:bridge-a",
+          "at": [
+            -6.0,
+            0.0,
+            -6.5
+          ],
+          "repeat": 26.0,
+          "h": 1.6
+        },
+        {
+          "type": "model:watermill",
+          "at": [
+            9.0,
+            0.0,
+            -9.0
+          ],
+          "repeat": 30.0,
+          "h": 3.5
+        },
+        {
+          "type": "model:hills-b-trees",
+          "at": [
+            0.0,
+            0.0,
+            -16.0
+          ],
+          "repeat": 14.0,
+          "h": 4.0
+        },
+        {
+          "type": "model:post-lantern",
+          "at": [
+            1.0,
+            0.0,
+            -1.55
+          ],
+          "repeat": 5.2,
+          "jitter": 0.3,
+          "h": 1.5
+        },
+        {
+          "type": "model:flower-empodium",
+          "at": [
+            -0.4,
+            0.0,
+            -1.6
+          ],
+          "repeat": 1.9,
+          "jitter": 0.5,
+          "h": 0.3
+        },
+        {
+          "type": "model:grass",
+          "at": [
+            0.2,
+            0.0,
+            -2.4
+          ],
+          "repeat": 2.2,
+          "jitter": 0.6,
+          "h": 0.3
+        },
+        {
+          "type": "model:trees-a-medium",
+          "at": [
+            2.6,
+            0.0,
+            -4.2
+          ],
+          "repeat": 5.8,
+          "jitter": 0.7,
+          "h": 2.6
+        },
+        {
+          "type": "model:tree-pine-orange-medium",
+          "at": [
+            -2.2,
+            0.0,
+            -3.8
+          ],
+          "repeat": 6.4,
+          "jitter": 0.7,
+          "h": 2.2
+        },
+        {
+          "type": "model:rock-single-c",
+          "at": [
+            2.3,
+            0.0,
+            -2.2
+          ],
+          "repeat": 6.8,
+          "jitter": 0.5,
+          "h": 0.28
+        },
+        {
+          "type": "model:waterplant-a",
+          "at": [
+            -0.9,
+            0.0,
+            -2.6
+          ],
+          "repeat": 4.4,
+          "jitter": 0.5,
+          "h": 0.45
+        },
+        {
+          "type": "model:barrel",
+          "at": [
+            4.6,
+            0.0,
+            -2.3
+          ],
+          "repeat": 13.0,
+          "h": 0.55
+        },
+        {
+          "type": "model:well",
+          "at": [
+            -4.0,
+            0.0,
+            -4.6
+          ],
+          "repeat": 21.0,
+          "h": 1.5
+        },
+        {
+          "type": "model:mountain-b-grass-trees",
+          "at": [
+            4.0,
+            0.0,
+            -24.0
+          ],
+          "repeat": 18.0,
+          "h": 9.0
+        },
+        {
+          "type": "model:cloud-big",
+          "at": [
+            -3.0,
+            7.5,
+            -22.0
+          ],
+          "repeat": 12.0,
+          "jitter": 1.5,
+          "h": 2.0
+        },
+        {
+          "type": "model:windmill",
+          "at": [
+            -12.0,
+            0.0,
+            -14.0
+          ],
+          "repeat": 34.0,
+          "h": 4.5
+        }
+      ]
+    },
+    "dining_room": {
+      "_doc": "Phòng ăn buổi tối, bàn ăn là mặt bàn (tabletop) — vòng 2 tuần 27: knuckles tách khỏi home_desk (screens) và living_room (tickle).",
+      "set": "tabletop",
+      "set_opts": {
+        "full": true,
+        "wall_gap": 1.3,
+        "wall_h": 2.6,
+        "floor": true,
+        "floor_front": 4.0
+      },
+      "items": [
+        {
+          "type": "model:chair-a-wood",
+          "at": [
+            -1.15,
+            -0.76,
+            -0.35
+          ],
+          "rot": [
+            0,
+            90,
+            0
+          ]
+        },
+        {
+          "type": "model:chair-b-wood",
+          "at": [
+            1.2,
+            -0.76,
+            -0.35
+          ],
+          "rot": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "type": "model:shelf-a-small",
+          "at": [
+            -1.6,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:shelf-small-candles",
+          "at": [
+            1.5,
+            0.35,
+            -1.45
+          ]
+        },
+        {
+          "type": "model:cactus-medium-b",
+          "at": [
+            2.05,
+            -0.76,
+            -0.9
+          ]
+        },
+        {
+          "type": "model:chair-stool-wood",
+          "at": [
+            2.0,
+            -0.76,
+            -1.3
+          ]
+        },
+        {
+          "type": "model:trash-b",
+          "at": [
+            -2.1,
+            -0.76,
+            -0.8
+          ]
+        },
+        {
+          "type": "model:boombox",
+          "at": [
+            -0.8,
+            0.0,
+            -0.4
+          ],
+          "h": 0.12
+        },
+        {
+          "type": "model:mug-empty",
+          "at": [
+            0.65,
+            0.0,
+            -0.2
+          ]
+        },
+        {
+          "type": "model:box-small",
+          "at": [
+            0.9,
+            0.0,
+            -0.4
+          ],
+          "h": 0.1
+        },
+        {
+          "type": "model:spellbook-closed",
+          "at": [
+            -0.5,
+            0.0,
+            -0.25
+          ],
+          "h": 0.05
+        }
+      ]
+    }
+  },
+  "repeat": {
+    "assume_shot_sec": 8.0,
+    "margin_m": 5.0,
+    "min_half_span_m": 6.0,
+    "max_items": 110
+  }
+}

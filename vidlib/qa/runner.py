@@ -49,6 +49,7 @@ LABEL_PREFIX_TO_ID = (
     ("độ sáng video", "video_brightness"),
     ("đoạn chết", "dead_air"),
     ("ánh sáng & tách viền", "lightcheck"),
+    ("độ đầy khung & nhân vật shot hook", "hook_frame_fill"),
     ("độ đầy khung", "frame_fill"),
     ("nơi chốn 3 lớp", "place_missing"),
     ("hạn mức thẻ chữ", "card_share"),
@@ -62,6 +63,24 @@ LABEL_PREFIX_TO_ID = (
     ("phụ đề đè vật chính", "caption_overlap"),
     ("tỉ lệ âm thanh thư viện", "audio_library_share"),
     ("khớp vòng lặp", "loop_match"),
+    ("hành động khớp động từ", "verb_motion"),
+    ("nhất quán manifest", "manifest_drift"),
+    ("độ phủ manifest", "manifest_coverage"),
+    ("dự phòng giấy cắt", "asset_fallback"),
+    ("ước lượng loài", "species_approx"),
+    ("ước lượng nơi chốn", "location_approx"),
+    ("câu đầu = câu hỏi tiêu đề", "title_spoken"),
+    ("cài manh mối", "question_clue"),
+    ("tỉ lệ khung đứng yên", "static_share"),
+    ("clip Mixamo dự phòng", "clip_fallback"),
+    ("phủ sự kiện theo câu", "beat_coverage"),
+    ("độ lệch vị trí qua cắt cảnh", "cut_jump"),
+    ("hậu quả thấy được sau nguyên nhân", "effect_missing"),
+    ("path tracer dự phòng", "pathtrace_fallback"),
+    ("hình khớp lời từng shot (shot_match)", "shot_match"),
+    ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
+    ("độ giựt hình (jitter)", "jitter"),
+    ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -137,14 +156,26 @@ def run_all(run_obj):
     checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
     checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
 
+    ms_cfg = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    bb_on = bool(run_obj.csb.get("body_bright") or ms_cfg.get("body_bright", False))
     lc = lightcheck.measure_video(
-        final, style=run_obj.sb["style_resolved"], segments=run_obj.tl.get("segments") or []
+        final, style=run_obj.sb["style_resolved"], segments=run_obj.tl.get("segments") or [],
+        black_min_override=0.0 if bb_on else None,
     )
     if lc:
         save_json(os.path.join(run_obj.work, "light_check.json"), lc)
         checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
         ff_chk = lightcheck.frame_fill_check(lc)
         checks[ff_chk.label_vi] = (ff_chk.value, ff_chk.ok)
+        ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+        vfa_on = bool(run_obj.csb.get("visual_fix_a") or ms.get("visual_fix_a", False))
+        hm = lc.get("hook_metrics") or {}
+        if (run_obj.csb.get("story_film") or ms.get("story_film")) and hm.get("sid"):
+            ec = lightcheck.subject_edge_clip(run_obj.work, hm["sid"])     # hộp bao thật của engine, không phải Otsu
+            if ec is not None:
+                hm.update(edge_clip=ec, edge_clip_source="subject_boxes")
+        hff_chk = lightcheck.hook_frame_fill_check(lc, csb=run_obj.csb, blocking=vfa_on)
+        checks[hff_chk.label_vi] = (hff_chk.value, hff_chk.ok)
     cons = lightcheck.measure_shot_consistency(final, run_obj.tl.get("segments") or [])
     if cons:
         save_json(os.path.join(run_obj.work, "shot_consistency.json"), cons)
@@ -215,6 +246,77 @@ def run_all(run_obj):
     checks[cm_chk.label_vi] = (cm_chk.value, cm_chk.ok)
     im_chk = check_inside_missing(run_obj.csb)
     checks[im_chk.label_vi] = (im_chk.value, im_chk.ok)
+    from .checks.verb_motion import check_verb_motion  # noqa: PLC0415
+    vm_chk = check_verb_motion(run_obj.csb)
+    checks[vm_chk.label_vi] = (vm_chk.value, vm_chk.ok)
+    from ..plan import manifest as manifest_mod  # noqa: PLC0415
+    man_data = manifest_mod.load_manifest(run_obj.proj) or run_obj.csb.get("manifest")
+    if man_data or run_obj.csb.get("manifest_build") or ms_cfg.get("scene_manifest"):
+        from .checks.manifest_qa import run_all_manifest_checks  # noqa: PLC0415
+        for mchk in run_all_manifest_checks(run_obj.csb, man_data):
+            checks[mchk.label_vi] = (mchk.value, mchk.ok)
+    if run_obj.csb.get("title_spoken") or ms_cfg.get("title_spoken"):
+        from .checks.title_spoken import check_title_spoken  # noqa: PLC0415
+        ts_chk = check_title_spoken(run_obj.csb, vo=run_obj.vo)
+        checks[ts_chk.label_vi] = (ts_chk.value, ts_chk.ok)
+    if (run_obj.csb.get("clue_arc") or ms_cfg.get("clue_arc")
+            or isinstance(((run_obj.csb.get("question_arc") or {}).get("clue")), dict)):
+        from .checks.question_arc import check_question_clue  # noqa: PLC0415
+        cl_chk = check_question_clue(run_obj.csb)
+        checks[cl_chk.label_vi] = (cl_chk.value, cl_chk.ok)
+    if run_obj.csb.get("static_share_gate") or ms_cfg.get("static_share_gate"):
+        from .checks.static_share import check_static_share  # noqa: PLC0415
+        ss_chk = check_static_share(final)
+        checks[ss_chk.label_vi] = (ss_chk.value, ss_chk.ok)
+    if run_obj.csb.get("motion_director") or ms_cfg.get("motion_director"):
+        from ..plan.action_lexicon import check_clip_fallback  # noqa: PLC0415
+        from ..plan.beat_director import check_beat_coverage, check_dead_air_visual  # noqa: PLC0415
+        from ..plan.transitions import check_cut_jump  # noqa: PLC0415
+        cf_chk = check_clip_fallback(run_obj.csb)
+        checks[cf_chk.label_vi] = (cf_chk.value, cf_chk.ok)
+        bc_chk = check_beat_coverage(run_obj.csb)
+        checks[bc_chk.label_vi] = (bc_chk.value, bc_chk.ok)
+        da_chk = check_dead_air_visual(final)
+        checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
+        cj_chk = check_cut_jump(run_obj.csb)
+        checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
+    if any(run_obj.csb.get(k) or ms_cfg.get(k) for k in ("film_pacing", "film_look")):
+        from ..plan.film_pacing import check_effect_missing  # noqa: PLC0415
+        em_chk = check_effect_missing(run_obj.csb)
+        checks[em_chk.label_vi] = (em_chk.value, em_chk.ok)
+    if run_obj.csb.get("pathtrace") or ms_cfg.get("pathtrace"):
+        from .checks.pathtrace import check_pathtrace_fallback  # noqa: PLC0415
+        pt_chk = check_pathtrace_fallback(getattr(run_obj, "code_stats", None) or load_json(
+            os.path.join(run_obj.work, "code_stats.json"), {}))
+        checks[pt_chk.label_vi] = (pt_chk.value, pt_chk.ok)
+    from .checks import shot_match as sm_mod  # noqa: PLC0415
+    if sm_mod.enabled(run_obj.csb, ms_cfg):
+        sm_frames = sm_mod.frames_from_video(final, run_obj.tl.get("segments") or [], run_obj.p("qa", "shot_match"),
+                                             fps=run_obj.tl.get("fps", 30))
+        sm_chk = sm_mod.check_shot_match(run_obj.csb, sm_frames, man_data, work_dir=run_obj.work)
+        checks[sm_chk.label_vi] = (sm_chk.value, sm_chk.ok)
+    from .checks import graphic_risk as gr_mod  # noqa: PLC0415
+    if gr_mod.enabled(run_obj.csb, ms_cfg):
+        gr_samples, gr_f0 = gr_mod.sample_video(final, run_obj.p("qa", "graphic_risk"))
+        gr_chk = gr_mod.check_graphic_risk(run_obj.csb, gr_samples, gr_f0,
+                                           gr_mod.cover_paths(run_obj.proj, getattr(run_obj, "thumbs", [])))
+        checks[gr_chk.label_vi] = (gr_chk.value, gr_chk.ok)
+    from .checks import jitter as jit_mod  # noqa: PLC0415
+    from ..plan import story_film as sf_mod  # noqa: PLC0415
+    sf_on = sf_mod.enabled(run_obj.csb, ms_cfg)
+    if sf_on or run_obj.csb.get("jitter_gate"):
+        jt_chk, _jm = jit_mod.run(final, jit_mod.with_spine_frames(run_obj.tl.get("segments") or [], run_obj.work),
+                                  work_dir=run_obj.work, blocking=sf_on)
+        checks[jt_chk.label_vi] = (jt_chk.value, jt_chk.ok)
+    if sf_on:
+        cs = load_json(os.path.join(run_obj.work, "caption_subject.json"), None)
+        if cs is None:
+            checks["phụ đề né vật chính (caption_over_subject)"] = (
+                "không có hộp bao vật chính (engine chưa ghi subject_boxes)", None)
+        else:
+            share = float(cs.get("over_subject_share") or 0.0)
+            checks["phụ đề né vật chính (caption_over_subject)"] = (
+                f"đè vật {share * 100:.1f}% thời lượng phụ đề · dải trên {cs.get('top_band_sec', 0)} s", share <= 0.04)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

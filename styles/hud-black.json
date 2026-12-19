@@ -130,5 +130,12 @@
     "default_light_rig": "silhouette",
     "bloom_fog": "bloom_crisp",
     "accent_colors_max": 2
-  }
+  },
+  "asset_looks": [
+    "pbr",
+    "lowpoly"
+  ],
+  "asset_looks_flat": [
+    "lowpoly"
+  ]
 }
