@@ -15,6 +15,10 @@ class TestTiktokApi(unittest.TestCase):
         self.assertEqual(total, 2)
         self.assertGreaterEqual(last, T.MIN_CHUNK)
 
+    def test_chunk_plan_between_5_and_20mb_is_single_part(self):
+        for size in (6_000_000, 12_000_000, 19_999_999):
+            self.assertEqual(T.chunk_plan(size), (size, 1))
+
     def test_pkce_hex_and_b64(self):
         v, c = T.pkce_pair("hex")
         self.assertEqual(len(c), 64)

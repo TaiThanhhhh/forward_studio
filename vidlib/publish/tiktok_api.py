@@ -80,7 +80,8 @@ def login(log=print):
     redirect = env("TIKTOK_REDIRECT_URI") or DEFAULT_REDIRECT
     verifier, chal = pkce_pair(env("TIKTOK_PKCE") or "hex")
     state = secrets.token_urlsafe(16)
-    q = {"client_key": key, "scope": SCOPES, "response_type": "code", "redirect_uri": redirect, "state": state,
+    q = {"client_key": key, "scope": env("TIKTOK_SCOPES") or SCOPES, "response_type": "code",
+         "redirect_uri": redirect, "state": state,
          "code_challenge": chal, "code_challenge_method": "S256"}
     url = AUTH_URL + "?" + urllib.parse.urlencode(q)
     u = urllib.parse.urlparse(redirect)
@@ -148,9 +149,10 @@ def creator_info(token):
 
 def chunk_plan(size):
     """Video < 5 MB: một mảnh. Còn lại mảnh 10 MB; phần dư gộp vào mảnh cuối (mảnh cuối ≥ 5 MB)."""
-    if size < MIN_CHUNK:
+    total = size // CHUNK
+    if size < MIN_CHUNK or total < 2:        # nhỏ hơn 2 mảnh đầy đủ: gửi nguyên một mảnh (chunk_size = video_size)
         return size, 1
-    return CHUNK, max(1, size // CHUNK)
+    return CHUNK, total
 
 
 def build_post_info(caption, privacy, is_aigc=False):
