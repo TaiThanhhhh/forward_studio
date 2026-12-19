@@ -257,6 +257,31 @@ def run_tiktok_kit(argv):
     return 0
 
 
+def run_tiktok_api(cmd, argv):
+    from vidlib import tiktok_api  # noqa: PLC0415
+    from vidlib.core.common import StudioError  # noqa: PLC0415
+    ap = argparse.ArgumentParser(prog=f"studio.py {cmd}", description="Đăng TikTok qua Content Posting API (riêng tư)")
+    if cmd == "tiktok-post":
+        ap.add_argument("targets", nargs="*", help="slug dự án (đã chạy tiktok-kit)")
+        ap.add_argument("--dry-run", action="store_true")
+        ap.add_argument("--status", metavar="PUBLISH_ID")
+    a = ap.parse_args(argv)
+    try:
+        if cmd == "tiktok-login":
+            tiktok_api.login()
+            return 0
+        if a.status:
+            print(tiktok_api.fetch_status(a.status, tiktok_api.access_token()))
+            return 0
+        for slug in a.targets:
+            res = tiktok_api.post_one(slug, dry_run=a.dry_run)
+            print(f"✔ {slug}: {res}")
+        return 0 if a.targets else 2
+    except StudioError as e:
+        print(f"✖ {e}")
+        return 1
+
+
 def run_retitle_yt(argv):
     from vidlib import ytupload  # noqa: PLC0415
     ap = argparse.ArgumentParser(
@@ -694,6 +719,8 @@ def main(argv=None):
             return run_upload_yt(rest)
         if cmd == "tiktok-kit":
             return run_tiktok_kit(rest)
+        if cmd in ("tiktok-login", "tiktok-post"):
+            return run_tiktok_api(cmd, rest)
         if cmd == "retitle-yt":
             return run_retitle_yt(rest)
         if cmd == "comment-yt":
@@ -870,7 +897,8 @@ def main(argv=None):
         if len(argv) == 1 and " " not in cmd and pipeline.project_for(cmd)[2]:
             import difflib  # noqa: PLC0415
             cmds = ["video", "ui", "doctor", "deliver", "review", "learn", "facts", "keywords", "analytics", "policy",
-                    "upload-yt", "tiktok-kit", "retitle-yt", "comment-yt", "score-calibrate", "sequel", "remake",
+                    "upload-yt", "tiktok-kit", "tiktok-login", "tiktok-post", "retitle-yt", "comment-yt", "score-calibrate",
+                    "sequel", "remake",
                     "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives",
                     "make", "manifest", "charsheet", "perf", "sb", *LEGACY]
