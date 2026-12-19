@@ -61,6 +61,7 @@ _MODULE_MAP = {
     "textfx": "vidlib.render.textfx",
     "textstyle": "vidlib.render.textstyle",
     "thumbs": "vidlib.render.thumbs",
+    "tiktok_api": "vidlib.publish.tiktok_api",
     "tiktok_kit": "vidlib.publish.tiktok_kit",
     "timeline": "vidlib.render.timeline",
     "timing": "vidlib.audio.timing",
