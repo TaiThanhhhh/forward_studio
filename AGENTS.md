@@ -40,7 +40,7 @@ Exit code: `0` done · `2` need_storyboard · `3` storyboard_invalid/lint_failed
 3. **Bản quyền & bí mật:**
    - Không commit API key, token hay file âm thanh thương mại (`assets/sfx/*.wav`, `assets/sfx/*.mp3`, `assets/sfx/_src/`, `assets/music/` nằm trong `.gitignore`). Dùng biến môi trường.
    - Không cài skill/plugin từ `vendor/`; thư mục `vendor/` chỉ để đọc tham khảo.
-4. **Cổng kiểm bắt buộc sau mỗi thay đổi:**
+4. **Cổng kiểm bắt buộc sau mỗi thay đổi (hoặc chạy gọn `python scripts/gates.py`):**
    - `python -m ruff check .`
    - `python -m unittest discover -s tests -t .`
    - `python scripts/smoke.py`

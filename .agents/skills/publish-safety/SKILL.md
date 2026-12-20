@@ -1,0 +1,17 @@
+---
+name: publish-safety
+description: Luật an toàn kênh YouTube, TikTok và bản quyền khi đăng hoặc đọc analytics. Dùng khi sửa vidlib/publish/** hoặc chạy upload-yt, retitle-yt, comment-yt, tiktok-post, analytics.
+---
+
+# Luật vùng code: `vidlib/publish/` (An toàn kênh — BẮT BUỘC)
+
+- **Upload mặc định riêng tư:** YouTube upload mặc định `private`; TikTok API đăng `SELF_ONLY`. Không bao giờ tự đăng công khai hay gửi thật khi chủ kênh chưa xác nhận.
+- **`--dry-run` bắt buộc cho mọi lệnh ghi:** mọi lệnh gọi API ghi (`upload-yt`, `retitle-yt`, `comment-yt`, `tiktok-post`) phải hỗ trợ `--dry-run`, in rõ số đơn vị quota dự kiến / payload sẽ gửi, và hỏi xác nhận trước khi gửi thật.
+- **Cấm sửa hàng loạt:** không viết lệnh sửa hàng loạt nhiều video cùng lúc (chỉ được đọc hàng loạt như `analytics` hoặc chuẩn bị kit offline).
+- **Giới hạn tiêu đề & bình luận:**
+  - Mỗi video đổi tiêu đề tối đa **1 lần**, chỉ sau khi công khai ít nhất **3 ngày**; tiêu đề phải đúng sự thật nội dung.
+  - Mỗi video tối đa **1 bình luận mồi** riêng, không lặp 20 bình luận gần nhất, không xin like/sub/comment spam, không chứa link.
+  - Tiêu đề ghép hashtag duy nhất một chỗ ở `qareport.platform_seo` (D-026-1); không gắn tên kênh khác (`seo.brand_blocklist`).
+- **Nhãn AI & sức khoẻ (D-025-8 / D-032):** mặc định `altered_content = true` (đồng bộ cả YouTube lẫn TikTok `is_aigc`); video sức khoẻ kèm `"Educational content, not medical advice."`, không xưng chuyên gia hay kê liều.
+- **Bìa YouTube (D-027-1):** giữ `--cover` tắt mặc định khi kênh chưa vào YPP.
+- **Bảo mật token:** không in API key/OAuth token ra log; không bao giờ sửa hoặc commit `config/yt_token.json`, `*client_secret*.json`, `.env*`.
