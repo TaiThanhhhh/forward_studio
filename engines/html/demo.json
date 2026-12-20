@@ -907,5 +907,13 @@
       {"text": "Ease pace for 30 seconds", "u": 0.75}
     ],
     "source": "Source: Sports Medicine (2015)"
+  },
+  "invisible_fx": {
+    "kicker": "MECHANISM",
+    "title": "CO2 pocket traps around head",
+    "kind": "air",
+    "icon": "lungs",
+    "dir": "right",
+    "label": "4000 ppm stagnation zone"
   }
 }
