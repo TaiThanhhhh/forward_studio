@@ -610,8 +610,51 @@ def lint_hook_clean(sb):
     return out
 
 
+METRIC_HTML_BEATS = {"hero_stat", "counter", "units", "meter", "graph", "timeline", "scale", "compare", "split",
+                     "dossier", "xray_cutaway", "process", "code_terminal", "chat_prompt", "fork", "ui_mock", "checklist",
+                     "outro"}
+
+
+def lint_single_icon_on_void(sb):
+    """PHẦN W1 — Lint ĐỎ `single_icon_on_void` khi story_film + detail_scenes bật:
+    shot html chỉ có 1 icon trên nền trống (không có backdrop / set_dressing_2d), trừ shot số liệu (number/metric)."""
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    ds_on = bool(sb.get("detail_scenes")) if "detail_scenes" in sb else bool(ms.get("detail_scenes", False))
+    if not ds_on:
+        return []
+    out = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        code = sh.get("code") or {}
+        if (code.get("engine") or "") != "html":
+            continue
+        sc = str(code.get("scene") or "").lower()
+        if sc in METRIC_HTML_BEATS:
+            continue
+        P = _params(sh)
+        if P.get("backdrop") or P.get("_set_dressing_2d") or P.get("void_ok"):
+            continue
+        if sc == "scene":
+            acts = _actors(sh)
+            if len(acts) <= 1 and not any(a.get("ground") for a in acts):
+                out.append(_issue(
+                    "error", f"{sh.get('id', '?')}/single_icon_on_void",
+                    "Shot html `scene` chỉ có 1 vật trên nền đen trống — thêm `backdrop` từ config/set_dressing_2d.json "
+                    "(vd office, street_night, kitchen, lab_bench…) để dựng cảnh nhiều lớp.",
+                ))
+        elif sc in ("title", "callout", "fact") and P.get("icon"):
+            out.append(_issue(
+                "error", f"{sh.get('id', '?')}/single_icon_on_void",
+                f"Shot html `{sc}` chỉ vẽ 1 icon đơn lẻ trên nền trống — chuyển sang `scene` có `backdrop` nhiều lớp "
+                "hoặc một trong 6 mẫu bố cục W3 (`ui_mock`, `dossier`, `compare`, `process`, `checklist`, `hero_stat`).",
+            ))
+    return out
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
-            + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb))
+            + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
+            + lint_single_icon_on_void(sb))

@@ -110,5 +110,41 @@
     "reaction": "\\b(feel|feels|hurt|hurts|pain|sharp|shock|surprise|laugh|squirm|wince|flinch|gasp|panic|relief|tingle|itch|burn|ache|tired|exhausted)\\b",
     "action": "\\b(run|runs|running|sprint|walk|ride|riding|cycle|wash|washing|scrub|drink|sip|eat|bite|crack|pull|push|press|drop|throw|lift|hold|grab|stir|pour|heat|cook|reheat|tickle|reach|type|click|tap|lace up|soak|breathe)\\b"
   },
-  "strict_types_requiring_grammar": ["number", "comparison", "mechanism", "claim"]
+  "strict_types_requiring_grammar": ["number", "comparison", "mechanism", "claim"],
+  "layout_presets": {
+    "hook_ui": {
+      "engine": "html",
+      "scene": "ui_mock",
+      "desc": "Khung điện thoại/trình duyệt chung chung, nút bấm, đếm ngược, thông báo (không sao chép app thật)."
+    },
+    "metaphor_stage": {
+      "engine": "three|html",
+      "scene": "stage|scene",
+      "options": ["stage_3d", "scene_2d_layered", "iso_diorama"],
+      "desc": "Sân khấu 3D, cảnh 2D nhiều lớp (W1) hoặc tiểu cảnh isometric 3D (W2)."
+    },
+    "split_versus": {
+      "engine": "html",
+      "scene": "compare|split",
+      "layout": "stack_tb",
+      "desc": "So sánh chia đôi trái/phải hoặc trên/dưới tối ưu cho 9:16."
+    },
+    "metric_counter": {
+      "engine": "html",
+      "scene": "counter|hero_stat",
+      "layout": "ring",
+      "desc": "Số liệu nổi bật kèm vòng tiến trình (progress ring)."
+    },
+    "flow_diagram": {
+      "engine": "html",
+      "scene": "process",
+      "params": {"glow_dash": true},
+      "desc": "Sơ đồ quy trình với đường nét đứt phát sáng chạy theo từ khoá."
+    },
+    "checklist_tip": {
+      "engine": "html",
+      "scene": "checklist",
+      "desc": "Thẻ ghi chú takeaway, dấu tick bật lên đúng từ khoá."
+    }
+  }
 }

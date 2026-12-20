@@ -1,0 +1,229 @@
+{
+  "_doc": "PHẦN W1 — Cảnh 2D nhiều lớp (far/mid/near, 6–12 vật nền, đèn có lý do, bóng đổ xuống sàn) hoàn toàn bằng dữ liệu JSON. Thêm backdrop mới chỉ cần thêm mục ở đây.",
+  "backdrops": {
+    "office": {
+      "wall": {"role": "dim", "tone": 0.87},
+      "floor": {"role": "dim", "tone": 0.92, "y": 0.82},
+      "lights": [
+        {"z": 2.1, "x": 0.25, "y": 0.14, "r": 0.16, "role": "cold", "a": 0.24},
+        {"z": 1.6, "x": 0.78, "y": 0.42, "r": 0.18, "role": "accent", "a": 0.26, "cone": {"w0": 0.04, "w1": 0.34, "h": 0.42, "a": 0.06}}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.08, "y": 0.12, "w": 0.44, "h": 0.34, "role": "cold", "tone": 0.82},
+          {"k": "icon", "icon": "clock", "x": 0.68, "y": 0.24, "s": 44, "role": "dim", "a": 0.65},
+          {"k": "rect", "x": 0.80, "y": 0.18, "w": 0.15, "h": 0.22, "role": "dim", "tone": 0.76}
+        ],
+        "mid": [
+          {"k": "rect", "x": 0.06, "y": 0.64, "w": 0.88, "h": 0.025, "role": "dim", "tone": 0.56},
+          {"k": "icon", "icon": "laptop", "x": 0.26, "y": 0.58, "s": 62, "role": "cold", "a": 0.72, "shadow": true},
+          {"k": "icon", "icon": "cup", "x": 0.46, "y": 0.60, "s": 36, "role": "accent", "a": 0.75, "shadow": true},
+          {"k": "icon", "icon": "book", "x": 0.74, "y": 0.59, "s": 46, "role": "ink", "a": 0.62, "shadow": true},
+          {"k": "icon", "icon": "lamp", "x": 0.84, "y": 0.54, "s": 54, "role": "accent", "a": 0.78, "shadow": true}
+        ],
+        "near": [
+          {"k": "rect", "x": -0.04, "y": 0.78, "w": 0.18, "h": 0.24, "role": "dim", "tone": 0.88, "a": 0.7}
+        ]
+      }
+    },
+    "street_night": {
+      "wall": {"role": "cold", "tone": 0.90},
+      "floor": {"role": "dim", "tone": 0.91, "y": 0.82},
+      "lights": [
+        {"z": 2.4, "x": 0.16, "y": 0.26, "r": 0.14, "role": "accent", "a": 0.30, "cone": {"w0": 0.03, "w1": 0.28, "h": 0.56, "a": 0.07}},
+        {"z": 2.2, "x": 0.86, "y": 0.28, "r": 0.14, "role": "accent", "a": 0.26, "cone": {"w0": 0.03, "w1": 0.26, "h": 0.54, "a": 0.06}}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.02, "y": 0.34, "w": 0.20, "h": 0.48, "role": "cold", "tone": 0.78},
+          {"k": "rect", "x": 0.26, "y": 0.28, "w": 0.24, "h": 0.54, "role": "cold", "tone": 0.82},
+          {"k": "rect", "x": 0.56, "y": 0.36, "w": 0.22, "h": 0.46, "role": "cold", "tone": 0.80},
+          {"k": "rect", "x": 0.80, "y": 0.30, "w": 0.22, "h": 0.52, "role": "cold", "tone": 0.76}
+        ],
+        "mid": [
+          {"k": "line", "pts": [[0.16, 0.82], [0.16, 0.26]], "role": "dim", "tone": 0.5, "w": 0.55},
+          {"k": "line", "pts": [[0.86, 0.82], [0.86, 0.28]], "role": "dim", "tone": 0.5, "w": 0.55},
+          {"k": "icon", "icon": "tree", "x": 0.36, "y": 0.74, "s": 74, "role": "cold", "a": 0.55, "shadow": true},
+          {"k": "icon", "icon": "car", "x": 0.72, "y": 0.77, "s": 68, "role": "dim", "a": 0.60, "shadow": true}
+        ],
+        "near": [
+          {"k": "rect", "x": -0.05, "y": 0.83, "w": 1.1, "h": 0.015, "role": "ink", "tone": 0.65, "a": 0.45}
+        ]
+      }
+    },
+    "supermarket": {
+      "wall": {"role": "dim", "tone": 0.86},
+      "floor": {"role": "dim", "tone": 0.90, "y": 0.82},
+      "lights": [
+        {"z": 2.0, "x": 0.30, "y": 0.08, "r": 0.20, "role": "ink", "a": 0.24, "cone": {"w0": 0.14, "w1": 0.42, "h": 0.72, "a": 0.05}},
+        {"z": 2.0, "x": 0.72, "y": 0.08, "r": 0.20, "role": "ink", "a": 0.24, "cone": {"w0": 0.14, "w1": 0.42, "h": 0.72, "a": 0.05}}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.06, "y": 0.22, "w": 0.88, "h": 0.56, "role": "dim", "tone": 0.80},
+          {"k": "line", "pts": [[0.06, 0.36], [0.94, 0.36]], "role": "ink", "tone": 0.55, "w": 0.5},
+          {"k": "line", "pts": [[0.06, 0.52], [0.94, 0.52]], "role": "ink", "tone": 0.55, "w": 0.5},
+          {"k": "line", "pts": [[0.06, 0.68], [0.94, 0.68]], "role": "ink", "tone": 0.55, "w": 0.5}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "bottle", "x": 0.18, "y": 0.31, "s": 36, "role": "cold", "a": 0.65},
+          {"k": "icon", "icon": "apple", "x": 0.32, "y": 0.32, "s": 34, "role": "hot", "a": 0.65},
+          {"k": "icon", "icon": "bread", "x": 0.68, "y": 0.47, "s": 38, "role": "accent", "a": 0.65},
+          {"k": "icon", "icon": "cup", "x": 0.82, "y": 0.47, "s": 34, "role": "ink", "a": 0.60},
+          {"k": "icon", "icon": "bottle", "x": 0.24, "y": 0.63, "s": 36, "role": "accent", "a": 0.62},
+          {"k": "icon", "icon": "scale", "x": 0.80, "y": 0.75, "s": 54, "role": "dim", "a": 0.72, "shadow": true}
+        ],
+        "near": [
+          {"k": "rect", "x": 0.88, "y": 0.70, "w": 0.16, "h": 0.24, "role": "dim", "tone": 0.84, "a": 0.65}
+        ]
+      }
+    },
+    "server_room": {
+      "wall": {"role": "cold", "tone": 0.90},
+      "floor": {"role": "dim", "tone": 0.92, "y": 0.82},
+      "lights": [
+        {"z": 2.1, "x": 0.22, "y": 0.24, "r": 0.14, "role": "cold", "a": 0.28},
+        {"z": 2.1, "x": 0.78, "y": 0.24, "r": 0.14, "role": "accent", "a": 0.24}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.08, "y": 0.16, "w": 0.22, "h": 0.64, "role": "cold", "tone": 0.78},
+          {"k": "rect", "x": 0.38, "y": 0.16, "w": 0.24, "h": 0.64, "role": "cold", "tone": 0.82},
+          {"k": "rect", "x": 0.70, "y": 0.16, "w": 0.22, "h": 0.64, "role": "cold", "tone": 0.78}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "server", "x": 0.19, "y": 0.36, "s": 60, "role": "cold", "a": 0.72},
+          {"k": "icon", "icon": "server", "x": 0.81, "y": 0.36, "s": 60, "role": "cold", "a": 0.72},
+          {"k": "icon", "icon": "chip", "x": 0.19, "y": 0.58, "s": 44, "role": "accent", "a": 0.70},
+          {"k": "icon", "icon": "gpu", "x": 0.81, "y": 0.58, "s": 46, "role": "hot", "a": 0.68},
+          {"k": "circle", "x": 0.14, "y": 0.24, "r": 0.008, "role": "accent", "tone": 0.1, "twinkle": 1},
+          {"k": "circle", "x": 0.76, "y": 0.24, "r": 0.008, "role": "cold", "tone": 0.1, "twinkle": 3}
+        ],
+        "near": [
+          {"k": "line", "pts": [[0.0, 0.84], [1.0, 0.84]], "role": "cold", "tone": 0.6, "w": 0.45}
+        ]
+      }
+    },
+    "bedroom_desk": {
+      "wall": {"role": "cold", "tone": 0.88},
+      "floor": {"role": "dim", "tone": 0.91, "y": 0.82},
+      "lights": [
+        {"z": 1.6, "x": 0.18, "y": 0.46, "r": 0.18, "role": "accent", "a": 0.32, "cone": {"w0": 0.03, "w1": 0.28, "h": 0.36, "a": 0.08}},
+        {"z": 2.2, "x": 0.78, "y": 0.22, "r": 0.14, "role": "cold", "a": 0.22}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.62, "y": 0.12, "w": 0.28, "h": 0.32, "role": "cold", "tone": 0.74},
+          {"k": "rect", "x": 0.10, "y": 0.16, "w": 0.20, "h": 0.16, "role": "dim", "tone": 0.72}
+        ],
+        "mid": [
+          {"k": "rect", "x": 0.04, "y": 0.64, "w": 0.92, "h": 0.025, "role": "dim", "tone": 0.54},
+          {"k": "icon", "icon": "lamp", "x": 0.18, "y": 0.56, "s": 54, "role": "accent", "a": 0.80, "shadow": true},
+          {"k": "icon", "icon": "laptop", "x": 0.48, "y": 0.58, "s": 60, "role": "cold", "a": 0.70, "shadow": true},
+          {"k": "icon", "icon": "phone", "x": 0.72, "y": 0.60, "s": 36, "role": "ink", "a": 0.70, "shadow": true},
+          {"k": "icon", "icon": "book", "x": 0.84, "y": 0.59, "s": 44, "role": "hot", "a": 0.65, "shadow": true}
+        ],
+        "near": [
+          {"k": "icon", "icon": "cup", "x": 0.10, "y": 0.76, "s": 46, "role": "dim", "a": 0.55}
+        ]
+      }
+    },
+    "lab_bench": {
+      "wall": {"role": "cold", "tone": 0.88},
+      "floor": {"role": "dim", "tone": 0.91, "y": 0.82},
+      "lights": [
+        {"z": 2.0, "x": 0.50, "y": 0.08, "r": 0.22, "role": "ink", "a": 0.22, "cone": {"w0": 0.12, "w1": 0.54, "h": 0.66, "a": 0.06}},
+        {"z": 1.6, "x": 0.20, "y": 0.54, "r": 0.12, "role": "accent", "a": 0.24}
+      ],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.06, "y": 0.24, "w": 0.58, "h": 0.015, "role": "dim", "tone": 0.55},
+          {"k": "rect", "x": 0.06, "y": 0.40, "w": 0.58, "h": 0.015, "role": "dim", "tone": 0.55},
+          {"k": "rect", "x": 0.70, "y": 0.14, "w": 0.22, "h": 0.30, "role": "cold", "tone": 0.76}
+        ],
+        "mid": [
+          {"k": "rect", "x": 0.02, "y": 0.64, "w": 0.96, "h": 0.03, "role": "dim", "tone": 0.52},
+          {"k": "icon", "icon": "bottle", "x": 0.14, "y": 0.35, "s": 38, "role": "cold", "a": 0.70},
+          {"k": "icon", "icon": "thermometer", "x": 0.30, "y": 0.35, "s": 40, "role": "hot", "a": 0.72},
+          {"k": "icon", "icon": "scale", "x": 0.78, "y": 0.57, "s": 54, "role": "accent", "a": 0.72, "shadow": true},
+          {"k": "icon", "icon": "laptop", "x": 0.22, "y": 0.58, "s": 56, "role": "cold", "a": 0.68, "shadow": true}
+        ],
+        "near": [
+          {"k": "rect", "x": -0.02, "y": 0.67, "w": 1.04, "h": 0.15, "role": "dim", "tone": 0.78, "a": 0.65}
+        ]
+      }
+    },
+    "bathroom": {
+      "wall": {"role": "cold", "tone": 0.85},
+      "floor": {"role": "dim", "tone": 0.90, "y": 0.82},
+      "lights": [{"z": 2.1, "x": 0.50, "y": 0.08, "r": 0.18, "role": "accent", "a": 0.28}],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.08, "y": 0.14, "w": 0.24, "h": 0.26, "role": "cold", "tone": 0.70},
+          {"k": "rect", "x": 0.66, "y": 0.12, "w": 0.22, "h": 0.18, "role": "cold", "tone": 0.74}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "bottle", "x": 0.14, "y": 0.44, "s": 36, "role": "accent", "a": 0.72},
+          {"k": "icon", "icon": "cup", "x": 0.26, "y": 0.44, "s": 32, "role": "cold", "a": 0.70},
+          {"k": "icon", "icon": "clock", "x": 0.82, "y": 0.40, "s": 38, "role": "dim", "a": 0.62},
+          {"k": "icon", "icon": "water", "x": 0.74, "y": 0.72, "s": 42, "role": "cold", "a": 0.60, "shadow": true}
+        ],
+        "near": []
+      }
+    },
+    "kitchen": {
+      "wall": {"role": "dim", "tone": 0.86},
+      "floor": {"role": "dim", "tone": 0.91, "y": 0.82},
+      "lights": [{"z": 2.0, "x": 0.46, "y": 0.14, "r": 0.20, "role": "accent", "a": 0.28}],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.06, "y": 0.08, "w": 0.40, "h": 0.18, "role": "hot", "tone": 0.76},
+          {"k": "rect", "x": 0.56, "y": 0.16, "w": 0.30, "h": 0.22, "role": "cold", "tone": 0.76}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "microwave", "x": 0.20, "y": 0.58, "s": 58, "role": "ink", "a": 0.72, "shadow": true},
+          {"k": "icon", "icon": "cup", "x": 0.42, "y": 0.60, "s": 36, "role": "accent", "a": 0.70, "shadow": true},
+          {"k": "icon", "icon": "bottle", "x": 0.76, "y": 0.58, "s": 40, "role": "cold", "a": 0.68, "shadow": true},
+          {"k": "icon", "icon": "apple", "x": 0.86, "y": 0.60, "s": 34, "role": "hot", "a": 0.68, "shadow": true}
+        ],
+        "near": []
+      }
+    },
+    "living_room": {
+      "wall": {"role": "hot", "tone": 0.84},
+      "floor": {"role": "dim", "tone": 0.90, "y": 0.82},
+      "lights": [{"z": 1.8, "x": 0.16, "y": 0.36, "r": 0.18, "role": "accent", "a": 0.30}],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.56, "y": 0.14, "w": 0.30, "h": 0.30, "role": "cold", "tone": 0.76},
+          {"k": "rect", "x": 0.22, "y": 0.18, "w": 0.18, "h": 0.16, "role": "accent", "tone": 0.78}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "lamp", "x": 0.16, "y": 0.48, "s": 56, "role": "accent", "a": 0.76, "shadow": true},
+          {"k": "icon", "icon": "book", "x": 0.74, "y": 0.72, "s": 44, "role": "ink", "a": 0.65, "shadow": true},
+          {"k": "icon", "icon": "cup", "x": 0.84, "y": 0.72, "s": 36, "role": "hot", "a": 0.65, "shadow": true},
+          {"k": "icon", "icon": "clock", "x": 0.38, "y": 0.24, "s": 40, "role": "dim", "a": 0.64}
+        ],
+        "near": []
+      }
+    },
+    "clinic": {
+      "wall": {"role": "cold", "tone": 0.86},
+      "floor": {"role": "dim", "tone": 0.91, "y": 0.82},
+      "lights": [{"z": 2.0, "x": 0.50, "y": 0.08, "r": 0.22, "role": "ink", "a": 0.24}],
+      "layers": {
+        "far": [
+          {"k": "rect", "x": 0.10, "y": 0.16, "w": 0.28, "h": 0.22, "role": "cold", "tone": 0.74},
+          {"k": "rect", "x": 0.66, "y": 0.16, "w": 0.24, "h": 0.26, "role": "dim", "tone": 0.76}
+        ],
+        "mid": [
+          {"k": "icon", "icon": "heart", "x": 0.24, "y": 0.27, "s": 42, "role": "hot", "a": 0.66},
+          {"k": "icon", "icon": "thermometer", "x": 0.76, "y": 0.56, "s": 44, "role": "accent", "a": 0.72, "shadow": true},
+          {"k": "icon", "icon": "laptop", "x": 0.22, "y": 0.60, "s": 54, "role": "cold", "a": 0.70, "shadow": true},
+          {"k": "icon", "icon": "clock", "x": 0.50, "y": 0.22, "s": 38, "role": "dim", "a": 0.64}
+        ],
+        "near": []
+      }
+    }
+  }
+}

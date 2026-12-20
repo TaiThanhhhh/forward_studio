@@ -45,7 +45,25 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
+// PHẦN W2: preset camera trực giao `iso_diorama` (OrthographicCamera góc isometric + cutaway tường trước)
+const ISO_DIORAMA = Boolean(
+  JOB.params && (
+    JOB.params.iso_diorama
+    || JOB.params.camera_preset === 'iso_diorama'
+    || (JOB.params.camera && JOB.params.camera.preset === 'iso_diorama')
+  ),
+);
+const ISO_CFG = ISO_DIORAMA
+  ? (typeof JOB.params.iso_diorama === 'object' ? JOB.params.iso_diorama : {})
+  : null;
+const camera = ISO_DIORAMA
+  ? (() => {
+    const halfH = Number(ISO_CFG.half_h || 3.2), halfW = halfH * (W / H);
+    const oc = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, -80, 240);
+    oc.fov = 38;
+    return oc;
+  })()
+  : new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
 const rx = (a) => a * Math.PI / 180;
 const ACCENT_ON = !JOB.params || JOB.params.accent_on !== false;
 const C = (k) => {
@@ -840,10 +858,42 @@ function _applyCapSafe(c) {
 const renderOnce = (f, st0 = null) => {
   const st = st0 || S.frame(f) || {};
   const c = st.cam;
-  camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
-  camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  _applyFrameFill(st, c);
-  _applyCapSafe(c);
+  if (ISO_DIORAMA) {
+    // PHẦN W2: góc isometric (azim 45°, elev 35.264°), đẩy máy mượt vào vật câu đang nói + bỏ tường trước (cutaway)
+    const u = Math.min(1, Math.max(0, f / Math.max(1, (Number(JOB.frames) || 1) - 1)));
+    const look = ISO_CFG.look || c.look || [0, 0.6, 0];
+    const dist = Number(ISO_CFG.dist || 18);
+    const az = rx(Number(ISO_CFG.azim ?? 45)), el = rx(Number(ISO_CFG.elev ?? 35.264));
+    const dx = Math.cos(el) * Math.sin(az) * dist;
+    const dy = Math.sin(el) * dist;
+    const dz = Math.cos(el) * Math.cos(az) * dist;
+    const z0 = Number(ISO_CFG.zoom_from ?? 1.0), z1 = Number(ISO_CFG.zoom_to ?? 1.28);
+    const zoom = z0 + (z1 - z0) * MO.M.smooth(u);
+    const halfH = Number(ISO_CFG.half_h || 3.2) / Math.max(0.2, zoom);
+    const halfW = halfH * (W / H);
+    camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH;
+    camera.position.set(look[0] + dx, look[1] + dy, look[2] + dz);
+    camera.up.set(0, 1, 0); camera.lookAt(...look);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    if (ISO_CFG.cutaway !== false) {
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const nm = String(o.name || '').toLowerCase();
+        if (o.userData.wall === 'front' || nm.includes('front_wall') || nm.includes('near_wall')) {
+          o.visible = false;
+        }
+      });
+    }
+    if (rim && rim.intensity < 0.8) {
+      rim.color.set(C('accent'));
+      rim.intensity = 1.2;
+    }
+  } else {
+    camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
+    camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    _applyFrameFill(st, c);
+    _applyCapSafe(c);
+  }
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);

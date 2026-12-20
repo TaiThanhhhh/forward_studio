@@ -339,7 +339,20 @@ def check_beat_coverage(csb):
     )
 
 
-def check_dead_air_visual(video_or_frames, max_share=0.05, sample_fps=4.0):
+def ambient_counts_as_change(dead_air_spans, max_still_sec=None):
+    """PHẦN W4: chuyển động phụ (ambient motion) chỉ tính là 'có thay đổi' khi không có đoạn nào đứng yên > 1.5 s."""
+    if max_still_sec is None:
+        cfg = load_json(os.path.join(ROOT, "config", "ambient_motion.json"), {}) or {}
+        max_still_sec = float(cfg.get("dead_air_max_still_sec", 1.5))
+    for sp in dead_air_spans or []:
+        if isinstance(sp, (list, tuple)) and len(sp) >= 2 and (float(sp[1]) - float(sp[0])) > max_still_sec:
+            return False
+        if isinstance(sp, dict) and float(sp.get("dur", 0)) > max_still_sec:
+            return False
+    return True
+
+
+def check_dead_air_visual(video_or_frames, max_share=0.05, sample_fps=4.0, has_ambient=False):
     """QA VÀNG `dead_air` (dùng chung bộ đo `static_share` của C7): quãng > 1.5 s không có thay đổi."""
     from ..qa.checks import static_share  # noqa: PLC0415
 
@@ -348,8 +361,9 @@ def check_dead_air_visual(video_or_frames, max_share=0.05, sample_fps=4.0):
         if isinstance(video_or_frames, (str, bytes))
         else static_share.measure_frames(video_or_frames, sample_fps=sample_fps, dead_air_sec=1.5)
     )
+    spans = m.get("dead_air_spans") or []
     share = float(m.get("dead_air_share") or 0.0)
-    ok = share <= max_share + 1e-9
+    ok = share <= max_share + 1e-9 and (not has_ambient or ambient_counts_as_change(spans))
     return Check(
         id="dead_air",
         label_vi="đoạn chết > 1.5s (dead_air)",
@@ -357,5 +371,5 @@ def check_dead_air_visual(video_or_frames, max_share=0.05, sample_fps=4.0):
         value=f"{share * 100:.1f}% ({m.get('dead_air_sec', 0):.2f}s)",
         limit=f"≤ {max_share * 100:.0f}% thời lượng",
         ok=ok,
-        detail=str(m.get("dead_air_spans") or []),
+        detail=str(spans),
     )

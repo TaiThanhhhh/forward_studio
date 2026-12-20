@@ -885,5 +885,27 @@
     "question": "Which one do you believe?",
     "a": "Anti-roll folklore",
     "b": "9-per-slat wood savings"
+  },
+  "ui_mock": {
+    "shell": "phone",
+    "kicker": "SYSTEM ALERT",
+    "headline": "Timer expired",
+    "body": "Tap below to verify the test.",
+    "button": "Run Check",
+    "notification": "New reading ready",
+    "timer_from": 10,
+    "timer_to": 0,
+    "timer_unit": "s",
+    "icon": "clock"
+  },
+  "checklist": {
+    "kicker": "SO NEXT TIME",
+    "title": "3 quick fixes",
+    "items": [
+      {"text": "Sip small amounts early", "u": 0.15},
+      {"text": "Keep steady exhale pace", "u": 0.45},
+      {"text": "Ease pace for 30 seconds", "u": 0.75}
+    ],
+    "source": "Source: Sports Medicine (2015)"
   }
 }

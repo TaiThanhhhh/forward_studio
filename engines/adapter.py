@@ -1066,6 +1066,19 @@ class HtmlEngine(BrowserEngine):
             job["rig_roles"] = rr
         if _html_needs_gestures(params):
             job["gestures"] = _load_gestures()
+        # PHẦN W1/W4/W5: nạp dữ liệu set_dressing_2d, card_finish, ambient_motion từ config/*.json (không hardcode JS)
+        from vidlib.common import CONFIG_DIR, load_json  # noqa: PLC0415
+        bd = params.get("backdrop")
+        bd_kind = bd.get("kind") if isinstance(bd, dict) else (bd if isinstance(bd, str) else None)
+        if bd_kind:
+            sd2d = (load_json(os.path.join(CONFIG_DIR, "set_dressing_2d.json"), {}) or {}).get("backdrops") or {}
+            if bd_kind in sd2d:
+                params["_set_dressing_2d"] = sd2d[bd_kind]
+        if params.get("ambient"):
+            amb_cfg = load_json(os.path.join(CONFIG_DIR, "ambient_motion.json"), {}) or {}
+            job["ambient_motion"] = amb_cfg
+        if params.get("detail_scenes") or spec.scene in ("ui_mock", "checklist"):
+            job["card_finish"] = load_json(os.path.join(CONFIG_DIR, "card_finish.json"), {}) or {}
         return save_job(spec, with_spine(job, spec))
 
 

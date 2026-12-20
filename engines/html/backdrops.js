@@ -3,11 +3,47 @@
 // z = độ sâu) → beat chiếu qua camera của cảnh (thị sai + DOF + tối dần theo độ sâu), vẽ bằng bút của look (vai màu + tone).
 // Tối có chủ đích: tường/đồ vật ở tone 0.5–0.9 (gần màu nền), điểm sáng (đèn, cửa sổ, trăng) mới sáng → vật chính nổi lên.
 // params.backdrop: "gym" | {kind, floor (y sàn 0..1, mặc định 0.8), seed, dim (0..1, mặc định 0.85), lamps (true/false)}
-export const BACKDROPS = ['city', 'road', 'gym', 'bedroom', 'track', 'office', 'studio', 'lab', 'bathroom', 'kitchen', 'living_room', 'clinic'];
+export const BACKDROPS = ['city', 'road', 'gym', 'bedroom', 'track', 'office', 'studio', 'lab', 'bathroom', 'kitchen', 'living_room', 'clinic', 'street_night', 'supermarket', 'server_room', 'bedroom_desk', 'lab_bench'];
 
 const h1 = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** → [{z, k: rect|poly|circle|line|glow|cone|sky|floor, …}] (toạ độ thế giới) — tất định theo seed. */
+/** PHẦN W1: chuyển đổi dữ liệu `config/set_dressing_2d.json` (far/mid/near + đèn + bóng sàn) thành danh sách phần tử vẽ. */
+export function dressingItems(spec, o = {}) {
+  if (!spec || typeof spec !== 'object') return [];
+  const F = o.floor ?? (spec.floor && spec.floor.y) ?? 0.82;
+  const out = [];
+  if (spec.wall) {
+    out.push({ z: 9, k: 'sky', role: spec.wall.role || 'cold', a: 0.08 });
+    out.push({ z: 2.6, k: 'wall', y: F, role: spec.wall.role || 'dim', tone: spec.wall.tone ?? 0.87 });
+  }
+  if (spec.floor) {
+    out.push({ z: 2.5, k: 'floor', y: F, role: spec.floor.role || 'dim', tone: spec.floor.tone ?? 0.91 });
+  }
+  for (const lt of spec.lights || []) {
+    out.push({ z: lt.z ?? 2.0, k: 'glow', x: lt.x ?? 0.5, y: lt.y ?? 0.1, r: lt.r ?? 0.16, role: lt.role || 'accent', a: lt.a ?? 0.25 });
+    if (lt.cone) {
+      out.push({
+        z: (lt.z ?? 2.0) - 0.02, k: 'cone', x: lt.x ?? 0.5, y: lt.y ?? 0.1,
+        w0: lt.cone.w0 ?? 0.04, w1: lt.cone.w1 ?? 0.3, h: lt.cone.h ?? 0.5,
+        role: lt.role || 'accent', a: lt.cone.a ?? 0.06,
+      });
+    }
+  }
+  const layerZ = { far: 2.4, mid: 1.5, near: 0.45 };
+  const layers = spec.layers || {};
+  for (const [lname, zDef] of Object.entries(layerZ)) {
+    for (const it of layers[lname] || []) {
+      const z = it.z ?? zDef;
+      if (it.shadow) {
+        out.push({ z: z + 0.03, k: 'circle', x: it.x ?? 0.5, y: Math.min(F + 0.02, (it.y ?? 0.6) + 0.055), r: 0.045, role: 'bg', tone: 0.0, a: 0.48 });
+      }
+      out.push({ ...it, z });
+    }
+  }
+  return out;
+}
+
 export function backdropItems(kind, o = {}) {
   const seed = o.seed ?? 7, F = o.floor ?? 0.8, out = [];
   const R = (z, x, y, w, h, role, tone, extra = {}) => out.push({ z, k: 'rect', x, y, w, h, role, tone, ...extra });

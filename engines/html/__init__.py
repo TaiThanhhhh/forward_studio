@@ -10,7 +10,7 @@ import re
 
 BEATS = ("title", "drop", "counter", "compare", "graph", "process", "scale", "callout", "fact", "scene", "outro",
          "units", "timeline", "split", "meter", "dossier", "xray_cutaway", "hero_stat", "code_terminal", "chat_prompt",
-         "fork")
+         "fork", "ui_mock", "checklist")
 LOOKS = ("flat", "boil", "iso", "hud", "synth", "sticker", "swiss", "spy", "picto", "zoom", "flow", "sketch", "gallery",
          "halftone", "comic", "pixel16", "sprite8", "silhouette", "cutout", "lineart", "vox", "story",
          "cosmic", "essay", "bold")
@@ -128,6 +128,15 @@ PARAMS = {
         ("a", "b"),
         "a, b (<= 4 words each), question (<= 12 words) — ENDING FORK A/B cards on opening layout (PHẦN C6)",
     ),
+    "ui_mock": (
+        ("headline",),
+        "shell phone|browser, headline, body, button, notification, timer_from, timer_to, timer_unit, icon — "
+        "GENERIC UI MOCKUP (PHẦN W3 hook_ui; never copy real app brands)",
+    ),
+    "checklist": (
+        ("items",),
+        "title, items[{text, u?}] (<=5), source — TAKEAWAY CHECKLIST CARD with keyword ticks (PHẦN W3 checklist_tip)",
+    ),
     "outro": ((), "teaser, follow, next_prefix — thẻ kết + vòng lặp"),
 }
 
@@ -137,7 +146,7 @@ PARAMS = {
 LAYOUTS = {
     "title": ("center", "left", "hero", "kinetic", "reveal"),
     "counter": ("ring", "giant", "bar", "odometer", "flap", "units", "gauge"),
-    "compare": ("bars", "split", "balance", "race", "units", "stack", "overlay"),
+    "compare": ("bars", "split", "balance", "race", "units", "stack", "overlay", "stack_tb"),
     "fact": ("center", "stamp", "left", "flip", "quote"),
     "process": ("list", "path", "loop", "nest", "domino"),
 }

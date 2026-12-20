@@ -1,0 +1,25 @@
+{
+  "_doc": "PHẦN W5 — Hoàn thiện thẻ và hộp 2D (dossier, callout, counter, checklist, ui_mock). Tham số đọc từ config, không viết cứng trong JS.",
+  "radius": 20,
+  "bg": "rgba(15, 19, 28, 0.90)",
+  "glass_bg": "rgba(18, 24, 36, 0.72)",
+  "glass_blur_px": 10,
+  "border_width": 1.5,
+  "border_color": "rgba(159, 180, 255, 0.28)",
+  "top_rim": {
+    "enabled": true,
+    "width": 1,
+    "color": "rgba(255, 255, 255, 0.34)"
+  },
+  "shadows": [
+    {"blur": 6, "offset_y": 2, "color": "rgba(0, 0, 0, 0.36)"},
+    {"blur": 18, "offset_y": 8, "color": "rgba(0, 0, 0, 0.28)"},
+    {"blur": 36, "offset_y": 18, "color": "rgba(0, 0, 0, 0.22)"}
+  ],
+  "texture": {
+    "kind": "halftone",
+    "opacity": 0.065,
+    "step_px": 14,
+    "dot_r": 1.4
+  }
+}

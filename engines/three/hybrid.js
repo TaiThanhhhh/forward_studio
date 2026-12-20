@@ -347,11 +347,11 @@ export function makeOverlay2D(ctx, items, W, H) {
         const u0 = it.u0 ?? 0, u1 = it.u1 ?? 1;
         const inProg = Math.min(1, Math.max(0, (u - u0) / 0.08));
         const outProg = Math.min(1, Math.max(0, (u1 - u) / 0.07));
-        const fadeIn = isInsert ? MO.easeOut(inProg) : Math.min(1, Math.max(0, (u - u0) / 0.07));
-        const fadeOut = isInsert ? MO.easeOut(outProg) : Math.min(1, Math.max(0, (u1 - u) / 0.06));
+        const fadeIn = isInsert ? MO.M.easeOut(inProg) : Math.min(1, Math.max(0, (u - u0) / 0.07));
+        const fadeOut = isInsert ? MO.M.easeOut(outProg) : Math.min(1, Math.max(0, (u1 - u) / 0.06));
         const alpha = Math.min(fadeIn, fadeOut);
         if (alpha <= 0.01) continue;
-        const popScale = isInsert ? (0.72 + 0.28 * MO.back(inProg, 1.35)) : 1.0;
+        const popScale = isInsert ? (0.72 + 0.28 * MO.M.back(inProg, 1.35)) : 1.0;
         const accent = (it.color && pal[it.color]) || (it.color && String(it.color)[0] === '#' ? it.color : null) || pal.c;
         const textCol = it.color === 'danger' ? pal.a : it.color === 'accent' ? pal.c : it.color === 'water' ? pal.b : (it.color && String(it.color)[0] === '#' ? it.color : pal.ink);
 
