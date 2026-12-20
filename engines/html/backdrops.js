@@ -41,6 +41,16 @@ export function dressingItems(spec, o = {}) {
       out.push({ ...it, z });
     }
   }
+  if (out.length === 0) {
+    // PHẦN W1: các backdrop dữ liệu từ config/set_dressing_2d.json (street_night, supermarket, server_room, bedroom_desk, lab_bench)
+    if (o.spec) return dressingItems(o.spec, o);
+    room('cold', 0.88);
+    for (let i = 0; i < 6; i++) R(2.35, 0.06 + i * 0.15, 0.16 + 0.08 * (i % 2), 0.11, 0.24, i % 2 ? 'dim' : 'cold', 0.78);
+    GLOW(2.0, 0.28, 0.14, 0.16, 'accent', 0.26);
+    GLOW(2.0, 0.74, 0.14, 0.16, 'cold', 0.22);
+    CONE(1.98, 0.28, 0.14, 0.05, 0.36, F - 0.14, 'accent', 0.06);
+    floorLines('dim', 0.74, 6, 2.3);
+  }
   return out;
 }
 
@@ -205,6 +215,16 @@ export function backdropItems(kind, o = {}) {
     R(1.9, 0.78, F - 0.3, 0.24, 0.3, 'dim', 0.65); R(1.89, 0.8, F - 0.32, 0.2, 0.03, 'ink', 0.55, { rad: 0.3 }); LN(1.88, [[0.9, F - 0.32], [0.9, F - 0.4], [0.94, F - 0.4]], 'ink', 0.5, 0.4);
     if (o.lamps !== false) { R(1.6, 0.2, -0.02, 0.6, 0.03, 'ink', 0.3); GLOW(1.6, 0.5, 0.0, 0.25, 'ink', 0.2); CONE(1.6, 0.5, 0.01, 0.3, 0.7, F - 0.02, 'ink', 0.04); }
     floorLines('dim', 0.72, 6, 2.3);
+  }
+  if (out.length === 0) {
+    // PHẦN W1: các backdrop dữ liệu từ config/set_dressing_2d.json (street_night, supermarket, server_room, bedroom_desk, lab_bench)
+    if (o.spec) return dressingItems(o.spec, o);
+    room('cold', 0.88);
+    for (let i = 0; i < 6; i++) R(2.35, 0.06 + i * 0.15, 0.16 + 0.08 * (i % 2), 0.11, 0.24, i % 2 ? 'dim' : 'cold', 0.78);
+    GLOW(2.0, 0.28, 0.14, 0.16, 'accent', 0.26);
+    GLOW(2.0, 0.74, 0.14, 0.16, 'cold', 0.22);
+    CONE(1.98, 0.28, 0.14, 0.05, 0.36, F - 0.14, 'accent', 0.06);
+    floorLines('dim', 0.74, 6, 2.3);
   }
   return out;
 }

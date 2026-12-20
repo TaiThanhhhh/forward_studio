@@ -167,6 +167,7 @@ LAYOUT_HELP = {
                 "balance": "balance scale tips to the heavier side",
                 "race": "two actors run toward the camera; speed ∝ value (`faster: lower` for times)",
                 "units": "two isotype piles fill at the same rate — the bigger keeps going",
+                "stack_tb": "top/bottom vertical split cards tailored for 9:16 frames",
                 "stack": "objects stack into two towers, height ∝ value",
                 "overlay": "the smaller shape slides inside the bigger one, true-scale ratio ×N"},
     "fact": {"center": "centred statement", "stamp": "key phrase stamped on", "left": "typed left-aligned with a margin bar",
