@@ -116,7 +116,8 @@ def lint_shot(sb, s, caps, img_caps):
 def lint_pacing(sb):
     out = []
     p = channel()["pacing"]
-    prof = duration_profile(sb)
+    from . import pace  # noqa: PLC0415  (hợp đồng nhịp một nguồn, chỉ story_film)
+    prof = pace.apply(sb, duration_profile(sb))
     shots = sb["shots"]
     if not shots:
         return [_issue("error", "storyboard", "Chưa có shot nào.")]
@@ -165,11 +166,16 @@ def lint_script(sb):
     chữ, câu đầu là hook nghịch lý nói như sự thật, không tả lại hình. Mật độ tính theo từ ĐỌC (số đã đổi sang chữ)."""
     out = []
     shots = sb["shots"]
-    d = duration_profile(sb)
+    from . import pace  # noqa: PLC0415
+    d = pace.apply(sb, duration_profile(sb))
     sc = channel().get("script", {})
     if not lang.language().startswith("en"):  # kênh tiếng Việt cũ: đếm âm tiết như trước
         return _lint_vo_density_vi(sb)
     wps, lo, hi = lang.pace(), sc.get("words_per_sec_min", 3.0), sc.get("words_per_sec_max", 4.3)
+    if pace.enabled(sb):                       # story_film: một nhịp duy nhất của chính video này
+        k = pace.contract(sb)
+        wps, lo, hi = k["wps"], k["wps"] * (1 - k["wps_tol"]), k["wps"] * (1 + k["wps_tol"])
+        out.append(_issue("info", "nhịp", pace.describe(sb)))
     smin, smax = sc.get("sentence_words", [8, 15])
     hard = sc.get("sentence_words_hard_max", 20)
     total_words = 0

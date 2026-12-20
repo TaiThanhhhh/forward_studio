@@ -552,6 +552,17 @@
     "max_searches": 10,
     "max_fetches": 6
   },
+  "pace": {
+    "_doc": "MỘT hợp đồng nhịp cho mỗi video (vidlib/plan/pace.py), tính từ chính kịch bản của video đó. hook_sec = câu đầu nói xong trước mốc này (linter, QA hook, question_arc, title_spoken cùng đọc một số). program_wps = từ đọc trên MỖI giây video thành phẩm (đã gồm khoảng nghỉ; đo giọng Edge ≈ 2,2–2,4); nhịp nói thuần của giọng do vo.speed_auto/target_wps tự chỉnh, không phải luật. Hồ sơ độ dài tự chọn theo số từ khi storyboard không ghi length_profile. Mỗi shot = một câu nên độ dài shot đi theo câu: shot_max là trần duy nhất. Chỉ áp cho video bật story_film (video cũ giữ nguyên số liệu cũ để baseline không đổi).",
+    "hook_sec": 2.5,
+    "program_wps": 2.3,
+    "wps_tol": 0.25,
+    "shot_avg_min": 2.2,
+    "shot_avg_max": 5.0,
+    "shot_max": 6.5,
+    "shot_max_code": 7.0,
+    "auto_profile": true
+  },
   "policy": {
     "_doc": "Rủi ro chính sách YouTube (vòng 22, vidlib/policy.py, căn cứ docs/YOUTUBE_RISK.md): khung lặp giữa N video gần nhất (inauthentic content), lặp trong video, persona sức khoẻ, metadata hứa số không có trong video, từ giật gân, spam, Made for Kids. repeat_error = tỉ lệ shot lặp khung → ĐỎ.",
     "recent": 10,

@@ -337,3 +337,19 @@ nội tạng chi tiết hơn. Yêu cầu: "videos nào cũng vậy" → sửa �
     nhiệt `food_section` nội suy liên tục (bậc màu nhấp nháy khi p tăng). Kịch bản 2D tránh `burst`/`sparkle` liên tiếp.
 13. **shot_match đọc diễn viên 2D khi story_film** (`declared_text(actors=True)`): id, icon, động tác rig ("rig:casual:tickle_self")
     và phông html được tính là chữ khai báo — trước đây cảnh 2D chỉ có nhãn nên khớp lời ≈ 0.
+
+## D-032 · Gom luật mâu thuẫn thành một hợp đồng nhịp cho mỗi video (2026-12-19)
+
+Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn trong `docs/RULES_REVIEW.md`: "gom tối ưu 1 rule mỗi section, dynamic cho mỗi video".
+
+1. **`channel.json → pace`** là nguồn duy nhất: `hook_sec` 2,5 · `program_wps` 2,3 · shot TB 2,2–5,0 s, trần 6,5 s (code 7,0 s).
+2. **`vidlib/plan/pace.py`** tính hợp đồng cho từng video từ số từ của chính kịch bản; hồ sơ độ dài tự chọn khi storyboard không ghi.
+   Chỉ áp khi `story_film` (video cũ giữ số cũ — baseline `bench-tire-hairs` không đổi).
+3. QA `hook`, `question_arc`, `title_spoken` bỏ số 2,5 cứng, đọc `common.hook_sec()`.
+4. Luật mới `story_lint.hook_clean` (hook không nhãn rời) giải xung đột `hook_frame_fill` ↔ `text_on_object`.
+5. Caption TikTok kiểm cùng luật xin tương tác với lời đọc (`tiktok_kit.validate_project`).
+6. Không đổi: kiểm Flow trong `qa.blocking` (tự bỏ qua khi không có Flow).
+7. Rà lại theo thực hành tốt: nhãn AI TikTok đồng bộ với quyết định YouTube "synthetic = Yes" (`seo.altered_content`);
+   caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi
+   riêng tư trước đó có `is_aigc=false` — bật "AI-generated content" bằng tay trong app khi đổi sang công khai.
+

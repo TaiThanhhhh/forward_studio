@@ -343,8 +343,23 @@ def lint_idle_extra(sb):
     return out
 
 
+def lint_hook_clean(sb):
+    """Hook = hình + lời + phụ đề, KHÔNG nhãn rời: nhãn ở hook đè lên vật chính (text_on_object) và làm khung hook
+    trống (hook_frame_fill). Câu hỏi hook đã có phụ đề cháy; nhãn/giải thích dời sang shot sau."""
+    out = []
+    shots = [s for s in sb.get("shots") or [] if isinstance(s, dict)]
+    if not shots:
+        return out
+    labs = (_params(shots[0]).get("labels") or [])
+    if labs:
+        out.append(_issue("warn", f"{shots[0].get('id', '?')}/hook_clean",
+                          f"Hook có {len(labs)} nhãn — bỏ hết, để vật chính chiếm khung (phóng to) và "
+                          "phụ đề nói câu hỏi."))
+    return out
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
-    return (lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb) + lint_one_line(sb)
-            + lint_variety(sb) + lint_idle_extra(sb))
+    return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
+            + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb))
