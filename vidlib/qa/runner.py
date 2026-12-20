@@ -81,6 +81,13 @@ LABEL_PREFIX_TO_ID = (
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
     ("độ giựt hình (jitter)", "jitter"),
     ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
+    ("bố cục & squint test (composition)", "composition"),
+    ("một điểm nhìn (competing_focus)", "competing_focus"),
+    ("độ rối nền (clutter)", "clutter"),
+    ("độ khớp bảng màu mạch truyện (color_script_drift)", "color_script_drift"),
+    ("luật trục 180° qua điểm cắt (axis_break)", "axis_break"),
+    ("dẫn mắt qua điểm cắt (eyeline_jump)", "eyeline_jump"),
+    ("độ lệch phong cách so khung mẫu (style_drift)", "style_drift"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -321,6 +328,41 @@ def run_all(run_obj):
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)
         checks[lp_chk.label_vi] = (lp_chk.value, lp_chk.ok)
+
+    # PHẦN H (cờ art_direction): chấm bố cục H1, color script H2, trục 180° & dẫn mắt H3, lệch phong cách H7
+    from ..plan import art_direction as ad_mod  # noqa: PLC0415
+    if ad_mod.enabled(run_obj.csb, ms_cfg):
+        from ..plan import color_script as cs_mod, transitions as tr_mod  # noqa: PLC0415
+        from .checks import composition as comp_mod, style_drift as sd_mod  # noqa: PLC0415
+        ax_chk = tr_mod.check_axis_180(run_obj.csb)
+        el_chk = tr_mod.check_eyeline_lead(run_obj.csb)
+        checks[ax_chk.label_vi] = (ax_chk.value, ax_chk.ok)
+        checks[el_chk.label_vi] = (el_chk.value, el_chk.ok)
+        ad_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "art_direction"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        frame_items = [
+            {"shot_id": sid, "img": path, "is_hook": (i == 0 or sid == "C01")}
+            for i, (sid, path) in enumerate((ad_frames or {}).items())
+            if path and os.path.isfile(path)
+        ]
+        if frame_items:
+            comp_chks, comp_reps = comp_mod.check_composition_frames(frame_items)
+            save_json(os.path.join(run_obj.work, "composition.json"), comp_reps)
+            for cc in comp_chks:
+                checks[cc.label_vi] = (cc.value, cc.ok)
+            cplan = run_obj.csb.get("color_script") or cs_mod.plan_color_script(run_obj.csb, apply_to_shots=False)
+            cs_mod.render_color_script_strip(
+                cplan, run_obj.p("qa", "color_script.jpg"), rendered_frames=ad_frames,
+            )
+            csd_chk = cs_mod.check_color_script_drift(cplan, ad_frames)
+            checks[csd_chk.label_vi] = (csd_chk.value, csd_chk.ok)
+            sd_chk = sd_mod.check_style_drift(
+                [x["img"] for x in frame_items[:4]],
+                look=run_obj.sb.get("style_resolved"),
+            )
+            checks[sd_chk.label_vi] = (sd_chk.value, sd_chk.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

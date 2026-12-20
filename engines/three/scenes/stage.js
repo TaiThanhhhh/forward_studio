@@ -1624,8 +1624,81 @@ export function build(ctx, params) {
       }
     }
   };
-  // ---- vòng 28 (WP-2): preset ánh sáng có tên (light_rig) + dải sáng quét (light_sweep)
-  const LIGHT_RIG = (P.light_rig || P.light_sweep) ? buildLightRig(ctx, P.light_rig, P.light_sweep) : null;
+  // ---- vòng 28 (WP-2) + PHẦN H2/H5: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5)
+  const AD_CFG = (ctx.job && ctx.job.art_direction) || null;
+  const SHELL_KEY = String(P.shell || (P.location_spec && P.location_spec.shell) || '').toLowerCase();
+  const SHELL_ATMO = (AD_CFG && SHELL_KEY && AD_CFG.atmosphere_by_shell && AD_CFG.atmosphere_by_shell[SHELL_KEY]) || null;
+  let effectiveRigSpec = P.light_rig || null;
+  if (P.color_plan || SHELL_ATMO) {
+    const baseSpec = typeof effectiveRigSpec === 'string'
+      ? { name: effectiveRigSpec }
+      : (effectiveRigSpec && typeof effectiveRigSpec === 'object' ? { ...effectiveRigSpec } : { name: 'three_point' });
+    if (P.color_plan && typeof P.color_plan === 'object') {
+      if (P.color_plan.light_tint && !baseSpec.key_color) baseSpec.key_color = P.color_plan.light_tint;
+      if (P.color_plan.rim_mult && baseSpec.rim_mult === undefined) baseSpec.rim_mult = P.color_plan.rim_mult;
+    }
+    if (SHELL_ATMO) {
+      if (baseSpec.fog_exp === undefined && SHELL_ATMO.fog_exp !== undefined) baseSpec.fog_exp = SHELL_ATMO.fog_exp;
+      if (!baseSpec.fog_color && SHELL_ATMO.fog_color) baseSpec.fog_color = SHELL_ATMO.fog_color;
+      if (baseSpec.volumetric === undefined && SHELL_ATMO.volumetric_shaft) {
+        baseSpec.volumetric = true;
+        baseSpec.vol_color = baseSpec.vol_color || SHELL_ATMO.shaft_color;
+        baseSpec.vol_opacity = baseSpec.vol_opacity ?? SHELL_ATMO.shaft_opacity;
+      }
+      if (SHELL_ATMO.backlight_boost) {
+        baseSpec.rim_mult = (baseSpec.rim_mult ?? 1.0) * Number(SHELL_ATMO.backlight_boost);
+      }
+    }
+    effectiveRigSpec = baseSpec;
+  }
+  const LIGHT_RIG = (effectiveRigSpec || P.light_sweep) ? buildLightRig(ctx, effectiveRigSpec, P.light_sweep) : null;
+  // PHẦN H5: tự bật hạt bụi trong luồng sáng (W4) + tiền cảnh thật từ đồ set dressing (không phải thanh giả)
+  const atmoDust = [];
+  if (SHELL_ATMO && SHELL_ATMO.dust_motes > 0) {
+    const dustG = new THREE.Group();
+    const dMat = new THREE.MeshBasicMaterial({
+      color: ctx.C(SHELL_ATMO.shaft_color || '#FFE8C2'), transparent: true, opacity: 0.42, depthWrite: false,
+    });
+    const dGeo = new THREE.SphereGeometry(0.014, 6, 6);
+    const dn = Math.min(32, Number(SHELL_ATMO.dust_motes) || 14);
+    for (let di = 0; di < dn; di++) {
+      const m = new THREE.Mesh(dGeo, dMat);
+      const sx = ((Math.sin(di * 12.9898) * 43758.5453) % 1);
+      const sy = ((Math.sin(di * 78.233) * 43758.5453) % 1);
+      const sz = ((Math.sin(di * 39.425) * 43758.5453) % 1);
+      m.userData = { bx: (sx - 0.5) * 3.2, by: BASE + 0.4 + Math.abs(sy) * 2.2, bz: (sz - 0.5) * 2.6, ph: di * 0.7 };
+      m.position.set(m.userData.bx, m.userData.by, m.userData.bz);
+      dustG.add(m);
+      atmoDust.push(m);
+    }
+    ctx.world.add(dustG);
+  }
+  if (!placeFg && AD_CFG && P.foreground_prop && !IS_INSIDE_SHOT) {
+    // Tiền cảnh thật (khung cửa / lá cây / mép bàn / cột đèn) đặt lệch góc trên-bên, không che vật chính & Zone C
+    const fgKind = String(P.foreground_prop);
+    const fgG = new THREE.Group();
+    const fgCol = fgKind.includes('leaf') || fgKind.includes('branch')
+      ? '#1E3A24' : (fgKind.includes('desk') ? '#3A2A1E' : '#181E2B');
+    const fgMat = new THREE.MeshStandardMaterial({
+      color: ctx.C(fgCol), roughness: 0.85, metalness: 0.1, transparent: true, opacity: 0.82,
+    });
+    if (fgKind.includes('leaf') || fgKind.includes('branch')) {
+      for (let li = 0; li < 3; li++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), fgMat);
+        leaf.scale.set(1.5, 0.45, 0.22);
+        leaf.position.set(li * 0.08 - 0.06, 0.16 - li * 0.06, 0);
+        leaf.rotation.z = -0.35 + li * 0.28;
+        fgG.add(leaf);
+      }
+    } else {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.08), fgMat);
+      post.position.set(0, 0.12, 0);
+      fgG.add(post);
+    }
+    fgG.userData = { fgSide: P.foreground_side === 'right' ? 1 : -1, realForeground: true };
+    ctx.world.add(fgG);
+    placeFg = fgG;
+  }
   const rigTargetItem = LIGHT_RIG && LIGHT_RIG.targetId ? byIdItem[LIGHT_RIG.targetId] : (items.find((it) => it.o.g && it.p.frame !== false) || null);
   const _rigBox = new THREE.Box3(), _rigSz = new THREE.Vector3(), _rigCen = new THREE.Vector3();
   // ---- camera kể chuyện (vòng 25): khoá bám/quay quanh vật + đường bám làm mượt (lag giây) tính sẵn theo frame thật
@@ -1781,6 +1854,17 @@ export function build(ctx, params) {
           dof.near = dof.near ?? 1.5;
         }
       }
+      if (atmoDust.length) {
+        const ts = F / FPS;
+        for (const m of atmoDust) {
+          const d = m.userData;
+          m.position.set(
+            d.bx + Math.sin(ts * 0.55 + d.ph) * 0.08,
+            d.by + Math.cos(ts * 0.42 + d.ph) * 0.06,
+            d.bz + Math.sin(ts * 0.35 + d.ph * 1.3) * 0.05,
+          );
+        }
+      }
       if (placeFg) {
         const fwd = new THREE.Vector3(cam.look[0] - cam.pos[0], cam.look[1] - cam.pos[1], cam.look[2] - cam.pos[2]).normalize();
         const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
@@ -1789,7 +1873,7 @@ export function build(ctx, params) {
         placeFg.position.set(cam.pos[0], cam.pos[1], cam.pos[2])
           .addScaledVector(fwd, dFg)
           .addScaledVector(right, side * dFg * 0.58);
-        placeFg.position.y -= dFg * 0.18;
+        placeFg.position.y += placeFg.userData.realForeground ? dFg * 0.16 : -dFg * 0.18;
         placeFg.lookAt(cam.pos[0], cam.pos[1], cam.pos[2]);
         if (!P.dof && !(dof.cinf > 0)) {
           dof = { focus: camDist, cinf: 6, near: 1.8 };

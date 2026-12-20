@@ -210,6 +210,24 @@ def _load_gestures():
     return _load_config_json("gestures.json")
 
 
+def _load_art_direction():
+    return _load_config_json("art_direction.json")
+
+
+def _needs_art_direction(params):
+    if not isinstance(params, dict):
+        return False
+    if params.get("art_direction") or params.get("color_plan") or params.get("foreground_prop"):
+        return True
+    p = os.path.join(ROOT, "brand", "motion_system.json")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            ms = json.load(fh)
+        return bool((ms or {}).get("art_direction", False))
+    except OSError:
+        return False
+
+
 def _needs_gestures(params):
     p = params or {}
     if p.get("motion_director"):
@@ -411,6 +429,8 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_prop_actions(spec.params) else {}),
             **({"gestures": _load_gestures()}
                if spec.scene == "stage" and _needs_gestures(spec.params) else {}),
+            **({"art_direction": _load_art_direction()}
+               if spec.scene == "stage" and _needs_art_direction(spec.params) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
             **({"materials3d_living": materials3d_living()}
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
