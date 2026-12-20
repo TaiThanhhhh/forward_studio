@@ -29,7 +29,7 @@ class StoryboardStages:
                 self.log(f"  · format family: {plan['format_family']} "
                          f"({narratives.get_format(plan['format_family'])['name']}) — "
                          f"{plan.get('format_reason', '')}")
-            text = brief.build(self.idea, self.slug, self.model, self.proj, plan=plan)
+            text = brief.build(self.idea, self.slug, self.model, self.proj, plan=plan, log=self.log)
             bp = self.p("brief.md")
             with open(bp, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
@@ -157,5 +157,5 @@ class StoryboardStages:
                                  f"model {self.csb['flow']['video_model']} · "
                                  f"{n_err} lỗi, {len(self.issues) - n_err} cảnh báo")
             if self.issues:
-                self.log(linter.format_issues(self.issues))
+                self.log(linter.format_issues(self.issues, sb=self.csb, compact=True))
         self.mark("prompts", fp)

@@ -481,9 +481,38 @@ def errors(issues):
     return [i for i in issues if i["level"] == "error"]
 
 
-def format_issues(issues):
+def json_path(issue, sb=None):
+    """PHẦN K3: ánh xạ trường `where` của lỗi lint sang đường JSON gọn (vd shots[2], claims[0]) để sửa đúng chỗ."""
+    if issue.get("path"):
+        return str(issue["path"])
+    where = str(issue.get("where") or "").strip()
+    if isinstance(sb, dict):
+        for idx, sh in enumerate(sb.get("shots") or []):
+            if isinstance(sh, dict) and sh.get("id") == where:
+                return f"shots[{idx}]"
+        m_cl = re.fullmatch(r"claim\s+(\S+)", where, re.I)
+        if m_cl:
+            for idx, cl in enumerate(sb.get("claims") or []):
+                if isinstance(cl, dict) and cl.get("id") == m_cl.group(1):
+                    return f"claims[{idx}]"
+        m_sr = re.fullmatch(r"nguồn\s+(\S+)", where, re.I)
+        if m_sr:
+            for idx, sr in enumerate(sb.get("sources") or []):
+                if isinstance(sr, dict) and sr.get("id") == m_sr.group(1):
+                    return f"sources[{idx}]"
+    return where or "$"
+
+
+def format_issues(issues, sb=None, compact=False):
     icon = {"error": "✖", "warn": "⚠", "info": "·"}
-    return "\n".join(f"  {icon[i['level']]} [{i['where']}] {i['msg']}" for i in issues)
+    lines = []
+    for i in issues:
+        loc = json_path(i, sb) if (compact or sb is not None) else i["where"]
+        msg = i["msg"]
+        if compact and len(msg) > 160:
+            msg = msg[:157] + "…"
+        lines.append(f"  {icon[i['level']]} [{loc}] {msg}")
+    return "\n".join(lines)
 
 
 def lint_motion_principles(sb):

@@ -160,6 +160,13 @@
     "scene_min_words": 10,
     "scene_max_words": 70
   },
+  "brief_budget": {
+    "_doc": "PHẦN K3: ngân sách kích thước brief.md mỗi video (ký tự và ước lượng token ~4 ký tự/token).",
+    "max_chars": 42000,
+    "max_tokens": 10500,
+    "warn_tokens": 9000,
+    "compact": true
+  },
   "vo": {
     "_doc": "Giọng đọc: config/voice.json (ElevenLabs). speed = atempo hậu kỳ (giữ cao độ; 0.96–1.08 nghe đĩnh đạc tự nhiên) — cần vì eleven_v3 bỏ qua voice_settings.speed. Cắt lặng > max_silence_ms còn keep_silence_ms; giữ nhịp thở tự nhiên giữa các câu/beat và trước payoff/twist.",
     "speed": 1.04,
