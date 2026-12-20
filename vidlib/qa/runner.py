@@ -94,6 +94,9 @@ LABEL_PREFIX_TO_ID = (
     ("nét mực trên bề mặt set (set_ink)", "set_ink"),
     ("shadow dìm đen (crushed_blacks)", "crushed_blacks"),
     ("nhân vật bám set & bóng tiếp xúc (floating_actor)", "floating_actor"),
+    ("phát âm chuẩn thuật ngữ (pronunciation)", "pronunciation"),
+    ("đồng nhất màu cùng bối cảnh (grade_jump)", "grade_jump"),
+    ("chống răng cưa chữ & nét mảnh (edge_alias)", "edge_alias"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -384,6 +387,21 @@ def run_all(run_obj):
         save_json(os.path.join(run_obj.work, "detail_metrics.json"), det_metrics)
         for dc in det_chks:
             checks[dc.label_vi] = (dc.value, dc.ok)
+
+    # PHẦN Z3/Z4 (cờ unified_grade / supersample_text): đồng nhất màu grade_jump & chống răng cưa edge_alias
+    from ..render import grade_lut as gl_mod, supersample as ss_mod  # noqa: PLC0415
+    if gl_mod.enabled(run_obj.csb, ms_cfg) or ss_mod.enabled(run_obj.csb, ms_cfg):
+        z_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "studio_polish"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        if gl_mod.enabled(run_obj.csb, ms_cfg):
+            gj = gl_mod.check_grade_jump(z_frames, csb=run_obj.csb)
+            checks[gj.label_vi] = (gj.value, gj.ok)
+        if ss_mod.enabled(run_obj.csb, ms_cfg):
+            z_paths = [p for p in (z_frames or {}).values() if p and os.path.isfile(p)]
+            ea = ss_mod.check_edge_alias(z_paths[:4])
+            checks[ea.label_vi] = (ea.value, ea.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

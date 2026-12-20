@@ -78,6 +78,10 @@
   "detail_scenes": false,
   "art_direction": false,
   "detail_set": false,
+  "voice_chain": false,
+  "sound_space": false,
+  "unified_grade": false,
+  "supersample_text": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,

@@ -442,6 +442,12 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                     tail_f.append(img.resize((270, 480)))
                 if stills_at and fa in stills_at:
                     stills.append((stills_at[fa], fa, img.copy()))
+                # PHẦN Z3: Áp LUT 3D chung của kênh + dither chống banding cho cả three/html/remotion khi unified_grade bật
+                if sb.get("unified_grade"):
+                    from . import grade_lut  # noqa: PLC0415
+                    is_day = bool(sb.get("film_day_look") or seg.get("segment_look") == "film_day")
+                    g_mode = "film_day" if is_day else "night_stage"
+                    img = grade_lut.apply_lut_image(img, mode=g_mode, dither=True, seed=fa)
                 if enc:
                     enc.stdin.write(img.tobytes())
             prev_clean, prev_sid, prev_eng = clean, seg["sid"], cur_eng

@@ -17,8 +17,11 @@ import numpy as np
 
 from .. import lang, timing, tts
 from .. import sfx as sfxlib
-from ..common import AUDIO_EXT, channel, find_file, run
+from ..common import AUDIO_EXT, ROOT, channel, find_file, load_json, run
 from ..core.wav import write_wav
+
+STUDIO_POLISH_PATH = os.path.join(ROOT, "config", "studio_polish.json")
+PRONUNCIATION_PATH = os.path.join(ROOT, "config", "pronunciation.json")
 
 WIN = 0.01  # 10 ms
 
@@ -370,6 +373,140 @@ def process(proj, sb, sr=None, log=print):
         out_lines.append({"text": ln["text"], "shots": ln["shots"], "beat": ln["beat"], "start": round(ws[0]["start"], 3)
                           if ws else round(a, 3), "end": round(ws[-1]["end"], 3) if ws else round(b, 3), "words": ws})
     notes.append(f"Mốc từ: {how}")
+    # PHẦN Z1: Chuỗi xử lý giọng đọc ffmpeg (cờ voice_chain) — lọc trầm 80Hz, presence EQ, de-ess, nén nhẹ
+    voice_chain_rep = None
+    ms_cfg = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    vc_on = bool(sb.get("voice_chain")) if isinstance(sb, dict) and "voice_chain" in sb else bool(ms_cfg.get("voice_chain"))
+    if vc_on and len(mono) > 0:
+        mono, voice_chain_rep = apply_voice_chain_array(mono, sr)
+        notes.append(
+            f"Chuỗi giọng Z1: LUFS {voice_chain_rep['before_lufs']}→{voice_chain_rep['after_lufs']} · "
+            f"DR {voice_chain_rep['before_dr_db']}→{voice_chain_rep['after_dr_db']} dB"
+        )
     stereo = np.stack([mono, mono], 1).astype(np.float32)
     return {"audio": stereo, "sr": sr, "duration": len(mono) / sr, "lines": out_lines, "source": kind,
-            "speed": speed, "timing": how, "notes": notes}
+            "speed": speed, "timing": how, "notes": notes, "voice_chain": voice_chain_rep}
+
+
+def apply_pronunciation(text, lexicon=None):
+    """PHẦN Z1 — Thay từ khó đọc / viết tắt / đơn vị theo `config/pronunciation.json` trước khi gửi TTS."""
+    terms = lexicon if lexicon is not None else ((load_json(PRONUNCIATION_PATH, {}) or {}).get("terms") or {})
+    out = str(text or "")
+    for src, spoken in sorted(terms.items(), key=lambda kv: -len(kv[0])):
+        if not src:
+            continue
+        pat = re.escape(src)
+        if src[0].isalnum():
+            pat = r"\b" + pat
+        if src[-1].isalnum():
+            pat = pat + r"\b"
+        out = re.sub(pat, str(spoken), out)
+    return out
+
+
+def voice_chain_filter(cfg=None):
+    """Dựng chuỗi bộ lọc ffmpeg xử lý giọng đọc từ `config/studio_polish.json → voice_chain`."""
+    c = dict((load_json(STUDIO_POLISH_PATH, {}) or {}).get("voice_chain") or {})
+    if cfg:
+        c.update(cfg)
+    hp = float(c.get("highpass_hz", 80))
+    p_hz = float(c.get("presence_hz", 3200))
+    p_g = float(c.get("presence_gain_db", 2.4))
+    p_q = float(c.get("presence_q", 1.2))
+    d_hz = float(c.get("deess_hz", 6800))
+    d_g = float(c.get("deess_gain_db", -2.8))
+    d_q = float(c.get("deess_q", 1.8))
+    th = float(c.get("comp_threshold_db", -18.0))
+    ratio = float(c.get("comp_ratio", 2.2))
+    atk = float(c.get("comp_attack_ms", 12.0))
+    rel = float(c.get("comp_release_ms", 120.0))
+    mk = float(c.get("comp_makeup_db", 1.5))
+    return (
+        f"highpass=f={hp:.1f},"
+        f"equalizer=f={p_hz:.1f}:t=q:w={p_q:.2f}:g={p_g:.2f},"
+        f"equalizer=f={d_hz:.1f}:t=q:w={d_q:.2f}:g={d_g:.2f},"
+        f"acompressor=threshold={th:.1f}dB:ratio={ratio:.2f}:attack={atk:.1f}:release={rel:.1f}:makeup={mk:.2f}"
+    )
+
+
+def _crest_dr_db(mono):
+    a = np.asarray(mono, dtype=np.float32)
+    if not len(a):
+        return 0.0
+    rms = float(np.sqrt(np.mean(a ** 2))) + 1e-9
+    p99 = float(np.percentile(np.abs(a), 99.5)) + 1e-9
+    return round(float(20.0 * np.log10(p99 / rms)), 2)
+
+
+def apply_voice_chain_wav(in_wav, out_wav, cfg=None):
+    """Chạy chuỗi giọng ffmpeg từ `in_wav` → `out_wav`, đo & trả số liệu trước/sau (LUFS + dải động)."""
+    import importlib  # noqa: PLC0415
+
+    mix_mod = importlib.import_module("vidlib.audio.mix")
+    pre_m = mix_mod.measure(in_wav) or {}
+    pre_a = sfxlib.decode(in_wav, 48000, mono=True)
+    af = voice_chain_filter(cfg)
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", in_wav, "-af", af,
+         "-ar", "48000", "-ac", "1", out_wav], "ffmpeg (voice_chain Z1)")
+    post_m = mix_mod.measure(out_wav) or {}
+    post_a = sfxlib.decode(out_wav, 48000, mono=True)
+    return {
+        "filter": af,
+        "before_lufs": pre_m.get("lufs"),
+        "after_lufs": post_m.get("lufs"),
+        "before_lra": pre_m.get("lra"),
+        "after_lra": post_m.get("lra"),
+        "before_dr_db": _crest_dr_db(pre_a),
+        "after_dr_db": _crest_dr_db(post_a),
+    }
+
+
+def apply_voice_chain_array(mono, sr, cfg=None):
+    """Áp chuỗi giọng Z1 lên mảng float32 mono (dùng trực tiếp trong `vo.process`)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src = os.path.join(tmp, "in.wav")
+        dst = os.path.join(tmp, "out.wav")
+        write_wav(src, np.stack([mono, mono], 1).astype(np.float32), sr)
+        rep = apply_voice_chain_wav(src, dst, cfg=cfg)
+        out = sfxlib.decode(dst, sr, mono=True)
+    return out, rep
+
+
+def check_pronunciation_whisper(wav_path, script_text, transcribe_fn=None):
+    """PHẦN Z1 — Đọc lại audio bằng Whisper (nếu đã cài) so với kịch bản; lệch từ → QA VÀNG `pronunciation`."""
+    from ..qa.types import Check  # noqa: PLC0415
+
+    heard = None
+    if transcribe_fn is not None:
+        heard = str(transcribe_fn(wav_path) or "")
+    else:
+        try:
+            from faster_whisper import WhisperModel  # noqa: PLC0415
+            model = WhisperModel("base.en", device="cpu", compute_type="int8")
+            segs, _ = model.transcribe(wav_path)
+            heard = " ".join(s.text for s in segs)
+        except ImportError:
+            return Check(
+                id="pronunciation",
+                label_vi="phát âm chuẩn thuật ngữ (pronunciation)",
+                severity="green",
+                value="chưa cài faster-whisper (bỏ qua kiểm đọc lại)",
+                limit="từ đọc lại khớp kịch bản",
+                ok=True,
+            )
+    exp_words = re.findall(r"[a-z]{4,}", str(script_text or "").lower())
+    got_words = set(re.findall(r"[a-z]{3,}", str(heard or "").lower()))
+    mismatched = [
+        w for w in dict.fromkeys(exp_words)
+        if w not in got_words and not any(g.startswith(w[:4]) for g in got_words)
+    ]
+    ok = len(mismatched) <= max(1, int(len(exp_words) * 0.15))
+    return Check(
+        id="pronunciation",
+        label_vi="phát âm chuẩn thuật ngữ (pronunciation)",
+        severity="green" if ok else "yellow",
+        value="đạt" if ok else f"{len(mismatched)} từ lệch: {', '.join(mismatched[:5])}",
+        limit="từ đọc lại khớp kịch bản",
+        ok=ok,
+        detail=", ".join(mismatched[:8]),
+    )

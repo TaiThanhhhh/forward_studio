@@ -1,0 +1,56 @@
+{
+  "_doc": "PHẦN Z — Hoàn thiện kiểu studio: chuỗi giọng (Z1), âm thanh không gian (Z2), LUT chung & chống banding (Z3), siêu mẫu nét chữ (Z4).",
+  "voice_chain": {
+    "highpass_hz": 80,
+    "presence_hz": 3200,
+    "presence_gain_db": 2.4,
+    "presence_q": 1.2,
+    "deess_hz": 6800,
+    "deess_gain_db": -2.8,
+    "deess_q": 1.8,
+    "comp_threshold_db": -18.0,
+    "comp_ratio": 2.2,
+    "comp_attack_ms": 12.0,
+    "comp_release_ms": 120.0,
+    "comp_makeup_db": 1.5
+  },
+  "sound_space": {
+    "max_pan_abs": 0.55,
+    "jl_cut_lead_frames": 4,
+    "jl_cut_min_frames": 2,
+    "jl_cut_max_frames": 6,
+    "shells": {
+      "interior": {"reverb_wet": 0.16, "reverb_ms": [24, 53, 84], "room_tone_db": -44.0, "room_kind": "warm_room"},
+      "street": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -42.0, "room_kind": "city_air"},
+      "outdoor": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -44.0, "room_kind": "open_air"},
+      "inside_body": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -38.0, "room_kind": "body_sub"},
+      "space": {"reverb_wet": 0.04, "reverb_ms": [18], "room_tone_db": -46.0, "room_kind": "cabin_hum"}
+    }
+  },
+  "unified_grade": {
+    "lut_size": 17,
+    "dither_strength": 0.65,
+    "grade_jump_luma_max": 26.0,
+    "grade_jump_chroma_max": 22.0,
+    "banding_max_ratio": 0.35,
+    "modes": {
+      "night_stage": {
+        "shadow_tint": [-0.008, -0.003, 0.014],
+        "highlight_tint": [0.022, 0.010, -0.010],
+        "contrast": 1.04,
+        "sat": 1.03
+      },
+      "film_day": {
+        "shadow_tint": [-0.008, 0.002, 0.012],
+        "highlight_tint": [0.018, 0.012, -0.006],
+        "contrast": 1.02,
+        "sat": 1.02
+      }
+    }
+  },
+  "supersample_text": {
+    "scale_factor": 1.5,
+    "edge_alias_max": 0.42,
+    "text_or_thin_beats": ["process", "graph", "xray_cutaway", "dossier", "ui_mock", "checklist", "code_terminal", "invisible_fx", "compare", "timeline"]
+  }
+}
