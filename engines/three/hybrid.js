@@ -314,6 +314,39 @@ export function makeOverlay2D(ctx, items, W, H) {
       for (const it of items) {
         if ((it.z || 'front') !== layer) continue;
         if (u < (it.u0 ?? 0) || u > (it.u1 ?? 1)) continue;
+        // PHẦN T6: Overlay tia tốc độ kiểu truyện tranh toả từ vật chính, có mặt nạ né mặt và vùng phụ đề Zone C
+        if (it.kind === 'speed_lines') {
+          const anc = it.of ? project(objectOf(it.of), camera, THREE) : null;
+          const cx = anc ? anc[0] : (it.x ?? 0.5) * W;
+          const cy = anc ? anc[1] : (it.y ?? 0.42) * H;
+          const faceR = Number(it.face_mask_radius ?? 0.24) * Math.min(W, H);
+          const capYMin = Number(it.caption_y_min ?? 0.66) * H;
+          const nLines = Math.min(72, Math.max(24, Number(it.count ?? 44)));
+          const col = it.color || '#F2F4F8';
+          const acc = it.accent || '#F2A33A';
+          g.save();
+          g.beginPath();
+          g.rect(0, 0, W, capYMin);
+          g.clip();
+          const maxR = Math.hypot(W, H) * 0.72;
+          for (let li = 0; li < nLines; li++) {
+            const ang = (li / nLines) * Math.PI * 2 + (f % 4) * 0.018;
+            const j = Math.sin(li * 17.3 + f * 0.7) * 0.5 + 0.5;
+            const r0 = faceR * (1.02 + j * 0.36);
+            const r1 = maxR;
+            const lw = (li % 5 === 0) ? 7.5 : (2.5 + j * 3.5);
+            g.strokeStyle = (li % 7 === 0) ? acc : col;
+            g.globalAlpha = (li % 7 === 0) ? 0.62 : 0.42;
+            g.lineWidth = lw;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+            g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+            g.stroke();
+          }
+          g.restore();
+          continue;
+        }
         const isInsert = Boolean(it.insert || it.kind === 'insert' || it.kind === 'pip' || it.kind === 'diagram' || it.kind === 'icon_pop');
         if (isInsert) {
           insertCount += 1;

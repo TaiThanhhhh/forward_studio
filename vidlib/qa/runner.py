@@ -88,6 +88,12 @@ LABEL_PREFIX_TO_ID = (
     ("luật trục 180° qua điểm cắt (axis_break)", "axis_break"),
     ("dẫn mắt qua điểm cắt (eyeline_jump)", "eyeline_jump"),
     ("độ lệch phong cách so khung mẫu (style_drift)", "style_drift"),
+    ("mảng đen trống không chi tiết (empty_void)", "empty_void"),
+    ("mật độ chi tiết nền set (flat_set)", "flat_set"),
+    ("tách sáng & màu nhân vật khỏi nền (actor_separation)", "actor_separation"),
+    ("nét mực trên bề mặt set (set_ink)", "set_ink"),
+    ("shadow dìm đen (crushed_blacks)", "crushed_blacks"),
+    ("nhân vật bám set & bóng tiếp xúc (floating_actor)", "floating_actor"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -363,6 +369,21 @@ def run_all(run_obj):
                 look=run_obj.sb.get("style_resolved"),
             )
             checks[sd_chk.label_vi] = (sd_chk.value, sd_chk.ok)
+
+    # PHẦN T8 (cờ detail_set): mảng đen trống, mật độ nền, tách nhân vật, nét mực set, shadow dìm đen, floating_actor
+    from ..plan import diegetic as dieg_mod  # noqa: PLC0415
+    if dieg_mod.enabled(run_obj.csb, ms_cfg):
+        from .checks import detail as det_mod  # noqa: PLC0415
+        det_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "detail_set"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        det_paths = [p for p in (det_frames or {}).values() if p and os.path.isfile(p)]
+        det_mode = "detail_bright" if "bright" in str(run_obj.sb.get("style_resolved") or "") else "detail_dark"
+        det_chks, det_metrics = det_mod.check_detail_frames(det_paths, csb=run_obj.csb, mode=det_mode)
+        save_json(os.path.join(run_obj.work, "detail_metrics.json"), det_metrics)
+        for dc in det_chks:
+            checks[dc.label_vi] = (dc.value, dc.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]

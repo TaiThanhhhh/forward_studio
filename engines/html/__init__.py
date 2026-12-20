@@ -137,6 +137,11 @@ PARAMS = {
         ("items",),
         "title, items[{text, u?}] (<=5), source — TAKEAWAY CHECKLIST CARD with keyword ticks (PHẦN W3 checklist_tip)",
     ),
+    "invisible_fx": (
+        ("kind",),
+        "kind air|heat|sound|flow|force, icon?, dir left|right, label — PHẦN T5 translucent ink-outlined bubbles/flows "
+        "+ animated accent arrows (mechanism sentences)",
+    ),
     "outro": ((), "teaser, follow, next_prefix — thẻ kết + vòng lặp"),
 }
 

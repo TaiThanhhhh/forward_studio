@@ -3250,7 +3250,54 @@ function checklist(c0, P) {                           // PHẦN W3 (`checklist_t
   };
 }
 
-export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist };
+// ---- PHẦN T5: invisible_fx (2D) — hiện khí/nhiệt/âm thanh/dòng chảy/lực bằng hình trong suốt viền mực + mũi tên accent
+function invisible_fx(c0, P) {
+  const kind = String(P.kind || 'air').toLowerCase();
+  const dir = String(P.dir || 'right').toLowerCase();
+  const N = c0.N;
+  return {
+    cues: [{ f: 4, name: 'whoosh' }, { f: Math.round(N * 0.55), name: 'tick' }],
+    texts: names(P.kicker, P.title, P.label, P.caption),
+    draw(c) {
+      const { g } = c;
+      const yb = drawHeader(c, P, c.k(1, 10));
+      const cx = c.A.cx, cy = Math.max(yb + 260, c.A.cy + 20);
+      const t = c.f / Math.max(1, c.FPS || 30);
+      // Vật chính 2D (nếu có)
+      if (P.icon) c.icon(P.icon, { x: cx, y: cy, s: 170, p: c.k(2, 12) });
+      // Bong bóng / luồng trong suốt có viền mực
+      g.save();
+      const tint = kind === 'heat' ? 'rgba(255,122,69,0.24)' : (kind === 'sound' ? 'rgba(159,180,255,0.24)' : 'rgba(138,216,255,0.24)');
+      const r = 195 + Math.sin(t * 2.5) * 10;
+      g.fillStyle = tint;
+      g.strokeStyle = c.col('ink');
+      g.lineWidth = 5;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); g.stroke();
+      // 3 mũi tên dày viền mực màu accent chỉ hướng chuyển động
+      const sgn = dir === 'left' ? -1 : 1;
+      for (let i = -1; i <= 1; i++) {
+        const ph = (t * 0.9 + (i + 1) * 0.33) % 1;
+        const ax = cx + sgn * (-160 + ph * 320);
+        const ay = cy + i * 74;
+        g.save();
+        g.translate(ax, ay);
+        if (sgn < 0) g.scale(-1, 1);
+        g.fillStyle = c.col('accent');
+        g.strokeStyle = '#0D121D';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(-44, -12); g.lineTo(12, -12); g.lineTo(12, -26);
+        g.lineTo(48, 0); g.lineTo(12, 26); g.lineTo(12, 12); g.lineTo(-44, 12);
+        g.closePath(); g.fill(); g.stroke();
+        g.restore();
+      }
+      g.restore();
+      if (P.label) c.text(P.label, cx, cy + r + 58, { size: 42, role: 'accent', k: c.k(6, 10), weight: 800 });
+    },
+  };
+}
+
+export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist, invisible_fx };
 
 // ---- công cụ nội bộ (KHÔNG cho storyboard dùng): bảng xem đạo cụ theo look — scripts/icon_sheet.py
 function catalog(c0, P) {

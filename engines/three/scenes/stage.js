@@ -133,6 +133,7 @@ import { buildLocation } from '../locations.js';
 import { applyPropActions } from '../prop_actions.js';
 import { attachDecals } from '../decals.js';
 import { attachReveals } from '../reveals.js';
+import { buildGreebleWall } from '../greeble.js';
 import * as CM from '../camera_moves.js';
 
 export function isInsideShotSpec(P) {
@@ -464,6 +465,51 @@ export function build(ctx, params) {
     parts: (p) => PROPS.partsProp(ctx, p),
     recipe: (p) => makeRecipeProp(ctx, p),
     body: (p) => makeBodyProp(ctx, p),
+    // PHẦN T5: Lớp hiện cái vô hình (khí, nhiệt, âm thanh, dòng chảy, lực) — bong bóng/luồng trong suốt có viền mực + mũi tên accent
+    invisible_fx: (p) => {
+      const g = ctx.group(ctx.world);
+      const kind = String(p.kind || 'air').toLowerCase();
+      const rad = Number(p.r || 0.45);
+      const tint = kind === 'heat' ? '#FF7A45' : (kind === 'sound' ? '#9FB4FF' : '#8AD8FF');
+      const shellMat = new THREE.MeshPhysicalMaterial({
+        color: ctx.C(p.color || tint), transparent: true, opacity: 0.28, roughness: 0.2,
+        transmission: 0.35, depthWrite: false, side: THREE.DoubleSide,
+      });
+      const inkWireMat = new THREE.MeshBasicMaterial({ color: ctx.C('#101522'), wireframe: true, transparent: true, opacity: 0.45 });
+      const bubble = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), shellMat);
+      const bubbleInk = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.015, 10, 8), inkWireMat);
+      g.add(bubble, bubbleInk);
+      const arrows = [];
+      const arrowMat = new THREE.MeshStandardMaterial({
+        color: ctx.C(p.arrow_color || '#F2A33A'), emissive: ctx.C('#F2A33A'), emissiveIntensity: 0.35, roughness: 0.4,
+      });
+      const arrowCount = Math.min(5, Math.max(2, Number(p.arrows || 3)));
+      for (let ai = 0; ai < arrowCount; ai++) {
+        const ag = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, rad * 0.72, 8), arrowMat);
+        shaft.rotation.z = -Math.PI * 0.5;
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.14, 8), arrowMat);
+        head.rotation.z = -Math.PI * 0.5;
+        head.position.x = rad * 0.42;
+        ag.add(shaft, head);
+        ag.userData = { idx: ai, baseY: (ai - (arrowCount - 1) * 0.5) * rad * 0.48 };
+        ag.position.set(0, ag.userData.baseY, rad * 0.65);
+        g.add(ag);
+        arrows.push(ag);
+      }
+      return {
+        g,
+        tick: (f) => {
+          const ts = f / Math.max(1, FPS);
+          bubble.scale.setScalar(1 + Math.sin(ts * 2.4) * 0.04);
+          arrows.forEach((ag) => {
+            const ph = (ts * 0.9 + ag.userData.idx * 0.33) % 1;
+            ag.position.x = (ph - 0.5) * rad * 1.1;
+          });
+        },
+        set: {},
+      };
+    },
     svgicon: (p) => wrapVal(PROPS.icon3d)({ ...p, icon: { parts: p.icon_parts || [] } }),   // "svg:<tên>" (tool đổi khi dựng job)
     fx: (p) => { const f = PROPS.fx3d(ctx, p); return { g: f.g, tick: (fr) => f.update(fr, p.value), set: { value: (v) => f.setValue(v) } }; },
     // Con vật + người 3D (engines/three/creatures.js) · thiên nhiên nhỏ
@@ -1624,11 +1670,25 @@ export function build(ctx, params) {
       }
     }
   };
-  // ---- vòng 28 (WP-2) + PHẦN H2/H5: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5)
+  // PHẦN T2 + T3: Dựng tường module dày chi tiết (InstancedMesh) + màn hình/biển trong cảnh khi `greeble_wall` hoặc `detail_set` bật
+  const GREEBLE_SPEC = P.greeble_wall || ((P.detail_set && !IS_INSIDE_SHOT && String(P.set || '') !== 'black')
+    ? { kit: P.set || 'lab', seed: 42 } : null);
+  const GREEBLE_RES = GREEBLE_SPEC
+    ? buildGreebleWall(ctx, {
+      ...(typeof GREEBLE_SPEC === 'object' ? GREEBLE_SPEC : { kit: String(GREEBLE_SPEC) }),
+      baseY: BASE,
+      diegetic: P.diegetic || [],
+      cfg: ctx.job && ctx.job.greeble_sets,
+    })
+    : null;
+  // ---- vòng 28 (WP-2) + PHẦN H2/H5/T1: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5) + detail_dark/bright (T1)
   const AD_CFG = (ctx.job && ctx.job.art_direction) || null;
   const SHELL_KEY = String(P.shell || (P.location_spec && P.location_spec.shell) || '').toLowerCase();
   const SHELL_ATMO = (AD_CFG && SHELL_KEY && AD_CFG.atmosphere_by_shell && AD_CFG.atmosphere_by_shell[SHELL_KEY]) || null;
   let effectiveRigSpec = P.light_rig || null;
+  if (!effectiveRigSpec && (GREEBLE_RES || (ctx.look && (ctx.look.kind === 'detail_dark' || ctx.look.kind === 'detail_bright')))) {
+    effectiveRigSpec = (ctx.look && ctx.look.kind === 'detail_bright') ? 'detail_bright' : 'detail_dark';
+  }
   if (P.color_plan || SHELL_ATMO) {
     const baseSpec = typeof effectiveRigSpec === 'string'
       ? { name: effectiveRigSpec }
@@ -1760,23 +1820,46 @@ export function build(ctx, params) {
     return items.filter((it) => s.has(it.id) || (it.p.of && s.has(it.p.of)))
       .flatMap((it) => [it.o.g, ...it.ghosts.map((g) => g.o.g)]).filter((o) => o && o.visible);
   };
+  // PHẦN T6: Tia tốc độ truyện tranh + góc nghiêng Dutch tilt + ống kính rộng cận (chỉ ở cú lật/punchline)
+  const SPEED_LINES = P.speed_lines ? (typeof P.speed_lines === 'object' ? P.speed_lines : { of: null }) : null;
+  const effectiveOverlay2D = (() => {
+    const base = Array.isArray(P.overlay2d) ? [...P.overlay2d] : [];
+    if (SPEED_LINES) {
+      base.unshift({
+        kind: 'speed_lines',
+        z: 'front',
+        of: SPEED_LINES.of || null,
+        color: SPEED_LINES.color || '#F2F4F8',
+        accent: SPEED_LINES.accent || '#F2A33A',
+        count: SPEED_LINES.count ?? 44,
+        face_mask_radius: SPEED_LINES.face_mask_radius ?? 0.24,
+        caption_y_min: SPEED_LINES.caption_y_min ?? 0.66,
+      });
+    }
+    return base.length ? base : null;
+  })();
   return {
     cues: cuesAll.filter(inShot),
     physics: phys ? phys.info : null,
     stageInfo: {
       set: P.set,
       insideBackdrop: useInsideBackdrop,
+      greeble: GREEBLE_RES ? GREEBLE_RES.stats : null,
       isInsideShot: IS_INSIDE_SHOT,
       bodyBright: BODY_BRIGHT,
       bgColor: brightBgColor,
     },
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
-    overlay2d: P.overlay2d || null,
+    overlay2d: effectiveOverlay2D,
     texts,
     frame(f) {
       const F = OFF + f, fs = S(F);
       CIN.ghostTick(fs);
       const cam = CAM_HH ? CM.applyHandheld(camAt(F), F, CAM_HH, FPS, kicks.map((k) => k.f)) : camAt(F);   // E3: + rung tay
+      if (SPEED_LINES) {
+        cam.roll = (cam.roll || 0) + Number(SPEED_LINES.dutch_deg ?? 7.5);
+        cam.fov = Number(SPEED_LINES.wide_fov ?? 52);
+      }
       // vòng 26: máy không chui xuống dưới mặt đất của bối cảnh có sàn (cú quay quanh el < 0 từng lộ mặt dưới sàn)
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });

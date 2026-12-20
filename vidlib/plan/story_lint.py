@@ -715,9 +715,42 @@ def lint_morph_cut(sb):
     )]
 
 
+def lint_detail_set(sb):
+    """PHẦN T3/T5/T6:
+    - T3: kiểm chữ/màn hình trong cảnh (`diegetic.lint_diegetic_text`, ĐỎ nếu số liệu sai facts/sources).
+    - T5: tối đa 2 khung 2D phẳng so sánh (`flat_compare`) mỗi video.
+    - T6: tối đa 2 lần tia tốc độ (`speed_lines`) mỗi video.
+    """
+    from . import diegetic  # noqa: PLC0415
+
+    out = list(diegetic.lint_diegetic_text(sb))
+    speed_ids = []
+    flat_ids = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sid = sh.get("id", "?")
+        P = _params(sh)
+        if P.get("speed_lines"):
+            speed_ids.append(sid)
+        if P.get("flat_compare") or sh.get("flat_compare"):
+            flat_ids.append(sid)
+    if len(speed_ids) > 2:
+        out.append(_issue(
+            "error", f"{speed_ids[2]}/speed_lines_limit",
+            f"Dùng {len(speed_ids)} lần tia tốc độ ({', '.join(speed_ids)}) — tối đa 2 lần mỗi video (cú lật/punchline).",
+        ))
+    if len(flat_ids) > 2:
+        out.append(_issue(
+            "error", f"{flat_ids[2]}/flat_compare_limit",
+            f"Dùng {len(flat_ids)} lần khung 2D phẳng so sánh ({', '.join(flat_ids)}) — tối đa 2 lần mỗi video.",
+        ))
+    return out
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
             + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
-            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb))
+            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb) + lint_detail_set(sb))

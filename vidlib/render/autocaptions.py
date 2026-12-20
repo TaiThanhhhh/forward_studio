@@ -23,8 +23,26 @@ from PIL import Image, ImageDraw, ImageFont
 from .. import lang, textstyle
 from ..common import ASSETS_DIR, W, channel
 
-PRESETS = ("studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "off")
+PRESETS = (
+    "studio_clean", "detail_pop", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "off",
+)
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
+
+
+def needs_caption_scrim(img, box, text_rgb=(242, 244, 248), min_ratio=4.5):
+    """PHẦN T7: kiểm độ tương phản WCAG giữa chữ và vùng nền ngay sau phụ đề; thiếu → trả (True, ratio)."""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    iw, ih = img.size
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(iw, x1), min(ih, y1)
+    if x1 <= x0 + 2 or y1 <= y0 + 2:
+        return False, 21.0
+    crop = np.asarray(img.crop((x0, y0, x1, y1)).convert("RGB"), dtype=np.float32) / 255.0
+    bg_l = float((0.2126 * crop[..., 0] + 0.7152 * crop[..., 1] + 0.0722 * crop[..., 2]).mean())
+    fg_l = (0.2126 * text_rgb[0] + 0.7152 * text_rgb[1] + 0.0722 * text_rgb[2]) / 255.0
+    hi, lo = max(bg_l, fg_l), min(bg_l, fg_l)
+    ratio = (hi + 0.05) / (lo + 0.05)
+    return (ratio < float(min_ratio)), round(float(ratio), 2)
 
 _SUPPRESS_LAYOUTS = frozenset({"flip", "quote", "kinetic", "left", "center", "stamp", "reveal", ""})
 _FONT_CACHE = {}
@@ -171,6 +189,9 @@ class Layer:
         if self.preset == "punch_center":
             max_w, max_c = 2, 14
             self.chunks = build_chunks(vo, max_words=max_w, max_chars=max_c, min_words=1, slack=0)
+        elif self.preset == "detail_pop":
+            # PHẦN T7: cụm 1–3 từ cho nền nhiều chi tiết (detail_dark & detail_bright)
+            self.chunks = build_chunks(vo, max_words=3, max_chars=20, min_words=1, slack=0)
         else:
             def_w = 4 if self.preset in ("studio_clean", "capcut_box") else 3
             def_c = 26 if self.preset == "studio_clean" else (28 if self.preset == "capcut_box" else 22)
@@ -248,6 +269,10 @@ class Layer:
             self.hi_rgb = (242, 163, 58)   # #F2A33A từ answer_shot
             self.pre_hi_rgb = (159, 180, 255)  # #9FB4FF trước answer_shot
             self.ink_rgb = (242, 244, 248)  # #F2F4F8
+            self.dim_rgb = self.ink_rgb
+        elif self.preset == "detail_pop":
+            self.hi_rgb = (242, 163, 58)   # #F2A33A vàng accent kênh
+            self.ink_rgb = (242, 244, 248)  # #F2F4F8 trắng đậm
             self.dim_rgb = self.ink_rgb
         elif self.preset == "studio_clean":
             self.hi_rgb = _hex_rgb(cfg.get("highlight") or "#F5D547", (245, 213, 71))
@@ -484,6 +509,17 @@ class Layer:
                 outline=(255, 255, 255, 23),
                 width=1,
             )
+        elif self.preset == "detail_pop":
+            # PHẦN T7: kiểm độ tương phản chữ với nền ngay sau chữ; thiếu → tự thêm dải tối mờ
+            pad_x, pad_y = 26, 14
+            bx0 = max(0, int(x - pad_x))
+            by0 = max(0, int(cy - h_line / 2 - pad_y))
+            bx1 = min(img.size[0], int(x + total_w + pad_x))
+            by1 = min(img.size[1], int(cy + h_line / 2 + pad_y))
+            need_scrim, _cr = needs_caption_scrim(img, (bx0, by0, bx1, by1), self.ink_rgb)
+            if need_scrim:
+                pill_box = (bx0, by0, bx1, by1)
+                d.rounded_rectangle([bx0, by0, bx1, by1], radius=16, fill=(10, 14, 22, 164))
         elif self.preset == "capcut_box":
             pad_x, pad_y = 32, 18
             bx0 = int(x - pad_x)
