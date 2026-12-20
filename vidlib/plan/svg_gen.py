@@ -239,9 +239,18 @@ def generate_or_retry_2d(
     registry_dir=None,
     max_retries=2,
     use_browser=True,
+    motion_base_dirs=None,
 ):
-    """Sinh + kiểm style + đổi parts + lưu `assets/registry/2d/<id>.json`. Thử tối đa 2 lần rồi mới fallback."""
+    """Sinh + kiểm style + đổi parts + lưu `assets/registry/2d/<id>.json`.
+    W6: ưu tiên kiểm kho Lottie/Rive có giấy phép thương mại trước khi sinh SVG mới.
+    Thử tối đa 2 lần rồi mới rơi về giấy cắt dự phòng.
+    """
+    from ..core import motion_assets  # noqa: PLC0415
+
     cid = _safe_id(concept_id)
+    ma = motion_assets.search_motion_asset(f"{concept_id} {description}", base_dirs=motion_base_dirs)
+    if ma:
+        return {"ok": True, "id": cid, "source": ma["source"], "motion_asset": ma}
     reg_dir = registry_dir or REGISTRY_2D_DIR
     reg_json = os.path.join(reg_dir, f"{cid}.json")
     if os.path.isfile(reg_json):
