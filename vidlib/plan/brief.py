@@ -98,7 +98,7 @@ def mix_help(compact=False):
         "(primary engines: `three` + `html`; consecutive html shots fly as one camera):",
         "  - Ask *what physically happens?* and SHOW it: "
         f"html `scene` or mechanism beats ({', '.join(f'`{b}`' for b in mech)}).",
-        f"  - Physical action, bodies, animals, objects in space → 3D `three` ({', '.join(f'`{s}`' for s in three)}).",
+        f"  - Physical action, bodies, animals, objects in space → engine `three`: {', '.join(f'`{s}`' for s in three)}.",
         f"  - A number ALONE gets a card ({', '.join(f'`{b}`' for b in generic)}) "
         f"≤ {float(c['generic_max_share']):.0%} of shots; "
         f"curves/ladders: {', '.join(f'`{b}`' for b in data)}; ≥ {c['min_mechanism_shots']} mechanism shots.",

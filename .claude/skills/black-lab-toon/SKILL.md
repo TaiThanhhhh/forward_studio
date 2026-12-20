@@ -6,7 +6,7 @@ description: Làm YouTube Shorts khoa học và vật lý cơ thể hoàn toàn 
 
 # black-lab-toon — Pipeline Shorts toàn code cho kênh `forward.`
 
-Kênh **@go-forwardd** ("forward.") dựng Shorts khoa học/vật lý cơ thể (~24–36 s mặc định) hoàn toàn bằng code (`engines/three` + `engines/html`). Khán giả nghe/thấy **tiếng Anh tự nhiên**; giao diện/báo cáo cho chủ kênh là **tiếng Việt**. Không dùng Google Flow (`flow_share = 0`) hay skill dựng video ngoài `vendor/`.
+Kênh **@go-forwardd** ("forward.") dựng Shorts khoa học/vật lý cơ thể (~24–36 s mặc định) hoàn toàn bằng code (`engines/three` + `engines/html`). Khán giả nghe/thấy **tiếng Anh tự nhiên**; giao diện/báo cáo cho chủ kênh là **tiếng Việt**. Không dùng Google Flow (`flow_share = 0`) hay skill dựng video ngoài repo (`hyperframes`, `lemo-opuscar`, `mg-styles`, `kaz-documentary`, `anything2explainer`, `zach-d-films`).
 
 ## Quy trình chính (`studio.py make` & `studio.py video`)
 1. **Ý tưởng (10 ý tưởng có nhãn `True | Disputed | Hypothetical`):**

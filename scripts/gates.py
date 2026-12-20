@@ -81,9 +81,12 @@ def summarize_output(name, rc, output):
 
 
 def extract_error_lines(output, max_lines=MAX_ERR_LINES):
-    """Lấy tối đa max_lines dòng lỗi đầu tiên (bỏ các dòng chấm tiến trình unittest)."""
+    """Lấy tối đa max_lines dòng lỗi đầu tiên (ưu tiên đoạn FAIL/ERROR/Traceback thay vì warning)."""
     raw = [ln for ln in (output or "").splitlines() if ln.strip()]
     filtered = [ln for ln in raw if not re.fullmatch(r"[.sFE]+", ln.strip())]
+    for idx, ln in enumerate(filtered):
+        if re.match(r"^(={10,}|FAIL:|ERROR:|Traceback \(most recent call last\):|\[FAIL)", ln.strip()):
+            return filtered[idx:idx + max_lines]
     return filtered[:max_lines]
 
 
