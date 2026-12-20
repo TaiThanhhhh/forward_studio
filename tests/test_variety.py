@@ -184,7 +184,7 @@ class TestStylePlan(unittest.TestCase):
         )
         self.assertEqual(sb["style"], "forward")
         sb = storyboard.normalize({"topic": "t", "language": "en", "shots": [{"id": "C01", "vo": "Drop it."}]})
-        self.assertEqual(sb["style"], "cinema3d-night")
+        self.assertEqual(sb["style"], "detail-dark")
         self.assertEqual(sb["voice"], "auto")
 
 

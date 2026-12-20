@@ -348,6 +348,15 @@ Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn trong `docs/RULES_REVIEW
 3. QA `hook`, `question_arc`, `title_spoken` bỏ số 2,5 cứng, đọc `common.hook_sec()`.
 4. Luật mới `story_lint.hook_clean` (hook không nhãn rời) giải xung đột `hook_frame_fill` ↔ `text_on_object`.
 5. Caption TikTok kiểm cùng luật xin tương tác với lời đọc (`tiktok_kit.validate_project`).
+
+## D-033 · Chốt ngôn ngữ thiết kế "set thật, dày chi tiết + nhân vật viền mực", mặc định DARK MODE `detail-dark` (2026-12-20)
+Quyết định trực tiếp của chủ kênh ngày 20/12/2026 (PHẦN T):
+
+1. **Look mặc định mới của kênh là `detail-dark` (`detail_dark`)** thay `cinema3d-night` trong `config/channel.json → styles.default` và `brand/motion_system.json → signature_style`.
+2. **Dark mode không phải nền đen trống:** set 3D lấp kín khung, tường module dày chi tiết (tủ, ngăn, ống, tay vịn, đèn dải, màn hình phát sáng) tông than chì/xanh đêm/xám thép; nhân vật và đồ chính màu bão hoà, sáng hơn nền, có nét mực phân lớp (set ≈ 1 px, đồ chính ≈ 2 px, nhân vật ≈ 3 px ở 1080) + rim sáng tách khỏi nền.
+3. **`detail-bright` (`detail_bright`)** là biến thể tuỳ chọn theo series/nơi chốn, dùng chung toàn bộ T2–T8.
+4. **`cinema3d-night` được giữ nguyên** làm look tuỳ chọn để video cũ và bộ `baseline_check` (`bench-tire-hairs`) vẫn render lại y hệt không sai lệch.
+5. **Bản quyền & nội bộ:** chỉ học nguyên lý thiết kế; 100% nhân vật, phù hiệu (`FWD-LAB`, `F.01`), biển hiệu và màn hình do kênh `forward.` tự thiết kế. Khung mẫu trong `assets/style_frames/detail_set/` chỉ dùng so nội bộ (`ignore_brightness=True`), không bao giờ đưa vào video hay ảnh đăng.
 6. Không đổi: kiểm Flow trong `qa.blocking` (tự bỏ qua khi không có Flow).
 7. Rà lại theo thực hành tốt: nhãn AI TikTok đồng bộ với quyết định YouTube "synthetic = Yes" (`seo.altered_content`);
    caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi

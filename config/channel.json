@@ -256,7 +256,7 @@
     "_doc": "Grid 3 tầng cứng (Vòng 12): Zone A header, Zone B sân khấu hình (cấm phụ đề vào), Zone C kênh phụ đề độc lập."
   },
   "captions": {
-    "_doc": "Auto-captions (vidlib/autocaptions.py): preset = studio_clean | capcut_pop | capcut_pill | capcut_box | vox_highlight | off. Dùng word timestamps của ElevenLabs; đặt gọn trong Zone C (layout_grid.captions).",
+    "_doc": "Auto-captions (vidlib/autocaptions.py): preset = studio_clean | detail_pop | capcut_pop | capcut_pill | capcut_box | vox_highlight | off. Dùng word timestamps của ElevenLabs; đặt gọn trong Zone C (layout_grid.captions).",
     "enabled": true,
     "preset": "studio_clean",
     "max_words": 4,
@@ -362,8 +362,8 @@
     ]
   },
   "styles": {
-    "_doc": "Phong cách nhất quán theo brand/motion_system.json. Mặc định dùng cinema3d-night cho tới khi chủ kênh duyệt plate-night qua style_compare.py; avoid_recent=0, flow_share=0. Các style phụ nằm trong styles/archive/.",
-    "default": "cinema3d-night",
+    "_doc": "Phong cách nhất quán theo brand/motion_system.json (D-033: detail-dark mặc định dark mode ngày 20/12/2026; detail-bright tuỳ chọn; cinema3d-night giữ cho video cũ); avoid_recent=0, flow_share=0.",
+    "default": "detail-dark",
     "avoid_recent": 0,
     "flow_share": 0.0,
     "balance_window": 6

@@ -108,6 +108,11 @@ const LOOK3D = {
   // PHẦN E1 — "film_day": ánh sáng ban ngày mềm cho đoạn đời thật, không viền ink, DOF nông, IBL mềm
   film_day: { mat: 'physical', rough: 0.52, metal: 0.02, env: 1.05, env_kind: 'studio', tm: 1, exposure: 1.12,
     ink_px: 0, grain: 0.012, film_day: true, post: { smaa: true, bloom: { intensity: 0.25, threshold: 0.92, radius: 0.45 } } },
+  // PHẦN T1 (D-033) — "detail_dark" (mặc định dark mode) & "detail_bright" (biến thể sáng): set dày chi tiết + nét mực phân lớp
+  detail_dark: { mat: 'physical', rough: 0.66, metal: 0.08, env: 0.78, env_kind: 'night', tm: 1, exposure: 1.08,
+    ink_px: 2.2, ink_dark_mode: 1, bloom: 0.22, bloom_th: 0.76, grain: 0.014, fog_exp: 0.018, post: { smaa: true } },
+  detail_bright: { mat: 'physical', rough: 0.62, metal: 0.04, env: 1.08, env_kind: 'studio', tm: 1, exposure: 1.12,
+    ink_px: 2.2, ink_dark_mode: 0, bloom: 0.14, bloom_th: 0.86, grain: 0.010, fog_exp: 0.012, post: { smaa: true } },
 };
 const LK = (() => {
   const segLook = JOB.params && String(JOB.params.segment_look || '').toLowerCase();
@@ -455,6 +460,7 @@ const inkU = {
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
   grainRes: { value: new THREE.Vector2(W, H) }, grainQ: { value: 0 },   // retro: hạt theo lưới pixel thấp (grainQ = 1)
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
+  inkDarkMode: { value: LK.ink_dark_mode ? 1 : 0 }, // PHẦN T1: dark mode → nét set tối hơn bề mặt 1 bậc, nhân vật nét đậm + rim sáng
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
 // VIỆC 5 (cờ grade_lock, mặc định tắt): khoá một lớp chỉnh màu chung giữa mọi shot (exposure, sat, vig, temp)
@@ -470,7 +476,7 @@ if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip c�
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
@@ -503,7 +509,10 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     if (bloom > 0.) c += glowAt(vUv)*bloom*2.5;
     if (tm > .5) c = aces(c);
     float e = px > .05 ? edgeAt(vUv, px) : 0.;
-    c = mix(c, inkCol, e);
+    float depthNow = texture2D(nd, vUv).a;
+    float depthFade = depthNow > 0. ? clamp(1. - (depthNow - 4.5) / 14., .42, 1.) : 1.;
+    vec3 effInk = inkDarkMode > .5 && depthNow > 4.5 ? c * .44 : inkCol;
+    c = mix(c, effInk, e * depthFade);
     c = mix(c, rimCol, rimAt(vUv, rimPx));
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);

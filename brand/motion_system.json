@@ -1,6 +1,6 @@
 {
-  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt cinema3d-night ngày 14/12/2026).",
-  "signature_style": "cinema3d-night",
+  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt detail-dark mặc định dark mode ngày 20/12/2026, D-033; cinema3d-night giữ làm look tuỳ chọn).",
+  "signature_style": "detail-dark",
   "fallback_style": "plate-night",
   "colors": {
     "bg": "#000000",
@@ -77,6 +77,7 @@
   "line_illustration": false,
   "detail_scenes": false,
   "art_direction": false,
+  "detail_set": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,
