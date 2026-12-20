@@ -930,13 +930,14 @@ def main(argv=None):
             ap.add_argument("--preview-first", action="store_true",
                             help="F2: render bản nháp nhỏ + QA hình trước; có ĐỎ thì dừng (mã 15), không render đủ")
             ap.add_argument("--force", action="store_true", help="F2: vẫn render đủ dù bản nháp có ĐỎ")
+            ap.add_argument("--profile", default=None, help="V6: hồ sơ cờ trong motion_system.json (vd explainer_v2)")
             ap.add_argument("--brief-output", action="store_true", help="chỉ in tóm tắt gọn (số lỗi, đường dẫn ảnh)")
             a = ap.parse_args(rest)
             res = make_mod.run_make(
                 prompt=a.prompt, slug=a.slug, review=a.review, resume=a.resume,
                 style=a.style, dry_run=a.dry_run, render_video=a.render or a.preview_first,
                 fast_sheet=a.fast_sheet, ai_provider=a.ai, preview_first=True if a.preview_first else None,
-                force=a.force, brief_output=a.brief_output,
+                force=a.force, brief_output=a.brief_output, profile=a.profile,
             )
             return int(res.get("exit_code") or 0)
         if cmd == "manifest":

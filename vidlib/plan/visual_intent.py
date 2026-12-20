@@ -110,6 +110,8 @@ def classify_sentence(sentence, shot=None, sb=None):
 
     if "takeaway" in matched:
         return "takeaway"
+    if re.search(r"^(wait|turns out|plot twist|except|but actually)\b|\b(not actually|myth)\b", low, re.I):
+        return "question_twist"
     if has_claims and ("claim" in matched or ("number" not in matched and "comparison" not in matched)):
         return "claim"
     if matched:

@@ -282,7 +282,11 @@ def _sig(sh):
                      round(float(k.get("y", 0.5) or 0.5), 1),
                      round(float(k.get("z", 0) or 0) / 0.15))          # z = dolly 2D: đổi cỡ cảnh thật
                     for k in P.get("camera") or [] if isinstance(k, dict))[-1:]
-        return (eng, str(place), str(main.get("icon"))[:24], round(float(main.get("size") or 0) / 120), icons, cam)
+        beat_scene = str(code.get("scene") or "")
+        return (
+            eng, beat_scene, str(place), str(main.get("icon"))[:24],
+            round(float(main.get("size") or 0) / 120), icons, cam,
+        )
     props = _props(sh)
     cam = P.get("camera")
     camk = None
