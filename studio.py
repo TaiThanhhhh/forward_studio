@@ -665,12 +665,23 @@ def run_assets(argv):
         from vidlib.core import asset_ingest  # noqa: PLC0415
 
         ap = argparse.ArgumentParser(prog="studio.py assets ingest")
-        ap.add_argument("source", help="polyhaven | smithsonian | gso | sketchfab | bodyparts3d | mixamo | local")
+        ap.add_argument("source", help="all | polyhaven | smithsonian | gso | sketchfab | bodyparts3d | mixamo | local")
         ap.add_argument("--query", default=None)
         ap.add_argument("--limit", type=int, default=20)
         ap.add_argument("--local", dest="local_zip", default=None)
         ap.add_argument("--look", default="lowpoly")
         a = ap.parse_args(rest)
+        if a.source == "all":
+            res = asset_ingest.ingest_all(limit=a.limit, query=a.query)
+            print(f"✔ ingest all: nạp thêm {res['total_ingested']} model · kho hiện có {res['library_models']} "
+                  f"({res['library_mb']} MB)")
+            for src_name, st in res["per_source"].items():
+                print(f"  · {src_name:<12}: +{st['ingested']} model · từ chối {st['rejected']}")
+            if res["by_license"]:
+                print("  · giấy phép: " + ", ".join(f"{k}={v}" for k, v in sorted(res["by_license"].items())))
+            for rej in res["rejected"][:10]:
+                print(f"  ✖ [{rej.get('source', '?')}] {rej.get('name', '?')}: {rej.get('reason', '?')}")
+            return 0
         if a.local_zip:
             res = asset_ingest.ingest_local_zip(a.local_zip, source_name=a.source, look=a.look, limit=a.limit)
         else:
@@ -678,6 +689,20 @@ def run_assets(argv):
         print(f"✔ ingest {res['source']}: nạp {res['ingested']} model · từ chối {len(res['rejected'])}")
         for rej in res["rejected"][:10]:
             print(f"  ✖ {rej['name']}: {rej['reason']}")
+        return 0
+    if sub == "missing":
+        from vidlib.plan import asset_resolve  # noqa: PLC0415
+
+        ap = argparse.ArgumentParser(prog="studio.py assets missing")
+        ap.add_argument("--last", type=int, default=10, help="số video gần nhất cần gom (mặc định 10)")
+        a = ap.parse_args(rest)
+        rep = asset_resolve.missing_assets_report(last_n=a.last)
+        print(f"Vật phải dùng giấy cắt dự phòng trong {rep['videos_checked']} video gần nhất:")
+        if not rep["items"]:
+            print("  (không có)")
+            return 0
+        for it in rep["items"]:
+            print(f"  {it['count']:>2}×  {it['ref']:<28} {it['shape'][:36]:<36}  ({', '.join(it['videos'][:4])})")
         return 0
     if sub == "sheet":
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_sheet.py"), *rest])
