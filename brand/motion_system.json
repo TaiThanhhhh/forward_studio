@@ -76,6 +76,7 @@
   "story_film": false,
   "line_illustration": false,
   "detail_scenes": false,
+  "art_direction": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,

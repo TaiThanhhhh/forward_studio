@@ -14,7 +14,7 @@ from ..common import ROOT, StudioError, channel, duration_profile, flow_models, 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
 TRANSITIONS = ("cut", "flash", "whip", "match", "glitch", "fade", "dip", "iris_match", "whip_match", "tape_stop",
-               "zoom_through")   # vòng 21: lao xuyên một bộ phận của shot trước (`through`) — vidlib/partzoom.py
+               "zoom_through", "morph_cut")   # vòng 21 + H6: lao xuyên bộ phận (`through`) & chuyển cảnh biến hình
 OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")
 ARCHETYPES = ("before_disaster", "split", "big_number", "vs", "red_circle")
@@ -298,6 +298,10 @@ def normalize(sb, model_override=None):
         # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
         from .segment_look import assign_segment_looks  # noqa: PLC0415
         sb = assign_segment_looks(sb)
+    if flag("art_direction"):
+        # PHẦN H: color script H2 + tiền cảnh thật H5 khi cờ art_direction bật
+        from .art_direction import apply_art_direction  # noqa: PLC0415
+        sb = apply_art_direction(sb, ms=ms)
     if flag("film_pacing") or flag("film_look"):
         # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
         from .film_pacing import apply_film_pacing  # noqa: PLC0415

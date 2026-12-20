@@ -700,9 +700,24 @@ def lint_manifest_strict(sb):
     return out
 
 
+def lint_morph_cut(sb):
+    """PHẦN H6: chuyển cảnh biến hình `morph_cut` thuộc nhóm match của story_film, tối đa 1 lần mỗi video."""
+    morphs = [
+        sh.get("id", "?")
+        for sh in (sb.get("shots") or [])
+        if isinstance(sh, dict) and str(sh.get("transition_in") or "").lower() == "morph_cut"
+    ]
+    if len(morphs) <= 1:
+        return []
+    return [_issue(
+        "error", f"{morphs[1]}/morph_cut_limit",
+        f"Dùng {len(morphs)} lần `morph_cut` ({', '.join(morphs)}) — tối đa 1 lần mỗi video.",
+    )]
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
             + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
-            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb))
+            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb))
