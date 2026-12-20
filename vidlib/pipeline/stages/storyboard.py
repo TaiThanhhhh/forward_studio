@@ -54,6 +54,11 @@ class StoryboardStages:
         raw = sbm.load(self.proj)
         if getattr(self, "hook_variant", None):
             raw = sbm.apply_hook_variant(raw, self.hook_variant)
+        # PHẦN X1: một đường duy nhất — nếu dự án có manifest.json thì nạp và biên dịch ref giống studio.py make
+        from ...plan import manifest as _man_mod  # noqa: PLC0415
+        proj_man = _man_mod.load_manifest(self.proj)
+        if isinstance(proj_man, dict) and not raw.get("manifest"):
+            raw = {**raw, "manifest": proj_man, "scene_manifest": True}
         sb = sbm.normalize(raw, self.model)
         sb["slug"] = self.slug
         lang.set_project_language(sb.get("language"))

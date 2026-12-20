@@ -366,11 +366,19 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
             "attribution": hit_entry.get("attribution") or pk.get("attribution") or "",
         }
 
-    # Bước 5: Recipe (B4) kèm cache — cho vật hình học đơn giản hoặc khi có recipe_fn
-    if recipe_fn is not None or _is_simple_geometric(f"{oid} {shape_desc}"):
+    # Bước 5 (PHẦN X2): Bỏ cổng cứng SIMPLE_GEOM_HINTS — mọi đồ vật hữu hình không có trong kho đều thử recipe.
+    # Chỉ khái niệm thuần trừu tượng (không có hình khối cụ thể) mới bỏ qua bước recipe offline để rơi về card2d_fallback.
+    blob_low = _norm_key(f"{oid} {shape_desc}")
+    is_abstract_only = (
+        recipe_fn is None
+        and any(w in blob_low for w in ("abstract", "tapestry", "quantum flux", "intangible", "concept"))
+    )
+    if not is_abstract_only:
+        from . import recipe_llm  # noqa: PLC0415
+
         o_mat = str(obj.get("material") or "plastic_matte")
         o_col = obj.get("color") or None
-        gen = recipe_fn or (lambda d, s, _e, _a: recipe_check.procedural_fallback_recipe(
+        gen = recipe_fn or (lambda d, s, _e, _a: recipe_llm.extended_procedural_recipe(
             d, size_m=s, material=o_mat, color=o_col))
         rec_res = recipe_check.build_or_retry_recipe(
             # màu + vật liệu thuộc khoá cache: cùng hình nhưng khác màu manifest thì không dùng lại bản cũ
@@ -392,13 +400,18 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
                 "license": "channel-procedural",
             }
 
-    # Bước 6: Tạo mới bằng dịch vụ 3D (B0, chỉ khi cờ asset_generate bật và còn ngân sách)
+    # Bước 6 (PHẦN X3): Tạo mới bằng dịch vụ 3D (chỉ khi cờ asset_generate bật và còn ngân sách; truyền đủ slug)
     if fl.get("asset_generate"):
         bstate = budget_state if budget_state is not None else {"spent_usd": 0.0}
         gen_cfg = (assets3d.index().get("generate") or {})
-        max_usd = float(gen_cfg.get("max_usd_per_video") or 0.0)
+        max_usd = float(fl.get("max_usd_per_video", gen_cfg.get("max_usd_per_video") or 0.0))
         if max_usd > 0.0 and bstate.get("spent_usd", 0.0) < max_usd:
-            gen_res = asset_ingest.generate_3d_asset(shape_desc, budget_usd=max_usd - bstate.get("spent_usd", 0.0))
+            gen_res = asset_ingest.generate_3d_asset(
+                shape_desc,
+                slug=oid,
+                budget_usd=max_usd - bstate.get("spent_usd", 0.0),
+                flags=fl,
+            )
             if gen_res.get("ok"):
                 bstate["spent_usd"] = bstate.get("spent_usd", 0.0) + float(gen_res.get("cost_usd") or 0.0)
                 return {
@@ -408,7 +421,8 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
                     "pending_approve": True,
                     "type": f"model:{gen_res.get('name', oid)}",
                     "params": {"id": oid, "type": f"model:{gen_res.get('name', oid)}", "h": size_m},
-                    "license": gen_res.get("license") or "CC-BY-4.0",
+                    "license": gen_res.get("license") or gen_res.get("output_license") or "CC-BY-4.0",
+                    "cost_usd": float(gen_res.get("cost_usd") or 0.0),
                 }
 
     # Bước 7: Dự phòng giấy cắt card2d theo hybrid_grammar.json + cảnh báo VÀNG asset_fallback
@@ -487,3 +501,47 @@ def summarize_build_vi(manifest):
         f"Resolver: {n_char} nhân vật, {n_obj} vật, {n_loc} nơi chốn — "
         f"dùng lại kho kênh: {reused}, dựng mới/thư viện: {built_new}, giấy cắt dự phòng: {fallback}."
     )
+
+
+def format_resolution_report(manifest):
+    """PHẦN X5: in bảng gọn id → bước resolver → nguồn → điểm giống cho mỗi video."""
+    build = (manifest or {}).get("build") or {}
+    lines = ["| ID | Bước | Nguồn | Model/Loại | Điểm giống |", "|---|---|---|---|---|"]
+    for ref, b in build.items():
+        if not isinstance(b, dict):
+            continue
+        sc = f"{float(b['score']):.2f}" if b.get("score") is not None else "—"
+        detail = b.get("model") or b.get("organ") or b.get("preset") or b.get("type") or "—"
+        lines.append(f"| {ref} | {b.get('step', '?')} | {b.get('source', '?')} | {detail} | {sc} |")
+    return "\n".join(lines)
+
+
+def missing_assets_report(last_n=10, projects_dir=None):
+    """PHẦN X5 (`studio.py assets missing --last 10`): gom các vật rơi về giấy cắt dự phòng trong N video gần nhất."""
+    pdir = projects_dir or os.path.join(ROOT, "projects")
+    if not os.path.isdir(pdir):
+        return {"videos_checked": 0, "items": []}
+    candidates = []
+    for name in os.listdir(pdir):
+        if name.startswith("_"):
+            continue
+        mp = os.path.join(pdir, name, "manifest.json")
+        if os.path.isfile(mp):
+            candidates.append((os.path.getmtime(mp), name, mp))
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    picked = candidates[:max(1, int(last_n))]
+    counts = {}
+    for _mt, slug, mp in picked:
+        man = load_json(mp, {}) or {}
+        obj_map = {f"obj:{o.get('id')}": o for o in (man.get("objects") or []) if isinstance(o, dict)}
+        for ref, b in (man.get("build") or {}).items():
+            if not isinstance(b, dict) or b.get("source") != "card2d_fallback":
+                continue
+            rec = counts.setdefault(ref, {"ref": ref, "count": 0, "videos": [], "shape": ""})
+            rec["count"] += 1
+            if slug not in rec["videos"]:
+                rec["videos"].append(slug)
+            if not rec["shape"] and ref in obj_map:
+                rec["shape"] = str(obj_map[ref].get("shape") or obj_map[ref].get("name") or "")
+    items = sorted(counts.values(), key=lambda x: (-x["count"], x["ref"]))
+    return {"videos_checked": len(picked), "items": items}

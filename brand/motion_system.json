@@ -83,6 +83,7 @@
       "shot_match": true,
       "motion_director": true,
       "scene_manifest": true,
+      "semantic_lookup": true,
       "punch_center_captions": true,
       "chapter_pill": true
     }

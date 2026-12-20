@@ -652,9 +652,57 @@ def lint_single_icon_on_void(sb):
     return out
 
 
+SYSTEM_PROP_TYPES = {
+    "lightlabel", "ruler", "arc", "band", "sign", "text", "glow", "fx", "vector", "card2d", "recipe",
+    "creature", "body", "svgicon",
+}
+
+
+def lint_manifest_strict(sb):
+    """PHẦN X1 + X5:
+    - X1 (`unresolved_type`, ĐỎ): khi storyboard có `manifest_build`, prop 3D dùng type không có trong `manifest_build`
+      (trừ prop hệ thống/dữ liệu & dressing) → báo ĐỎ, không lặng lẽ thay vật khác.
+    - X5 (`primary_asset_fallback`, ĐỎ khi story_film bật): vật chính của một câu rơi về giấy cắt `card2d_fallback`.
+    """
+    build = sb.get("manifest_build")
+    if not isinstance(build, dict) or not build:
+        man = sb.get("manifest")
+        build = (man.get("build") if isinstance(man, dict) else None) or {}
+    if not build:
+        return []
+    allowed_types = {str(v.get("type") or "") for v in build.values() if isinstance(v, dict) and v.get("type")}
+    fallback_refs = {k for k, v in build.items() if isinstance(v, dict) and v.get("source") == "card2d_fallback"}
+    out = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sid = sh.get("id", "?")
+        code = sh.get("code") or {}
+        if (code.get("engine") or "three") != "three":
+            continue
+        props = _props(sh)
+        for idx, pr in enumerate(props):
+            pt = str(pr.get("type") or "")
+            ref = str(pr.get("manifest_ref") or pr.get("ref") or "")
+            if pt and pt not in SYSTEM_PROP_TYPES and pt not in allowed_types and not ref:
+                out.append(_issue(
+                    "error", f"{sid}/unresolved_type",
+                    f"Prop '{pr.get('id') or pt}' dùng type '{pt}' không có trong manifest.build — "
+                    "khai trong manifest.json để resolver giải thay vì ghép mờ.",
+                ))
+            is_primary = pr.get("role") == "hero" or idx == 0
+            if is_primary and (ref in fallback_refs or pr.get("asset_fallback")):
+                out.append(_issue(
+                    "error", f"{sid}/primary_asset_fallback",
+                    f"Vật chính '{ref or pr.get('id')}' rơi về giấy cắt dự phòng (card2d_fallback) — "
+                    "nạp thêm model (`studio.py assets ingest all`) hoặc dùng recipe (X2) / tạo mới (X3).",
+                ))
+    return out
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
             + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
-            + lint_single_icon_on_void(sb))
+            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb))
