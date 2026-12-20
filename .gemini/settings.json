@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command|run_command|edit_file",
+        "hooks": [
+          {
+            "name": "forward-studio-safety-guard",
+            "type": "command",
+            "command": "python scripts/agent_hook.py before",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace|edit_file",
+        "hooks": [
+          {
+            "name": "forward-studio-ruff-fix",
+            "type": "command",
+            "command": "python scripts/agent_hook.py after",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}
