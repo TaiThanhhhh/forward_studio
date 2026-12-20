@@ -239,9 +239,16 @@ def render_manifest_sheet(slug_or_dir, manifest=None, out_path=None, fast_only=F
 
     pad = 14
     header_h = 34
+    intents = []
+    sb_p = os.path.join(proj_dir, "storyboard.json")
+    if os.path.isfile(sb_p):
+        from ..common import load_json  # noqa: PLC0415
+        sb_data = load_json(sb_p, {}) or {}
+        intents = list(sb_data.get("visual_intents") or [])
+    intent_h = (header_h + len(intents[:16]) * 20 + pad) if intents else 0
     cols = max(len(imgs) for _hdr, imgs in rows_imgs)
-    W = pad + cols * (tw + pad)
-    H = pad + len(rows_imgs) * (header_h + th + pad)
+    W = max(720 if intents else 0, pad + cols * (tw + pad))
+    H = pad + len(rows_imgs) * (header_h + th + pad) + intent_h
     sheet = Image.new("RGB", (W, H), (16, 18, 24))
     dr = ImageDraw.Draw(sheet)
     y = pad
@@ -253,6 +260,17 @@ def render_manifest_sheet(slug_or_dir, manifest=None, out_path=None, fast_only=F
             sheet.paste(im, (x, y))
             x += tw + pad
         y += th + pad
+    if intents:
+        dr.text((pad, y + 4), f"VISUAL INTENTS ({len(intents)} câu — PHẦN V1)", fill=(242, 163, 58), font=_sheet_font(15))
+        y += header_h
+        fnt = _sheet_font(12)
+        for it in intents[:16]:
+            kws = ", ".join((it.get("keywords") or [])[:3])
+            met = (it.get("metaphor") or {}).get("id") or "—"
+            sent = str(it.get("sentence") or "")[:52]
+            line = f"{it.get('shot_id', '?')} [{it.get('intent_type', '?')}] kw={kws} · meta={met} · {sent}"
+            dr.text((pad, y), line, fill=(220, 226, 236), font=fnt)
+            y += 20
     sheet.save(out_jpg, quality=90)
     return out_jpg
 

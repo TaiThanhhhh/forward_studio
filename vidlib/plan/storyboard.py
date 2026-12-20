@@ -306,6 +306,10 @@ def normalize(sb, model_override=None):
         # Vòng 2 tuần 27: phim liền mạch — chuyển cảnh êm, không phồng/xoay giả, nhân vật 30 khung/giây
         from .story_film import apply_story_film  # noqa: PLC0415
         sb = apply_story_film(sb)
+    if flag("line_illustration"):
+        # PHẦN V1: phân tích từng câu thành visual_intents[] theo config/visual_grammar.json
+        from .visual_intent import analyze_storyboard  # noqa: PLC0415
+        analyze_storyboard(sb, manifest=sb.get("manifest"), write_to_sb=True)
     return sb
 
 

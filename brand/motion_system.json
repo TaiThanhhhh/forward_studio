@@ -73,5 +73,17 @@
   "flag_experiments": false,
   "graphic_gate": false,
   "_doc_story_film": "Vòng 2 tuần 27 (17/12/2026, docs/WEEK27_ROUND2_STORY_FILM_MASTER_PROMPT.md): mỗi video là một phim ngắn liền mạch. Bật trong storyboard: nhân vật giấy vẽ đủ 30 khung/giây, không tự chèn pulse/squash lấp chỗ trống, chuyển cảnh chỉ cut/match/fade, orbit ≤ 20°, không thanh tiền cảnh giả, không punch-in/kick hậu kỳ, QA jitter/continuity/caption_over_subject… thành ĐỎ. Mặc định false để baseline không đổi.",
-  "story_film": false
+  "story_film": false,
+  "line_illustration": false,
+  "profiles": {
+    "explainer_v2": {
+      "story_film": true,
+      "line_illustration": true,
+      "shot_match": true,
+      "motion_director": true,
+      "scene_manifest": true,
+      "punch_center_captions": true,
+      "chapter_pill": true
+    }
+  }
 }

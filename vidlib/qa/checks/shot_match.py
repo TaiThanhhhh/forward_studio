@@ -381,5 +381,10 @@ def report_md(rows):
 
 
 def enabled(csb, ms_cfg):
-    return bool((csb or {}).get("shot_match") or (ms_cfg or {}).get("shot_match"))
+    return bool(
+        (csb or {}).get("shot_match")
+        or (ms_cfg or {}).get("shot_match")
+        or (csb or {}).get("line_illustration")
+        or (ms_cfg or {}).get("line_illustration")
+    )
 
