@@ -358,8 +358,19 @@ def run_all(run_obj):
         "cuts": cuts, "ok": run_obj.gate["verdict"] != "red", "freeze": fz, "ocr": ocr_rep,
     })
     word = {"green": "XANH", "yellow": "VÀNG", "red": "ĐỎ"}[run_obj.gate["verdict"]]
-    run_obj.head("qa", f"{word} · {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · {run_obj.gate['green']} xanh · "
-                       f"{os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}")
+    if getattr(run_obj, "brief_output", False):
+        bad_shots = sorted({m.group(0) for it in (run_obj.gate["red_items"] + run_obj.gate["yellow_items"])
+                            for m in [re.search(r"\bC\d{2}\b", str(it))] if m})
+        run_obj.log(
+            f"[BRIEF] QA {word}: {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · "
+            f"{run_obj.gate['green']} xanh"
+            + (f" · shot lỗi: {','.join(bad_shots)}" if bad_shots else "")
+            + f" · {os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}"
+        )
+    else:
+        run_obj.head("qa", f"{word} · {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · "
+                           f"{run_obj.gate['green']} xanh · "
+                           f"{os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}")
     for it in run_obj.gate["red_items"]:
         run_obj.log("  ⛔ " + it)
     return run_obj.gate["verdict"]

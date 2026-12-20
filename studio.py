@@ -106,6 +106,8 @@ def video_parser(prog="video"):
                     help="hôm nay KHÔNG dùng Flow (chỉ chọn style dựng toàn bộ bằng code)")
     ap.add_argument("--hook-variant", type=int, choices=[1, 2], default=None,
                     help="chọn biến thể hook 1 hoặc 2 trong storyboard.hook_variants (Spec 5.3)")
+    ap.add_argument("--brief-output", action="store_true",
+                    help="chỉ in tóm tắt gọn (ĐỎ/VÀNG/XANH, shot lỗi, đường dẫn ảnh)")
     return ap
 
 
@@ -115,7 +117,7 @@ def run_video(argv, prog="video"):
                      no_open=a.no_open or a.dry_run, look_ok=a.look_ok, tts_force=a.tts_force, style=a.style,
                      voice=a.voice, flow=a.flow, narrative=a.narrative, accept_qa=a.accept_qa, platforms=a.platforms,
                      captions=a.captions, length=a.length, animatic=a.animatic, sample=a.sample,
-                     hook_variant=a.hook_variant)
+                     hook_variant=a.hook_variant, brief_output=a.brief_output)
     return r.run()
 
 
@@ -141,6 +143,7 @@ def run_facts(argv):
     from vidlib.common import ROOT, save_text  # noqa: PLC0415
     ap = argparse.ArgumentParser(prog="studio.py facts")
     ap.add_argument("target", help="slug dự án có storyboard.json")
+    ap.add_argument("--brief-output", action="store_true", help="chỉ in 1 dòng tóm tắt")
     a = ap.parse_args(argv)
     proj, _, new = pipeline.project_for(a.target)
     if new or not os.path.exists(os.path.join(proj, "storyboard.json")):
@@ -151,12 +154,17 @@ def run_facts(argv):
     out = os.path.join(proj, "qa", "facts.md")
     save_text(out, facts.report_md(sb, iss))
     sc, rows = seo.score(sb)
+    errs = sum(1 for i in iss if i["level"] == "error")
+    warns = sum(1 for i in iss if i["level"] == "warn")
+    if a.brief_output:
+        print(f"{a.target}: {errs} đỏ · {warns} vàng · SEO {sc}/100 · {os.path.relpath(out, ROOT)}")
+        return 1 if errs else 0
     print(f"Sổ dữ kiện: {len(facts.claims(sb))} claim · {len(facts.sources(sb))} nguồn · "
           f"hạng nguồn {''.join(sorted(facts.tier(s) for s in facts.sources(sb))) or '—'} · SEO {sc}/100")
     for i in iss:
         print(f"  {'✖' if i['level'] == 'error' else '⚠' if i['level'] == 'warn' else '·'} [{i['where']}] {i['msg']}")
     print(f"→ {os.path.relpath(out, ROOT)}")
-    return 1 if any(i["level"] == "error" for i in iss) else 0
+    return 1 if errs else 0
 
 
 def run_policy(argv):
@@ -166,6 +174,7 @@ def run_policy(argv):
     ap = argparse.ArgumentParser(prog="studio.py policy")
     ap.add_argument("targets", nargs="*", help="slug dự án (bỏ trống / --all = mọi dự án)")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--brief-output", action="store_true", help="chỉ in dòng tóm tắt, bỏ chi tiết cảnh báo")
     a = ap.parse_args(argv)
     slugs = a.targets if a.targets and not a.all else sorted(motionplan.projects(), key=lambda s: motionplan.birth(s) or 0)
     bad = 0
@@ -182,7 +191,7 @@ def run_policy(argv):
         bad += bool(err)
         mark = '✖' if err else '⚠' if warn else '✓'
         print(f"{mark} {s[:52]:52s} lặp khung {int(rep['ratio'] * 100):3d}% · {err} lỗi · {warn} cảnh báo")
-        if a.targets:
+        if a.targets and not a.brief_output:
             for i in iss:
                 lv = '✖' if i['level'] == 'error' else '⚠' if i['level'] == 'warn' else '·'
                 print(f"    {lv} [{i['code']}] {i['msg']}")
@@ -633,16 +642,21 @@ def run_assets(argv):
 
     sub, rest = (argv[0], argv[1:]) if argv else ("", [])
     if sub == "search":
-        svg = "--svg" in rest
-        tag = rest[rest.index("--tag") + 1] if "--tag" in rest else None
-        q = " ".join(w for i, w in enumerate(rest) if not w.startswith("--") and (i == 0 or rest[i - 1] != "--tag"))
-        hits = assets3d.search(q, limit=25, tag=tag, kind="svg" if svg else "3d")
-        if not svg:
+        ap = argparse.ArgumentParser(prog="studio.py assets search")
+        ap.add_argument("query", nargs="*", help="từ khoá cần tìm")
+        ap.add_argument("--svg", action="store_true")
+        ap.add_argument("--tag", default=None)
+        ap.add_argument("--limit", type=int, default=10, help="số kết quả tối đa (mặc định 10)")
+        a = ap.parse_args(rest)
+        q = " ".join(a.query)
+        hits = assets3d.search(q, limit=max(1, a.limit), tag=a.tag, kind="svg" if a.svg else "3d")
+        if not a.svg:
             n, _ = assets3d.lookup(q)
             print(f'"model:{q}" → {n or "(không có)"}')
         for sc, n, e in hits:
-            extra = "" if svg else f"{e['group']:<9} h {e['h']:<6} " + (f"anim {len(e['anims'])}" if e.get("anims") else "")
-            print(f"  {sc:>5}  {('svg:' if svg else 'model:') + n:<34} {extra}  [{e['pack']}]")
+            anim = f"anim {len(e['anims'])}" if e.get("anims") else ""
+            extra = "" if a.svg else f"{e['group']:<9} h {e['h']:<6} {anim}"
+            print(f"  {sc:>5}  {('svg:' if a.svg else 'model:') + n:<34} {extra}  [{e['pack']}]")
         return 0
     if sub == "fetch":
         args = ["svg"] + [a for a in rest if a != "svg"] if "svg" in rest else rest
@@ -682,6 +696,79 @@ def run_assets(argv):
     print(run_assets.__doc__)
     s = assets3d.summary()
     print(f"kho: {s['models']} mô hình 3D ({s['animated']} có animation) · {s['svg']} icon SVG")
+    return 0
+
+
+def run_config_cmd(argv):
+    """python studio.py config get <khoá> — tra nhanh 1 khoá trong channel.json, motion_system.json hoặc <file>:<path>."""
+    import json  # noqa: PLC0415
+    from vidlib.common import ROOT, load_json  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(prog="studio.py config")
+    ap.add_argument("action", choices=["get"])
+    ap.add_argument("key", help="đường dẫn chấm (vd pace.hook_sec, story_film, motion_system:story_film, voice:pools)")
+    a = ap.parse_args(argv)
+
+    def _walk(obj, path):
+        cur = obj
+        for part in [p for p in path.split(".") if p]:
+            if isinstance(cur, dict) and part in cur:
+                cur = cur[part]
+            else:
+                return False, None
+        return True, cur
+
+    sources = [
+        ("channel", os.path.join(ROOT, "config", "channel.json")),
+        ("motion_system", os.path.join(ROOT, "brand", "motion_system.json")),
+    ]
+    key = a.key.strip()
+    if ":" in key:
+        fname, path = key.split(":", 1)
+        cand = [
+            os.path.join(ROOT, "config", f"{fname}.json"),
+            os.path.join(ROOT, "brand", f"{fname}.json"),
+        ]
+        p = next((c for c in cand if os.path.exists(c)), None)
+        if not p:
+            raise StudioError(f"Không tìm thấy file cấu hình '{fname}.json' trong config/ hoặc brand/.")
+        ok, val = _walk(load_json(p, {}), path)
+        if not ok:
+            raise StudioError(f"Không thấy khoá '{path}' trong {os.path.relpath(p, ROOT)}.")
+        print(json.dumps(val, ensure_ascii=False, indent=2))
+        return 0
+    for _name, p in sources:
+        ok, val = _walk(load_json(p, {}), key)
+        if ok:
+            print(json.dumps(val, ensure_ascii=False, indent=2))
+            return 0
+    raise StudioError(f"Không thấy khoá '{key}' trong config/channel.json hoặc brand/motion_system.json.")
+
+
+def run_dressing_cmd(argv):
+    """python studio.py dressing list [--location <id>] — tra ngắn đạo cụ bày biện trong config/set_dressing.json."""
+    from vidlib.common import ROOT, load_json  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(prog="studio.py dressing")
+    ap.add_argument("action", choices=["list"])
+    ap.add_argument("--location", default=None, help="id nơi chốn trong config/set_dressing.json → variants")
+    a = ap.parse_args(argv)
+    data = load_json(os.path.join(ROOT, "config", "set_dressing.json"), {}) or {}
+    variants = data.get("variants") or {}
+    if not a.location:
+        print(f"Các nơi chốn bày biện ({len(variants)}):")
+        for vid, spec in sorted(variants.items()):
+            items = spec.get("items") or []
+            print(f"  {vid:<20} set={spec.get('set', '—'):<10} · {len(items)} món")
+        return 0
+    spec = variants.get(a.location)
+    if not spec:
+        raise StudioError(f"Không có nơi chốn '{a.location}'. Có sẵn: {', '.join(sorted(variants))}")
+    items = spec.get("items") or []
+    print(f"{a.location} (set={spec.get('set', '—')}, {len(items)} món):")
+    for idx, it in enumerate(items, 1):
+        rep = " [repeat]" if it.get("repeat") else ""
+        print(f"  {idx:>2}. {it.get('type', '?'):<34} at={it.get('at')}{rep}")
     return 0
 
 
@@ -751,6 +838,10 @@ def main(argv=None):
             return run_svg(rest)
         if cmd == "assets":
             return run_assets(rest)
+        if cmd == "config":
+            return run_config_cmd(rest)
+        if cmd == "dressing":
+            return run_dressing_cmd(rest)
         if cmd == "stages":
             print(" → ".join(pipeline.STAGES))
             return 0
@@ -839,12 +930,13 @@ def main(argv=None):
             ap.add_argument("--preview-first", action="store_true",
                             help="F2: render bản nháp nhỏ + QA hình trước; có ĐỎ thì dừng (mã 15), không render đủ")
             ap.add_argument("--force", action="store_true", help="F2: vẫn render đủ dù bản nháp có ĐỎ")
+            ap.add_argument("--brief-output", action="store_true", help="chỉ in tóm tắt gọn (số lỗi, đường dẫn ảnh)")
             a = ap.parse_args(rest)
             res = make_mod.run_make(
                 prompt=a.prompt, slug=a.slug, review=a.review, resume=a.resume,
                 style=a.style, dry_run=a.dry_run, render_video=a.render or a.preview_first,
                 fast_sheet=a.fast_sheet, ai_provider=a.ai, preview_first=True if a.preview_first else None,
-                force=a.force,
+                force=a.force, brief_output=a.brief_output,
             )
             return int(res.get("exit_code") or 0)
         if cmd == "manifest":
@@ -901,7 +993,7 @@ def main(argv=None):
                     "sequel", "remake",
                     "versions",
                     "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives",
-                    "make", "manifest", "charsheet", "perf", "sb", *LEGACY]
+                    "make", "manifest", "charsheet", "perf", "sb", "config", "dressing", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)
             print(f"✖ Không có lệnh '{cmd}'" + (f" — ý anh là: {', '.join(near)}?" if near else "")
                   + " · Ý tưởng video cần có dấu cách (vd \"What happens if…\"). Xem: python studio.py help")

@@ -22,7 +22,7 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
     def __init__(self, arg, frm=None, only=None, dry=False, model=None, ai=None, yes=False, no_open=False, log=print,
                  look_ok=False, tts_force=False, style=None, voice=None, flow=None, narrative=None, accept_qa=False,
                  platforms=None, captions=None, archetype=None, length=None, animatic=False, sample=False,
-                 hook_variant=None):
+                 hook_variant=None, brief_output=False):
         self.proj, self.idea, self.new = project_for(arg)
         self.slug = os.path.basename(self.proj)
         self.frm, self.only = resolve_stage(frm), resolve_stage(only)
@@ -31,6 +31,7 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
         self.want_animatic = bool(animatic) or self.only == "animatic"
         self.want_sample = bool(sample) or self.only == "sample"
         self.hook_variant = hook_variant
+        self.brief_output = bool(brief_output)
         self.want_style, self.want_voice, self.want_flow = style, voice, flow   # cờ --style / --voice / --flow|--no-flow
         self.want_narrative = narrative                                       # cờ --narrative
         self.want_archetype = archetype                                       # cờ --archetype (Vòng 13)
@@ -38,7 +39,8 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
         self.want_captions = captions                  # cờ --captions (capcut_pop/pill/box, vox_highlight, off)
         self.accept_qa = accept_qa                     # --accept-qa: người làm duyệt tay video bị cổng QA chặn
         self.platforms = platforms                     # --platforms youtube_shorts,tiktok… (mặc định delivery.default)
-        self.log = log
+        self._raw_log = log
+        self.log = self._brief_log if self.brief_output else log
         self.work = os.path.join(self.proj, "work")
         self.state_path = os.path.join(self.work, "state.json")
         self.state = load_json(self.state_path, {})
@@ -71,7 +73,14 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
         self.state[stage] = fp
         save_json(self.state_path, self.state)
 
+    def _brief_log(self, msg):
+        s = str(msg or "")
+        if any(s.startswith(p) for p in ("⛔", "✖", "✔", "::stage=", "[BRIEF]", "  ⛔")):
+            self._raw_log(s)
+
     def head(self, stage, msg=""):
+        if self.brief_output and stage not in ("qa", "look", "pack"):
+            return
         self.log(f"▶ {stage}{(' · ' + msg) if msg else ''}")
 
     def ingested(self, sid):
@@ -194,9 +203,24 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
             return self.finish(st.stage)
 
     def finish(self, stage):
-        if stage == "done":
+        if self.brief_output:
+            imgs = [
+                os.path.relpath(p, ROOT) for p in (
+                    self.p("qa", "look", "sheet.jpg"),
+                    self.p("out", "cover-9x16.jpg"),
+                    self.p("qa", "report.html"),
+                    self.p("out", "final.mp4"),
+                ) if os.path.exists(p)
+            ]
+            gate = getattr(self, "gate", None) or {}
+            qa_str = (
+                f"{gate.get('red', 0)} đỏ · {gate.get('yellow', 0)} vàng · {gate.get('green', 0)} xanh"
+                if gate else "chưa chạy QA"
+            )
+            self._raw_log(f"[BRIEF] {self.slug} · stage={stage} · QA: {qa_str} · files: {', '.join(imgs) or '—'}")
+        elif stage == "done":
             final = self.p("out", "final.mp4")
             if os.path.exists(final):
                 self.log(f"✔ Xong: {final}")
-        self.log(f"::stage={stage} project={self.proj}")
+        self._raw_log(f"::stage={stage} project={self.proj}")
         return EXIT.get(stage, 1)
