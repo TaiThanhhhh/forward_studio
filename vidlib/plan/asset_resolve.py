@@ -371,7 +371,7 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
     blob_low = _norm_key(f"{oid} {shape_desc}")
     is_abstract_only = (
         recipe_fn is None
-        and any(w in blob_low for w in ("abstract", "tapestry", "quantum flux", "intangible", "concept"))
+        and any(w in blob_low for w in ("abstract", "tapestry", "quantum", "mystic", "intangible", "concept"))
     )
     if not is_abstract_only:
         from . import recipe_llm  # noqa: PLC0415
