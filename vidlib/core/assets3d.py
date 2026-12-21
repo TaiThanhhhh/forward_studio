@@ -22,6 +22,7 @@ import re
 import struct
 
 from ..common import ROOT, StudioError, load_json
+from . import config_cache
 
 INDEX = os.path.join(ROOT, "config", "assets3d.json")
 LIB = os.path.join(ROOT, "assets", "lib")
@@ -108,16 +109,44 @@ def _score(q, name, e):
     return sc / len(qs)
 
 
+@functools.lru_cache(maxsize=4)
+def _indexed_terms(mtime, kind):
+    """PHẦN Y2: tiền lập chỉ mục token/stem cho toàn bộ kho model/SVG một lần theo mtime (tránh O(N) re-stem mỗi lần tra)."""
+    pool = (index().get("models") or {}) if kind == "3d" else (svg_index().get("icons") or {})
+    out = {}
+    for n, e in pool.items():
+        if not isinstance(e, dict):
+            continue
+        nm = frozenset(stem(t) for t in tokens(n))
+        kw = frozenset(stem(t) for k in e.get("keywords") or [] for t in tokens(k))
+        tg = frozenset(stem(t) for k in e.get("tags") or [] for t in tokens(k))
+        out[n] = (nm, kw, tg)
+    return out
+
+
 def search(q, limit=20, tag=None, kind="3d"):
     """[(điểm, tên, mục)] — khớp tên (3) > từ khoá (2) > tag (1), có dạng gốc; kind '3d' | 'svg'."""
     pool = models() if kind == "3d" else (svg_index().get("icons") or {})
+    qs = {stem(t) for t in tokens(q)}
+    if not qs:
+        return []
+    qlow = str(q or "").strip().lower()
+    idx_path = INDEX if kind == "3d" else SVG_INDEX
+    mtime = os.path.getmtime(idx_path) if os.path.exists(idx_path) else 0.0
+    terms = _indexed_terms(mtime, kind)
     out = []
+    inv_len = 1.0 / len(qs)
     for n, e in pool.items():
         if tag and tag not in (e.get("tags") or []):
             continue
-        s = _score(q, n, e)
-        if s > 0:
-            out.append((round(s, 3), n, e))
+        nm, kw, tg = terms.get(n) or (frozenset(), frozenset(), frozenset())
+        sc = 0.0
+        for t in qs:
+            sc += 3 if t in nm else 2 if t in kw else 1 if t in tg else 0
+        if n == qlow:
+            sc += 10
+        if sc > 0:
+            out.append((round(sc * inv_len, 3), n, e))
     out.sort(key=lambda x: (-x[0], len(x[1]), x[1]))
     return out[:limit]
 
@@ -127,8 +156,7 @@ def aliases():
 
 
 def _motion_flag(name, default=False):
-    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
-    return bool(ms.get(name, default))
+    return config_cache.motion_flag(name, default=default)
 
 
 def semantic_threshold():
@@ -149,11 +177,10 @@ def pack_look(pack_id, entry=None):
 def allowed_looks_for_style(style_name="cinema3d-night", flat_moment=False):
     """Danh sách look 3D style cho phép. `fantasy` không bao giờ tự chọn; `lowpoly` chỉ trong khoảnh khắc dẹt
     nếu hybrid_grammar cho phép."""
-    sp = os.path.join(ROOT, "styles", f"{style_name}.json")
-    st = load_json(sp, {}) or {}
+    st = config_cache.style_config(style_name)
     looks = [str(x).lower() for x in (st.get("asset_looks") or ["pbr"]) if str(x).lower() not in NEVER_AUTO_LOOKS]
     if flat_moment:
-        hg = load_json(os.path.join(ROOT, "config", "hybrid_grammar.json"), {}) or {}
+        hg = config_cache.load_cached_json(os.path.join(ROOT, "config", "hybrid_grammar.json"), {}) or {}
         if hg.get("enabled", True) is not False:
             for lk in st.get("asset_looks_flat") or ["lowpoly"]:
                 lk_l = str(lk).lower()
