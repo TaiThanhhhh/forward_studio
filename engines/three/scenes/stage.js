@@ -134,6 +134,7 @@ import { applyPropActions } from '../prop_actions.js';
 import { attachDecals } from '../decals.js';
 import { attachReveals } from '../reveals.js';
 import { buildGreebleWall } from '../greeble.js';
+import { buildRealForegroundProp, buildShellDustMotes, makeInvisibleFxProp } from './stage_env.js';
 import * as CM from '../camera_moves.js';
 
 export function isInsideShotSpec(P) {
@@ -465,51 +466,8 @@ export function build(ctx, params) {
     parts: (p) => PROPS.partsProp(ctx, p),
     recipe: (p) => makeRecipeProp(ctx, p),
     body: (p) => makeBodyProp(ctx, p),
-    // PHẦN T5: Lớp hiện cái vô hình (khí, nhiệt, âm thanh, dòng chảy, lực) — bong bóng/luồng trong suốt có viền mực + mũi tên accent
-    invisible_fx: (p) => {
-      const g = ctx.group(ctx.world);
-      const kind = String(p.kind || 'air').toLowerCase();
-      const rad = Number(p.r || 0.45);
-      const tint = kind === 'heat' ? '#FF7A45' : (kind === 'sound' ? '#9FB4FF' : '#8AD8FF');
-      const shellMat = new THREE.MeshPhysicalMaterial({
-        color: ctx.C(p.color || tint), transparent: true, opacity: 0.28, roughness: 0.2,
-        transmission: 0.35, depthWrite: false, side: THREE.DoubleSide,
-      });
-      const inkWireMat = new THREE.MeshBasicMaterial({ color: ctx.C('#101522'), wireframe: true, transparent: true, opacity: 0.45 });
-      const bubble = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 12), shellMat);
-      const bubbleInk = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.015, 10, 8), inkWireMat);
-      g.add(bubble, bubbleInk);
-      const arrows = [];
-      const arrowMat = new THREE.MeshStandardMaterial({
-        color: ctx.C(p.arrow_color || '#F2A33A'), emissive: ctx.C('#F2A33A'), emissiveIntensity: 0.35, roughness: 0.4,
-      });
-      const arrowCount = Math.min(5, Math.max(2, Number(p.arrows || 3)));
-      for (let ai = 0; ai < arrowCount; ai++) {
-        const ag = new THREE.Group();
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, rad * 0.72, 8), arrowMat);
-        shaft.rotation.z = -Math.PI * 0.5;
-        const head = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.14, 8), arrowMat);
-        head.rotation.z = -Math.PI * 0.5;
-        head.position.x = rad * 0.42;
-        ag.add(shaft, head);
-        ag.userData = { idx: ai, baseY: (ai - (arrowCount - 1) * 0.5) * rad * 0.48 };
-        ag.position.set(0, ag.userData.baseY, rad * 0.65);
-        g.add(ag);
-        arrows.push(ag);
-      }
-      return {
-        g,
-        tick: (f) => {
-          const ts = f / Math.max(1, FPS);
-          bubble.scale.setScalar(1 + Math.sin(ts * 2.4) * 0.04);
-          arrows.forEach((ag) => {
-            const ph = (ts * 0.9 + ag.userData.idx * 0.33) % 1;
-            ag.position.x = (ph - 0.5) * rad * 1.1;
-          });
-        },
-        set: {},
-      };
-    },
+    // PHẦN T5 (tách sang stage_env.js theo Y1): lớp hiện cái vô hình
+    invisible_fx: (p) => makeInvisibleFxProp(ctx, p, FPS),
     svgicon: (p) => wrapVal(PROPS.icon3d)({ ...p, icon: { parts: p.icon_parts || [] } }),   // "svg:<tên>" (tool đổi khi dựng job)
     fx: (p) => { const f = PROPS.fx3d(ctx, p); return { g: f.g, tick: (fr) => f.update(fr, p.value), set: { value: (v) => f.setValue(v) } }; },
     // Con vật + người 3D (engines/three/creatures.js) · thiên nhiên nhỏ
@@ -1712,52 +1670,10 @@ export function build(ctx, params) {
     effectiveRigSpec = baseSpec;
   }
   const LIGHT_RIG = (effectiveRigSpec || P.light_sweep) ? buildLightRig(ctx, effectiveRigSpec, P.light_sweep) : null;
-  // PHẦN H5: tự bật hạt bụi trong luồng sáng (W4) + tiền cảnh thật từ đồ set dressing (không phải thanh giả)
-  const atmoDust = [];
-  if (SHELL_ATMO && SHELL_ATMO.dust_motes > 0) {
-    const dustG = new THREE.Group();
-    const dMat = new THREE.MeshBasicMaterial({
-      color: ctx.C(SHELL_ATMO.shaft_color || '#FFE8C2'), transparent: true, opacity: 0.42, depthWrite: false,
-    });
-    const dGeo = new THREE.SphereGeometry(0.014, 6, 6);
-    const dn = Math.min(32, Number(SHELL_ATMO.dust_motes) || 14);
-    for (let di = 0; di < dn; di++) {
-      const m = new THREE.Mesh(dGeo, dMat);
-      const sx = ((Math.sin(di * 12.9898) * 43758.5453) % 1);
-      const sy = ((Math.sin(di * 78.233) * 43758.5453) % 1);
-      const sz = ((Math.sin(di * 39.425) * 43758.5453) % 1);
-      m.userData = { bx: (sx - 0.5) * 3.2, by: BASE + 0.4 + Math.abs(sy) * 2.2, bz: (sz - 0.5) * 2.6, ph: di * 0.7 };
-      m.position.set(m.userData.bx, m.userData.by, m.userData.bz);
-      dustG.add(m);
-      atmoDust.push(m);
-    }
-    ctx.world.add(dustG);
-  }
+  // PHẦN H5 (tách sang stage_env.js theo Y1): hạt bụi trong luồng sáng + tiền cảnh thật
+  const atmoDust = buildShellDustMotes(ctx, SHELL_ATMO, BASE);
   if (!placeFg && AD_CFG && P.foreground_prop && !IS_INSIDE_SHOT) {
-    // Tiền cảnh thật (khung cửa / lá cây / mép bàn / cột đèn) đặt lệch góc trên-bên, không che vật chính & Zone C
-    const fgKind = String(P.foreground_prop);
-    const fgG = new THREE.Group();
-    const fgCol = fgKind.includes('leaf') || fgKind.includes('branch')
-      ? '#1E3A24' : (fgKind.includes('desk') ? '#3A2A1E' : '#181E2B');
-    const fgMat = new THREE.MeshStandardMaterial({
-      color: ctx.C(fgCol), roughness: 0.85, metalness: 0.1, transparent: true, opacity: 0.82,
-    });
-    if (fgKind.includes('leaf') || fgKind.includes('branch')) {
-      for (let li = 0; li < 3; li++) {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), fgMat);
-        leaf.scale.set(1.5, 0.45, 0.22);
-        leaf.position.set(li * 0.08 - 0.06, 0.16 - li * 0.06, 0);
-        leaf.rotation.z = -0.35 + li * 0.28;
-        fgG.add(leaf);
-      }
-    } else {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 0.08), fgMat);
-      post.position.set(0, 0.12, 0);
-      fgG.add(post);
-    }
-    fgG.userData = { fgSide: P.foreground_side === 'right' ? 1 : -1, realForeground: true };
-    ctx.world.add(fgG);
-    placeFg = fgG;
+    placeFg = buildRealForegroundProp(ctx, String(P.foreground_prop), P.foreground_side || 'left');
   }
   const rigTargetItem = LIGHT_RIG && LIGHT_RIG.targetId ? byIdItem[LIGHT_RIG.targetId] : (items.find((it) => it.o.g && it.p.frame !== false) || null);
   const _rigBox = new THREE.Box3(), _rigSz = new THREE.Vector3(), _rigCen = new THREE.Vector3();
