@@ -1,0 +1,8 @@
+description = "Commit theo đúng quy ước repo, đẩy nhánh tính năng và in nội dung PR cho chủ kênh (không merge main)."
+prompt = """
+Chuẩn bị commit & mô tả PR cho nhánh hiện tại (ghi chú thêm nếu có: `{{args}}`):
+1. Kiểm nhánh hiện tại (`git branch --show-current`): NẾU đang ở `main` thì DỪNG NGAY và báo lỗi.
+2. Chạy `python scripts/gates.py` đảm bảo 5/5 cổng đạt.
+3. Xem `git log -n 8 --oneline` để viết commit message đúng phong cách Conventional Commits của repo (`feat(...): ...`, `fix(...): ...`), không stage file bí mật (`.env*`, `*token*.json`, `assets/sfx/*.wav`).
+4. Đẩy nhánh hiện tại (`git push -u origin <nhánh>` — TUYỆT ĐỐI không đẩy lên `main`) và in sẵn Tiêu đề + Mô tả PR (tóm tắt thay đổi, kết quả 5 cổng, ảnh/kiểm chứng) để chủ kênh tự tạo và merge PR.
+"""

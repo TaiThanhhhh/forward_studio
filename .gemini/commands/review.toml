@@ -1,0 +1,6 @@
+description = "Gọi subagent harsh-viewer chấm video như khán giả lướt Shorts khó tính (chỉ đọc)."
+prompt = """
+Gọi subagent `harsh-viewer` (`.gemini/agents/harsh-viewer.md`) để chấm dự án `{{args}}` (bản nháp hoặc `out/final.mp4`).
+- Bắt buộc 2 lượt: Lượt 1 mù (chỉ xem khung hình + `captions.srt` + bìa + tiêu đề), Lượt 2 truy nguyên vào `storyboard.json` và `qa.json`.
+- Chỉ đọc, không sửa file dự án, không chạy render đè `work/`. Trả bảng điểm 10 tiêu chí (gồm mục Chỉ đạo hình H8) và danh sách phát hiện `[must|should|wow]`.
+"""

@@ -1,0 +1,10 @@
+description = "Dựng video qua studio.py make, dừng ở sheet manifest và bản nháp (F2) để chủ kênh duyệt."
+prompt = """
+Bạn đang chạy pipeline một lệnh cho kênh @go-forwardd (đường chính three + html, không dùng Flow).
+Tham số: `{{args}}`
+
+1. Chạy: `python studio.py make {{args}}` (ưu tiên `--review` hoặc `--preview-first --brief-output` khi dựng mới).
+2. Đọc exit code theo `AGENTS.md`:
+   - `0`: xong · `2`: cần storyboard · `3`: lỗi lint/schema · `11`: dừng `look_check` (`--look-ok`) · `12`: QA đỏ (`--accept-qa`) · `15`: bản nháp có ĐỎ (F2).
+3. Dừng ở sheet duyệt manifest (`projects/<slug>/qa/manifest_sheet.jpg`) hoặc bản nháp F2, báo tóm tắt ngắn gọn tiếng Việt và đường dẫn ảnh để chủ kênh duyệt trước khi render bản đầy đủ.
+"""

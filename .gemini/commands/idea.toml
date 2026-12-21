@@ -1,0 +1,11 @@
+description = "Tạo 10 ý tưởng Shorts khoa học (hỗ trợ --niche, --season), in bảng chọn và chờ chủ kênh quyết."
+prompt = """
+Bạn đang chạy bước tìm ý tưởng cho kênh @go-forwardd (trả lời tiếng Việt, nội dung ý tưởng tiếng Anh tự nhiên).
+Tham số: `{{args}}`
+
+1. Chạy lệnh:
+   `python studio.py ideas {{args}}`
+   (Hỗ trợ cờ `--niche` để tìm chủ đề khoa học ít người biết có nguồn mạnh, và `--season <id>` để lấy gợi ý theo mùa.)
+2. Nếu lệnh trả `need_ideas`, đọc `ideas/<slug>/brief.md`, viết 10 ý tưởng kiểm chứng được vào `ideas.json` rồi chạy lại.
+3. In bảng gọn 10 ý tưởng (số thứ tự, tiêu đề tiếng Anh, góc lật, điểm/coverage nếu có) và DỪNG chờ chủ kênh chọn (`python studio.py ideas <slug> --pick N`).
+"""
