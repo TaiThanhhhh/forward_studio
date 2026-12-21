@@ -614,7 +614,21 @@ def run_ideas(argv):
     ap.add_argument("theme", help="chủ đề (lần đầu) hoặc slug lô ý tưởng trong ideas/")
     ap.add_argument("--pick", help="số thứ tự ý tưởng, vd 3 hoặc 3,7")
     ap.add_argument("--auto-pick", action="store_true", help="tự chọn ý tưởng điểm cao nhất")
+    ap.add_argument("--niche", action="store_true", help="PHẦN N3: tìm & chấm điểm 10 ứng viên niche ít người biết")
+    ap.add_argument("--season", default=None, help="PHẦN S: chèn gợi ý chủ đề của một đợt mùa (vd halloween)")
     a = ap.parse_args(argv)
+    if a.niche:
+        from vidlib.plan import niche  # noqa: PLC0415
+        res = niche.discover_niche_candidates(a.theme, limit=10)
+        print(niche.format_niche_table(res))
+        return 0
+    if a.season:
+        from vidlib.plan import season as season_mod  # noqa: PLC0415
+        s = season_mod.get_season(a.season)
+        if s:
+            print(f"Gợi ý mùa {s['name']} ({s['id']}):")
+            for i, seed in enumerate(s.get("topic_seeds") or [], 1):
+                print(f"  {i}. {seed}")
     return ideas.run(a.theme, a.pick, a.auto_pick, run_video=run_video)
 
 

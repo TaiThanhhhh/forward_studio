@@ -86,6 +86,7 @@
   "transition_plus": false,
   "camera_momentum": false,
   "seasonal_theme": false,
+  "niche_finder": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,
