@@ -52,5 +52,14 @@
       }
     ]
   },
-  "after": {}
+  "after": {
+    "motion_system_200_reads_ms": 6.23,
+    "assets3d_50_lookups_ms": 81.75,
+    "brief_build_ms": 3827.67,
+    "brief_chars": 41186,
+    "story_lint_20_runs_ms": 176.45,
+    "resolve_10_objects_ms": 282.98,
+    "html_1frame_render_ms": 12671.0,
+    "three_1frame_render_ms": 21627.7
+  }
 }

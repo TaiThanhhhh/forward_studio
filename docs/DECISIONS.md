@@ -364,6 +364,14 @@ Chủ kênh phê duyệt trực tiếp (20/12/2026) ngoại lệ cho nguyên t�
 1. **Skill chính thức của Remotion (`remotion-dev`, PHẦN R):** cho phép cài đúng 6 skill (`remotion-best-practices`, `remotion-markup`, `remotion-render`, `remotion-captions`, `remotion-docs`, `remotion-license`) vào `.agents/skills/`; KHÔNG cài `remotion-saas`, `remotion-interactivity`, `remotion-multimedia`, `remotion-maps`. Lý do: hỗ trợ kỹ thuật cho engine thử nghiệm `engines/remotion` (`kinetic_words`, `stat_card`, `lift3d`). Giấy phép thương mại Remotion vẫn giữ `"pending"` trong `rights/ledger.json` — chỉ thử nội bộ cho tới khi chủ kênh xác nhận quy mô tổ chức.
 2. **Luật cốt lõi Ponytail (`github.com/DietrichGebert/ponytail`, MIT, SHA `c01848810e995f356b91dfcf5d1d24fa8c5dda67`, PHẦN P):** chỉ chép thang quyết định 7 bước chống viết code thừa vào `.agents/skills/ponytail/SKILL.md`; TẮT chế độ xoá mạnh, giữ nguyên toàn bộ code sau feature flag và bộ test golden.
 3. **Công cụ kiểm tĩnh & bảo mật (`pyright`, `typescript`, `pip-audit`, PHẦN P & Y4):** chủ kênh duyệt cài và tích hợp qua `scripts/gates.py` (không chạy rời).
+
+## D-035 · Đợt refactor clean-core trên nhánh riêng `refactor/clean-core` (2026-12-21)
+Tách riêng khỏi nhánh tính năng `feat/season-niche-geo` để chủ kênh duyệt độc lập (không đổi hành vi, không xoá code sau cờ):
+
+1. **Lớp cache cấu hình duy nhất (`vidlib/core/config_cache.py`, Y1/Y2):** thay các lần đọc đĩa lặp lại của `brand/motion_system.json`, `config/channel.json`, `styles/*.json` bằng cache theo `(mtime_ns, size)` (**25.8× nhanh hơn** cho 200 lượt đọc) và tiền lập chỉ mục token/stem cho `assets3d.py` (**28.3× nhanh hơn** cho 50 lượt tra).
+2. **Tách trách nhiệm 3D (`engines/three/scenes/stage_env.js`, Y1/Y3):** tách `makeInvisibleFxProp`, `buildShellDustMotes`, `buildRealForegroundProp` ra khỏi `stage.js` kèm `// @ts-check` + JSDoc qua `tsc --checkJs`.
+3. **Bảo mật & kiểm tĩnh (`vidlib/core/security.py`, Y4/Y5):** thêm chặn path traversal (`safe_subpath`), danh sách host HTTPS (`validate_https_url`), giải nén zip chống zip-slip/zip-bomb (`safe_extract_zip`), ẩn API key khỏi log (`redact_secrets`), siết quyền file token (`harden_token_permissions`), và test giữ 0 `shell=True`, 0 `except:` trần, 0 script mạng ngoài ở trang headless.
+4. **Kết quả audit thư viện (không tự nâng cấp, báo chủ kênh quyết):** `pip-audit` ghi nhận lỗ hổng ở gói môi trường toàn cục (đáng chú ý `pillow 11.3.0`, `certifi`, `filelock`, `flask`); `npm audit --prefix engines/remotion` ghi nhận 15 lỗ hổng (có mức critical trên `remotion 4.0.286`, bản vá ở `4.0.550`).
 6. Không đổi: kiểm Flow trong `qa.blocking` (tự bỏ qua khi không có Flow).
 7. Rà lại theo thực hành tốt: nhãn AI TikTok đồng bộ với quyết định YouTube "synthetic = Yes" (`seo.altered_content`);
    caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi

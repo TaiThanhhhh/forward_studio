@@ -4,17 +4,14 @@
     "module": "ES2022",
     "moduleResolution": "bundler",
     "allowJs": true,
-    "checkJs": false,
+    "checkJs": true,
     "noEmit": true,
     "strict": false,
     "skipLibCheck": true,
     "lib": ["ES2022", "DOM"]
   },
   "include": [
-    "engines/three/greeble.js",
-    "engines/html/geomap.js",
-    "engines/three/lightrigs.js",
-    "engines/html/svgimport.js"
+    "engines/three/scenes/stage_env.js"
   ],
   "exclude": ["engines/remotion", "vendor"]
 }
