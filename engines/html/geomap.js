@@ -183,7 +183,8 @@ export function drawGeoMap(c, P) {
     if (pin.label) {
       const lbl = String(pin.label).slice(0, 26);
       g.font = '700 30px Inter, sans-serif';
-      const tw = g.measureText(lbl).width;
+      const mt = g.measureText ? g.measureText(lbl) : null;
+      const tw = (mt && typeof mt.width === 'number') ? mt.width : lbl.length * 16;
       const bw = tw + 26, bh = 44;
       let lx = Math.max(boxX + 14, Math.min(boxX + boxW - bw - 14, px - bw * 0.5));
       let ly = Math.max(boxY + 14, Math.min(boxY + boxH - bh - 14, py - bh - 16));
