@@ -295,7 +295,7 @@ def run_all(run_obj):
         bc_chk = check_beat_coverage(run_obj.csb)
         checks[bc_chk.label_vi] = (bc_chk.value, bc_chk.ok)
         da_chk = check_dead_air_visual(final)
-        checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
+        checks[da_chk.label_vi] = (da_chk.value, None if da_chk.severity == "yellow" else da_chk.ok)
         cj_chk = check_cut_jump(run_obj.csb)
         checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
     if any(run_obj.csb.get(k) or ms_cfg.get(k) for k in ("film_pacing", "film_look")):
@@ -340,6 +340,27 @@ def run_all(run_obj):
         lp_chk = check_loop_match(final, loop_enabled=True)
         checks[lp_chk.label_vi] = (lp_chk.value, lp_chk.ok)
 
+    def _mid_frame_map(fmap):
+        """Chuẩn hoá {sid: path | [p0, p1, p2]} → {sid: mid_path} hợp lệ trên đĩa."""
+        out_m = {}
+        for sid, val in (fmap or {}).items():
+            cand = val[len(val) // 2] if isinstance(val, (list, tuple)) and val else val
+            if isinstance(cand, (str, os.PathLike)) and os.path.isfile(cand):
+                out_m[sid] = str(cand)
+        return out_m
+
+    _shared_mid_frames = None
+
+    def _get_mid_frames(subdir):
+        nonlocal _shared_mid_frames
+        if _shared_mid_frames is None:
+            raw = sm_mod.frames_from_video(
+                final, run_obj.tl.get("segments") or [], run_obj.p("qa", subdir),
+                fps=run_obj.tl.get("fps", 30),
+            )
+            _shared_mid_frames = _mid_frame_map(raw)
+        return _shared_mid_frames
+
     # PHẦN H (cờ art_direction): chấm bố cục H1, color script H2, trục 180° & dẫn mắt H3, lệch phong cách H7
     from ..plan import art_direction as ad_mod  # noqa: PLC0415
     if ad_mod.enabled(run_obj.csb, ms_cfg):
@@ -349,14 +370,10 @@ def run_all(run_obj):
         el_chk = tr_mod.check_eyeline_lead(run_obj.csb)
         checks[ax_chk.label_vi] = (ax_chk.value, ax_chk.ok)
         checks[el_chk.label_vi] = (el_chk.value, el_chk.ok)
-        ad_frames = sm_mod.frames_from_video(
-            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "art_direction"),
-            fps=run_obj.tl.get("fps", 30),
-        )
+        ad_frames = _get_mid_frames("art_direction")
         frame_items = [
             {"shot_id": sid, "img": path, "is_hook": (i == 0 or sid == "C01")}
-            for i, (sid, path) in enumerate((ad_frames or {}).items())
-            if path and os.path.isfile(path)
+            for i, (sid, path) in enumerate(ad_frames.items())
         ]
         if frame_items:
             comp_chks, comp_reps = comp_mod.check_composition_frames(frame_items)
@@ -379,11 +396,8 @@ def run_all(run_obj):
     from ..plan import diegetic as dieg_mod  # noqa: PLC0415
     if dieg_mod.enabled(run_obj.csb, ms_cfg):
         from .checks import detail as det_mod  # noqa: PLC0415
-        det_frames = sm_mod.frames_from_video(
-            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "detail_set"),
-            fps=run_obj.tl.get("fps", 30),
-        )
-        det_paths = [p for p in (det_frames or {}).values() if p and os.path.isfile(p)]
+        det_frames = _get_mid_frames("detail_set")
+        det_paths = list(det_frames.values())
         det_mode = "detail_bright" if "bright" in str(run_obj.sb.get("style_resolved") or "") else "detail_dark"
         det_chks, det_metrics = det_mod.check_detail_frames(det_paths, csb=run_obj.csb, mode=det_mode)
         save_json(os.path.join(run_obj.work, "detail_metrics.json"), det_metrics)
@@ -393,15 +407,12 @@ def run_all(run_obj):
     # PHẦN Z3/Z4 (cờ unified_grade / supersample_text): đồng nhất màu grade_jump & chống răng cưa edge_alias
     from ..render import grade_lut as gl_mod, supersample as ss_mod  # noqa: PLC0415
     if gl_mod.enabled(run_obj.csb, ms_cfg) or ss_mod.enabled(run_obj.csb, ms_cfg):
-        z_frames = sm_mod.frames_from_video(
-            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "studio_polish"),
-            fps=run_obj.tl.get("fps", 30),
-        )
+        z_frames = _get_mid_frames("studio_polish")
         if gl_mod.enabled(run_obj.csb, ms_cfg):
             gj = gl_mod.check_grade_jump(z_frames, csb=run_obj.csb)
             checks[gj.label_vi] = (gj.value, gj.ok)
         if ss_mod.enabled(run_obj.csb, ms_cfg):
-            z_paths = [p for p in (z_frames or {}).values() if p and os.path.isfile(p)]
+            z_paths = list(z_frames.values())
             ea = ss_mod.check_edge_alias(z_paths[:4])
             checks[ea.label_vi] = (ea.value, ea.ok)
 

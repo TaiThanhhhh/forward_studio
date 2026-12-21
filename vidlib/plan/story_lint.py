@@ -425,6 +425,9 @@ def _shot_matches_grammar(sh, intent_type, rules):
             return True
         if any(str(p.get("type") or "") in ("lightlabel", "ruler", "thermometer", "scale") for p in props):
             return True
+        if any(re.search(r"\d", str((d or {}).get("text") or ""))
+               for d in (P.get("diegetic") or []) if isinstance(d, dict)):
+            return True
         if any(re.search(r"\d", str((fx or {}).get("text") or "")) for fx in (sh.get("text_fx") or [])):
             return True
         if any(re.search(r"\d", str((lb or {}).get("text") or ""))
@@ -440,19 +443,24 @@ def _shot_matches_grammar(sh, intent_type, rules):
         distinct_acts = {str(a.get("id") or a.get("icon") or "") for a in acts}
         return len(distinct_props) >= 2 or len(distinct_acts) >= 2
     if intent_type == "mechanism":
-        if scene in ("xray_cutaway", "process", "scene", "callout", "vectors", "graph"):
+        if scene in ("xray_cutaway", "invisible_fx", "process", "scene", "callout", "vectors", "graph"):
             return True
         if P.get("cutaway") or P.get("inside_view") or P.get("explode") or P.get("shell") == "inside_body":
             return True
-        if any(str(p.get("type") or "") == "body" or p.get("look") == "xray" or p.get("organ") for p in props):
+        if any(
+            str(p.get("type") or "") in ("body", "invisible_fx") or p.get("look") == "xray" or p.get("organ")
+            for p in props
+        ):
             return True
         if any(a.get("xray") or a.get("organs") for a in acts):
             return True
         return False
     if intent_type == "claim":
-        if scene in ("dossier", "fact", "hero_stat", "counter"):
+        if scene in ("dossier", "fact", "hero_stat", "counter", "compare", "xray_cutaway", "invisible_fx", "checklist"):
             return True
         if any(is_human(p) for p in props) or any(str(a.get("icon") or "").startswith("rig:") for a in acts):
+            return True
+        if any(isinstance(d, dict) and d.get("text") for d in (P.get("diegetic") or [])):
             return True
         return bool(sh.get("claims")) and bool(P.get("labels") or P.get("overlay2d") or sh.get("text_fx"))
     return True

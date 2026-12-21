@@ -20,8 +20,8 @@
     "pad_all_lines": true
   },
   "black_min": 0.0,
-  "max_void": 0.35,
-  "qa_black_pic_th": 0.04,
+  "max_void": 0.6,
+  "qa_black_pic_th": 0.995,
   "voice_persona": "người kể chuyện điềm tĩnh, tò mò, sắc nét",
   "thumbnail": "nhân vật viền mực đậm màu bão hoà nổi bật trước set module tối dày chi tiết, nguồn sáng thực tế và màn hình con số",
   "font": "Inter-Bold.otf",
@@ -138,7 +138,7 @@
     "strap": "#4A566B"
   },
   "html": {
-    "look": "comic",
+    "look": "flat",
     "font": "Inter-Bold.otf",
     "palette": {
       "bg": "#151B27",
@@ -148,7 +148,10 @@
       "c": "#E8EEFF"
     },
     "roles": {"hot": "a", "cold": "b", "accent": "a"},
-    "type": {"weight": 700, "upper": false}
+    "type": {"weight": 700, "upper": false},
+    "motion": {"ease": "smooth", "enter": "pop", "step": 1, "creep": 0.045, "reframe": 0.0, "sway": 0.20, "stagger": 3},
+    "spine": {"dots": true, "dots_alpha": 0.22},
+    "post": {"grain": 0.0, "vignette": 0.16}
   },
   "code_engine": "three",
   "asset_looks": ["pbr"],

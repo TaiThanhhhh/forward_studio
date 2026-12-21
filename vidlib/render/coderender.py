@@ -275,12 +275,21 @@ def text_audit(job_path, frames):
                 overlaps.append({"frame": int(f), "a": str(pair.get("a", "")), "b": str(pair.get("b", "")),
                                  "ratio": float(pair.get("ratio", 0.0))})
             for t in d[1] or []:
-                x0, y0, x1, y1 = t["box"]
+                bx = t.get("box") or []
+                if len(bx) != 4:
+                    continue
+                x0, y0, x1, y1 = bx
+                try:
+                    fx0, fy0, fx1, fy1 = float(x0), float(y0), float(x1), float(y1)
+                except (TypeError, ValueError):
+                    continue
+                if not (fx0 == fx0 and fy0 == fy0 and fx1 == fx1 and fy1 == fy1):
+                    continue
                 boxes.append({"frame": int(f), "text": str(t.get("text", "")),
-                              "box": [float(x0), float(y0), float(x1), float(y1)]})
+                              "box": [fx0, fy0, fx1, fy1]})
                 pad = 10
-                box = (max(0, int(x0) - pad), max(0, int(y0) - pad),
-                       min(im.width, int(x1) + pad), min(im.height, int(y1) + pad))
+                box = (max(0, int(fx0) - pad), max(0, int(fy0) - pad),
+                       min(im.width, int(fx1) + pad), min(im.height, int(fy1) + pad))
                 if box[2] - box[0] > 8 and box[3] - box[1] > 8:
                     tex = None
                     if t.get("tex"):  # texture phẳng của chữ, nền trong suốt → đặt lên nền đen
