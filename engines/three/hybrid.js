@@ -12,6 +12,7 @@
 import { ICONS, iconFor, partsIcon } from '../html/icons.js';
 import { rigPrims, isRig } from '../html/rig2d.js';
 import { makePost2D } from '../html/post2d.js';
+import * as MO from '../../lib/motion/motion.js';
 
 const hexRgb = (h) => {
   const s = String(h || '#ffffff').replace('#', '');
@@ -309,40 +310,146 @@ export function makeOverlay2D(ctx, items, W, H) {
       g.clearRect(0, 0, W, H);
       if (layer === 'front') lastBoxes = [];
       const placed = [];
+      let insertCount = 0;
       for (const it of items) {
         if ((it.z || 'front') !== layer) continue;
         if (u < (it.u0 ?? 0) || u > (it.u1 ?? 1)) continue;
+        // PHẦN T6: Overlay tia tốc độ kiểu truyện tranh toả từ vật chính, có mặt nạ né mặt và vùng phụ đề Zone C
+        if (it.kind === 'speed_lines') {
+          const anc = it.of ? project(objectOf(it.of), camera, THREE) : null;
+          const cx = anc ? anc[0] : (it.x ?? 0.5) * W;
+          const cy = anc ? anc[1] : (it.y ?? 0.42) * H;
+          const faceR = Number(it.face_mask_radius ?? 0.24) * Math.min(W, H);
+          const capYMin = Number(it.caption_y_min ?? 0.66) * H;
+          const nLines = Math.min(72, Math.max(24, Number(it.count ?? 44)));
+          const col = it.color || '#F2F4F8';
+          const acc = it.accent || '#F2A33A';
+          g.save();
+          g.beginPath();
+          g.rect(0, 0, W, capYMin);
+          g.clip();
+          const maxR = Math.hypot(W, H) * 0.72;
+          for (let li = 0; li < nLines; li++) {
+            const ang = (li / nLines) * Math.PI * 2 + (f % 4) * 0.018;
+            const j = Math.sin(li * 17.3 + f * 0.7) * 0.5 + 0.5;
+            const r0 = faceR * (1.02 + j * 0.36);
+            const r1 = maxR;
+            const lw = (li % 5 === 0) ? 7.5 : (2.5 + j * 3.5);
+            g.strokeStyle = (li % 7 === 0) ? acc : col;
+            g.globalAlpha = (li % 7 === 0) ? 0.62 : 0.42;
+            g.lineWidth = lw;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+            g.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+            g.stroke();
+          }
+          g.restore();
+          continue;
+        }
+        const isInsert = Boolean(it.insert || it.kind === 'insert' || it.kind === 'pip' || it.kind === 'diagram' || it.kind === 'icon_pop');
+        if (isInsert) {
+          insertCount += 1;
+          if (insertCount > 2) continue; // V4: tối đa 2 hình chèn mỗi shot
+        }
         const anchor = it.of ? project(objectOf(it.of), camera, THREE) : null;
-        const off = it.offset || [0, -100];
-        const x = anchor ? anchor[0] + (off[0] || 0) : (it.x ?? 0.5) * W;
-        const y = anchor ? anchor[1] + (off[1] || 0) : (it.y ?? 0.24) * H;
+        // V4: hình chèn cạnh nhân vật tự né sang bên có khoảng trống, không đè vật chính
+        const defaultOff = isInsert && anchor
+          ? [anchor[0] < W * 0.5 ? 250 : -250, -140]
+          : [0, -100];
+        const off = it.offset || defaultOff;
+        const x = anchor ? anchor[0] + (off[0] || 0) : (it.x ?? (isInsert ? (insertCount === 1 ? 0.76 : 0.24) : 0.5)) * W;
+        const y = anchor ? anchor[1] + (off[1] || 0) : (it.y ?? (isInsert ? 0.34 : 0.24)) * H;
         const isCircle = it.kind === 'circle' || it.kind === 'ring' || it.radius !== undefined || it.circle !== undefined;
         let rad = isCircle ? Number(it.radius ?? it.r ?? (typeof it.circle === 'number' ? it.circle : 120)) : 0;
         if (visualFixA && isCircle) {
           const maxRad = Math.min((W - safePadX * 2) * 0.45, (maxY - minY) * 0.45);
           rad = Math.max(24, Math.min(rad, maxRad));
         }
-        const padXClamp = isCircle && visualFixA ? Math.max(120, safePadX + rad + 12) : 120;
-        const padYMin = isCircle && visualFixA ? minY + rad + 12 : minY;
-        const padYMax = isCircle && visualFixA ? Math.max(padYMin, maxY - rad - 12) : maxY;
+        const padXClamp = isCircle && visualFixA ? Math.max(120, safePadX + rad + 12) : (isInsert ? 165 : 120);
+        const padYMin = isCircle && visualFixA ? minY + rad + 12 : (isInsert ? minY + 95 : minY);
+        const padYMax = isCircle && visualFixA ? Math.max(padYMin, maxY - rad - 12) : (isInsert ? Math.max(padYMin, maxY - 95) : maxY);
         const clampedX = Math.max(padXClamp, Math.min(W - padXClamp, x));
         let clampedY = Math.max(padYMin, Math.min(padYMax, y));
         for (const pb of placed) {
-          if (Math.abs(clampedX - pb.x) < 280 && Math.abs(clampedY - pb.y) < 76) {
-            clampedY = Math.max(padYMin, Math.min(padYMax, clampedY >= pb.y ? pb.y + 78 : pb.y - 78));
+          if (Math.abs(clampedX - pb.x) < 280 && Math.abs(clampedY - pb.y) < 96) {
+            clampedY = Math.max(padYMin, Math.min(padYMax, clampedY >= pb.y ? pb.y + 110 : pb.y - 110));
           }
         }
         placed.push({ x: clampedX, y: clampedY });
         const u0 = it.u0 ?? 0, u1 = it.u1 ?? 1;
-        const fadeIn = Math.min(1, Math.max(0, (u - u0) / 0.07));
-        const fadeOut = Math.min(1, Math.max(0, (u1 - u) / 0.06));
+        const inProg = Math.min(1, Math.max(0, (u - u0) / 0.08));
+        const outProg = Math.min(1, Math.max(0, (u1 - u) / 0.07));
+        const fadeIn = isInsert ? MO.M.easeOut(inProg) : Math.min(1, Math.max(0, (u - u0) / 0.07));
+        const fadeOut = isInsert ? MO.M.easeOut(outProg) : Math.min(1, Math.max(0, (u1 - u) / 0.06));
         const alpha = Math.min(fadeIn, fadeOut);
         if (alpha <= 0.01) continue;
+        const popScale = isInsert ? (0.72 + 0.28 * MO.M.back(inProg, 1.35)) : 1.0;
         const accent = (it.color && pal[it.color]) || (it.color && String(it.color)[0] === '#' ? it.color : null) || pal.c;
         const textCol = it.color === 'danger' ? pal.a : it.color === 'accent' ? pal.c : it.color === 'water' ? pal.b : (it.color && String(it.color)[0] === '#' ? it.color : pal.ink);
 
         g.save();
         g.globalAlpha = alpha;
+        if (isInsert && popScale !== 1.0) {
+          g.translate(clampedX, clampedY);
+          g.scale(popScale, popScale);
+          g.translate(-clampedX, -clampedY);
+        }
+        if (it.kind === 'pip') {
+          // V4: khung nhỏ trong khung (Picture-in-Picture) với icon + nhãn ngắn ≤ 3 từ
+          const pw = Number(it.w || 270), ph = Number(it.h || 210);
+          const px0 = clampedX - pw / 2, py0 = clampedY - ph / 2;
+          g.save();
+          g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
+          g.fillStyle = penBg || it.bg || 'rgba(12,15,22,0.92)';
+          g.strokeStyle = accent; g.lineWidth = penBorderW + 1;
+          g.beginPath(); g.roundRect(px0, py0, pw, ph, 16); g.fill();
+          g.shadowBlur = 0; g.shadowOffsetY = 0; g.stroke();
+          if (it.icon) {
+            const fn = typeof it.icon === 'object' && it.icon.parts ? () => partsIcon(it.icon.parts) : (ICONS[iconFor(it.icon)] || ICONS.dot);
+            drawPrims2d(g, fn({ f, p: 0.6, hash }), { x: clampedX, y: clampedY - (it.text ? 22 : 0), s: it.size || 54, pal, look: it.look || 'flat' });
+          }
+          if (it.text) {
+            g.font = `700 ${it.px || 26}px "${penFont}", sans-serif`;
+            g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = textCol;
+            g.fillText(String(it.text), clampedX, py0 + ph - 28, pw - 24);
+            if (layer === 'front' && alpha > 0.7) {
+              lastBoxes.push({ text: String(it.text), box: [px0 + 10, py0 + ph - 48, px0 + pw - 10, py0 + ph - 8], tex: null });
+            }
+          }
+          g.restore();
+          g.restore();
+          continue;
+        }
+        if (it.kind === 'diagram' && Array.isArray(it.steps) && it.steps.length) {
+          // V4: sơ đồ mini 2–3 bước nối bằng mũi tên
+          const steps = it.steps.slice(0, 3);
+          const sw = Number(it.w || 300), shBox = 48, gap = 28;
+          const totalH = steps.length * shBox + (steps.length - 1) * gap + 28;
+          const dx0 = clampedX - sw / 2, dy0 = clampedY - totalH / 2;
+          g.save();
+          g.fillStyle = penBg || it.bg || 'rgba(12,15,22,0.9)';
+          g.strokeStyle = accent; g.lineWidth = penBorderW;
+          g.beginPath(); g.roundRect(dx0, dy0, sw, totalH, 14); g.fill(); g.stroke();
+          g.font = `600 24px "${penFont}", sans-serif`;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          steps.forEach((st, idx) => {
+            const label = typeof st === 'string' ? st : String(st.label || st.text || '');
+            const by = dy0 + 14 + idx * (shBox + gap);
+            g.fillStyle = idx === steps.length - 1 ? accent : 'rgba(255,255,255,0.08)';
+            g.beginPath(); g.roundRect(dx0 + 16, by, sw - 32, shBox, 8); g.fill();
+            g.fillStyle = idx === steps.length - 1 ? '#0B0C10' : textCol;
+            g.fillText(label, clampedX, by + shBox / 2, sw - 48);
+            if (idx < steps.length - 1) {
+              const ay0 = by + shBox + 3, ay1 = by + shBox + gap - 3;
+              g.strokeStyle = accent; g.lineWidth = penArrowW;
+              g.beginPath(); g.moveTo(clampedX, ay0); g.lineTo(clampedX, ay1); g.stroke();
+            }
+          });
+          g.restore();
+          g.restore();
+          continue;
+        }
         if (isCircle && rad > 0) {
           g.save();
           g.strokeStyle = accent;

@@ -92,6 +92,7 @@ bạn bè. Không cho 8+ nếu không chỉ ra được khoảnh khắc cụ th�
 | 7 | **Đáng tin** | Số có đơn vị và đúng ngữ cảnh? Chỗ còn tranh cãi có rào đón? Hình có mâu thuẫn lời? Có câu nào mời gọi "well, actually"? |
 | 8 | **Đã / vòng lặp** | Kết có "à ra thế"? Khung cuối nối về khung đầu? Có câu/khoảnh khắc nào khiến tôi gửi cho bạn? |
 | 9 | **Đóng gói** | Tiêu đề: từ khoá ở đầu, đọc tự nhiên, hashtag (1–2, cuối tiêu đề) có liên quan, không nhồi? Bìa đọc được ở cỡ nhỏ? Bình luận ghim có câu hỏi thật (không câu kéo tương tác)? |
+| 10 | **Chỉ đạo hình (H8)** | Bố cục 1/3 hay tâm có chủ đích, squint test tách rõ vật chính, không competing_focus/clutter? Bảng màu chuyển theo mạch truyện (color script)? Không gãy trục 180° / nhảy mắt qua cắt cảnh? Tiền cảnh & tia sáng tạo chiều sâu tự nhiên? |
 
 Kèm **máy đo lướt**: giây bạn sẽ lướt đi (hoặc "xem hết"), và bốn câu có/không: xem hết · xem lại · gửi bạn · đăng ký.
 

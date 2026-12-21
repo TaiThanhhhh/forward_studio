@@ -1,0 +1,5 @@
+{
+  "_doc": "PHẦN T8 — Thư mục nội bộ cho khung mẫu ngôn ngữ thiết kế detail_set (chỉ so nội bộ bằng H7 ignore_brightness=True, KHÔNG đưa vào video hay ảnh đăng). Chủ kênh đặt khung mẫu sáng và 1 khung dark mode đã duyệt vào đây.",
+  "ignore_brightness": true,
+  "frames": []
+}

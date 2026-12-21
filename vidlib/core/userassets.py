@@ -47,9 +47,17 @@ def url_of(path):
     return "/" + os.path.relpath(path, ROOT).replace(os.sep, "/")
 
 
+def registry_2d_path(name):
+    """Tìm icon 2D đã sinh/duyệt trong assets/registry/2d/<tên>.json (PHẦN V5)."""
+    if not name or not isinstance(name, str):
+        return None
+    p = os.path.join(ROOT, "assets", "registry", "2d", f"{name}.json")
+    return os.path.abspath(p) if os.path.isfile(p) else None
+
+
 def svg_parts(name):
-    """SVG người dùng (assets/user/svg) trước, SVG thư viện (assets/lib/svg, vidlib/assets3d) sau."""
-    p = find("svg", name)
+    """SVG người dùng (assets/user/svg) → kho 2D kênh (assets/registry/2d) → SVG thư viện (assets/lib/svg)."""
+    p = find("svg", name) or registry_2d_path(name)
     if not p:
         from .. import assets3d  # noqa: PLC0415
         return assets3d.svg_parts(name)
@@ -58,9 +66,9 @@ def svg_parts(name):
 
 
 def svg_known(name):
-    """Có SVG tên này (người dùng hoặc thư viện) trên máy không — cho kiểm icon của engine html."""
+    """Có SVG tên này (người dùng, registry 2D hoặc thư viện) trên máy không — cho kiểm icon của engine html."""
     from .. import assets3d  # noqa: PLC0415
-    return bool(find("svg", name) or assets3d.svg_path(name))
+    return bool(find("svg", name) or registry_2d_path(name) or assets3d.svg_path(name))
 
 
 def _model_name(v):
@@ -77,7 +85,7 @@ def _lib_icon(v):
     if html.icon_for(v) is not None:
         return None                                   # thứ tự: icon kênh → SVG người dùng → SVG thư viện
     n = v.strip().lower()
-    return n if (find("svg", n) or assets3d.svg_path(n)) else None
+    return n if (find("svg", n) or registry_2d_path(n) or assets3d.svg_path(n)) else None
 
 
 def _svg_name(v):

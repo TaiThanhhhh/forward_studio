@@ -3,11 +3,57 @@
 // z = độ sâu) → beat chiếu qua camera của cảnh (thị sai + DOF + tối dần theo độ sâu), vẽ bằng bút của look (vai màu + tone).
 // Tối có chủ đích: tường/đồ vật ở tone 0.5–0.9 (gần màu nền), điểm sáng (đèn, cửa sổ, trăng) mới sáng → vật chính nổi lên.
 // params.backdrop: "gym" | {kind, floor (y sàn 0..1, mặc định 0.8), seed, dim (0..1, mặc định 0.85), lamps (true/false)}
-export const BACKDROPS = ['city', 'road', 'gym', 'bedroom', 'track', 'office', 'studio', 'lab', 'bathroom', 'kitchen', 'living_room', 'clinic'];
+export const BACKDROPS = ['city', 'road', 'gym', 'bedroom', 'track', 'office', 'studio', 'lab', 'bathroom', 'kitchen', 'living_room', 'clinic', 'street_night', 'supermarket', 'server_room', 'bedroom_desk', 'lab_bench'];
 
 const h1 = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** → [{z, k: rect|poly|circle|line|glow|cone|sky|floor, …}] (toạ độ thế giới) — tất định theo seed. */
+/** PHẦN W1: chuyển đổi dữ liệu `config/set_dressing_2d.json` (far/mid/near + đèn + bóng sàn) thành danh sách phần tử vẽ. */
+export function dressingItems(spec, o = {}) {
+  if (!spec || typeof spec !== 'object') return [];
+  const F = o.floor ?? (spec.floor && spec.floor.y) ?? 0.82;
+  const out = [];
+  if (spec.wall) {
+    out.push({ z: 9, k: 'sky', role: spec.wall.role || 'cold', a: 0.08 });
+    out.push({ z: 2.6, k: 'wall', y: F, role: spec.wall.role || 'dim', tone: spec.wall.tone ?? 0.87 });
+  }
+  if (spec.floor) {
+    out.push({ z: 2.5, k: 'floor', y: F, role: spec.floor.role || 'dim', tone: spec.floor.tone ?? 0.91 });
+  }
+  for (const lt of spec.lights || []) {
+    out.push({ z: lt.z ?? 2.0, k: 'glow', x: lt.x ?? 0.5, y: lt.y ?? 0.1, r: lt.r ?? 0.16, role: lt.role || 'accent', a: lt.a ?? 0.25 });
+    if (lt.cone) {
+      out.push({
+        z: (lt.z ?? 2.0) - 0.02, k: 'cone', x: lt.x ?? 0.5, y: lt.y ?? 0.1,
+        w0: lt.cone.w0 ?? 0.04, w1: lt.cone.w1 ?? 0.3, h: lt.cone.h ?? 0.5,
+        role: lt.role || 'accent', a: lt.cone.a ?? 0.06,
+      });
+    }
+  }
+  const layerZ = { far: 2.4, mid: 1.5, near: 0.45 };
+  const layers = spec.layers || {};
+  for (const [lname, zDef] of Object.entries(layerZ)) {
+    for (const it of layers[lname] || []) {
+      const z = it.z ?? zDef;
+      if (it.shadow) {
+        out.push({ z: z + 0.03, k: 'circle', x: it.x ?? 0.5, y: Math.min(F + 0.02, (it.y ?? 0.6) + 0.055), r: 0.045, role: 'bg', tone: 0.0, a: 0.48 });
+      }
+      out.push({ ...it, z });
+    }
+  }
+  if (out.length === 0) {
+    // PHẦN W1: các backdrop dữ liệu từ config/set_dressing_2d.json (street_night, supermarket, server_room, bedroom_desk, lab_bench)
+    if (o.spec) return dressingItems(o.spec, o);
+    room('cold', 0.88);
+    for (let i = 0; i < 6; i++) R(2.35, 0.06 + i * 0.15, 0.16 + 0.08 * (i % 2), 0.11, 0.24, i % 2 ? 'dim' : 'cold', 0.78);
+    GLOW(2.0, 0.28, 0.14, 0.16, 'accent', 0.26);
+    GLOW(2.0, 0.74, 0.14, 0.16, 'cold', 0.22);
+    CONE(1.98, 0.28, 0.14, 0.05, 0.36, F - 0.14, 'accent', 0.06);
+    floorLines('dim', 0.74, 6, 2.3);
+  }
+  return out;
+}
+
 export function backdropItems(kind, o = {}) {
   const seed = o.seed ?? 7, F = o.floor ?? 0.8, out = [];
   const R = (z, x, y, w, h, role, tone, extra = {}) => out.push({ z, k: 'rect', x, y, w, h, role, tone, ...extra });
@@ -169,6 +215,16 @@ export function backdropItems(kind, o = {}) {
     R(1.9, 0.78, F - 0.3, 0.24, 0.3, 'dim', 0.65); R(1.89, 0.8, F - 0.32, 0.2, 0.03, 'ink', 0.55, { rad: 0.3 }); LN(1.88, [[0.9, F - 0.32], [0.9, F - 0.4], [0.94, F - 0.4]], 'ink', 0.5, 0.4);
     if (o.lamps !== false) { R(1.6, 0.2, -0.02, 0.6, 0.03, 'ink', 0.3); GLOW(1.6, 0.5, 0.0, 0.25, 'ink', 0.2); CONE(1.6, 0.5, 0.01, 0.3, 0.7, F - 0.02, 'ink', 0.04); }
     floorLines('dim', 0.72, 6, 2.3);
+  }
+  if (out.length === 0) {
+    // PHẦN W1: các backdrop dữ liệu từ config/set_dressing_2d.json (street_night, supermarket, server_room, bedroom_desk, lab_bench)
+    if (o.spec) return dressingItems(o.spec, o);
+    room('cold', 0.88);
+    for (let i = 0; i < 6; i++) R(2.35, 0.06 + i * 0.15, 0.16 + 0.08 * (i % 2), 0.11, 0.24, i % 2 ? 'dim' : 'cold', 0.78);
+    GLOW(2.0, 0.28, 0.14, 0.16, 'accent', 0.26);
+    GLOW(2.0, 0.74, 0.14, 0.16, 'cold', 0.22);
+    CONE(1.98, 0.28, 0.14, 0.05, 0.36, F - 0.14, 'accent', 0.06);
+    floorLines('dim', 0.74, 6, 2.3);
   }
   return out;
 }

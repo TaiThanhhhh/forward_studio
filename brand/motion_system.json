@@ -1,6 +1,6 @@
 {
-  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt cinema3d-night ngày 14/12/2026).",
-  "signature_style": "cinema3d-night",
+  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt detail-dark mặc định dark mode ngày 20/12/2026, D-033; cinema3d-night giữ làm look tuỳ chọn).",
+  "signature_style": "detail-dark",
   "fallback_style": "plate-night",
   "colors": {
     "bg": "#000000",
@@ -73,5 +73,30 @@
   "flag_experiments": false,
   "graphic_gate": false,
   "_doc_story_film": "Vòng 2 tuần 27 (17/12/2026, docs/WEEK27_ROUND2_STORY_FILM_MASTER_PROMPT.md): mỗi video là một phim ngắn liền mạch. Bật trong storyboard: nhân vật giấy vẽ đủ 30 khung/giây, không tự chèn pulse/squash lấp chỗ trống, chuyển cảnh chỉ cut/match/fade, orbit ≤ 20°, không thanh tiền cảnh giả, không punch-in/kick hậu kỳ, QA jitter/continuity/caption_over_subject… thành ĐỎ. Mặc định false để baseline không đổi.",
-  "story_film": false
+  "story_film": false,
+  "line_illustration": false,
+  "detail_scenes": false,
+  "art_direction": false,
+  "detail_set": false,
+  "voice_chain": false,
+  "sound_space": false,
+  "unified_grade": false,
+  "supersample_text": false,
+  "geo_map": false,
+  "transition_plus": false,
+  "camera_momentum": false,
+  "seasonal_theme": false,
+  "niche_finder": false,
+  "profiles": {
+    "explainer_v2": {
+      "story_film": true,
+      "line_illustration": true,
+      "shot_match": true,
+      "motion_director": true,
+      "scene_manifest": true,
+      "semantic_lookup": true,
+      "punch_center_captions": true,
+      "chapter_pill": true
+    }
+  }
 }

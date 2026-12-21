@@ -12,6 +12,8 @@ export const LIGHT_RIG_NAMES = [
   'product_soft',
   'practical_night',
   'silhouette',
+  'detail_dark',
+  'detail_bright',
 ];
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -91,6 +93,34 @@ export const LIGHT_RIGS = {
     volumetric: true,
     volColor: '#ff9640',
     volOpacity: 0.035,
+  },
+  // PHẦN T1 (D-033): dark mode đầy đủ nguồn sáng thực tế (đèn trần dải, màn hình, rim tách nhân vật #F2A33A/#9FB4FF)
+  detail_dark: {
+    ratio: '3:1',
+    key: { color: '#DCE8FF', intensity: 5.4, pos: [0.65, 1.05, 0.85], shadow: true, angle: 48, penumbra: 0.78 },
+    fill: { color: '#7D97C8', intensity: 1.95, pos: [-0.88, 0.55, 0.82] },
+    rimA: { color: '#F2A33A', intensity: 6.2, pos: [0.72, 0.58, -0.92], orbitDeg: 10 },
+    rimB: { color: '#9FB4FF', intensity: 5.0, pos: [-0.75, 0.52, -0.88], orbitDeg: -10 },
+    hemi: { sky: '#495C82', ground: '#181E2C', intensity: 0.58 },
+    env: 0.78,
+    fogExp: 0.018,
+    fogColor: '#141A26',
+    exposure: 1.06,
+    volumetric: false,
+  },
+  // PHẦN T1: biến thể sáng (key lớn mềm, fill mạnh, set kem/xám nhạt)
+  detail_bright: {
+    ratio: '2:1',
+    key: { color: '#FFF7EC', intensity: 6.8, pos: [0.55, 1.15, 0.92], shadow: true, angle: 54, penumbra: 0.88 },
+    fill: { color: '#D8E4F8', intensity: 3.4, pos: [-0.85, 0.65, 0.88] },
+    rimA: { color: '#F2A33A', intensity: 4.4, pos: [0.70, 0.62, -0.90], orbitDeg: 8 },
+    rimB: { color: '#FFFFFF', intensity: 3.6, pos: [-0.72, 0.58, -0.86], orbitDeg: -8 },
+    hemi: { sky: '#DDE6F4', ground: '#8E99AC', intensity: 0.88 },
+    env: 1.05,
+    fogExp: 0.012,
+    fogColor: '#CFD8E4',
+    exposure: 1.10,
+    volumetric: false,
   },
 };
 

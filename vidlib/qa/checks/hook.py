@@ -2,6 +2,7 @@
 import cv2
 import numpy as np
 
+from ...core.common import hook_sec
 from ..types import Check
 
 
@@ -83,22 +84,22 @@ def check_hook(mp4_path, csb, vo=None, sfx_cues=None, motion_thr=9.0):
         elif lines[0].get("end") is not None:
             first_end = float(lines[0]["end"])
     if first_end is not None:
-        ok_t = first_end <= 2.5
+        ok_t = first_end <= hook_sec() + 1e-6
         out.append(Check(
             id="hook_claim_timing",
-            label_vi="hook câu khẳng định đầu ≤ 2.5s",
+            label_vi=f"hook câu khẳng định đầu ≤ {hook_sec():g}s",
             severity="green" if ok_t else "red",
             value=f"{first_end:.2f}s",
-            limit="≤ 2.5s",
+            limit=f"≤ {hook_sec():g}s",
             ok=ok_t,
         ))
     else:
         out.append(Check(
             id="hook_claim_timing",
-            label_vi="hook câu khẳng định đầu ≤ 2.5s",
+            label_vi=f"hook câu khẳng định đầu ≤ {hook_sec():g}s",
             severity="yellow",
             value="không có mốc từ VO",
-            limit="≤ 2.5s",
+            limit=f"≤ {hook_sec():g}s",
             ok=None,
         ))
 

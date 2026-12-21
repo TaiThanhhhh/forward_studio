@@ -131,5 +131,52 @@ window.svgToParts = async (text, opts = {}) => {
   host.remove();
   return { parts, stats: { elements: els.length, subpaths: pieces.length, points: all.length, bytes_in: text.length, bytes_svgo: svgo.length } };
 };
-window.glInfo = 'svgimport';
-window.ready = true;
+/** PHẦN H6: Nội suy đường viền 2D từ hai tập `parts` (SVG/icon) theo tham số t ∈ [0, 1] (tất định). */
+export function morphParts(partsA, partsB, t) {
+  const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));
+  const u = clamp01(t);
+  const resample = (pts, n) => {
+    if (!Array.isArray(pts) || pts.length < 2) return Array.from({ length: n }, () => [0, 0]);
+    const lens = [0];
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+      lens.push(lens[i - 1] + Math.hypot(dx, dy));
+    }
+    const tot = lens[lens.length - 1] || 1;
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const d = (tot * k) / Math.max(1, n - 1);
+      let j = 0;
+      while (j + 1 < lens.length - 1 && lens[j + 1] < d) j++;
+      const seg = Math.max(1e-6, lens[j + 1] - lens[j]);
+      const a = clamp01((d - lens[j]) / seg);
+      out.push([
+        +(pts[j][0] + (pts[j + 1][0] - pts[j][0]) * a).toFixed(4),
+        +(pts[j][1] + (pts[j + 1][1] - pts[j][1]) * a).toFixed(4),
+      ]);
+    }
+    return out;
+  };
+  const aPolys = (partsA || []).filter((p) => p && Array.isArray(p.pts) && p.pts.length >= 2);
+  const bPolys = (partsB || []).filter((p) => p && Array.isArray(p.pts) && p.pts.length >= 2);
+  const count = Math.max(aPolys.length, bPolys.length);
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const pa = aPolys[i % Math.max(1, aPolys.length)] || { k: 'poly', pts: [[0, 0], [0, 0]], role: 'ink' };
+    const pb = bPolys[i % Math.max(1, bPolys.length)] || { k: 'poly', pts: [[0, 0], [0, 0]], role: 'ink' };
+    const n = Math.max(16, Math.min(64, Math.max(pa.pts.length, pb.pts.length)));
+    const ra = resample(pa.pts, n), rb = resample(pb.pts, n);
+    const pts = ra.map((q, k) => [
+      +(q[0] + (rb[k][0] - q[0]) * u).toFixed(4),
+      +(q[1] + (rb[k][1] - q[1]) * u).toFixed(4),
+    ]);
+    out.push({ k: pa.k || pb.k || 'poly', pts, role: u < 0.5 ? (pa.role || 'ink') : (pb.role || 'ink') });
+  }
+  return out;
+}
+
+if (typeof window !== 'undefined') {
+  window.morphParts = morphParts;
+  window.glInfo = 'svgimport';
+  window.ready = true;
+}

@@ -1,0 +1,237 @@
+{
+  "_doc": "PHẦN S1 — Theme theo mùa cho khán giả en-US (cờ seasonal_theme). Chỉ trang trí thế tục, chung chung; giữ nguyên màu nhấn chính #F2A33A và nền tối của kênh.",
+  "channel_primary_accent": "#F2A33A",
+  "channel_bg": "#151B27",
+  "max_decor_area_share": 0.20,
+  "seasons": [
+    {
+      "id": "new_year",
+      "name": "New Year",
+      "rule": "fixed",
+      "start": "12-29",
+      "end": "01-05",
+      "intensity": "subtle",
+      "accent2": "#D8E4FF",
+      "set_dressing": ["confetti_dot", "string_light_warm", "desk_calendar"],
+      "light_tint": {"film_day": "#F4F8FF", "night_stage": "#DCE8FF"},
+      "particles": {"kind": "confetti", "density": 0.14},
+      "music_mood": "crisp minimalist pulse, bright chime",
+      "sfx_sting": "sparkle",
+      "badge": "NEW YEAR EDITION",
+      "topic_seeds": [
+        "Why fireworks explode in exact geometric rings",
+        "Why champagne bubbles always rise in straight lines",
+        "Why resolutions fail after 14 days in your brain",
+        "How atomic clocks actually decide midnight",
+        "Why cold winter air makes fireworks sound louder"
+      ]
+    },
+    {
+      "id": "lunar_new_year",
+      "name": "Lunar New Year",
+      "rule": "year_table",
+      "dates": {
+        "2025": ["2025-01-25", "2025-02-05"],
+        "2026": ["2026-02-13", "2026-02-24"],
+        "2027": ["2027-02-02", "2027-02-13"],
+        "2028": ["2028-01-22", "2028-02-02"],
+        "2029": ["2029-02-09", "2029-02-20"],
+        "2030": ["2030-01-30", "2030-02-10"]
+      },
+      "intensity": "medium",
+      "accent2": "#F06A58",
+      "set_dressing": ["paper_lantern", "gold_ribbon", "warm_string_light"],
+      "light_tint": {"film_day": "#FFF2E2", "night_stage": "#FFD8A8"},
+      "particles": {"kind": "lantern_ember", "density": 0.16},
+      "music_mood": "warm plucked percussion, gentle pulse",
+      "sfx_sting": "ting",
+      "badge": "LUNAR NEW YEAR",
+      "topic_seeds": [
+        "Why paper lanterns float without catching fire",
+        "How the lunar calendar drifts 11 days every year",
+        "Why red light looks dimmer in the dark (Purkinje shift)",
+        "Why firecrackers crack louder inside narrow alleys",
+        "Why gold leaf can be hammered thinner than light waves"
+      ]
+    },
+    {
+      "id": "valentines",
+      "name": "Valentine's",
+      "rule": "fixed",
+      "start": "02-10",
+      "end": "02-15",
+      "intensity": "subtle",
+      "accent2": "#E06D8A",
+      "set_dressing": ["warm_desk_lamp", "paper_note", "glass_vase"],
+      "light_tint": {"film_day": "#FFF1F4", "night_stage": "#FFCBD8"},
+      "particles": {"kind": "soft_bokeh", "density": 0.12},
+      "music_mood": "warm Rhodes chords, soft heartbeat pulse",
+      "sfx_sting": "heartbeat",
+      "badge": "HEART SCIENCE",
+      "topic_seeds": [
+        "Why your heart actually races when you see someone",
+        "Why dark chocolate melts at exact mouth temperature",
+        "Can you really die of a broken heart (Takotsubo)?",
+        "Why roses smell stronger at dawn than noon",
+        "Why blushing only happens in humans"
+      ]
+    },
+    {
+      "id": "spring",
+      "name": "Spring",
+      "rule": "fixed",
+      "start": "03-19",
+      "end": "04-10",
+      "intensity": "subtle",
+      "accent2": "#6BC48A",
+      "set_dressing": ["potted_sprout", "window_leaf", "raindrop_glass"],
+      "light_tint": {"film_day": "#F2FFF6", "night_stage": "#C8F0D8"},
+      "particles": {"kind": "pollen_motes", "density": 0.12},
+      "music_mood": "light marimba, airy acoustic pulse",
+      "sfx_sting": "whoosh_soft",
+      "badge": "SPRING LAB",
+      "topic_seeds": [
+        "Why spring rain smells so distinct (petrichor)",
+        "How pollen grains fly hundreds of miles without wings",
+        "Why birds sing louder right before sunrise",
+        "Why daylight saving time breaks your circadian clock",
+        "How plants know winter is actually over"
+      ]
+    },
+    {
+      "id": "earth_day",
+      "name": "Earth Day",
+      "rule": "fixed",
+      "start": "04-18",
+      "end": "04-24",
+      "intensity": "medium",
+      "accent2": "#4DA8DA",
+      "set_dressing": ["desk_globe", "fern_leaf", "water_flask"],
+      "light_tint": {"film_day": "#EEF9FF", "night_stage": "#B4E0FF"},
+      "particles": {"kind": "water_mist", "density": 0.14},
+      "music_mood": "clean documentary synth, organic pulse",
+      "sfx_sting": "ding",
+      "badge": "EARTH DAY",
+      "topic_seeds": [
+        "Why recycling plastic only works 2 or 3 times",
+        "How one tree pumps 400 liters of water without a heart",
+        "Why ocean water looks blue even though a cup is clear",
+        "How Earth's magnetic field shields us from solar wind",
+        "Why glass takes a million years to break down"
+      ]
+    },
+    {
+      "id": "summer",
+      "name": "Summer",
+      "rule": "fixed",
+      "start": "06-18",
+      "end": "07-10",
+      "intensity": "subtle",
+      "accent2": "#48C4E0",
+      "set_dressing": ["ice_glass", "window_blinds", "desk_fan"],
+      "light_tint": {"film_day": "#FFF8E6", "night_stage": "#FFE2A8"},
+      "particles": {"kind": "sun_dust", "density": 0.14},
+      "music_mood": "bright crisp synth pulse, warm bass",
+      "sfx_sting": "splash",
+      "badge": "SUMMER PHYSICS",
+      "topic_seeds": [
+        "Why hot asphalt looks like a puddle of water",
+        "Why sweat stops cooling you in high humidity",
+        "Why sunscreen only lasts two hours in sunlight",
+        "Why ice cubes crack the instant you pour warm water",
+        "Why thunder rumbles longer than the lightning flash"
+      ]
+    },
+    {
+      "id": "back_to_school",
+      "name": "Back to School",
+      "rule": "fixed",
+      "start": "08-20",
+      "end": "09-08",
+      "intensity": "subtle",
+      "accent2": "#7498F2",
+      "set_dressing": ["notebook_stack", "ruler_metal", "chalk_tray"],
+      "light_tint": {"film_day": "#F4F7FF", "night_stage": "#C8D8FF"},
+      "particles": {"kind": "chalk_dust", "density": 0.10},
+      "music_mood": "curious ticking clock, focused synth",
+      "sfx_sting": "tick",
+      "badge": "BACK TO SCHOOL",
+      "topic_seeds": [
+        "Why handwriting sticks in memory better than typing",
+        "Why 8 AM classes fight teenage melatonin rhythms",
+        "Why yellow highlighters glow brighter than paper",
+        "Why pencil graphite slides so smoothly across paper",
+        "Why cramming the night before fails after 48 hours"
+      ]
+    },
+    {
+      "id": "halloween",
+      "name": "Halloween",
+      "rule": "fixed",
+      "start": "10-20",
+      "end": "11-01",
+      "intensity": "medium",
+      "accent2": "#B892FF",
+      "set_dressing": ["carved_pumpkin", "autumn_leaf", "lantern_glow"],
+      "light_tint": {"film_day": "#F2E8FF", "night_stage": "#D4B8FF"},
+      "particles": {"kind": "autumn_leaves", "density": 0.16},
+      "music_mood": "mysterious low pizzicato, eerie dark pulse",
+      "sfx_sting": "creak",
+      "badge": "SPOOKY SCIENCE",
+      "topic_seeds": [
+        "Why infrasound at 19 Hz makes rooms feel haunted",
+        "Why goosebumps served a survival purpose for fur",
+        "Why your eyes invent faces in dark shadows",
+        "Why pumpkins are technically giant berries",
+        "Why fear makes time feel like it slows down"
+      ]
+    },
+    {
+      "id": "thanksgiving",
+      "name": "Thanksgiving",
+      "rule": "nth_weekday",
+      "month": 11,
+      "weekday": 3,
+      "nth": 4,
+      "window_before_days": 6,
+      "window_after_days": 2,
+      "intensity": "subtle",
+      "accent2": "#C96A3B",
+      "set_dressing": ["autumn_leaf", "warm_candle", "wooden_bowl"],
+      "light_tint": {"film_day": "#FFF0DC", "night_stage": "#FFD29E"},
+      "particles": {"kind": "autumn_leaves", "density": 0.14},
+      "music_mood": "warm acoustic guitar harmonics, calm pulse",
+      "sfx_sting": "thunk",
+      "badge": "AUTUMN SCIENCE",
+      "topic_seeds": [
+        "Why turkey is NOT what makes you sleepy after dinner",
+        "Why crispy roasted skin needs dry heat (Maillard reaction)",
+        "Why hot gravy thickens the second it cools down",
+        "Why autumn leaves turn orange before they fall",
+        "Why your stomach stretches 5x during a big meal"
+      ]
+    },
+    {
+      "id": "winter_holidays",
+      "name": "Winter Holidays",
+      "rule": "fixed",
+      "start": "12-10",
+      "end": "12-28",
+      "intensity": "medium",
+      "accent2": "#7CC6FF",
+      "set_dressing": ["pine_branch", "warm_string_light", "frosted_window"],
+      "light_tint": {"film_day": "#EDF6FF", "night_stage": "#BFE0FF"},
+      "particles": {"kind": "snow", "density": 0.18},
+      "music_mood": "soft celesta chime, cozy winter synth pad",
+      "sfx_sting": "sparkle",
+      "badge": "WINTER EDITION",
+      "topic_seeds": [
+        "Why snow looks white even though ice is clear",
+        "Why freshly fallen snow makes streets go silent",
+        "Why hot cocoa cools faster in a wide mug",
+        "Why every snowflake grows with six-fold symmetry",
+        "Why cold air makes your nose run immediately"
+      ]
+    }
+  ]
+}

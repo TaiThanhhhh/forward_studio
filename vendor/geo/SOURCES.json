@@ -1,0 +1,31 @@
+{
+  "_doc": "PHẦN G1 — Thư viện chiếu bản đồ d3-geo (ISC) & dữ liệu ranh giới Natural Earth 110m (Public Domain), dùng 100% offline.",
+  "fetched": "2026-12-20",
+  "sources": {
+    "d3-geo": {
+      "version": "3.1.1",
+      "url": "https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js",
+      "license": "ISC",
+      "commercial": "yes",
+      "file": "d3-geo.esm.js",
+      "sha256": "23e574f1e8d4716d622bce45356a379b66a277162b145f5f147e4c8daefb73d2"
+    },
+    "d3-array": {
+      "version": "3.2.4",
+      "url": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js",
+      "license": "ISC",
+      "commercial": "yes",
+      "file": "d3-geo.esm.js",
+      "sha256": "80aa70d0cd17dabddf6d056494ea17926a45a69da8b7850220aace331bad671d"
+    },
+    "natural-earth-110m": {
+      "version": "110m_admin_0_countries",
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson",
+      "license": "Public Domain (CC0 / Natural Earth)",
+      "commercial": "yes",
+      "file": "ne_110m_countries.geojson",
+      "features": 177,
+      "sha256": "6866c877d39cba9c357620878839b336d569f8c662d3cfab4cb1dbe2d39c977f"
+    }
+  }
+}

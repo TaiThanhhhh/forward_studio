@@ -1,0 +1,8 @@
+# Bỏ qua các thư mục/file khổng lồ khỏi context đọc file của Gemini (K2)
+# Code Python/Node vẫn đọc các file này bình thường; AI dùng lệnh tra cứu ngắn trong studio.py.
+vendor/
+config/assets3d.json
+config/set_dressing.json
+qa/visreg/
+assets/fonts/
+projects/*/out/

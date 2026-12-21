@@ -14,7 +14,9 @@ from datetime import date, datetime, timedelta, timezone
 from ..core.common import PROJECTS, ROOT, StudioError, load_json, probe, save_json, save_text, slugify
 from . import analytics, deliver, rights, ytupload
 
-CAPTION_MAX = 2200
+CAPTION_MAX = 2200            # giới hạn cứng của TikTok
+CAPTION_BEST_MAX = 300        # thực hành tốt: caption ngắn (≤ 300 ký tự), ≤ 5 hashtag
+MAX_HASHTAGS = 5
 MAX_PER_DAY = 2
 
 CAPTION_BANNED_RE = re.compile(
@@ -118,6 +120,17 @@ def validate_project(proj, sb, mp4_path, caption):
     m_cap = CAPTION_BANNED_RE.search(caption or "")
     if m_cap:
         reasons.append(f"caption chứa từ cấm nền tảng khác: '{m_cap.group(0)}'")
+    tags = re.findall(r"#\w+", caption or "")
+    if len(tags) > MAX_HASHTAGS:
+        reasons.append(f"{len(tags)} hashtag > {MAX_HASHTAGS} — dữ liệu 2026: ít hashtag (≤ 5) được xem nhiều hơn")
+    if len(caption or "") > CAPTION_BEST_MAX:
+        reasons.append(f"caption {len(caption)} ký tự > {CAPTION_BEST_MAX} — caption dài làm giảm lượt xem")
+    from ..qa import policy, retention  # noqa: PLC0415  (một luật xin tương tác dùng chung với lời đọc)
+    low = (caption or "").lower()
+    bait = next((p for p in retention.ENGAGE_BAIT if p in low), None) or (
+        policy.BAIT.search(caption or "") and policy.BAIT.search(caption).group(0))
+    if bait:
+        reasons.append(f"caption xin tương tác ('{bait}') — chỉ được hỏi một câu hỏi mở, không xin like/follow/tag")
     m_tag = CAPTION_BANNED_RE.search(raw_tags)
     if m_tag and not m_cap:
         reasons.append(f"hashtags chứa từ cấm nền tảng khác: '{m_tag.group(0)}'")
@@ -171,7 +184,11 @@ def ai_label_text(proj, sb):
     """Lấy nhãn AI cho TikTok từ vidlib/publish/rights.py (BẮT BUỘC / nên bật / không bắt buộc)."""
     use = rights.usage(proj, sb or {})
     disc = rights.ai_disclosure(use)
-    return (disc.get("need") or {}).get("tiktok") or "không bắt buộc"
+    need = (disc.get("need") or {}).get("tiktok") or "không bắt buộc"
+    from . import seo  # noqa: PLC0415
+    if need == "không bắt buộc" and seo.altered_content(sb or {}) is True:
+        return "nên bật (đồng bộ YouTube: Altered or synthetic content = Yes)"      # một quyết định cho mọi nền tảng
+    return need
 
 
 def build_one(proj, scheduled_at=None, dry_run=False, log=print):

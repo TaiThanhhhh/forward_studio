@@ -114,6 +114,25 @@ def declared_text(shot, actors=False):
     if actors:
         bd = prm.get("backdrop")
         bits.append(str((bd or {}).get("kind") if isinstance(bd, dict) else (bd or "")))
+        for k in ("headline", "title", "label", "text", "em", "tag", "shell_icon", "core_icon",
+                  "callout_label", "icon", "sub", "result"):
+            v = prm.get(k)
+            if isinstance(v, str):
+                bits.append(v.replace("rig:", "").replace(":", " "))
+        for side in ("left", "right"):
+            s = prm.get(side)
+            if isinstance(s, dict):
+                for sk in ("icon", "label", "text"):
+                    if isinstance(s.get(sk), str):
+                        bits.append(s[sk].replace("rig:", "").replace(":", " "))
+        for st in prm.get("steps") or []:
+            if isinstance(st, dict):
+                for sk in ("icon", "label", "text"):
+                    if isinstance(st.get(sk), str):
+                        bits.append(st[sk].replace("rig:", "").replace(":", " "))
+        for ev in prm.get("evidence") or []:
+            if isinstance(ev, dict):
+                bits.append(f"{ev.get('k', '')} {ev.get('v', '')}")
         for a in prm.get("actors") or []:
             if isinstance(a, dict):
                 bits.append(str(a.get("id") or ""))
@@ -381,5 +400,10 @@ def report_md(rows):
 
 
 def enabled(csb, ms_cfg):
-    return bool((csb or {}).get("shot_match") or (ms_cfg or {}).get("shot_match"))
+    return bool(
+        (csb or {}).get("shot_match")
+        or (ms_cfg or {}).get("shot_match")
+        or (csb or {}).get("line_illustration")
+        or (ms_cfg or {}).get("line_illustration")
+    )
 

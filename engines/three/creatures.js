@@ -1169,6 +1169,37 @@ export function creature(ctx, p = {}) {
         sg.rotation.y = a; if (i) sg.rotation.x = -0.06 * up;
       });
     }
+    // PHẦN H4: lò xo phụ theo vật liệu (tóc/áo/dây/đồ cầm tay D1) — chỉ phản ứng khi có chuyển động thật
+    const adCfg = ctx.job && ctx.job.art_direction && ctx.job.art_direction.secondary_spring;
+    if (adCfg && p.secondary_spring !== false) {
+      const springVal = (matName, sigA, sigB) => {
+        const mc = adCfg[matName] || { stiffness: 20, damping: 5, lag_frames: 3, max_rad: 0.3 };
+        const vel = sigA - sigB;
+        if (Math.abs(vel) < 1e-4) return 0;
+        const omega = Math.sqrt(Math.max(4, mc.stiffness || 20));
+        const zeta = Math.max(0.25, (mc.damping || 5) / (2 * omega));
+        const dt = (mc.lag_frames || 3) / Math.max(15, FPS);
+        const decay = Math.exp(-zeta * omega * dt);
+        const ring = Math.cos(omega * dt * (1 + 0.1 * hash(seed, matName.length)));
+        return clamp(-vel * decay * (0.65 + 0.35 * ring), -(mc.max_rad || 0.3), mc.max_rad || 0.3);
+      };
+      const headVelY = (P.y - lag.y) / Math.max(0.05, S.leg || 0.3);
+      const headAccelY = (P.y - 2 * lag.y + lag2.y) / Math.max(0.05, S.leg || 0.3);
+      const yawVel = wrapA(tl.head[cf(f)] - tl.head[cf(f - 3)]);
+      const hairLag = springVal('hair', headVelY, headAccelY * 0.5);
+      const propLag = springVal('hand_prop', headVelY + yawVel * 0.5, 0);
+      const clothLag = springVal('cloth', yawVel, 0);
+      if (J.headPivot && Math.abs(hairLag) > 1e-4) {
+        for (const ch of J.headPivot.children || []) {
+          if (ch.name && /hair|pony|hat|strap/i.test(ch.name)) ch.rotation.x = clamp(hairLag, -0.35, 0.35);
+        }
+      }
+      if (J.slots) {
+        if (J.slots.hand_r) J.slots.hand_r.rotation.x = propLag;
+        if (J.slots.hand_l) J.slots.hand_l.rotation.x = -propLag * 0.7;
+        if (J.slots.back) J.slots.back.rotation.z = clothLag;
+      }
+    }
   };
   const redrawFace = (expr, blink, look, jaw, sleep) => {
     if (!faceCanvas) return;
@@ -1238,13 +1269,16 @@ export function creature(ctx, p = {}) {
       if (!def || !def.joints) continue;
       const gF0 = typeof gItem.f === 'number' ? gItem.f : Math.round((gItem.u ?? 0) * Math.max(1, (ctx.N || 60) - 1));
       const durF = Math.max(4, Math.round((def.dur_sec || 0.7) * (ctx.fps || 30)));
-      const holdF = Number(gItem.hold_frames ?? def.hold_frames ?? 0);
+      const adSpring = ctx.job && ctx.job.art_direction && ctx.job.art_direction.secondary_spring;
+      const holdF = Number(gItem.hold_frames ?? def.hold_frames ?? (adSpring ? adSpring.pose_hold_frames || 4 : 0));
       if (f < gF0) continue;
       const uRaw = (f - gF0) / durF;
       let w = 0;
+      let arcLift = 0;
       if (uRaw <= 1.0) {
         const eFn = (ctx.MO && ctx.MO.M && ctx.MO.M[def.ease || 'easeOut']) || ((x) => x * x * (3 - 2 * x));
         w = eFn(Math.max(0, Math.min(1, uRaw)));
+        if (adSpring) arcLift = Math.sin(Math.PI * clamp(uRaw)) * Number(adSpring.arc_lift_frac || 0.14);
       } else if (holdF > 0 && f <= gF0 + durF + holdF) {
         w = 1.0;
       } else {
@@ -1255,11 +1289,13 @@ export function creature(ctx, p = {}) {
       const osc = def.osc_hz ? Math.sin(tSec * Math.PI * 2 * def.osc_hz) : 1;
       if (J.arms && J.arms[0]) {
         if (j.armL !== undefined) J.arms[0].sh.rotation.x += j.armL * w;
+        if (arcLift > 0) J.arms[0].sh.rotation.z -= arcLift;
         if (j.elbowL !== undefined && J.arms[0].el) J.arms[0].el.rotation.x += j.elbowL * w;
       }
       if (J.arms && J.arms[1]) {
         if (j.armR !== undefined) J.arms[1].sh.rotation.x += j.armR * w;
         if (j.armRZ !== undefined) J.arms[1].sh.rotation.z += j.armRZ * w;
+        if (arcLift > 0) J.arms[1].sh.rotation.z += arcLift;
         if (j.elbowR !== undefined && J.arms[1].el) J.arms[1].el.rotation.x += j.elbowR * w;
         if (j.waveAmp !== undefined) J.arms[1].sh.rotation.z += osc * j.waveAmp * w;
       }
@@ -1282,8 +1318,28 @@ export function creature(ctx, p = {}) {
     let pupil = [0, 0];
     const sleepW = P.sleep;
     if (look && sleepW < 0.5 && gaitNow !== 'fall') pupil = lookAt(look, 1);
+    // PHẦN H4: liếc mắt nhanh nhỏ (saccade) + chớp mắt không đều tất định cho nhân vật 3D
+    const adEye = ctx.job && ctx.job.art_direction && ctx.job.art_direction.secondary_spring;
+    if (adEye && sleepW < 0.5 && gaitNow !== 'fall') {
+      const sAmp = Number(adEye.saccade_amp ?? 0.14);
+      const slot = Math.floor(tSec / Math.max(0.5, (adEye.saccade_interval_sec || [0.85, 2.1])[0]));
+      const sx = (hash(slot, seed + 17) - 0.5) * 2 * sAmp;
+      const sy = (hash(slot, seed + 31) - 0.5) * sAmp;
+      pupil = [clamp(pupil[0] + sx, -1, 1), clamp(pupil[1] + sy, -1, 1)];
+    }
     follow(P, f);
-    const blink = sleepW > 0.5 ? 1 : ctx.MO && ctx.MO.blinkAt ? ctx.MO.blinkAt(f, seed % 23 + 3) : 0;
+    let blink = sleepW > 0.5 ? 1 : (ctx.MO && ctx.MO.blinkAt ? ctx.MO.blinkAt(f, seed % 23 + 3) : 0);
+    if (adEye && sleepW <= 0.5) {
+      // Nhịp chớp mắt không đều tất định (2.4..5.2 s)
+      const [bLo, bHi] = adEye.blink_interval_sec || [2.4, 5.2];
+      let acc = 1.2 + hash(1, seed + 9) * (bHi - bLo) * 0.5;
+      blink = 0;
+      for (let bi = 2; bi < 40; bi++) {
+        if (Math.abs(tSec - acc) < 0.085) { blink = 1; break; }
+        if (acc > tSec + 0.2) break;
+        acc += bLo + hash(bi, seed + 9) * (bHi - bLo);
+      }
+    }
     redrawFace(exprBase, blink, pupil, P.jaw, sleepW);
   };
 

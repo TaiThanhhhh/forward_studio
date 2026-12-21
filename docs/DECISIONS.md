@@ -337,3 +337,43 @@ nội tạng chi tiết hơn. Yêu cầu: "videos nào cũng vậy" → sửa �
     nhiệt `food_section` nội suy liên tục (bậc màu nhấp nháy khi p tăng). Kịch bản 2D tránh `burst`/`sparkle` liên tiếp.
 13. **shot_match đọc diễn viên 2D khi story_film** (`declared_text(actors=True)`): id, icon, động tác rig ("rig:casual:tickle_self")
     và phông html được tính là chữ khai báo — trước đây cảnh 2D chỉ có nhãn nên khớp lời ≈ 0.
+
+## D-032 · Gom luật mâu thuẫn thành một hợp đồng nhịp cho mỗi video (2026-12-19)
+
+Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn trong `docs/RULES_REVIEW.md`: "gom tối ưu 1 rule mỗi section, dynamic cho mỗi video".
+
+1. **`channel.json → pace`** là nguồn duy nhất: `hook_sec` 2,5 · `program_wps` 2,3 · shot TB 2,2–5,0 s, trần 6,5 s (code 7,0 s).
+2. **`vidlib/plan/pace.py`** tính hợp đồng cho từng video từ số từ của chính kịch bản; hồ sơ độ dài tự chọn khi storyboard không ghi.
+   Chỉ áp khi `story_film` (video cũ giữ số cũ — baseline `bench-tire-hairs` không đổi).
+3. QA `hook`, `question_arc`, `title_spoken` bỏ số 2,5 cứng, đọc `common.hook_sec()`.
+4. Luật mới `story_lint.hook_clean` (hook không nhãn rời) giải xung đột `hook_frame_fill` ↔ `text_on_object`.
+5. Caption TikTok kiểm cùng luật xin tương tác với lời đọc (`tiktok_kit.validate_project`).
+
+## D-033 · Chốt ngôn ngữ thiết kế "set thật, dày chi tiết + nhân vật viền mực", mặc định DARK MODE `detail-dark` (2026-12-20)
+Quyết định trực tiếp của chủ kênh ngày 20/12/2026 (PHẦN T):
+
+1. **Look mặc định mới của kênh là `detail-dark` (`detail_dark`)** thay `cinema3d-night` trong `config/channel.json → styles.default` và `brand/motion_system.json → signature_style`.
+2. **Dark mode không phải nền đen trống:** set 3D lấp kín khung, tường module dày chi tiết (tủ, ngăn, ống, tay vịn, đèn dải, màn hình phát sáng) tông than chì/xanh đêm/xám thép; nhân vật và đồ chính màu bão hoà, sáng hơn nền, có nét mực phân lớp (set ≈ 1 px, đồ chính ≈ 2 px, nhân vật ≈ 3 px ở 1080) + rim sáng tách khỏi nền.
+3. **`detail-bright` (`detail_bright`)** là biến thể tuỳ chọn theo series/nơi chốn, dùng chung toàn bộ T2–T8.
+4. **`cinema3d-night` được giữ nguyên** làm look tuỳ chọn để video cũ và bộ `baseline_check` (`bench-tire-hairs`) vẫn render lại y hệt không sai lệch.
+5. **Bản quyền & nội bộ:** chỉ học nguyên lý thiết kế; 100% nhân vật, phù hiệu (`FWD-LAB`, `F.01`), biển hiệu và màn hình do kênh `forward.` tự thiết kế. Khung mẫu trong `assets/style_frames/detail_set/` chỉ dùng so nội bộ (`ignore_brightness=True`), không bao giờ đưa vào video hay ảnh đăng.
+
+## D-034 · Ngoại lệ có kiểm soát cho skill Remotion chính thức và luật Ponytail MIT (2026-12-20)
+Chủ kênh phê duyệt trực tiếp (20/12/2026) ngoại lệ cho nguyên tắc "không cài skill/plugin từ repo ngoài" trong `AGENTS.md`:
+
+1. **Skill chính thức của Remotion (`remotion-dev`, PHẦN R):** cho phép cài đúng 6 skill (`remotion-best-practices`, `remotion-markup`, `remotion-render`, `remotion-captions`, `remotion-docs`, `remotion-license`) vào `.agents/skills/`; KHÔNG cài `remotion-saas`, `remotion-interactivity`, `remotion-multimedia`, `remotion-maps`. Lý do: hỗ trợ kỹ thuật cho engine thử nghiệm `engines/remotion` (`kinetic_words`, `stat_card`, `lift3d`). Giấy phép thương mại Remotion vẫn giữ `"pending"` trong `rights/ledger.json` — chỉ thử nội bộ cho tới khi chủ kênh xác nhận quy mô tổ chức.
+2. **Luật cốt lõi Ponytail (`github.com/DietrichGebert/ponytail`, MIT, SHA `c01848810e995f356b91dfcf5d1d24fa8c5dda67`, PHẦN P):** chỉ chép thang quyết định 7 bước chống viết code thừa vào `.agents/skills/ponytail/SKILL.md`; TẮT chế độ xoá mạnh, giữ nguyên toàn bộ code sau feature flag và bộ test golden.
+3. **Công cụ kiểm tĩnh & bảo mật (`pyright`, `typescript`, `pip-audit`, PHẦN P & Y4):** chủ kênh duyệt cài và tích hợp qua `scripts/gates.py` (không chạy rời).
+
+## D-035 · Đợt refactor clean-core trên nhánh riêng `refactor/clean-core` (2026-12-21)
+Tách riêng khỏi nhánh tính năng `feat/season-niche-geo` để chủ kênh duyệt độc lập (không đổi hành vi, không xoá code sau cờ):
+
+1. **Lớp cache cấu hình duy nhất (`vidlib/core/config_cache.py`, Y1/Y2):** thay các lần đọc đĩa lặp lại của `brand/motion_system.json`, `config/channel.json`, `styles/*.json` bằng cache theo `(mtime_ns, size)` (**25.8× nhanh hơn** cho 200 lượt đọc) và tiền lập chỉ mục token/stem cho `assets3d.py` (**28.3× nhanh hơn** cho 50 lượt tra).
+2. **Tách trách nhiệm 3D (`engines/three/scenes/stage_env.js`, Y1/Y3):** tách `makeInvisibleFxProp`, `buildShellDustMotes`, `buildRealForegroundProp` ra khỏi `stage.js` kèm `// @ts-check` + JSDoc qua `tsc --checkJs`.
+3. **Bảo mật & kiểm tĩnh (`vidlib/core/security.py`, Y4/Y5):** thêm chặn path traversal (`safe_subpath`), danh sách host HTTPS (`validate_https_url`), giải nén zip chống zip-slip/zip-bomb (`safe_extract_zip`), ẩn API key khỏi log (`redact_secrets`), siết quyền file token (`harden_token_permissions`), và test giữ 0 `shell=True`, 0 `except:` trần, 0 script mạng ngoài ở trang headless.
+4. **Kết quả audit thư viện (không tự nâng cấp, báo chủ kênh quyết):** `pip-audit` ghi nhận lỗ hổng ở gói môi trường toàn cục (đáng chú ý `pillow 11.3.0`, `certifi`, `filelock`, `flask`); `npm audit --prefix engines/remotion` ghi nhận 15 lỗ hổng (có mức critical trên `remotion 4.0.286`, bản vá ở `4.0.550`).
+6. Không đổi: kiểm Flow trong `qa.blocking` (tự bỏ qua khi không có Flow).
+7. Rà lại theo thực hành tốt: nhãn AI TikTok đồng bộ với quyết định YouTube "synthetic = Yes" (`seo.altered_content`);
+   caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi
+   riêng tư trước đó có `is_aigc=false` — bật "AI-generated content" bằng tay trong app khi đổi sang công khai.
+

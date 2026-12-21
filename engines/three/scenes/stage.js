@@ -133,6 +133,8 @@ import { buildLocation } from '../locations.js';
 import { applyPropActions } from '../prop_actions.js';
 import { attachDecals } from '../decals.js';
 import { attachReveals } from '../reveals.js';
+import { buildGreebleWall } from '../greeble.js';
+import { buildRealForegroundProp, buildShellDustMotes, makeInvisibleFxProp } from './stage_env.js';
 import * as CM from '../camera_moves.js';
 
 export function isInsideShotSpec(P) {
@@ -464,6 +466,8 @@ export function build(ctx, params) {
     parts: (p) => PROPS.partsProp(ctx, p),
     recipe: (p) => makeRecipeProp(ctx, p),
     body: (p) => makeBodyProp(ctx, p),
+    // PHẦN T5 (tách sang stage_env.js theo Y1): lớp hiện cái vô hình
+    invisible_fx: (p) => makeInvisibleFxProp(ctx, p, FPS),
     svgicon: (p) => wrapVal(PROPS.icon3d)({ ...p, icon: { parts: p.icon_parts || [] } }),   // "svg:<tên>" (tool đổi khi dựng job)
     fx: (p) => { const f = PROPS.fx3d(ctx, p); return { g: f.g, tick: (fr) => f.update(fr, p.value), set: { value: (v) => f.setValue(v) } }; },
     // Con vật + người 3D (engines/three/creatures.js) · thiên nhiên nhỏ
@@ -525,8 +529,8 @@ export function build(ctx, params) {
     if (mk[p.type]) return mk[p.type];
     if (MODELS.isModelType(p.type)) return (q) => MODELS.makeModel(ctx, q);   // "model:<tên>" (kho glTF, WP-A)
     if (p.parts && Array.isArray(p.parts)) return mk.parts;
-    // B6: khi scene_manifest bật, không tự đổi type lạ thành icon 2D ép nổi
-    if (ctx.job && ctx.job.scene_manifest) return null;
+    // B6 + X1: khi scene_manifest hoặc manifest_build có mặt, tắt hẳn đường tra tên mờ sang icon 2D ép nổi
+    if ((ctx.job && (ctx.job.scene_manifest || ctx.job.manifest_build)) || P.scene_manifest) return null;
     if (ICONS[p.type]) return (q) => wrapVal(PROPS.icon3d)({ ...q, icon: p.type });
     const mapped = iconFor(p.type || '');
     if (mapped && mapped !== 'dot' && ICONS[mapped]) return (q) => wrapVal(PROPS.icon3d)({ ...q, icon: mapped });
@@ -1624,8 +1628,53 @@ export function build(ctx, params) {
       }
     }
   };
-  // ---- vòng 28 (WP-2): preset ánh sáng có tên (light_rig) + dải sáng quét (light_sweep)
-  const LIGHT_RIG = (P.light_rig || P.light_sweep) ? buildLightRig(ctx, P.light_rig, P.light_sweep) : null;
+  // PHẦN T2 + T3: Dựng tường module dày chi tiết (InstancedMesh) + màn hình/biển trong cảnh khi `greeble_wall` hoặc `detail_set` bật
+  const GREEBLE_SPEC = P.greeble_wall || ((P.detail_set && !IS_INSIDE_SHOT && String(P.set || '') !== 'black')
+    ? { kit: P.set || 'lab', seed: 42 } : null);
+  const GREEBLE_RES = GREEBLE_SPEC
+    ? buildGreebleWall(ctx, {
+      ...(typeof GREEBLE_SPEC === 'object' ? GREEBLE_SPEC : { kit: String(GREEBLE_SPEC) }),
+      baseY: BASE,
+      diegetic: P.diegetic || [],
+      cfg: ctx.job && ctx.job.greeble_sets,
+    })
+    : null;
+  // ---- vòng 28 (WP-2) + PHẦN H2/H5/T1: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5) + detail_dark/bright (T1)
+  const AD_CFG = (ctx.job && ctx.job.art_direction) || null;
+  const SHELL_KEY = String(P.shell || (P.location_spec && P.location_spec.shell) || '').toLowerCase();
+  const SHELL_ATMO = (AD_CFG && SHELL_KEY && AD_CFG.atmosphere_by_shell && AD_CFG.atmosphere_by_shell[SHELL_KEY]) || null;
+  let effectiveRigSpec = P.light_rig || null;
+  if (!effectiveRigSpec && (GREEBLE_RES || (ctx.look && (ctx.look.kind === 'detail_dark' || ctx.look.kind === 'detail_bright')))) {
+    effectiveRigSpec = (ctx.look && ctx.look.kind === 'detail_bright') ? 'detail_bright' : 'detail_dark';
+  }
+  if (P.color_plan || SHELL_ATMO) {
+    const baseSpec = typeof effectiveRigSpec === 'string'
+      ? { name: effectiveRigSpec }
+      : (effectiveRigSpec && typeof effectiveRigSpec === 'object' ? { ...effectiveRigSpec } : { name: 'three_point' });
+    if (P.color_plan && typeof P.color_plan === 'object') {
+      if (P.color_plan.light_tint && !baseSpec.key_color) baseSpec.key_color = P.color_plan.light_tint;
+      if (P.color_plan.rim_mult && baseSpec.rim_mult === undefined) baseSpec.rim_mult = P.color_plan.rim_mult;
+    }
+    if (SHELL_ATMO) {
+      if (baseSpec.fog_exp === undefined && SHELL_ATMO.fog_exp !== undefined) baseSpec.fog_exp = SHELL_ATMO.fog_exp;
+      if (!baseSpec.fog_color && SHELL_ATMO.fog_color) baseSpec.fog_color = SHELL_ATMO.fog_color;
+      if (baseSpec.volumetric === undefined && SHELL_ATMO.volumetric_shaft) {
+        baseSpec.volumetric = true;
+        baseSpec.vol_color = baseSpec.vol_color || SHELL_ATMO.shaft_color;
+        baseSpec.vol_opacity = baseSpec.vol_opacity ?? SHELL_ATMO.shaft_opacity;
+      }
+      if (SHELL_ATMO.backlight_boost) {
+        baseSpec.rim_mult = (baseSpec.rim_mult ?? 1.0) * Number(SHELL_ATMO.backlight_boost);
+      }
+    }
+    effectiveRigSpec = baseSpec;
+  }
+  const LIGHT_RIG = (effectiveRigSpec || P.light_sweep) ? buildLightRig(ctx, effectiveRigSpec, P.light_sweep) : null;
+  // PHẦN H5 (tách sang stage_env.js theo Y1): hạt bụi trong luồng sáng + tiền cảnh thật
+  const atmoDust = buildShellDustMotes(ctx, SHELL_ATMO, BASE);
+  if (!placeFg && AD_CFG && P.foreground_prop && !IS_INSIDE_SHOT) {
+    placeFg = buildRealForegroundProp(ctx, String(P.foreground_prop), P.foreground_side || 'left');
+  }
   const rigTargetItem = LIGHT_RIG && LIGHT_RIG.targetId ? byIdItem[LIGHT_RIG.targetId] : (items.find((it) => it.o.g && it.p.frame !== false) || null);
   const _rigBox = new THREE.Box3(), _rigSz = new THREE.Vector3(), _rigCen = new THREE.Vector3();
   // ---- camera kể chuyện (vòng 25): khoá bám/quay quanh vật + đường bám làm mượt (lag giây) tính sẵn theo frame thật
@@ -1687,23 +1736,67 @@ export function build(ctx, params) {
     return items.filter((it) => s.has(it.id) || (it.p.of && s.has(it.p.of)))
       .flatMap((it) => [it.o.g, ...it.ghosts.map((g) => g.o.g)]).filter((o) => o && o.visible);
   };
+  // PHẦN T6: Tia tốc độ truyện tranh + góc nghiêng Dutch tilt + ống kính rộng cận (chỉ ở cú lật/punchline)
+  const SPEED_LINES = P.speed_lines ? (typeof P.speed_lines === 'object' ? P.speed_lines : { of: null }) : null;
+  const effectiveOverlay2D = (() => {
+    const base = Array.isArray(P.overlay2d) ? [...P.overlay2d] : [];
+    if (SPEED_LINES) {
+      base.unshift({
+        kind: 'speed_lines',
+        z: 'front',
+        of: SPEED_LINES.of || null,
+        color: SPEED_LINES.color || '#F2F4F8',
+        accent: SPEED_LINES.accent || '#F2A33A',
+        count: SPEED_LINES.count ?? 44,
+        face_mask_radius: SPEED_LINES.face_mask_radius ?? 0.24,
+        caption_y_min: SPEED_LINES.caption_y_min ?? 0.66,
+      });
+    }
+    return base.length ? base : null;
+  })();
   return {
     cues: cuesAll.filter(inShot),
     physics: phys ? phys.info : null,
     stageInfo: {
       set: P.set,
       insideBackdrop: useInsideBackdrop,
+      greeble: GREEBLE_RES ? GREEBLE_RES.stats : null,
       isInsideShot: IS_INSIDE_SHOT,
       bodyBright: BODY_BRIGHT,
       bgColor: brightBgColor,
     },
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
-    overlay2d: P.overlay2d || null,
+    overlay2d: effectiveOverlay2D,
     texts,
     frame(f) {
       const F = OFF + f, fs = S(F);
       CIN.ghostTick(fs);
       const cam = CAM_HH ? CM.applyHandheld(camAt(F), F, CAM_HH, FPS, kicks.map((k) => k.f)) : camAt(F);   // E3: + rung tay
+      // PHẦN G3: Quán tính máy quay 3D qua điểm cắt (lò xo giảm chấn tới hạn trong 8–14 frame, kẹp max_offset_m)
+      if (P.camera_carry && typeof P.camera_carry === 'object') {
+        const cc = P.camera_carry;
+        const cf = Math.max(8, Math.min(14, Number(cc.frames || 10)));
+        if (f >= 0 && f < cf) {
+          const tSec = f / Math.max(1, FPS);
+          const durSec = cf / Math.max(1, FPS);
+          const omega = 4.5 / Math.max(1e-4, durSec);
+          const decay = Math.exp(-omega * tSec);
+          const maxOff = Number(cc.max_offset_m ?? 0.35);
+          const addCarry = (base, vel) => {
+            if (!Array.isArray(base) || !Array.isArray(vel)) return base;
+            let dx = vel[0] * tSec * decay, dy = vel[1] * tSec * decay, dz = vel[2] * tSec * decay;
+            const mag = Math.hypot(dx, dy, dz);
+            if (mag > maxOff && mag > 1e-6) { const sc = maxOff / mag; dx *= sc; dy *= sc; dz *= sc; }
+            return [base[0] + dx, base[1] + dy, base[2] + dz];
+          };
+          cam.pos = addCarry(cam.pos, cc.v_pos);
+          cam.look = addCarry(cam.look, cc.v_look);
+        }
+      }
+      if (SPEED_LINES) {
+        cam.roll = (cam.roll || 0) + Number(SPEED_LINES.dutch_deg ?? 7.5);
+        cam.fov = Number(SPEED_LINES.wide_fov ?? 52);
+      }
       // vòng 26: máy không chui xuống dưới mặt đất của bối cảnh có sàn (cú quay quanh el < 0 từng lộ mặt dưới sàn)
       if (CAM_MIN_Y !== null && cam.pos && cam.pos[1] < CAM_MIN_Y) cam.pos = [cam.pos[0], CAM_MIN_Y, cam.pos[2]];
       const actors = apply(fs, { cam, F });
@@ -1781,6 +1874,17 @@ export function build(ctx, params) {
           dof.near = dof.near ?? 1.5;
         }
       }
+      if (atmoDust.length) {
+        const ts = F / FPS;
+        for (const m of atmoDust) {
+          const d = m.userData;
+          m.position.set(
+            d.bx + Math.sin(ts * 0.55 + d.ph) * 0.08,
+            d.by + Math.cos(ts * 0.42 + d.ph) * 0.06,
+            d.bz + Math.sin(ts * 0.35 + d.ph * 1.3) * 0.05,
+          );
+        }
+      }
       if (placeFg) {
         const fwd = new THREE.Vector3(cam.look[0] - cam.pos[0], cam.look[1] - cam.pos[1], cam.look[2] - cam.pos[2]).normalize();
         const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
@@ -1789,7 +1893,7 @@ export function build(ctx, params) {
         placeFg.position.set(cam.pos[0], cam.pos[1], cam.pos[2])
           .addScaledVector(fwd, dFg)
           .addScaledVector(right, side * dFg * 0.58);
-        placeFg.position.y -= dFg * 0.18;
+        placeFg.position.y += placeFg.userData.realForeground ? dFg * 0.16 : -dFg * 0.18;
         placeFg.lookAt(cam.pos[0], cam.pos[1], cam.pos[2]);
         if (!P.dof && !(dof.cinf > 0)) {
           dof = { focus: camDist, cinf: 6, near: 1.8 };

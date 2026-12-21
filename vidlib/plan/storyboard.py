@@ -13,8 +13,8 @@ from ..common import ROOT, StudioError, channel, duration_profile, flow_models, 
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
-TRANSITIONS = ("cut", "flash", "whip", "match", "glitch", "fade", "dip", "iris_match", "whip_match", "tape_stop",
-               "zoom_through")   # vòng 21: lao xuyên một bộ phận của shot trước (`through`) — vidlib/partzoom.py
+TRANSITIONS = ("cut", "flash", "whip", "whip_long", "light_leak", "match", "glitch", "fade", "dip",
+               "iris_match", "whip_match", "tape_stop", "zoom_through", "morph_cut")
 OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")
 ARCHETYPES = ("before_disaster", "split", "big_number", "vs", "red_circle")
@@ -298,6 +298,22 @@ def normalize(sb, model_override=None):
         # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
         from .segment_look import assign_segment_looks  # noqa: PLC0415
         sb = assign_segment_looks(sb)
+    if flag("art_direction"):
+        # PHẦN H: color script H2 + tiền cảnh thật H5 khi cờ art_direction bật
+        from .art_direction import apply_art_direction  # noqa: PLC0415
+        sb = apply_art_direction(sb, ms=ms)
+    if flag("detail_set"):
+        # PHẦN T3+T4: chữ/màn hình trong cảnh + nhân vật bám set khi cờ detail_set bật
+        from .diegetic import plan_diegetic_and_grounding  # noqa: PLC0415
+        sb = plan_diegetic_and_grounding(sb, ms=ms)
+    if flag("camera_momentum"):
+        # PHẦN G3: truyền vận tốc máy quay 3D qua điểm cắt bằng lò xo giảm chấn tới hạn
+        from .camera_momentum import apply_camera_momentum  # noqa: PLC0415
+        sb = apply_camera_momentum(sb)
+    if flag("seasonal_theme"):
+        # PHẦN S2: tự áp theme mùa theo lịch đăng hoặc ghi đè storyboard (bảo vệ hook)
+        from .season import apply_season_to_storyboard  # noqa: PLC0415
+        sb = apply_season_to_storyboard(sb, ms=ms)
     if flag("film_pacing") or flag("film_look"):
         # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
         from .film_pacing import apply_film_pacing  # noqa: PLC0415
@@ -306,6 +322,10 @@ def normalize(sb, model_override=None):
         # Vòng 2 tuần 27: phim liền mạch — chuyển cảnh êm, không phồng/xoay giả, nhân vật 30 khung/giây
         from .story_film import apply_story_film  # noqa: PLC0415
         sb = apply_story_film(sb)
+    if flag("line_illustration"):
+        # PHẦN V1: phân tích từng câu thành visual_intents[] theo config/visual_grammar.json
+        from .visual_intent import analyze_storyboard  # noqa: PLC0415
+        analyze_storyboard(sb, manifest=sb.get("manifest"), write_to_sb=True)
     return sb
 
 

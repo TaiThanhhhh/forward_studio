@@ -16,7 +16,7 @@ import re
 
 from ..common import ROOT, load_json
 
-STORY_TRANSITIONS = ("cut", "match", "fade")
+STORY_TRANSITIONS = ("cut", "match", "fade", "morph_cut")
 TRANSITION_MAP = {"zoom_through": "fade", "dip": "fade"}
 SNAP_MOVES = {"crash_zoom", "snap_tilt"}
 ORBIT_MAX_DEG = 20

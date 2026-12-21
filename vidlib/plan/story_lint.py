@@ -282,7 +282,11 @@ def _sig(sh):
                      round(float(k.get("y", 0.5) or 0.5), 1),
                      round(float(k.get("z", 0) or 0) / 0.15))          # z = dolly 2D: đổi cỡ cảnh thật
                     for k in P.get("camera") or [] if isinstance(k, dict))[-1:]
-        return (eng, str(place), str(main.get("icon"))[:24], round(float(main.get("size") or 0) / 120), icons, cam)
+        beat_scene = str(code.get("scene") or "")
+        return (
+            eng, beat_scene, str(place), str(main.get("icon"))[:24],
+            round(float(main.get("size") or 0) / 120), icons, cam,
+        )
     props = _props(sh)
     cam = P.get("camera")
     camk = None
@@ -294,8 +298,78 @@ def _sig(sh):
     return (eng, str(place), str(main.get("type")), str(main.get("id")), camk)
 
 
+def _primary_subject_key(sh):
+    """Định danh vật chính của shot (bỏ qua khác biệt góc máy) để phát hiện 'chỉ đổi góc máy trên cùng vật' (PHẦN V3)."""
+    code = sh.get("code") or {}
+    P = _params(sh)
+    eng = code.get("engine") or "three"
+    scene = code.get("scene") or ""
+    place = str(P.get("set") or P.get("backdrop") or P.get("place") or "")
+    if eng == "html":
+        acts = _actors(sh)
+        if acts:
+            main = max(acts, key=lambda a: float(a.get("size") or 0), default={})
+            return (eng, scene, place, str(main.get("id") or main.get("icon") or "")[:32])
+        return (eng, scene, place, str(P.get("icon") or P.get("core_icon") or scene)[:32])
+    props = _props(sh)
+    main = next((p for p in props if p.get("role") == "hero"), props[0] if props else {})
+    return (eng, scene, place, str(main.get("id") or main.get("type") or ""))
+
+
+def _framing_detail_key(sh):
+    """Đo mức cận / góc / cơ quan đang soi để kiểm câu thứ 2 trên cùng vật phải là cận chi tiết khác."""
+    code = sh.get("code") or {}
+    P = _params(sh)
+    if code.get("engine") == "html":
+        cam = tuple(
+            (round(float(k.get("zoom", 1) or 1), 1), round(float(k.get("z", 0) or 0), 2))
+            for k in P.get("camera") or [] if isinstance(k, dict)
+        )[-1:]
+        acts = _actors(sh)
+        main = max(acts, key=lambda a: float(a.get("size") or 0), default={})
+        return (cam, round(float(main.get("size") or 0) / 80), str(main.get("focus") or ""))
+    cam = P.get("camera") if isinstance(P.get("camera"), dict) else {}
+    fr = P.get("frame") if isinstance(P.get("frame"), dict) else {}
+    props = _props(sh)
+    main = next((p for p in props if p.get("role") == "hero"), props[0] if props else {})
+    return (
+        fr.get("preset"),
+        P.get("lens"),
+        cam.get("dist"),
+        cam.get("organ") or main.get("focus"),
+        main.get("detail"),
+        bool(P.get("cutaway") or P.get("explode") or P.get("inside_view")),
+    )
+
+
+def _is_closeup_or_detail(sh):
+    """True nếu shot là cận cảnh / chi tiết / cắt mở (được phép theo sau 1 shot cùng vật cùng câu chuyện)."""
+    P = _params(sh)
+    fr = P.get("frame") if isinstance(P.get("frame"), dict) else {}
+    cam = P.get("camera") if isinstance(P.get("camera"), dict) else {}
+    if fr.get("preset") in ("ecu_macro", "over_shoulder") or P.get("cutaway") or P.get("explode") or P.get("inside_view"):
+        return True
+    if P.get("lens") and float(P.get("lens") or 0) >= 75:
+        return True
+    if cam.get("dist") is not None and float(cam.get("dist") or 99) <= 2.2:
+        return True
+    for pr in _props(sh):
+        if pr.get("detail") == "macro" or pr.get("focus"):
+            return True
+    for k in P.get("camera") or []:
+        if isinstance(k, dict) and (float(k.get("zoom") or 1) >= 1.35 or float(k.get("z") or 0) >= 0.25):
+            return True
+    return False
+
+
 def lint_variety(sb):
+    from . import visual_intent as vi  # noqa: PLC0415
+
+    v_on = vi.enabled(sb)
     out, prev = [], None
+    same_subj_run = 1
+    prev_subj = None
+    prev_sh = None
     for sh in sb.get("shots") or []:
         if not isinstance(sh, dict):
             continue
@@ -304,7 +378,185 @@ def lint_variety(sb):
             out.append(_issue("error", f"{sh.get('id', '?')}/shot_variety",
                               f"Hình giống hệt shot {prev[0]} (cùng bối cảnh, vật chính, khung máy) — câu mới phải là cảnh "
                               "mới: đổi cỡ cảnh (toàn/trung/cận), góc máy, hoặc vật đang nói."))
+        if v_on:
+            subj = _primary_subject_key(sh)
+            if prev_subj is not None and subj == prev_subj and subj[3]:
+                same_subj_run += 1
+                # Hai câu liền có thực sự nói cùng vật đó không?
+                cur_toks = set(vi.extract_keywords(sh.get("vo") or ""))
+                prev_toks = set(vi.extract_keywords((prev_sh or {}).get("vo") or ""))
+                subj_toks = {t for t in re.findall(r"[a-z]{3,}", subj[3].lower().replace("_", " "))}
+                both_about_subj = bool((cur_toks & prev_toks) or ((cur_toks & subj_toks) and (prev_toks & subj_toks)))
+                if same_subj_run > 2:
+                    out.append(_issue(
+                        "error", f"{sh.get('id', '?')}/shot_variety",
+                        f"Quá 2 shot liên tiếp trên cùng vật chính '{subj[3]}' (từ {prev[0]} → {sh.get('id', '?')}) — "
+                        "chỉ đổi góc máy không tính là hình minh hoạ mới.",
+                    ))
+                elif not both_about_subj:
+                    out.append(_issue(
+                        "error", f"{sh.get('id', '?')}/shot_variety",
+                        f"Chỉ đổi góc máy trên cùng vật chính '{subj[3]}' như {prev[0]} dù câu đã sang ý khác — "
+                        "chọn vật/cảnh minh hoạ đúng từ khoá câu mới.",
+                    ))
+                elif _framing_detail_key(sh) == _framing_detail_key(prev_sh) and not _is_closeup_or_detail(sh):
+                    out.append(_issue(
+                        "error", f"{sh.get('id', '?')}/shot_variety",
+                        f"Shot thứ 2 liên tiếp trên '{subj[3]}' phải cận chi tiết khác (macro/lens ≥ 75/cutaway/zoom) "
+                        "chứ không chỉ lia nhẹ camera.",
+                    ))
+            else:
+                same_subj_run = 1
+            prev_subj = subj
+            prev_sh = sh
         prev = (sh.get("id"), s0)
+    return out
+
+
+def _shot_matches_grammar(sh, intent_type, rules):
+    """Kiểm shot có cấu trúc hình tương ứng với intent_type (number/comparison/mechanism/claim) trong visual_grammar.json."""
+    code = sh.get("code") or {}
+    scene = str(code.get("scene") or "").lower()
+    P = _params(sh)
+    props = _props(sh)
+    acts = _actors(sh)
+    if intent_type == "number":
+        if scene in ("counter", "hero_stat", "units", "meter", "scale", "graph", "timeline"):
+            return True
+        if any(str(p.get("type") or "") in ("lightlabel", "ruler", "thermometer", "scale") for p in props):
+            return True
+        if any(re.search(r"\d", str((fx or {}).get("text") or "")) for fx in (sh.get("text_fx") or [])):
+            return True
+        if any(re.search(r"\d", str((lb or {}).get("text") or ""))
+               for lb in (P.get("labels") or []) + (P.get("overlay2d") or []) if isinstance(lb, dict)):
+            return True
+        return False
+    if intent_type == "comparison":
+        if scene in ("compare", "split", "scale", "fork"):
+            return True
+        if P.get("twin") or P.get("left") or P.get("right"):
+            return True
+        distinct_props = {str(p.get("id") or p.get("type") or "") for p in props}
+        distinct_acts = {str(a.get("id") or a.get("icon") or "") for a in acts}
+        return len(distinct_props) >= 2 or len(distinct_acts) >= 2
+    if intent_type == "mechanism":
+        if scene in ("xray_cutaway", "process", "scene", "callout", "vectors", "graph"):
+            return True
+        if P.get("cutaway") or P.get("inside_view") or P.get("explode") or P.get("shell") == "inside_body":
+            return True
+        if any(str(p.get("type") or "") == "body" or p.get("look") == "xray" or p.get("organ") for p in props):
+            return True
+        if any(a.get("xray") or a.get("organs") for a in acts):
+            return True
+        return False
+    if intent_type == "claim":
+        if scene in ("dossier", "fact", "hero_stat", "counter"):
+            return True
+        if any(is_human(p) for p in props) or any(str(a.get("icon") or "").startswith("rig:") for a in acts):
+            return True
+        return bool(sh.get("claims")) and bool(P.get("labels") or P.get("overlay2d") or sh.get("text_fx"))
+    return True
+
+
+def lint_illustration_match(sb):
+    """PHẦN V3 — Lint ĐỎ `illustration_match` + `illustration_grammar` khi `story_film` + `line_illustration` bật."""
+    from ..qa.checks import shot_match as sm  # noqa: PLC0415
+    from . import visual_intent as vi  # noqa: PLC0415
+
+    if not vi.enabled(sb):
+        return []
+    g = vi.grammar()
+    strict_types = set(g.get("strict_types_requiring_grammar") or ("number", "comparison", "mechanism", "claim"))
+    intents = sb.get("visual_intents") or vi.analyze_storyboard(sb, manifest=sb.get("manifest"), write_to_sb=False)
+    by_sid = {}
+    for it in intents:
+        by_sid.setdefault(it.get("shot_id"), []).append(it)
+    rules = sm.load_rules()
+    syn = rules.get("synonyms") or {}
+    out = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sid = sh.get("id", "?")
+        sh_intents = by_sid.get(sid) or []
+        if not sh_intents:
+            continue
+        it0 = sh_intents[0]
+        decl = sm.declared_text(sh, actors=True).lower()
+        # Thêm refs manifest, beat scene và nhãn text_fx vào tập từ hình ảnh đã khai báo
+        code = sh.get("code") or {}
+        P = _params(sh)
+        extra_bits = [
+            str(code.get("scene") or ""),
+            str(sh.get("location") or ""),
+            str(sh.get("mechanism") or ""),
+            *[str(p.get("manifest_ref") or p.get("ref") or "") for p in _props(sh)],
+            *[str((fx or {}).get("text") or "") for fx in (sh.get("text_fx") or []) if isinstance(fx, dict)],
+            *[str(it.get("icon") or "") for it in (P.get("overlay2d") or []) if isinstance(it, dict)],
+        ]
+        vis_blob = (decl + " " + " ".join(extra_bits)).lower().replace("_", " ").replace("-", " ")
+        vis_toks = set(re.findall(r"[a-z]{3,}", vis_blob))
+
+        kws = list(it0.get("keywords") or [])
+        mids = list(it0.get("manifest_ids") or [])
+        meta = it0.get("metaphor") or {}
+        # Kiểm khớp: từ khoá (kèm đồng nghĩa 4 chữ đầu) HOẶC id manifest HOẶC metaphor đã chọn
+        matched = False
+        for kw in kws:
+            cands = [kw] + list(syn.get(kw) or [])
+            for c in cands:
+                c0 = str(c).lower()
+                if c0 in vis_toks or (len(c0) >= 4 and any(t.startswith(c0[:4]) or c0.startswith(t[:4]) for t in vis_toks)):
+                    matched = True
+                    break
+            if matched:
+                break
+        if not matched and mids:
+            for ref in mids:
+                bare = ref.split(":", 1)[-1].lower().replace("_", " ")
+                if ref.lower() in vis_blob or bare in vis_blob:
+                    matched = True
+                    break
+        if not matched and meta:
+            m_scene = str(meta.get("scene") or "").lower()
+            m_id = str(meta.get("id") or "").lower().replace("_", " ")
+            if (m_scene and m_scene == str(code.get("scene") or "").lower()) or (m_id and m_id in vis_blob):
+                matched = True
+
+        if kws and not matched:
+            hint = (it0.get("grammar") or {}).get("hint_vi") or "Chọn vật chính khớp từ khoá câu."
+            out.append(_issue(
+                "error", f"{sid}/illustration_match",
+                f"Vật chính của shot không khớp từ khoá câu ({', '.join(kws[:3])}) hay manifest/metaphor — {hint}",
+            ))
+
+        itype = it0.get("intent_type")
+        if itype in strict_types and not _shot_matches_grammar(sh, itype, g):
+            hint = ((g.get("intent_types") or {}).get(itype) or {}).get("hint_vi") or ""
+            out.append(_issue(
+                "error", f"{sid}/illustration_grammar",
+                f"Câu loại `{itype}` nhưng shot chưa có hình minh hoạ tương ứng theo visual_grammar.json — {hint}",
+            ))
+
+        # V4: kiểm giới hạn hình chèn (insert) tối đa 2 mỗi shot, nhãn ≤ 3 từ
+        max_ins = int(g.get("max_inserts_per_shot", 2))
+        max_w = int(g.get("max_insert_label_words", 3))
+        inserts = [
+            ov for ov in (P.get("overlay2d") or [])
+            if isinstance(ov, dict) and (ov.get("insert") or ov.get("kind") in ("insert", "pip", "diagram", "icon_pop"))
+        ]
+        if len(inserts) > max_ins:
+            out.append(_issue(
+                "error", f"{sid}/insert_limit",
+                f"Shot có {len(inserts)} hình chèn (insert) > tối đa {max_ins} mỗi shot.",
+            ))
+        for ins in inserts:
+            txt = str(ins.get("text") or ins.get("label") or "").strip()
+            if txt and len(txt.split()) > max_w:
+                out.append(_issue(
+                    "error", f"{sid}/insert_label",
+                    f"Nhãn hình chèn '{txt}' dài {len(txt.split())} từ > tối đa {max_w} từ.",
+                ))
     return out
 
 
@@ -343,8 +595,164 @@ def lint_idle_extra(sb):
     return out
 
 
+def lint_hook_clean(sb):
+    """Hook = hình + lời + phụ đề, KHÔNG nhãn rời: nhãn ở hook đè lên vật chính (text_on_object) và làm khung hook
+    trống (hook_frame_fill). Câu hỏi hook đã có phụ đề cháy; nhãn/giải thích dời sang shot sau."""
+    out = []
+    shots = [s for s in sb.get("shots") or [] if isinstance(s, dict)]
+    if not shots:
+        return out
+    labs = (_params(shots[0]).get("labels") or [])
+    if labs:
+        out.append(_issue("warn", f"{shots[0].get('id', '?')}/hook_clean",
+                          f"Hook có {len(labs)} nhãn — bỏ hết, để vật chính chiếm khung (phóng to) và "
+                          "phụ đề nói câu hỏi."))
+    return out
+
+
+METRIC_HTML_BEATS = {"hero_stat", "counter", "units", "meter", "graph", "timeline", "scale", "compare", "split",
+                     "dossier", "xray_cutaway", "process", "code_terminal", "chat_prompt", "fork", "ui_mock", "checklist",
+                     "outro"}
+
+
+def lint_single_icon_on_void(sb):
+    """PHẦN W1 — Lint ĐỎ `single_icon_on_void` khi story_film + detail_scenes bật:
+    shot html chỉ có 1 icon trên nền trống (không có backdrop / set_dressing_2d), trừ shot số liệu (number/metric)."""
+    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+    ds_on = bool(sb.get("detail_scenes")) if "detail_scenes" in sb else bool(ms.get("detail_scenes", False))
+    if not ds_on:
+        return []
+    out = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        code = sh.get("code") or {}
+        if (code.get("engine") or "") != "html":
+            continue
+        sc = str(code.get("scene") or "").lower()
+        if sc in METRIC_HTML_BEATS:
+            continue
+        P = _params(sh)
+        if P.get("backdrop") or P.get("_set_dressing_2d") or P.get("void_ok"):
+            continue
+        if sc == "scene":
+            acts = _actors(sh)
+            if len(acts) <= 1 and not any(a.get("ground") for a in acts):
+                out.append(_issue(
+                    "error", f"{sh.get('id', '?')}/single_icon_on_void",
+                    "Shot html `scene` chỉ có 1 vật trên nền đen trống — thêm `backdrop` từ config/set_dressing_2d.json "
+                    "(vd office, street_night, kitchen, lab_bench…) để dựng cảnh nhiều lớp.",
+                ))
+        elif sc in ("title", "callout", "fact") and P.get("icon"):
+            out.append(_issue(
+                "error", f"{sh.get('id', '?')}/single_icon_on_void",
+                f"Shot html `{sc}` chỉ vẽ 1 icon đơn lẻ trên nền trống — chuyển sang `scene` có `backdrop` nhiều lớp "
+                "hoặc một trong 6 mẫu bố cục W3 (`ui_mock`, `dossier`, `compare`, `process`, `checklist`, `hero_stat`).",
+            ))
+    return out
+
+
+SYSTEM_PROP_TYPES = {
+    "lightlabel", "ruler", "arc", "band", "sign", "text", "glow", "fx", "vector", "card2d", "recipe",
+    "creature", "body", "svgicon",
+}
+
+
+def lint_manifest_strict(sb):
+    """PHẦN X1 + X5:
+    - X1 (`unresolved_type`, ĐỎ): khi storyboard có `manifest_build`, prop 3D dùng type không có trong `manifest_build`
+      (trừ prop hệ thống/dữ liệu & dressing) → báo ĐỎ, không lặng lẽ thay vật khác.
+    - X5 (`primary_asset_fallback`, ĐỎ khi story_film bật): vật chính của một câu rơi về giấy cắt `card2d_fallback`.
+    """
+    build = sb.get("manifest_build")
+    if not isinstance(build, dict) or not build:
+        man = sb.get("manifest")
+        build = (man.get("build") if isinstance(man, dict) else None) or {}
+    if not build:
+        return []
+    allowed_types = {str(v.get("type") or "") for v in build.values() if isinstance(v, dict) and v.get("type")}
+    fallback_refs = {k for k, v in build.items() if isinstance(v, dict) and v.get("source") == "card2d_fallback"}
+    out = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sid = sh.get("id", "?")
+        code = sh.get("code") or {}
+        if (code.get("engine") or "three") != "three":
+            continue
+        props = _props(sh)
+        for idx, pr in enumerate(props):
+            pt = str(pr.get("type") or "")
+            ref = str(pr.get("manifest_ref") or pr.get("ref") or "")
+            if pt and pt not in SYSTEM_PROP_TYPES and pt not in allowed_types and not ref:
+                out.append(_issue(
+                    "error", f"{sid}/unresolved_type",
+                    f"Prop '{pr.get('id') or pt}' dùng type '{pt}' không có trong manifest.build — "
+                    "khai trong manifest.json để resolver giải thay vì ghép mờ.",
+                ))
+            is_primary = pr.get("role") == "hero" or idx == 0
+            if is_primary and (ref in fallback_refs or pr.get("asset_fallback")):
+                out.append(_issue(
+                    "error", f"{sid}/primary_asset_fallback",
+                    f"Vật chính '{ref or pr.get('id')}' rơi về giấy cắt dự phòng (card2d_fallback) — "
+                    "nạp thêm model (`studio.py assets ingest all`) hoặc dùng recipe (X2) / tạo mới (X3).",
+                ))
+    return out
+
+
+def lint_morph_cut(sb):
+    """PHẦN H6: chuyển cảnh biến hình `morph_cut` thuộc nhóm match của story_film, tối đa 1 lần mỗi video."""
+    morphs = [
+        sh.get("id", "?")
+        for sh in (sb.get("shots") or [])
+        if isinstance(sh, dict) and str(sh.get("transition_in") or "").lower() == "morph_cut"
+    ]
+    if len(morphs) <= 1:
+        return []
+    return [_issue(
+        "error", f"{morphs[1]}/morph_cut_limit",
+        f"Dùng {len(morphs)} lần `morph_cut` ({', '.join(morphs)}) — tối đa 1 lần mỗi video.",
+    )]
+
+
+def lint_detail_set(sb):
+    """PHẦN T3/T5/T6:
+    - T3: kiểm chữ/màn hình trong cảnh (`diegetic.lint_diegetic_text`, ĐỎ nếu số liệu sai facts/sources).
+    - T5: tối đa 2 khung 2D phẳng so sánh (`flat_compare`) mỗi video.
+    - T6: tối đa 2 lần tia tốc độ (`speed_lines`) mỗi video.
+    """
+    from . import diegetic  # noqa: PLC0415
+
+    out = list(diegetic.lint_diegetic_text(sb))
+    speed_ids = []
+    flat_ids = []
+    for sh in sb.get("shots") or []:
+        if not isinstance(sh, dict):
+            continue
+        sid = sh.get("id", "?")
+        P = _params(sh)
+        if P.get("speed_lines"):
+            speed_ids.append(sid)
+        if P.get("flat_compare") or sh.get("flat_compare"):
+            flat_ids.append(sid)
+    if len(speed_ids) > 2:
+        out.append(_issue(
+            "error", f"{speed_ids[2]}/speed_lines_limit",
+            f"Dùng {len(speed_ids)} lần tia tốc độ ({', '.join(speed_ids)}) — tối đa 2 lần mỗi video (cú lật/punchline).",
+        ))
+    if len(flat_ids) > 2:
+        out.append(_issue(
+            "error", f"{flat_ids[2]}/flat_compare_limit",
+            f"Dùng {len(flat_ids)} lần khung 2D phẳng so sánh ({', '.join(flat_ids)}) — tối đa 2 lần mỗi video.",
+        ))
+    return out
+
+
 def lint(sb):
     if not isinstance(sb, dict):
         return []
-    return (lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb) + lint_one_line(sb)
-            + lint_variety(sb) + lint_idle_extra(sb))
+    from . import niche  # noqa: PLC0415
+    return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
+            + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
+            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb) + lint_detail_set(sb)
+            + niche.lint_niche_facts(sb))

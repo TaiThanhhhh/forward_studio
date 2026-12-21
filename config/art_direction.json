@@ -1,0 +1,178 @@
+{
+  "_doc": "PHẦN H — Cấu hình chỉ đạo hình ảnh kiểu studio (cờ art_direction trong brand/motion_system.json).",
+  "composition": {
+    "thirds_tol": 0.12,
+    "center_tol": 0.08,
+    "headroom_min": 0.06,
+    "headroom_max": 0.30,
+    "lookroom_min": 0.14,
+    "caption_band_y": [0.67, 0.90],
+    "caption_overlap_max": 0.12,
+    "squint_size": [64, 114],
+    "squint_blur_k": 5,
+    "squint_contrast_min": 18.0,
+    "competing_focus_ratio": 0.85,
+    "clutter_bg_edge_max": 0.18,
+    "silhouette_min_area": 0.025,
+    "silhouette_max_area": 0.78,
+    "silhouette_compactness_min": 0.08,
+    "hook_score_min": 0.65,
+    "shot_score_min": 0.55
+  },
+  "color_script": {
+    "drift_delta_max": 48.0,
+    "phases": {
+      "hook": {
+        "mood": "neutral_cool",
+        "swatch": "#6E88B8",
+        "light_tint": "#DCE8FF",
+        "rim_mult": 1.0,
+        "grade": {"temp": -0.04, "sat": 0.96, "exposure": 0.98}
+      },
+      "context": {
+        "mood": "neutral",
+        "swatch": "#7B8CA6",
+        "light_tint": "#E6EEF8",
+        "rim_mult": 0.95,
+        "grade": {"temp": 0.0, "sat": 0.95, "exposure": 0.98}
+      },
+      "myth": {
+        "mood": "tension_warm",
+        "swatch": "#C97A42",
+        "light_tint": "#FFBE88",
+        "rim_mult": 1.15,
+        "grade": {"temp": 0.08, "sat": 1.04, "exposure": 0.95}
+      },
+      "escalate": {
+        "mood": "tension_red",
+        "swatch": "#D8563E",
+        "light_tint": "#FFA284",
+        "rim_mult": 1.25,
+        "grade": {"temp": 0.12, "sat": 1.08, "exposure": 0.94}
+      },
+      "mechanism": {
+        "mood": "clinical_teal",
+        "swatch": "#4E9DB8",
+        "light_tint": "#BEEBFF",
+        "rim_mult": 1.12,
+        "grade": {"temp": -0.06, "sat": 1.02, "exposure": 0.98}
+      },
+      "twist": {
+        "mood": "pivot_shift",
+        "swatch": "#4C7CE0",
+        "light_tint": "#9FB4FF",
+        "rim_mult": 1.35,
+        "grade": {"temp": -0.10, "sat": 1.10, "exposure": 0.96}
+      },
+      "answer": {
+        "mood": "accent_reveal",
+        "swatch": "#F2A33A",
+        "light_tint": "#FFD494",
+        "rim_mult": 1.40,
+        "grade": {"temp": 0.10, "sat": 1.12, "exposure": 1.02}
+      },
+      "evidence": {
+        "mood": "verified_warm",
+        "swatch": "#D9A35B",
+        "light_tint": "#FFE5BA",
+        "rim_mult": 1.15,
+        "grade": {"temp": 0.05, "sat": 1.02, "exposure": 1.0}
+      },
+      "takeaway": {
+        "mood": "calm_resolve",
+        "swatch": "#9FB4FF",
+        "light_tint": "#DAE6FF",
+        "rim_mult": 0.92,
+        "grade": {"temp": -0.02, "sat": 0.94, "exposure": 0.99}
+      }
+    }
+  },
+  "continuity": {
+    "eyeline_max_jump_frac": 0.333,
+    "reverse_cues": ["turn back", "turns back", "reverse", "reverses", "opposite", "flip", "flips", "switch", "return", "returns", "u-turn"],
+    "intentional_cut_transitions": ["whip_match", "tape_stop", "zoom_through", "morph_cut", "iris_match"]
+  },
+  "secondary_spring": {
+    "hair": {"stiffness": 22.0, "damping": 5.5, "lag_frames": 3, "max_rad": 0.35},
+    "ear": {"stiffness": 28.0, "damping": 6.2, "lag_frames": 2, "max_rad": 0.45},
+    "tail": {"stiffness": 18.0, "damping": 4.8, "lag_frames": 4, "max_rad": 0.55},
+    "cloth": {"stiffness": 15.0, "damping": 4.2, "lag_frames": 4, "max_rad": 0.30},
+    "strap": {"stiffness": 20.0, "damping": 5.0, "lag_frames": 3, "max_rad": 0.28},
+    "hand_prop": {"stiffness": 32.0, "damping": 7.5, "lag_frames": 2, "max_rad": 0.24},
+    "pose_hold_frames": 4,
+    "arc_lift_frac": 0.14,
+    "saccade_interval_sec": [0.85, 2.1],
+    "saccade_amp": 0.14,
+    "blink_interval_sec": [2.4, 5.2]
+  },
+  "atmosphere_by_shell": {
+    "interior": {
+      "fog_exp": 0.028,
+      "fog_color": "#0A0E18",
+      "volumetric_shaft": true,
+      "shaft_color": "#FFE4B8",
+      "shaft_opacity": 0.036,
+      "dust_motes": 18,
+      "backlight_boost": 1.18,
+      "foreground_props": ["doorframe", "plant_leaf", "desk_corner"]
+    },
+    "street": {
+      "fog_exp": 0.034,
+      "fog_color": "#080C16",
+      "volumetric_shaft": true,
+      "shaft_color": "#FFBC74",
+      "shaft_opacity": 0.032,
+      "dust_motes": 14,
+      "backlight_boost": 1.24,
+      "foreground_props": ["lamp_post_edge", "tree_branch", "sign_edge"]
+    },
+    "outdoor": {
+      "fog_exp": 0.020,
+      "fog_color": "#101828",
+      "volumetric_shaft": true,
+      "shaft_color": "#FFF0D0",
+      "shaft_opacity": 0.028,
+      "dust_motes": 12,
+      "backlight_boost": 1.15,
+      "foreground_props": ["plant_leaf", "fence_post", "rock_edge"]
+    },
+    "inside_body": {
+      "fog_exp": 0.042,
+      "fog_color": "#16080B",
+      "volumetric_shaft": false,
+      "shaft_color": "#FF9888",
+      "shaft_opacity": 0.022,
+      "dust_motes": 22,
+      "backlight_boost": 1.22,
+      "foreground_props": []
+    },
+    "space": {
+      "fog_exp": 0.008,
+      "fog_color": "#03050B",
+      "volumetric_shaft": false,
+      "shaft_color": "#9FB4FF",
+      "shaft_opacity": 0.018,
+      "dust_motes": 10,
+      "backlight_boost": 1.32,
+      "foreground_props": ["frame_strut"]
+    }
+  },
+  "foreground_framing": {
+    "target_share": 0.25,
+    "corner_opacity": 0.82,
+    "blur_softness": 0.35,
+    "clear_center_radius": 0.30,
+    "clear_caption_y_min": 0.65
+  },
+  "morph_cut": {
+    "max_per_video": 1,
+    "frames": 8,
+    "silhouette_weight": 0.55
+  },
+  "style_drift": {
+    "max_distance": 0.38,
+    "clip_weight": 0.55,
+    "color_weight": 0.30,
+    "edge_weight": 0.15
+  }
+}

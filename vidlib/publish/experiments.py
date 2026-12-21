@@ -86,6 +86,7 @@ def production_record(csb, ms_cfg, qa_rows=None, code_stats=None, budget=None):
         "segment_looks": sorted({s["look"] for s in shots if s["look"]}),
         "camera_moves": sorted({s["camera_move"] for s in shots if s["camera_move"]}),
         "narrative": (csb or {}).get("narrative_resolved") or (csb or {}).get("narrative"),
+        "season": (csb or {}).get("season_resolved") or (csb or {}).get("season"),
         "auto_beats": len((csb or {}).get("auto_beats") or []),
         "static_share": _pct((qa.get("static_share") or {}).get("value")),
         "dead_air": _pct((qa.get("dead_air") or {}).get("value")),

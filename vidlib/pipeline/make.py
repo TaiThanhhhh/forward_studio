@@ -188,7 +188,7 @@ def format_resolution_table(man):
 PREVIEW_BLOCKED_EXIT = 15
 
 
-def _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log):
+def _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log, brief_output=False):
     """F2: cờ preview_first → bản nháp + QA hình trước; có ĐỎ (không --force) thì dừng với mã 15, không render đủ."""
     if fl.get("preview_first"):
         import copy  # noqa: PLC0415
@@ -208,14 +208,28 @@ def _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log):
         if not res["ok"]:
             return PREVIEW_BLOCKED_EXIT
     from .run import Run  # noqa: PLC0415
-    return Run(slug_val, dry=dry_run, style=style, no_open=True, look_ok=True).run()
+    return Run(slug_val, dry=dry_run, style=style, no_open=True, look_ok=True, brief_output=brief_output).run()
+
+
+def load_profile(name):
+    """PHẦN V6: đọc hồ sơ cờ từ brand/motion_system.json → profiles[name] (không đổi mặc định baseline)."""
+    if not name:
+        return {}
+    ms = _motion_flags()
+    profs = ms.get("profiles") or {}
+    if name not in profs:
+        avail = ", ".join(sorted(profs)) or "—"
+        raise ValueError(f"Không có profile '{name}' trong brand/motion_system.json (có: {avail}).")
+    return dict(profs[name])
 
 
 def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-night",
              dry_run=False, render_video=False, fast_sheet=False, flags=None, ai_provider=None, log=print,
-             preview_first=None, force=False):
+             preview_first=None, force=False, brief_output=False, profile=None):
     """Chạy luồng `studio.py make` đầy đủ hoặc `--resume <slug>`."""
     fl = dict(_motion_flags())
+    if profile:
+        fl.update(load_profile(profile))
     if flags:
         fl.update(flags)
     if preview_first is not None:
@@ -246,7 +260,7 @@ def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-
         log(_counts_line("Bước 5/5 Biên dịch storyboard", man) + f" → {os.path.relpath(sb_path, ROOT)}")
         rc = 0
         if render_video:
-            rc = _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log)
+            rc = _render(slug_val, proj_dir, sb, man, style, dry_run, fl, force, log, brief_output=brief_output)
         return {"slug": slug_val, "proj": proj_dir, "manifest": man, "sheet": sheet_path, "storyboard": sb_path,
                 "paused_for_review": False, "exit_code": rc, "table": format_resolution_table(man)}
 
@@ -291,6 +305,10 @@ def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-
         sb = manifest_compile.compile_manifest_refs(existing_sb, man)
     else:
         sb = _build_draft_storyboard_from_manifest(slug_val, prompt, vo_lines, man, style=style)
+    if profile:
+        for fk, fv in load_profile(profile).items():
+            sb.setdefault(fk, fv)
+        sb["profile"] = profile
     save_json(sb_path, sb)
     log(_counts_line("Bước 5/5 Biên dịch storyboard", man) + f" → {os.path.relpath(sb_path, ROOT)}")
 

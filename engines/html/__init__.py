@@ -10,7 +10,7 @@ import re
 
 BEATS = ("title", "drop", "counter", "compare", "graph", "process", "scale", "callout", "fact", "scene", "outro",
          "units", "timeline", "split", "meter", "dossier", "xray_cutaway", "hero_stat", "code_terminal", "chat_prompt",
-         "fork")
+         "fork", "ui_mock", "checklist", "invisible_fx", "geo_map")
 LOOKS = ("flat", "boil", "iso", "hud", "synth", "sticker", "swiss", "spy", "picto", "zoom", "flow", "sketch", "gallery",
          "halftone", "comic", "pixel16", "sprite8", "silhouette", "cutout", "lineart", "vox", "story",
          "cosmic", "essay", "bold")
@@ -128,6 +128,25 @@ PARAMS = {
         ("a", "b"),
         "a, b (<= 4 words each), question (<= 12 words) — ENDING FORK A/B cards on opening layout (PHẦN C6)",
     ),
+    "ui_mock": (
+        ("headline",),
+        "shell phone|browser, headline, body, button, notification, timer_from, timer_to, timer_unit, icon — "
+        "GENERIC UI MOCKUP (PHẦN W3 hook_ui; never copy real app brands)",
+    ),
+    "checklist": (
+        ("items",),
+        "title, items[{text, u?}] (<=5), source — TAKEAWAY CHECKLIST CARD with keyword ticks (PHẦN W3 checklist_tip)",
+    ),
+    "invisible_fx": (
+        ("kind",),
+        "kind air|heat|sound|flow|force, icon?, dir left|right, label — PHẦN T5 translucent ink-outlined bubbles/flows "
+        "+ animated accent arrows (mechanism sentences)",
+    ),
+    "geo_map": (
+        (),
+        "projection globe|mercator|morph, center_from/to [lon,lat], highlight[], routes[{from,to,u0,u1}], "
+        "pins[{at:[lon,lat],label,u}], counter{unit,from,to} — PHẦN G1 offline d3-geo + Natural Earth 110m map",
+    ),
     "outro": ((), "teaser, follow, next_prefix — thẻ kết + vòng lặp"),
 }
 
@@ -137,7 +156,7 @@ PARAMS = {
 LAYOUTS = {
     "title": ("center", "left", "hero", "kinetic", "reveal"),
     "counter": ("ring", "giant", "bar", "odometer", "flap", "units", "gauge"),
-    "compare": ("bars", "split", "balance", "race", "units", "stack", "overlay"),
+    "compare": ("bars", "split", "balance", "race", "units", "stack", "overlay", "stack_tb"),
     "fact": ("center", "stamp", "left", "flip", "quote"),
     "process": ("list", "path", "loop", "nest", "domino"),
 }
@@ -158,6 +177,7 @@ LAYOUT_HELP = {
                 "balance": "balance scale tips to the heavier side",
                 "race": "two actors run toward the camera; speed ∝ value (`faster: lower` for times)",
                 "units": "two isotype piles fill at the same rate — the bigger keeps going",
+                "stack_tb": "top/bottom vertical split cards tailored for 9:16 frames",
                 "stack": "objects stack into two towers, height ∝ value",
                 "overlay": "the smaller shape slides inside the bigger one, true-scale ratio ×N"},
     "fact": {"center": "centred statement", "stamp": "key phrase stamped on", "left": "typed left-aligned with a margin bar",

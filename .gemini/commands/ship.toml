@@ -1,0 +1,8 @@
+description = "Kiểm tra đóng gói và chạy thử dry-run đăng YouTube + TikTok (KHÔNG đăng thật)."
+prompt = """
+Kiểm tra chuẩn bị đăng cho dự án `{{args}}` theo luật an toàn kênh (`AGENTS.md` + `publish-safety`):
+1. CHỈ chạy chế độ chạy thử, TUYỆT ĐỐI không bỏ `--dry-run`:
+   - `python studio.py upload-yt {{args}} --dry-run`
+   - `python studio.py tiktok-post {{args}} --dry-run`
+2. In rõ: số đơn vị quota YouTube dự kiến, tiêu đề/mô tả/chế độ `private`, lịch đăng (nếu có), và nhắc chủ kênh tự chạy lệnh đăng thật sau khi kiểm tra xong.
+"""

@@ -1,0 +1,23 @@
+{
+  "include": ["vidlib", "scripts"],
+  "exclude": ["**/__pycache__", "scripts/archive", "vendor", "projects", "out", "qa", "engines"],
+  "typeCheckingMode": "basic",
+  "reportMissingImports": "none",
+  "reportMissingModuleSource": "none",
+  "reportOptionalMemberAccess": "none",
+  "reportOptionalSubscript": "none",
+  "reportOptionalOperand": "none",
+  "reportOptionalIterable": "warning",
+  "reportOptionalCall": "warning",
+  "reportPossiblyUnboundVariable": "warning",
+  "reportUnboundVariable": "warning",
+  "reportGeneralTypeIssues": "warning",
+  "reportArgumentType": "warning",
+  "reportAttributeAccessIssue": "warning",
+  "reportReturnType": "warning",
+  "reportAssignmentType": "warning",
+  "reportIndexIssue": "warning",
+  "reportCallIssue": "warning",
+  "reportOperatorIssue": "warning",
+  "pythonVersion": "3.13"
+}

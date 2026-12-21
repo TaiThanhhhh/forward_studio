@@ -30,15 +30,23 @@ studio/
 │   ├── server/            backend Python thuần (API, job, SSE, file an toàn)
 │   └── web/               frontend ES module thuần (tokens → components → features)
 │
-├── vidlib/                PIPELINE (Python) — storyboard, compiler prompt Flow, timeline, giọng, âm thanh, render, QA
+├── vidlib/                PIPELINE (Python) — storyboard, timeline, giọng (Z1), âm thanh không gian (Z2),
+│   ├── core/              common, config_cache (mtime cache Y1), security (Y4), assets3d, asset_ingest (Meshy v2), motion_assets
+│   ├── plan/              brief, story_lint, visual_intent (V1), svg_gen (V5), recipe_llm (X2), color_script (H2),
+│   │                      art_direction (H8), diegetic (T3/T4), camera_momentum (G3), season (S1–S3), niche (N1–N3)
+│   ├── render/            compose, fx (morph_cut/light_leak/whip_long), grade_lut (Z3), supersample (Z4), autocaptions (T7)
+│   └── qa/                runner, lightcheck, checks/{composition,style_drift,detail,shot_match,jitter,manifest_qa,…}
 ├── engines/               ENGINE DỰNG SHOT CODE — chung một giao diện engines/adapter.py
 │   ├── adapter.py         ShotSpec → Clip; chọn engine; hash mã engine cho RESUME
-│   ├── three/             three.js trong Edge headless: main.js (look 3D + DOF 64 mẫu + ANIMATIC), materials.js (15 PBR),
-│   │                      hero.js (9 hero 3 mức), lightrigs.js (5 preset), props.js (curl fx3d), physics.js, scenes/*.js
-│   ├── html/              motion graphics 2D Canvas: 20 look × 15 beat × 190 đạo cụ
-│   ├── manim/             sơ đồ Manim CE (đồ thị, vector, phương trình)
-│   ├── board/             evidence board + phim câm (Python/OpenCV)
-│   └── remotion/          engine thứ năm (Node 22 + Remotion, D-028-0): chữ động khớp từ, lift3d, stat_card, recipe:*
+│   ├── three/             three.js trong Edge headless: main.js (detail_dark/detail_bright/cinema/plate), greeble.js (T2),
+│   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
+│   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
+│   ├── manim/             sơ đồ Manim CE (experimental)
+│   ├── board/             evidence board + phim câm (experimental)
+│   └── remotion/          engine thử nghiệm (Node + Remotion 4.0.286, giấy phép pending)
+├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
+│                          niche-research, ponytail MIT, 6 skill Remotion chính thức)
+├── .gemini/               Cấu hình riêng Gemini CLI: settings.json (hooks), commands/*.toml (7 lệnh), agents/{director,harsh-viewer,fact-checker}.md
 ├── lib/motion/            thư viện chuyển động dùng chung JS + Python (cùng API, test đối chiếu)
 │
 ├── config/                channel.json (kênh, nhịp, QA…), voice.json, mix.json, narratives.json, flow-models.json

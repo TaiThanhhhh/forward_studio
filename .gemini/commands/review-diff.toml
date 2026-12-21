@@ -1,0 +1,11 @@
+description = "Rà soát diff của nhánh hiện tại so với main: lỗi tiềm ẩn, thiếu test, vi phạm luật AGENTS.md."
+prompt = """
+Rà soát thay đổi của nhánh hiện tại so với `main` (tuỳ chọn lọc phạm vi `{{args}}`):
+1. Chạy `git status --short` và `git diff main...HEAD --stat` + đọc chi tiết diff các file sửa.
+2. Kiểm theo 5 tiêu chí:
+   - Lỗi logic / biên / rò rỉ đường dẫn / xử lý lỗi.
+   - Test còn thiếu (đặc biệt test đơn vị cho tính năng mới và bảo toàn baseline).
+   - Vi phạm luật `AGENTS.md` (cờ mặc định `false`, không hardcode bảng dữ liệu trong JS, không đụng `.claude/`, không lộ API key/token, không bỏ `--dry-run`).
+   - Đã chạy đủ 5 cổng `python scripts/gates.py` chưa.
+3. Trả báo cáo ngắn gọn tiếng Việt xếp theo mức `Nghiêm trọng / Nên sửa / Gợi ý`. Không tự merge.
+"""

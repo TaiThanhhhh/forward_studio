@@ -1,0 +1,150 @@
+{
+  "_doc": "PHẦN V2 — Ngữ pháp hình theo loại câu (dữ liệu thuần, không if/else cứng trong JS). Vật chính của shot phải là khái niệm chính của câu (hoặc metaphor của nó), không phải nhân vật chính đứng nghe.",
+  "subject_rule": "primary_concept_or_metaphor",
+  "max_same_subject_consecutive": 2,
+  "max_inserts_per_shot": 2,
+  "max_insert_label_words": 3,
+  "stopwords": [
+    "the", "and", "for", "with", "that", "this", "from", "into", "onto", "over", "under",
+    "your", "you", "they", "their", "them", "then", "than", "when", "what", "why", "how",
+    "where", "which", "who", "are", "was", "were", "have", "has", "had", "will", "would",
+    "could", "should", "can", "cant", "cannot", "dont", "doesnt", "isnt", "arent", "just",
+    "really", "actually", "about", "around", "every", "each", "most", "more", "less", "very",
+    "only", "still", "even", "here", "there", "some", "many", "much", "make", "makes", "made",
+    "get", "gets", "got", "does", "did", "done", "been", "being", "like", "also", "because",
+    "while", "before", "after", "through", "between", "within", "without", "again", "right",
+    "thing", "things", "something", "nothing", "everything", "people", "everyone", "someone",
+    "one", "two", "three", "first", "second", "next", "last", "same", "other", "both", "such"
+  ],
+  "intent_types": {
+    "action": {
+      "label_vi": "hành động",
+      "engine_prefer": ["three", "html"],
+      "beats_or_tools": ["stage", "scene"],
+      "framing": "close_on_action",
+      "required_any": ["active_action", "travel", "prop_action", "keys_motion"],
+      "hint_vi": "Cho nhân vật làm đúng động tác trong câu và cận vào tay/vật đang tác động."
+    },
+    "number": {
+      "label_vi": "số liệu",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["counter", "hero_stat", "count_stack", "units", "meter", "stage"],
+      "framing": "number_on_object",
+      "required_any": ["beat:counter", "beat:hero_stat", "beat:units", "beat:meter", "beat:scale", "lightlabel", "text_fx_number", "count_stack", "overlay_number"],
+      "hint_vi": "Hiển thị số bằng hình (counter/hero_stat/count_stack) hoặc gắn con số trực tiếp lên vật."
+    },
+    "comparison": {
+      "label_vi": "so sánh",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["compare", "split", "scale", "twin", "stage"],
+      "framing": "split_or_balance",
+      "required_any": ["beat:compare", "beat:split", "beat:scale", "twin", "two_subjects"],
+      "hint_vi": "Chia đôi khung (split/compare), đặt lên cái cân, hoặc đặt hai vật cùng cỡ chuẩn cạnh nhau."
+    },
+    "cause_effect": {
+      "label_vi": "nguyên nhân - hậu quả",
+      "engine_prefer": ["three", "html"],
+      "beats_or_tools": ["stage", "scene", "process"],
+      "framing": "two_beat_cause_effect",
+      "required_any": ["arrows", "vector", "beat:process", "fx", "two_phase_keys"],
+      "hint_vi": "Dựng hai nhịp trong cùng shot: nguyên nhân rồi hậu quả thấy được, kèm mũi tên/hướng chuyển động."
+    },
+    "mechanism": {
+      "label_vi": "cơ chế bên trong",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["xray_cutaway", "scene", "process", "cutaway", "xray_reveal", "cut_reveal", "explode"],
+      "framing": "inside_cutaway",
+      "required_any": ["beat:xray_cutaway", "beat:process", "beat:scene", "cutaway", "inside_view", "xray", "explode", "body_organ"],
+      "hint_vi": "Cắt vào bên trong (xray_reveal/cut_reveal/cutaway) hoặc dùng sơ đồ 2D html theo metaphor khớp."
+    },
+    "place_or_time": {
+      "label_vi": "địa điểm / thời gian",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["geo_map", "timeline", "story_hud", "stage"],
+      "framing": "map_or_match_cut",
+      "required_any": ["beat:geo_map", "beat:timeline", "story_hud", "match_cut", "place_set"],
+      "hint_vi": "Dùng bản đồ (geo_map), đồng hồ/lịch (timeline/story_hud), hoặc match cut sang nơi mới (≤ 3 nơi)."
+    },
+    "claim": {
+      "label_vi": "dẫn chứng có nguồn",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["dossier", "fact", "stage"],
+      "framing": "dossier_with_source",
+      "required_any": ["beat:dossier", "beat:fact", "evidence_human", "cite_or_claim"],
+      "hint_vi": "Dùng thẻ hồ sơ (dossier) khớp con số claim + chip nguồn, hoặc cảnh người làm thí nghiệm thật."
+    },
+    "reaction": {
+      "label_vi": "phản ứng / biểu cảm",
+      "engine_prefer": ["three", "html"],
+      "beats_or_tools": ["face_react", "gestures", "scene", "stage"],
+      "framing": "face_closeup",
+      "required_any": ["face_react", "expr", "gestures", "close_camera"],
+      "hint_vi": "Cận mặt (face_react/expr) hoặc cử chỉ D5 thể hiện đúng phản ứng trong câu."
+    },
+    "question_twist": {
+      "label_vi": "câu hỏi / cú lật",
+      "engine_prefer": ["three", "html"],
+      "beats_or_tools": ["stage", "scene", "fork"],
+      "framing": "hold_pose_pivot",
+      "required_any": ["hold_frames", "chapter_pill", "transition_pivot", "hook_action"],
+      "hint_vi": "Giữ dáng 6–8 frame ở điểm nhấn cú lật và đổi pill chương / nhịp hình."
+    },
+    "takeaway": {
+      "label_vi": "giải pháp / hành động",
+      "engine_prefer": ["html", "three"],
+      "beats_or_tools": ["checklist", "scene", "stage"],
+      "framing": "practical_takeaway",
+      "required_any": ["beat:checklist", "active_action", "takeaway_anchor"],
+      "hint_vi": "Minh hoạ hành động thực tế người xem làm theo được hoặc thẻ checklist gắn nguồn."
+    }
+  },
+  "classification_patterns": {
+    "takeaway": "\\b(so next time|try this|instead,? try|to prevent|to stop|to avoid|fix it by|the trick is|simply|next time you)\\b",
+    "question_twist": "(\\?$|\\b(wait|turns out|plot twist|here'?s the weird part|but actually|except|the real reason|not what you think|wrong|myth)\\b)",
+    "comparison": "\\b(versus|vs\\.?|compared to|faster than|slower than|bigger than|smaller than|heavier than|lighter than|more than|less than|twice as|half as|rather than|unlike|whereas|on one hand|difference between)\\b",
+    "number": "(\\d[\\d,.]*\\s*(%|°[cf]|mph|km/h|m/s|bpm|hz|mm|cm|m|kg|g|mg|ml|l|w|kw|sec|seconds|minutes|hours|days|years|times|x\\b)|\\b(percent|million|billion|thousand|hundred|dozen|half|quarter|double|triple|twice|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\\b)",
+    "claim": "\\b(stud(?:y|ies)|research(?:ers?)?|scientists?|volunteers?|participants?|doctors?|clinical|trial|experiment|measured|found that|published|university|lab|laboratory|nasa|cdc|who)\\b",
+    "place_or_time": "\\b(in \\d{4}|years? ago|centur(?:y|ies)|minutes? later|hours? later|seconds? later|miles? away|kilometers?|across the|around the world|ocean|continent|country|city|street|earth|mars|moon|space|orbit|history|back in)\\b",
+    "cause_effect": "\\b(because|causes?|triggers?|forces?|pulls?|pushes?|leads? to|results? in|so that|which makes|makes your|turns into|breaks|melts|freezes|bursts|expands|shrinks|rubs? against)\\b",
+    "mechanism": "\\b(inside|underneath|beneath|microscop|molecule|cell|nerve|signal|brain|heart|lung|stomach|diaphragm|peritoneum|muscle|fiber|blood|oxygen|wave|wavelength|electron|photon|atom|pressure|tension|friction|gravity|heat|energy|cone|pixel|joint|bubble|layer)\\b",
+    "reaction": "\\b(feel|feels|hurt|hurts|pain|sharp|shock|surprise|laugh|squirm|wince|flinch|gasp|panic|relief|tingle|itch|burn|ache|tired|exhausted)\\b",
+    "action": "\\b(run|runs|running|sprint|walk|ride|riding|cycle|wash|washing|scrub|drink|sip|eat|bite|crack|pull|push|press|drop|throw|lift|hold|grab|stir|pour|heat|cook|reheat|tickle|reach|type|click|tap|lace up|soak|breathe)\\b"
+  },
+  "strict_types_requiring_grammar": ["number", "comparison", "mechanism", "claim"],
+  "layout_presets": {
+    "hook_ui": {
+      "engine": "html",
+      "scene": "ui_mock",
+      "desc": "Khung điện thoại/trình duyệt chung chung, nút bấm, đếm ngược, thông báo (không sao chép app thật)."
+    },
+    "metaphor_stage": {
+      "engine": "three|html",
+      "scene": "stage|scene",
+      "options": ["stage_3d", "scene_2d_layered", "iso_diorama"],
+      "desc": "Sân khấu 3D, cảnh 2D nhiều lớp (W1) hoặc tiểu cảnh isometric 3D (W2)."
+    },
+    "split_versus": {
+      "engine": "html",
+      "scene": "compare|split",
+      "layout": "stack_tb",
+      "desc": "So sánh chia đôi trái/phải hoặc trên/dưới tối ưu cho 9:16."
+    },
+    "metric_counter": {
+      "engine": "html",
+      "scene": "counter|hero_stat",
+      "layout": "ring",
+      "desc": "Số liệu nổi bật kèm vòng tiến trình (progress ring)."
+    },
+    "flow_diagram": {
+      "engine": "html",
+      "scene": "process",
+      "params": {"glow_dash": true},
+      "desc": "Sơ đồ quy trình với đường nét đứt phát sáng chạy theo từ khoá."
+    },
+    "checklist_tip": {
+      "engine": "html",
+      "scene": "checklist",
+      "desc": "Thẻ ghi chú takeaway, dấu tick bật lên đúng từ khoá."
+    }
+  }
+}

@@ -45,7 +45,25 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
+// PHẦN W2: preset camera trực giao `iso_diorama` (OrthographicCamera góc isometric + cutaway tường trước)
+const ISO_DIORAMA = Boolean(
+  JOB.params && (
+    JOB.params.iso_diorama
+    || JOB.params.camera_preset === 'iso_diorama'
+    || (JOB.params.camera && JOB.params.camera.preset === 'iso_diorama')
+  ),
+);
+const ISO_CFG = ISO_DIORAMA
+  ? (typeof JOB.params.iso_diorama === 'object' ? JOB.params.iso_diorama : {})
+  : null;
+const camera = ISO_DIORAMA
+  ? (() => {
+    const halfH = Number(ISO_CFG.half_h || 3.2), halfW = halfH * (W / H);
+    const oc = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, -80, 240);
+    oc.fov = 38;
+    return oc;
+  })()
+  : new THREE.PerspectiveCamera(40, W / H, 0.05, 400);
 const rx = (a) => a * Math.PI / 180;
 const ACCENT_ON = !JOB.params || JOB.params.accent_on !== false;
 const C = (k) => {
@@ -90,6 +108,11 @@ const LOOK3D = {
   // PHẦN E1 — "film_day": ánh sáng ban ngày mềm cho đoạn đời thật, không viền ink, DOF nông, IBL mềm
   film_day: { mat: 'physical', rough: 0.52, metal: 0.02, env: 1.05, env_kind: 'studio', tm: 1, exposure: 1.12,
     ink_px: 0, grain: 0.012, film_day: true, post: { smaa: true, bloom: { intensity: 0.25, threshold: 0.92, radius: 0.45 } } },
+  // PHẦN T1 (D-033) — "detail_dark" (mặc định dark mode) & "detail_bright" (biến thể sáng): set dày chi tiết + nét mực phân lớp
+  detail_dark: { mat: 'physical', rough: 0.66, metal: 0.08, env: 0.78, env_kind: 'night', tm: 1, exposure: 1.08,
+    ink_px: 2.2, ink_dark_mode: 1, bloom: 0.22, bloom_th: 0.76, grain: 0.014, fog_exp: 0.018, post: { smaa: true } },
+  detail_bright: { mat: 'physical', rough: 0.62, metal: 0.04, env: 1.08, env_kind: 'studio', tm: 1, exposure: 1.12,
+    ink_px: 2.2, ink_dark_mode: 0, bloom: 0.14, bloom_th: 0.86, grain: 0.010, fog_exp: 0.012, post: { smaa: true } },
 };
 const LK = (() => {
   const segLook = JOB.params && String(JOB.params.segment_look || '').toLowerCase();
@@ -437,6 +460,7 @@ const inkU = {
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
   grainRes: { value: new THREE.Vector2(W, H) }, grainQ: { value: 0 },   // retro: hạt theo lưới pixel thấp (grainQ = 1)
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
+  inkDarkMode: { value: LK.ink_dark_mode ? 1 : 0 }, // PHẦN T1: dark mode → nét set tối hơn bề mặt 1 bậc, nhân vật nét đậm + rim sáng
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
 // VIỆC 5 (cờ grade_lock, mặc định tắt): khoá một lớp chỉnh màu chung giữa mọi shot (exposure, sat, vig, temp)
@@ -452,7 +476,7 @@ if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip c�
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
@@ -485,7 +509,10 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     if (bloom > 0.) c += glowAt(vUv)*bloom*2.5;
     if (tm > .5) c = aces(c);
     float e = px > .05 ? edgeAt(vUv, px) : 0.;
-    c = mix(c, inkCol, e);
+    float depthNow = texture2D(nd, vUv).a;
+    float depthFade = depthNow > 0. ? clamp(1. - (depthNow - 4.5) / 14., .42, 1.) : 1.;
+    vec3 effInk = inkDarkMode > .5 && depthNow > 4.5 ? c * .44 : inkCol;
+    c = mix(c, effInk, e * depthFade);
     c = mix(c, rimCol, rimAt(vUv, rimPx));
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
@@ -840,10 +867,42 @@ function _applyCapSafe(c) {
 const renderOnce = (f, st0 = null) => {
   const st = st0 || S.frame(f) || {};
   const c = st.cam;
-  camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
-  camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  _applyFrameFill(st, c);
-  _applyCapSafe(c);
+  if (ISO_DIORAMA) {
+    // PHẦN W2: góc isometric (azim 45°, elev 35.264°), đẩy máy mượt vào vật câu đang nói + bỏ tường trước (cutaway)
+    const u = Math.min(1, Math.max(0, f / Math.max(1, (Number(JOB.frames) || 1) - 1)));
+    const look = ISO_CFG.look || c.look || [0, 0.6, 0];
+    const dist = Number(ISO_CFG.dist || 18);
+    const az = rx(Number(ISO_CFG.azim ?? 45)), el = rx(Number(ISO_CFG.elev ?? 35.264));
+    const dx = Math.cos(el) * Math.sin(az) * dist;
+    const dy = Math.sin(el) * dist;
+    const dz = Math.cos(el) * Math.cos(az) * dist;
+    const z0 = Number(ISO_CFG.zoom_from ?? 1.0), z1 = Number(ISO_CFG.zoom_to ?? 1.28);
+    const zoom = z0 + (z1 - z0) * MO.M.smooth(u);
+    const halfH = Number(ISO_CFG.half_h || 3.2) / Math.max(0.2, zoom);
+    const halfW = halfH * (W / H);
+    camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH;
+    camera.position.set(look[0] + dx, look[1] + dy, look[2] + dz);
+    camera.up.set(0, 1, 0); camera.lookAt(...look);
+    camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    if (ISO_CFG.cutaway !== false) {
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const nm = String(o.name || '').toLowerCase();
+        if (o.userData.wall === 'front' || nm.includes('front_wall') || nm.includes('near_wall')) {
+          o.visible = false;
+        }
+      });
+    }
+    if (rim && rim.intensity < 0.8) {
+      rim.color.set(C('accent'));
+      rim.intensity = 1.2;
+    }
+  } else {
+    camera.position.set(...c.pos); camera.up.set(0, 1, 0); camera.lookAt(...c.look); camera.rotateZ(rx(c.roll || 0));
+    camera.fov = c.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    _applyFrameFill(st, c);
+    _applyCapSafe(c);
+  }
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);

@@ -192,8 +192,10 @@ def post_one(slug, dry_run=False, log=print):
     mp4 = os.path.join(kit, os.path.basename(k["mp4"]))
     with open(os.path.join(kit, "caption.txt"), encoding="utf-8") as f:
         caption = f.read().strip()
+    sb = load_json(os.path.join(PROJECTS, slug, "storyboard.json"), {})
+    from . import seo  # noqa: PLC0415
     label = (k.get("ai_label") or "").lower()
-    aigc = ("bắt buộc" in label or "nên bật" in label) and "không" not in label
+    aigc = (("bắt buộc" in label or "nên bật" in label) and "không" not in label) or seo.altered_content(sb) is True
     size = os.path.getsize(mp4)
     chunk, total = chunk_plan(size)
     log(f"{slug}: {size / 1e6:.1f} MB · {total} mảnh · caption {utf16_len(caption)} ký tự · AI={aigc} · riêng tư")

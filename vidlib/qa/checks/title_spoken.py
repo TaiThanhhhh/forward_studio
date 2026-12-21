@@ -6,6 +6,7 @@ và câu đầu đó nói xong ≤ 2.5 giây (đọc mốc từ `vo` / `vidlib/a
 import re
 import unicodedata
 
+from ...core.common import hook_sec
 from ..types import Check
 
 STOPWORDS = frozenset({
@@ -71,8 +72,9 @@ def _primary_title(csb):
     return str((csb or {}).get("title") or (csb or {}).get("topic") or "").strip()
 
 
-def check_title_spoken(csb, vo=None, min_overlap=0.60, max_sec=2.5):
-    """VÀNG: câu VO đầu chứa ≥ 60% từ nội dung của titles[0] và nói xong ≤ 2.5 s."""
+def check_title_spoken(csb, vo=None, min_overlap=0.60, max_sec=None):
+    """VÀNG: câu VO đầu chứa ≥ 60% từ nội dung của titles[0] và nói xong ≤ hook_sec (pace.hook_sec)."""
+    max_sec = hook_sec() if max_sec is None else max_sec
     title = _primary_title(csb)
     t_words = _content_words(title)
     shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]

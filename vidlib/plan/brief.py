@@ -9,8 +9,10 @@ from ..common import PROMPTS_DIR, StudioError, brand, channel, flow_models
 LANG_NAMES = {"en": "English", "vi": "Vietnamese"}
 
 
-def engine_help():
-    """Beat của engine html/manim (vòng 7) — mô tả lấy từ PARAMS của từng engine, không viết tay ở đây."""
+def engine_help(compact=False, include_experimental=True):
+    """Beat của engine html/manim (vòng 7) — mô tả lấy từ PARAMS của từng engine, không viết tay ở đây.
+    compact=True (K3): chỉ nhúng tên beat + dẫn tới prompts/reference/html_icons.md để tiết kiệm token.
+    """
     from engines import html, manim  # noqa: PLC0415
 
     from .. import textstyle  # noqa: PLC0415
@@ -19,6 +21,25 @@ def engine_help():
         e = textstyle.load_style(sid).get("code_engine")
         if e in ("html", "manim"):
             by.setdefault(e, []).append(sid)
+    if compact:
+        groups = ", ".join(f"{g} ({len(items)})" for g, items in html.icon_groups().items())
+        out = [
+            '**Motion-graphics (`html`):** `"mode": "code", "code": {"scene": "<beat>", "params": {...}}`. '
+            f'Icon groups ({groups}) — search via `studio.py assets search "<term>" --svg` or '
+            '`prompts/reference/html_icons.md`, or compose `{"parts": [...]}`. '
+            "Roles: hot | cold | accent | ink | dim." + _user_assets_help(),
+            "Engine `html` beats: " + ", ".join(f"`{b}`" for b in html.BEATS) + ".",
+            "Html `layout` variants (omit for auto-rotation): " + " · ".join(
+                f"`{b}`: {'|'.join(opts)}" for b, opts in html.LAYOUTS.items()
+            ) + ".",
+        ]
+        if include_experimental:
+            m_beats = ", ".join(f"`{b}`" for b in manim.BEATS)
+            out.append(f"Experimental engines (only when requested): `manim` ({m_beats}).")
+        out.append(mix_help(compact=True))
+        out.append(cinema_help(compact=True))
+        return "\n\n".join(out).replace("{{", "{").replace("}}", "}")
+
     out = ["**Motion-graphics engines (no Flow clip, no JavaScript).** Styles built in code use them: write "
            '`"mode": "code", "code": {{"scene": "<beat>", "params": {{...}}}}` for EVERY shot. Every beat also accepts '
            "`kicker`, `title`. **Icons** (`icon` fields) draw THIS video's objects in the style's palette. Name one "
@@ -62,7 +83,7 @@ def _user_assets_help():
     return txt + (f" Available now — {listing}." if listing else " None imported yet: do not invent names.")
 
 
-def mix_help():
+def mix_help(compact=False):
     """Đoạn "trộn engine trong một video" — danh sách cảnh lấy từ engine thật (không viết tay tên cảnh)."""
     from engines import html  # noqa: PLC0415
 
@@ -73,17 +94,23 @@ def mix_help():
     generic = [b for b in html.BEATS if b in set(c["generic_beats"])]
     data = [b for b in ("graph", "scale") if b in html.BEATS]
     lines = [
-        "**MOTION MIX — mechanism first, numbers second** (one video mixes engines; the tool routes every shot and "
-        "renders all of them in this style's palette and font; consecutive html shots fly as one continuous camera):",
-        "  - For every fact ask *what physically happens?* and SHOW that — actors doing it, at the real rate/amount from "
-        f"the script. Free staging: html `scene` (actors + depth + motion verbs). Mechanism beats, engine `html`: "
-        f"{', '.join(f'`{b}`' for b in mech)}.",
-        f"  - Physical action, bodies, animals, objects in space (hook, impact, payoff) → 3D, engine `three`: "
-        f"{', '.join(f'`{s}`' for s in three)} (`stage` = any props/3D actors/fx from data).",
-        f"  - A number ALONE gets a card ({', '.join(f'`{b}`' for b in generic)}) only when the comparison IS the point "
-        f"— at most {float(c['generic_max_share']):.0%} of the shots — and then pick a layout whose motion is driven "
-        f"by the value (see layouts). Curves and size ladders: {', '.join(f'`{b}`' for b in data)}.",
+        "**MOTION MIX — mechanism first, numbers second** "
+        "(primary engines: `three` + `html`; consecutive html shots fly as one camera):",
+        "  - Ask *what physically happens?* and SHOW it: "
+        f"html `scene` or mechanism beats ({', '.join(f'`{b}`' for b in mech)}).",
+        f"  - Physical action, bodies, animals, objects in space → engine `three`: {', '.join(f'`{s}`' for s in three)}.",
+        f"  - A number ALONE gets a card ({', '.join(f'`{b}`' for b in generic)}) "
+        f"≤ {float(c['generic_max_share']):.0%} of shots; "
+        f"curves/ladders: {', '.join(f'`{b}`' for b in data)}; ≥ {c['min_mechanism_shots']} mechanism shots.",
     ]
+    if compact:
+        lines.append(
+            "  - Visual budget: 1 shot = 1 beat (≤ 3 actors in `scene`, ≤ 5 framed props in `stage`); "
+            "subjects in Zone B (`y: 390–1240`), captions in Zone C (`y: 1340–1460`). "
+            "Cinema 2D beats: `dossier`, `xray_cutaway`, `hero_stat`; persistent `story_hud` in Zone A; "
+            "3D `frame.preset`: `ecu_macro|low_hero|tracking_low|over_shoulder|dolly_zoom`."
+        )
+        return "\n".join(lines)
     from engines import manim  # noqa: PLC0415
     if manim.available():
         lines.append("  - Forces, equations, plotted functions → engine `manim` (`\"engine\": \"manim\"`): "
@@ -128,13 +155,25 @@ def mix_help():
     return "\n".join(lines)
 
 
-def scene_help():
-    return _three_help() + "\n\n" + engine_help()
+def scene_help(plan=None, compact=None):
+    if compact is None:
+        compact = bool((channel().get("brief_budget") or {}).get("compact", True))
+    allow_exp = bool((channel().get("engines") or {}).get("allow_experimental", False))
+    return _three_help(compact=compact) + "\n\n" + engine_help(compact=compact, include_experimental=allow_exp)
 
 
-def _three_help():
+def _three_help(compact=False):
     """Dòng '// params:' + dòng mô tả đầu của mỗi engines/three/scenes/*.js → gợi ý cho LLM."""
     from .. import codeshot  # noqa: PLC0415
+    if compact:
+        presets = [s for s in codeshot.scenes() if s not in ("charsheet", "stage")]
+        return (
+            "Preset 3D scenes: " + ", ".join(f"`{s}`" for s in presets) + ".\n"
+            "**`stage` — the GENERAL code scene for ANY idea** (compose from data: `set`, `place`, `foreground`, "
+            "`light_rig`, `lens`, `aperture`, `focus`, `props[]`, `camera`, `frame`, `cutaway`, `explode`, `fx[]`, "
+            "`time[]`; word sync `\"at\": {\"word\": \"...\", \"offset_frames\": -2}`). "
+            "Full field spec: `prompts/reference/three_stage.md`; search models via `studio.py assets search`."
+        )
     out = []
     for name in codeshot.scenes():
         if name in ("charsheet", "stage"):
@@ -205,7 +244,59 @@ def plan_block(plan):
     return head + "\n" + body + persona + voice
 
 
-def build(idea, slug, video_model=None, proj=None, plan=None):
+LAST_BRIEF_STATS = {}  # PHẦN K3: kích thước ký tự + ước lượng token của lần build brief gần nhất
+
+
+def measure(text):
+    """Đo kích thước brief (ký tự, ước lượng token ~4 ký tự/token, số dòng) so với config → brief_budget."""
+    txt = str(text or "")
+    chars = len(txt)
+    tokens = (chars + 3) // 4
+    budget = channel().get("brief_budget") or {}
+    max_chars = int(budget.get("max_chars", 42000))
+    max_tokens = int(budget.get("max_tokens", 10500))
+    return {
+        "chars": chars,
+        "tokens": tokens,
+        "lines": len(txt.splitlines()),
+        "max_chars": max_chars,
+        "max_tokens": max_tokens,
+        "over_budget": chars > max_chars or tokens > max_tokens,
+    }
+
+
+def _read_ref(name):
+    p = os.path.join(PROMPTS_DIR, "reference", name)
+    if not os.path.exists(p):
+        return ""
+    with open(p, encoding="utf-8") as fh:
+        return fh.read().strip()
+
+
+def _conditional_blocks(plan, active_st, vm, caps, im):
+    """Chỉ nhúng khối Flow hoặc Evidence-Board khi video hiện tại thực sự dùng (PHẦN K3)."""
+    pl = plan or {}
+    flow_block = ""
+    if pl.get("uses_flow"):
+        tpl = _read_ref("flow_mode.md")
+        flow_block = tpl.format(
+            video_model=vm,
+            durations=", ".join(str(x) for x in caps["durations_sec"]),
+            first_last_max=caps.get("first_last_max_sec", "—"),
+            image_model=im,
+        )
+    board_block = ""
+    sid = str(pl.get("style") or "")
+    if (
+        (active_st or {}).get("assembly") == "board_spine"
+        or pl.get("format_family") == "evidence_board_doc"
+        or "board" in sid
+    ):
+        board_block = _read_ref("board_grammar.md")
+    return flow_block, board_block
+
+
+def build(idea, slug, video_model=None, proj=None, plan=None, log=None):
     from .. import codeshot, director_skill, lang, motionplan, narratives, styles  # noqa: PLC0415
     from ..common import duration_profile  # noqa: PLC0415
     cfg = channel()
@@ -281,7 +372,14 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         tpl = f.read()
     with open(os.path.join(PROMPTS_DIR, "storyboard_schema.json"), encoding="utf-8") as f:
         schema = f.read()
+    compact_brief = bool((cfg.get("brief_budget") or {}).get("compact", True))
+    if compact_brief:
+        try:
+            schema = json.dumps(json.loads(schema), ensure_ascii=False, separators=(",", ":"))
+        except ValueError:
+            pass
     unis = "\n".join(f"- {k}) {n}: {desc}" for k, (n, desc) in cfg["universes"].items() if k in cfg["universe"])
+    flow_block, board_block = _conditional_blocks(plan, active_st, vm, caps, im)
     vals = {
         "channel_name": cfg["name"], "format_label": cfg["format_label"], "universes": unis, "idea": idea, "slug": slug,
         "min_sec": prof["min_sec"], "max_sec": prof["max_sec"], "target_sec": prof["target_sec"],
@@ -302,14 +400,26 @@ def build(idea, slug, video_model=None, proj=None, plan=None):
         "narrative_block": narratives.block((plan or {}).get("narrative")),
         "format_block": narratives.format_block((plan or {}).get("format_family")).replace("{", "{{").replace("}", "}}"),
         "archetype_block": narratives.archetype_block((plan or {}).get("archetype")).replace("{", "{{").replace("}", "}}"),
-        "scenes": ", ".join(s for s in codeshot.scenes() if s != "charsheet"), "scene_help": scene_help(),
+        "scenes": ", ".join(s for s in codeshot.scenes() if s != "charsheet"),
+        "scene_help": scene_help(plan=plan, compact=compact_brief),
         # §4c motion: cơ chế cho chủ đề + không lặp video trước + verb (ngoặc nhân đôi để qua bước gộp {{ }} bên dưới)
         "motion_block": motionplan.brief_block(idea, slug, plan, proj, d0).replace("{", "{{").replace("}", "}}"),
         "director_skill_block": director_skill.brief_block().replace("{", "{{").replace("}", "}}"),
         "identity_block": identity_block().replace("{", "{{").replace("}", "}}"),
         "story_film_block": _story_film_block(plan),
+        "flow_block": flow_block.replace("{", "{{").replace("}", "}}"),
+        "board_block": board_block.replace("{", "{{").replace("}", "}}"),
     }
-    return re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl).replace("{{", "{").replace("}}", "}")
+    text = re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl)
+    text = text.replace("{{", "{").replace("}}", "}")
+    text = re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
+    stats = measure(text)
+    LAST_BRIEF_STATS.clear()
+    LAST_BRIEF_STATS.update({"slug": slug, **stats})
+    if log:
+        flag = " ⚠ vượt brief_budget" if stats["over_budget"] else ""
+        log(f"  · brief.md: {stats['chars']:,} ký tự (~{stats['tokens']:,} token / trần {stats['max_tokens']:,}){flag}")
+    return text
 
 
 def strip_json(text):
@@ -499,12 +609,20 @@ def _engine_catalog():
     return {"sets": sets, "roles": roles, "species": species}
 
 
-def cinema_help():
+def cinema_help(compact=False):
     """Vòng 25+29 — ngữ pháp Measured Cinema cho brief; danh sách set/loài/vai đọc tự động từ engine."""
     cat = _engine_catalog()
     sets_str = " | ".join(cat["sets"])
     roles_str = ", ".join(cat["roles"]) if cat["roles"] else "firefighter, police, doctor, scientist, worker"
     species_str = ", ".join(cat["species"][:16]) if cat["species"] else "adult, kid, cat, dog"
+    if compact:
+        return (
+            "**MEASURED CINEMA (`cinema3d-night`):** ONE world + ONE camera journey (`takes.T1` + shot `take: \"T1\"`). "
+            f"Sets: `{sets_str}`. Species: `{species_str}`. Roles: `{roles_str}`. "
+            "3 layers (`place` + `foreground`, never empty void); data in light (`lightlabel`, `ruler`, `vector`, `band`); "
+            "1 inside-view before 40% (`frame.dive`/`explode`/`cutaway`); physics `fall` + `time` clock; "
+            "truth glass (`truth: myth|disputed`)."
+        )
     return (
         "**MEASURED CINEMA — the channel's direction (styles with direction \"measured_cinema\", e.g. `cinema3d-night`; "
         "every other style follows the same grammar in its own medium).** Write ONE world and ONE camera journey, "

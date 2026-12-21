@@ -1,0 +1,6 @@
+description = "Gọi subagent director dàn shot & chỉ đạo hình ảnh (tối đa 2 vòng) cho một slug."
+prompt = """
+Gọi subagent `director` (`.gemini/agents/director.md`) cho dự án `{{args}}`.
+- Chỉ giao quyền chỉnh phần dàn shot (`shots`: cỡ cảnh, góc máy, `camera.move`, look từng đoạn, `reveal`, `transition_in`, cú lật); KHÔNG chạm VO và sổ dữ kiện `facts`.
+- Chạy tối đa 2 vòng `director → render nháp → harsh-viewer → sửa đúng điểm bị chê`, sau đó DỪNG báo bảng điểm trước/sau và chờ chủ kênh duyệt. Không tự ghi `studio.py learn`.
+"""

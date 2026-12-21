@@ -8,6 +8,7 @@ import unicodedata
 import cv2
 import numpy as np
 
+from ...core.common import hook_sec
 from ..types import Check
 
 
@@ -148,8 +149,8 @@ def check_question_arc(csb, vo=None, tl=None):
     elif len(q_text.split()) > 12:
         violations.append(f"câu hỏi quá dài ({len(q_text.split())} từ > 12)")
     q_end = _question_end_sec(csb, vo=vo)
-    if q_end is not None and q_end > 2.5 + 1e-6:
-        violations.append(f"câu hỏi đầu xong ở {q_end:.2f}s (> 2.5s)")
+    if q_end is not None and q_end > hook_sec() + 1e-6:
+        violations.append(f"câu hỏi đầu xong ở {q_end:.2f}s (> {hook_sec():g}s)")
 
     # 2. Khoảng giữa hai mốc micro liên tiếp (và từ 0s tới mốc đầu) <= 8s
     micro = qa_obj.get("micro") or []

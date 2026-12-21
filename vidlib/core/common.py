@@ -44,6 +44,18 @@ def load_json(path, default=None):
             raise StudioError(f"{os.path.relpath(path, ROOT)} không phải JSON hợp lệ: {ex}") from ex
 
 
+def load_json_cached(path, default=None):
+    """PHẦN Y1/Y2: đọc JSON chỉ đọc lại đĩa khi mtime/size thay đổi (qua config_cache)."""
+    from .config_cache import load_cached_json  # noqa: PLC0415
+    return load_cached_json(path, default=default)
+
+
+def motion_system():
+    """PHẦN Y1: đọc `brand/motion_system.json` qua lớp cache duy nhất."""
+    from .config_cache import motion_system as _ms  # noqa: PLC0415
+    return _ms()
+
+
 def save_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
@@ -136,6 +148,19 @@ def duration_profile(sb_or_name=None):
     base.update(profs.get(name) or {})
     base["name"] = name
     return base
+
+
+def pace_cfg():
+    """Khối `pace` của channel.json — hợp đồng nhịp một nguồn (hook_sec, program_wps, dải shot)."""
+    d = {"hook_sec": 2.5, "program_wps": 2.3, "wps_tol": 0.25, "shot_avg_min": 2.2, "shot_avg_max": 5.0,
+         "shot_max": 6.5, "shot_max_code": 7.0, "auto_profile": True}
+    d.update({k: v for k, v in (channel().get("pace") or {}).items() if not k.startswith("_")})
+    return d
+
+
+def hook_sec():
+    """Mốc duy nhất câu hook nói xong (QA hook, question_arc, title_spoken, linter dùng chung)."""
+    return float(pace_cfg()["hook_sec"])
 
 
 def env(name):

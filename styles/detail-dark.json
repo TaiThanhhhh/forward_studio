@@ -1,0 +1,156 @@
+{
+  "name": "Detail Dark (Default Dark Mode Set + Ink)",
+  "description": "PHẦN T1 (Quyết định chủ kênh 20/12/2026, D-033): look MẶC ĐỊNH của kênh @go-forwardd — dark mode KHÔNG phải nền đen trống; set 3D lấp kín khung, tường module dày chi tiết màu than chì/xanh đêm/xám thép, nguồn sáng thực tế + đèn màn hình tự phát sáng, nét mực phân lớp (set ~1px, đồ chính ~2px, nhân vật ~3px) + rim sáng tách nhân vật.",
+  "source": {
+    "repo": "studio — engine three.js (LOOK3D.detail_dark + greeble.js)",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "from": "engines/three/main.js → LOOK3D.detail_dark · engines/three/greeble.js",
+    "how": "toàn bộ bằng code theo quyết định D-033"
+  },
+  "code_only": true,
+  "direction": "detail_dark",
+  "vo": {
+    "edge_rate_delta": -8,
+    "target_wps": 2.55,
+    "speed_min": 0.84,
+    "line_gap_min_ms": 380,
+    "beat_transition_pause_ms": 540,
+    "pre_payoff_pause_ms": 680,
+    "pad_all_lines": true
+  },
+  "black_min": 0.0,
+  "max_void": 0.35,
+  "qa_black_pic_th": 0.04,
+  "voice_persona": "người kể chuyện điềm tĩnh, tò mò, sắc nét",
+  "thumbnail": "nhân vật viền mực đậm màu bão hoà nổi bật trước set module tối dày chi tiết, nguồn sáng thực tế và màn hình con số",
+  "font": "Inter-Bold.otf",
+  "size": 104,
+  "uppercase": false,
+  "fill": "#F2F4F8",
+  "stroke": 9,
+  "stroke_color": "#0A0D14",
+  "shadow": {
+    "offset": [0, 6],
+    "color": "#000000"
+  },
+  "intro": "fade",
+  "intro_frames": 6,
+  "boil": {
+    "px": 0,
+    "every": 2
+  },
+  "number_fill": "#F2A33A",
+  "sfx_role": {
+    "size_mult": 1.2,
+    "rotate": 0,
+    "fill": "#F2A33A"
+  },
+  "tags": ["science", "physics", "body", "space", "lab", "everyday", "mechanism"],
+  "voice_tags": ["calm", "curious", "storyteller"],
+  "palette": {
+    "ink": "#F2F4F8",
+    "a": "#F2A33A",
+    "b": "#9FB4FF",
+    "c": "#E8EEFF",
+    "bg": "#151B27"
+  },
+  "pacing": {
+    "fps": "full",
+    "easing": "mượt, có quán tính",
+    "bounce": false,
+    "camera": "bám nhân vật trong set thật, cận mặt cho hook & cú lật",
+    "cut_rule": "một câu một cảnh, giữ trục 180° và dẫn mắt"
+  },
+  "marks": {
+    "arrow": "mũi tên viền mực màu accent #F2A33A",
+    "circle": "vòng viền mực sắc nét",
+    "label": "màn hình/nhãn trong cảnh (diegetic)"
+  },
+  "transitions": ["cut", "match", "fade", "morph_cut"],
+  "sfx_pack": {
+    "pop": "tick",
+    "hit": "thud",
+    "whoosh": "whoosh",
+    "tick": "tick",
+    "ding": "ting"
+  },
+  "music": {
+    "mood": "warm minimalist synth pulse, subtle room ambience",
+    "bpm": 92
+  },
+  "world": {
+    "_doc": "Look 3D 'detail_dark': set kín khung màu than chì/xanh đêm, nét mực phân lớp, rim sáng tách nhân vật.",
+    "look3d": "detail_dark",
+    "bg": "#161C28",
+    "fog": "#141A26",
+    "fog_exp": 0.018,
+    "shadows": true,
+    "ink": {
+      "px": 2.2,
+      "color": "#0C1018",
+      "rim": "#9FB4FF",
+      "rim_px": 1.4,
+      "crease": 0.85
+    },
+    "grade": {
+      "sat": 1.05,
+      "vig": 0.14,
+      "temp": -0.02
+    },
+    "colors": {
+      "white": "#F2F4F8",
+      "grey": "#707E94",
+      "water": "#9FC6F2",
+      "accent": "#F2A33A",
+      "accent_hi": "#FFD27A",
+      "accent_glow": "#F2A33A",
+      "danger": "#FF5B4D",
+      "iron": "#2E384B",
+      "metal": "#8E9DB5",
+      "glass_line": "#D8E8FF",
+      "chalk": "#E6ECF6",
+      "board": "#1D2434",
+      "label": "#F2A33A",
+      "dial": "#F2F4F8",
+      "orange": "#F2A33A",
+      "wall": "#1E2534",
+      "ink_text": "#F2F4F8"
+    },
+    "lights": {
+      "hemi": 0.56,
+      "hemi_sky": "#495C82",
+      "hemi_ground": "#181E2C",
+      "key": 0.72,
+      "key_color": "#DCE8FF",
+      "key_dir": [0.45, 1.0, 0.65],
+      "rim": 0.62,
+      "rim_color": "#F2A33A",
+      "rim_dir": [0.55, 0.45, -1.0]
+    }
+  },
+  "cast_palette": {
+    "body": "#F2F4F8",
+    "shade": "#8E9DB5",
+    "ink": "#0C1018",
+    "rim": "#9FB4FF",
+    "accent": "#F2A33A",
+    "strap": "#4A566B"
+  },
+  "html": {
+    "look": "comic",
+    "font": "Inter-Bold.otf",
+    "palette": {
+      "bg": "#151B27",
+      "ink": "#F2F4F8",
+      "a": "#F2A33A",
+      "b": "#9FB4FF",
+      "c": "#E8EEFF"
+    },
+    "roles": {"hot": "a", "cold": "b", "accent": "a"},
+    "type": {"weight": 700, "upper": false}
+  },
+  "code_engine": "three",
+  "asset_looks": ["pbr"],
+  "asset_looks_flat": ["lowpoly"]
+}

@@ -35,6 +35,20 @@ class TestTiktokApi(unittest.TestCase):
     def test_utf16_counts_emoji_as_two(self):
         self.assertEqual(T.utf16_len("a😀"), 3)
 
+    def test_caption_best_practice_limits(self):
+        from vidlib.publish import tiktok_kit as K
+        many = K.validate_project("p", {}, "x", "hi #a #b #c #d #e #f")
+        self.assertTrue(any("hashtag" in r for r in many))
+        long = K.validate_project("p", {}, "x", "x" * 301)
+        self.assertTrue(any("caption" in r for r in long))
+        ok = K.validate_project("p", {}, "x", "short question? #a #b #c")
+        self.assertFalse(any("hashtag" in r or "caption" in r for r in ok))
+
+    def test_ai_label_follows_youtube_decision(self):
+        from vidlib.publish import tiktok_kit as K
+        sb = {"publish": {"youtube_shorts": {"altered_content": True}}}
+        self.assertIn("nên bật", K.ai_label_text("projects/_none", sb))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,16 @@
+{
+  "_doc": "PHẦN W4 — Chuyển động phụ có lý do (ambient motion). CHỈ áp cho nền/môi trường, biên độ nhỏ, tất định theo seed; CẤM áp lên vật chính hay nhân vật.",
+  "target_layer": "background_only",
+  "forbid_on_subject": true,
+  "dead_air_max_still_sec": 1.5,
+  "allowed_kinds": {
+    "clouds": {"speed": 0.012, "amp": 0.03, "alpha": 0.14, "count": 4},
+    "steam": {"speed": 0.035, "amp": 0.018, "alpha": 0.18, "count": 5},
+    "sun_dust": {"speed": 0.015, "amp": 0.012, "alpha": 0.22, "count": 14},
+    "light_sweep": {"period_sec": 3.2, "alpha": 0.14, "width": 160},
+    "clock_hand": {"rpm": 1.0, "alpha": 0.55},
+    "screen_flicker": {"freq": 0.18, "amp": 0.06, "alpha": 0.12},
+    "leaf_sway": {"freq": 0.08, "amp_deg": 4.0, "alpha": 0.35},
+    "water_ripple": {"freq": 0.10, "amp": 4.5, "alpha": 0.20, "count": 3}
+  }
+}

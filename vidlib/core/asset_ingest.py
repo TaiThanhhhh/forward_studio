@@ -600,9 +600,74 @@ def _upsert_index(pack_id, pack_meta, items):
     semantic_index.build_index(models, packs)
 
 
-def generate_3d_asset(prompt, slug, provider=None, budget_usd=None, cost_estimate_usd=0.25):
-    """Tạo model 3D mới khi kho không có (cờ asset_generate, mặc định false, trần ngân sách mặc định 0)."""
-    ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
+def ingest_all(limit=10, query=None, sources=None):
+    """PHẦN X4 (`studio.py assets ingest all --limit <n>`): nạp hàng loạt từ các nguồn B0, build semantic index,
+    và trả thống kê số model theo nguồn/giấy phép, số từ chối + lý do và tổng dung lượng."""
+    src_list = list(sources) if sources else ["polyhaven", "smithsonian", "gso", "bodyparts3d", "mixamo"]
+    if not sources and os.environ.get("SKETCHFAB_API_TOKEN"):
+        src_list.append("sketchfab")
+    per_source = {}
+    by_license = {}
+    all_rejected = []
+    total_ingested = 0
+    for src in src_list:
+        try:
+            res = ingest_mixamo_local(limit=limit) if src == "mixamo" else ingest_remote(src, query=query, limit=limit)
+        except Exception as ex:  # noqa: BLE001
+            res = {"source": src, "ingested": 0, "rejected": [{"name": src, "reason": str(ex)[:120]}], "items": []}
+        per_source[src] = {"ingested": int(res.get("ingested") or 0), "rejected": len(res.get("rejected") or [])}
+        total_ingested += per_source[src]["ingested"]
+        for it in res.get("items") or []:
+            lic = str(it.get("license") or "unknown")
+            by_license[lic] = by_license.get(lic, 0) + 1
+        for rj in res.get("rejected") or []:
+            all_rejected.append({"source": src, **rj})
+
+    idx = load_json(A.INDEX, {}) or {}
+    models = idx.get("models") or {}
+    packs = idx.get("packs") or {}
+    semantic_index.build_index(models, packs)
+    s = A.summary()
+    return {
+        "total_ingested": total_ingested,
+        "per_source": per_source,
+        "by_license": by_license,
+        "rejected": all_rejected,
+        "library_models": s.get("models", len(models)),
+        "library_mb": round(float(s.get("bytes", 0)) / 1e6, 2),
+    }
+
+
+def _meshy_http(method, url, api_key, body=None, timeout=60):
+    headers = {"Authorization": f"Bearer {api_key}", "User-Agent": "forward_studio/1.0"}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def generate_3d_asset(
+    prompt,
+    slug,
+    provider=None,
+    budget_usd=None,
+    cost_estimate_usd=0.25,
+    flags=None,
+    http_fn=None,
+    download_fn=None,
+    poll_interval_sec=3.0,
+    timeout_sec=300.0,
+):
+    """PHẦN X3: Tạo model 3D mới khi kho không có (cờ asset_generate, mặc định false, trần ngân sách mặc định 0).
+    Meshy API v2 chính thức:
+      1. POST https://api.meshy.ai/openapi/v2/text-to-3d
+      2. GET  https://api.meshy.ai/openapi/v2/tasks/{task_id} (poll có timeout)
+      3. Tải GLB từ output.model_urls.glb → chuẩn hoá asset_norm → ghi license + cost_usd, chờ approve (B9).
+    """
+    ms = flags if isinstance(flags, dict) else (load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {})
     if not ms.get("asset_generate", False):
         return {"ok": False, "reason": "flag_asset_generate_disabled"}
     cfg = (A.index().get("generate") or {})
@@ -613,24 +678,103 @@ def generate_3d_asset(prompt, slug, provider=None, budget_usd=None, cost_estimat
     if cap <= 0.0 or float(cost_estimate_usd) > cap:
         return {"ok": False, "reason": f"budget_exceeded (need ${cost_estimate_usd:.2f} > cap ${cap:.2f})"}
     if prov == "meshy":
-        if not os.environ.get("MESHY_API_KEY"):
+        api_key = os.environ.get("MESHY_API_KEY", "").strip()
+        if not api_key:
             return {"ok": False, "reason": "missing_MESHY_API_KEY"}
-        # API thật chỉ gọi khi có key + ngân sách; ghi rõ giấy phép đầu ra (paid=owner, free=CC-BY-4.0) và chờ approve (B9)
         paid = os.environ.get("MESHY_TIER", "free").lower() == "paid"
         out_lic = "Commercial-Owned" if paid else "CC-BY-4.0"
+        call_http = http_fn or _meshy_http
+        call_dl = download_fn or (lambda u: _http_bytes(u, timeout=180))
+        create_url = "https://api.meshy.ai/openapi/v2/text-to-3d"
+        payload = {"prompt": str(prompt), "ai_model": os.environ.get("MESHY_MODEL", "meshy-7.5"), "should_texture": True}
+        try:
+            created = call_http("POST", create_url, api_key, body=payload, timeout=60) or {}
+        except Exception as ex:  # noqa: BLE001
+            return {"ok": False, "reason": f"meshy_create_failed: {str(ex)[:140]}"}
+        task_id = created.get("id") or created.get("result")
+        if not task_id:
+            return {"ok": False, "reason": "meshy_missing_task_id"}
+
+        deadline = time.monotonic() + float(timeout_sec)
+        poll_url = f"https://api.meshy.ai/openapi/v2/tasks/{urllib.parse.quote(str(task_id))}"
+        task_data = None
+        while time.monotonic() <= deadline:
+            try:
+                task_data = call_http("GET", poll_url, api_key, body=None, timeout=60) or {}
+            except Exception as ex:  # noqa: BLE001
+                return {"ok": False, "reason": f"meshy_poll_failed: {str(ex)[:140]}"}
+            status = str(task_data.get("status") or "").upper()
+            if status == "SUCCEEDED":
+                break
+            if status in ("FAILED", "EXPIRED", "CANCELED"):
+                return {"ok": False, "reason": f"meshy_task_{status.lower()}"}
+            if http_fn is None:
+                time.sleep(max(0.1, float(poll_interval_sec)))
+        else:
+            return {"ok": False, "reason": f"meshy_timeout ({timeout_sec}s)"}
+
+        model_urls = ((task_data or {}).get("output") or {}).get("model_urls") or (task_data or {}).get("model_urls") or {}
+        glb_url = model_urls.get("glb")
+        if not glb_url or not str(glb_url).startswith("https://"):
+            return {"ok": False, "reason": "meshy_missing_https_glb_url"}
+
+        name = "meshy-" + _safe_slug(slug)
+        out_dir = os.path.join(A.LIB3D, "generated", name)
+        os.makedirs(out_dir, exist_ok=True)
+        raw_glb = os.path.join(out_dir, f"{name}.raw.glb")
+        dst_glb = os.path.join(out_dir, f"{name}.glb")
+        try:
+            with open(raw_glb, "wb") as fh:
+                fh.write(call_dl(glb_url))
+            norm = asset_norm.normalize_to_glb(raw_glb, dst_glb, name=name)
+        except Exception as ex:  # noqa: BLE001
+            return {"ok": False, "reason": f"meshy_download_or_norm_failed: {str(ex)[:140]}"}
+        finally:
+            if os.path.exists(raw_glb):
+                os.remove(raw_glb)
+        if not norm.get("ok"):
+            return {"ok": False, "reason": f"normalize_rejected: {norm.get('reject_reason')}"}
+
+        entry = {
+            "name": name,
+            "pack": "meshy-generated",
+            "file": A.rel(dst_glb),
+            "url": glb_url,
+            "license": out_lic,
+            "look": "pbr",
+            "group": "prop",
+            "author": "Meshy AI (pending_approve)",
+            "attribution": f"Generated via Meshy ({out_lic})",
+            "cost_usd": float(cost_estimate_usd),
+            "pending_approve": True,
+            "dims": norm["dims"],
+            "tris": norm["tris"],
+            "bbox": norm["bbox"],
+            "h": round(norm["dims"][1] if len(norm["dims"]) > 1 and norm["dims"][1] > 0 else 0.3, 3),
+            "keywords": A.tokens(f"{slug} {prompt}"),
+            "tags": ["meshy", "generated", "pending_approve"],
+            "sha256": A.sha256_file(dst_glb),
+        }
+        _upsert_index(
+            "meshy-generated",
+            {"title": "Meshy Generated Assets", "license": out_lic, "look": "pbr", "attribution": f"Meshy ({out_lic})"},
+            [entry],
+        )
         return {
-            "ok": False,
-            "reason": "ready_for_api_call_pending_approve",
+            "ok": True,
+            "name": name,
+            "file": dst_glb,
             "provider": "meshy",
+            "license": out_lic,
             "output_license": out_lic,
-            "status": "pending_approve",
-            "prompt": prompt,
-            "slug": slug,
+            "cost_usd": float(cost_estimate_usd),
+            "pending_approve": True,
+            "task_id": task_id,
         }
     if prov == "trellis2":
         return {
             "ok": False,
-            "reason": "local_gpu_24gb_required",
+            "reason": "local_gpu_24gb_required (xem scripts/trellis2_local.py)",
             "provider": "trellis2",
             "output_license": "MIT",
             "status": "pending_approve",

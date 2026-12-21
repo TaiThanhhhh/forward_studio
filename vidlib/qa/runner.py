@@ -81,6 +81,24 @@ LABEL_PREFIX_TO_ID = (
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
     ("độ giựt hình (jitter)", "jitter"),
     ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
+    ("bố cục & squint test (composition)", "composition"),
+    ("một điểm nhìn (competing_focus)", "competing_focus"),
+    ("độ rối nền (clutter)", "clutter"),
+    ("độ khớp bảng màu mạch truyện (color_script_drift)", "color_script_drift"),
+    ("luật trục 180° qua điểm cắt (axis_break)", "axis_break"),
+    ("dẫn mắt qua điểm cắt (eyeline_jump)", "eyeline_jump"),
+    ("độ lệch phong cách so khung mẫu (style_drift)", "style_drift"),
+    ("mảng đen trống không chi tiết (empty_void)", "empty_void"),
+    ("mật độ chi tiết nền set (flat_set)", "flat_set"),
+    ("tách sáng & màu nhân vật khỏi nền (actor_separation)", "actor_separation"),
+    ("nét mực trên bề mặt set (set_ink)", "set_ink"),
+    ("shadow dìm đen (crushed_blacks)", "crushed_blacks"),
+    ("nhân vật bám set & bóng tiếp xúc (floating_actor)", "floating_actor"),
+    ("phát âm chuẩn thuật ngữ (pronunciation)", "pronunciation"),
+    ("đồng nhất màu cùng bối cảnh (grade_jump)", "grade_jump"),
+    ("chống răng cưa chữ & nét mảnh (edge_alias)", "edge_alias"),
+    ("tương phản theme mùa (season_contrast)", "season_contrast"),
+    ("mật độ trang trí mùa (season_clutter)", "season_clutter"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -322,6 +340,80 @@ def run_all(run_obj):
         lp_chk = check_loop_match(final, loop_enabled=True)
         checks[lp_chk.label_vi] = (lp_chk.value, lp_chk.ok)
 
+    # PHẦN H (cờ art_direction): chấm bố cục H1, color script H2, trục 180° & dẫn mắt H3, lệch phong cách H7
+    from ..plan import art_direction as ad_mod  # noqa: PLC0415
+    if ad_mod.enabled(run_obj.csb, ms_cfg):
+        from ..plan import color_script as cs_mod, transitions as tr_mod  # noqa: PLC0415
+        from .checks import composition as comp_mod, style_drift as sd_mod  # noqa: PLC0415
+        ax_chk = tr_mod.check_axis_180(run_obj.csb)
+        el_chk = tr_mod.check_eyeline_lead(run_obj.csb)
+        checks[ax_chk.label_vi] = (ax_chk.value, ax_chk.ok)
+        checks[el_chk.label_vi] = (el_chk.value, el_chk.ok)
+        ad_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "art_direction"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        frame_items = [
+            {"shot_id": sid, "img": path, "is_hook": (i == 0 or sid == "C01")}
+            for i, (sid, path) in enumerate((ad_frames or {}).items())
+            if path and os.path.isfile(path)
+        ]
+        if frame_items:
+            comp_chks, comp_reps = comp_mod.check_composition_frames(frame_items)
+            save_json(os.path.join(run_obj.work, "composition.json"), comp_reps)
+            for cc in comp_chks:
+                checks[cc.label_vi] = (cc.value, cc.ok)
+            cplan = run_obj.csb.get("color_script") or cs_mod.plan_color_script(run_obj.csb, apply_to_shots=False)
+            cs_mod.render_color_script_strip(
+                cplan, run_obj.p("qa", "color_script.jpg"), rendered_frames=ad_frames,
+            )
+            csd_chk = cs_mod.check_color_script_drift(cplan, ad_frames)
+            checks[csd_chk.label_vi] = (csd_chk.value, csd_chk.ok)
+            sd_chk = sd_mod.check_style_drift(
+                [x["img"] for x in frame_items[:4]],
+                look=run_obj.sb.get("style_resolved"),
+            )
+            checks[sd_chk.label_vi] = (sd_chk.value, sd_chk.ok)
+
+    # PHẦN T8 (cờ detail_set): mảng đen trống, mật độ nền, tách nhân vật, nét mực set, shadow dìm đen, floating_actor
+    from ..plan import diegetic as dieg_mod  # noqa: PLC0415
+    if dieg_mod.enabled(run_obj.csb, ms_cfg):
+        from .checks import detail as det_mod  # noqa: PLC0415
+        det_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "detail_set"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        det_paths = [p for p in (det_frames or {}).values() if p and os.path.isfile(p)]
+        det_mode = "detail_bright" if "bright" in str(run_obj.sb.get("style_resolved") or "") else "detail_dark"
+        det_chks, det_metrics = det_mod.check_detail_frames(det_paths, csb=run_obj.csb, mode=det_mode)
+        save_json(os.path.join(run_obj.work, "detail_metrics.json"), det_metrics)
+        for dc in det_chks:
+            checks[dc.label_vi] = (dc.value, dc.ok)
+
+    # PHẦN Z3/Z4 (cờ unified_grade / supersample_text): đồng nhất màu grade_jump & chống răng cưa edge_alias
+    from ..render import grade_lut as gl_mod, supersample as ss_mod  # noqa: PLC0415
+    if gl_mod.enabled(run_obj.csb, ms_cfg) or ss_mod.enabled(run_obj.csb, ms_cfg):
+        z_frames = sm_mod.frames_from_video(
+            final, run_obj.tl.get("segments") or [], run_obj.p("qa", "studio_polish"),
+            fps=run_obj.tl.get("fps", 30),
+        )
+        if gl_mod.enabled(run_obj.csb, ms_cfg):
+            gj = gl_mod.check_grade_jump(z_frames, csb=run_obj.csb)
+            checks[gj.label_vi] = (gj.value, gj.ok)
+        if ss_mod.enabled(run_obj.csb, ms_cfg):
+            z_paths = [p for p in (z_frames or {}).values() if p and os.path.isfile(p)]
+            ea = ss_mod.check_edge_alias(z_paths[:4])
+            checks[ea.label_vi] = (ea.value, ea.ok)
+
+    # PHẦN S2 (cờ seasonal_theme): tương phản theme mùa & giới hạn mật độ trang trí mùa
+    from ..plan import season as season_mod  # noqa: PLC0415
+    if season_mod.enabled(run_obj.csb, ms_cfg):
+        s_obj = season_mod.resolve_season(sb=run_obj.csb)
+        sc = season_mod.check_season_contrast(s_obj)
+        sl = season_mod.check_season_clutter(run_obj.csb)
+        checks[sc.label_vi] = (sc.value, sc.ok)
+        checks[sl.label_vi] = (sl.value, sl.ok)
+
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]
     run_obj.gate = qagate.summary(rows)
@@ -358,8 +450,19 @@ def run_all(run_obj):
         "cuts": cuts, "ok": run_obj.gate["verdict"] != "red", "freeze": fz, "ocr": ocr_rep,
     })
     word = {"green": "XANH", "yellow": "VÀNG", "red": "ĐỎ"}[run_obj.gate["verdict"]]
-    run_obj.head("qa", f"{word} · {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · {run_obj.gate['green']} xanh · "
-                       f"{os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}")
+    if getattr(run_obj, "brief_output", False):
+        bad_shots = sorted({m.group(0) for it in (run_obj.gate["red_items"] + run_obj.gate["yellow_items"])
+                            for m in [re.search(r"\bC\d{2}\b", str(it))] if m})
+        run_obj.log(
+            f"[BRIEF] QA {word}: {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · "
+            f"{run_obj.gate['green']} xanh"
+            + (f" · shot lỗi: {','.join(bad_shots)}" if bad_shots else "")
+            + f" · {os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}"
+        )
+    else:
+        run_obj.head("qa", f"{word} · {run_obj.gate['red']} đỏ · {run_obj.gate['yellow']} vàng · "
+                           f"{run_obj.gate['green']} xanh · "
+                           f"{os.path.relpath(run_obj.p('qa', 'report.html'), ROOT)}")
     for it in run_obj.gate["red_items"]:
         run_obj.log("  ⛔ " + it)
     return run_obj.gate["verdict"]

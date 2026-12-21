@@ -210,6 +210,46 @@ def _load_gestures():
     return _load_config_json("gestures.json")
 
 
+def _load_art_direction():
+    return _load_config_json("art_direction.json")
+
+
+def _load_greeble_sets():
+    return _load_config_json("greeble_sets.json")
+
+
+def _load_detail_set():
+    return _load_config_json("detail_set.json")
+
+
+def _needs_detail_set(params, style=""):
+    if isinstance(params, dict) and (params.get("detail_set") or params.get("greeble_wall") or params.get("diegetic")):
+        return True
+    if str(style or "").startswith("detail-"):
+        return True
+    p = os.path.join(ROOT, "brand", "motion_system.json")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            ms = json.load(fh)
+        return bool((ms or {}).get("detail_set", False))
+    except OSError:
+        return False
+
+
+def _needs_art_direction(params):
+    if not isinstance(params, dict):
+        return False
+    if params.get("art_direction") or params.get("color_plan") or params.get("foreground_prop"):
+        return True
+    p = os.path.join(ROOT, "brand", "motion_system.json")
+    try:
+        with open(p, encoding="utf-8") as fh:
+            ms = json.load(fh)
+        return bool((ms or {}).get("art_direction", False))
+    except OSError:
+        return False
+
+
 def _needs_gestures(params):
     p = params or {}
     if p.get("motion_director"):
@@ -411,6 +451,10 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_prop_actions(spec.params) else {}),
             **({"gestures": _load_gestures()}
                if spec.scene == "stage" and _needs_gestures(spec.params) else {}),
+            **({"art_direction": _load_art_direction()}
+               if spec.scene == "stage" and _needs_art_direction(spec.params) else {}),
+            **({"greeble_sets": _load_greeble_sets(), "detail_set": _load_detail_set()}
+               if spec.scene == "stage" and _needs_detail_set(spec.params, spec.style) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
             **({"materials3d_living": materials3d_living()}
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
@@ -1066,6 +1110,23 @@ class HtmlEngine(BrowserEngine):
             job["rig_roles"] = rr
         if _html_needs_gestures(params):
             job["gestures"] = _load_gestures()
+        # PHẦN W1/W4/W5: nạp dữ liệu set_dressing_2d, card_finish, ambient_motion từ config/*.json (không hardcode JS)
+        from vidlib.common import CONFIG_DIR, load_json  # noqa: PLC0415
+        bd = params.get("backdrop")
+        bd_kind = bd.get("kind") if isinstance(bd, dict) else (bd if isinstance(bd, str) else None)
+        if bd_kind:
+            sd2d = (load_json(os.path.join(CONFIG_DIR, "set_dressing_2d.json"), {}) or {}).get("backdrops") or {}
+            if bd_kind in sd2d:
+                params["_set_dressing_2d"] = sd2d[bd_kind]
+        if params.get("ambient"):
+            amb_cfg = load_json(os.path.join(CONFIG_DIR, "ambient_motion.json"), {}) or {}
+            job["ambient_motion"] = amb_cfg
+        if params.get("detail_scenes") or spec.scene in ("ui_mock", "checklist"):
+            job["card_finish"] = load_json(os.path.join(CONFIG_DIR, "card_finish.json"), {}) or {}
+        if spec.scene == "geo_map":
+            ne_path = os.path.join(ROOT, "vendor", "geo", "ne_110m_countries.geojson")
+            if os.path.isfile(ne_path):
+                job["geo_countries"] = load_json(ne_path, {}) or {}
         return save_job(spec, with_spine(job, spec))
 
 
