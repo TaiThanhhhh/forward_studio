@@ -82,6 +82,9 @@
   "sound_space": false,
   "unified_grade": false,
   "supersample_text": false,
+  "geo_map": false,
+  "transition_plus": false,
+  "camera_momentum": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,

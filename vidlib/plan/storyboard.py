@@ -13,8 +13,8 @@ from ..common import ROOT, StudioError, channel, duration_profile, flow_models, 
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
-TRANSITIONS = ("cut", "flash", "whip", "match", "glitch", "fade", "dip", "iris_match", "whip_match", "tape_stop",
-               "zoom_through", "morph_cut")   # vòng 21 + H6: lao xuyên bộ phận (`through`) & chuyển cảnh biến hình
+TRANSITIONS = ("cut", "flash", "whip", "whip_long", "light_leak", "match", "glitch", "fade", "dip",
+               "iris_match", "whip_match", "tape_stop", "zoom_through", "morph_cut")
 OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")
 ARCHETYPES = ("before_disaster", "split", "big_number", "vs", "red_circle")
@@ -306,6 +306,10 @@ def normalize(sb, model_override=None):
         # PHẦN T3+T4: chữ/màn hình trong cảnh + nhân vật bám set khi cờ detail_set bật
         from .diegetic import plan_diegetic_and_grounding  # noqa: PLC0415
         sb = plan_diegetic_and_grounding(sb, ms=ms)
+    if flag("camera_momentum"):
+        # PHẦN G3: truyền vận tốc máy quay 3D qua điểm cắt bằng lò xo giảm chấn tới hạn
+        from .camera_momentum import apply_camera_momentum  # noqa: PLC0415
+        sb = apply_camera_momentum(sb)
     if flag("film_pacing") or flag("film_look"):
         # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
         from .film_pacing import apply_film_pacing  # noqa: PLC0415

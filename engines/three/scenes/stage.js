@@ -1856,6 +1856,27 @@ export function build(ctx, params) {
       const F = OFF + f, fs = S(F);
       CIN.ghostTick(fs);
       const cam = CAM_HH ? CM.applyHandheld(camAt(F), F, CAM_HH, FPS, kicks.map((k) => k.f)) : camAt(F);   // E3: + rung tay
+      // PHẦN G3: Quán tính máy quay 3D qua điểm cắt (lò xo giảm chấn tới hạn trong 8–14 frame, kẹp max_offset_m)
+      if (P.camera_carry && typeof P.camera_carry === 'object') {
+        const cc = P.camera_carry;
+        const cf = Math.max(8, Math.min(14, Number(cc.frames || 10)));
+        if (f >= 0 && f < cf) {
+          const tSec = f / Math.max(1, FPS);
+          const durSec = cf / Math.max(1, FPS);
+          const omega = 4.5 / Math.max(1e-4, durSec);
+          const decay = Math.exp(-omega * tSec);
+          const maxOff = Number(cc.max_offset_m ?? 0.35);
+          const addCarry = (base, vel) => {
+            if (!Array.isArray(base) || !Array.isArray(vel)) return base;
+            let dx = vel[0] * tSec * decay, dy = vel[1] * tSec * decay, dz = vel[2] * tSec * decay;
+            const mag = Math.hypot(dx, dy, dz);
+            if (mag > maxOff && mag > 1e-6) { const sc = maxOff / mag; dx *= sc; dy *= sc; dz *= sc; }
+            return [base[0] + dx, base[1] + dy, base[2] + dz];
+          };
+          cam.pos = addCarry(cam.pos, cc.v_pos);
+          cam.look = addCarry(cam.look, cc.v_look);
+        }
+      }
       if (SPEED_LINES) {
         cam.roll = (cam.roll || 0) + Number(SPEED_LINES.dutch_deg ?? 7.5);
         cam.fov = Number(SPEED_LINES.wide_fov ?? 52);

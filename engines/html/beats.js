@@ -1,5 +1,6 @@
 import { strideOf } from './rig2d.js';
 import { BACKDROPS, backdropItems, dressingItems } from './backdrops.js';
+import { drawGeoMap } from './geomap.js';
 // Beat = "ngữ pháp giải thích" của engine html: mỗi beat nhận params (dữ liệu từ storyboard) và trả về {cues, texts, draw(c)}.
 // Beat không biết look: mọi nét đặc trưng (tiêu đề, cột, nhãn, mũi tên, vòng nhấn, mặt đất) gọi qua c.K (looks.js).
 // Mốc thời gian tính theo số frame của shot (N, do timeline theo VO quyết định) — không có mốc tuyệt đối nào trong mã;
@@ -3297,7 +3298,23 @@ function invisible_fx(c0, P) {
   };
 }
 
-export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist, invisible_fx };
+// ---- PHẦN G1: geo_map (2D) — bản đồ địa lý d3-geo (ISC) + Natural Earth 110m (Public Domain)
+function geo_map(c0, P) {
+  const pins = Array.isArray(P.pins) ? P.pins : [];
+  const N = c0.N;
+  const cues = pins.map((p, i) => ({ f: p.u !== undefined ? Math.round(Number(p.u) * N) : Math.min(N - 2, 6 + i * 10), name: 'pop' }));
+  if (!cues.length) cues.push({ f: 4, name: 'whoosh' });
+  return {
+    cues,
+    texts: names(P.kicker, P.title, ...pins.map((p) => p && p.label)),
+    draw(c) {
+      drawHeader(c, P, c.k(1, 10));
+      drawGeoMap(c, P);
+    },
+  };
+}
+
+export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist, invisible_fx, geo_map };
 
 // ---- công cụ nội bộ (KHÔNG cho storyboard dùng): bảng xem đạo cụ theo look — scripts/icon_sheet.py
 function catalog(c0, P) {

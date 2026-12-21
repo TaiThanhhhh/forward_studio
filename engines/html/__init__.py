@@ -10,7 +10,7 @@ import re
 
 BEATS = ("title", "drop", "counter", "compare", "graph", "process", "scale", "callout", "fact", "scene", "outro",
          "units", "timeline", "split", "meter", "dossier", "xray_cutaway", "hero_stat", "code_terminal", "chat_prompt",
-         "fork", "ui_mock", "checklist", "invisible_fx")
+         "fork", "ui_mock", "checklist", "invisible_fx", "geo_map")
 LOOKS = ("flat", "boil", "iso", "hud", "synth", "sticker", "swiss", "spy", "picto", "zoom", "flow", "sketch", "gallery",
          "halftone", "comic", "pixel16", "sprite8", "silhouette", "cutout", "lineart", "vox", "story",
          "cosmic", "essay", "bold")
@@ -141,6 +141,11 @@ PARAMS = {
         ("kind",),
         "kind air|heat|sound|flow|force, icon?, dir left|right, label — PHẦN T5 translucent ink-outlined bubbles/flows "
         "+ animated accent arrows (mechanism sentences)",
+    ),
+    "geo_map": (
+        (),
+        "projection globe|mercator|morph, center_from/to [lon,lat], highlight[], routes[{from,to,u0,u1}], "
+        "pins[{at:[lon,lat],label,u}], counter{unit,from,to} — PHẦN G1 offline d3-geo + Natural Earth 110m map",
     ),
     "outro": ((), "teaser, follow, next_prefix — thẻ kết + vòng lặp"),
 }
