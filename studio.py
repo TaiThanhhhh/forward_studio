@@ -867,6 +867,19 @@ def main(argv=None):
             return run_config_cmd(rest)
         if cmd == "dressing":
             return run_dressing_cmd(rest)
+        if cmd == "season":
+            from vidlib.plan import season as season_mod  # noqa: PLC0415
+            sub = rest[0] if rest else ""
+            if sub == "preview" and len(rest) >= 2:
+                res = season_mod.render_season_preview(rest[1])
+                print(f"✔ Đã dựng preview mùa '{res['season']}':")
+                print(f"  · Sheet duyệt: {os.path.relpath(res['preview'])}")
+                print(f"  · Banner gợi ý: {os.path.relpath(res['banner'])}")
+                print(f"  · Avatar gợi ý: {os.path.relpath(res['avatar'])}")
+                return 0
+            avail = ", ".join(x["id"] for x in season_mod.load_seasons().get("seasons") or [])
+            print(f"Cách dùng: python studio.py season preview <id>\nCác mùa có sẵn: {avail}")
+            return 0
         if cmd == "stages":
             print(" → ".join(pipeline.STAGES))
             return 0

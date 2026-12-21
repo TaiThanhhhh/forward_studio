@@ -85,6 +85,7 @@
   "geo_map": false,
   "transition_plus": false,
   "camera_momentum": false,
+  "seasonal_theme": false,
   "profiles": {
     "explainer_v2": {
       "story_film": true,

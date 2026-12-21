@@ -310,6 +310,10 @@ def normalize(sb, model_override=None):
         # PHẦN G3: truyền vận tốc máy quay 3D qua điểm cắt bằng lò xo giảm chấn tới hạn
         from .camera_momentum import apply_camera_momentum  # noqa: PLC0415
         sb = apply_camera_momentum(sb)
+    if flag("seasonal_theme"):
+        # PHẦN S2: tự áp theme mùa theo lịch đăng hoặc ghi đè storyboard (bảo vệ hook)
+        from .season import apply_season_to_storyboard  # noqa: PLC0415
+        sb = apply_season_to_storyboard(sb, ms=ms)
     if flag("film_pacing") or flag("film_look"):
         # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
         from .film_pacing import apply_film_pacing  # noqa: PLC0415

@@ -97,6 +97,8 @@ LABEL_PREFIX_TO_ID = (
     ("phát âm chuẩn thuật ngữ (pronunciation)", "pronunciation"),
     ("đồng nhất màu cùng bối cảnh (grade_jump)", "grade_jump"),
     ("chống răng cưa chữ & nét mảnh (edge_alias)", "edge_alias"),
+    ("tương phản theme mùa (season_contrast)", "season_contrast"),
+    ("mật độ trang trí mùa (season_clutter)", "season_clutter"),
 )
 
 # Ngược lại: cho phép kiểm tương thích nếu config/test cũ truyền tiền tố tiếng Việt
@@ -402,6 +404,15 @@ def run_all(run_obj):
             z_paths = [p for p in (z_frames or {}).values() if p and os.path.isfile(p)]
             ea = ss_mod.check_edge_alias(z_paths[:4])
             checks[ea.label_vi] = (ea.value, ea.ok)
+
+    # PHẦN S2 (cờ seasonal_theme): tương phản theme mùa & giới hạn mật độ trang trí mùa
+    from ..plan import season as season_mod  # noqa: PLC0415
+    if season_mod.enabled(run_obj.csb, ms_cfg):
+        s_obj = season_mod.resolve_season(sb=run_obj.csb)
+        sc = season_mod.check_season_contrast(s_obj)
+        sl = season_mod.check_season_clutter(run_obj.csb)
+        checks[sc.label_vi] = (sc.value, sc.ok)
+        checks[sl.label_vi] = (sl.value, sl.ok)
 
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]
