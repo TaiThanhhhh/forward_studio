@@ -837,13 +837,14 @@ const tEase = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.p
 function rest(T, lf, ln) {                            // tư thế camera khi đứng trên ô T (tính trong toạ độ của ô)
   // trôi nhẹ + "khung lại" giữa shot: đẩy về phía vật chính (FOCUS) như người quay nhấn vào chủ thể (motion.reframe)
   const u = lf / Math.max(1, ln - 1), lk = SP && SP.loop_tail && T === ID_TILE ? 1 - sm(0.72, 0.96, u) : 1;
+  const sw = L.motion.sway ?? 1;
   const rf = (L.motion.reframe ?? 0.11) * sm(0.22, 0.62, u) * lk;
-  const dx0 = Math.sin(1.3) * 16, dy0 = 20;
-  const dx = lerp(dx0, Math.sin(lf * 0.021 + 1.3) * 16, lk), dy = lerp(dy0, Math.cos(lf * 0.017) * 20 + 150 * rf / 0.11 * 0.6, lk);
+  const dx0 = Math.sin(1.3) * 16 * sw, dy0 = 20 * sw;
+  const dx = lerp(dx0, Math.sin(lf * 0.021 + 1.3) * 16 * sw, lk), dy = lerp(dy0, Math.cos(lf * 0.017) * 20 * sw + 150 * rf / 0.11 * 0.6, lk);
   const cr = Math.cos(T.r), sr = Math.sin(T.r);
   return { cx: T.x + T.s * (dx * cr - dy * sr), cy: T.y + T.s * (dx * sr + dy * cr),
-           z: (1 / T.s) * (1 + ((L.motion.creep ?? 0.025) * u + Math.sin(lf * 0.03) * 0.006) * lk + rf),
-           rot: T.r + (Math.sin(lf * 0.013) * 0.008 + rf * 0.12 * (hash(Math.round(T.x), Math.round(T.y)) > 0.5 ? 1 : -1)) * lk };
+           z: (1 / T.s) * (1 + ((L.motion.creep ?? 0.025) * u + Math.sin(lf * 0.03) * 0.006 * sw) * lk + rf),
+           rot: T.r + (Math.sin(lf * 0.013) * 0.008 * sw + rf * 0.12 * (hash(Math.round(T.x), Math.round(T.y)) > 0.5 ? 1 : -1)) * lk };
 }
 function interp(a, b, e, same) {
   const lz = Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * e, z = Math.exp(lz);

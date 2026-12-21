@@ -1629,8 +1629,13 @@ export function build(ctx, params) {
     }
   };
   // PHẦN T2 + T3: Dựng tường module dày chi tiết (InstancedMesh) + màn hình/biển trong cảnh khi `greeble_wall` hoặc `detail_set` bật
-  const GREEBLE_SPEC = P.greeble_wall || ((P.detail_set && !IS_INSIDE_SHOT && String(P.set || '') !== 'black')
-    ? { kit: P.set || 'lab', seed: 42 } : null);
+  // Không tự đóng tường hộp lên cảnh ngoài trời (street/track/park/outdoor) để tránh chắn camera và đường phố
+  const OUTDOOR_SETS = new Set(['street', 'track', 'park', 'outdoor', 'field', 'road', 'trail', 'beach', 'mountain', 'sky']);
+  const setLow = String(P.set || '').toLowerCase();
+  const GREEBLE_SPEC = P.greeble_wall === false
+    ? null
+    : (P.greeble_wall || ((P.detail_set && !IS_INSIDE_SHOT && setLow !== 'black' && !OUTDOOR_SETS.has(setLow))
+      ? { kit: P.set || 'lab', seed: 42 } : null));
   const GREEBLE_RES = GREEBLE_SPEC
     ? buildGreebleWall(ctx, {
       ...(typeof GREEBLE_SPEC === 'object' ? GREEBLE_SPEC : { kit: String(GREEBLE_SPEC) }),

@@ -3262,14 +3262,15 @@ function invisible_fx(c0, P) {
     draw(c) {
       const { g } = c;
       const yb = drawHeader(c, P, c.k(1, 10));
-      const cx = c.A.cx, cy = Math.max(yb + 260, c.A.cy + 20);
+      const midY = (c.A.cy !== undefined ? c.A.cy : (c.A.top + c.A.bottom) * 0.50);
+      const cx = c.A.cx, cy = Math.max(yb + 250, Math.round(midY + 10));
       const t = c.f / Math.max(1, c.FPS || 30);
       // Vật chính 2D (nếu có)
-      if (P.icon) c.icon(P.icon, { x: cx, y: cy, s: 170, p: c.k(2, 12) });
+      if (P.icon) c.icon(P.icon, { x: cx, y: cy, s: 220, p: c.k(2, 12) });
       // Bong bóng / luồng trong suốt có viền mực
       g.save();
       const tint = kind === 'heat' ? 'rgba(255,122,69,0.24)' : (kind === 'sound' ? 'rgba(159,180,255,0.24)' : 'rgba(138,216,255,0.24)');
-      const r = 195 + Math.sin(t * 2.5) * 10;
+      const r = 220 + Math.sin(t * 1.8) * 6;
       g.fillStyle = tint;
       g.strokeStyle = c.col('ink');
       g.lineWidth = 5;
@@ -3277,9 +3278,9 @@ function invisible_fx(c0, P) {
       // 3 mũi tên dày viền mực màu accent chỉ hướng chuyển động
       const sgn = dir === 'left' ? -1 : 1;
       for (let i = -1; i <= 1; i++) {
-        const ph = (t * 0.9 + (i + 1) * 0.33) % 1;
-        const ax = cx + sgn * (-160 + ph * 320);
-        const ay = cy + i * 74;
+        const ph = (t * 0.75 + (i + 1) * 0.33) % 1;
+        const ax = cx + sgn * (-170 + ph * 340);
+        const ay = cy + i * 78;
         g.save();
         g.translate(ax, ay);
         if (sgn < 0) g.scale(-1, 1);

@@ -77,6 +77,7 @@ def plan_diegetic_and_grounding(sb, ms=None):
         lead_name = str(chars[0].get("role") or chars[0].get("id") or "CREW 01").upper()[:16]
 
     loc_seen = set()
+    outdoor_sets = {"street", "track", "park", "outdoor", "field", "road", "trail", "beach", "mountain", "sky"}
     for idx, sh in enumerate(sb.get("shots") or []):
         if not isinstance(sh, dict):
             continue
@@ -86,12 +87,15 @@ def plan_diegetic_and_grounding(sb, ms=None):
         P = code.setdefault("params", {})
         P["detail_set"] = True
         loc = str(sh.get("location") or P.get("set") or "lab")
+        loc_low = loc.lower()
+        is_outdoor = loc_low in outdoor_sets or str(P.get("shell") or "").lower() == "outdoor"
         kit = _kit_for_location(loc)
-        P.setdefault("greeble_wall", {"kit": kit, "seed": abs(hash(loc)) % 997 + 1})
+        if not is_outdoor and P.get("greeble_wall") is not False and not P.get("inside_view") and loc_low != "black":
+            P.setdefault("greeble_wall", {"kit": kit, "seed": abs(hash(loc)) % 997 + 1})
 
-        # T3: sinh diegetic items gắn lên tường/set
+        # T3: sinh diegetic items gắn lên tường/set (bỏ qua auto-sign trên hook/ngoài trời không có tường hộp)
         dieg = list(P.get("diegetic") or [])
-        if loc not in loc_seen:
+        if loc not in loc_seen and not is_outdoor and not P.get("inside_view") and loc_low != "black":
             loc_seen.add(loc)
             if not any(d.get("kind") == "char_nametag" for d in dieg):
                 dieg.append({

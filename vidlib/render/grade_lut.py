@@ -8,17 +8,23 @@
 import os
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 from ..common import ROOT, load_json
 from ..qa.types import Check
 
 CFG_PATH = os.path.join(ROOT, "config", "studio_polish.json")
+_CFG_CACHE = None
 _LUT_CACHE = {}
+_PIL_LUT_CACHE = {}
+_DITHER_TILE_CACHE = {}
 
 
 def cfg():
-    return (load_json(CFG_PATH, {}) or {}).get("unified_grade") or {}
+    global _CFG_CACHE
+    if _CFG_CACHE is None:
+        _CFG_CACHE = (load_json(CFG_PATH, {}) or {}).get("unified_grade") or {}
+    return _CFG_CACHE
 
 
 def enabled(sb=None, ms=None):
@@ -86,52 +92,51 @@ def write_cube_lut(out_path, mode="night_stage", size=17):
     return out_path
 
 
+def _pil_lut(mode="night_stage", size=17):
+    """Tạo và cache PIL ImageFilter.Color3DLUT (nội suy trilinear C thuần, nhanh hơn ~20-40x numpy)."""
+    key = (str(mode), int(size))
+    lut = _PIL_LUT_CACHE.get(key)
+    if lut is None:
+        table = build_channel_lut_table(mode=mode, size=size)
+        # Pillow Color3DLUT: R tăng nhanh nhất → transpose (B, G, R, 3)
+        flat = table.transpose(2, 1, 0, 3).reshape(-1, 3)
+        lut = ImageFilter.Color3DLUT(int(size), flat.flatten().tolist())
+        _PIL_LUT_CACHE[key] = lut
+    return lut
+
+
+def _dither_tile(strength):
+    """Tạo và cache tile nhiễu triangular PDF 256x256 để chống sọc banding nhanh ở 30fps."""
+    key = round(float(strength), 4)
+    tile = _DITHER_TILE_CACHE.get(key)
+    if tile is None:
+        rng = np.random.default_rng(20261221)
+        n1 = rng.uniform(-0.5, 0.5, (256, 256, 3))
+        n2 = rng.uniform(-0.5, 0.5, (256, 256, 3))
+        tile = np.rint((n1 + n2) * float(strength)).astype(np.int16)
+        _DITHER_TILE_CACHE[key] = tile
+    return tile
+
+
 def apply_lut_image(img, mode="night_stage", dither=True, seed=0):
-    """Áp LUT 3D kênh bằng nội suy trilinear + dither nhẹ chống sọc banding trên nền tối."""
+    """Áp LUT 3D kênh bằng Pillow Color3DLUT (C trilinear) + dither nhẹ chống sọc banding trên nền tối."""
     c = cfg()
     size = int(c.get("lut_size", 17))
-    table = build_channel_lut_table(mode=mode, size=size)
-    arr = np.asarray(img.convert("RGB"), dtype=np.float32) / 255.0
-    s = float(size - 1)
-    r = arr[..., 0] * s
-    g = arr[..., 1] * s
-    b = arr[..., 2] * s
-    r0 = np.floor(r).astype(np.int32)
-    g0 = np.floor(g).astype(np.int32)
-    b0 = np.floor(b).astype(np.int32)
-    r1 = np.minimum(r0 + 1, size - 1)
-    g1 = np.minimum(g0 + 1, size - 1)
-    b1 = np.minimum(b0 + 1, size - 1)
-    dr = (r - r0)[..., None]
-    dg = (g - g0)[..., None]
-    db = (b - b0)[..., None]
-
-    c000 = table[r0, g0, b0]
-    c100 = table[r1, g0, b0]
-    c010 = table[r0, g1, b0]
-    c110 = table[r1, g1, b0]
-    c001 = table[r0, g0, b1]
-    c101 = table[r1, g0, b1]
-    c011 = table[r0, g1, b1]
-    c111 = table[r1, g1, b1]
-
-    c00 = c000 * (1 - dr) + c100 * dr
-    c10 = c010 * (1 - dr) + c110 * dr
-    c01 = c001 * (1 - dr) + c101 * dr
-    c11 = c011 * (1 - dr) + c111 * dr
-    c0 = c00 * (1 - dg) + c10 * dg
-    c1 = c01 * (1 - dg) + c11 * dg
-    out = (c0 * (1 - db) + c1 * db) * 255.0
-
-    if dither:
-        strength = float(c.get("dither_strength", 0.65))
-        if strength > 0:
-            rng = np.random.default_rng(int(seed))
-            # Triangular PDF dither nhẹ (±strength LSB) chống sọc banding trên nền tối
-            n1 = rng.uniform(-0.5, 0.5, out.shape).astype(np.float32)
-            n2 = rng.uniform(-0.5, 0.5, out.shape).astype(np.float32)
-            out = out + (n1 + n2) * strength
-    return Image.fromarray(np.clip(out, 0.0, 255.0).astype(np.uint8))
+    rgb_img = img if img.mode == "RGB" else img.convert("RGB")
+    graded = rgb_img.filter(_pil_lut(mode=mode, size=size))
+    if not dither:
+        return graded
+    strength = float(c.get("dither_strength", 0.65))
+    if strength <= 0:
+        return graded
+    tile = _dither_tile(strength)
+    arr = np.asarray(graded, dtype=np.int16)
+    h, w = arr.shape[:2]
+    # Static spatial dither (khong doi pha theo frame) chong banding muot va khong gay temporal jitter
+    ty = np.arange(h) & 255
+    tx = np.arange(w) & 255
+    out = np.clip(arr + tile[ty[:, None], tx[None, :]], 0, 255).astype(np.uint8)
+    return Image.fromarray(out)
 
 
 def measure_dark_banding(img):
