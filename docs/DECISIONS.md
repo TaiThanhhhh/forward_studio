@@ -357,6 +357,13 @@ Quyết định trực tiếp của chủ kênh ngày 20/12/2026 (PHẦN T):
 3. **`detail-bright` (`detail_bright`)** là biến thể tuỳ chọn theo series/nơi chốn, dùng chung toàn bộ T2–T8.
 4. **`cinema3d-night` được giữ nguyên** làm look tuỳ chọn để video cũ và bộ `baseline_check` (`bench-tire-hairs`) vẫn render lại y hệt không sai lệch.
 5. **Bản quyền & nội bộ:** chỉ học nguyên lý thiết kế; 100% nhân vật, phù hiệu (`FWD-LAB`, `F.01`), biển hiệu và màn hình do kênh `forward.` tự thiết kế. Khung mẫu trong `assets/style_frames/detail_set/` chỉ dùng so nội bộ (`ignore_brightness=True`), không bao giờ đưa vào video hay ảnh đăng.
+
+## D-034 · Ngoại lệ có kiểm soát cho skill Remotion chính thức và luật Ponytail MIT (2026-12-20)
+Chủ kênh phê duyệt trực tiếp (20/12/2026) ngoại lệ cho nguyên tắc "không cài skill/plugin từ repo ngoài" trong `AGENTS.md`:
+
+1. **Skill chính thức của Remotion (`remotion-dev`, PHẦN R):** cho phép cài đúng 6 skill (`remotion-best-practices`, `remotion-markup`, `remotion-render`, `remotion-captions`, `remotion-docs`, `remotion-license`) vào `.agents/skills/`; KHÔNG cài `remotion-saas`, `remotion-interactivity`, `remotion-multimedia`, `remotion-maps`. Lý do: hỗ trợ kỹ thuật cho engine thử nghiệm `engines/remotion` (`kinetic_words`, `stat_card`, `lift3d`). Giấy phép thương mại Remotion vẫn giữ `"pending"` trong `rights/ledger.json` — chỉ thử nội bộ cho tới khi chủ kênh xác nhận quy mô tổ chức.
+2. **Luật cốt lõi Ponytail (`github.com/DietrichGebert/ponytail`, MIT, SHA `c01848810e995f356b91dfcf5d1d24fa8c5dda67`, PHẦN P):** chỉ chép thang quyết định 7 bước chống viết code thừa vào `.agents/skills/ponytail/SKILL.md`; TẮT chế độ xoá mạnh, giữ nguyên toàn bộ code sau feature flag và bộ test golden.
+3. **Công cụ kiểm tĩnh & bảo mật (`pyright`, `typescript`, `pip-audit`, PHẦN P & Y4):** chủ kênh duyệt cài và tích hợp qua `scripts/gates.py` (không chạy rời).
 6. Không đổi: kiểm Flow trong `qa.blocking` (tự bỏ qua khi không có Flow).
 7. Rà lại theo thực hành tốt: nhãn AI TikTok đồng bộ với quyết định YouTube "synthetic = Yes" (`seo.altered_content`);
    caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi

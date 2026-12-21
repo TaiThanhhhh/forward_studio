@@ -163,10 +163,12 @@ def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
         comm = edge_tts.Communicate(text, spec["voice"], rate=f"{rate:+d}%", pitch=f"{pitch:+d}Hz", boundary="WordBoundary")
         buf, bounds = bytearray(), []
         async for ch in comm.stream():
-            if ch["type"] == "audio":
-                buf.extend(ch["data"])
-            elif ch["type"] == "WordBoundary":
-                bounds.append((ch["text"], ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7))
+            if ch.get("type") == "audio":
+                buf.extend(ch.get("data") or b"")
+            elif ch.get("type") == "WordBoundary":
+                off = int(ch.get("offset") or 0)
+                dur = int(ch.get("duration") or 0)
+                bounds.append((str(ch.get("text") or ""), off / 1e7, (off + dur) / 1e7))
         return bytes(buf), bounds
 
     tmp = tempfile.mkdtemp(prefix="edge_tts_")

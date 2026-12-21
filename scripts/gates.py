@@ -37,19 +37,35 @@ def _available_baseline_slugs():
     return found
 
 
-def build_gates():
+def _tsc_bin():
+    for cand in (
+        os.path.join(ROOT, "engines", "remotion", "node_modules", ".bin", "tsc.cmd" if sys.platform == "win32" else "tsc"),
+        "tsc.cmd" if sys.platform == "win32" else "tsc",
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def build_gates(include_types=False):
     py = sys.executable
     b_slugs = _available_baseline_slugs()
     base_cmd = [py, os.path.join("scripts", "baseline_check.py")]
     if b_slugs:
         base_cmd += ["--slugs", ",".join(b_slugs)]
-    return [
+    gates = [
         ("ruff", [py, "-m", "ruff", "check", "."]),
         ("unittest", [py, "-m", "unittest", "discover", "-s", "tests", "-t", "."]),
         ("smoke", [py, os.path.join("scripts", "smoke.py")]),
         ("visreg", [py, os.path.join("scripts", "visual_regression.py")]),
         ("baseline", base_cmd),
     ]
+    if include_types:
+        gates.append(("pyright", [py, "-m", "pyright", "--project", "pyrightconfig.json", "--level", "error"]))
+        tsc = _tsc_bin()
+        if tsc:
+            gates.append(("tsc", [tsc, "-p", "tsconfig.engines.json"]))
+    return gates
 
 
 def summarize_output(name, rc, output):
@@ -77,6 +93,11 @@ def summarize_output(name, rc, output):
         ok_n = sum(1 for ln in lines if ln.startswith("[OK"))
         fail_n = sum(1 for ln in lines if ln.startswith("[FAIL"))
         return f"{ok_n} OK, {fail_n} FAIL" if (ok_n or fail_n) else ("OK" if rc == 0 else "FAIL")
+    if name == "pyright":
+        m = re.search(r"(\d+)\s+errors?,\s+(\d+)\s+warnings?", output or "")
+        return f"{m.group(1)} err, {m.group(2)} warn" if m else ("sạch" if rc == 0 else "có lỗi kiểu")
+    if name == "tsc":
+        return "sạch" if rc == 0 else "có lỗi JS/TS"
     return "OK" if rc == 0 else f"exit {rc}"
 
 
@@ -107,12 +128,14 @@ def run_gate(name, cmd, max_lines=MAX_ERR_LINES, cwd=ROOT):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Chạy 5 cổng kiểm gọn (1 dòng/cổng, tối đa 20 dòng lỗi)")
-    ap.add_argument("--only", help="Danh sách cổng cách nhau bằng dấu phẩy: ruff,unittest,smoke,visreg,baseline")
+    ap.add_argument("--only", help="Danh sách cổng cách nhau bằng dấu phẩy: ruff,unittest,smoke,visreg,baseline,pyright,tsc")
     ap.add_argument("--fast", action="store_true", help="Bỏ cổng smoke để kiểm nhanh khi đang sửa")
+    ap.add_argument("--types", action="store_true", help="Chạy thêm kiểm kiểu pyright (Python) + tsc (engines/ JS)")
     ap.add_argument("--max-lines", type=int, default=MAX_ERR_LINES, help="Số dòng lỗi tối đa mỗi cổng thất bại")
     a = ap.parse_args(argv)
 
-    gates = build_gates()
+    want_types = bool(a.types) or bool(a.only and any(k in a.only.lower() for k in ("pyright", "tsc")))
+    gates = build_gates(include_types=want_types)
     if a.only:
         want = {x.strip().lower() for x in a.only.split(",") if x.strip()}
         gates = [(n, c) for n, c in gates if n in want]

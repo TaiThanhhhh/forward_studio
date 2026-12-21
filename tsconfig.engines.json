@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": [
+    "engines/three/greeble.js",
+    "engines/html/geomap.js",
+    "engines/three/lightrigs.js",
+    "engines/html/svgimport.js"
+  ],
+  "exclude": ["engines/remotion", "vendor"]
+}
