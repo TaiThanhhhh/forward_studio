@@ -407,3 +407,9 @@ Theo PHẦN M của master prompt vòng 12. **Look mặc định của kênh v�
 7. **Cổng chuyển động theo look:** `rapid` chủ yếu đếm cú cắt sáng/tối nên thấp trên nền than. Riêng look này, `rapid` dưới ngưỡng chỉ là cảnh báo khi hình chạy đều (`config/minimal_studio.json → qa.calm_motion`); đứng hình vẫn đỏ, look khác giữ ngưỡng cũ.
 8. **Khung mẫu:** `assets/style_frames/minimal_studio/` ghi `approved: false`; `style_drift` chỉ dùng làm chuẩn sau khi chủ kênh duyệt và đổi thành `true`.
 9. **Chưa làm:** chuyển động mocap CC0 (cần chủ kênh duyệt nguồn và giấy phép trước khi tải).
+
+## D-038 · Baseline phải dựng lại thật, với bộ cờ lúc ghi (2026-12-23)
+`scripts/baseline_check.py` không có `--render` chỉ đo `final.mp4` cũ nên luôn xanh. Trước khi gộp nhánh sửa engine/ghép video, chạy `--render`.
+
+1. Bản chuẩn `bench-tire-hairs` ghi ngày 12/12, trước khi 8 cờ hình được bật mặc định (14/12). Storyboard của nó phải ghi rõ `false` cho `frame_fill`, `place_layers`, `hybrid_grammar`, `grade_lock`, `face_react`, `physics_sanity`, `cast_match`, `inside_view`. Kết quả 23/12: SSIM 0,99998, lệch 0 frame, ΔLUFS 0.
+2. **Lỗi đã biết:** với cờ mặc định, cảnh `set: black` của dự án cũ bị `place_layers` thêm phòng/bàn che mất vật chính. `visual_fix_a: true` sửa được; mọi video tuần 27 đã bật. Dự án cũ muốn dựng lại phải thêm cờ này. Chưa đổi mặc định vì sẽ đổi hình của look cũ (cần chủ kênh đồng ý).
