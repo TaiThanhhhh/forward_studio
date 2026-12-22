@@ -83,10 +83,9 @@ def ids():
 
 # ====================================================================== từ vựng engine (đọc động, feature-detect)
 def _read(*parts):
-    p = os.path.join(ENGINES_DIR, *parts)
+    from engines.js_source import js_source  # noqa: PLC0415 — file đã tách: đọc cả các phần
     try:
-        with open(p, encoding="utf-8") as fh:
-            return fh.read()
+        return js_source(*parts)
     except OSError:
         return ""
 
@@ -144,7 +143,8 @@ def _obj_keys(src, marker):
 def _src_stamp():
     files = [("html", "__init__.py"), ("html", "beats.js"), ("html", "rig2d.js"), ("three", "scenes", "stage.js"),
              ("three", "creatures.js"), ("three", "main.js")]
-    return tuple(_mtime(os.path.join(ENGINES_DIR, *f)) for f in files)
+    from engines.js_source import js_files  # noqa: PLC0415
+    return tuple(_mtime(p) for f in files for p in js_files(*f))
 
 
 def vocab():

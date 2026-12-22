@@ -578,14 +578,13 @@ def _engine_catalog():
     import json as _json  # noqa: PLC0415
     import re as _re  # noqa: PLC0415
 
+    from engines.js_source import js_source  # noqa: PLC0415
+
     from ..common import ROOT as _ROOT  # noqa: PLC0415
 
     sets = ["apartment_night", "rain_street"]
-    cin_p = os.path.join(_ROOT, "engines", "three", "cinema.js")
-    if os.path.exists(cin_p):
-        with open(cin_p, encoding="utf-8") as fh:
-            txt = fh.read()
-        m = _re.search(r"export const SET_BUILDERS\s*=\s*\{([\s\S]*?)\};", txt)
+    if os.path.exists(os.path.join(_ROOT, "engines", "three", "cinema.js")):
+        m = _re.search(r"export const SET_BUILDERS\s*=\s*\{([\s\S]*?)\};", js_source("three", "cinema.js"))
         if m:
             found = _re.findall(r"([a-z0-9_]+)\s*:", m.group(1))
             if found:
@@ -598,11 +597,8 @@ def _engine_catalog():
             roles = sorted(((_json.load(fh) or {}).get("roles") or {}).keys())
 
     species = []
-    sp_p = os.path.join(_ROOT, "engines", "three", "creatures.js")
-    if os.path.exists(sp_p):
-        with open(sp_p, encoding="utf-8") as fh:
-            stxt = fh.read()
-        sm = _re.search(r"export const SPECIES\s*=\s*\{([\s\S]*?)\n\};", stxt)
+    if os.path.exists(os.path.join(_ROOT, "engines", "three", "creatures.js")):
+        sm = _re.search(r"export const SPECIES\s*=\s*\{([\s\S]*?)\n\};", js_source("three", "creatures.js"))
         if sm:
             species = _re.findall(r"^\s{2}([a-z0-9_]+)\s*:", sm.group(1), _re.M)
 

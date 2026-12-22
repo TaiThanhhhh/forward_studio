@@ -5,7 +5,6 @@ dùng để validate storyboard và để brief LLM biết viết gì; không c�
 """
 
 import functools
-import os
 import re
 
 BEATS = ("title", "drop", "counter", "compare", "graph", "process", "scale", "callout", "fact", "scene", "outro",
@@ -244,8 +243,8 @@ PART_KINDS = ("circle", "rect", "poly", "line", "arc")
 
 
 def _read(name):
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding="utf-8") as fh:
-        return fh.read()
+    from engines.js_source import js_source  # noqa: PLC0415 — beats.js đã tách: đọc cả các phần
+    return js_source("html", name)
 
 
 def _names(src, marker):

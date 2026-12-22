@@ -27,6 +27,7 @@ sys.path.insert(0, ROOT)
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 from engines import adapter  # noqa: E402
+from engines.js_source import js_source  # noqa: E402
 from vidlib import coderender, textstyle  # noqa: E402
 
 SKIP = {"character", "glow", "parts", "fx", "track", "sign", "text", "box", "sphere", "cylinder", "cone", "torus",
@@ -43,9 +44,7 @@ ACTIONS = (("walk", "neutral"), ("sniff", None), ("sit", "happy"))
 
 def prop_types():
     """Kiểu đạo cụ khai trong `const mk = {…}` của engines/three/scenes/stage.js (một nguồn sự thật)."""
-    with open(os.path.join(ROOT, "engines", "three", "scenes", "stage.js"), encoding="utf-8") as fh:
-        src = fh.read()
-    body = src.split("const mk = {", 1)[1].split("\n  };", 1)[0]
+    body = js_source("three", "scenes", "stage.js").split("const mk = {", 1)[1].split("\n  };", 1)[0]
     names = re.findall(r"^\s{4}(\w+):", body, re.M)
     return [n for n in dict.fromkeys(names) if n not in SKIP]
 
