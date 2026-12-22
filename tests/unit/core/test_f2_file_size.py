@@ -1,9 +1,10 @@
 """PHẦN F2 — không file mã nào vượt 1.200 dòng (trừ vendor, mã sinh tự động và kho lưu trữ scripts/archive)."""
 import os
+import re
 import subprocess
 import unittest
 
-from engines.js_source import js_files, js_source
+from engines.js_source import js_files
 from vidlib.core.common import ROOT
 
 MAX_LINES = 1200
@@ -31,11 +32,16 @@ class TestFileSize(unittest.TestCase):
             files = js_files(*parts)
             self.assertGreater(len(files), 1, parts)
             self.assertTrue(files[0].endswith(parts[-1]))
-            with open(files[0], encoding="utf-8") as fh:
-                entry = fh.read()
+            engine = os.path.join(ROOT, "engines", parts[0])
+            imported = set()                                  # mọi tệp được import ở BẤT KỲ đâu trong engine
+            for d, dirs, names in os.walk(engine):
+                dirs[:] = [x for x in dirs if x not in ("node_modules", "vendor")]
+                for n in (n for n in names if n.endswith(".js")):
+                    with open(os.path.join(d, n), encoding="utf-8") as fh:
+                        for rel in re.findall(r"""(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]""", fh.read()):
+                            imported.add(os.path.normcase(os.path.normpath(os.path.join(d, rel))))
             for f in files[1:]:
-                name = f"{parts[-1][:-3]}/{os.path.basename(f)}"
-                self.assertTrue(name in entry or name.split("/")[1] in js_source(*parts), f"{name} không được dùng")
+                self.assertIn(os.path.normcase(os.path.normpath(f)), imported, f"{f} không được dùng")
 
 
 if __name__ == "__main__":
