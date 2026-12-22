@@ -18,10 +18,13 @@ from unittest import mock
 import numpy as np
 from PIL import Image
 
+from engines.js_source import js_source
 from vidlib.common import ROOT
 
 
 def _read(*parts):
+    if parts[0] == "engines" and parts[-1].endswith(".js"):          # file đã tách: đọc cả các phần
+        return js_source(*parts[1:])
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
         return fh.read()
 

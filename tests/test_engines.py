@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from engines.js_source import js_source
 from engines import adapter, html
 from engines import manim as manim_engine
 from vidlib import codeshot, storyboard, styles, textstyle
@@ -31,6 +32,8 @@ NEW = [
 
 
 def read(*p):
+    if p[0] == "engines" and p[-1].endswith(".js"):          # file đã tách: đọc cả các phần
+        return js_source(*p[1:])
     with open(os.path.join(ROOT, *p), encoding="utf-8") as f:
         return f.read()
 

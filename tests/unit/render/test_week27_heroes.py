@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import unittest
 
+from engines.js_source import js_source
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 _CTX = r"""
@@ -44,8 +46,7 @@ class TestWeek27Heroes(unittest.TestCase):
 
         with open(os.path.join(ROOT, "config", "real_sizes.json"), encoding="utf-8") as fh:
             sizes = json.load(fh)
-        with open(os.path.join(ROOT, "engines", "three", "scenes", "stage.js"), encoding="utf-8") as fh:
-            stage = fh.read()
+        stage = js_source("three", "scenes", "stage.js")
         for name in ("finger", "subpixel_grid", "food_block"):
             self.assertIn(name, HERO_NAMES)
             self.assertIn(f"{name}: (p) => PROPS.HERO.{name}(ctx, p)", stage)

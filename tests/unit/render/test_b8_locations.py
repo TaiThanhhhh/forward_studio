@@ -1,10 +1,10 @@
 """Unit tests for PHẦN B8: data-driven locations and location takes."""
 
 import json
-import os
 import subprocess
 import unittest
 
+from engines.js_source import js_source
 from vidlib.common import ROOT
 from vidlib.plan import locations
 
@@ -18,8 +18,7 @@ class TestB8Locations(unittest.TestCase):
             "submarine", "roman_arena", "inside_body",
         ):
             self.assertIn(name, presets)
-        with open(os.path.join(ROOT, "engines", "three", "cinema.js"), encoding="utf-8") as fh:
-            cinema_src = fh.read()
+        cinema_src = js_source("three", "cinema.js")
         self.assertNotIn("INTERIOR_PRESETS", cinema_src)
 
     def test_locations_js_builds_new_places_and_flags_unknown_without_workshop_fallback(self):

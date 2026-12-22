@@ -11,12 +11,15 @@ import shutil
 import subprocess
 import unittest
 
+from engines.js_source import js_source
 from engines import html
 from vidlib import codeshot
 from vidlib.common import ROOT
 
 
 def _read(*p):
+    if p[0] == "engines" and p[-1].endswith(".js"):          # file đã tách: đọc cả các phần
+        return js_source(*p[1:])
     with open(os.path.join(ROOT, *p), encoding="utf-8") as fh:
         return fh.read()
 

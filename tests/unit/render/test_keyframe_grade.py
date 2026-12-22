@@ -4,6 +4,7 @@ import os
 import re
 import unittest
 
+from engines.js_source import js_source
 from vidlib.common import ROOT
 
 
@@ -109,8 +110,7 @@ class TestWP1MaterialsAndHero(unittest.TestCase):
             no_blk = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
             code_only = "\n".join(ln.split("//", 1)[0] for ln in no_blk.splitlines())
             self.assertNotIn("Math.random", code_only, f"{rel} không được dùng Math.random (vi phạm luật tất định)")
-        with open(os.path.join(ROOT, "engines", "three", "hero.js"), encoding="utf-8") as fh:
-            hsrc = fh.read()
+        hsrc = js_source("three", "hero.js")
         for fn in ("export function strand", "export function lathe", "export function pattern",
                    "export function bevel", "export function wear"):
             self.assertIn(fn, hsrc, f"hero.js thiếu hàm hình học chung {fn}")
@@ -415,8 +415,7 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
 
     # ---- WP-5: close-up particles, instanced Rapier physics, vent_escape recipe ----
     def test_wp5_particles_physics_and_vent_recipe(self):
-        with open(os.path.join(ROOT, "engines", "three", "props.js"), encoding="utf-8") as fh:
-            props_js = fh.read()
+        props_js = js_source("three", "props.js")
         with open(os.path.join(ROOT, "engines", "three", "physics.js"), encoding="utf-8") as fh:
             phys_js = fh.read()
         for kind in ("dust_motes", "strands", "air_jet", "debris", "drip"):

@@ -12,6 +12,8 @@ from engines import adapter
 from tests.test_hybrid import look3d_kinds
 from vidlib import textstyle
 
+from engines.js_source import js_source
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED_SPECIES = {"dog", "dachshund", "cat", "fox", "wolf", "bear", "rabbit", "mouse", "pig", "cow", "horse", "sheep",
                     "chicken", "penguin", "fish", "frog", "turtle", "dino", "kid", "adult"}
@@ -72,8 +74,7 @@ class TestLookRetro(unittest.TestCase):
         self.assertEqual(float(n64["wobble"]), 0)
 
     def test_shader_is_vertex_lit_and_black_safe(self):
-        with open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8") as fh:
-            src = fh.read()
+        src = js_source("three", "shaders.js") + js_source("three", "main.js")
         vs = src.split("const GOURAUD_VS = `", 1)[1].split("`;", 1)[0]
         fs = src.split("const GOURAUD_FS = `", 1)[1].split("`;", 1)[0]
         self.assertIn("uKeyDir", vs)                                    # ánh sáng tính ở vertex shader…

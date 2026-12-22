@@ -1,9 +1,9 @@
 """Unit tests cho PHẦN B3 — Bộ dựng nhân vật theo thuộc tính (outfit_kit.json + outfit.js + loài lạ + 2D sync)."""
 import json
-import os
 import subprocess
 import unittest
 
+from engines.js_source import js_source
 from vidlib.common import ROOT
 
 
@@ -15,8 +15,7 @@ def _run_node(script_body):
 
 class TestB3OutfitKitAndSpecies(unittest.TestCase):
     def test_no_hardcoded_role_styles_in_creatures_js(self):
-        with open(os.path.join(ROOT, "engines", "three", "creatures.js"), encoding="utf-8") as fh:
-            src = fh.read()
+        src = js_source("three", "creatures.js")
         self.assertNotIn("const ROLE_STYLES", src)
 
     def test_build_four_custom_characters_from_attributes_no_preset(self):

@@ -7,6 +7,8 @@ from unittest import mock
 
 from tests.unit.publish.test_growth_analytics import Analytics as _A24
 
+from engines.js_source import js_source
+
 
 def _sb(titles=("Why Does Toast Fall Butter Side Down?",), hashtags=("physics", "science", "toast"), **yt):
     return {"title": titles[0], "shots": [],
@@ -356,8 +358,7 @@ class ViewerReviewToolFixes(unittest.TestCase):
         self.assertTrue([e for e in eh.validate("scene", act(sx=0)) if "sx" in e])
         self.assertTrue([e for e in eh.validate("scene", act(sy="flat")) if "sy" in e])
         # kiểm hành vi: schema hợp lệ và beats.js có xử lý kênh sx/sy (không so nguyên dòng mã)
-        with open(os.path.join(os.path.dirname(eh.__file__), "beats.js"), encoding="utf-8") as fh:
-            js = fh.read()
+        js = js_source("html", "beats.js")
         self.assertIn("sx", js)
         self.assertIn("sy", js)
 

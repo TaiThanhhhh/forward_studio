@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import unittest
 
+from engines.js_source import js_source
 from engines import adapter
 from vidlib.common import ROOT
 from vidlib.render import coderender
@@ -17,6 +18,8 @@ OLD_MOVES = ("push_in", "pull_out", "orbit_slow", "crane_down", "rack", "macro_s
 
 
 def _read(*parts):
+    if parts[0] == "engines" and parts[-1].endswith(".js"):          # file đã tách: đọc cả các phần
+        return js_source(*parts[1:])
     with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
         return fh.read()
 
