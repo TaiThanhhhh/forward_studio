@@ -397,7 +397,8 @@ _AIR_EXEMPT = frozenset({
     "raindrop", "hailstone", "planet", "rocket", "bulb", "lamp", "clock", "waveform",
     "heart", "brain", "lungs", "cell", "water_drop",
     # PHẦN M3/M4: lớp số liệu trong không gian (engines/three/dataviz.js) không phải vật thật
-    "trajectory", "aperture_ring", "dimension", "angle_arc", "arrow_thin", "label_chip", "name_chip", "focus_ring", "run_trail",
+    "trajectory", "aperture_ring", "dimension", "angle_arc", "arrow_thin", "label_chip", "name_chip",
+    "focus_ring", "run_trail",
 })
 
 

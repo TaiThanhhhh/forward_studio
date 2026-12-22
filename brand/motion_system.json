@@ -40,6 +40,7 @@
   "title_spoken": false,
   "clue_arc": false,
   "chapter_pill": false,
+  "chapter_title": false,
   "punch_center_captions": false,
   "story_fork": false,
   "static_share_gate": false,
