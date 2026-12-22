@@ -283,7 +283,8 @@ def upgrade_screens(sb: dict) -> None:
     _animate(_shot(sb, "C11"), push=(0.05, 0.28))
     _photons(_shot(sb, "C11"), [("#2fd35a", 0.45, 0.5), ("#ff3b30", 0.74, 0.66)], y=(0.36, 0.63), start=0.42)
     # C13: giọt nước (kính lúp) trượt qua các chấm
-    _animate(_shot(sb, "C13"), actor=1, push=(0.1, 0.5), keys=[
+    _shot(sb, "C13")["code"]["params"]["actors"][0]["size"] = 900           # lưới nằm dưới nhãn NO YELLOW DOT
+    _animate(_shot(sb, "C13"), actor=1, push=(0.0, 0.32), keys=[
         {"u": 0.0, "alpha": 0.3, "x": 0.25, "y": 0.4}, {"u": 0.5, "alpha": 0.3, "x": 0.7, "y": 0.42, "ease": "smooth"},
         {"u": 1.0, "alpha": 0.3, "x": 0.4, "y": 0.5, "ease": "smooth"}])
 

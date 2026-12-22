@@ -75,8 +75,24 @@ def thrower(pid="man", at=(0, 0, 0), scale=1.0, u0=0.1, u1=0.6, rot=90, **kw):
     }
 
 
-def shot_ball(of="man", r=0.06):
-    return {"id": "ball", "type": "sphere", "r": r, "color": "iron", "at": [0, 1, 0], "attach": {"to": of, "slot": "hand_r"}}
+def shot_ball(of="man", r=0.06, gone=None):
+    out = {"keys": [{"u": 0, "visible": True}, {"u": gone, "visible": False}]} if gone else {}
+    return {**out, "id": "ball", "type": "sphere", "r": r, "color": "iron", "at": [0, 1, 0],
+            "attach": {"to": of, "slot": "hand_r"}}
+
+
+def fly(spec, color, u0=0.62, far=0.45, **kw):
+    """Quả tạ rời tay ở góc vừa đo rồi bay ra khỏi khung (đường thật, cùng thước với người ném cỡ 1)."""
+    k = SC / MAN
+    return {
+        "id": "shot_path", "type": "trajectory", **spec,
+        "from": [0.36, 1.7 - spec["h0"] * k - (0.04 if spec is LOW else 0), 0],
+        "scale": k, "color": color,
+        "ghost": False, "head": {"r": 0.06}, "reveal": 0, "opacity": 0, "label_size": 0.03,
+        "keys": [{"u": u0, "reveal": 0, "opacity": 0}, {"u": u0 + 0.01, "reveal": 0.01, "opacity": 1},
+                 {"u": 1, "reveal": far, "opacity": 1, "ease": "linear"}],
+        **kw,
+    }
 
 
 def arc(where, a1, text, color, r=0.4, u0=0.15, u1=0.5, **kw):
@@ -150,12 +166,13 @@ def throwing():
             "C01",
             "hook",
             "hook",
-            "Is forty-five degrees really the best throwing angle?",
+            "Does forty-five degrees throw farthest?",
             2.9,
-            [thrower(u0=0.0, u1=0.3), shot_ball(), arc(hand, 45, "45°", "mean_a", u0=0.3, u1=0.6)],
+            [thrower(u0=0.0, u1=0.26), shot_ball(gone=0.6), arc(hand, 45, "45°", "mean_a", u0=0.24, u1=0.45),
+             fly(HIGH, "mean_a", 0.6)],
             {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 10.4, "elev": 2, "azim": 8},
-            anchor="angle",
-            claims=["CL1"],
+            anchor="farthest",
+            claims=["CL1", "CL4"],
         ),
         shot(
             "C02",
@@ -175,7 +192,8 @@ def throwing():
             "evidence",
             "But top shot putters release at around thirty-eight.",
             3.2,
-            [thrower(u0=0.0, u1=0.3), shot_ball(), arc(hand, 38, "38°", "accent", u0=0.3, u1=0.6, r=0.42)],
+            [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.66), arc(hand, 38, "38°", "accent", u0=0.28, u1=0.5, r=0.42),
+             fly(LOW, "accent", 0.66)],
             {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 8.8, "elev": -3, "azim": 6},
             claims=["CL2"],
         ),
@@ -268,7 +286,7 @@ def throwing():
                     ],
                 },
             ],
-            {"move": "push_in", "look": [0.5, 0.95, 0], "dist": 9.6, "elev": 3, "azim": -6},
+            {"move": "push_in", "look": [0.5, 1.05, 0], "dist": 9.8, "elev": 3, "azim": -6},
             claims=["CL3"],
             anchor="slower",
         ),
@@ -308,7 +326,7 @@ def throwing():
                     "keys": [{"u": 0.45, "reveal": 0}, {"u": 0.65, "reveal": 1}],
                 },
             ],
-            {"move": "push_in", "look": [4.0, 0.22, 0], "dist": 1.75, "elev": 22, "azim": -14},
+            {"move": "push_in", "look": [4.0, 0.12, 0], "dist": 2.1, "elev": 22, "azim": -14},
             claims=["CL2", "CL4"],
             floor_theme="grid",
             floor=floor,
@@ -320,7 +338,8 @@ def throwing():
             "takeaway",
             "For a heavy throw, aim a little lower and push hard.",
             3.6,
-            [thrower(u0=0.1, u1=0.45), shot_ball(), arc(hand, 38, "38°", "accent", u0=0.45, u1=0.7)],
+            [thrower(u0=0.05, u1=0.36), shot_ball(gone=0.62), arc(hand, 38, "38°", "accent", u0=0.34, u1=0.52),
+             fly(LOW, "accent", 0.62)],
             {"move": "orbit_slow", "look": [0.45, 0.95, 0], "dist": 8.6, "elev": 6, "azim": 10},
             claims=["CL2"],
             anchor="lower",
@@ -331,9 +350,10 @@ def throwing():
             "loop",
             "Forty-five is perfect, if you forget the human.",
             3.2,
-            [thrower(u0=0.0, u1=0.3), shot_ball(), arc(hand, 45, "45°", "mean_a", u0=0.3, u1=0.5)],
+            [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.55), arc(hand, 45, "45°", "mean_a", u0=0.28, u1=0.45),
+             fly(HIGH, "mean_a", 0.55)],
             {"move": "pull_out", "look": [0.45, 0.95, 0], "dist": 9.4, "elev": 2, "azim": 8},
-            claims=["CL1"],
+            claims=["CL1", "CL4"],
             anchor="human",
         ),
     ]
@@ -347,7 +367,7 @@ def throwing():
         "why-45-degrees-isnt-the-best-throwing-angle",
         "Why shot putters release below 45 degrees",
         "Why 45 Degrees Isn't the Best Throwing Angle",
-        "Is forty-five degrees really the best throwing angle?",
+        "Does forty-five degrees throw farthest?",
         narrative="versus",
         archetype="versus_test",
         story={"lead": "mannequin", "world": "studio", "places": ["studio"]},
@@ -412,10 +432,16 @@ def throwing():
         },
     ]
     sb["question_arc"] = {
-        "question": "Is 45 degrees the best throwing angle?",
+        "question": "Does 45 degrees throw farthest?",
         "wrong_guess": "Forty-five degrees, like the textbook.",
-        "answer_shot": "C07",
-        "answer_keywords": ["speed wins", "speed"],
+        "answer_shot": "C08",
+        "answer_keywords": ["two feet farther", "2 feet"],
+        "micro": [
+            {"shot": "C03", "closes": "Top shot putters release at around thirty-eight", "opens": "So who's wrong?"},
+            {"shot": "C04", "closes": "", "opens": "So who's wrong, the textbook or the athletes?"},
+            {"shot": "C06", "closes": "The math treats your arm like a cannon", "opens": ""},
+            {"shot": "C07", "closes": "A lower throw leaves faster", "opens": ""},
+        ],
         "takeaway": {"shot": "C09", "text": "For a heavy throw, aim a bit lower and push for speed.", "source": "S2"},
     }
     sb["thumbnail"] = {
@@ -509,11 +535,11 @@ def traffic():
             "C01",
             "hook",
             "hook",
-            "Why does traffic stop when nothing's blocking the road?",
+            "Why does traffic stop for no reason?",
             2.9,
             [ring(36, 41)],
             jam,
-            anchor="blocking",
+            anchor="traffic",
             **road,
         ),
         shot(
@@ -639,7 +665,7 @@ def traffic():
             "C10",
             "payoff",
             "evidence",
-            "Every car still drives forward, right through it.",
+            "Every car still drives forward.",
             3.0,
             [ring(36, 54), on_car("focus_ring", 9, r=0.3, color="mean_a"), on_car("run_trail", 9, sec=2.4, color="mean_a")],
             {**high, "azim": 12},
@@ -675,7 +701,7 @@ def traffic():
             "C12",
             "twist",
             "loop",
-            "There was never a crash, just one tap of the brakes.",
+            "No crash needed. Just one tap of the brakes.",
             3.2,
             [ring(31, 37)],
             {**jam, "look": [1.6, 0.05, 2.1], "dist": 5.4},
@@ -687,7 +713,7 @@ def traffic():
         "why-do-phantom-traffic-jams-happen",
         "Why phantom traffic jams form without any cause on the road",
         "Why Do Phantom Traffic Jams Happen?",
-        "Why does traffic stop when nothing's blocking the road?",
+        "Why does traffic stop for no reason?",
         narrative="mystery",
         archetype="mystery_reveal",
         story={"lead": "traffic_ring", "world": "studio", "places": ["studio"]},
@@ -753,10 +779,17 @@ def traffic():
         },
     ]
     sb["question_arc"] = {
-        "question": "Why does traffic stop when nothing is blocking the road?",
+        "question": "Why does traffic stop for no reason?",
         "wrong_guess": "A crash up ahead.",
         "answer_shot": "C09",
         "answer_keywords": ["wave"],
+        "micro": [
+            {"shot": "C03", "closes": "You'd blame a crash up ahead",
+             "opens": "So scientists put twenty-two cars on a circle"},
+            {"shot": "C05", "closes": "A jam appeared", "opens": "Out of nowhere?"},
+            {"shot": "C07", "closes": "It can start with one driver tapping the brakes", "opens": ""},
+            {"shot": "C08", "closes": "Car after car, it grows", "opens": ""},
+        ],
         "takeaway": {"shot": "C11", "text": "Leave a bigger gap: with more space the same brake fades.", "source": "S2"},
     }
     sb["thumbnail"] = {
