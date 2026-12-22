@@ -73,3 +73,52 @@ export function buildMinimalStudio(ctx, P, BASE) {
   };
   return { onCamera, tick: null };
 }
+
+/** Máy đi liền qua mọi mốc: đường cong Hermite đều nhịp thay cho làm mềm từng đoạn (máy khựng ở mỗi mốc giữa). */
+export function throughKeys(keys, step = 3) {
+  const ks = (keys || []).filter((k) => k && Array.isArray(k.pos) && Array.isArray(k.look));
+  if (ks.length < 3 || ks.length !== keys.length || keys.some((k) => k.follow || k.orbit || k.look_at)) return keys;
+  const vec = (k) => [...k.pos, ...k.look, k.fov ?? 38], V = ks.map(vec), F = ks.map((k) => k.f), n = ks.length;
+  const slope = (i, q) => { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); return (V[b][q] - V[a][q]) / Math.max(1, F[b] - F[a]); };
+  const out = [];
+  for (let i = 0; i < n - 1; i++) {
+    const L = Math.max(1, F[i + 1] - F[i]);
+    for (let f = F[i]; f < F[i + 1]; f += step) {
+      const t = (f - F[i]) / L, t2 = t * t, t3 = t2 * t;
+      const v = V[i].map((a, q) => a * (2 * t3 - 3 * t2 + 1) + slope(i, q) * L * (t3 - 2 * t2 + t) + V[i + 1][q] * (3 * t2 - 2 * t3) + slope(i + 1, q) * L * (t3 - t2));
+      out.push({ ...(f === F[i] ? ks[i] : {}), f, pos: v.slice(0, 3), look: v.slice(3, 6), fov: v[6], ease: 'linear' });
+    }
+  }
+  out.push({ ...ks[n - 1], ease: 'linear' });
+  return out;
+}
+
+/** Hộp chiếu NDC ôm sát hình: gộp hộp của từng lưới đang thấy (bỏ nét số liệu, nhãn), không lấy hộp bao cả nhóm. */
+export function tightNDC(objs, camera, THREE) {
+  const v = new THREE.Vector3(), m = new THREE.Matrix4(), r = { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9, parts: [] };
+  camera.updateMatrixWorld(true);
+  const one = (b, mat) => {
+    const q = { minX: 1e9, maxX: -1e9, minY: 1e9, maxY: -1e9 };
+    for (let i = 0; i < 8; i++) {
+      v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(mat).applyMatrix4(camera.matrixWorldInverse);
+      if (v.z > -0.05) return;                                   // có góc ở sau máy: không đo được, bỏ
+      v.applyMatrix4(camera.projectionMatrix);
+      q.minX = Math.min(q.minX, v.x); q.maxX = Math.max(q.maxX, v.x); q.minY = Math.min(q.minY, v.y); q.maxY = Math.max(q.maxY, v.y);
+    }
+    if (q.maxX < -1 || q.minX > 1 || q.maxY < -1 || q.minY > 1) return;      // ngoài khung
+    r.parts.push(q);
+    r.minX = Math.min(r.minX, q.minX); r.maxX = Math.max(r.maxX, q.maxX); r.minY = Math.min(r.minY, q.minY); r.maxY = Math.max(r.maxY, q.maxY);
+  };
+  const walk = (o) => {
+    if (!o.visible) return;
+    if (o.isMesh && !o.userData.ndSkip && !o.userData.noFrame && o.geometry && !(o.material && o.material.opacity < 0.2)) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox;
+      if (o.isInstancedMesh) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); one(b, m.premultiply(o.matrixWorld)); }
+      else one(b, o.matrixWorld);
+    }
+    o.children.forEach(walk);
+  };
+  for (const o of objs) { o.updateMatrixWorld(true); walk(o); }
+  return r.minX < r.maxX ? r : null;
+}

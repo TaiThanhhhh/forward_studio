@@ -1,5 +1,6 @@
 // Camera: khoá, move có tên, tự căn khung — tách từ stage.js (PHẦN F2), chạy đúng một lần lúc dựng cảnh.
 import * as CM from '../../camera_moves.js';
+import { throughKeys } from '../../minimal_studio.js';
 
 // Khoá camera của shot
 export function planCamera({ P, ctx, realF, BASE, fovOfKey, byIdItem, items, THREE, apply, S, OFF, boxNoFx, lensToFov, deg, N, physOn, SET, pose,
@@ -74,7 +75,7 @@ export function planCamera({ P, ctx, realF, BASE, fovOfKey, byIdItem, items, THR
       THREE, lookC, tb, spanR, d0, az0, el0, camFov, OFF, N, ease, CAM: CAM_OBJ, ptAt, centerAt,
       rig: MV.mode === 'rig' ? CM.rigAnchors(THREE, fromIt, lookC) : null, fallback: CAM_TABLE && CAM_TABLE.fallback,
     });
-    keys = built.keys;
+    keys = (ctx.look3d || {}).studio ? throughKeys(built.keys) : built.keys;
     if (built.focus !== undefined && CAM_OBJ.focus === undefined) camFocusSpec = built.focus;   // macro: nét ngay mặt trượt
     CAM_BLUR = CM.blurWindow(MV, keys);
     CAM_HH = CM.handheldSpec(CAM_TABLE, MV, CAM_OBJ);

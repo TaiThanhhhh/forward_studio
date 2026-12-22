@@ -40,9 +40,9 @@ def shot(sid, beat, story, vo, sec, props, camera, claims=(), tr="cut", **params
     }
 
 
-def path(pid, spec, color, u0, u1, z=0.0, text=None, side="up", apex=None, **kw):
+def path(pid, spec, color, u0, u1, z=0.0, text=None, side="up", apex=None, mark_offset=None, **kw):
     marks = ([{"at": "apex", "text": apex, "side": "up"}] if apex else []) + (
-        [{"at": "land", "text": text, "side": side}] if text else []
+        [{"at": "land", "text": text, "side": side, "offset": mark_offset or [0, 0]}] if text else []
     )
     return {
         "id": pid,
@@ -70,7 +70,11 @@ def thrower(pid="man", at=(0, 0, 0), scale=1.0, u0=0.1, u1=0.6, rot=90, **kw):
         "rot": [0, rot, 0],
         "scale": scale,
         "value": 0,
-        "keys": [{"u": u0, "value": 0}, {"u": u1, "value": 1, "ease": "easeIn"}],
+        "keys": [
+            {"u": u0, "value": 0},
+            {"u": round(u0 + (u1 - u0) * 0.72, 3), "value": 0.72, "ease": "easeIn"},
+            {"u": u1, "value": 1, "ease": "easeOut"},                 # đà tay hãm dần, không khựng
+        ],
         **kw,
     }
 
@@ -86,7 +90,7 @@ def fly(spec, color, u0=0.62, far=0.45, **kw):
     k = SC / MAN
     return {
         "id": "shot_path", "type": "trajectory", **spec,
-        "from": [0.36, 1.7 - spec["h0"] * k - (0.04 if spec is LOW else 0), 0],
+        "from_of": "ball",
         "scale": k, "color": color,
         "ghost": False, "head": {"r": 0.06}, "reveal": 0, "opacity": 0, "label_size": 0.03,
         "keys": [{"u": u0, "reveal": 0, "opacity": 0}, {"u": u0 + 0.01, "reveal": 0.01, "opacity": 1},
@@ -194,7 +198,7 @@ def throwing():
             3.2,
             [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.66), arc(hand, 38, "38°", "accent", u0=0.28, u1=0.5, r=0.42),
              fly(LOW, "accent", 0.66)],
-            {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 8.8, "elev": -3, "azim": 6},
+            {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 9.4, "elev": -3, "azim": 6},
             claims=["CL2"],
         ),
         shot(
@@ -286,7 +290,7 @@ def throwing():
                     ],
                 },
             ],
-            {"move": "push_in", "look": [0.5, 1.05, 0], "dist": 9.8, "elev": 3, "azim": -6},
+            {"move": "push_in", "look": [0.5, 1.05, 0], "dist": 10.4, "elev": 3, "azim": -6},
             claims=["CL3"],
             anchor="slower",
         ),
@@ -311,8 +315,8 @@ def throwing():
             "In one model, the lower throw lands about two feet farther.",
             3.8,
             [
-                path("p45", HIGH, "mean_a", 0.0, 0.3, z=0, text="20.4 m", side="left"),
-                path("p38", LOW, "accent", 0.0, 0.3, z=0, text="21.0 m", side="right"),
+                path("p45", HIGH, "mean_a", 0.0, 0.3, z=0, text="20.4 m", side="left", mark_offset=[-0.7, 0.9]),
+                path("p38", LOW, "accent", 0.0, 0.3, z=0, text="21.0 m", side="up", mark_offset=[0.9, 0.7]),
                 {
                     "id": "gap",
                     "type": "dimension",
@@ -352,7 +356,7 @@ def throwing():
             3.2,
             [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.55), arc(hand, 45, "45°", "mean_a", u0=0.28, u1=0.45),
              fly(HIGH, "mean_a", 0.55)],
-            {"move": "pull_out", "look": [0.45, 0.95, 0], "dist": 9.4, "elev": 2, "azim": 8},
+            {"move": "pull_out", "look": [0.45, 0.95, 0], "dist": 10.0, "elev": 2, "azim": 8},
             claims=["CL1", "CL4"],
             anchor="human",
         ),
@@ -677,7 +681,7 @@ def traffic():
             "C11",
             "twist",
             "takeaway",
-            "Leave more space, and that same brake just fades away.",
+            "Leave more space, and that brake fades away.",
             3.6,
             [
                 ring(3.4, 14, n=16, mark=[0]),

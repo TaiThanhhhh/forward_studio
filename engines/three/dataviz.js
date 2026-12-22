@@ -146,7 +146,7 @@ function trajectory(ctx, p) {
   const root = newRoot(ctx), S = base(p), N = 180, col = p.color || 'accent';
   const lineMat = basic(ctx, col), ghostMat = basic(ctx, faded(ctx, col, 0.42));
   const line = new Ribbon(ctx, root, N, lineMat), ghost = p.ghost ? new Ribbon(ctx, root, N, ghostMat) : null;
-  const { THREE } = ctx, from = p.from || [0, 0, 0], sc = p.scale ?? 1, g = p.g ?? 9.81, az = (p.az ?? 0) * DEG;
+  const { THREE } = ctx, from = [...(p.from || [0, 0, 0])], sc = p.scale ?? 1, g = p.g ?? 9.81, az = (p.az ?? 0) * DEG;
   const formula = !p.of;
   const info = formula ? projectileInfo(p.v0, p.angle, p.h0 ?? 0, g) : null;
   const at = (t) => { const [x, y] = projectileAt(p.v0, p.angle, p.h0 ?? 0, g, t); return [from[0] + x * sc * Math.cos(az), from[1] + y * sc, from[2] - x * sc * Math.sin(az)]; };
@@ -160,7 +160,8 @@ function trajectory(ctx, p) {
     return { m, me, chip: m.text ? new Chip(ctx, root, m.text, { size: p.label_size, color: m.color || col }) : null };
   });
   const update = (f, env) => {
-    const rv = clamp(S.reveal);
+    const rv = clamp(S.reveal), src = p.from_of && env.byId[p.from_of] && anchor({ of: p.from_of }, env, f);
+    if (src) { const q = src.p; from[0] = q[0]; from[1] = q[1] - env.BASE - (p.h0 ?? 0) * sc; from[2] = q[2]; }      // xuất phát đúng từ vật (quả tạ trong tay)
     let pts;
     if (formula) {
       const T = info.T * rv, n = Math.max(2, Math.round((N - 1) * rv) + 1);

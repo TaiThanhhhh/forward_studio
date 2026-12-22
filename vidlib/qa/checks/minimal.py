@@ -87,7 +87,10 @@ def boxes_from_meta(work_dir, shot_ids, size=(1080, 1920)):
             continue
         mid = rows[len(rows) // 2]
         subj[sid] = [[v / q for v, q in zip(mid["box"], k)]]
-        labels[sid] = [{"text": b["text"], "box": [v / q for v, q in zip(b["box"], k)]} for b in mid.get("labels") or []]
+        parts = [[v / q for v, q in zip(b, k)] for b in mid.get("parts") or []]        # từng vật, không cả khối
+        labels[sid] = [
+            {"text": b["text"], "box": [v / q for v, q in zip(b["box"], k)], "parts": parts} for b in mid.get("labels") or []
+        ]
     return subj, labels
 
 
@@ -98,7 +101,7 @@ def label_overlaps(csb, subject_boxes, label_boxes):
         for lb in labels:
             x0, y0, x1, y1 = lb["box"]
             area = max(1e-6, (x1 - x0) * (y1 - y0))
-            for b in (subject_boxes or {}).get(sid) or []:
+            for b in lb.get("parts") or (subject_boxes or {}).get(sid) or []:
                 ov = max(0.0, min(x1, b[2]) - max(x0, b[0])) * max(0.0, min(y1, b[3]) - max(y0, b[1]))
                 if ov / area > 0.3 and lb.get("over") is not True:
                     out.append((sid, lb["text"], round(ov / area, 2)))

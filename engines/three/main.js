@@ -3,6 +3,7 @@
 // style (styles/*.json → world), palette lấy từ style. Cảnh (engines/three/scenes/*.js) là hàm thuần theo frame.
 // Hợp đồng với vidlib/coderender.py: ?job=<url job.json> → window.ready, window.renderFrame(f), window.meta.
 import { chipBoxes, screenColor } from './dataviz.js';
+import { tightNDC } from './minimal_studio.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import * as MO from '../../lib/motion/motion.js';
 import * as P from './paint.js';
@@ -995,12 +996,13 @@ if (JOB.story_film || (JOB.params && JOB.params.story_film)) {
       const heroChar = hero ? chars.find(([o]) => o === hero) : null;
       if (hero && !heroChar) { hero.updateMatrixWorld(true); box.union(new THREE.Box3().setFromObject(hero)); }
       for (const [co, p] of chars) { co.updateMatrixWorld(true); box.union(charBox(co, p)); }
-      if (box.isEmpty()) continue;
-      const n = projectBoxNDC(box, camera, THREE);
+      const tight = LK.studio && typeof S.objectOf === 'function' ? tightNDC(props.map((p, i) => p && p.frame !== false && S.objectOf(p.id || `${p.type}${i}`)).filter(Boolean), camera, THREE) : null;
+      if (LK.studio ? !tight : box.isEmpty()) continue;
+      const n = tight || projectBoxNDC(box, camera, THREE);
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
       out.push({ f, box: [cl((n.minX + 1) / 2 * W, 0, W), cl((1 - n.maxY) / 2 * H, 0, H),
         cl((n.maxX + 1) / 2 * W, 0, W), cl((1 - n.minY) / 2 * H, 0, H)].map((v) => Math.round(v)),
-        ...(LK.studio ? { labels: chipBoxes(ctx, scene, camera, W, H) } : {}) });
+        ...(LK.studio ? { labels: chipBoxes(ctx, scene, camera, W, H), parts: n.parts.map((q) => [(q.minX + 1) / 2 * W, (1 - q.maxY) / 2 * H, (q.maxX + 1) / 2 * W, (1 - q.minY) / 2 * H].map(Math.round)) } : {}) });
     }
     return out;
   };

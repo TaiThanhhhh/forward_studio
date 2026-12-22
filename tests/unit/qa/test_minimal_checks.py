@@ -61,6 +61,16 @@ class MinimalChecksTest(unittest.TestCase):
         self.assertEqual((chk.severity, chk.ok), ("red", False))
 
 
+class LabelPartsTest(unittest.TestCase):
+    def test_label_in_the_hole_of_a_ring_is_fine(self):
+        """"22 CARS" nằm giữa vòng xe: khối bao trùm nhãn nhưng không chiếc xe nào bị che."""
+        ring = {"C03": [[0.1, 0.2, 0.9, 0.7]]}
+        lb = {"text": "22 CARS", "box": [0.4, 0.44, 0.6, 0.47], "parts": [[0.1, 0.4, 0.14, 0.43], [0.86, 0.4, 0.9, 0.43]]}
+        self.assertEqual(minimal.label_overlaps({}, ring, {"C03": [lb]}), [])
+        lb["parts"].append([0.42, 0.43, 0.6, 0.48])
+        self.assertEqual(len(minimal.label_overlaps({}, ring, {"C03": [lb]})), 1)
+
+
 class OldChecksByLookTest(unittest.TestCase):
     M = {
         "void_ratio": 0.86,
