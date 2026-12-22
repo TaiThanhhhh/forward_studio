@@ -334,6 +334,8 @@ class OverlayChain:
         return img
 
     def __getattr__(self, name):          # thuộc tính của lớp phụ đề (vd last_draw_info) cho QA cũ
+        if name == "layers" or name.startswith("__"):     # lúc pickle.load chưa có `layers` → tránh gọi lại chính mình
+            raise AttributeError(name)
         for ly in self.layers:
             if hasattr(ly, name):
                 return getattr(ly, name)
