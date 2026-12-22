@@ -198,7 +198,7 @@ def throwing():
             3.2,
             [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.66), arc(hand, 38, "38°", "accent", u0=0.28, u1=0.5, r=0.42),
              fly(LOW, "accent", 0.66)],
-            {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 9.4, "elev": -3, "azim": 6},
+            {"move": "push_in", "look": [0.45, 0.8, 0], "dist": 9.6, "elev": -3, "azim": 6},
             claims=["CL2"],
         ),
         shot(
@@ -224,6 +224,11 @@ def throwing():
                     "id": "gun",
                     "type": "parts",
                     "at": [-0.3, 0, 0],
+                    "keys": [                                                    # nổ → giật lùi rồi lăn về
+                        {"u": 0.33, "at": [-0.3, 0, 0]},
+                        {"u": 0.4, "at": [-0.62, 0, 0], "ease": "easeOut"},
+                        {"u": 0.8, "at": [-0.4, 0, 0], "ease": "smooth"},
+                    ],
                     "parts": [
                         {"k": "cylinder", "r": 0.16, "h": 1.2, "at": [0.2, 0.6, 0], "rot": [0, 0, -45], "color": "grey"},
                         {
@@ -290,7 +295,7 @@ def throwing():
                     ],
                 },
             ],
-            {"move": "push_in", "look": [0.5, 1.05, 0], "dist": 10.4, "elev": 3, "azim": -6},
+            {"move": "push_in", "look": [0.5, 0.88, 0], "dist": 10.6, "elev": 3, "azim": -6},
             claims=["CL3"],
             anchor="slower",
         ),
@@ -344,7 +349,7 @@ def throwing():
             3.6,
             [thrower(u0=0.05, u1=0.36), shot_ball(gone=0.62), arc(hand, 38, "38°", "accent", u0=0.34, u1=0.52),
              fly(LOW, "accent", 0.62)],
-            {"move": "orbit_slow", "look": [0.45, 0.95, 0], "dist": 8.6, "elev": 6, "azim": 10},
+            {"move": "push_in", "look": [0.45, 0.82, 0], "dist": 9.8, "elev": 6, "azim": 10},
             claims=["CL2"],
             anchor="lower",
         ),
@@ -356,7 +361,7 @@ def throwing():
             3.2,
             [thrower(u0=0.0, u1=0.28), shot_ball(gone=0.55), arc(hand, 45, "45°", "mean_a", u0=0.28, u1=0.45),
              fly(HIGH, "mean_a", 0.55)],
-            {"move": "pull_out", "look": [0.45, 0.95, 0], "dist": 10.0, "elev": 2, "azim": 8},
+            {"move": "pull_out", "look": [0.45, 0.8, 0], "dist": 10.0, "elev": 2, "azim": 8},
             claims=["CL1", "CL4"],
             anchor="human",
         ),
@@ -533,7 +538,7 @@ def traffic():
     top = {"move": "tactical_top", "look": [0, 0, 0.35], "dist": 44, "elev": 84}
     high = {"move": "tactical_high", "look": [0, 0, 0.6], "dist": 34, "elev": 44}
     road = {"floor_theme": "ring_road", "floor": {"span": 9}}
-    jam = {"move": "push_in", "look": [0.5, 0.05, 2.7], "dist": 4.6, "elev": 17, "azim": 24, "lens": 50}
+    jam = {"move": "push_in", "look": [0.5, -0.15, 2.7], "dist": 4.6, "elev": 19, "azim": 24, "lens": 50}
     shots = [
         shot(
             "C01",
@@ -656,8 +661,8 @@ def traffic():
             4.2,
             [
                 ring(29, 41),
-                on_car("arrow_thin", "jam", radial=0.62, dir="back", len=1.1, color="mean_b"),
-                on_car("name_chip", "jam", radial=-1.7, text="12 MPH BACKWARD", color="mean_b", side="center", size=0.03),
+                on_car("arrow_thin", "jam", radial=-0.62, dir="back", len=1.1, color="mean_b"),
+                on_car("name_chip", "jam", radial=-1.9, text="12 MPH BACKWARD", color="mean_b", side="center", size=0.03),
             ],
             top,
             claims=["CL3"],
@@ -672,7 +677,7 @@ def traffic():
             "Every car still drives forward.",
             3.0,
             [ring(36, 54), on_car("focus_ring", 9, r=0.3, color="mean_a"), on_car("run_trail", 9, sec=2.4, color="mean_a")],
-            {**high, "azim": 12},
+            {**high, "azim": 12, "dist": 38},
             claims=["CL3"],
             anchor="forward",
             **road,
@@ -708,7 +713,7 @@ def traffic():
             "No crash needed, just one tap of the brakes.",
             3.2,
             [ring(31, 37)],
-            {**jam, "look": [1.6, 0.05, 2.1], "dist": 5.4},
+            {**jam, "look": [1.6, -0.45, 2.1], "dist": 5.4, "elev": 20},
             anchor="brakes",
             **road,
         ),

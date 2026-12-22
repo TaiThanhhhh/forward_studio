@@ -81,6 +81,8 @@ LABEL_PREFIX_TO_ID = (
     ("hình khớp lời từng shot (shot_match)", "shot_match"),
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
     ("độ giựt hình (jitter)", "jitter"),
+    ("tiêu đề chương không đè hình (title_over_subject)", "title_over_subject"),
+    ("nhãn không đè vật chính (label_over_subject)", "label_over_subject"),
     ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
     ("bố cục & squint test (composition)", "composition"),
     ("một điểm nhìn (competing_focus)", "competing_focus"),
@@ -172,7 +174,10 @@ def run_all(run_obj):
 
     mg = motiongate.measure(final)
     save_json(os.path.join(run_obj.work, "motion_gate.json"), mg)
-    checks["chuyển động (không như slide)"] = motiongate.verdict(mg)
+    from .checks import minimal as mini_mod  # noqa: PLC0415
+    is_mini = mini_mod.applies(run_obj.sb.get("style_resolved"))
+    checks["chuyển động (không như slide)"] = motiongate.verdict(
+        mg, calm=mini_mod.config().get("calm_motion") if is_mini else None)
     checks["độ sáng video (không tối như màn hình tắt)"] = motiongate.brightness_verdict(mg)
 
     ms_cfg = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
@@ -412,11 +417,11 @@ def run_all(run_obj):
             checks[dc.label_vi] = (dc.value, dc.ok)
 
     # PHẦN M7 (look minimal-studio): ít màu, nền ít nét, khoảng trống, quầng, tách nền, nhãn không đè vật chính
-    from .checks import minimal as mini_mod  # noqa: PLC0415
-    if mini_mod.applies(run_obj.sb.get("style_resolved")):
+    if is_mini:
         m_frames = _get_mid_frames("minimal")
         s_boxes, l_boxes = mini_mod.boxes_from_meta(run_obj.work, list(m_frames))
-        m_chks, m_rows = mini_mod.check_frames(m_frames, csb=run_obj.csb, subject_boxes=s_boxes, label_boxes=l_boxes)
+        m_chks, m_rows = mini_mod.check_frames(m_frames, csb=run_obj.csb, subject_boxes=s_boxes, label_boxes=l_boxes,
+                                             work_dir=run_obj.work)
         save_json(os.path.join(run_obj.work, "minimal_metrics.json"), m_rows)
         for mc in m_chks:
             checks[mc.label_vi] = (mc.value, mc.ok)

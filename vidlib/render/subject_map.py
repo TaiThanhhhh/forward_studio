@@ -18,8 +18,8 @@ BANDS = {
     "top": {"cap": 330, "chip": 425, "span": (292, 455)},
 }
 # PHẦN M6: mép trên đã có tiêu đề chương → phụ đề không bao giờ lên đó; dải duy nhất nằm dưới chân vật (≤ y 1560),
-# chip nguồn đứng ngay dưới tiêu đề.
-TITLE_BANDS = {"low": {"cap": 1500, "chip": 425, "span": (1455, 1545)}}
+# chip nguồn đứng ngay trên tiêu đề (y 206–246), không chạm hình.
+TITLE_BANDS = {"low": {"cap": 1500, "chip": 226, "span": (1455, 1545)}}
 TEXT_X = (140, 940)
 MARGIN = 24
 FREE_SHARE = 0.04

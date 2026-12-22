@@ -31,6 +31,8 @@
     "halo_delta_min": 3.0,
     "separation_luma_min": 26,
     "max_hue_groups": 3, "hue_area_min": 0.004, "chroma_min": 26,
-    "bad_share": 0.34
+    "bad_share": 0.34,
+    "title_overlap_max": 0.05,
+    "calm_motion": {"median_min": 1.2, "still_max": 0.05}
   }
 }

@@ -94,6 +94,34 @@ def boxes_from_meta(work_dir, shot_ids, size=(1080, 1920)):
     return subj, labels
 
 
+def _cover(box, b):
+    """Phần diện tích `box` bị `b` che."""
+    x0, y0, x1, y1 = box
+    return max(0, min(x1, b[2]) - max(x0, b[0])) * max(0, min(y1, b[3]) - max(y0, b[1])) / max(1e-6, (x1 - x0) * (y1 - y0))
+
+
+def title_overlaps(csb, work_dir, size=(1080, 1920)):
+    """[(shot, tiêu đề, phần khung hình bị đè)] tiêu đề chương chữ trần (y 265–335) nằm trên một vật, xét MỌI khung đã đo."""
+    from ...render import hud, subject_map  # noqa: PLC0415
+
+    if not subject_map.title_on_top(csb):
+        return []
+    out, lim = [], float(config().get("title_overlap_max", 0.05))
+    for shot in csb.get("shots") or []:
+        sid = shot["id"]
+        text = hud.resolve_chapter_step(csb, csb["story_hud"], sid)["text"]
+        rows = (load_json(os.path.join(work_dir, "code", str(sid), "meta.json"), {}) or {}).get("subject_boxes") or []
+        rows = [r for r in rows if r.get("parts")]
+        if not text or not rows:
+            continue
+        half = min(0.41 * size[0], 20 * len(text))
+        box = (size[0] / 2 - half, 265, size[0] / 2 + half, 335)
+        share = sum(1 for r in rows if sum(_cover(box, b) for b in r["parts"]) > lim) / len(rows)
+        if share > 0.1:
+            out.append((sid, text, round(share, 2)))
+    return out
+
+
 def label_overlaps(csb, subject_boxes, label_boxes):
     """[(shot, chữ, tỉ lệ)] nhãn đè lên vật chính. Hộp theo tỉ lệ khung, cùng khung hình."""
     out = []
@@ -122,7 +150,7 @@ def _row(cid, label, bad, rows, value, limit):
     )
 
 
-def check_frames(frames, *, csb=None, subject_boxes=None, label_boxes=None):
+def check_frames(frames, *, csb=None, subject_boxes=None, label_boxes=None, work_dir=None):
     """frames: {shot_id: ảnh}. → (checks, rows)"""
     cfg = config()
     rows = [{"shot": sid, **measure(p, (subject_boxes or {}).get(sid), cfg)} for sid, p in (frames or {}).items()]
@@ -190,4 +218,16 @@ def check_frames(frames, *, csb=None, subject_boxes=None, label_boxes=None):
             ok=not over,
         )
     )
+    if work_dir:
+        t_over = title_overlaps(csb, work_dir)
+        checks.append(
+            Check(
+                id="title_over_subject",
+                label_vi="tiêu đề chương không đè hình (title_over_subject)",
+                severity="red" if t_over else "green",
+                value="; ".join(f"{s} “{t}” {v:.0%} thời lượng" for s, t, v in t_over[:4]) or "đạt",
+                limit="≤ 10% số khung có vật dưới tiêu đề",
+                ok=not t_over,
+            )
+        )
     return checks, rows

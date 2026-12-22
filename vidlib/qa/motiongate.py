@@ -50,13 +50,19 @@ def brightness_verdict(m):
     return (f"{b:.1f}/255 — quá tối, nền đêm/vật gần như biến mất" if b < 8 else f"{b:.1f}/255"), b >= 8
 
 
-def verdict(m):
-    """(nhãn, đạt?) — đỏ → không đạt (False); vàng (< 10% khung chuyển động nhanh) → cảnh báo (None); xanh → True."""
+def verdict(m, calm=None):
+    """(nhãn, đạt?) — đỏ → không đạt (False); vàng (< 10% khung chuyển động nhanh) → cảnh báo (None); xanh → True.
+
+    calm = {median_min, still_max} (look nền tối tối giản): cú cắt giữa hai khung cùng nền than gần như không đổi độ sáng nên
+    `rapid` tụt dù máy và vật chạy suốt. Hình chạy đều ở MỌI cặp khung thì chỉ cảnh báo; đứng hình vẫn ĐỎ như look khác.
+    """
     q = channel().get("qa", {})
     red, yellow = float(q.get("motion_red", 0.045)), float(q.get("motion_yellow", 0.10))
     r = m["rapid"]
     if m.get("still", 0) > 0.25:
         return f"{m['still']:.0%} cặp khung đứng yên — như slide", False
+    if r < red and calm and m.get("still", 1) <= calm["still_max"] and m.get("median_diff", 0) >= calm["median_min"]:
+        return f"{r:.1%} cú động mạnh, hình chạy đều (trung vị {m['median_diff']:.2f}, đứng yên {m['still']:.1%})", None
     if r < red:
         return f"{r:.1%} — như slide (< {red:.1%})", False
     if r < yellow:

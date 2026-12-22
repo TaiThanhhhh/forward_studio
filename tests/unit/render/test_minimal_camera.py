@@ -14,7 +14,8 @@ const m = await import(process.argv[1]);
 const keys = [0, 30, 60, 90].map((f, i) => ({ f, pos: [i * 2, 0, 5], look: [0, 0, 0], fov: 38, ease: 'sine' }));
 const out = m.throughKeys(keys);
 const speed = out.slice(1).map((q, i) => Math.abs(q.pos[0] - out[i].pos[0]) / (q.f - out[i].f));
-console.log(JSON.stringify({ min: Math.min(...speed), max: Math.max(...speed), last: out.at(-1).pos, two: m.throughKeys(keys.slice(0, 2)).length }));
+console.log(JSON.stringify({ min: Math.min(...speed), max: Math.max(...speed), last: out.at(-1).pos,
+  two: m.throughKeys(keys.slice(0, 2)).length }));
 """
 
 

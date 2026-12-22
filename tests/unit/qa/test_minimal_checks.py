@@ -8,7 +8,7 @@ import unittest
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from vidlib.qa import lightcheck
+from vidlib.qa import lightcheck, motiongate, qagate
 from vidlib.qa.checks import minimal, visual_craft
 
 
@@ -69,6 +69,30 @@ class LabelPartsTest(unittest.TestCase):
         self.assertEqual(minimal.label_overlaps({}, ring, {"C03": [lb]}), [])
         lb["parts"].append([0.42, 0.43, 0.6, 0.48])
         self.assertEqual(len(minimal.label_overlaps({}, ring, {"C03": [lb]})), 1)
+
+
+class TitleAndMotionTest(unittest.TestCase):
+    SB = {"story_hud": {"kind": "chapter", "style": "title", "steps": [{"shot": "C01", "text": "THE GHOST JAM"}]},
+          "shots": [{"id": "C01"}]}
+
+    def _over(self, parts):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "code", "C01"))
+            with open(os.path.join(d, "code", "C01", "meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"subject_boxes": [{"f": f, "box": [0, 0, 9, 9], "parts": parts} for f in range(0, 30, 3)]}, fh)
+            return minimal.title_overlaps(self.SB, d)
+
+    def test_title_on_top_of_cars_is_found(self):
+        self.assertEqual([r[0] for r in self._over([[420, 290, 620, 345]])], ["C01"])
+        self.assertEqual(self._over([[420, 150, 620, 215], [0, 900, 1080, 1100]]), [])
+        self.assertTrue({"title_over_subject", "label_over_subject"} <= set(qagate.blocking()))
+
+    def test_calm_look_still_blocks_a_frozen_picture(self):
+        calm = minimal.config()["calm_motion"]
+        flowing, frozen = {"rapid": 0.037, "still": 0.005, "median_diff": 1.61}, {"rapid": 0.02, "still": 0.2, "median_diff": 0.1}
+        self.assertIsNone(motiongate.verdict(flowing, calm)[1])
+        self.assertIs(motiongate.verdict(flowing)[1], False)                    # look khác: ngưỡng cũ
+        self.assertIs(motiongate.verdict(frozen, calm)[1], False)
 
 
 class OldChecksByLookTest(unittest.TestCase):

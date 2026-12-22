@@ -77,7 +77,7 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
     vec3 n = normalize(c.rgb*2.-1.), p = vpos(uv, c.a); float o = 0.; float rp = aoR/(2.*tanV*c.a);
     for (int i=0;i<24;i++){ float k = (float(i)+.5)/24., a = float(i)*2.39996; vec2 q = uv + vec2(cos(a)*res.y/res.x, sin(a))*rp*sqrt(k);
       float d = texture2D(nd, q).a; if (d <= 0.) continue; vec3 v = vpos(q, d) - p; float l = length(v);
-      o += max(dot(n, v)/(l+1e-4) - .12, 0.) * smoothstep(1., .35, l/aoR); }
+      o += max((dot(n, v) - .002*c.a)/(l+1e-4) - .12, 0.) * smoothstep(1., .35, l/aoR); }
     return 1. - clamp(o/24.*2.4, 0., 1.)*aoK; }
   float rimAt(vec2 uv, float r){                      // viền sáng NGOÀI vật (kiểu sticker như clip Flow)
     if (r < .5) return 0.; vec4 c = texture2D(nd, uv); if (c.a > 0.) return 0.;
