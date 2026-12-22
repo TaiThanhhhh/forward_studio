@@ -18,7 +18,7 @@ import urllib.request
 import urllib.robotparser
 import zipfile
 
-from . import asset_norm, semantic_index
+from . import asset_norm, security, semantic_index
 from . import assets3d as A
 from .common import ROOT, StudioError, load_json, save_json
 
@@ -52,6 +52,8 @@ FORBIDDEN_LICENSE_PATTERNS = (
     r"qal\s*v?1",
     r"quaternius\s+asset\s+license",
 )
+
+MESH_ZIP_EXTS = frozenset({".obj", ".mtl", ".png", ".jpg", ".jpeg", ".sdf", ".config", ".pbtxt"})   # zip GSO
 
 SOURCE_META = {
     "polyhaven": {
@@ -460,8 +462,7 @@ def ingest_remote(source, query=None, limit=20):
                         rejected.append({"name": slug, "reason": "no_obj_in_zip"})
                         continue
                     sub = os.path.join(out_dir, slug)
-                    os.makedirs(sub, exist_ok=True)
-                    zf.extractall(sub)
+                    security.safe_extract_zip(zpath, sub, allowed_exts=MESH_ZIP_EXTS)
                     src_obj = os.path.join(sub, obj_name)
                     dst_glb = os.path.join(sub, f"{slug}.glb")
                     norm = asset_norm.normalize_to_glb(src_obj, dst_glb, name=slug)
