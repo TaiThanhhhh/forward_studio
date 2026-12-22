@@ -1,0 +1,291 @@
+{
+  "theme": "Next week after week 27: 29 Dec 2026 to 4 Jan 2027",
+  "ideas": [
+    {
+      "title": "Why Do Phantom Traffic Jams Happen?",
+      "hook": "This traffic jam has no crash, no roadwork, and no cause you can see.",
+      "twist": "The cars drive forward, but the jam itself rolls backward.",
+      "visual": [
+        "top-down ring road: 22 cars evenly spaced",
+        "one car brakes a little and a red wave grows behind it",
+        "the jam drifts backward while every car moves forward"
+      ],
+      "truth": "True",
+      "narrative": "mystery",
+      "universe": "E",
+      "role": "search",
+      "search_phrase": "why do phantom traffic jams happen",
+      "series": "everyday-physics",
+      "question": "Why does traffic stop when nothing is blocking the road?",
+      "answer": "Small braking gets amplified by each driver behind until cars stop.",
+      "wrong_guess": "There must be a crash up ahead.",
+      "takeaway": "Leave a bigger gap and ease off early instead of braking hard.",
+      "shot2": "22 cars on a 230-meter circle, everyone told to hold 30 km/h.",
+      "truth_note": "Sugiyama et al. 2008 (New J. Phys. 10, 033001): 22 cars, 230 m circuit, target 30 km/h; a jam formed without any bottleneck and moved against traffic. Wave speed of about 20 km/h is from secondary sources only: check the paper before showing it.",
+      "sources": [
+        "https://www.eurekalert.org/news-releases/677375",
+        "https://sciencedaily.com/releases/2008/03/080304075707.htm"
+      ],
+      "code_shots": "tactical_top ring road, focus_ring on the braking car, run_trail, label_chip",
+      "score": 9,
+      "why": "Everyone has sat in one; one real experiment; natural top-down demo.",
+      "search_seen": true,
+      "search_match": "why do phantom traffic jams happen"
+    },
+    {
+      "title": "Why 45 Degrees Isn't the Best Throwing Angle",
+      "hook": "Your physics teacher said forty-five degrees throws farthest. The best shot putters don't use it.",
+      "twist": "The math was fine. It just forgot that a human arm is doing the throwing.",
+      "visual": [
+        "two glowing arcs: 45 degrees versus 37 degrees",
+        "angle dial drops while the speed bar climbs",
+        "both shots land, the lower throw goes farther"
+      ],
+      "truth": "True",
+      "narrative": "versus",
+      "universe": "E",
+      "role": "viral",
+      "series": "everyday-physics",
+      "question": "What angle should you throw at to go farthest?",
+      "answer": "Lower than 45 degrees, because you can throw faster at a lower angle.",
+      "wrong_guess": "Forty-five degrees, like the textbook.",
+      "takeaway": "For a heavy throw, aim a bit lower and push for speed.",
+      "shot2": "Top shot putters release at around 37 to 38 degrees.",
+      "truth_note": "Lenz & Rappl (arXiv 1007.3689): the simplest model gives 45 degrees, top athletes cluster around 37-38. Linthorne 2001 (J. Sports Sci. 19:359-372): release speed falls as release angle rises, and the optimum differs per athlete. Say 'around'; applies to shot put, not every sport.",
+      "sources": [
+        "https://arxiv.org/pdf/1007.3689",
+        "https://sponet.de/sponet/Record/4005730?lng=en"
+      ],
+      "code_shots": "trajectory x2, angle_arc, dimension",
+      "score": 9,
+      "why": "Overturns a rule people learned at school, like the penny video; best fit for the flight-path graphics."
+    },
+    {
+      "title": "Why a Hammer and Feather Fall Together",
+      "hook": "On the Moon, a feather falls exactly as fast as a hammer.",
+      "twist": "The feather was never slow. Our air was just in the way.",
+      "visual": [
+        "hammer and feather released side by side on the Moon",
+        "split screen: the same drop in air, feather drifting",
+        "air particles pushing up on the feather, then removed"
+      ],
+      "truth": "True",
+      "narrative": "versus",
+      "universe": "E",
+      "role": "viral",
+      "series": "everyday-physics",
+      "question": "Do heavier things fall faster?",
+      "answer": "No. Without air, everything falls at the same rate.",
+      "wrong_guess": "The hammer lands first because it is heavier.",
+      "takeaway": "Drop a book and a sheet of paper, then put the paper on top of the book and drop them again.",
+      "shot2": "In 1971, Apollo 15 commander David Scott dropped both at once, live on camera.",
+      "truth_note": "NASA/NSSDC: Scott dropped a geologic hammer and a feather at the end of the last Apollo 15 moonwalk; they hit together. NSSDC flags the reported 0.03 kg feather mass as probably a typo, so do not show a feather mass.",
+      "sources": [
+        "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html",
+        "https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/"
+      ],
+      "code_shots": "two trajectories, dimension for drop height, moon/earth split",
+      "score": 8,
+      "why": "Falling objects are the channel's strongest theme (penny 1,323 views, raindrops 1,220)."
+    },
+    {
+      "title": "How Long to Form a Habit? Not 21 Days",
+      "hook": "The twenty-one-day habit rule is a myth, and it makes people quit too early.",
+      "twist": "Missing one day did not ruin the habit.",
+      "visual": [
+        "calendar snaps at day 21, then keeps going to 66",
+        "curve climbs and flattens as the action gets automatic",
+        "one missed day leaves the curve almost unchanged"
+      ],
+      "truth": "True",
+      "narrative": "myth_fact",
+      "universe": "B",
+      "role": "search",
+      "search_phrase": "how long does it take to form a habit",
+      "series": "body-myths",
+      "question": "How long does it really take to form a habit?",
+      "answer": "About 66 days on average, with a huge range between people.",
+      "wrong_guess": "Twenty-one days.",
+      "takeaway": "Tie your workout to something you already do daily, and don't quit over one missed day.",
+      "shot2": "In a study of 96 people, the average was 66 days.",
+      "truth_note": "Lally et al. 2010 (Eur. J. Soc. Psychol.): 96 volunteers, 84 days; average 66 days to peak automaticity, range 18 to a predicted 254. About half had not reached habit level by day 84, so say 'about' and 'on average'.",
+      "sources": [
+        "https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit",
+        "https://bps.org.uk/research-digest/how-form-habit"
+      ],
+      "code_shots": "calendar counter, growth curve, name_chip for fastest/slowest",
+      "score": 9,
+      "why": "Goes out on New Year's Day, when people start resolutions.",
+      "search_seen": true,
+      "search_match": "how long does it take to form a habit"
+    },
+    {
+      "title": "How Do QR Codes Work When They're Damaged?",
+      "hook": "You can wreck part of this QR code and it still scans.",
+      "twist": "The code carries spare data, so your phone can calculate the missing pieces.",
+      "visual": [
+        "a phone scans a QR code with a hole in it",
+        "code splits into message blocks and spare blocks",
+        "missing blocks refill one by one, then the scan succeeds"
+      ],
+      "truth": "True",
+      "narrative": "mystery",
+      "universe": "D",
+      "role": "search",
+      "search_phrase": "how do qr codes work",
+      "series": "behind-the-screen",
+      "question": "How can a torn QR code still scan?",
+      "answer": "Built-in error correction rebuilds the missing data.",
+      "wrong_guess": "The phone guesses the link or looks it up online.",
+      "takeaway": "Printing one with a logo? Pick the highest error correction level and test the scan.",
+      "shot2": "At the highest setting, up to about 30 percent of the code's data can be rebuilt.",
+      "truth_note": "Level H restores roughly 30% of codewords (Reed-Solomon). It is a ceiling, not a guarantee: losing the corner finder squares can stop the scan. Any on-screen code must decode to nothing or to the channel.",
+      "sources": [
+        "https://qr.deloitte.com/help/en/article/qr-code-error-correction",
+        "https://docs.rs/crate/qrcode-rs/0.2.1/source/src/ec.rs"
+      ],
+      "code_shots": "giant 3D QR tiles, accent for spare blocks, dimension for 30%",
+      "score": 8,
+      "why": "Proven search phrase; behind-the-screen has the best median watch time (58%).",
+      "search_seen": true,
+      "search_match": "how do qr codes work"
+    },
+    {
+      "title": "Running Downhill: Why Your Legs Hurt Days Later",
+      "hook": "Running downhill feels easier, but it can leave your legs more sore than the climb.",
+      "twist": "One downhill run helps protect you from the next one.",
+      "visual": [
+        "runner floats downhill, breathing easy",
+        "thigh muscle lengthens while it brakes each landing",
+        "day counter: soreness rises, then a smaller second wave"
+      ],
+      "truth": "True",
+      "narrative": "timeline",
+      "universe": "A",
+      "role": "search",
+      "search_phrase": "how to run downhill",
+      "series": "inside-your-run",
+      "question": "Why does the easy part of a run hurt the most later?",
+      "answer": "Your thighs brake every step while being stretched, which causes more muscle damage.",
+      "wrong_guess": "Lactic acid from the climb.",
+      "takeaway": "Start with a short, gentle downhill a couple of weeks before a hilly race.",
+      "shot2": "Each landing makes your front thigh act as a brake while it is being stretched.",
+      "truth_note": "Downhill running is the standard eccentric muscle-damage model. The repeated bout effect is best supported for soreness and blood markers, mixed for strength and running economy, so claim only 'less sore'. Find a sourced number for shot 2 at the facts stage.",
+      "sources": [
+        "https://www.mdpi.com/2075-4663/12/6/169",
+        "https://link.springer.com/10.1038/s41598-020-76008-2"
+      ],
+      "code_shots": "side-view mannequin on slope, muscle highlight, angle_arc at the knee",
+      "score": 8,
+      "why": "Inside-your-run brings views (median 755); real search demand for running downhill.",
+      "search_seen": true,
+      "search_match": "how to run downhill trails"
+    },
+    {
+      "title": "Beginner Gains: Why You Get Stronger Before Bigger",
+      "hook": "In your first weeks of lifting, most of your new strength isn't new muscle.",
+      "twist": "The first thing you trained was your nervous system.",
+      "visual": [
+        "same arm, heavier dumbbell, muscle size unchanged",
+        "nerve signal lights up more muscle fibers",
+        "two curves: nerve gains first, muscle growth takes over"
+      ],
+      "truth": "True",
+      "narrative": "two_explanations",
+      "universe": "B",
+      "role": "search",
+      "search_phrase": "what are beginner gains",
+      "series": "body-myths",
+      "question": "Why do beginners get stronger so fast?",
+      "answer": "Their nervous system learns to use the muscle they already have.",
+      "wrong_guess": "They are building muscle that quickly.",
+      "takeaway": "Don't quit because the mirror hasn't changed. Track the weight on the bar.",
+      "shot2": "In an eight-week study, nerves explained most of the early strength gain.",
+      "truth_note": "Moritani & deVries 1979: 8 weeks, 15 people; neural factors dominated early, hypertrophy later. The exact week of the crossover was not confirmed, so do not state one.",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/453338/",
+        "https://pubmed.ncbi.nlm.nih.gov/17241104/"
+      ],
+      "code_shots": "mannequin curl, nerve trail, two-curve chart, label_chip",
+      "score": 9,
+      "why": "First gym Monday of the year; lifting holds viewers best (Last 5 Reps: 92%).",
+      "search_seen": true,
+      "search_match": "what are beginner gains"
+    },
+    {
+      "title": "Skydivers Fall Faster Head First",
+      "hook": "Point your head at the ground and you fall almost twice as fast.",
+      "twist": "Your speed isn't set by gravity. It's set by your shape.",
+      "visual": [
+        "a belly-down skydiver with a speed readout",
+        "the same person tucking head-down and accelerating",
+        "air drag arrows shrinking"
+      ],
+      "truth": "True",
+      "narrative": "versus",
+      "universe": "E",
+      "role": "search",
+      "search_phrase": "how fast do skydivers fall",
+      "series": "everyday-physics",
+      "truth_note": "Belly-to-earth vs head-down terminal speeds — verify numbers before production.",
+      "sources": [],
+      "code_shots": "speed counters, drag arrows",
+      "score": 7,
+      "why": "Searchable, visual, one variable changes everything.",
+      "search_seen": false,
+      "search_match": null,
+      "question": "Can a skydiver fall faster without extra weight?",
+      "answer": "Yes. Diving head first cuts air drag.",
+      "wrong_guess": "Everyone falls at the same speed.",
+      "reserve": true
+    },
+    {
+      "title": "Why Your Stomach Drops on a Roller Coaster",
+      "hook": "That stomach-drop feeling is your organs floating for a split second.",
+      "twist": "You don't feel falling. You feel the floor stop pushing.",
+      "visual": [
+        "a rider cresting a hill, organs lifting slightly",
+        "the seat pushing less as the car drops",
+        "a scale reading near zero"
+      ],
+      "truth": "True",
+      "narrative": "escalation",
+      "universe": "A",
+      "role": "viral",
+      "search_phrase": "",
+      "series": "body-myths",
+      "truth_note": "Reduced normal force / apparent weightlessness — verify physiology wording before production.",
+      "sources": [],
+      "code_shots": "x-ray rider with organs, weight readout",
+      "score": 6.5,
+      "why": "Body lane with a physics core; universal sensation.",
+      "question": "Why does your stomach drop on a roller coaster?",
+      "answer": "Your organs briefly lose the support they normally feel.",
+      "wrong_guess": "Your stomach is moving up into your chest.",
+      "reserve": true
+    },
+    {
+      "title": "How Much Water a Marathoner Sweats",
+      "hook": "A marathoner can sweat out more than a liter of water every single hour.",
+      "twist": "Elite winners often cross the line lighter by almost a tenth of their body weight, and still win.",
+      "visual": [
+        "bucket filling under a running figure",
+        "liters counter climbing hour by hour",
+        "scale dropping at the finish"
+      ],
+      "truth": "True",
+      "truth_note": "Typical endurance-runner sweat rates ~1–1.5 L/h, range under 0.5 to over 2.5 L/h; one summary reports elite winners ~8.8% lighter at the finish.",
+      "sources": [
+        "https://runnersconnect.net/sweat-rate/",
+        "https://sciencedaily.com/releases/2007/04/070421202623.htm"
+      ],
+      "code_shots": "counter liters, bottle/beaker filling, scale",
+      "score": 7,
+      "why": "Huge relatable quantities visualised as buckets of water.",
+      "question": "How much water does a marathoner sweat out?",
+      "answer": "It varies a lot, often liters over one race.",
+      "wrong_guess": "About one bottle.",
+      "reserve": true
+    }
+  ]
+}
