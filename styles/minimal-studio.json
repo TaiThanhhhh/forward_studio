@@ -1,0 +1,220 @@
+{
+  "name": "Minimal Studio (Clean Dark Studio)",
+  "description": "PHẦN M1 — look tối giản: một vật/người mẫu đất sét mờ giữa sân khấu nền than, quầng ấm mềm sau lưng, sàn tối tan dần có nét chủ đề mảnh; khoảng trống dành cho số liệu và nhãn. Chỉ lấy NGUYÊN LÝ (tập trung một vật, số liệu gắn vào không gian); màu, chữ, nhân vật là của kênh forward.",
+  "source": {
+    "repo": "studio — engine three.js (LOOK3D.minimal_studio + minimal_studio.js + dataviz.js)",
+    "url": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "from": "engines/three/main.js → LOOK3D.minimal_studio · engines/three/minimal_studio.js · engines/three/dataviz.js",
+    "how": "toàn bộ bằng code theo PHẦN M"
+  },
+  "code_only": true,
+  "direction": "minimal_studio",
+  "vo": {
+    "edge_rate_delta": -8,
+    "target_wps": 2.55,
+    "speed_min": 0.84,
+    "line_gap_min_ms": 380,
+    "beat_transition_pause_ms": 540,
+    "pre_payoff_pause_ms": 680,
+    "pad_all_lines": true
+  },
+  "black_min": 0.0,
+  "max_void": 0.93,
+  "hero_min": 0.03,
+  "qa_black_pic_th": 0.995,
+  "voice_persona": "người kể chuyện điềm tĩnh, tò mò, sắc nét",
+  "thumbnail": "một vật hoặc người mẫu ngà nổi trên nền than có quầng ấm, một đường quỹ đạo hoặc con số màu nhấn",
+  "font": "Inter-Bold.otf",
+  "size": 92,
+  "uppercase": true,
+  "fill": "#F2F4F8",
+  "stroke": 0,
+  "stroke_color": "#15171B",
+  "shadow": {
+    "offset": [
+      0,
+      4
+    ],
+    "color": "#000000"
+  },
+  "intro": "fade",
+  "intro_frames": 6,
+  "boil": {
+    "px": 0,
+    "every": 2
+  },
+  "number_fill": "#F2A33A",
+  "sfx_role": {
+    "size_mult": 1.2,
+    "rotate": 0,
+    "fill": "#F2A33A"
+  },
+  "tags": [
+    "science",
+    "physics",
+    "body",
+    "sport",
+    "mechanism",
+    "numbers",
+    "everyday"
+  ],
+  "voice_tags": [
+    "calm",
+    "curious",
+    "storyteller"
+  ],
+  "palette": {
+    "ink": "#F2F1EC",
+    "a": "#F2A33A",
+    "b": "#9FB4FF",
+    "c": "#E9E4D8",
+    "bg": "#17191E"
+  },
+  "pacing": {
+    "fps": "full",
+    "easing": "mượt, có quán tính",
+    "bounce": false,
+    "camera": "một cú máy mượt mỗi shot; trên cao cho đội hình, ngang tầm cho quỹ đạo",
+    "cut_rule": "một câu một ý một vật; phần còn lại của khung để trống có chủ đích"
+  },
+  "marks": {
+    "arrow": "mũi tên mảnh màu nhấn",
+    "circle": "vòng sáng mảnh dưới chân vật",
+    "label": "nhãn viên gắn vào điểm 3D"
+  },
+  "transitions": [
+    "cut",
+    "match",
+    "fade",
+    "morph_cut"
+  ],
+  "sfx_pack": {
+    "pop": "tick",
+    "hit": "thud",
+    "whoosh": "whoosh",
+    "tick": "tick",
+    "ding": "ting"
+  },
+  "music": {
+    "mood": "soft minimal pulse, warm low pad",
+    "bpm": 88
+  },
+  "world": {
+    "_doc": "Nền than (không đen tuyền), đất sét mờ, không nét mực, bóng tiếp xúc mềm, bloom rất nhẹ chỉ cho vệt/vòng.",
+    "look3d": "minimal_studio",
+    "bg": "#17191E",
+    "fog": "#17191E",
+    "fog_exp": 0.006,
+    "shadows": true,
+    "ink": {
+      "px": 0,
+      "color": "#17191E",
+      "rim": "#F2F1EC",
+      "rim_px": 0,
+      "crease": 0
+    },
+    "grade": {
+      "sat": 1.0,
+      "vig": 0.1,
+      "temp": 0.0
+    },
+    "colors": {
+      "white": "#F2F1EC",
+      "ivory": "#E9E4D8",
+      "grey": "#8B919C",
+      "water": "#9FB4FF",
+      "accent": "#F2A33A",
+      "accent_hi": "#F2A33A",
+      "accent_glow": "#F2A33A",
+      "danger": "#FF7A66",
+      "mean_a": "#9FB4FF",
+      "mean_b": "#FF7A66",
+      "group_1": "#E9E4D8",
+      "group_2": "#8B919C",
+      "iron": "#3A3E46",
+      "metal": "#A9ADB5",
+      "glass_line": "#DCDFE5",
+      "chalk": "#E6E5E0",
+      "board": "#23262C",
+      "label": "#F2F1EC",
+      "dial": "#F2F1EC",
+      "orange": "#F2A33A",
+      "wall": "#23262C",
+      "ink_text": "#F2F1EC",
+      "heat_glow": "#FF7A66"
+    },
+    "lights": {
+      "hemi": 0.55,
+      "hemi_sky": "#D9DCE3",
+      "hemi_ground": "#2A2520",
+      "key": 0.9,
+      "key_color": "#FFF6EA",
+      "key_dir": [
+        0.5,
+        1.1,
+        0.8
+      ],
+      "rim": 0.35,
+      "rim_color": "#F2F1EC",
+      "rim_dir": [
+        -0.6,
+        0.5,
+        -1.0
+      ]
+    }
+  },
+  "cast_palette": {
+    "body": "#E9E4D8",
+    "shade": "#8B919C",
+    "ink": "#17191E",
+    "rim": "#F2F1EC",
+    "accent": "#F2A33A",
+    "strap": "#3A3E46"
+  },
+  "html": {
+    "look": "flat",
+    "font": "Inter-Bold.otf",
+    "palette": {
+      "bg": "#17191E",
+      "ink": "#F2F1EC",
+      "a": "#F2A33A",
+      "b": "#9FB4FF",
+      "c": "#E9E4D8"
+    },
+    "roles": {
+      "hot": "a",
+      "cold": "b",
+      "accent": "a"
+    },
+    "type": {
+      "weight": 700,
+      "upper": false
+    },
+    "motion": {
+      "ease": "smooth",
+      "enter": "pop",
+      "step": 1,
+      "creep": 0.045,
+      "reframe": 0.0,
+      "sway": 0.2,
+      "stagger": 3
+    },
+    "spine": {
+      "dots": false,
+      "dots_alpha": 0
+    },
+    "post": {
+      "grain": 0.0,
+      "vignette": 0.1
+    }
+  },
+  "code_engine": "three",
+  "asset_looks": [
+    "pbr"
+  ],
+  "asset_looks_flat": [
+    "lowpoly"
+  ],
+  "captions": "minimal_key"
+}

@@ -49,7 +49,7 @@ void main(){
   gl_FragColor = vec4(mix(b.rgb * vLit + sp + uEmissive, uFogCol, vFog), b.a);
 }`;
 
-export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode, lodB; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode, lodB; uniform vec3 inkCol, rimCol; uniform float aoK, aoR, tanV; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l + lodB).rgb; float k = 1./(l-1.5);
@@ -70,6 +70,15 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
     }
     return e;
   }
+  // M1: bóng khe (AO) theo không gian máy — 24 mẫu xoắn ốc cố định, tất định
+  vec3 vpos(vec2 uv, float d){ return vec3((uv*2.-1.)*vec2(tanV*res.x/res.y, tanV)*d, -d); }
+  float aoAt(vec2 uv){
+    vec4 c = texture2D(nd, uv); if (c.a <= 0. || dot(c.rgb,c.rgb) < .01) return 1.;
+    vec3 n = normalize(c.rgb*2.-1.), p = vpos(uv, c.a); float o = 0.; float rp = aoR/(2.*tanV*c.a);
+    for (int i=0;i<24;i++){ float k = (float(i)+.5)/24., a = float(i)*2.39996; vec2 q = uv + vec2(cos(a)*res.y/res.x, sin(a))*rp*sqrt(k);
+      float d = texture2D(nd, q).a; if (d <= 0.) continue; vec3 v = vpos(q, d) - p; float l = length(v);
+      o += max(dot(n, v)/(l+1e-4) - .12, 0.) * smoothstep(1., .35, l/aoR); }
+    return 1. - clamp(o/24.*2.4, 0., 1.)*aoK; }
   float rimAt(vec2 uv, float r){                      // viền sáng NGOÀI vật (kiểu sticker như clip Flow)
     if (r < .5) return 0.; vec4 c = texture2D(nd, uv); if (c.a > 0.) return 0.;
     float h = 0.;
@@ -79,6 +88,7 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
   }
   void main(){
     vec3 c = texture2D(col, vUv).rgb;
+    if (aoK > 0.) c *= aoAt(vUv);
     if (bloom > 0.) c += glowAt(vUv)*bloom*2.5;
     if (tm > .5) c = aces(c);
     float e = px > .05 ? edgeAt(vUv, px) : 0.;

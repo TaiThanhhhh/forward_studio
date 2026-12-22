@@ -14,6 +14,23 @@
       "chapter_pill": true,
       "detail_set": true,
       "camera_momentum": true
+    },
+    "minimal-studio": {
+      "_doc": "PHẦN M — transition_plus tắt vì story_film chỉ cho cut/match/fade; look tối giản cần cắt êm (D-037).",
+      "art_direction": true,
+      "voice_chain": true,
+      "unified_grade": true,
+      "supersample_text": true,
+      "camera_momentum": true,
+      "motion_director": false,
+      "frame_fill": false,
+      "chapter_title": true,
+      "story_film": true,
+      "transition_plus": false,
+      "detail_scenes": false,
+      "detail_set": false,
+      "line_illustration": false,
+      "place_layers": false
     }
   }
 }

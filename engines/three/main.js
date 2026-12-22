@@ -2,6 +2,7 @@
 // normal/depth, DOF, grade, flash) sang SÂN KHẤU ĐEN: không sky/hills, nền #000, fog đen, màu ink + viền rim theo
 // style (styles/*.json → world), palette lấy từ style. Cảnh (engines/three/scenes/*.js) là hàm thuần theo frame.
 // Hợp đồng với vidlib/coderender.py: ?job=<url job.json> → window.ready, window.renderFrame(f), window.meta.
+import { chipBoxes, screenColor } from './dataviz.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import * as MO from '../../lib/motion/motion.js';
 import * as P from './paint.js';
@@ -114,6 +115,10 @@ const LOOK3D = {
   // PHẦN T1 (D-033) — "detail_dark" (mặc định dark mode) & "detail_bright" (biến thể sáng): set dày chi tiết + nét mực phân lớp
   detail_dark: { mat: 'physical', rough: 0.66, metal: 0.08, env: 0.78, env_kind: 'night', tm: 1, exposure: 1.08,
     ink_px: 2.2, ink_dark_mode: 1, bloom: 0.22, bloom_th: 0.76, grain: 0.014, fog_exp: 0.018, post: { smaa: true } },
+  // PHẦN M1 — "minimal_studio": đất sét mờ, không nét mực, AO mềm, bloom chỉ chạm vệt/vòng sáng; sân khấu ở minimal_studio.js
+  minimal_studio: { mat: 'standard', rough: 0.88, metal: 0, env: 0.42, env_kind: 'studio', tm: 1, exposure: 1.0, ink_px: 0, blob: 0.5,
+    ao: 0.85, ao_r: 0.16, bloom: 0, grain: 0, fog_exp: 0.006, light_rig: 'minimal_studio', studio: true, studio_body: true,
+    post: { smaa: true, bloom: { intensity: 0.22, threshold: 0.86, radius: 0.5 } } },
   detail_bright: { mat: 'physical', rough: 0.62, metal: 0.04, env: 1.08, env_kind: 'studio', tm: 1, exposure: 1.12,
     ink_px: 2.2, ink_dark_mode: 0, bloom: 0.14, bloom_th: 0.86, grain: 0.010, fog_exp: 0.012, post: { smaa: true } },
 };
@@ -416,6 +421,7 @@ const inkU = {
   grainRes: { value: new THREE.Vector2(W, H) }, grainQ: { value: 0 },   // retro: hạt theo lưới pixel thấp (grainQ = 1)
   lodB: { value: Math.log2(SS) },        // siêu mẫu: bloom đọc đúng mức mip như khi không siêu mẫu
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
+  aoK: { value: LK.ao ?? 0 }, aoR: { value: LK.ao_r ?? 0.15 }, tanV: { value: 0.35 },   // M1: bóng khe mềm từ pass normal/depth
   inkDarkMode: { value: LK.ink_dark_mode ? 1 : 0 }, // PHẦN T1: dark mode → nét set tối hơn bề mặt 1 bậc, nhân vật nét đậm + rim sáng
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
@@ -786,6 +792,8 @@ const renderOnce = (f, st0 = null) => {
     _applyFrameFill(st, c);
     _applyCapSafe(c);
   }
+  if (S.onCamera) S.onCamera(camera);
+  inkU.tanV.value = Math.tan((camera.fov || 38) * Math.PI / 360);
   const focus = new THREE.Vector3(...(st.shadowAt || c.look));
   const kd = st.keyDir || L.key_dir || [-0.5, 1.0, 0.8], rd = st.rimDir || L.rim_dir || [0.3, 0.6, -1.0];
   key.position.copy(focus).add(new THREE.Vector3(...kd).normalize().multiplyScalar(20)); key.target.position.copy(focus);
@@ -833,7 +841,7 @@ const renderOnce = (f, st0 = null) => {
     GU.uKeyCol.value.copy(key.color).multiplyScalar(key.intensity); GU.uRimCol.value.copy(rim.color).multiplyScalar(rim.intensity);
     GU.uSky.value.copy(hemi.color).multiplyScalar(hemi.intensity * amb); GU.uGround.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity * amb);
   }
-  const bgCol = C(st.bgColor || ST.bg || '#000000');
+  const bgCol = LK.studio ? screenColor(ctx, st.bgColor || ST.bg) : C(st.bgColor || ST.bg || '#000000');   // M1: nền than đúng mã sau ACES
   if (RETRO) {
     const hid = [];
     if (RETRO.textHd) scene.traverse((o) => { if (o.isMesh && o.visible && isText(o)) { hid.push(o); o.visible = false; } });
@@ -861,7 +869,7 @@ const renderOnce = (f, st0 = null) => {
   inkU.seamX.value = st.twin && st.twin.x > 0 && st.twin.x < 1 && st.twin.line !== false ? st.twin.x : -1;
   const D = ANIMATIC ? { focus: 5, cinf: 0 } : (st.dof || { focus: 5, cinf: 0 });
   // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF, plate) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
-  if (PLATE_PASS || inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
+  if (PLATE_PASS || inkU.aoK.value > 0.01 || inkU.px.value > 0.05 || inkU.rimPx.value >= 0.5 || (D.cinf ?? 0) >= 0.5 || window.DEBUG_E) {
     const fog = scene.fog; scene.fog = null; const sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = false;
     swapForNd(true); renderer.setRenderTarget(rtNd); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); swapForNd(false);
     scene.fog = fog; renderer.shadowMap.enabled = sm; renderer.shadowMap.autoUpdate = true;
@@ -991,7 +999,8 @@ if (JOB.story_film || (JOB.params && JOB.params.story_film)) {
       const n = projectBoxNDC(box, camera, THREE);
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
       out.push({ f, box: [cl((n.minX + 1) / 2 * W, 0, W), cl((1 - n.maxY) / 2 * H, 0, H),
-        cl((n.maxX + 1) / 2 * W, 0, W), cl((1 - n.minY) / 2 * H, 0, H)].map((v) => Math.round(v)) });
+        cl((n.maxX + 1) / 2 * W, 0, W), cl((1 - n.minY) / 2 * H, 0, H)].map((v) => Math.round(v)),
+        ...(LK.studio ? { labels: chipBoxes(ctx, scene, camera, W, H) } : {}) });
     }
     return out;
   };
@@ -1004,7 +1013,9 @@ if (FF_STABLE.on) {
   const sm = FF_STABLE.samples.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
   FF_STABLE.k = sm.length ? sm[Math.floor(sm.length / 2)] : null;
 }
-if (FF_STABLE.on && typeof window.subjectBoxes === 'function') {
+// M1: look tối giản có máy khai `look` + `dist` → giữ đúng bố cục đã khai (khoảng trống là chủ ý), không tự lùi máy
+const FRAME_LOCK = LK.studio && JOB.params && JOB.params.camera && JOB.params.camera.dist !== undefined;
+if (FF_STABLE.on && !FRAME_LOCK && typeof window.subjectBoxes === 'function') {
   const nF = Math.max(1, Number(JOB.frames) || 1), TOP_FREE = 480, BOT_FREE = 1238, FLOOR_PX = 1880, K_MAX = 2.2;
   for (let it = 0; it < 10; it++) {
     const bx = window.subjectBoxes(Math.max(1, Math.floor(nF / 6)));

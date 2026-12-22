@@ -8,7 +8,8 @@ export function buildSet({ isLocSpec, ctx, P, SO, isDataPreset, isUnknownManifes
   useInsideBackdrop, PLACE_LAYERS, IS_INSIDE_SHOT, BASE, BODY_BRIGHT, OUTDOOR_DAY_SETS }) {
   // ---- bối cảnh black/track/stadium/diorama/meadow/tabletop/street: tự vừa vùng đặt prop (đo theo keyframe, chưa tính vật lý)
   let SET = null;
-  if (isLocSpec) SET = buildLocation(ctx, P.location_spec, SO, { buildInsideBackdrop, cinemaBuilders: CIN.SET_BUILDERS });
+  if (ctx.look3d && ctx.look3d.studio) SET = null;                   // PHẦN M1: sân khấu tối giản tự dựng sàn, không bối cảnh
+  else if (isLocSpec) SET = buildLocation(ctx, P.location_spec, SO, { buildInsideBackdrop, cinemaBuilders: CIN.SET_BUILDERS });
   else if (isDataPreset || isUnknownManifestSet) SET = buildLocation(ctx, P.set, SO, { buildInsideBackdrop, cinemaBuilders: CIN.SET_BUILDERS });
   else if (isCinSet) SET = CIN.SET_BUILDERS[P.set](ctx, SO);
   else if (PROPS.setScene && ['black', 'track', 'stadium', 'diorama', 'meadow', 'tabletop', 'street', 'gym', 'bedroom'].includes(P.set)) {

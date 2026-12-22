@@ -14,6 +14,7 @@ export const LIGHT_RIG_NAMES = [
   'silhouette',
   'detail_dark',
   'detail_bright',
+  'minimal_studio',
 ];
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -120,6 +121,20 @@ export const LIGHT_RIGS = {
     fogExp: 0.012,
     fogColor: '#CFD8E4',
     exposure: 1.10,
+    volumetric: false,
+  },
+  // PHẦN M1: một đèn chính lớn, mềm; đèn phụ thấp để khối vẫn tròn; rim trắng rất nhẹ; độ phơi sáng cố định mọi shot
+  minimal_studio: {
+    ratio: '4:1',
+    key: { color: '#FFF4E6', intensity: 6.0, pos: [0.62, 1.2, 0.78], shadow: true, angle: 52, penumbra: 0.95 },
+    fill: { color: '#CBD3E2', intensity: 1.25, pos: [-0.95, 0.4, 0.8] },
+    rimA: { color: '#FFF1DE', intensity: 2.6, pos: [-0.7, 0.75, -0.9], orbitDeg: 0 },
+    rimB: { color: '#D5DBE8', intensity: 1.4, pos: [0.85, 0.5, -0.8], orbitDeg: 0 },
+    hemi: { sky: '#C9CEDA', ground: '#2B2723', intensity: 0.5 },
+    env: 0.5,
+    fogExp: 0.006,
+    fogColor: '#17191E',
+    exposure: 1.0,
     volumetric: false,
   },
 };

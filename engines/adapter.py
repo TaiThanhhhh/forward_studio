@@ -469,12 +469,23 @@ class ThreeEngine(BrowserEngine):
             **({"materials3d_living": materials3d_living()}
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
             **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
+            **(_minimal_job_fields(style_tokens(spec.style, "world")) if spec.scene == "stage" else {}),
             **_blur_job_fields(spec.params),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_pathtrace_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
+
+
+def _minimal_job_fields(world):
+    """PHẦN M: số liệu sân khấu tối giản (quầng, sàn, sơ đồ sàn, vùng đặt nhãn) — chỉ nhúng khi look 3D là minimal_studio."""
+    look = (world or {}).get("look3d")
+    if (look.get("kind") if isinstance(look, dict) else look) != "minimal_studio":
+        return {}
+    cfg = _load_config_json("minimal_studio.json")
+    out = {"minimal": {k: cfg[k] for k in ("halo", "floor", "floor_themes", "traffic") if k in cfg}}
+    return {**out, **({"label_zone": cfg["label_zone"]} if cfg.get("label_zone") else {})}
 
 
 def _reveal_job_fields(params):

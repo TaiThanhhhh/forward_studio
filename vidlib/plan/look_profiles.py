@@ -16,7 +16,7 @@ def profiles():
 
 def flags_for(style):
     """Bộ cờ của một look (id style); không có → {}."""
-    return dict(profiles().get(str(style or "")) or {})
+    return {k: v for k, v in (profiles().get(str(style or "")) or {}).items() if not k.startswith("_")}
 
 
 def with_auto_style(raw, sb, style, normalize):
