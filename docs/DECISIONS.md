@@ -394,3 +394,13 @@ Sửa một shot chỉ làm lại shot đó. Cờ `shot_cache` trong `brand/moti
 7. **QA** soi chữ trên hình chỉ cho shot bẩn; các kiểm của cả video vẫn chạy trên bản nối.
 8. Bản nối và bản ghép cả video dùng chung một bộ vẽ (`composer.py`): khung trước khi nén giống hệt nhau. File cuối có thể
    lệch rất nhỏ (MSE < 0,3 trên thang 0–255) vì x264 nhiều luồng không tất định tuyệt đối.
+
+## D-037 · Look tuỳ chọn `minimal-studio`: một vật chính, số thật trong không gian (2026-12-23)
+Theo PHẦN M của master prompt vòng 12. **Look mặc định của kênh vẫn là `detail-dark`**; chỉ đổi khi chủ kênh đã xem hai video mẫu và đồng ý.
+
+1. **Chỉ học nguyên lý** (nền than, quầng sáng ấm, vật mờ như đất nặn, một điểm nhìn): không dùng tên, logo, lời, nhân vật, bố cục hay bảng màu của kênh khác. Màu nhấn vẫn là `#F2A33A`, `#9FB4FF`.
+2. **Bật bằng style, không sửa look cũ:** mọi khác biệt nằm ở `styles/minimal-studio.json`, profile `minimal-studio` trong `config/look_profiles.json` và `config/minimal_studio.json`.
+3. **Số trên hình phải có nguồn:** đường bay vẽ từ công thức ném xiên, làn xe từ mô hình tốc độ tối ưu; linter chặn khi `v0`, góc, độ cao, nhãn hay mốc không có trong `claims`/lời đọc, hoặc mốc lệch với đường đã vẽ.
+4. **Luật màu** (`config/color_rules.json`): một màu nhấn + hai màu so sánh; mạch màu theo cảm xúc chỉ được chỉnh quầng sáng.
+5. **QA theo look:** `vidlib/qa/checks/minimal.py` kiểm nền rối, thiếu quầng, nhiều màu, nhãn đè vật; các kiểm cũ về lấp khung và nơi chốn nới theo style, look khác giữ nguyên ngưỡng.
+6. **Chưa làm:** chuyển động mocap CC0 (cần chủ kênh duyệt nguồn và giấy phép trước khi tải).
