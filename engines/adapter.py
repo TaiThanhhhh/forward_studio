@@ -42,6 +42,7 @@ class ShotSpec:
     index: list | None = None  # [thứ tự shot, tổng số shot] — look dùng cho số mục "03 / 07"
     spine: dict | None = None  # engine html "một cú máy liền": {L, prev, next} (vidlib/spine.py)
     vo: str | None = None  # lời đọc của shot (dùng cho visual_fix_a chọn vật chính theo lời đọc)
+    supersample: float = 0  # Z4: vẽ to N lần rồi thu nhỏ (three/html); 0 = tắt, không ghi vào job
 
 
 @dataclass
@@ -321,6 +322,8 @@ def save_job(spec, job):
     from vidlib.common import save_json  # noqa: PLC0415
 
     os.makedirs(spec.work, exist_ok=True)
+    if spec.supersample and spec.engine in ("three", "html"):     # chỉ có trong job khi bật → job_hash cũ không đổi
+        job["supersample"] = float(spec.supersample)
     p = os.path.join(spec.work, "job.json")
     save_json(p, job)
     return p

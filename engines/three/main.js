@@ -36,9 +36,11 @@ await Promise.all((JOB.fonts || []).map(async (f) => {
 try { const lf = new FontFace('LabelMono', 'url(/assets/fonts/RobotoMono-Variable.ttf)'); await lf.load(); document.fonts.add(lf); } catch (e) { /* thiếu font → dùng font style */ }
 window.stage = 'gl';
 const canvas = document.getElementById('c');
-canvas.width = W; canvas.height = H;
+// Z4 siêu mẫu: bộ đệm to SS lần, còn `res` của mọi shader vẫn là W×H nên cỡ nét mực/DOF tính theo khung xuất không đổi
+const SS = Math.max(1, Number(JOB.supersample) || 1), RW = Math.round(W * SS), RH = Math.round(H * SS);
+canvas.width = RW; canvas.height = RH;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
-renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
 renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = ST.shadows !== false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -445,9 +447,9 @@ function drawActors(list) {
 // ---------- render targets & post ----------
 // retro: ảnh màu đầy đủ chỉ nhận ảnh phóng + chữ (nhiều lượt vẽ) → không MSAA (three huỷ nội dung bộ đệm MSAA sau mỗi lượt)
 const RETRO_ON = (LK.res_div || 1) > 1 || Boolean(LK.color_bits);
-const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: RETRO_ON ? 0 : 4, type: THREE.HalfFloatType });
-const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-const rtInk = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
+const rtColor = new THREE.WebGLRenderTarget(RW, RH, { samples: RETRO_ON ? 0 : 4, type: THREE.HalfFloatType });
+const rtNd = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+const rtInk = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (m) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, m)); return s; };
 const INK = ST.ink || {};
@@ -459,6 +461,7 @@ const inkU = {
   tm: { value: LK.tm ? 1 : 0 }, expo: { value: LK.exposure ?? 1 }, bloom: { value: LK.bloom ?? 0 },
   bloomTh: { value: LK.bloom_th ?? 0.6 }, grain: { value: LK.grain ?? 0 }, seed: { value: 0 },
   grainRes: { value: new THREE.Vector2(W, H) }, grainQ: { value: 0 },   // retro: hạt theo lưới pixel thấp (grainQ = 1)
+  lodB: { value: Math.log2(SS) },        // siêu mẫu: bloom đọc đúng mức mip như khi không siêu mẫu
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
   inkDarkMode: { value: LK.ink_dark_mode ? 1 : 0 }, // PHẦN T1: dark mode → nét set tối hơn bề mặt 1 bậc, nhân vật nét đậm + rim sáng
 };
@@ -476,10 +479,10 @@ if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip c�
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode; uniform vec3 inkCol, rimCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode, lodB; uniform vec3 inkCol, rimCol; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
-    for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l).rgb; float k = 1./(l-1.5);
+    for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l + lodB).rgb; float k = 1./(l-1.5);
       b += max(s - vec3(bloomTh), 0.)*k; w += k; }
     return b/w; }
   float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + seed*1.618) * 43758.5453); }
@@ -629,7 +632,7 @@ if (POST) {
   if (POST.ca) fx.push(new PP.ChromaticAberrationEffect({ offset: new THREE.Vector2(POST.ca, POST.ca * 0.6),
     radialModulation: true, modulationOffset: 0.3 }));
   if (fx.length) PPC.addPass(new PP.EffectPass(camera, ...fx));
-  PPC.setSize(W, H, false);
+  PPC.setSize(RW, RH, false);
 }
 
 const swapForNd = (on) => {
@@ -1001,7 +1004,7 @@ const renderOnce = (f, st0 = null) => {
       compCtx.drawImage(back, 0, 0);
     }
     const src = POST2D ? POST2D.apply(canvas) : canvas;
-    compCtx.drawImage(src, 0, 0);
+    compCtx.drawImage(src, 0, 0, W, H);
     if (OVERLAY2D) {
       const front = OVERLAY2D.draw(f, JOB.frames, S.objectOf || (() => null), camera, THREE, 'front');
       compCtx.drawImage(front, 0, 0);
@@ -1154,7 +1157,7 @@ window.renderFrame = (f) => {
   for (let k = 0; k < n; k++) {
     renderOnce(f - 0.25 + (0.5 * (k + 0.5)) / n);
     blurCtx.globalAlpha = 1 / (k + 1);                          // trung bình chạy: acc = acc·k/(k+1) + mới/(k+1)
-    blurCtx.drawImage(baseOut, 0, 0);
+    blurCtx.drawImage(baseOut, 0, 0, W, H);
   }
   blurCtx.globalAlpha = 1;
   window.outCanvas = blurCanvas;
@@ -1211,6 +1214,15 @@ if (JOB.pathtrace) {
     window.outCanvas = ptCanvas;
     stamp();
     return true;
+  };
+}
+if (SS > 1) {                                          // xuất khung đúng cỡ 1080×1920
+  const base = window.renderFrame, out = document.createElement('canvas'), o2 = out.getContext('2d');
+  out.width = W; out.height = H; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';
+  window.renderFrame = (f) => {
+    const r = base(f);
+    if (window.outCanvas === canvas) { o2.drawImage(canvas, 0, 0, W, H); window.outCanvas = out; }
+    return r;
   };
 }
 // Vòng 28 (WP-2): pass mặt nạ màu phẳng cho vật hero (dùng bởi vidlib/lightcheck.py để đo độ sáng viền rim chính xác)

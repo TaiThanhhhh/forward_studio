@@ -1,5 +1,7 @@
 """PHẦN Z4 — Độ nét chữ và nét mảnh (`supersample_text`):
 - Shot có chữ trong cảnh, đường mảnh (sơ đồ, nét đứt, lưới) hoặc là shot hook: render 1.5× rồi thu nhỏ Lanczos.
+- `codeshot.job_for` ghi `supersample` vào job; engine three/html vẽ canvas gốc to hơn rồi thu nhỏ ngay trong trang
+  (hộp chữ, camera, cỡ nét vẫn theo toạ độ 1080×1920 nên bố cục không đổi).
 - Tuân `render_budget` (F2): vượt ngân sách tự tắt siêu mẫu cho shot không phải hook.
 - QA VÀNG `edge_alias`: đo răng cưa trên nét chữ / nét mảnh ở khung mẫu.
 """

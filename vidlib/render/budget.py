@@ -58,6 +58,9 @@ class Budget:
     def apply(self, job):
         """Sửa job dict theo các bậc đã hạ (không bậc nào → không đổi gì). Trả danh sách khoá đã đổi."""
         changed = []
+        if self.applied and job.get("supersample") and job.get("shot") != "C01":   # Z4: vượt trần → chỉ giữ cho hook
+            job.pop("supersample")
+            changed.append("supersample")
         if "pathtrace_off" in self.applied and job.get("pathtrace"):
             for k in ("pathtrace", "pathtrace_module", "pathtrace_denoise", "pathtrace_tiles"):
                 job.pop(k, None)

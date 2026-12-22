@@ -163,6 +163,8 @@ def render_with_mask(job_path, frame=0, out_dir=None):
 
     rgb_im = Image.open(io.BytesIO(base64.b64decode(rgb_b64))).convert("RGB")
     mask_im = Image.open(io.BytesIO(base64.b64decode(mask_b64))).convert("L") if mask_b64 else None
+    if mask_im is not None and mask_im.size != rgb_im.size:       # Z4 siêu mẫu: mặt nạ lấy từ canvas gốc to hơn
+        mask_im = mask_im.resize(rgb_im.size, Image.Resampling.LANCZOS)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
         rgb_im.save(os.path.join(out_dir, f"f{frame:04d}_beauty.jpg"), quality=94)

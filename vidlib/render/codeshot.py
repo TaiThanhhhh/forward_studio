@@ -368,6 +368,12 @@ def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word
             side: {"n": spine[side]["n"], "tile": spine[side]["tile"]} for side in ("prev", "next") if spine.get(side)}
     spec = spec_for(proj, sb, shot, n_frames, style, spine=spine if eng in SPINE_ENGINES else None,
                     vo=vo, seg=seg, word_events=word_events)
+    from . import supersample  # noqa: PLC0415
+    if supersample.enabled(sb):
+        ids = [s["id"] for s in (sb or {}).get("shots", [])]
+        idx = ids.index(shot["id"]) if shot["id"] in ids else -1
+        if supersample.should_supersample({**shot, "code": {**(shot.get("code") or {}), "params": spec.params}}, idx):
+            spec.supersample = float(supersample.cfg().get("scale_factor", 1.5))
     return adapter.get(spec.engine).job(spec)
 
 

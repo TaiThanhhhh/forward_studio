@@ -182,3 +182,76 @@ def plan_jl_cuts(shots, fps=30):
                 "reason": "location_change" if is_loc_change else "match_cut",
             })
     return out
+
+
+OUTDOOR_PLACES = ("street", "road", "track", "park", "field", "beach", "mountain", "trail", "sky", "outdoor")
+
+
+def shell_of(shot):
+    """Vỏ không gian âm của shot: `params.shell` / inside_view, hoặc suy từ set/backdrop."""
+    p = ((shot or {}).get("code") or {}).get("params") or {}
+    if p.get("inside_view"):
+        return "inside_body"
+    if p.get("shell"):
+        return str(p["shell"]).lower()
+    bd = p.get("backdrop")
+    kind = bd.get("kind") if isinstance(bd, dict) else bd
+    place = str(kind or p.get("set") or (shot or {}).get("location") or "").lower()
+    if place in ("street", "road"):
+        return "street"
+    return "space" if place == "space" else "outdoor" if place in OUTDOOR_PLACES else "interior"
+
+
+def x_of(shot):
+    """Vị trí ngang của vật chính, [-1, 1]: diễn viên 2D đầu tiên (x 0..1) hoặc prop 3D đầu tiên (mét, ±2 m = mép khung)."""
+    from ..plan.transitions import _primary_prop_pos  # noqa: PLC0415
+
+    acts = (((shot or {}).get("code") or {}).get("params") or {}).get("actors") or []
+    if acts and isinstance(acts[0], dict) and isinstance(acts[0].get("x"), (int, float)):
+        return max(-1.0, min(1.0, float(acts[0]["x"]) * 2 - 1))
+    pos = _primary_prop_pos(shot or {})
+    return max(-1.0, min(1.0, pos[0] / 2.0)) if pos else 0.0
+
+
+class Space:
+    """Đặt từng SFX vào không gian của shot đang chiếu và sinh room tone theo nơi chốn (có J-cut). VO không bị đụng."""
+
+    def __init__(self, sb, tl, fps=30):
+        self.shots = {s["id"]: s for s in (sb or {}).get("shots") or [] if isinstance(s, dict) and s.get("id")}
+        self.segs = [(s["start_f"] / fps, (s["start_f"] + s["n"]) / fps, s["sid"]) for s in tl.get("segments") or []]
+        self.jcuts = plan_jl_cuts((sb or {}).get("shots") or [], fps=fps)
+
+    def shot_at(self, t):
+        for a, b, sid in self.segs:
+            if a - 1e-6 <= t < b:
+                return self.shots.get(sid)
+        return None
+
+    def place(self, audio, t, sr):
+        sh = self.shot_at(t)
+        if sh is None:
+            return audio
+        shell = shell_of(sh)
+        taps = ((cfg().get("shells") or {}).get(shell) or {}).get("reverb_ms") or []
+        tail = np.zeros((int(max(taps or [0]) * sr / 1000), 2), np.float32)       # chừa chỗ cho đuôi vang
+        return apply_shell_reverb(np.concatenate([pan_stereo(audio, x_of(sh)), tail]), sr, shell)
+
+    def room_tone(self, n, sr):
+        """Lớp nền rất nhỏ theo nơi chốn; J-cut: nền của nơi mới vào sớm vài frame, nối bằng crossfade 40 ms."""
+        out = np.zeros((n, 2), np.float32)
+        lead = {j["to_shot"]: j["lead_sec"] for j in self.jcuts}
+        fade = int(0.04 * sr)
+        starts = [max(0.0, a - lead.get(sid, 0.0)) for a, _b, sid in self.segs]
+        for i, (_a, b, sid) in enumerate(self.segs):
+            i0 = int(starts[i] * sr)
+            i1 = min(n, int((starts[i + 1] if i + 1 < len(starts) else b) * sr) + fade)
+            if i1 - i0 <= 2 * fade:
+                continue
+            tone = generate_room_tone((i1 - i0) / sr, sr, shell_of(self.shots.get(sid)), seed=42 + i)[: i1 - i0]
+            tone[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)[:, None]
+            tone[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)[:, None]
+            out[i0:i0 + len(tone)] += tone
+        return out
+
+    def summary(self):
+        return {"shells": {sid: shell_of(self.shots.get(sid)) for _a, _b, sid in self.segs}, "j_cuts": len(self.jcuts)}

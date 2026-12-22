@@ -27,8 +27,27 @@ await Promise.all((JOB.fonts || []).map(async (f) => {
 }));
 window.stage = 'canvas';
 const canvas = document.getElementById('c');
-canvas.width = W; canvas.height = H;
+// Z4 siêu mẫu: chỉ canvas gốc to SS lần; set/getTransform, bóng và filter được bọc để mọi code vẽ vẫn dùng toạ độ 1080×1920
+const SS = (JOB.look || {}).look === 'gallery' ? 1 : Math.max(1, Number(JOB.supersample) || 1);   // gallery đọc lại pixel canvas
+canvas.width = Math.round(W * SS); canvas.height = Math.round(H * SS);
 let g = canvas.getContext('2d', { willReadFrequently: false });
+if (SS > 1) superScale(g, SS);
+function superScale(x, k) {
+  const proto = CanvasRenderingContext2D.prototype, set = proto.setTransform, get = proto.getTransform;
+  x.setTransform = (a = 1, b = 0, c = 0, d = 1, e = 0, f = 0) => {
+    const m = typeof a === 'object' ? a : { a, b, c, d, e, f };
+    set.call(x, m.a * k, m.b * k, m.c * k, m.d * k, m.e * k, m.f * k);
+  };
+  x.getTransform = () => { const m = get.call(x); return new DOMMatrix([m.a / k, m.b / k, m.c / k, m.d / k, m.e / k, m.f / k]); };
+  for (const p of ['shadowBlur', 'shadowOffsetX', 'shadowOffsetY']) {
+    const d = Object.getOwnPropertyDescriptor(proto, p);
+    Object.defineProperty(x, p, { get() { return d.get.call(x) / k; }, set(v) { d.set.call(x, v * k); } });
+  }
+  const fd = Object.getOwnPropertyDescriptor(proto, 'filter');
+  Object.defineProperty(x, 'filter', { get() { return fd.get.call(x); },
+    set(v) { fd.set.call(x, String(v).replace(/([\d.]+)px/g, (_, n) => `${n * k}px`)); } });
+  x.setTransform();
+}
 /** vòng 22: vẽ vào canvas phụ (bút/look y hệt) — đổi tạm ngữ cảnh toàn cục rồi trả lại; dùng để vẽ sẵn lớp nền tĩnh. */
 function offscreen(w, h, fn) {
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h));
@@ -988,6 +1007,11 @@ window.renderFrame = (f0) => {
   if (STORY_HUD) drawStoryHud(c);
   post(c);
 };
+if (SS > 1) {                                          // xuất khung đúng cỡ 1080×1920
+  const base = window.renderFrame, out = document.createElement('canvas'), o2 = out.getContext('2d');
+  out.width = W; out.height = H; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';
+  window.renderFrame = (f) => { const r = base(f); o2.drawImage(canvas, 0, 0, W, H); window.outCanvas = out; return r; };
+}
 window.textBoxes = () => boxes.map((b) => {         // + texture phẳng trắng/trong suốt của chữ để OCR không phụ thuộc hiệu ứng
   const c = document.createElement('canvas'), x = c.getContext('2d');
   x.font = b.font; const px = parseFloat(b.font.match(/(\d+)px/)[1]);

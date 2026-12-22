@@ -352,6 +352,8 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                                 *encode.video_args("master", FPS), "-r", str(FPS), *encode.mux_args(), tmp],
                                stdin=subprocess.PIPE)
     kinds, samples, stills = {}, [], []
+    from . import grade_lut  # noqa: PLC0415
+    grade_on = grade_lut.enabled(sb)                        # Z3: storyboard > profile của look > motion_system
     prev_clean, first_frame, first_rendered, loop_aligned = None, None, None, None
     from .. import facts  # noqa: PLC0415
     cite = facts.CiteChip(sb)
@@ -443,8 +445,7 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                 if stills_at and fa in stills_at:
                     stills.append((stills_at[fa], fa, img.copy()))
                 # PHẦN Z3: Áp LUT 3D chung của kênh + dither chống banding cho cả three/html/remotion khi unified_grade bật
-                if sb.get("unified_grade"):
-                    from . import grade_lut  # noqa: PLC0415
+                if grade_on:
                     is_day = bool(sb.get("film_day_look") or seg.get("segment_look") == "film_day")
                     g_mode = "film_day" if is_day else "night_stage"
                     img = grade_lut.apply_lut_image(img, mode=g_mode, dither=True, seed=fa)
