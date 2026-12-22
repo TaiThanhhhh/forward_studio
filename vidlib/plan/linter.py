@@ -405,6 +405,8 @@ def lint(sb, proj=None):
     from . import story_film, story_lint  # noqa: PLC0415  (vòng 2 tuần 27: phim ngắn liền mạch)
     if story_film.enabled(sb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
         out += story_lint.lint(sb)
+    from . import color_rules, dataviz_facts  # noqa: PLC0415  (PHẦN M3/M5: số và màu của lớp số liệu 3D)
+    out += color_rules.lint(sb) + dataviz_facts.lint(sb)
     return out
 
 

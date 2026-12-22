@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw
 
 from ..common import ROOT, load_json
 from ..qa.types import Check
+from . import color_rules
 
 CFG_PATH = os.path.join(ROOT, "config", "art_direction.json")
 
@@ -73,6 +74,7 @@ def plan_color_script(sb, apply_to_shots=True):
     qarc = sb.get("question_arc") or {}
     total = max(1, len(shots))
     plan = []
+    halo = color_rules.rules().get("halo_by_phase") if color_rules.applies(sb) else None      # M5: chỉ quầng đổi theo mạch
 
     for idx, sh in enumerate(shots):
         sid = str(sh.get("id") or f"C{idx + 1:02d}")
@@ -93,6 +95,8 @@ def plan_color_script(sb, apply_to_shots=True):
             "rim_mult": float(pdef.get("rim_mult", 1.0)),
             "grade": dict(pdef.get("grade") or {}),
         }
+        if halo:
+            entry.update(light_tint=None, rim_mult=1.0, grade={}, **(halo.get(phase) or halo.get("context") or {}))
         plan.append(entry)
         if apply_to_shots:
             sh["color_plan"] = entry

@@ -1,0 +1,24 @@
+{
+  "_doc": "PHẦN M5 — luật màu cố định toàn kênh cho look minimal-studio (vidlib/plan/color_rules.py kiểm lúc soạn, vidlib/qa/checks/minimal.py kiểm lúc QA). Một video: tối đa 1 màu nhấn cho vật chính + 2 màu ý nghĩa + màu nhóm; phần còn lại trắng/xám. Color script (H2) chỉ được đổi độ sáng/độ ấm của quầng nền.",
+  "looks": ["minimal-studio"],
+  "accent": {"token": "accent", "hex": "#F2A33A", "means": "vật/ý chính đang nói tới, câu trả lời"},
+  "meaning": {
+    "mean_a": {"hex": "#9FB4FF", "means": "điều ta tưởng, sách giáo khoa, mốc so sánh"},
+    "mean_b": {"hex": "#FF7A66", "means": "vấn đề, chỗ sai, phanh, nguy hiểm"}
+  },
+  "groups": {
+    "group_1": {"hex": "#E9E4D8", "means": "nhóm mặc định (ngà)"},
+    "group_2": {"hex": "#8B919C", "means": "nhóm thứ hai (xám)"}
+  },
+  "neutral_tokens": ["white", "grey", "iron", "metal", "chalk", "board", "label", "dial", "wall", "glass_line", "ink_text", "ivory", "group_1", "group_2"],
+  "aliases": {"accent_hi": "accent", "accent_glow": "accent", "orange": "accent", "danger": "mean_b", "water": "mean_a"},
+  "neutral_chroma_max": 22,
+  "max_accent": 1,
+  "max_meaning": 2,
+  "halo_by_phase": {
+    "_doc": "Mạch màu H2 trong look tối giản CHỈ chỉnh quầng: halo = độ sáng, halo_warm = độ ấm 0..1. Đèn, sàn, vật giữ nguyên.",
+    "hook": {"halo": 1.05, "halo_warm": 0.7}, "context": {"halo": 0.9, "halo_warm": 0.55}, "myth": {"halo": 0.85, "halo_warm": 0.4},
+    "evidence": {"halo": 0.95, "halo_warm": 0.5}, "escalate": {"halo": 0.9, "halo_warm": 0.6}, "mechanism": {"halo": 0.95, "halo_warm": 0.6},
+    "twist": {"halo": 0.8, "halo_warm": 0.35}, "answer": {"halo": 1.25, "halo_warm": 0.9}, "takeaway": {"halo": 1.1, "halo_warm": 0.8}
+  }
+}

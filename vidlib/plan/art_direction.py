@@ -9,7 +9,7 @@ import hashlib
 import os
 
 from ..common import ROOT, load_json
-from . import color_script, transitions
+from . import color_rules, color_script, transitions
 
 CFG_PATH = os.path.join(ROOT, "config", "art_direction.json")
 
@@ -28,6 +28,8 @@ def cfg():
 
 def assign_foreground_framing(sb):
     """H5: chọn ~1/4 số shot 3D ngoài đời (không phải hook/inside) quay qua vật tiền cảnh thật có mờ nhẹ."""
+    if color_rules.applies(sb):                      # PHẦN M1: look tối giản giữ khung trống, không chèn tiền cảnh
+        return []
     c = cfg()
     fg_cfg = c.get("foreground_framing") or {}
     atmo = c.get("atmosphere_by_shell") or {}
