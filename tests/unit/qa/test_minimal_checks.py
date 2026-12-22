@@ -89,7 +89,8 @@ class TitleAndMotionTest(unittest.TestCase):
 
     def test_calm_look_still_blocks_a_frozen_picture(self):
         calm = minimal.config()["calm_motion"]
-        flowing, frozen = {"rapid": 0.037, "still": 0.005, "median_diff": 1.61}, {"rapid": 0.02, "still": 0.2, "median_diff": 0.1}
+        flowing = {"rapid": 0.037, "still": 0.005, "median_diff": 1.61}
+        frozen = {"rapid": 0.02, "still": 0.2, "median_diff": 0.1}
         self.assertIsNone(motiongate.verdict(flowing, calm)[1])
         self.assertIs(motiongate.verdict(flowing)[1], False)                    # look khác: ngưỡng cũ
         self.assertIs(motiongate.verdict(frozen, calm)[1], False)
