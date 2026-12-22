@@ -590,7 +590,7 @@ def lint_idle_extra(sb):
                 cast.append((a.get("id") or a.get("icon"), act, keyed, {"id": a.get("id"), "draw": a.get("icon")}))
         for pr in _props(sh):
             if is_human(pr):
-                act = str(pr.get("action") or "idle").lower()
+                act = str(pr.get("action") or pr.get("pose") or "idle").lower()
                 cast.append((pr.get("id") or pr.get("type"), act, set(), pr))
         for who, act, keyed, tokpr in cast:
             if act not in FILLER_ACTIONS or (keyed - FILLER_ACTIONS):

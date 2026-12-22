@@ -6,12 +6,14 @@ import * as MODELS from '../../models.js';
 import { makeRecipeProp } from '../../recipe.js';
 import { makeBodyProp } from '../../anatomy.js';
 import { makeInvisibleFxProp } from '../stage_env.js';
+import { isDataviz, makeDataviz } from '../../dataviz.js';
+import { trafficRing } from '../../props/traffic.js';
 import { ICONS, iconFor } from '../../../html/icons.js';
 
 // Bảng `type` → hàm dựng prop, rồi dựng mọi prop của shot
 export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, fOf, realF }) {
   const mkMannequin = (defPose) => (p) => {
-    const m = PROPS.mannequin(ctx, { color: p.color || 'white', accent: p.accent || 'accent', pose: p.pose || defPose });
+    const m = PROPS.mannequin(ctx, { color: p.color || (ctx.look3d && ctx.look3d.studio_body ? 'group_1' : 'white'), accent: p.accent || 'accent', pose: p.pose || defPose });
     if (p.value !== undefined) m.setValue(p.value);
     if (p.hot !== undefined) m.setHot(p.hot);
     if (p.heat !== undefined && m.setHeat) m.setHeat(p.heat);
@@ -20,6 +22,7 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
     return {
       g: m.g,
       tick: (f) => m.update(f),
+      ...(m.bind ? { bind: m.bind } : {}), ...(m.slots ? { slots: m.slots } : {}),
       set: {
         pose: (v) => m.setPose(v),
         value: (v) => m.setValue(v),
@@ -183,6 +186,7 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
     dish: (p) => PROPS.HERO.dish(ctx, p),
     water_molecules: (p) => PROPS.HERO.water_molecules(ctx, p),
     retina_cones: (p) => PROPS.HERO.retina_cones(ctx, p),
+    traffic_ring: (p) => trafficRing(ctx, p),                              // PHẦN M8: xe chạy vòng tự sinh kẹt xe
   };
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });
@@ -192,6 +196,7 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
 
   const resolveMake = (p) => {
     if (mk[p.type]) return mk[p.type];
+    if (isDataviz(p.type)) return (q) => makeDataviz(ctx, q);                   // PHẦN M3/M4: lớp số liệu trong không gian
     if (MODELS.isModelType(p.type)) return (q) => MODELS.makeModel(ctx, q);   // "model:<tên>" (kho glTF, WP-A)
     if (p.parts && Array.isArray(p.parts)) return mk.parts;
     // B6 + X1: khi scene_manifest hoặc manifest_build có mặt, tắt hẳn đường tra tên mờ sang icon 2D ép nổi

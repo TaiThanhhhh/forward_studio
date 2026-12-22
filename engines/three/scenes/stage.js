@@ -119,6 +119,8 @@
 //   physics: {gravity -9.81 (moon -1.62, 0 = space), floor true, slowmo: [{u:[u0,u1], rate 0.25}], settle s, fx, sfx, kicks}
 //   After release a dynamic prop ignores its at/rot keys (value/hot/visible/scale keys still apply). Origins: box/cylinder/
 //   cone sit on y (bottom centre), ball/sphere/bowling are centred → a stack of 0.2 m boxes uses y = 0, 0.2, 0.4…
+// PHẦN M — look minimal-studio: `floor_theme`, `spotlight`, traffic_ring và lớp số liệu (trajectory, angle_arc, dimension,
+//   arrow_thin, aperture_ring, label_chip, name_chip, focus_ring, run_trail): cú pháp ở prompts/reference/three_stage.md.
 import * as CIN from '../cinema.js';
 import * as HYBRID from '../hybrid.js';
 import * as CR from '../creatures.js';
@@ -136,6 +138,8 @@ import { simulate } from '../physics.js';
 import { applyPropActions } from '../prop_actions.js';
 import { buildGreebleWall } from '../greeble.js';
 import { buildLightRig } from '../lightrigs.js';
+import { isDataviz, makeSpotlight } from '../dataviz.js';
+import { buildMinimalStudio } from '../minimal_studio.js';
 import { buildInsideBackdrop, estimatePropSizeM, isInsideShotSpec } from './stage/inside.js';
 import { buildActors } from './stage/actors.js';
 import { buildSet } from './stage/set.js';
@@ -361,6 +365,9 @@ export function build(ctx, params) {
     useInsideBackdrop, PLACE_LAYERS, IS_INSIDE_SHOT, BASE, BODY_BRIGHT, OUTDOOR_DAY_SETS });
   const { SET, brightBgColor, brightFogColor, brightDayLight } = _buildSet;
   let { placeFg } = _buildSet;
+  // PHẦN M1: look tối giản → sàn tan dần + quầng sau lưng vật chính, thay cho mọi bối cảnh
+  const STUDIO = ctx.look3d && ctx.look3d.studio ? buildMinimalStudio(ctx, P, BASE) : null;
+  const SPOT = makeSpotlight(ctx, P, items, fOf);
 
   // ---- bóng tròn dưới vật (blob — máy thời 90 không có shadow map): look retro90/psx bật sẵn, params.blob ghi đè
   const blobK = P.blob === false ? 0 : (typeof P.blob === 'number' ? P.blob : (ctx.look3d && ctx.look3d.blob) || 0);
@@ -369,7 +376,7 @@ export function build(ctx, params) {
   if (blobK > 0 && ctx.P && ctx.P.blob && typeof document !== 'undefined') {
     const bt = ctx.P.tex(ctx.P.blob(64));
     items.forEach((it) => {
-      if (!it.o.g || it.p.frame === false || it.p.blob === false) return;
+      if (!it.o.g || it.p.frame === false || it.p.blob === false || it.o.dataviz || it.o.noBlob) return;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: bt, transparent: true, depthWrite: false, opacity: blobK,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
       m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.castShadow = false; m.receiveShadow = false; m.userData.ndSkip = true;
@@ -488,8 +495,10 @@ export function build(ctx, params) {
   // Đặt nhãn, vector, thước theo vật neo (stage/overlay.js)
   const { placeLabel } = makeLabelPlacer({ byIdItem, posOf, valueAt, BASE, fallOf, FPS, TK, ctx, boxNoFx, _lb, _lv, P });
   const PRESENT = new Set(['reveal', 'opacity']);
+  const _vb = new THREE.Box3();
+  const boxOf = (it) => { if (!it.o.g) return null; it.o.g.updateMatrixWorld(true); boxNoFx(it.o.g, _vb); return _vb.isEmpty() ? null : _vb; };
   const apply = (f, env = {}) => {
-    const actors = [], byId = {}, labels = [];
+    const actors = [], byId = {}, labels = [], viz = [];
     items.forEach((it, i) => {
       const ps = pose(it, f);
       const tr = tracks[it.id];
@@ -545,6 +554,11 @@ export function build(ctx, params) {
           it.o.instMesh.setMatrixAt(k, _instDum.matrix);
         }
         it.o.instMesh.instanceMatrix.needsUpdate = true;
+        return;
+      }
+      if (it.o.dataviz) {                                  // PHẦN M3: lớp số liệu — đặt sau khi mọi vật vào tư thế
+        for (const [k, fn] of Object.entries(it.o.set || {})) { const v = valueAt(it.keys, k, f); if (v !== undefined) fn(v); }
+        if (ps.vis) viz.push(it);
         return;
       }
       if (it.o.place) {                                    // chữ ánh sáng: toạ độ thế giới tuyệt đối (neo theo vật)
@@ -607,6 +621,9 @@ export function build(ctx, params) {
       if (it.blob) placeBlob(it);
     });
     labels.forEach((it) => placeLabel(it, it.o, f, env));
+    if (SPOT) SPOT(f);
+    const vEnv = { cam: env.cam || { pos: [0, BASE + 1, 5], look: [0, BASE + 1, 0], fov: 38 }, BASE, fps: FPS, fOf, byId: byIdItem, posOf, boxOf };
+    viz.forEach((it) => it.o.update(f, vEnv));
     fxItems.forEach(({ fx, inst, f0, f1 }) => {
       if (f < f0 || f > f1) { inst.g.visible = false; return; }
       inst.g.visible = true;
@@ -655,7 +672,8 @@ export function build(ctx, params) {
   const flashes = P.flash.map((k) => ({ f: Math.round(realF(k)) - OFF, n: k.frames ?? 2 }))
     .concat(items.map((it) => fallOf(it)).filter((fc) => fc && fc.y0 - fc.floor > 0.2 && it_flash(fc)).map((fc) => ({ f: Math.round(SInv(fc.fLand)) - OFF, n: 2 })));
   const texts = P.props.filter((p) => p.type === 'sign' || p.type === 'text' || (p.type === 'card2d' && p.text))
-    .map((p) => p.text).concat((P.overlay2d || []).map((o) => o.text))
+    .map((p) => p.text).concat(P.props.filter((p) => isDataviz(p.type)).flatMap((p) => [p.text, ...(p.markers || []).map((m) => m.text)]))
+    .concat((P.overlay2d || []).map((o) => o.text))
     .concat(P.props.filter((p) => p.type === 'lightlabel').flatMap((p) => (p.lines || [p.text]).map((l) => (Array.isArray(l) ? l[0] : l))))
     .filter(Boolean);
   const inShot = (c) => c.f >= 0 && c.f <= N - 1;
@@ -703,6 +721,7 @@ export function build(ctx, params) {
   const SHELL_KEY = String(P.shell || (P.location_spec && P.location_spec.shell) || '').toLowerCase();
   const SHELL_ATMO = (AD_CFG && SHELL_KEY && AD_CFG.atmosphere_by_shell && AD_CFG.atmosphere_by_shell[SHELL_KEY]) || null;
   let effectiveRigSpec = P.light_rig || null;
+  if (!effectiveRigSpec && ctx.look3d && ctx.look3d.light_rig) effectiveRigSpec = ctx.look3d.light_rig;
   if (!effectiveRigSpec && (GREEBLE_RES || (ctx.look && (ctx.look.kind === 'detail_dark' || ctx.look.kind === 'detail_bright')))) {
     effectiveRigSpec = (ctx.look && ctx.look.kind === 'detail_bright') ? 'detail_bright' : 'detail_dark';
   }
@@ -824,6 +843,12 @@ export function build(ctx, params) {
       bodyBright: BODY_BRIGHT,
       bgColor: brightBgColor,
     },
+    onCamera: STUDIO ? (camera) => {                          // main.js gọi sau khi máy chốt chỗ: quầng bám vật chính
+      const it = (P.halo_of && byIdItem[P.halo_of]) || items.find((x) => x.o.g && !x.o.dataviz && !x.o.place && x.p.frame !== false && x.o.g.visible);
+      const b = it && boxOf(it), c = new THREE.Vector3(), z = new THREE.Vector3();
+      if (b) { b.getCenter(c); b.getSize(z); } else c.set(0, BASE + 0.8, 0);
+      STUDIO.onCamera(camera, c, b ? Math.max(z.x, z.y, z.z) / 2 : 0.8);
+    } : null,
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
     overlay2d: effectiveOverlay2D,
     texts,

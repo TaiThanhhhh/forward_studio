@@ -1,29 +1,35 @@
 // Người mẫu và bộ phận cơ thể — tách từ engines/three/props.js (PHẦN F2); props.js vẫn là cửa vào và re-export.
 import { ARM_3D } from './kit.js';
+import * as SB from './studio_body.js';
 
 /** Nhân vật 3D khớp nối thật (đứng trên mặt y=0, cao ~1.7m khi s=1), hỗ trợ pose động (idle/run/walk/squat/lift/curl/press/point/cheer/fall) + armL/armR + heat 0..1. */
 export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color = 'white', accent = 'accent', pose = 'idle', heat = 0 } = {}) {
   const { THREE } = ctx, g = ctx.group(parent, x, y, z);
+  const studio = Boolean(ctx.look3d && ctx.look3d.studio_body);   // PHẦN M2: thân mịn không mặt, cùng khung xương
   const root = ctx.group(g, 0, 0.88, 0); // hông tại y=0.88m
   const bodyM = ctx.toon(color), torsoM = ctx.toon(color), accM = ctx.toon(accent), darkM = ctx.toon('iron');
 
   // Hông + thân trên + đầu
-  ctx.add(new THREE.CylinderGeometry(0.14, 0.13, 0.14, 20), darkM, 0, 0, 0, root);
+  if (!studio) ctx.add(new THREE.CylinderGeometry(0.14, 0.13, 0.14, 20), darkM, 0, 0, 0, root);
   const torso = ctx.group(root, 0, 0.06, 0);
-  ctx.add(new THREE.CylinderGeometry(0.18, 0.14, 0.44, 24), torsoM, 0, 0.22, 0, torso);
-  ctx.add(new THREE.BoxGeometry(0.24, 0.09, 0.22), accM, 0, 0.3, 0.02, torso); // đai/sọc ngực accent
+  if (!studio) ctx.add(new THREE.CylinderGeometry(0.18, 0.14, 0.44, 24), torsoM, 0, 0.22, 0, torso);
+  if (!studio) ctx.add(new THREE.BoxGeometry(0.24, 0.09, 0.22), accM, 0, 0.3, 0.02, torso); // đai/sọc ngực accent
   const heatHex = (ctx.job && ctx.job.world && ctx.job.world.colors && ctx.job.world.colors.heat_glow) || '#E8523A';
   let heatGlow = null;
   const head = ctx.group(torso, 0, 0.5, 0);
+  if (studio) SB.studioTrunk(ctx, { root, torso, head, bodyM, torsoM });
+  else {
   ctx.add(new THREE.CylinderGeometry(0.055, 0.065, 0.09, 16), bodyM, 0, 0.03, 0, head);
   ctx.add(new THREE.SphereGeometry(0.155, 28, 20), bodyM, 0, 0.17, 0, head);
   // Kính bảo hộ / visor 3D
   ctx.add(new THREE.BoxGeometry(0.23, 0.075, 0.12), accM, 0, 0.18, 0.11, head);
   ctx.add(new THREE.BoxGeometry(0.25, 0.03, 0.22), darkM, 0, 0.18, 0.01, head);
+  }
 
   // Tay trái / phải (vai → khuỷu → bàn tay)
   const makeArm = (side) => {
-    const sh = ctx.group(torso, side * 0.22, 0.4, 0);
+    const sh = ctx.group(torso, side * (studio ? 0.185 : 0.22), studio ? 0.375 : 0.4, 0);
+    if (studio) { const el = ctx.group(sh, 0, -0.26, 0); SB.studioArm(ctx, { sh, el, side, bodyM }); return { sh, el, side }; }
     ctx.add(new THREE.SphereGeometry(0.056, 16, 12), bodyM, 0, 0, 0, sh);
     ctx.add(new THREE.CylinderGeometry(0.046, 0.04, 0.26, 16), bodyM, 0, -0.13, 0, sh);
     const el = ctx.group(sh, 0, -0.26, 0);
@@ -33,10 +39,16 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
     return { sh, el, side };
   };
   const armL = makeArm(-1), armR = makeArm(1);
+  const handSlot = (a) => { const h = new ctx.THREE.Object3D(); h.position.set(0, -0.33, 0.02); a.el.add(h); return h; };
+  const slots = { hand_l: handSlot(armL), hand_r: handSlot(armR), head };                     // cầm vật: attach {to, slot: 'hand_r'}
 
   // Chân trái / phải (hông → gối → bàn chân/giày)
   const makeLeg = (side) => {
-    const hip = ctx.group(root, side * 0.1, -0.04, 0);
+    const hip = ctx.group(root, side * (studio ? 0.085 : 0.1), -0.04, 0);
+    if (studio) {
+      const knee = ctx.group(hip, 0, -0.4, 0), foot = ctx.group(knee, 0, -0.39, 0.04);
+      SB.studioLeg(ctx, { hip, knee, foot, side, bodyM }); return { hip, knee, foot, side };
+    }
     ctx.add(new THREE.SphereGeometry(0.062, 16, 12), darkM, 0, 0, 0, hip);
     ctx.add(new THREE.CylinderGeometry(0.062, 0.05, 0.4, 16), bodyM, 0, -0.2, 0, hip);
     const knee = ctx.group(hip, 0, -0.4, 0);
@@ -63,8 +75,9 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
     return true;
   };
 
-  const update = (f = 0) => {
-    const p = curPose || 'idle', u = curVal || 0;
+  const J = { root, torso, head, armL, armR, legL, legR };
+  let poseKeys = null;                                    // M2: khoá đổi tư thế (bind) → chuyển mượt
+  const poseInto = (p, f, u) => {
     root.position.set(0, 0.88, 0); root.rotation.set(0, 0, 0);
     torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
     legL.hip.rotation.set(0, 0, 0); legL.knee.rotation.set(0, 0, 0);
@@ -72,7 +85,9 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
     armL.sh.rotation.set(0.06, 0, -0.08); armL.el.rotation.set(-0.15, 0, 0);
     armR.sh.rotation.set(0.06, 0, 0.08); armR.el.rotation.set(-0.15, 0, 0);
 
-    if (p === 'run' || p === 'sprint') {
+    if (studio && SB.STUDIO_POSES[p]) {
+      SB.STUDIO_POSES[p](J, u);
+    } else if (p === 'run' || p === 'sprint') {
       const ph = f * (p === 'sprint' ? 0.38 : 0.26) + u * Math.PI * 2;
       const s = Math.sin(ph), c = Math.cos(ph);
       root.position.y = 0.86 + Math.abs(s) * 0.08;
@@ -125,7 +140,12 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
       root.position.y = 0.88 + br * 0.012;
       head.rotation.z = Math.sin(f * 0.06) * 0.04;
     }
+  };
 
+  const update = (f = 0) => {
+    const u = curVal || 0;
+    if (poseKeys) SB.blendPoses(J, (p) => poseInto(p, f, u), poseKeys, f, 10);
+    else poseInto(curPose || 'idle', f, u);
     if (curArmL) applyArmPreset(armL, curArmL, f);
     if (curArmR) applyArmPreset(armR, curArmR, f);
     bodyM.color.copy(coldC).lerp(hotC, curHot);
@@ -147,6 +167,9 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
   return {
     g,
     update,
+    joints: J,
+    slots,
+    bind: studio ? (keys) => { const k = keys.filter((q) => q.pose !== undefined); poseKeys = k.length > 1 ? k : null; } : null,
     setPose: (v) => { curPose = v; },
     setValue: (v) => { curVal = v; },
     setHot: (v) => { curHot = Math.max(0, Math.min(1, Number(v) || 0)); },
