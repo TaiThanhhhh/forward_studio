@@ -265,6 +265,15 @@ def upgrade_tickle(sb: dict) -> None:
     if a03:
         a03[0]["view"] = "side"
 
+    # C02–C04 gần như đứng im > 1,5 s: tự cù thì máy tiến vào mặt; chị cù thì tay thọc ra vào; bàn tay thì xoay soi da
+    _animate(_shot(sb, "C02"), push=(0.0, 0.42))
+    _animate(_shot(sb, "C03"), push=(0.05, 0.4), keys=[
+        {"u": u, "x": x, "ease": "smooth"}
+        for u, x in ((0.0, 0.3), (0.2, 0.37), (0.4, 0.32), (0.6, 0.38), (0.8, 0.33), (1.0, 0.37))])
+    _animate(_shot(sb, "C04"), push=(0.0, 0.4), keys=[
+        {"u": 0.0, "rot": -8}, {"u": 0.35, "rot": 7, "ease": "smooth"},
+        {"u": 0.7, "rot": -5, "size": 1020, "ease": "smooth"}, {"u": 1.0, "rot": 3, "ease": "smooth"}])
+
     # C07: Match "Same touch, so what's different?"
     _rename_actor_id(_shot(sb, "C07"), 0, "touch_hand_different")
 
@@ -283,6 +292,14 @@ def upgrade_fingers(sb: dict) -> None:
     # C02 & C13: improve shot_match clarity
     _rename_actor_id(_shot(sb, "C02"), 0, "bath_fingertips_raisins")
     _rename_actor_id(_shot(sb, "C13"), 1, "bath_tub")
+    # C02, C08, C09 đứng im 3 s: bàn tay nhấc lên khỏi nước rồi nhăn dần; hai cảnh cắt ngón tay có máy tiến vào chỗ co lại
+    _animate(_shot(sb, "C02"), push=(0.0, 0.45), keys=[
+        {"u": 0.0, "p": 0, "y": 0.62, "rot": -6}, {"u": 0.3, "p": 0.1, "y": 0.42, "rot": 2, "ease": "out"},
+        {"u": 0.65, "p": 0.7, "rot": -3, "ease": "smooth"}, {"u": 0.95, "p": 1, "rot": 2, "ease": "smooth"}])
+    _animate(_shot(sb, "C08"), push=(0.0, 0.5))
+    _animate(_shot(sb, "C09"), push=(0.05, 0.55), keys=[
+        {"u": 0.05, "p": 0.55}, {"u": 0.4, "p": 0.85, "size": 1580, "ease": "smooth"},
+        {"u": 0.65, "size": 1480, "ease": "smooth"}, {"u": 0.95, "p": 1, "size": 1540, "ease": "smooth"}])
 
 
 def _upgrade_3d_common(sb: dict, *, inside_sids: set[str]) -> None:

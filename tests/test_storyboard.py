@@ -33,7 +33,7 @@ class Schema(unittest.TestCase):
         self.assertTrue(sb["flow"]["video_model"])
 
     def test_errors(self):
-        sb = storyboard.normalize({"topic": "t", "shots": [
+        sb = storyboard.normalize({"topic": "t", "style": "cinema3d-night", "shots": [       # look không bật chế độ phim
             {"id": "C01", "mode": "text_to_video", "refs": ["REF_X"], "start_frame": "a", "action": "b",
              "continues_from": "C02"},
             {"id": "C02", "beat": "climax", "transition_in": "dissolve", "start_frame": "a", "action": "b",
