@@ -21,7 +21,6 @@
   },
   "black_min": 0.0,
   "max_void": 0.25,
-  "qa_black_pic_th": 0.04,
   "voice_persona": "người kể chuyện sáng rõ, tò mò",
   "thumbnail": "nhân vật viền mực đậm màu cam/xanh nổi bật trên set tường kem/xám nhạt dày chi tiết",
   "font": "Inter-Bold.otf",

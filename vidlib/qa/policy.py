@@ -28,7 +28,8 @@ import re
 from ..common import PROJECTS, channel, load_json
 
 TEMPLATE_BEATS = {"title", "counter", "compare", "fact", "meter", "dossier", "xray_cutaway", "hero_stat", "callout",
-                  "drop", "process", "timeline", "graph", "scale", "split", "units", "zoomin", "outro"}
+                  "drop", "process", "timeline", "graph", "scale", "split", "units", "zoomin", "outro",
+                  "code_terminal", "chat_prompt", "fork", "ui_mock", "checklist", "geo_map"}
 SHOCK = re.compile(r"\b(kill(s|ed|ing)?|deadly|death|die(s|d)?|dying|destroy(s|ed)?|crush(es|ed)?|explode(s|d)?|"
                    r"toxic|poison(s|ed)?|horrif\w*|terrifying|disgusting|shocking|insane)\b", re.I)
 ADVICE = re.compile(r"\b(you (should|must|need to|have to)|always (take|eat|drink)|never (eat|drink|take|run)|"
@@ -49,6 +50,7 @@ HEALTH_WORDS = re.compile(r"\b(muscle|heart|blood|brain|sleep|caffeine|sore|inju
 def cfg():
     d = {"recent": 10, "repeat_warn": 0.25, "repeat_error": 0.4, "scene_sim": 0.6, "inner_max": 2,
          "hashtags_max": 15, "copy_sim": 0.8, "title_tags_window": 7, "title_tags_repeat": 3,
+         "series_window": 7, "series_repeat": 3,
          "health_disclaimer": "Educational content, not medical advice."}
     d.update({k: v for k, v in (channel().get("policy") or {}).items() if not k.startswith("_")})
     return d
@@ -156,6 +158,18 @@ def repetition(sb, slug=None, hist=None):
         if seen:
             rows.append({"sid": sh.get("id"), "key": k[1], "icons": sorted(k[2])[:6], "seen_in": seen[:4]})
     return {"rows": rows, "n": n, "ratio": round(len(rows) / max(1, n), 3)}
+
+
+def series_templates(sb, slug=None, hist=None):
+    """{khuôn: [video gần đây cũng dùng]} cho khuôn chữ/bảng (template beat + bố cục) xuất hiện ở ≥ `series_repeat` video
+    trong `series_window` video liền nhau, tính cả video này. Tỉ lệ `repetition` không thấy lỗi này vì mỗi video chỉ có
+    3–4 thẻ, nhưng người xem kênh thấy cùng một tấm thẻ ngày nào cũng ra. Outro là chữ ký của kênh nên không tính."""
+    c = cfg()
+    hist = history(slug) if hist is None else hist
+    past = [(s, {k[1] for k in map(frame_key, o.get("shots") or []) if k}) for s, o in hist[:max(0, c["series_window"] - 1)]]
+    mine = {k[1] for k in map(frame_key, sb.get("shots") or []) if k and k[0] == "template" and ":outro" not in k[1]}
+    seen = {key: [s for s, keys in past if key in keys] for key in sorted(mine)}
+    return {key: v for key, v in seen.items() if len(v) + 1 >= c["series_repeat"]}
 
 
 def inner_repeats(sb):
@@ -308,6 +322,10 @@ def lint(sb, slug=None, hist=None):
         out.append({"level": lvl, "code": "repeat",
                     "msg": f"{len(rep['rows'])}/{rep['n']} shot lặp khung của video gần đây "
                            f"({int(rep['ratio'] * 100)}%): {ex}"})
+    for k, vids in series_templates(sb, slug, hist).items():
+        out.append({"level": "error", "code": "series",
+                    "msg": f"khuôn {k} đã có ở {len(vids)} trong {c['series_window'] - 1} video gần đây "
+                           f"({', '.join(vids[:3])}) — kể bằng cảnh khác, đừng chèn cùng một loại thẻ vào mọi video"})
     for k, ids in inner_repeats(sb).items():
         out.append({"level": "warn", "code": "inner",
                     "msg": f"khung {k} dùng {len(ids)} lần trong video ({', '.join(ids)})"})

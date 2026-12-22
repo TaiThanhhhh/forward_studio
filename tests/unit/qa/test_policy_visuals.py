@@ -58,6 +58,18 @@ class TestPolicy(unittest.TestCase):
         iss = policy.lint(me, hist=hist)
         self.assertTrue(any(i["code"] == "repeat" and i["level"] == "error" for i in iss))
 
+    def test_same_card_in_many_recent_videos_is_an_error(self):
+        def video(*beats):
+            return {"shots": [{"id": f"C{i:02d}", "mode": "code", "code": {"engine": "html", "scene": b, "params": p}}
+                              for i, (b, p) in enumerate(beats)]}
+        card = ("checklist", {"items": [{"text": "a"}]})
+        hist = [("v1", video(card)), ("v2", video(("graph", {}))), ("v3", video(card)), ("v4", video(card))]
+        self.assertEqual(policy.series_templates(video(card, ("outro", {})), hist=hist), {"html:checklist:": ["v1", "v3", "v4"]})
+        self.assertEqual(policy.series_templates(video(card), hist=hist[:2]), {})          # 2 video có thì chưa phải khuôn
+        self.assertEqual(policy.series_templates(video(("scene", {})), hist=hist), {})
+        errs = [e for e in policy.lint(video(card), hist=hist) if e["code"] == "series"]
+        self.assertEqual([e["level"] for e in errs], ["error"])
+
     def test_persona_spam_kids_promise(self):
         sb = _sb(shots=[{"id": "C01", "vo": "As a doctor, you should take 400 mg every morning.", "mode": "code",
                          "code": {"engine": "html", "scene": "scene", "params": {}}}],

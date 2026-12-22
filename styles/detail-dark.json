@@ -20,7 +20,7 @@
     "pad_all_lines": true
   },
   "black_min": 0.0,
-  "max_void": 0.6,
+  "max_void": 0.35,
   "qa_black_pic_th": 0.995,
   "voice_persona": "người kể chuyện điềm tĩnh, tò mò, sắc nét",
   "thumbnail": "nhân vật viền mực đậm màu bão hoà nổi bật trước set module tối dày chi tiết, nguồn sáng thực tế và màn hình con số",
