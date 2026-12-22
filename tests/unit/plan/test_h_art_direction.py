@@ -1,5 +1,6 @@
 """Unit tests cho PHẦN H — Chỉ đạo hình ảnh kiểu studio (H1–H8, cờ art_direction)."""
 
+import json
 import os
 import tempfile
 import unittest
@@ -144,6 +145,14 @@ class TestPartHArtDirection(unittest.TestCase):
             self.assertTrue(chk_same.ok)
             chk_struct = style_drift.check_style_drift([dark_im], frames_dir=tmp, ignore_brightness=True)
             self.assertTrue(chk_struct.ok)
+            index = os.path.join(tmp, "index.json")
+            cases = ((False, "minimal-studio", []), (True, "minimal-studio", ["m"]), (True, "detail-dark", []))
+            for approved, look, want in cases:
+                with open(index, "w", encoding="utf-8") as fh:
+                    entry = {"id": "m", "file": "ref_bright.png", "look": "minimal-studio", "approved": approved}
+                    json.dump({"frames": [entry]}, fh)
+                got = [r["id"] for r in style_drift.load_style_frames(frames_dir=tmp, look=look) if "look" in r]
+                self.assertEqual(got, want)                  # khung chờ duyệt / của look khác không được làm chuẩn
 
         # H8: vòng chỉ đạo hình tối đa 2 vòng sửa lỗi bố cục + trục 180°
         state = {"n": 0}

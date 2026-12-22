@@ -1,4 +1,40 @@
 {
   "_doc": "PHẦN H7 — Chỉ mục khung mẫu phong cách đã duyệt của kênh @go-forwardd (dùng nội bộ cho style_drift QA, không đưa vào video/ảnh đăng).",
-  "frames": []
+  "frames": [
+    {
+      "id": "minimal_figure_angle",
+      "file": "minimal_studio/figure_angle.jpg",
+      "look": "minimal-studio",
+      "approved": false,
+      "from": "why-45-degrees-isnt-the-best-throwing-angle C09"
+    },
+    {
+      "id": "minimal_two_arcs",
+      "file": "minimal_studio/two_arcs.jpg",
+      "look": "minimal-studio",
+      "approved": false,
+      "from": "why-45-degrees-isnt-the-best-throwing-angle C07"
+    },
+    {
+      "id": "minimal_ruler_labels",
+      "file": "minimal_studio/ruler_labels.jpg",
+      "look": "minimal-studio",
+      "approved": false,
+      "from": "why-45-degrees-isnt-the-best-throwing-angle C08"
+    },
+    {
+      "id": "minimal_ring_top",
+      "file": "minimal_studio/ring_top.jpg",
+      "look": "minimal-studio",
+      "approved": false,
+      "from": "why-do-phantom-traffic-jams-happen C09"
+    },
+    {
+      "id": "minimal_car_ring_chip",
+      "file": "minimal_studio/car_ring_chip.jpg",
+      "look": "minimal-studio",
+      "approved": false,
+      "from": "why-do-phantom-traffic-jams-happen C06"
+    }
+  ]
 }

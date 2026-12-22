@@ -403,4 +403,7 @@ Theo PHẦN M của master prompt vòng 12. **Look mặc định của kênh v�
 3. **Số trên hình phải có nguồn:** đường bay vẽ từ công thức ném xiên, làn xe từ mô hình tốc độ tối ưu; linter chặn khi `v0`, góc, độ cao, nhãn hay mốc không có trong `claims`/lời đọc, hoặc mốc lệch với đường đã vẽ.
 4. **Luật màu** (`config/color_rules.json`): một màu nhấn + hai màu so sánh; mạch màu theo cảm xúc chỉ được chỉnh quầng sáng.
 5. **QA theo look:** `vidlib/qa/checks/minimal.py` kiểm nền rối, thiếu quầng, nhiều màu, nhãn đè vật; các kiểm cũ về lấp khung và nơi chốn nới theo style, look khác giữ nguyên ngưỡng.
-6. **Chưa làm:** chuyển động mocap CC0 (cần chủ kênh duyệt nguồn và giấy phép trước khi tải).
+6. **Chặn xuất bản:** nhãn đè vật chính (`label_over_subject`) và vật nằm dưới tiêu đề chương (`title_over_subject`) là lỗi đỏ, vì chủ kênh không đọc báo cáo QA.
+7. **Cổng chuyển động theo look:** `rapid` chủ yếu đếm cú cắt sáng/tối nên thấp trên nền than. Riêng look này, `rapid` dưới ngưỡng chỉ là cảnh báo khi hình chạy đều (`config/minimal_studio.json → qa.calm_motion`); đứng hình vẫn đỏ, look khác giữ ngưỡng cũ.
+8. **Khung mẫu:** `assets/style_frames/minimal_studio/` ghi `approved: false`; `style_drift` chỉ dùng làm chuẩn sau khi chủ kênh duyệt và đổi thành `true`.
+9. **Chưa làm:** chuyển động mocap CC0 (cần chủ kênh duyệt nguồn và giấy phép trước khi tải).

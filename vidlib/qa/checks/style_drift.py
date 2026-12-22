@@ -108,6 +108,8 @@ def load_style_frames(frames_dir=None, look=None, shell=None):
     for entry in idx.get("frames") or []:
         if not isinstance(entry, dict) or not entry.get("file"):
             continue
+        if entry.get("approved") is False:                   # khung đề xuất, chủ kênh chưa duyệt
+            continue
         p = entry["file"] if os.path.isabs(entry["file"]) else os.path.join(d, entry["file"])
         if not os.path.isfile(p):
             continue
