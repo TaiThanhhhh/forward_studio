@@ -107,6 +107,34 @@ def draw_chapter_pill_rgba(frame_rgba, text, frame_in_step=6, is_answer=False, l
     dr.text((tx, ty), lbl, font=font, fill=(242, 244, 248, fg_a))
     return Image.alpha_composite(frame_rgba.convert("RGBA"), overlay)
 
+def draw_chapter_title_rgba(frame_rgba, text, frame_in_step=6, layout_grid=None):
+    """PHẦN M6 — tiêu đề chương kiểu tối giản: chữ hoa đậm màu trắng ở mép trên, không nền, không biểu tượng."""
+    lbl = " ".join(str(text or "").strip().upper().split()[:5])
+    if not lbl:
+        return frame_rgba
+    w, h = frame_rgba.size
+    scale = h / 1920.0
+    e = _M.ease_out(max(0.0, min(1.0, float(frame_in_step) / 8.0)))
+    zone = (layout_grid or {}).get("chapter_title") if isinstance(layout_grid, dict) else None
+    cy = int(round((sum(zone[:2]) / 2 if zone else 300) * scale)) - int(round((1.0 - e) * 16 * scale))
+    path = os.path.join(ASSETS_DIR, "fonts", "Inter-Bold.otf")
+    size = int(round(62 * scale))
+    overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(overlay)
+    while True:
+        font = ImageFont.truetype(path, size) if os.path.exists(path) else ImageFont.load_default()
+        tb = dr.textbbox((0, 0), lbl, font=font)
+        if tb[2] - tb[0] <= w * 0.82 or size <= 20 or not os.path.exists(path):
+            break
+        size -= 2
+    x, y = (w - (tb[2] - tb[0])) // 2 - tb[0], cy - (tb[3] - tb[1]) // 2 - tb[1]
+    a = int(round(255 * e))
+    for dy, al in ((2, 0.45), (6, 0.25)):
+        dr.text((x, y + int(dy * scale)), lbl, font=font, fill=(0, 0, 0, int(a * al)))
+    dr.text((x, y), lbl, font=font, fill=(242, 241, 236, a))
+    return Image.alpha_composite(frame_rgba.convert("RGBA"), overlay)
+
+
 def _parse_hud_clock(val):
     """Đọc mốc đồng hồ ('MM:SS', 'HH:MM:SS' hoặc số giây) → (seconds, show_hours, is_clock_str) hoặc None."""
     if isinstance(val, (int, float)) and not isinstance(val, bool):
@@ -259,10 +287,12 @@ class ChapterPillLayer:
         self.sb = sb if isinstance(sb, dict) else {}
         hud = self.sb.get("story_hud") if isinstance(self.sb.get("story_hud"), dict) else {}
         self.hud = hud
+        style = str(hud.get("style") or "").lower()
+        self.title = style == "title" or (style == "pill" and bool(self.sb.get("chapter_title")))   # M6
         self.on = bool(
             str(hud.get("kind") or "").lower() == "chapter"
-            and str(hud.get("style") or "").lower() == "pill"
-            and _chapter_pill_enabled(self.sb)
+            and style in ("pill", "title")
+            and (self.title or _chapter_pill_enabled(self.sb))
         )
         self.fps = float(fps or 30)
         self.layout_grid = layout_grid
@@ -283,6 +313,10 @@ class ChapterPillLayer:
             return img
         fa = int(round(float(t_abs) * self.fps))
         fin = fa - self.starts.get(shot.get("id"), fa) if info.get("changed") else 6
+        if self.title:
+            out = draw_chapter_title_rgba(img, info["text"], frame_in_step=fin if info.get("changed") else 8,
+                                          layout_grid=self.layout_grid)
+            return out.convert(img.mode) if out.mode != img.mode else out
         out = draw_chapter_pill_rgba(img, info["text"], frame_in_step=fin, is_answer=info["is_answer"],
                                      layout_grid=self.layout_grid)
         return out.convert(img.mode) if out.mode != img.mode else out

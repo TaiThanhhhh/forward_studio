@@ -7,6 +7,8 @@ Preset (`PRESETS`):
   - capcut_pop    : chữ to đậm viền đen + bóng, từ đang đọc phóng nảy (spring 1.16×) và sáng vàng nổi bật
   - capcut_pill   : từ đang đọc nằm trong viên thuốc (pill) bo tròn màu accent + nảy nhẹ
   - capcut_box    : hộp đen bo tròn gọn kiểu ammedia9192 / CapCut banner, từ đang đọc đổi màu nhấn
+  - minimal_key   : PHẦN M6 (look minimal-studio) — chữ trắng cỡ vừa, không nền, không viền, chỉ MỘT từ khoá của cụm
+                    lên màu nhấn; cả cụm hiện cùng lúc, không nảy
   - vox_highlight : dải bút dạ quang vàng Vox (#F5D547) quẹt mượt dưới từ đang đọc
   - off           : tắt burn-in (chỉ xuất file .srt như cũ)
 
@@ -24,7 +26,8 @@ from .. import lang, textstyle
 from ..common import ASSETS_DIR, W, channel
 
 PRESETS = (
-    "studio_clean", "detail_pop", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "off",
+    "studio_clean", "detail_pop", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "minimal_key",
+    "off",
 )
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
 
@@ -189,6 +192,8 @@ class Layer:
         if self.preset == "punch_center":
             max_w, max_c = 2, 14
             self.chunks = build_chunks(vo, max_words=max_w, max_chars=max_c, min_words=1, slack=0)
+        elif self.preset == "minimal_key":
+            self.chunks = build_chunks(vo, max_words=4, max_chars=24, min_words=1, slack=0)
         elif self.preset == "detail_pop":
             # PHẦN T7: cụm 1–3 từ cho nền nhiều chi tiết (detail_dark & detail_bright)
             self.chunks = build_chunks(vo, max_words=3, max_chars=20, min_words=1, slack=0)
@@ -232,7 +237,7 @@ class Layer:
         band = (channel().get("safe_zone") or {}).get("caption_band") or [1150, 1450]
         if cfg.get("y") is not None:
             self.cy = int(cfg["y"])
-        elif self.preset == "studio_clean":
+        elif self.preset in ("studio_clean", "minimal_key"):
             self.cy = 1395
         else:
             self.cy = int(band[1] - 40)
@@ -247,6 +252,8 @@ class Layer:
                 else ("Inter-Bold.otf", "BeVietnamPro-SemiBold.ttf", "BeVietnamPro-Bold.ttf")
             )
             self.font_file = _pick_font(cands)
+        elif self.preset == "minimal_key":
+            self.font_file = _pick_font(("Inter-Bold.otf", "BeVietnamPro-Bold.ttf"))
         elif self.preset == "vox_highlight":
             self.font_file = "Caladea-Bold.ttf"
         else:
@@ -256,6 +263,8 @@ class Layer:
             self.base_px = int(cfg["size"])
         elif self.preset == "punch_center":
             self.base_px = 76
+        elif self.preset == "minimal_key":
+            self.base_px = 60
         elif self.preset == "studio_clean":
             self.base_px = 48
         elif self.preset == "capcut_box":
@@ -270,7 +279,7 @@ class Layer:
             self.pre_hi_rgb = (159, 180, 255)  # #9FB4FF trước answer_shot
             self.ink_rgb = (242, 244, 248)  # #F2F4F8
             self.dim_rgb = self.ink_rgb
-        elif self.preset == "detail_pop":
+        elif self.preset in ("detail_pop", "minimal_key"):
             self.hi_rgb = (242, 163, 58)   # #F2A33A vàng accent kênh
             self.ink_rgb = (242, 244, 248)  # #F2F4F8 trắng đậm
             self.dim_rgb = self.ink_rgb
@@ -408,6 +417,13 @@ class Layer:
         self._nudge_cache[key] = (chosen_cy, chosen_score)
         return chosen_cy, chosen_score
 
+    def _key_word(self, labels):
+        """M6: chỉ số từ khoá DUY NHẤT của cụm (số > từ khoá đáp án); không có → −1 (cả cụm trắng)."""
+        clean = [re.sub(r"[^a-z0-9]", "", s.lower()) for s in labels]
+        nums = [i for i, s in enumerate(labels) if re.search(r"\d", s)]
+        keys = [i for i, c in enumerate(clean) if len(c) > 2 and c in self._punch_keywords]
+        return (nums or keys or [-1])[0]
+
     def draw(self, img, t_abs, shot=None):
         if self.preset == "off" or not self.chunks:
             self.last_draw_info = None
@@ -430,7 +446,9 @@ class Layer:
         age_chunk = max(0.0, t_abs - ch["start"])
         age_word = max(0.0, t_abs - words[active_i]["start"])
 
-        is_studio = self.preset == "studio_clean"
+        is_key = self.preset == "minimal_key"
+        is_studio = self.preset == "studio_clean" or is_key       # cùng cách canh chân chữ, không viền
+        key_i = self._key_word(labels) if is_key else -1
         is_punch = self.preset == "punch_center"
         if is_punch:
             # C5: vào bằng phóng 1.15 → 1.0 trong 3 frame (0.10s ở 30fps) bằng lib/motion
@@ -440,7 +458,7 @@ class Layer:
         elif is_studio:
             chunk_pop = 0.985 + 0.015 * _caption_ease_out(age_chunk, 0.10)
             scales = [
-                ((1.0 + 0.04 * _caption_ease_out(age_word, 0.12)) if i == active_i else 1.0) * chunk_pop
+                ((1.0 + 0.04 * _caption_ease_out(age_word, 0.12)) if i == active_i and not is_key else 1.0) * chunk_pop
                 for i in range(len(labels))
             ]
         else:
@@ -454,7 +472,7 @@ class Layer:
         max_w = 740 if is_studio else W - 180
         min_px = 34 if is_studio else 38
         gap_ratio = 0.30 if is_studio else 0.42
-        measure_stroke = 10 if is_punch else (0 if self.preset in ("studio_clean", "capcut_box") else 7)
+        measure_stroke = 10 if is_punch else (0 if self.preset in ("studio_clean", "capcut_box", "minimal_key") else 7)
         px = self.base_px
         tmp_d = ImageDraw.Draw(img)
         while px > min_px:
@@ -492,7 +510,9 @@ class Layer:
         x = (iw - total_w) / 2.0
         pill_box = (int(x), int(cy - h_line / 2), int(x + total_w), int(cy + h_line / 2))
 
-        if is_studio:
+        if is_key:
+            pass                                                  # M6: không hộp nền, chỉ bóng mềm dưới chữ
+        elif is_studio:
             pad_x, pad_y = 26, 14
             bx0 = int(x - pad_x)
             by0 = int(cy - h_line / 2 - pad_y)
@@ -548,7 +568,11 @@ class Layer:
                 # giữ đúng baseline chữ giữa mọi từ (tránh nhấp nhô giữa từ có/không có ascender/descender)
                 ref = d.textbbox((0, 0), "Hg", font=f_use, stroke_width=0)
                 ty = cy - (ref[3] - ref[1]) / 2.0 - ref[1]
-                fill_col = (*self.hi_rgb, 255) if is_act else (*self.dim_rgb, 209)
+                fill_col = (*self.hi_rgb, 255) if (i == key_i if is_key else is_act) else (
+                    (*self.ink_rgb, 255) if is_key else (*self.dim_rgb, 209))
+                if is_key:
+                    for dy, al in ((2, 120), (5, 70)):
+                        d.text((tx, ty + dy), s, font=f_use, fill=(0, 0, 0, al))
                 d.text((tx, ty), s, font=f_use, fill=fill_col)
             else:
                 ty = cy - th / 2.0 - bb[1]
