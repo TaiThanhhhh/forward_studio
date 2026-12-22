@@ -295,7 +295,7 @@ def run_all(run_obj):
         bc_chk = check_beat_coverage(run_obj.csb)
         checks[bc_chk.label_vi] = (bc_chk.value, bc_chk.ok)
         da_chk = check_dead_air_visual(final)
-        checks[da_chk.label_vi] = (da_chk.value, None if da_chk.severity == "yellow" else da_chk.ok)
+        checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
         cj_chk = check_cut_jump(run_obj.csb)
         checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
     if any(run_obj.csb.get(k) or ms_cfg.get(k) for k in ("film_pacing", "film_look")):

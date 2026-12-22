@@ -72,8 +72,8 @@ class TestD4BeatDirector(unittest.TestCase):
 
         frozen = [np.full((192, 108, 3), 40, dtype=np.uint8) for _ in range(12)]
         chk_da = beat_director.check_dead_air_visual(frozen, sample_fps=4.0)
+        self.assertEqual(chk_da.severity, "red")                         # không được hạ xuống vàng để qua cổng
         self.assertFalse(chk_da.ok)
-        self.assertEqual(chk_da.severity, "yellow")
 
 
 if __name__ == "__main__":

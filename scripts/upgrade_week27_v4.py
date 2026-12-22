@@ -1,7 +1,9 @@
 """Upgrade all 7 Week-27 storyboards from V3 archive to Viral V4 (FWD-SPEC-W27-V4).
 
-Preserves exact VO strings (zero TTS spend, 100% synced vo.mp3 + vo_alignment.json)
-while upgrading visuals, pacing beats, art direction, detail-dark look, voice_chain,
+Keeps every VO string except the corrections in VO_FIX (a changed video needs its Edge voice again, $0), and keeps
+the illustrated 2D scenes: text cards (dossier/compare/checklist) carried invented numbers and froze the picture.
+Usage: python scripts/upgrade_week27_v4.py [slug ...]
+While upgrading visuals, pacing beats, art direction, detail-dark look, voice_chain,
 unified_grade, and verified diegetic screens.
 """
 from __future__ import annotations
@@ -27,6 +29,13 @@ SLUGS = [
     "why-you-cant-tickle-yourself",
     "why-your-fingers-wrinkle-in-water",
 ]
+
+# Câu đọc sai nguồn: trang FDA không nêu độ sâu; con số 1–1.5 inch là của University of Nebraska-Lincoln (claim CL2).
+VO_FIX = {
+    "do-microwaves-cook-from-the-inside-out": {
+        "The FDA says the waves only reach about an inch into the food": "The waves only reach about an inch into the food",
+    },
+}
 
 AMBIENT_BY_BACKDROP = {
     "kitchen": ["steam"],
@@ -78,6 +87,25 @@ def _cutout_prop(pid: str, icon: str, pos: list[float], *, h: float = 0.72, role
         "role": role,
         "frame": False,
     }
+
+
+def _replace_text(node, old: str, new: str):
+    """Thay một câu ở mọi chỗ trong storyboard (vo, question_arc…)."""
+    if isinstance(node, dict):
+        return {k: _replace_text(v, old, new) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_replace_text(v, old, new) for v in node]
+    return node.replace(old, new) if isinstance(node, str) else node
+
+
+def _relabel(sh: dict, old: str, new: str, **over) -> None:
+    """Đổi chữ một nhãn/text_fx trên hình; báo lỗi nếu không thấy để không âm thầm bỏ sót."""
+    p = (sh.get("code") or {}).get("params") or {}
+    hits = [lb for lb in (p.get("labels") or []) + (sh.get("text_fx") or []) if lb.get("text") == old]
+    if not hits:
+        raise KeyError(f"{sh.get('id')}: không thấy nhãn {old!r}")
+    for lb in hits:
+        lb.update(text=new, **over)
 
 
 def _shot(sb: dict, sid: str) -> dict:
@@ -153,96 +181,14 @@ def upgrade_microwave(sb: dict) -> None:
         a01[0]["y"] = 0.42
         a01.append({"id": "dish_hook", "icon": "food_section", "x": 0.50, "y": 0.60, "size": 380, "in": 0.0})
 
-    # C03: FDA 1-inch limit -> dossier
-    _set_html_beat(
-        _shot(sb, "C03"),
-        "dossier",
-        {
-            "tag": "FDA DATA",
-            "stamp": "VERIFIED",
-            "headline": "Waves Only Reach 1 Inch Deep",
-            "evidence": [
-                {"k": "Penetration", "v": "1 to 1.5 inches"},
-                {"k": "Outer Layer", "v": "Heated by waves"},
-                {"k": "Center", "v": "Waves do not reach"},
-            ],
-            "highlight": "1 inch",
-            "visual_icon": "microwave",
-            "cite": "FDA",
-            "backdrop": {"kind": "kitchen", "dim": 0.45},
-        },
-    )
-
-    # C04: Hot edge vs cold middle -> compare stack_tb
-    _set_html_beat(
-        _shot(sb, "C04"),
-        "compare",
-        {
-            "layout": "stack_tb",
-            "title": "Thick Dish: Edge vs Middle",
-            "left": {"icon": "food_section", "label": "Hot Edge (Surface)", "value": 1.5, "unit": "in"},
-            "right": {"icon": "ice", "label": "Cold Middle", "value": 0.1, "unit": "in"},
-            "vs": "VS",
-            "result": "Hot edge, cold middle",
-            "backdrop": {"kind": "kitchen", "dim": 0.44},
-        },
-    )
-
-    # C06: Jostling makes heat -> morph_cut + invisible_fx
-    _set_html_beat(
-        _shot(sb, "C06"),
-        "invisible_fx",
-        {
-            "kicker": "FRICTION HEAT",
-            "title": "Jostling Water Makes Heat",
-            "kind": "heat",
-            "icon": "h2o",
-            "dir": "right",
-            "label": "Twisting molecules generate heat",
-            "backdrop": {"kind": "lab_bench", "dim": 0.40},
-        },
-        transition_in="morph_cut",
-    )
+    # C03: đúng nguồn của con số (CL2) và đúng khoảng 1–1.5 inch
+    c03 = _shot(sb, "C03")
+    c03["claims"] = ["CL2"]
+    _relabel(c03, "FDA", "UNIV. OF NEBRASKA", x=0.5)
+    _relabel(c03, "~1 INCH", "1–1.5 IN")
 
     # C07: Match "So how does the cold middle ever heat up?"
     _rename_actor_id(_shot(sb, "C07"), 0, "cold_middle_heat_bowl")
-
-    # C08: Conduction creeps inward -> xray_cutaway (also satisfies inside_view!)
-    _set_html_beat(
-        _shot(sb, "C08"),
-        "xray_cutaway",
-        {
-            "title": "Conduction Creeps Inward",
-            "shell_icon": "food_section",
-            "core_icon": "flame",
-            "flow": [
-                {"from": [0.22, 0.48], "to": [0.48, 0.48], "count": 5, "role": "accent", "speed": 1.1},
-                {"from": [0.78, 0.48], "to": [0.52, 0.48], "count": 5, "role": "accent", "speed": 1.1},
-            ],
-            "pulse_rate": 12,
-            "callout_num": "INWARD",
-            "callout_label": "Heat creeps from hot outer layer",
-            "inside_view": True,
-            "backdrop": {"kind": "kitchen", "dim": 0.44},
-        },
-    )
-
-    # C09: Takeaway 3 minutes -> checklist
-    _set_html_beat(
-        _shot(sb, "C09"),
-        "checklist",
-        {
-            "kicker": "KITCHEN RULE",
-            "title": "Let It Stand 3 Minutes",
-            "items": [
-                {"text": "Timer ends: leave food resting 3 minutes"},
-                {"text": "Hot outer layer heats the cold middle"},
-                {"text": "Standing time finishes cooking evenly"},
-            ],
-            "source": "USDA FSIS",
-            "backdrop": {"kind": "kitchen", "dim": 0.42},
-        },
-    )
 
     # C11: Match "Edges first, middle last"
     _rename_actor_id(_shot(sb, "C11"), 0, "edges_middle_bowl")
@@ -256,96 +202,11 @@ def upgrade_knuckles(sb: dict) -> None:
     if a03:
         a03[0]["view"] = "side"
 
-    # C04: Neither hand got arthritis -> dossier
-    _set_html_beat(
-        _shot(sb, "C04"),
-        "dossier",
-        {
-            "tag": "50-YEAR SELF-TEST",
-            "stamp": "VERIFIED",
-            "headline": "Neither Hand Got Arthritis",
-            "evidence": [
-                {"k": "Left Hand", "v": "Cracked daily 50+ yr"},
-                {"k": "Right Hand", "v": "Never cracked"},
-                {"k": "Outcome", "v": "Zero arthritis difference"},
-            ],
-            "highlight": "Neither hand",
-            "visual_icon": "hand_up",
-            "cite": "Unger 1998",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
-    # C05: 215 older adults -> compare stack_tb
-    _set_html_beat(
-        _shot(sb, "C05"),
-        "compare",
-        {
-            "layout": "stack_tb",
-            "title": "215 Older Adults Study",
-            "left": {"icon": "hand_up", "label": "Habitual Crackers", "value": 50, "unit": "yr"},
-            "right": {"icon": "person", "label": "Non-Crackers", "value": 50, "unit": "yr"},
-            "vs": "EQUAL",
-            "result": "No arthritis link in 215 adults",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
-    # C07: MRI joint drop -> morph_cut + xray_cutaway
-    _set_html_beat(
-        _shot(sb, "C07"),
-        "xray_cutaway",
-        {
-            "title": "Real-Time MRI Joint Drop",
-            "shell_icon": "hand_up",
-            "core_icon": "knuckle",
-            "flow": [
-                {"from": [0.46, 0.50], "to": [0.24, 0.50], "count": 3, "role": "accent", "speed": 0.85},
-                {"from": [0.54, 0.50], "to": [0.76, 0.50], "count": 3, "role": "accent", "speed": 0.85},
-            ],
-            "pulse_rate": 10,
-            "callout_num": "MRI",
-            "callout_label": "Fluid pressure drops as joint pulls",
-            "inside_view": True,
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-        transition_in="morph_cut",
-    )
-
-    # C09: New gas bubble pops -> invisible_fx
-    _set_html_beat(
-        _shot(sb, "C09"),
-        "invisible_fx",
-        {
-            "kicker": "CAVITATION",
-            "title": "New Gas Bubble Pops",
-            "kind": "sound",
-            "icon": "knuckle",
-            "dir": "right",
-            "label": "Gas cavity forms the loud crack",
-            "backdrop": {"kind": "clinic", "dim": 0.42},
-        },
-    )
+    # C04: nguồn ghi tay phải "chỉ hiếm khi" bẻ, không phải "không bao giờ"
+    _relabel(_shot(sb, "C04"), "NOT CRACKED", "RARELY CRACKED")
 
     # C10: Match "Then the joint needs about twenty minutes to reset."
     _rename_actor_id(_shot(sb, "C10"), 0, "joint_reset_knuckle")
-
-    # C11: Takeaway harmless unless pain/swelling -> checklist
-    _set_html_beat(
-        _shot(sb, "C11"),
-        "checklist",
-        {
-            "kicker": "JOINT CHECK",
-            "title": "Cracking Looks Harmless",
-            "items": [
-                {"text": "Habitual cracking: no arthritis link"},
-                {"text": "Joint needs ~20 minutes to reset"},
-                {"text": "Check pain or swelling with a doctor"},
-            ],
-            "source": "DeWeber 2011",
-            "backdrop": {"kind": "living_room", "dim": 0.40},
-        },
-    )
 
     # C12: Match "Lace, push... pop."
     _rename_actor_id(_shot(sb, "C12"), 0, "lace_push_pop")
@@ -366,72 +227,6 @@ def upgrade_screens(sb: dict) -> None:
     s04["code"]["params"]["ambient"] = ["sun_dust"]
     _rename_actor_id(s04, 0, "zoom_subpixels")
 
-    # C07: Real lemon vs phone screen -> compare stack_tb
-    _set_html_beat(
-        _shot(sb, "C07"),
-        "compare",
-        {
-            "layout": "stack_tb",
-            "title": "Real Lemon vs Phone Screen",
-            "left": {"icon": "sun", "label": "Real Lemon Yellow", "value": 1, "unit": "wave"},
-            "right": {"icon": "subpixels", "label": "Screen Red + Green", "value": 2, "unit": "dots"},
-            "vs": "SAME",
-            "result": "Same yellow to your eye",
-            "backdrop": {"kind": "kitchen", "dim": 0.44},
-        },
-    )
-
-    # C09: Three color cones -> xray_cutaway
-    _set_html_beat(
-        _shot(sb, "C09"),
-        "xray_cutaway",
-        {
-            "title": "Three Eye Color Cones",
-            "shell_icon": "eye_section",
-            "core_icon": "cones",
-            "flow": [
-                {"from": [0.24, 0.48], "to": [0.72, 0.48], "count": 7, "role": "accent", "speed": 1.2},
-            ],
-            "pulse_rate": 12,
-            "callout_num": "3",
-            "callout_label": "Red, green & blue color sensors",
-            "inside_view": True,
-            "backdrop": {"kind": "lab_bench", "dim": 0.44},
-        },
-    )
-
-    # C11: Red + green excites cones -> invisible_fx
-    _set_html_beat(
-        _shot(sb, "C11"),
-        "invisible_fx",
-        {
-            "kicker": "METAMERISM",
-            "title": "Red + Green = Yellow",
-            "kind": "flow",
-            "icon": "cones",
-            "dir": "right",
-            "label": "Same cone mix tricks your eye",
-            "backdrop": {"kind": "lab_bench", "dim": 0.42},
-        },
-    )
-
-    # C12: Water drop home test -> checklist
-    _set_html_beat(
-        _shot(sb, "C12"),
-        "checklist",
-        {
-            "kicker": "HOME TEST",
-            "title": "Drop Water on Yellow Patch",
-            "items": [
-                {"text": "Place one tiny water drop on yellow"},
-                {"text": "Drop acts as a mini lens"},
-                {"text": "Only red and green dots glow"},
-            ],
-            "source": "Optics / RGB",
-            "backdrop": {"kind": "living_room", "dim": 0.40},
-        },
-    )
-
     # C14: Match "Same yellow, no yellow light."
     _rename_actor_id(_shot(sb, "C14"), 0, "yellow_light_screen")
 
@@ -444,95 +239,8 @@ def upgrade_tickle(sb: dict) -> None:
     if a03:
         a03[0]["view"] = "side"
 
-    # C05: Blakemore lab volunteers + robot -> dossier
-    _set_html_beat(
-        _shot(sb, "C05"),
-        "dossier",
-        {
-            "tag": "BLAKEMORE 1998",
-            "stamp": "VERIFIED",
-            "headline": "Volunteers Steered a Tickle Robot",
-            "evidence": [
-                {"k": "Setup", "v": "Robot strokes palm"},
-                {"k": "Self-Steered", "v": "Brain predicts touch"},
-                {"k": "Result", "v": "Felt duller on palm"},
-            ],
-            "highlight": "robot",
-            "visual_icon": "robot_arm",
-            "cite": "Nature Neuro",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
-    # C06: Robot alone felt ticklier -> compare stack_tb
-    _set_html_beat(
-        _shot(sb, "C06"),
-        "compare",
-        {
-            "layout": "stack_tb",
-            "title": "Same Robot, Same Palm",
-            "left": {"icon": "hand_up", "label": "Self-Steered Touch", "value": 2, "unit": "low"},
-            "right": {"icon": "robot_arm", "label": "Robot Alone", "value": 8, "unit": "high"},
-            "vs": "VS",
-            "result": "Robot alone felt ticklier",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
     # C07: Match "Same touch, so what's different?"
     _rename_actor_id(_shot(sb, "C07"), 0, "touch_hand_different")
-
-    # C08: Cerebellum copy signal -> morph_cut + xray_cutaway (fixes inside_missing!)
-    _set_html_beat(
-        _shot(sb, "C08"),
-        "xray_cutaway",
-        {
-            "title": "Copy Sent to Cerebellum",
-            "shell_icon": "brain",
-            "core_icon": "brain_cb",
-            "flow": [
-                {"from": [0.28, 0.40], "to": [0.68, 0.58], "count": 7, "role": "accent", "speed": 1.3},
-            ],
-            "pulse_rate": 12,
-            "callout_num": "COPY",
-            "callout_label": "Movement plan sent to cerebellum",
-            "inside_view": True,
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-        transition_in="morph_cut",
-    )
-
-    # C10: Cerebellum predicts and turns down touch -> invisible_fx
-    _set_html_beat(
-        _shot(sb, "C10"),
-        "invisible_fx",
-        {
-            "kicker": "SENSORY CANCEL",
-            "title": "Cerebellum Turns Touch Down",
-            "kind": "flow",
-            "icon": "brain_cb",
-            "dir": "left",
-            "label": "Predicted touch gets cancelled",
-            "backdrop": {"kind": "clinic", "dim": 0.42},
-        },
-    )
-
-    # C11: Feather palm test -> checklist
-    _set_html_beat(
-        _shot(sb, "C11"),
-        "checklist",
-        {
-            "kicker": "TRY THIS",
-            "title": "Brush Palm With a Feather",
-            "items": [
-                {"text": "Brush your own palm with a feather"},
-                {"text": "Then let a friend brush the same spot"},
-                {"text": "Unpredicted touch wins every time"},
-            ],
-            "source": "Blakemore 1998",
-            "backdrop": {"kind": "living_room", "dim": 0.40},
-        },
-    )
 
     # C12: Match "Their touch wins every time."
     _rename_actor_id(_shot(sb, "C12"), 0, "friend_touch_wins")
@@ -545,96 +253,10 @@ def upgrade_fingers(sb: dict) -> None:
     # C01: remove detached labels on hook (fixes hook_clean warning) & match "wet fingers wrinkle"
     _shot(sb, "C01")["code"]["params"].pop("labels", None)
     _rename_actor_id(_shot(sb, "C01"), 2, "wet_fingers_wrinkle")
+    _relabel(_shot(sb, "C02"), "10+ MIN IN WATER", "LONG BATH")     # không claim nào nêu số phút
     # C02 & C13: improve shot_match clarity
     _rename_actor_id(_shot(sb, "C02"), 0, "bath_fingertips_raisins")
     _rename_actor_id(_shot(sb, "C13"), 1, "bath_tub")
-
-    # C04: 1977 nerve-injured patients -> dossier
-    _set_html_beat(
-        _shot(sb, "C04"),
-        "dossier",
-        {
-            "tag": "1977 NERVE STUDY",
-            "stamp": "VERIFIED",
-            "headline": "24 Nerve-Injured Patients Tested",
-            "evidence": [
-                {"k": "Patients", "v": "24 peripheral nerve cases"},
-                {"k": "Test", "v": "Soaked hands in water"},
-                {"k": "Result", "v": "Zero wrinkles on cut nerve"},
-            ],
-            "highlight": "1977",
-            "visual_icon": "hand_up",
-            "cite": "O'Riain 1977",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
-    # C06: Cut nerve stayed smooth -> compare stack_tb
-    _set_html_beat(
-        _shot(sb, "C06"),
-        "compare",
-        {
-            "layout": "stack_tb",
-            "title": "After Warm Water Soak",
-            "left": {"icon": "hand_up", "label": "Healthy Nerve Finger", "value": 9, "unit": "wrinkled"},
-            "right": {"icon": "hand_up", "label": "Cut Nerve Finger", "value": 1, "unit": "smooth"},
-            "vs": "VS",
-            "result": "Cut nerve stayed smooth",
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-    )
-
-    # C08: Nerves tighten fingertip vessels -> morph_cut + xray_cutaway
-    _set_html_beat(
-        _shot(sb, "C08"),
-        "xray_cutaway",
-        {
-            "title": "Nerves Tighten Vessels",
-            "shell_icon": "fingertip",
-            "core_icon": "capillary",
-            "flow": [
-                {"from": [0.50, 0.72], "to": [0.50, 0.34], "count": 6, "role": "accent", "speed": 1.15},
-            ],
-            "pulse_rate": 12,
-            "callout_num": "NERVE",
-            "callout_label": "Fingertip blood vessels tighten",
-            "inside_view": True,
-            "backdrop": {"kind": "clinic", "dim": 0.44},
-        },
-        transition_in="morph_cut",
-    )
-
-    # C09: Soft pad underneath shrinks -> invisible_fx
-    _set_html_beat(
-        _shot(sb, "C09"),
-        "invisible_fx",
-        {
-            "kicker": "VOLUME DROP",
-            "title": "Soft Pad Shrinks Underneath",
-            "kind": "flow",
-            "icon": "fingertip",
-            "dir": "left",
-            "label": "Less blood shrinks fingertip pad",
-            "backdrop": {"kind": "bathroom", "dim": 0.42},
-        },
-    )
-
-    # C12: Clinical nerve test takeaway -> checklist
-    _set_html_beat(
-        _shot(sb, "C12"),
-        "checklist",
-        {
-            "kicker": "CLINICAL TEST",
-            "title": "Finger Wrinkle Nerve Test",
-            "items": [
-                {"text": "Wrinkling requires intact hand nerves"},
-                {"text": "Smooth soaked finger signals nerve issue"},
-                {"text": "Doctors use warm-water soak test"},
-            ],
-            "source": "O'Riain 1977",
-            "backdrop": {"kind": "clinic", "dim": 0.40},
-        },
-    )
 
 
 def _upgrade_3d_common(sb: dict, *, inside_sids: set[str]) -> None:
@@ -911,21 +533,28 @@ UPGRADERS = {
 }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     from vidlib.plan import diegetic, story_lint, storyboard as sb_mod
     from vidlib.qa.checks import shot_match
 
     all_ok = True
-    for slug in SLUGS:
+    want = sys.argv[1:] if argv is None else argv
+    unknown = sorted(set(want) - set(SLUGS))
+    if unknown:
+        print(f"[ERR] Unknown slug: {', '.join(unknown)}")
+        return 2
+    for slug in want or SLUGS:
         src = ARCHIVE / f"{slug}.storyboard.json"
         if not src.exists():
             print(f"[ERR] Missing archive backup: {src}")
             return 2
         orig = json.loads(src.read_text(encoding="utf-8"))
+        for old, new in VO_FIX.get(slug, {}).items():
+            orig = _replace_text(orig, old, new)
         sb = copy.deepcopy(orig)
         UPGRADERS[slug](sb)
 
-        # Verify exact VO preservation ($0 TTS spend guarantee)
+        # Ngoài VO_FIX, không câu đọc nào được đổi
         orig_vos = [s.get("vo") for s in orig.get("shots") or []]
         new_vos = [s.get("vo") for s in sb.get("shots") or []]
         assert orig_vos == new_vos, f"VO mismatch in {slug}!"

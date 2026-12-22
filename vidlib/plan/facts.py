@@ -8,7 +8,8 @@ storyboard.json (tương thích ngược: `sources` kiểu chuỗi cũ vẫn đ�
   shots[].claims: ["K1"]   ·   shots[].cite: "Source: ..." | false   (chip nguồn trên màn; mặc định tự sinh)
 
 Lint (cảnh báo — chủ kênh quyết): số liệu không có claim · claim thiếu nguồn/URL · nguồn yếu · claim disputed/hypothetical
-mà lời đọc không rào đón · từ tuyệt đối/"studies show" không có claim · số trên màn ≠ value của claim · URL không có
+mà lời đọc không rào đón · từ tuyệt đối/"studies show" không có claim · số trên màn ≠ value của claim ·
+số/năm trên màn không có trong claim, nguồn hay lời đọc của đúng shot đó (lỗi — cổng `facts_ledger` ĐỎ) · URL không có
 trong kết quả tìm kiếm thật (work/research.json) · tỉ lệ vật trong cảnh lệch xa ngoài đời (tắt: `scale_free: true`).
 """
 import json
@@ -161,6 +162,10 @@ def short_name(src):
 # ------------------------------------------------------------------ số liệu trong shot
 _PARAM_NUM_KEYS = {"number", "value", "to", "from", "t", "size", "rate", "values"}
 _PARAM_TEXT_KEYS = {"title", "kicker", "result", "sub", "headline", "per_label", "label"}   # chữ beat in lên màn
+_SHOWN_TEXT_KEYS = _PARAM_TEXT_KEYS | {"text", "tag", "stamp", "cite", "source", "k", "v", "caption", "note", "vs",
+                                      "callout_num", "callout_label", "highlight", "header"}
+SPOKEN_YEAR = re.compile(r"\b(eighteen|nineteen|twenty)[ -]((?:\w+ty)(?:[ -]\w+)?|\w+teen|ten|eleven|twelve)\b")
+SHOWN_NUM = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?![A-Za-z]*\d)")   # bỏ mã dạng "V02", "CO2"
 _NUM_BEATS = {"hero_stat", "counter", "compare", "units", "graph", "timeline", "scale", "meter", "split", "dossier"}
 
 
@@ -203,6 +208,77 @@ def screen_numbers(shot):
 
 def spoken_numbers(shot):
     return [m.group(0) for m in VO_NUM.finditer(str(shot.get("vo") or ""))]
+
+
+def shown_numbers(shot):
+    """[(số, chữ gốc)] khán giả thấy trên hình: text_fx/onscreen, nhãn, màn hình trong cảnh, tham số của beat số liệu.
+    Khác `screen_numbers`: đọc cả nhãn của cảnh minh hoạ/3D và chữ trong thẻ (evidence, items, cite, source…)."""
+    code = shot.get("code") or {}
+    params = code.get("params") or {}
+    texts = [(fx or {}).get("text") for fx in (shot.get("text_fx") or []) + (shot.get("onscreen") or [])]
+    raw = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in _SHOWN_TEXT_KEYS and isinstance(v, str):
+                    texts.append(v)
+                elif k in ("value", "number") and isinstance(v, (int, float, str)) and not isinstance(v, bool):
+                    if code.get("scene") in _NUM_BEATS:
+                        raw.append(v)
+                elif isinstance(v, (dict, list)) and k not in ("parts", "pts", "keys", "camera", "backdrop"):
+                    walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    walk(params)
+    out = []
+    for t in [str(x) for x in texts if x] + [str(x) for x in raw]:
+        for m in SHOWN_NUM.finditer(t):
+            out.append((float(m.group(1).replace(",", "")), t))
+    return out
+
+
+def unsupported_numbers(sb, shot):
+    """Số trên hình KHÔNG có trong claim gắn với shot, nguồn của claim đó (năm/tên) hay lời đọc của chính shot.
+    Bỏ qua: nhãn chỉ gồm một số đếm 0–10 ("1", "2", "3") và số khai rõ ở `shot.numbers_ok: {"60": "lý do"}`."""
+    from ..qa.policy import word_numbers  # noqa: PLC0415
+
+    cid = {c["id"]: c for c in claims(sb)}
+    sid = {s["id"]: s for s in sources(sb)}
+    mine = [cid[r] for r in shot.get("claims") or [] if isinstance(r, str) and r in cid]
+    blobs = [str(shot.get("vo") or "")]
+    for c in mine:
+        blobs += [str(c.get(k) or "") for k in ("text", "value", "quote")]
+        for s in c["source"]:
+            blobs += [str((sid.get(s) or {}).get(k) or "") for k in ("title", "publisher", "year")]
+    have = set()
+    for b in blobs:
+        have |= {float(m.group(1).replace(",", "")) for m in SHOWN_NUM.finditer(b)} | word_numbers(b)
+        have |= _spoken_years(b)
+    # làm tròn nhẹ (61,8 → 62) được chấp nhận; số nhỏ phải đúng hẳn
+    ok = {str(k) for k in (shot.get("numbers_ok") or {})}
+    num_beat = (shot.get("code") or {}).get("scene") in _NUM_BEATS
+
+    def fine(x, t):
+        if f"{x:g}" in ok or (x <= 10 and t.strip().isdigit() and not num_beat):
+            return True
+        return any(abs(x - h) < 1e-9 or (abs(h) >= 20 and abs(x - h) <= 0.5) for h in have)
+
+    return [(x, t) for x, t in shown_numbers(shot) if not fine(x, t)]
+
+
+def _spoken_years(text):
+    """'nineteen seventy-seven' → 1977 (word_numbers cộng thành 96)."""
+    from ..qa.policy import word_numbers  # noqa: PLC0415
+
+    out = set()
+    for m in SPOKEN_YEAR.finditer(text.lower()):
+        lo = word_numbers(m.group(2))
+        if lo:
+            out.add({"eighteen": 1800, "nineteen": 1900, "twenty": 2000}[m.group(1)] + max(lo))
+    return out
 
 
 def _close(a, b):
@@ -313,6 +389,12 @@ def lint(sb, proj=None):
             if isinstance(v, (int, float)) and scr and not any(_close(x, float(v)) for x in scr):
                 out.append(_issue("warn", where, f"số trên màn {sorted(set(scr))[:4]} không khớp claim {c['id']} "
                                                  f"(value {v} {c.get('unit', '')})."))
+        if cls:
+            bad = unsupported_numbers(sb, s)
+            if bad:
+                what = "; ".join(dict.fromkeys(f"{x:g} (“{t[:40]}”)" for x, t in bad[:4]))
+                out.append(_issue("error", where, f"số trên hình không có trong claim, nguồn hay lời đọc của shot: {what} — "
+                                                  "bỏ số hoặc gắn đúng claim."))
         if ABSOLUTE.search(vo) and not mine:
             out.append(_issue("warn", where, f"\"{ABSOLUTE.search(vo).group(0)}\" là khẳng định tuyệt đối/viện dẫn chung "
                                              "chung — gắn claim có nguồn hoặc nói mềm lại."))

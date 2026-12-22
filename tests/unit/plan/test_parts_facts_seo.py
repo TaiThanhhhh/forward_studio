@@ -187,6 +187,26 @@ class TestFacts(unittest.TestCase):
         self.assertIn("C04: số trên màn", msgs)                          # 300 ≠ 243
         self.assertNotIn("C01:", msgs)                                   # shot đúng chuẩn: im lặng
 
+    def test_invented_screen_numbers_are_errors(self):
+        sb = {"sources": [{"id": "S1", "title": "Nerve study", "publisher": "AJOT", "year": 1977, "url": "https://pubmed.ncbi.nlm.nih.gov/1/"}],
+              "claims": [{"id": "K1", "text": "24 patients showed no wrinkling; 61.8% agreed", "source": "S1"}]}
+
+        def errs(**shot):
+            sh = {"id": "C01", "claims": ["K1"], "vo": "In nineteen seventy-seven, only one finger stayed smooth.", **shot}
+            return [i["msg"] for i in facts.lint({**sb, "shots": [sh]}) if i["level"] == "error"]
+
+        def beat(scene, **params):
+            return {"code": {"engine": "html", "scene": scene, "params": params}}
+
+        bad = errs(**beat("compare", left={"label": "Healthy", "value": 9, "unit": "wrinkled"}, right={"label": "Cut", "value": 1}))
+        self.assertIn("9 (“9”)", bad[0])                                  # số minh hoạ tự đặt
+        self.assertTrue(errs(**beat("dossier", cite="O'Riain 1973", evidence=[{"k": "Patients", "v": "24 cases"}])))
+        self.assertTrue(errs(**beat("scene", labels=[{"text": "10+ MIN IN WATER"}])))
+        self.assertFalse(errs(**beat("dossier", cite="AJOT 1977", evidence=[{"k": "Patients", "v": "24 cases"}])))
+        self.assertFalse(errs(**beat("scene", labels=[{"text": "1977"}, {"text": "62% AGREED"}, {"text": "3"}])))
+        self.assertFalse(errs(numbers_ok={"10": "độ dài một lần tắm, chỉ minh hoạ"},
+                              **beat("scene", labels=[{"text": "10+ MIN IN WATER"}])))
+
     def test_research_cross_check_and_tiers(self):
         with tempfile.TemporaryDirectory() as proj:
             os.makedirs(os.path.join(proj, "work"))
