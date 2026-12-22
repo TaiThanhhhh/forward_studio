@@ -17,6 +17,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from vidlib.plan import look_profiles  # noqa: E402
+
 ARCHIVE = ROOT / "projects" / "_archive_week27_v4_pre"
 PROJECTS = ROOT / "projects"
 
@@ -49,24 +51,16 @@ AMBIENT_BY_BACKDROP = {
 def _apply_common_v4(sb: dict, *, is_3d: bool) -> None:
     sb["style"] = "detail-dark"
     sb["captions"] = "detail_pop"
-    sb["story_film"] = True
     sb["punch_center_captions"] = False
-    sb["detail_scenes"] = True
-    sb["line_illustration"] = True
-    sb["art_direction"] = True
-    sb["voice_chain"] = True
-    sb["unified_grade"] = True
-    sb["shot_match"] = True
-    sb["motion_director"] = True
-    sb["chapter_pill"] = True
+    for flag in look_profiles.flags_for(sb["style"]):       # cờ do config/look_profiles.json quyết, không ghi cứng
+        sb.pop(flag, None)
+    if not is_3d:                                           # video 2D: hai cờ của set 3D không có tác dụng
+        sb.update(detail_set=False, camera_momentum=False)
     # Normalize legacy archetype/series metadata from v3
     if sb.get("archetype") == "myth_bust":
         sb["archetype"] = "myth_autopsy"
     if sb.get("series") == "everyday-physics-myths":
         sb["series"] = "everyday-physics"
-    if is_3d:
-        sb["detail_set"] = True
-        sb["camera_momentum"] = True
 
 
 def _cutout_prop(pid: str, icon: str, pos: list[float], *, h: float = 0.72, role: str = "hero") -> dict:
@@ -113,6 +107,16 @@ def _shot(sb: dict, sid: str) -> dict:
         if sh.get("id") == sid:
             return sh
     raise KeyError(f"Shot {sid} not found in {sb.get('id')}")
+
+def _animate(sh: dict, *, keys: list[dict] | None = None, actor: int = 0, push: tuple[float, float] | None = None) -> None:
+    """Chuyển động có nghĩa cho cảnh gần như đứng im: `keys` cho một diễn viên, `push` = zoom đầu/cuối của máy quay."""
+    p = sh["code"]["params"]
+    if keys:
+        p["actors"][actor]["keys"] = keys
+    if push:
+        cam = p["camera"]
+        cam[0]["z"], cam[-1]["z"] = push
+
 
 
 def _polish_html_scenes(sb: dict, *, default_dim: float = 0.50, hook_dim: float = 0.46) -> None:
@@ -173,14 +177,14 @@ def _set_html_beat(sh: dict, scene: str, params: dict, *, transition_in: str | N
 def upgrade_microwave(sb: dict) -> None:
     _apply_common_v4(sb, is_3d=False)
     _polish_html_scenes(sb, default_dim=0.42, hook_dim=0.08)
-    # Keep hook microwave well-framed inside Zone B + dish on counter so void_ratio stays well below 50%
+    # Keep hook microwave well-framed inside Zone B
     p01 = _shot(sb, "C01")["code"]["params"]
     a01 = p01.get("actors") or []
     if a01:
         a01[0]["size"] = 1000
         a01[0]["y"] = 0.42
-        a01.append({"id": "dish_hook", "icon": "food_section", "x": 0.50, "y": 0.60, "size": 380, "in": 0.0})
 
+    next(x for x in sb["sources"] if x["id"] == "S2")["short"] = "UNL Extension"     # chip nguồn không bị cắt cụt
     # C03: đúng nguồn của con số (CL2) và đúng khoảng 1–1.5 inch
     c03 = _shot(sb, "C03")
     c03["claims"] = ["CL2"]
@@ -201,6 +205,28 @@ def upgrade_knuckles(sb: dict) -> None:
     a03 = _shot(sb, "C03")["code"]["params"].get("actors") or []
     if a03:
         a03[0]["view"] = "side"
+
+    # C02: hai đầu xương cọ qua lại đúng chữ "grinding"
+    grind = [{"u": round(i / 8, 3), "rot": 7 if i % 2 else -7, "x": 0.36 if i % 2 else 0.30, "ease": "smooth"}
+             for i in range(9)]
+    _animate(_shot(sb, "C02"), keys=grind, push=(0.0, 0.25))
+    # C05: từng người hiện lên lần lượt; hai nhãn thay nhau một chỗ (trước đây "NO LINK" đè lên người)
+    c05 = _shot(sb, "C05")
+    for i, a in enumerate(c05["code"]["params"]["actors"]):
+        u0 = round(0.04 + 0.05 * i, 3)
+        a["keys"] = [{"u": 0, "alpha": 0, "size": 60}, {"u": u0, "alpha": 0, "size": 60},
+                     {"u": round(u0 + 0.07, 3), "alpha": 1, "size": 190, "ease": "out"},
+                     {"u": round(u0 + 0.13, 3), "size": 160, "ease": "smooth"}]
+    _relabel(c05, "215 ADULTS", "215 ADULTS", u=0.2, out=0.72)
+    _relabel(c05, "NO LINK", "NO LINK", u=0.76, y=0.13)
+    _animate(c05, push=(0.0, 0.18))
+    _animate(_shot(sb, "C06"), push=(0.0, 0.45))
+    # C09: bọt khí nở bật ra rồi rung nhẹ; C10: bọt khí tan dần trong lúc khớp "reset"
+    _animate(_shot(sb, "C09"), push=(0.05, 0.5), keys=[
+        {"u": 0.1, "p": 0.55}, {"u": 0.45, "p": 1, "size": 1180, "ease": "out"}, {"u": 0.6, "size": 1050, "ease": "smooth"},
+        {"u": 0.75, "size": 1130, "ease": "smooth"}, {"u": 0.95, "size": 1050, "ease": "smooth"}])
+    _animate(_shot(sb, "C10"), push=(0.0, 0.3), keys=[{"u": 0.05, "p": 1}, {"u": 0.95, "p": 0, "ease": "smooth"}])
+    _animate(_shot(sb, "C11"), push=(0.05, 0.6))
 
     # C04: nguồn ghi tay phải "chỉ hiếm khi" bẻ, không phải "không bao giờ"
     _relabel(_shot(sb, "C04"), "NOT CRACKED", "RARELY CRACKED")
@@ -537,6 +563,7 @@ def main(argv: list[str] | None = None) -> int:
     from vidlib.plan import diegetic, story_lint, storyboard as sb_mod
     from vidlib.qa.checks import shot_match
 
+    sys.stdout.reconfigure(encoding="utf-8")            # cảnh báo tiếng Việt không làm vỡ console cp1252
     all_ok = True
     want = sys.argv[1:] if argv is None else argv
     unknown = sorted(set(want) - set(SLUGS))

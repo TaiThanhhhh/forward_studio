@@ -158,6 +158,8 @@ def normalize(sb, model_override=None):
         sb["language"] = lang.detect(s.get("vo", "") for s in _list(sb.get("shots"))) or cfg.get("language", "en")
     if "style" not in sb:   # dự án tiếng Việt cũ (không có style) giữ forward — không đổi hình video đã đăng
         sb["style"] = "forward" if str(sb["language"]).startswith("vi") else cfg.get("styles", {}).get("default", "auto")
+    from . import look_profiles  # noqa: PLC0415
+    look_profiles.apply(sb)                                # F3: cờ của look, cờ ghi ở storyboard thắng
     sb.setdefault("voice", "auto")
     sb.setdefault("cues", [])
     sb.setdefault("assembly", "auto")
