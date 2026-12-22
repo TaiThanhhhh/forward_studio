@@ -1,0 +1,10 @@
+{
+  "_doc": "PHẦN U — render theo shot (cờ shot_cache trong brand/motion_system.json). Đọc ở vidlib/render/shotcomp.py, shotstore.py.",
+  "keep_versions": 5,
+  "workers": 4,
+  "clip_args": ["-c:v", "libx264", "-preset", "ultrafast", "-qp", "0", "-g", "30"],
+  "keep_after_pack": true,
+  "keep_projects": 4,
+  "final_needs_approval": false,
+  "draft": {"size": [540, 960], "frame_step": 2}
+}

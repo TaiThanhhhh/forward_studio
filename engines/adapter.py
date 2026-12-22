@@ -325,6 +325,9 @@ def save_job(spec, job):
     os.makedirs(spec.work, exist_ok=True)
     if spec.supersample and spec.engine in ("three", "html"):     # chỉ có trong job khi bật → job_hash cũ không đổi
         job["supersample"] = float(spec.supersample)
+    from vidlib.render import shotdeps  # noqa: PLC0415
+    if spec.engine in ("three", "html") and shotdeps.enabled():   # U1: chỉ hash file shot này thật sự dùng
+        shotdeps.stamp(job)
     p = os.path.join(spec.work, "job.json")
     save_json(p, job)
     return p

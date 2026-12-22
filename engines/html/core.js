@@ -51,8 +51,9 @@ function superScale(x, k) {
 /** vòng 22: vẽ vào canvas phụ (bút/look y hệt) — đổi tạm ngữ cảnh toàn cục rồi trả lại; dùng để vẽ sẵn lớp nền tĩnh. */
 function offscreen(w, h, fn) {
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h));
-  const prev = g; g = cv.getContext('2d');
-  try { fn(g); } finally { g = prev; }
+  // lớp vẽ sẵn luôn ở thời điểm 0: icon có kim/nhịp (đồng hồ…) không phụ thuộc khung nào được vẽ trước (song song, vẽ lại lẻ)
+  const prev = g, { f, fs } = cur; g = cv.getContext('2d'); cur.f = 0; cur.fs = 0;
+  try { fn(g); } finally { g = prev; cur.f = f; cur.fs = fs; }
   return cv;
 }
 const L = mergeLook(JOB.look || {});
