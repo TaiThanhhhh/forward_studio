@@ -1,5 +1,5 @@
 # Bắt buộc
-pillow>=10
+pillow>=12.3
 numpy>=1.24
 opencv-python>=4.8
 # engine code-shot: điều khiển Edge/Chromium headless (không tải trình duyệt — dùng Edge có sẵn)

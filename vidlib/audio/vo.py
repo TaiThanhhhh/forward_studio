@@ -485,14 +485,16 @@ def check_pronunciation_whisper(wav_path, script_text, transcribe_fn=None):
             model = WhisperModel("base.en", device="cpu", compute_type="int8")
             segs, _ = model.transcribe(wav_path)
             heard = " ".join(s.text for s in segs)
-        except ImportError:
+        except Exception as ex:  # noqa: BLE001 — chưa cài hoặc không tải được model: báo rõ, không làm sập QA
+            why = ("chưa cài faster-whisper" if isinstance(ex, ImportError)
+                   else f"không chạy được model ({type(ex).__name__})")
             return Check(
                 id="pronunciation",
                 label_vi="phát âm chuẩn thuật ngữ (pronunciation)",
-                severity="green",
-                value="chưa cài faster-whisper (bỏ qua kiểm đọc lại)",
+                severity="yellow",
+                value=f"{why} — CHƯA kiểm đọc lại",
                 limit="từ đọc lại khớp kịch bản",
-                ok=True,
+                ok=None,
             )
     exp_words = re.findall(r"[a-z]{4,}", str(script_text or "").lower())
     got_words = set(re.findall(r"[a-z]{3,}", str(heard or "").lower()))

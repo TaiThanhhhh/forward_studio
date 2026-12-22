@@ -254,9 +254,12 @@ class TestStyleSelection(unittest.TestCase):
 
 class TestNoForeignSkills(unittest.TestCase):
     def test_only_channel_skill_and_no_agent_dirs_in_vendor(self):
-        """Không skill bên ngoài nào tự kích hoạt trong repo: .claude/skills chỉ có skill của kênh; vendor/ không có
+        """Không skill bên ngoài nào tự kích hoạt trong repo: .claude/skills chỉ có skill của kênh và file trỏ sang
+        skill dự án đã duyệt (test_k5 giữ danh sách; không mở skill Remotion); vendor/ không có
         thư mục .claude/.agents/.codex/.cursor (plugin kaz-documentary do người dùng đưa vào từ vòng 6 là ngoại lệ)."""
-        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, ".claude", "skills"))), ["black-lab-toon"])
+        from tests.unit.core.test_k5_hooks_and_skills import EXPECTED_SKILLS  # noqa: PLC0415
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, ".claude", "skills"))),
+                         sorted({"black-lab-toon", *EXPECTED_SKILLS}))
         bad = []
         for dp, dn, _ in os.walk(os.path.join(ROOT, "vendor")):
             dn[:] = [d for d in dn if d not in (".git", "node_modules")]
