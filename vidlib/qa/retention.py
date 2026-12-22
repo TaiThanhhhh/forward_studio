@@ -381,7 +381,7 @@ def story_film_on(sb):
     return bool(ms.get("story_film"))
 
 
-CONT_TYPES = {"water_molecules"}        # vật tự chuyển động liên tục mỗi frame (tick)
+CONT_TYPES = {"water_molecules", "traffic_ring"}        # vật tự chuyển động liên tục mỗi frame (tick)
 
 
 def _continuous_us(p):

@@ -370,7 +370,7 @@ def run_all(run_obj):
     # PHẦN H (cờ art_direction): chấm bố cục H1, color script H2, trục 180° & dẫn mắt H3, lệch phong cách H7
     from ..plan import art_direction as ad_mod  # noqa: PLC0415
     if ad_mod.enabled(run_obj.csb, ms_cfg):
-        from ..plan import color_script as cs_mod, transitions as tr_mod  # noqa: PLC0415
+        from ..plan import color_rules, color_script as cs_mod, transitions as tr_mod  # noqa: PLC0415
         from .checks import composition as comp_mod, style_drift as sd_mod  # noqa: PLC0415
         ax_chk = tr_mod.check_axis_180(run_obj.csb)
         el_chk = tr_mod.check_eyeline_lead(run_obj.csb)
@@ -390,8 +390,9 @@ def run_all(run_obj):
             cs_mod.render_color_script_strip(
                 cplan, run_obj.p("qa", "color_script.jpg"), rendered_frames=ad_frames,
             )
-            csd_chk = cs_mod.check_color_script_drift(cplan, ad_frames)
-            checks[csd_chk.label_vi] = (csd_chk.value, csd_chk.ok)
+            if not color_rules.applies(run_obj.csb):         # M5: look tối giản cố định màu, mạch màu chỉ chỉnh quầng
+                csd_chk = cs_mod.check_color_script_drift(cplan, ad_frames)
+                checks[csd_chk.label_vi] = (csd_chk.value, csd_chk.ok)
             sd_chk = sd_mod.check_style_drift(
                 [x["img"] for x in frame_items[:4]],
                 look=run_obj.sb.get("style_resolved"),
@@ -409,6 +410,16 @@ def run_all(run_obj):
         save_json(os.path.join(run_obj.work, "detail_metrics.json"), det_metrics)
         for dc in det_chks:
             checks[dc.label_vi] = (dc.value, dc.ok)
+
+    # PHẦN M7 (look minimal-studio): ít màu, nền ít nét, khoảng trống, quầng, tách nền, nhãn không đè vật chính
+    from .checks import minimal as mini_mod  # noqa: PLC0415
+    if mini_mod.applies(run_obj.sb.get("style_resolved")):
+        m_frames = _get_mid_frames("minimal")
+        s_boxes, l_boxes = mini_mod.boxes_from_meta(run_obj.work, list(m_frames))
+        m_chks, m_rows = mini_mod.check_frames(m_frames, csb=run_obj.csb, subject_boxes=s_boxes, label_boxes=l_boxes)
+        save_json(os.path.join(run_obj.work, "minimal_metrics.json"), m_rows)
+        for mc in m_chks:
+            checks[mc.label_vi] = (mc.value, mc.ok)
 
     # PHẦN Z3/Z4 (cờ unified_grade / supersample_text): đồng nhất màu grade_jump & chống răng cưa edge_alias
     from ..render import grade_lut as gl_mod, supersample as ss_mod  # noqa: PLC0415

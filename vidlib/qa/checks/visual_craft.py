@@ -44,7 +44,8 @@ def check_place_missing(csb):
     """VIỆC 3 — QA VÀNG `place_missing`: shot 3D phải có `place` hoặc `set` khác `black`."""
     shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
     three_shots = [s for s in shots if _is_three_shot(s)]
-    if not three_shots:
+    from .minimal import applies as _minimal  # noqa: PLC0415  (PHẦN M7: sân khấu trống là chủ ý của look tối giản)
+    if not three_shots or _minimal((csb or {}).get("style_resolved") or (csb or {}).get("style")):
         return Check(
             id="place_missing",
             label_vi="nơi chốn 3 lớp (place_missing)",

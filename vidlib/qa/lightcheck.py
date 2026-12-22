@@ -190,11 +190,13 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None, black_min
 
     black_min = 0.35
     max_void = 0.60
+    hero_min = 0.20          # PHẦN M7: look tối giản khai `hero_min` thấp hơn trong style (khoảng trống là chủ ý)
     if style:
         try:
             st = textstyle.load_style(style) or {}
             black_min = float(st.get("black_min") or 0.35)
             max_void = float(st.get("max_void") or 0.60)
+            hero_min = float(st.get("hero_min") or 0.20)
         except Exception:  # noqa: BLE001
             black_min = 0.35
             max_void = 0.60
@@ -227,7 +229,7 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None, black_min
 
     med = lambda k: round(float(np.median([r[k] for r in rows])), 3)  # noqa: E731
     hero_areas = [r["fill_hero_area"] for r in rows]
-    low_hero_share = round(float(np.mean([a < 0.12 for a in hero_areas])), 3)
+    low_hero_share = round(float(np.mean([a < hero_min * 0.6 for a in hero_areas])), 3)
 
     shot_scores = []
     for sid, srows in by_shot.items():
@@ -252,6 +254,7 @@ def measure_video(mp4_path, style=None, sample_fps=0.5, segments=None, black_min
         "samples": n,
         "black_min": black_min,
         "max_void": max_void,
+        "hero_min": hero_min,
         "bg_black_ratio": med("bg_black_ratio"),
         "void_ratio": med("void_ratio"),
         "hero_area": round(float(np.median(hero_areas)), 3),
@@ -285,7 +288,8 @@ def frame_fill_check(m):
     max_v = float(m.get("max_void", 0.60))
     hero_a = float(m.get("hero_area", m.get("fill_hero_area", 0.0)))
     low_share = float(m.get("low_hero_share", 0.0))
-    bad = (void_r > max_v + 1e-6) or (hero_a < 0.20 - 1e-6) or (low_share > 0.30 + 1e-6)
+    h_min = float(m.get("hero_min", 0.20))
+    bad = (void_r > max_v + 1e-6) or (hero_a < h_min - 1e-6) or (low_share > 0.30 + 1e-6)
     worst = m.get("worst_shots") or []
     worst_str = ""
     if worst:
@@ -298,7 +302,7 @@ def frame_fill_check(m):
         label_vi="độ đầy khung (frame_fill)",
         severity="yellow" if bad else "green",
         value=val,
-        limit=f"khoảng trống ≤ {max_v:.0%} · vật chính ≥ 20% khung · ≤ 30% khung < 12%",
+        limit=f"khoảng trống ≤ {max_v:.0%} · vật chính ≥ {h_min:.0%} khung · ≤ 30% khung < {h_min * 0.6:.0%}",
         ok=None if bad else True,
     )
 
@@ -352,12 +356,13 @@ def hook_frame_fill_check(m, csb=None, blocking=False):
     vr = float(hm.get("void_ratio", 0.0))
     ha = float(hm.get("hero_area", 0.0))
     ec = float(hm.get("edge_clip", 0.0))
+    h_min = float(m.get("hero_min", 0.20))
     allow_edge = _hook_allows_edge_fg(csb)
     issues = []
     if vr > max_v + 1e-6:
         issues.append(f"trống {vr:.0%} > {max_v:.0%}")
-    if ha < 0.20 - 1e-6:
-        issues.append(f"vật chính {ha:.0%} < 20%")
+    if ha < h_min - 1e-6:
+        issues.append(f"vật chính {ha:.0%} < {h_min:.0%}")
     if not allow_edge and ec >= 0.25:
         issues.append(f"nhân vật/vật chính chạm cắt mép ({ec:.0%})")
     sid = hm.get("sid", "C01")
@@ -368,7 +373,7 @@ def hook_frame_fill_check(m, csb=None, blocking=False):
             label_vi="độ đầy khung & nhân vật shot hook (hook_frame_fill)",
             severity="red" if blocking else "yellow",
             value=val,
-            limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ 20% · mép cắt < 25%",
+            limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ {h_min:.0%} · mép cắt < 25%",
             ok=False if blocking else None,
         )
     return Check(
@@ -376,7 +381,7 @@ def hook_frame_fill_check(m, csb=None, blocking=False):
         label_vi="độ đầy khung & nhân vật shot hook (hook_frame_fill)",
         severity="green",
         value=f"{sid}: đạt (trống {vr:.0%} · vật chính {ha:.0%} · mép {ec:.0%})",
-        limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ 20% · mép cắt < 25%",
+        limit=f"shot hook: trống ≤ {max_v:.0%} · vật chính ≥ {h_min:.0%} · mép cắt < 25%",
         ok=True,
     )
 

@@ -1,0 +1,86 @@
+"""PHẦN M7 — kiểm khung hình look tối giản và việc nới các kiểm cũ theo look."""
+
+import json
+import os
+import tempfile
+import unittest
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from vidlib.qa import lightcheck
+from vidlib.qa.checks import minimal, visual_craft
+
+
+def frame(busy=False, halo=True, hues=("#F2A33A",), subject=True):
+    im = Image.new("RGB", (540, 960), "#17191E")
+    if halo:
+        g = Image.new("L", im.size, 0)
+        ImageDraw.Draw(g).ellipse((60, 220, 480, 700), fill=120)
+        im = Image.composite(Image.new("RGB", im.size, "#604C38"), im, g.filter(ImageFilter.GaussianBlur(90)))
+    d = ImageDraw.Draw(im)
+    if busy:
+        rng = np.random.default_rng(1)
+        for x, y in rng.integers(0, 900, (500, 2)):
+            d.rectangle((x % 540, y, x % 540 + 14, y + 14), outline="#8B919C", width=3)
+    if subject:
+        d.ellipse((210, 330, 330, 640), fill="#E9E4D8")
+    for i, h in enumerate(hues):
+        d.rectangle((60 + 90 * i, 720, 130 + 90 * i, 780), fill=h)
+    return im
+
+
+def run(**kw):
+    return {c.id: c for c in minimal.check_frames({"C01": frame(**kw)})[0]}
+
+
+class MinimalChecksTest(unittest.TestCase):
+    def test_clean_frame_passes(self):
+        bad = {k: c.value for k, c in run().items() if c.ok is not True}
+        self.assertFalse(bad)
+
+    def test_each_fault_is_found(self):
+        self.assertFalse(run(busy=True)["busy_set"].ok)
+        self.assertFalse(run(halo=False)["halo_missing"].ok)
+        self.assertFalse(run(hues=("#F2A33A", "#9FB4FF", "#19C37D", "#FF5AC8", "#E0E020"))["color_noise"].ok)
+
+    def test_label_over_subject_is_red(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "code", "C01"))
+            meta = {
+                "subject_boxes": [
+                    {"f": 0, "box": [400, 600, 700, 1200], "labels": [{"text": "38°", "box": [450, 700, 600, 760]}]}
+                ]
+            }
+            with open(os.path.join(d, "code", "C01", "meta.json"), "w", encoding="utf-8") as fh:
+                json.dump(meta, fh)
+            boxes, labels = minimal.boxes_from_meta(d, ["C01", "C02"])
+        chk = {c.id: c for c in minimal.check_frames({"C01": frame()}, subject_boxes=boxes, label_boxes=labels)[0]}[
+            "label_over_subject"
+        ]
+        self.assertEqual((chk.severity, chk.ok), ("red", False))
+
+
+class OldChecksByLookTest(unittest.TestCase):
+    M = {
+        "void_ratio": 0.86,
+        "hero_area": 0.08,
+        "low_hero_share": 0.0,
+        "hook_metrics": {"sid": "C01", "void_ratio": 0.86, "hero_area": 0.08},
+    }
+
+    def test_fill_limits_follow_the_style(self):
+        loose, strict = {**self.M, "max_void": 0.93, "hero_min": 0.03}, {**self.M, "max_void": 0.6}
+        self.assertTrue(lightcheck.frame_fill_check(loose).ok)
+        self.assertTrue(lightcheck.hook_frame_fill_check(loose, blocking=True).ok)
+        self.assertIsNone(lightcheck.frame_fill_check(strict).ok)
+        self.assertIs(lightcheck.hook_frame_fill_check(strict, blocking=True).ok, False)
+
+    def test_place_missing_skipped_only_for_minimal(self):
+        shot = {"id": "C01", "code": {"engine": "three", "scene": "stage", "params": {"props": [{"type": "box"}]}}}
+        self.assertTrue(visual_craft.check_place_missing({"style_resolved": "minimal-studio", "shots": [shot]}).ok)
+        self.assertIsNone(visual_craft.check_place_missing({"style_resolved": "detail-dark", "shots": [shot]}).ok)
+
+
+if __name__ == "__main__":
+    unittest.main()
