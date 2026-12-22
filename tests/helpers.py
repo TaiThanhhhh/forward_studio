@@ -28,7 +28,10 @@ def mini(**shot_over):
         "action": [{"t": [0, 2], "do": "The white ball bounces high with squash-and-stretch and lands hard"}],
     }
     s.update(shot_over)
-    return storyboard.normalize({"topic": "test", "shots": [s], "ingredients": [
+    from vidlib.core.common import channel
+    from vidlib.plan import look_profiles
+    off = {k: False for k in look_profiles.flags_for(channel()["styles"]["default"])}   # không bật chế độ phim
+    return storyboard.normalize({"topic": "test", **off, "shots": [s], "ingredients": [
         {"id": "REF_A", "desc": "a white ball"}, {"id": "REF_B", "desc": "a white cube"}]})
 
 

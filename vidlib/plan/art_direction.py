@@ -56,6 +56,8 @@ def assign_foreground_framing(sb):
         if len(assigned) >= want:
             break
         idx, sh, shell, props = eligible[k]
+        if not isinstance(sh.get("code"), dict):          # shot Flow / chưa có code: không có gì để thêm tiền cảnh
+            continue
         P = sh["code"].setdefault("params", {})
         if P.get("foreground_prop"):
             assigned.append(sh.get("id", f"C{idx + 1:02d}"))

@@ -19,6 +19,13 @@ def flags_for(style):
     return dict(profiles().get(str(style or "")) or {})
 
 
+def with_auto_style(raw, sb, style, normalize):
+    """`style: "auto"` chỉ biết look thật sau `styles.resolve` → chuẩn hoá lại một lần để cờ của look đó có hiệu lực."""
+    if sb.get("style") != "auto" or not flags_for(style) or raw.get("style_resolved") == style:
+        return sb
+    return normalize({**raw, "style_resolved": style})
+
+
 def apply(sb):
     """Điền cờ của look vào storyboard ở những khoá chưa ghi. Trả danh sách cờ đã điền."""
     style = sb.get("style")

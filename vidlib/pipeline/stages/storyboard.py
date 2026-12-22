@@ -4,6 +4,7 @@ import os
 from ... import (boardplan, brief, compiler, lang, linter, narratives,
                  page, styles, textstyle, tts, voices)
 from ... import storyboard as sbm
+from ...plan import look_profiles
 from ...common import (CONFIG_DIR, PROMPTS_DIR, ROOT, load_json, save_json, save_text)
 from ..helpers import Stop, _fp, textstyle_cache_clear
 
@@ -66,8 +67,9 @@ class StoryboardStages:
         plan = load_json(self.p("plan.json"), {}) if os.path.exists(self.p("plan.json")) else {}
         if sb.get("style") == "auto" and not sb.get("style_resolved") and plan.get("style") in styles.available():
             sb["style_resolved"] = plan["style"]          # style đã chọn lúc viết brief → kịch bản và hình khớp nhau
-        errs, warns = sbm.validate(sb)
         style, note = styles.resolve(sb, self.slug)
+        sb = look_profiles.with_auto_style(raw, sb, style, lambda r: {**sbm.normalize(r, self.model), "slug": self.slug})
+        errs, warns = sbm.validate(sb)
         if not textstyle.style_exists(style):
             errs.append(f"style '{style}' không có trong styles/ (có: {', '.join(styles.available())}).")
         elif styles.info(style)["code_only"]:
