@@ -39,14 +39,16 @@ class TestLookProfiles(unittest.TestCase):
         ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})
         src = ""
         for top in ("vidlib", "engines"):
-            for dp, _dn, fns in os.walk(os.path.join(ROOT, top)):
+            for dp, dn, fns in os.walk(os.path.join(ROOT, top)):
+                dn[:] = [d for d in dn if d not in ("node_modules", "__pycache__")]  # bỏ thư viện ngoài
                 if os.sep + "qa" in dp:
                     continue
                 for fn in fns:
                     if fn.endswith((".py", ".js")) and fn != "look_profiles.py":
                         with open(os.path.join(dp, fn), encoding="utf-8") as fh:
                             src += fh.read()
-        for style, flags in look_profiles.profiles().items():
+        for style in look_profiles.profiles():
+            flags = look_profiles.flags_for(style)
             self.assertTrue(os.path.exists(os.path.join(ROOT, "styles", f"{style}.json")), style)
             for flag in flags:
                 self.assertIn(flag, ms, f"{style}: cờ lạ {flag}")

@@ -255,7 +255,7 @@ def check(proj, data, text=None, start=0):
     plan = _plan(proj)
     if sb.get("style") == "auto" and not sb.get("style_resolved") and plan.get("style") in styles.available():
         sb["style_resolved"] = plan["style"]
-        sb = {**look_profiles.with_auto_style(raw, sb, plan["style"], sbm.normalize), "slug": sb["slug"]}   # cờ của look (F3)
+        sb = {**look_profiles.with_auto_style(raw, sb, plan["style"], sbm.normalize), "slug": sb["slug"]}  # cờ look F3
     errs, warns = sbm.validate(sb)
     try:
         style, note = styles.resolve(sb, slug)
@@ -516,7 +516,7 @@ def shot_job(proj, sid, no_text=False):
     plan = _plan(proj)
     if sb.get("style") == "auto" and not sb.get("style_resolved") and plan.get("style") in styles.available():
         sb["style_resolved"] = plan["style"]
-        sb = {**look_profiles.with_auto_style(raw, sb, plan["style"], sbm.normalize), "slug": sb["slug"]}   # cờ của look (F3)
+        sb = {**look_profiles.with_auto_style(raw, sb, plan["style"], sbm.normalize), "slug": sb["slug"]}  # cờ look F3
     style = sb.get("style_resolved") or styles.resolve(sb, sb["slug"])[0]
     shot = sbm.shot(sb, sid.upper())
     if not shot:
