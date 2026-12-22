@@ -32,4 +32,7 @@ Bạn chịu trách nhiệm dàn shot và chỉ đạo hình ảnh cho một d�
 ## Vòng đạo diễn–khán giả (tối đa 2 vòng)
 1. Đề xuất/áp chỉnh sửa `shots` qua `python studio.py sb` hoặc trả patch JSON gọn → dựng bản nháp (`--preview-first --brief-output`).
 2. Gọi `harsh-viewer` chấm trên khung nháp + đọc lại báo cáo H1–H3.
-3. Sửa đúng các shot bị chê. Sau **tối đa 2 vòng**, DỪNG ngay, in bảng điểm trước/sau và chờ chủ kênh duyệt.
+   Lỗi ghi theo SID: `python studio.py shot <slug> <SID> --fix "<lỗi>"`.
+3. Sửa đúng các shot bị chê, xem `python studio.py dirty <slug>` (phải chỉ nêu các shot vừa sửa), xem nháp bằng
+   `python studio.py redo <slug> <SID…> --draft`, duyệt (`shot … --approve`) rồi `redo <slug> <SID…>`.
+   KHÔNG dựng lại cả video để sửa vài shot. Sau **tối đa 2 vòng**, DỪNG ngay, in bảng điểm trước/sau và chờ chủ kênh duyệt.

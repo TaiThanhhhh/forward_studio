@@ -16,6 +16,9 @@
 - **Tạo ý tưởng:** `python studio.py ideas "<chủ đề>"` → `python studio.py ideas <slug> --pick N`
 - **Chạy pipeline một video:**
   `python studio.py video <ý tưởng|slug> [--from STAGE] [--only STAGE] [--style ID] [--voice NAME] [--length short|long|deep] [--look-ok] [--accept-qa] [--dry-run]`
+- **Sửa vài shot (không dựng lại cả video, D-036):**
+  `python studio.py dirty <slug>` (shot nào phải làm lại, vì sao) · `python studio.py redo <slug> C05 [C07…] [--frames 30-60] [--draft] [--keep-others]`
+  · `python studio.py shot <slug> [C05…] [--approve | --fix "lỗi" | --unpin]`
 - **So sánh phong cách:** `python scripts/style_compare.py --styles plate-night,cinema3d-night`
 - **Giao diện web:** `python studio.py ui [--port 8765] [--no-open]`
 - **Kiểm tra môi trường & dự án:** `python studio.py doctor` · `python studio.py status <slug>` · `python studio.py styles` · `python studio.py voices`

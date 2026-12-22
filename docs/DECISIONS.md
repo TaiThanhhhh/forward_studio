@@ -377,3 +377,20 @@ Tách riêng khỏi nhánh tính năng `feat/season-niche-geo` để chủ kênh
    caption TikTok ≤ 5 hashtag và ≤ 300 ký tự (trần cứng 2.200 giữ nguyên). Các caption hiện có đều đạt. 15 video đã gửi
    riêng tư trước đó có `is_aigc=false` — bật "AI-generated content" bằng tay trong app khi đổi sang công khai.
 
+## D-036 · Render theo từng shot (`shot_cache`, 2026-12-23)
+Sửa một shot chỉ làm lại shot đó. Cờ `shot_cache` trong `brand/motion_system.json`, tham số ở `config/shot_cache.json`.
+
+1. **Phụ thuộc thật (U1, `vidlib/render/shotdeps.py`):** đi theo đồ thị import JS + tài nguyên trong job, hash theo nội dung;
+   `work/deps.json` ghi lại để nói được "file X đổi → shot nào làm lại".
+2. **Clip từng shot (U2, `shotcomp.py`):** thân shot và đoạn chuyển cảnh là clip riêng, mỗi clip có hash đầu vào riêng (khung
+   nguồn, phụ đề, chữ, camera, màu). Bản cuối = nối clip rồi encode giao hàng **một lần**.
+3. **Codec trung gian: x264 `ultrafast -qp 0`, yuv420p, `.mkv`.** `qp 0` là không mất dữ liệu nên bản nối không bị nén hai
+   lần. Chọn thay FFV1/ProRes vì ghi nhanh nhất trên máy này, đọc nối thẳng được, và cùng hệ màu với bản giao. Đổi lại file to
+   (khoảng 200 MB cho video 45 giây) nên chỉ giữ 5 phiên bản mỗi shot và 4 dự án gần nhất.
+4. **Shot bên cạnh trong một cú máy liền:** chỉ vẽ lại các khung lúc máy bay qua điểm cắt, phần giữa giữ nguyên. Điều này
+   buộc mỗi khung phải vẽ ra như nhau dù vẽ lẻ hay vẽ cả shot → lớp nền vẽ sẵn (`offscreen`) luôn ở thời điểm 0.
+5. **Khoá thời lượng (U5):** đổi lời một câu chỉ đổi shot của câu đó. Khoá không bao giờ cho hình lệch lời quá 1 khung.
+6. **Ghim mã cũ (`--keep-others`)** là việc tạm: QA báo vàng `pinned_old_code` tới khi làm lại.
+7. **QA** soi chữ trên hình chỉ cho shot bẩn; các kiểm của cả video vẫn chạy trên bản nối.
+8. Bản nối và bản ghép cả video dùng chung một bộ vẽ (`composer.py`): khung trước khi nén giống hệt nhau. File cuối có thể
+   lệch rất nhỏ (MSE < 0,3 trên thang 0–255) vì x264 nhiều luồng không tất định tuyệt đối.

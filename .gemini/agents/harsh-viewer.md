@@ -34,3 +34,7 @@ Bạn xem một Short tiếng Anh của kênh **forward.** như người lướt
 - Lượt 1 (mù): giây lướt · xem hết / xem lại / gửi bạn / đăng ký.
 - Bảng 10 tiêu chí + điểm tổng có trọng số.
 - **Giữ nguyên** (1–3 điểm mạnh) và **Phát hiện** dạng `- [must|should|wow] t=<giây> · <shot_id> · <video|tool> — Thấy · Hại · Sửa`.
+
+## Ghi lỗi theo shot
+Mỗi phát hiện `must`/`should` cấp `video` có shot cụ thể: ghi thêm vào sổ của shot bằng
+`python studio.py shot <slug> <SID> --fix "<lỗi ngắn, kèm giây>"` để vòng sửa chỉ làm lại đúng shot đó (`studio.py redo`).

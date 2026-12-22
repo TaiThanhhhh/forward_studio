@@ -131,3 +131,7 @@ Mức: `must` = lý do chính khiến người xem lướt đi, hoặc sai/gây 
 Cấp `tool` = lỗi sinh ra từ engine/brief/linter/style và sẽ lặp ở video khác → sửa ở tầng tool, không vá riêng video.
 
 Tối đa ~12 phát hiện; gộp các ý trùng; ưu tiên cái tác động lớn nhất tới giây lướt và độ dễ hiểu.
+
+## Ghi lỗi theo shot
+Mỗi phát hiện `must`/`should` cấp `video` có shot cụ thể: ghi thêm vào sổ của shot bằng
+`python studio.py shot <slug> <SID> --fix "<lỗi ngắn, kèm giây>"` để vòng sửa chỉ làm lại đúng shot đó (`studio.py redo`).

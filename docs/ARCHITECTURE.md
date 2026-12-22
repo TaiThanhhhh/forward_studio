@@ -34,7 +34,7 @@ studio/
 │   ├── core/              common, config_cache (mtime cache Y1), security (Y4), assets3d, asset_ingest (Meshy v2), motion_assets
 │   ├── plan/              brief, story_lint, visual_intent (V1), svg_gen (V5), recipe_llm (X2), color_script (H2),
 │   │                      art_direction (H8), diegetic (T3/T4), camera_momentum (G3), season (S1–S3), niche (N1–N3)
-│   ├── render/            compose, fx (morph_cut/light_leak/whip_long), grade_lut (Z3), supersample (Z4), autocaptions (T7)
+│   ├── render/            shotdeps + shotcomp + shotstore + timeline_lock (PHẦN U: chỉ làm lại shot bị sửa), composer/compose, fx (morph_cut/light_leak/whip_long), grade_lut (Z3), supersample (Z4), autocaptions (T7)
 │   └── qa/                runner, lightcheck, checks/{composition,style_drift,detail,shot_match,jitter,manifest_qa,…}
 ├── engines/               ENGINE DỰNG SHOT CODE — chung một giao diện engines/adapter.py
 │   ├── adapter.py         ShotSpec → Clip; chọn engine; hash mã engine cho RESUME
