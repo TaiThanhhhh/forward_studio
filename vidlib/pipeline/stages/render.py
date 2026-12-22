@@ -119,7 +119,7 @@ class RenderStages:
         from ...plan import story_film as _sf  # noqa: PLC0415
         if cap_layer is not None and _sf.enabled(self.csb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
             from ...render import subject_map as _smap  # noqa: PLC0415
-            cap_layer.subject_map = _smap.load(code_dir_of or self.proj, self.tl.get("segments") or []) or None
+            cap_layer.subject_map = _smap.load(code_dir_of or self.proj, self.tl.get("segments") or [], sb=self.csb) or None
         from ...render import hud as _hud  # noqa: PLC0415
         return layer, _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
 

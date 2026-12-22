@@ -1,6 +1,7 @@
 {
   "_doc": "PHẦN M5 — luật màu cố định toàn kênh cho look minimal-studio (vidlib/plan/color_rules.py kiểm lúc soạn, vidlib/qa/checks/minimal.py kiểm lúc QA). Một video: tối đa 1 màu nhấn cho vật chính + 2 màu ý nghĩa + màu nhóm; phần còn lại trắng/xám. Color script (H2) chỉ được đổi độ sáng/độ ấm của quầng nền.",
   "looks": ["minimal-studio"],
+  "identity_from_start": true,
   "accent": {"token": "accent", "hex": "#F2A33A", "means": "vật/ý chính đang nói tới, câu trả lời"},
   "meaning": {
     "mean_a": {"hex": "#9FB4FF", "means": "điều ta tưởng, sách giáo khoa, mốc so sánh"},

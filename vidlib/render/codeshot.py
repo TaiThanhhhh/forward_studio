@@ -16,6 +16,7 @@ from engines import adapter
 
 from .. import coderender, textstyle  # noqa: F401 — coderender: nơi khác gọi codeshot.coderender.job_hash
 from ..common import FPS, H, ROOT, W, StudioError, load_json
+from ..plan import color_rules
 from . import auditcache
 
 SCENES_DIR = os.path.join(ROOT, "engines", "three", "scenes")
@@ -258,7 +259,7 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
     qa_arc = (sb or {}).get("question_arc") or {}
     ans_sid = qa_arc.get("answer_shot")
     if ans_sid and ans_sid in ids and shot_idx is not None and "accent_on" not in params:
-        params["accent_on"] = shot_idx >= ids.index(ans_sid)
+        params["accent_on"] = shot_idx >= ids.index(ans_sid) or color_rules.identity_colors(sb)
     # Cờ hình (brand/motion_system.json, mặc định tắt để không đổi baseline)
     ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
     ff_flag = shot.get("frame_fill")

@@ -330,15 +330,14 @@ class Layer:
         """Zone C Smart Vertical Nudge (và dải 50–60% cho punch_center né hộp bao vật chính, rơi về y=1395)."""
         iw, ih = img.size
         if self.subject_map and chunk_idx is not None and self.preset != "punch_center" and ih == 1920:
-            from .subject_map import BANDS  # noqa: PLC0415
             ch = self.chunks[chunk_idx]
             band = self.subject_map.band(ch["start"], ch["end"])
             if chunk_idx not in self.subject_report:
                 self.subject_report[chunk_idx] = {
                     "band": band, "overlap": round(self.subject_map.overlap_share(ch["start"], ch["end"], band), 4),
                     "dur": round(float(ch["end"]) - float(ch["start"]), 3)}
-            if band == "top":
-                return BANDS["top"]["cap"], 0.0
+            if band != "bottom":
+                return self.subject_map.bands[band]["cap"], 0.0
         if self.preset == "punch_center":
             cands = [int(round(ih * 0.55)), int(round(ih * 0.50)), int(round(ih * 0.60))]
             fallback_y = min(ih - 60, int(round(1395 * (ih / 1920.0))))

@@ -545,8 +545,7 @@ class CiteChip:
         if sm and t0 is not None and self.h == 1920:
             # story_film (S5): chip đi cùng dải phụ đề không đè vật chính
             from ..common import FPS  # noqa: PLC0415
-            from ..render.subject_map import BANDS  # noqa: PLC0415
-            cy = BANDS[sm.band(t0 + s0 / FPS, t0 + end / FPS)]["chip"]
+            cy = sm.bands[sm.band(t0 + s0 / FPS, t0 + end / FPS)]["chip"]
         k = min(1.0, max(0.0, (i - s0) / 8.0)) * min(1.0, max(0.0, (end - i) / 8.0))
         if k <= 0.01:
             return img

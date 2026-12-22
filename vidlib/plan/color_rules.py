@@ -22,6 +22,11 @@ def applies(sb):
     return str((sb or {}).get("style_resolved") or (sb or {}).get("style") or "") in (rules().get("looks") or [])
 
 
+def identity_colors(sb):
+    """Look này dùng màu để GỌI TÊN vật (đường 45° luôn xanh, 38° luôn cam) → màu nhấn có mặt từ đầu, không chờ đáp án."""
+    return applies(sb) and rules().get("identity_from_start") is True
+
+
 def _lab(hex_color):
     rgb = [int(hex_color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
     r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]

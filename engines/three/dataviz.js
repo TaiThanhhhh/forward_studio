@@ -113,7 +113,7 @@ class Chip {
 /** Hộp màn hình (px khung) của mọi nhãn đang hiện — QA `label_over_subject` so với hộp vật chính. */
 export function chipBoxes(ctx, scene, camera, W, H) {
   const out = [];
-  camera.updateMatrixWorld(true);
+  scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);        // nhãn vừa dời ở khung này: không đọc ma trận cũ
   scene.traverse((o) => {
     if (!o.userData.billboard || !o.userData.text || !o.visible || (o.material && o.material.opacity < 0.5)) return;
     for (let q = o.parent; q; q = q.parent) if (!q.visible) return;

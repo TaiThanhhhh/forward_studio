@@ -17,6 +17,9 @@ BANDS = {
     "bottom": {"cap": 1395, "chip": 1290, "span": (1262, 1452)},
     "top": {"cap": 330, "chip": 425, "span": (292, 455)},
 }
+# PHẦN M6: mép trên đã có tiêu đề chương → phụ đề không bao giờ lên đó; dải duy nhất nằm dưới chân vật (≤ y 1560),
+# chip nguồn đứng ngay dưới tiêu đề.
+TITLE_BANDS = {"low": {"cap": 1500, "chip": 425, "span": (1455, 1545)}}
 TEXT_X = (140, 940)
 MARGIN = 24
 FREE_SHARE = 0.04
@@ -31,8 +34,9 @@ def _overlap_share(box, span, xr=TEXT_X, margin=MARGIN):
 
 
 class SubjectMap:
-    def __init__(self, segments, boxes_by_shot, fps=FPS):
+    def __init__(self, segments, boxes_by_shot, fps=FPS, bands=None):
         self.fps = fps
+        self.bands = bands or BANDS
         self.items = []          # (t_abs, box)
         for seg in segments or []:
             sid = seg.get("sid")
@@ -58,15 +62,16 @@ class SubjectMap:
     def scores(self, t0, t1):
         bxs = self.boxes_between(t0, t1)
         if not bxs:
-            return {k: 0.0 for k in BANDS}
-        return {k: max(_overlap_share(b, v["span"]) for b in bxs) for k, v in BANDS.items()}
+            return {k: 0.0 for k in self.bands}
+        return {k: max(_overlap_share(b, v["span"]) for b in bxs) for k, v in self.bands.items()}
 
     def band(self, t0, t1):
         key = (round(t0, 2), round(t1, 2))
         if key in self._cache:
             return self._cache[key]
         sc = self.scores(t0, t1)
-        name = "bottom" if sc["bottom"] <= FREE_SHARE else min(sc, key=lambda k: (sc[k], k != "bottom"))
+        first = next(iter(self.bands))
+        name = first if sc[first] <= FREE_SHARE else min(sc, key=lambda k: (sc[k], k != first))
         self._cache[key] = name
         return name
 
@@ -75,7 +80,14 @@ class SubjectMap:
         return sc.get(band, 0.0)
 
 
-def load(proj, segments):
+def title_on_top(sb):
+    """Storyboard có tiêu đề chương chữ trần ở mép trên (story_hud chapter/title, hoặc cờ chapter_title của look)."""
+    h = (sb or {}).get("story_hud") or {}
+    style = h.get("style")
+    return h.get("kind") == "chapter" and (style == "title" or bool(style == "pill" and sb.get("chapter_title")))
+
+
+def load(proj, segments, sb=None):
     """SubjectMap từ meta.json của các shot code (rỗng nếu không shot nào có `subject_boxes`)."""
     from . import codeshot  # noqa: PLC0415
     boxes = {}
@@ -86,4 +98,4 @@ def load(proj, segments):
         m = load_json(os.path.join(codeshot.code_dir(proj, sid), "meta.json"), {}) or {}
         if m.get("subject_boxes"):
             boxes[sid] = m["subject_boxes"]
-    return SubjectMap(segments, boxes)
+    return SubjectMap(segments, boxes, bands=TITLE_BANDS if title_on_top(sb) else None)

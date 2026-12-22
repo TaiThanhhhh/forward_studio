@@ -96,7 +96,8 @@ def _captions_id(comp, s, lo, hi):
                         order.get(s.sid, -1) >= order.get(ly._answer_shot, 1 << 30),
                         [[_r(ch["start"] - t0), _r(ch["end"] - t0),
                           [[w["w"], _r(w["start"] - t0), _r(w["end"] - t0)] for w in ch["words"]],
-                          ly.subject_map.band(ch["start"], ch["end"]) if ly.subject_map else None] for ch in use]])
+                          [(b := ly.subject_map.band(ch["start"], ch["end"])), ly.subject_map.bands[b]["cap"]]
+                          if ly.subject_map else None] for ch in use]])
         elif getattr(ly, "on", False):                         # pill chương
             from .hud import resolve_chapter_step  # noqa: PLC0415
             out.append(["pill", resolve_chapter_step(ly.sb, ly.hud, s.sid), ly.layout_grid, ly._is_html(s.shot),
