@@ -302,9 +302,7 @@ def _spoken_nums(sb):
     for c in sb.get("claims") or []:
         if isinstance(c, dict):
             have |= _nums(c.get("text", "")) | _nums(c.get("value", "")) | word_numbers(c.get("text", ""))
-    for sh in sb.get("shots") or []:
-        have |= _nums(str((sh.get("code") or {}).get("params") or ""))
-    return have
+    return have                      # KHÔNG đọc `code.params`: toạ độ/cỡ vật từng tự "chứng minh" cho số sai ở tiêu đề
 
 
 def _words(t):

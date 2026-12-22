@@ -53,6 +53,19 @@ class TestLookProfiles(unittest.TestCase):
                 self.assertTrue(re.search(rf"[\"']{flag}[\"']|\.{flag}\b", src), f"{style}: không code nào đọc cờ {flag}")
 
 
+class TestStableInputs(unittest.TestCase):
+    def test_no_random_hash_seeds(self):
+        """`hash(str)` đổi mỗi lần chạy → cùng storyboard ra hình khác; phải dùng crc32/sha."""
+        for rel in ("plan/diegetic.py", "plan/season.py"):
+            with open(os.path.join(ROOT, "vidlib", *rel.split("/")), encoding="utf-8") as fh:
+                self.assertNotRegex(fh.read(), r"[^\w.]hash\(", rel)
+
+    def test_title_number_is_not_proven_by_coordinates(self):
+        from vidlib.qa import policy  # noqa: PLC0415
+        sb = {"shots": [{"vo": "It is hot.", "code": {"params": {"at": [0, 46, 0]}}}], "claims": []}
+        self.assertNotIn(46.0, policy._spoken_nums(sb))
+
+
 class TestStudioPolishWired(unittest.TestCase):
     def test_z3_grade_follows_flag_order(self):
         self.assertTrue(grade_lut.enabled({}, {"unified_grade": True}))

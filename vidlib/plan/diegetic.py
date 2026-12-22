@@ -9,6 +9,7 @@
 
 import os
 import re
+import zlib
 
 from ..common import ROOT, channel, load_json
 
@@ -91,7 +92,7 @@ def plan_diegetic_and_grounding(sb, ms=None):
         is_outdoor = loc_low in outdoor_sets or str(P.get("shell") or "").lower() == "outdoor"
         kit = _kit_for_location(loc)
         if not is_outdoor and P.get("greeble_wall") is not False and not P.get("inside_view") and loc_low != "black":
-            P.setdefault("greeble_wall", {"kit": kit, "seed": abs(hash(loc)) % 997 + 1})
+            P.setdefault("greeble_wall", {"kit": kit, "seed": zlib.crc32(str(loc).encode()) % 997 + 1})
 
         # T3: sinh diegetic items gắn lên tường/set (bỏ qua auto-sign trên hook/ngoài trời không có tường hộp)
         dieg = list(P.get("diegetic") or [])

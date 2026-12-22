@@ -11,6 +11,7 @@
 import datetime
 import os
 import re
+import zlib
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -244,7 +245,7 @@ def render_season_preview(season_id, *, qa_dir=None, kit_dir=None):
         ("OUTRO + BADGE", bg_dark, ink, tw, th),
     ]
     dr = ImageDraw.Draw(sheet)
-    rng = np.random.default_rng(abs(hash(season_id)) % 10000)
+    rng = np.random.default_rng(zlib.crc32(str(season_id).encode()) % 10000)
 
     for title, bgc, _fgc, ox, oy in panels:
         dr.rectangle([ox + 8, oy + 8, ox + tw - 8, oy + th - 8], fill=bgc, outline=acc2, width=4)
