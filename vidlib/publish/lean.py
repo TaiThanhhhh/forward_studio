@@ -16,7 +16,7 @@ import glob
 import os
 import shutil
 
-from ..common import channel, load_json, save_text
+from ..common import channel, StudioError, load_json, save_text
 
 SMALL = 1_000_000                       # file trong work/ nhỏ hơn mức này được giữ (state, timeline, qa.json…)
 KEEP_ROOT = {"storyboard.json", "plan.json", "idea.txt", "idea.json", "script.md", "ideas.json", "out", "audio", "work",
@@ -114,12 +114,38 @@ def post_md(proj, sb, verdict=None):
     return "\n".join(L)
 
 
+SHOT_CACHE = ("code", "shots")           # khung đã vẽ + clip từng shot: giữ để sửa một shot không phải dựng lại cả video
+
+
+def _keep_shots(proj):
+    """PHẦN U: chỉ `keep_projects` dự án dựng gần nhất giữ khung + clip shot; dự án cũ hơn được dọn. Trả (giữ?, byte dọn)."""
+    from ..render import shotcomp, shotstore  # noqa: PLC0415
+    c = shotstore.cfg()
+    try:
+        sb = load_json(os.path.join(proj, "storyboard.json"), {})
+    except StudioError:                                  # storyboard hỏng: vẫn dọn được, chỉ là không giữ cache
+        sb = None
+    if not isinstance(sb, dict) or not (shotcomp.enabled(sb) and c.get("keep_after_pack")):
+        return False, 0
+    here, freed = os.path.abspath(proj), 0
+    old = [p for p in glob.glob(os.path.join(os.path.dirname(here), "*", "work", "shots", "_join.json"))
+           if not os.path.abspath(p).startswith(here + os.sep)]
+    old.sort(key=os.path.getmtime, reverse=True)
+    for p in old[max(0, int(c.get("keep_projects", 4)) - 1):]:
+        work = os.path.dirname(os.path.dirname(p))
+        if os.path.exists(os.path.join(os.path.dirname(work), "out", "post.md")):      # chỉ dự án đã đóng gói xong
+            freed += sum(_rm(os.path.join(work, d)) for d in SHOT_CACHE if os.path.isdir(os.path.join(work, d)))
+    return True, freed
+
+
 def prune(proj, log=print):
     """Xoá mọi thứ không dùng để đăng / làm lại. Trả số byte đã giải phóng."""
-    freed = 0
+    keep, freed = _keep_shots(proj)
     work = os.path.join(proj, "work")
     if os.path.isdir(work):
         for e in os.listdir(work):
+            if keep and e in SHOT_CACHE:
+                continue
             p = os.path.join(work, e)
             if os.path.isdir(p) or os.path.getsize(p) >= SMALL:
                 freed += _rm(p)

@@ -87,6 +87,7 @@
   "camera_momentum": false,
   "seasonal_theme": false,
   "niche_finder": false,
+  "shot_cache": true,
   "profiles": {
     "explainer_v2": {
       "story_film": true,

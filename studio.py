@@ -27,6 +27,10 @@ Khác:
                                      [--schedule "DD/MM HH:MM"]   đăng YouTube Shorts kèm SEO + captions.srt + playlist
   python studio.py upload-yt --auth  đăng nhập + in tên kênh · --week projects/WEEK_….md --time 07:00 (hẹn giờ cả tuần)
   python studio.py status <slug>     trạng thái từng cảnh
+  python studio.py dirty <slug>      shot nào phải làm lại và vì sao (chỉ xem, không dựng, không tạo giọng)
+  python studio.py redo <slug> C05 [C07 …] [--frames 30-60] [--draft] [--keep-others]
+                                     chỉ làm lại shot nêu tên rồi nối lại bản cuối; --draft: nháp nửa độ phân giải
+  python studio.py shot <slug> [C05 …] [--approve | --fix "lỗi" | --unpin]   trạng thái, duyệt, ghi lỗi từng shot
   python studio.py models            bảng capability Flow (config/flow-models.json)
   python studio.py stages            danh sách stage
   python studio.py styles            thư viện style + 3 video gần nhất (chống lặp)
@@ -859,6 +863,9 @@ def main(argv=None):
             return run_remake(rest)
         if cmd in ("versions", "cost", "clean"):
             return run_project_tool(cmd, rest)
+        if cmd in ("dirty", "redo", "shot"):       # PHẦN U: làm việc theo từng shot
+            from vidlib.pipeline import shot_cli  # noqa: PLC0415
+            return shot_cli.COMMANDS[cmd](rest)
         if cmd == "rerender":
             return run_rerender(rest)
         if cmd == "shots":
@@ -1045,7 +1052,8 @@ def main(argv=None):
                     "upload-yt", "tiktok-kit", "tiktok-login", "tiktok-post", "retitle-yt", "comment-yt", "score-calibrate",
                     "sequel", "remake",
                     "versions",
-                    "cost", "clean", "status", "models", "stages", "ideas", "voices", "styles", "narratives",
+                    "cost", "clean", "dirty", "redo", "shot",
+                    "status", "models", "stages", "ideas", "voices", "styles", "narratives",
                     "make", "manifest", "charsheet", "perf", "sb", "config", "dressing", *LEGACY]
             near = difflib.get_close_matches(cmd, cmds, n=3)
             print(f"✖ Không có lệnh '{cmd}'" + (f" — ý anh là: {', '.join(near)}?" if near else "")

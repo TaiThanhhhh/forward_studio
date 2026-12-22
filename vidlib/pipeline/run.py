@@ -142,7 +142,8 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
                 return self.finish("done")
             from .. import lean  # noqa: PLC0415 — vòng 23: đầu ra gọn (qa/ đã dọn → dấu "xong" là out/post.md)
             done_mark = self.p("out", "post.md") if lean.enabled() and not self.dry else self.p("qa", "report.html")
-            if (self.fresh("render", fp, [final, done_mark]) and self.state.get("qa") == fp
+            qfp = self.qa_fp(fp)
+            if (self.fresh("render", fp, [final, done_mark]) and self.state.get("qa") == qfp
                     and not any(self.forced(s) for s in heavy) and not self.tts_force):
                 self.head("render", "đã mới nhất + đã qua cổng QA — bỏ qua (dùng --from render để làm lại)")
                 return self.finish("done")
@@ -184,7 +185,7 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
                 raise Stop("qa_failed", "⛔ Cổng QA ĐỎ — chưa xuất publish.md / gói nền tảng:\n  • " + "\n  • ".join(reds)
                            + f"\n  Xem {os.path.relpath(self.p('qa', 'report.html'), ROOT)}. Sửa rồi chạy lại; hoặc "
                            "duyệt tay bằng --accept-qa (ghi vào manifest).")
-            self.mark("qa", fp)
+            self.mark("qa", qfp)
             if self.after_only("qa"):
                 return self.finish("done")
             self.s_publish()

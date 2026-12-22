@@ -68,16 +68,32 @@ def _fp(*parts):
     return h.hexdigest()[:16]
 
 
-def code_rev():
-    """Hash NỘI DUNG mã ảnh hưởng tới hình/tiếng của video (AUD-201/803/101): vidlib/*.py, lib/motion/*,
-    engines/adapter.py + engines/board/*.py, prompts/blocks; tên + cỡ font; phiên bản ffmpeg."""
+# PHẦN U7: mỗi bước chỉ hash phần mã nó thật sự dùng → sửa file QA không làm mất hiệu lực bước dựng hình.
+_COMPOSE = ("autocaptions", "compose", "composer", "fx", "grade_lut", "hud", "motion", "outro", "partzoom", "shotcomp",
+            "subject_map", "textfx", "textstyle", "track", "vcam")
+CODE_GROUPS = {
+    "plan": ("vidlib/plan/*.py", "vidlib/core/*.py", "prompts/blocks/*.txt"),
+    "voice": ("vidlib/audio/*.py", "vidlib/core/*.py"),
+    "render": ("vidlib/render/*.py", "vidlib/pipeline/*.py", "vidlib/pipeline/*/*.py", "engines/*.py", "lib/motion/*",
+               "engines/board/*.py"),
+    "compose": (*(f"vidlib/render/{n}.py" for n in _COMPOSE), "vidlib/core/common.py", "vidlib/core/encode.py",
+                "vidlib/core/lang.py", "vidlib/plan/facts.py", "lib/motion/*.py"),
+    "qa": ("vidlib/qa/*.py", "vidlib/qa/*/*.py"),
+    "publish": ("vidlib/publish/*.py",),
+}
+ALL_CODE = ("vidlib/*.py", "vidlib/*/*.py", "vidlib/*/*/*.py", "lib/motion/*.py", "lib/motion/*.js", "engines/adapter.py",
+            "engines/board/*.py", "prompts/blocks/*.txt")
+
+
+def code_rev(*stages):
+    """Hash NỘI DUNG mã (AUD-201/803/101). Không tham số: mọi mã ảnh hưởng tới hình/tiếng của video; có tham số: chỉ mã
+    của các bước đó (`CODE_GROUPS`). Kèm tên + cỡ font và phiên bản ffmpeg."""
+    pats = [p for s in stages for p in CODE_GROUPS[s]] if stages else ALL_CODE
     h = hashlib.sha1()
-    for pat in ("vidlib/*.py", "vidlib/*/*.py", "vidlib/*/*/*.py", "lib/motion/*.py", "lib/motion/*.js",
-                "engines/adapter.py", "engines/board/*.py", "prompts/blocks/*.txt"):
-        for f in sorted(glob.glob(os.path.join(ROOT, pat))):
-            h.update(os.path.relpath(f, ROOT).encode())
-            with open(f, "rb") as fh:
-                h.update(fh.read())
+    for f in sorted({f for pat in pats for f in glob.glob(os.path.join(ROOT, pat)) if os.path.isfile(f)}):
+        h.update(os.path.relpath(f, ROOT).encode())
+        with open(f, "rb") as fh:
+            h.update(fh.read())
     for f in sorted(glob.glob(os.path.join(ROOT, "assets", "fonts", "*"))):
         h.update(f"{os.path.basename(f)}:{os.path.getsize(f)}".encode())
     h.update(_ffmpeg_version().encode())
