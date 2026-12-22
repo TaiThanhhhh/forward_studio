@@ -15,7 +15,7 @@ Approval: D-034 (chủ kênh duyệt ngày 20/12/2026, PHẦN P — chỉ lấy 
 Trước khi viết bất kỳ hàm, lớp hay module mới nào cho `forward_studio`, đi theo đúng 7 bậc từ trên xuống dưới:
 
 1. **Có thật sự cần tồn tại không?** (YAGNI) — Nếu yêu cầu hiện tại không đòi hỏi, không tạo abstraction dự phòng.
-2. **Trong repo đã có sẵn chưa?** — Tái dùng `lib/motion`, `lang.phrase_chunks`, `vidlib/core/wav.py`, `vidlib/common.py`, các engine và QA check có sẵn.
+2. **Trong repo đã có sẵn chưa?** — Tái dùng `lib/motion`, `lang.phrase_chunks`, `vidlib/core/wav.py`, `vidlib/core/common.py`, các engine và QA check có sẵn.
 3. **Thư viện chuẩn Python / Web API chuẩn làm được không?** — Ưu tiên `json`, `pathlib`, `re`, `tomllib`, `urllib`, Canvas/WebGL chuẩn.
 4. **Tính năng nền tảng / trình duyệt đã hỗ trợ sẵn chưa?** — Không viết polyfill thừa.
 5. **Gói đã cài trong repo giải quyết được chưa?** — Dùng `numpy`, `cv2`, `PIL`, `three`, `d3-geo` đã có trước khi nghĩ tới gói mới.

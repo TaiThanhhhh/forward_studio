@@ -15,7 +15,7 @@ Tài liệu phụ (chỉ đọc khi cần chi tiết engine/QA; nguồn chính l
 - **Kiến trúc:** `look` (flat, boil, iso, hud, synth, sticker, swiss, spy, picto, zoom, flow, sketch, gallery) × `beat` (`title`, `drop`, `counter`, `compare`, `graph`, `process`, `scale`, `callout`, `fact`, `scene`, `dossier`, `xray_cutaway`, `hero_stat`, `chat_prompt`, `code_terminal`, `fork`, `outro`) × `icon`.
 - **Cảnh hành động 2D `scene`:** nhiều actor có keyframe theo `u`, `backdrop`, `rig:*` (góc `side|front|back`), `xray` + `organs`, `hold`, `look_at`, `labels`, `arrows`, `fx`.
 - **Tài sản người dùng (`assets/user/`):** `icon: "svg:<tên>"` (nhập bằng `studio.py svg`), `lottie: "<tên>"`, `rive: "<tên>"`.
-- **Một cú máy liền:** các shot `html` liền nhau bay mượt qua `vidlib/spine.py`.
+- **Một cú máy liền:** các shot `html` liền nhau bay mượt qua `vidlib/render/spine.py`.
 
 ## 3. Âm thanh & Mix
 - `audio.py` xuất stems (`voice`, `music`, `sfx`); `mix.py` khoá mức theo gated RMS (`config/mix.json`: ducking mặc định, master tuyến tính −14 LUFS, true peak −1 dBTP, 48 kHz).

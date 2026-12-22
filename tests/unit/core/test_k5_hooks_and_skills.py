@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from scripts import agent_hook
 from vidlib.common import ROOT
@@ -16,6 +17,7 @@ EXPECTED_SKILLS = (
     "html-engine",
     "niche-research",
     "plan-rules",
+    "ponytail",
     "publish-safety",
     "qa-rules",
     "season-theme",
@@ -111,8 +113,52 @@ class TestK4SkillsAndK5Hooks(unittest.TestCase):
                 fixed = fh.read()
             self.assertNotIn("import os", fixed)
 
+    def test_hook_blocks_shell_bypasses(self):
+        def dec(cmd, branch="feat/x"):
+            with mock.patch.object(agent_hook, "_current_branch", return_value=branch):
+                return agent_hook.check_before({"tool_input": {"command": cmd}})["decision"]
+
+        for cmd in (
+            "git push origin HEAD:main", "git push origin +feat/x:refs/heads/main", "git push --all origin",
+            "git -c a=b push origin main", "git switch main && git merge feat/x", "git checkout main; git push",
+            "python studio.py upload-yt x; echo --dry-run", "python studio.py tiktok-post x && ls --dry-run",
+            "echo x > config/yt_token.json", "cp a.json config/yt_client_secret.json", "echo K=1 >> .env",
+            "Set-Content -Path .env -Value x", "rm -rf .agents", "Remove-Item -Recurse .gemini", "rm -rf ./.claude/",
+        ):
+            self.assertEqual(dec(cmd), "deny", cmd)
+        for cmd in ("git push", "git push origin HEAD", "git merge feat/x"):
+            self.assertEqual(dec(cmd, "main"), "deny", cmd)
+            self.assertEqual(dec(cmd, "feat/x"), "allow", cmd)
+        for cmd in (
+            "git push -u origin feat/main-menu", "git switch -c feat/y main", "git merge --abort",
+            "grep upload-yt studio.py",
+            "python studio.py upload-yt x --dry-run", "python studio.py upload-yt --auth", "cat .agents/hooks.json",
+            "rm -f .claude/skills/tmp/x.md", "git checkout main -- docs/a.md && git push origin feat/x",
+        ):
+            self.assertEqual(dec(cmd), "allow", cmd)
+
+    def test_hook_claude_output_format(self):
+        def run(payload):
+            return subprocess.run(
+                [sys.executable, os.path.join(ROOT, "scripts", "agent_hook.py"), "before", "--claude"],
+                input=json.dumps(payload).encode(), capture_output=True, cwd=ROOT).stdout.decode("utf-8")
+
+        out = json.loads(run({"tool_name": "Write", "tool_input": {"file_path": ".env"}}))["hookSpecificOutput"]
+        self.assertEqual((out["hookEventName"], out["permissionDecision"]), ("PreToolUse", "deny"))
+        self.assertTrue(out["permissionDecisionReason"])
+        self.assertEqual(run({"tool_name": "Bash", "tool_input": {"command": "ls"}}), "")
+
+    def test_claude_skill_pointers_match_source(self):
+        for name in EXPECTED_SKILLS:
+            heads = []
+            for base in (".agents", ".claude"):
+                with open(os.path.join(ROOT, base, "skills", name, "SKILL.md"), encoding="utf-8") as fh:
+                    heads.append(fh.read().split("\n---\n")[0])
+            self.assertEqual(heads[0], heads[1], f"{name}: phần đầu .claude/skills lệch .agents/skills")
+
     def test_hook_configs_are_valid_json(self):
-        for rel in (os.path.join(".gemini", "settings.json"), os.path.join(".agents", "hooks.json")):
+        for rel in (os.path.join(".gemini", "settings.json"), os.path.join(".agents", "hooks.json"),
+                    os.path.join(".claude", "settings.json")):
             p = os.path.join(ROOT, rel)
             self.assertTrue(os.path.isfile(p))
             with open(p, encoding="utf-8") as fh:
