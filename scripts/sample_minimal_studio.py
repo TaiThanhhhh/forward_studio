@@ -176,7 +176,7 @@ def throwing():
             "But top shot putters release at around thirty-eight.",
             3.2,
             [thrower(u0=0.0, u1=0.3), shot_ball(), arc(hand, 38, "38°", "accent", u0=0.3, u1=0.6, r=0.42)],
-            {"move": "arc", "look": [0.45, 0.95, 0], "dist": 8.8, "elev": -3, "azim": 6},
+            {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 8.8, "elev": -3, "azim": 6},
             claims=["CL2"],
         ),
         shot(
@@ -597,11 +597,11 @@ def traffic():
             "The car behind reacts late, so it brakes a bit harder.",
             3.4,
             [
-                ring(6.0, 7.5),
+                ring(6.0, 7.0, mark=[0]),
                 on_car("focus_ring", 21, r=0.3, color="mean_b"),
                 on_car("name_chip", 21, text="BRAKES HARDER", color="mean_b", side="up", offset=[0, 1.9]),
             ],
-            {"move": "arc", "look": [1.05, 0, -2.6], "dist": 4.6, "elev": 16, "azim": -24},
+            {"move": "push_in", "look": [1.22, 0, -2.5], "dist": 5.2, "elev": 34, "azim": 4},
             claims=["CL2"],
             anchor="harder",
             **road,

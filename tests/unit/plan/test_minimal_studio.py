@@ -73,6 +73,16 @@ class LookTest(unittest.TestCase):
             self.assertFalse([q for q in p["props"] if q.get("role") == "dressing"])
 
 
+class SampleStoryboardTest(unittest.TestCase):
+    def test_samples_pass_the_real_validator(self):
+        """Bộ kiểm cấu trúc là cổng đầu tiên của `studio.py video`; linter không bắt được tên camera sai."""
+        from scripts import sample_minimal_studio as smp  # noqa: PLC0415
+
+        for make in (smp.throwing, smp.traffic):
+            sb = make()
+            self.assertEqual(storyboard.validate(sb)[0], [], sb["slug"])
+
+
 class ColorRuleTest(unittest.TestCase):
     def test_classify(self):
         self.assertEqual(color_rules.classify("#F2A33A"), "accent")
