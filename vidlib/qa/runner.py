@@ -58,6 +58,7 @@ LABEL_PREFIX_TO_ID = (
     ("cảnh nhìn bên trong", "inside_missing"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
     ("độ lệch mốc từ", "word_sync"),
+    ("ghim bản dựng", "pinned_old_code"),
     ("nguồn Flow", "flow_source_res"),
     ("tốc độ đọc phụ đề", "caption_cps"),
     ("phụ đề đè vật chính", "caption_overlap"),
@@ -335,6 +336,11 @@ def run_all(run_obj):
             share = float(cs.get("over_subject_share") or 0.0)
             checks["phụ đề né vật chính (caption_over_subject)"] = (
                 f"đè vật {share * 100:.1f}% thời lượng phụ đề · dải trên {cs.get('top_band_sec', 0)} s", share <= 0.04)
+    from ..render import shotstore  # noqa: PLC0415
+    held = sorted(shotstore.pins(run_obj.work))
+    if held:                                                   # U3 --keep-others: nhắc cho tới khi được làm lại
+        checks["ghim bản dựng bằng mã cũ (pinned_old_code)"] = (
+            f"{', '.join(held)} — làm lại: studio.py redo {run_obj.slug} {' '.join(held)}", None)
     if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)

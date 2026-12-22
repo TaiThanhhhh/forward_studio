@@ -4,6 +4,9 @@ Lấy mẫu 4 khung/giây ở cỡ 36×64 (W×H), loại bỏ dải phụ đề 
 có sai khác trung bình ≤ 1/255 (≤ 1.0 trên thang 0..255).
 """
 
+import functools
+import os
+
 import cv2
 import numpy as np
 
@@ -28,8 +31,9 @@ def _prep_small_gray(frame_bgr_or_rgb):
     return keep
 
 
-def sample_video_frames(video_path, sample_fps=4.0):
-    """Đọc các khung lấy mẫu ở `sample_fps` (mặc định 4 khung/giây) từ file video."""
+def sample_video_frames(video_path, sample_fps=4.0, prep=None):
+    """Đọc các khung lấy mẫu ở `sample_fps` (mặc định 4 khung/giây) từ file video. `prep` xử lý ngay khi đọc: giữ khung
+    1080×1920 của cả video tốn hơn 1 GB RAM."""
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         return []
@@ -39,18 +43,20 @@ def sample_video_frames(video_path, sample_fps=4.0):
     idx = 0
     try:
         while True:
-            ok, fr = cap.read()
-            if not ok:
+            if not cap.grab():
                 break
             if idx % step == 0:
-                frames.append(fr)
+                ok, fr = cap.retrieve()
+                if not ok:
+                    break
+                frames.append(prep(fr) if prep else fr)
             idx += 1
     finally:
         cap.release()
     return frames
 
 
-def measure_frames(frames, sample_fps=4.0, diff_thresh=1.0, dead_air_sec=1.5):
+def measure_frames(frames, sample_fps=4.0, diff_thresh=1.0, dead_air_sec=1.5, prepped=False):
     """Đo `static_share` và `dead_air_share` (quãng đứng yên > `dead_air_sec`) trên danh sách khung hình."""
     if not frames or len(frames) < 2:
         return {
@@ -61,11 +67,11 @@ def measure_frames(frames, sample_fps=4.0, diff_thresh=1.0, dead_air_sec=1.5):
             "dead_air_sec": 0.0,
             "dead_air_share": 0.0,
         }
-    prepped = [_prep_small_gray(f) for f in frames]
+    small = frames if prepped else [_prep_small_gray(f) for f in frames]
     diffs = []
     is_static = []
-    for i in range(len(prepped) - 1):
-        d = float(np.mean(np.abs(prepped[i + 1] - prepped[i])))
+    for i in range(len(small) - 1):
+        d = float(np.mean(np.abs(small[i + 1] - small[i])))
         diffs.append(d)
         is_static.append(d <= float(diff_thresh) + 1e-6)
 
@@ -104,8 +110,15 @@ def measure_frames(frames, sample_fps=4.0, diff_thresh=1.0, dead_air_sec=1.5):
 
 
 def measure_video(video_path, sample_fps=4.0, diff_thresh=1.0, dead_air_sec=1.5):
-    frames = sample_video_frames(video_path, sample_fps=sample_fps)
-    return measure_frames(frames, sample_fps=sample_fps, diff_thresh=diff_thresh, dead_air_sec=dead_air_sec)
+    st = os.stat(video_path) if os.path.exists(video_path) else None
+    frames = _small_frames(str(video_path), st and (st.st_size, st.st_mtime_ns), sample_fps)
+    return measure_frames(frames, sample_fps=sample_fps, diff_thresh=diff_thresh, dead_air_sec=dead_air_sec, prepped=True)
+
+
+@functools.lru_cache(maxsize=2)
+def _small_frames(video_path, _stat, sample_fps):
+    """`static_share` và `dead_air` đo trên cùng một video: đọc một lần."""
+    return sample_video_frames(video_path, sample_fps=sample_fps, prep=_prep_small_gray)
 
 
 def check_static_share(video_or_frames, max_share=0.10, sample_fps=4.0):
