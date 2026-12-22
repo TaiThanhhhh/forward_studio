@@ -5,6 +5,7 @@ import time
 from ... import (boardplan, codeshot, mix, render, textfx, thumbs, vcam)
 from ...common import (ROOT, duration_profile, load_json,
                        save_json)
+from ..helpers import Stop
 
 
 class RenderStages:
@@ -12,6 +13,14 @@ class RenderStages:
         if self.board and not self.spine():
             self.board_shot_frames()
         from ...render import budget as budget_mod  # noqa: PLC0415
+        from ...render import shotcomp, shotstore  # noqa: PLC0415
+        if shotcomp.enabled(self.csb):
+            wait = shotstore.unapproved(self.work, self.code_jobs)
+            if wait and shotstore.cfg().get("final_needs_approval"):
+                raise Stop("look_check", f"⛔ Chưa duyệt nháp / còn lỗi: {', '.join(wait)}. Xem rồi chạy: "
+                                         f"python studio.py shot {self.slug} {' '.join(wait)} --approve")
+            if wait:
+                self.log(f"  ⚠ shot chưa duyệt hoặc còn ghi lỗi: {', '.join(wait)}")
         bud = budget_mod.Budget() if budget_mod.enabled(self.csb) else None     # F2: chỉ khi cờ preview_first
         for sid in self.code_jobs:
             seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
@@ -75,6 +84,28 @@ class RenderStages:
             return
         if not getattr(self, "cams", None):
             self.cams = vcam.plan(self.tl, self.csb, [(x["t"], x["name"]) for x in self.mix["sfx"]], self.directions())
+        layer, cap_layer = self.compose_layers()
+        from ...render import shotcomp  # noqa: PLC0415
+        cache_on = shotcomp.enabled(self.csb)
+        args = (self.proj, self.csb, self.tl, layer, self.trims, self.ingested, self.cams, vid)
+        self.rinfo = (shotcomp.render(*args, captions=cap_layer, log=self.log) if cache_on
+                      else render.render(*args, captions=cap_layer))
+        if cache_on:
+            from ..shot_cli import record_inputs  # noqa: PLC0415
+            record_inputs(self)
+            if len(self.rinfo["built"]) == self.rinfo["pieces"] and self.code_jobs and not self.code_stats:
+                self.log("  · thay đổi áp dụng toàn video (màu, phụ đề, font, mã ghép): chỉ ghép lại, không vẽ lại 3D")
+        _cl = getattr(cap_layer, "inner", cap_layer)
+        if getattr(_cl, "subject_map", None):
+            save_json(os.path.join(self.work, "caption_subject.json"), _cl.subject_overlap_report())
+        self.loud = mix.master(vid, os.path.join(self.work, "mix.wav"), final)
+        self.head("render", f"{os.path.relpath(final, ROOT)} · nguồn {self.rinfo['kinds']} · "
+                            f"{self.loud['output_lufs']} LUFS / TP {self.loud['output_tp']} dBTP "
+                            f"(gain {self.loud['gain_db']} dB)")
+
+    def compose_layers(self, code_dir_of=None):
+        """(lớp chữ text_fx, lớp phủ phụ đề + pill chương) của bản ghép. `code_dir_of`: dự án chứa meta.json của các shot
+        (mặc định chính nó)."""
         self.render_events = textfx.build_events(self.csb, self.tl, self.vo, getattr(self, "analyses", {}), self.trims,
                                                  self.sb["style_resolved"])
         layer = textfx.Layer(self.csb, self.render_events)
@@ -88,18 +119,9 @@ class RenderStages:
         from ...plan import story_film as _sf  # noqa: PLC0415
         if cap_layer is not None and _sf.enabled(self.csb, load_json(os.path.join(ROOT, "brand", "motion_system.json"), {})):
             from ...render import subject_map as _smap  # noqa: PLC0415
-            cap_layer.subject_map = _smap.load(self.proj, self.tl.get("segments") or []) or None
+            cap_layer.subject_map = _smap.load(code_dir_of or self.proj, self.tl.get("segments") or []) or None
         from ...render import hud as _hud  # noqa: PLC0415
-        cap_layer = _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
-        self.rinfo = render.render(self.proj, self.csb, self.tl, layer, self.trims, self.ingested, self.cams, vid,
-                                   captions=cap_layer)
-        _cl = getattr(cap_layer, "inner", cap_layer)
-        if getattr(_cl, "subject_map", None):
-            save_json(os.path.join(self.work, "caption_subject.json"), _cl.subject_overlap_report())
-        self.loud = mix.master(vid, os.path.join(self.work, "mix.wav"), final)
-        self.head("render", f"{os.path.relpath(final, ROOT)} · nguồn {self.rinfo['kinds']} · "
-                            f"{self.loud['output_lufs']} LUFS / TP {self.loud['output_tp']} dBTP "
-                            f"(gain {self.loud['gain_db']} dB)")
+        return layer, _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
 
     def s_thumbnails(self):
         self.thumbs, sheet = thumbs.make_all(self.proj, self.csb, self.trims, self.ingested)

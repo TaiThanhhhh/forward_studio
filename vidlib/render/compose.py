@@ -341,7 +341,8 @@ def spine_shot_ids(proj, sb):
 
 def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at=None, captions=None):
     """Render video (out_video). stills_at={frame_abs: nhãn} → thu ảnh cho contact sheet. Trả về thống kê + mẫu QA."""
-    shots = {s["id"]: s for s in sb["shots"]}
+    from .composer import Composer, thumb  # noqa: PLC0415
+    comp = Composer(proj, sb, tl, layer, trims, ingested, cams, captions)
     enc = None
     if out_video:
         os.makedirs(os.path.dirname(out_video), exist_ok=True)
@@ -351,111 +352,23 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                                 "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-vf", encode.RGB_TO_YUV,
                                 *encode.video_args("master", FPS), "-r", str(FPS), *encode.mux_args(), tmp],
                                stdin=subprocess.PIPE)
-    kinds, samples, stills = {}, [], []
-    from . import grade_lut  # noqa: PLC0415
-    grade_on = grade_lut.enabled(sb)                        # Z3: storyboard > profile của look > motion_system
-    prev_clean, first_frame, first_rendered, loop_aligned = None, None, None, None
-    from .. import facts  # noqa: PLC0415
-    cite = facts.CiteChip(sb)
-    cite.subject_map = getattr(captions, "subject_map", None)     # story_film (S5): chip né vật cùng phụ đề
-    outro_dir = codeshot.frames_dir(proj, "OUTRO")
-    spine_ids, prev_sid = spine_shot_ids(proj, sb), None
-    style_res = sb.get("style_resolved") or sb.get("style")
-    prev_eng = None
-    segs = tl["segments"]
-    outro_cfg = sb.get("outro") or {}
-    seamless_loop = bool(tl.get("seamless_loop")) or outro_cfg.get("mode") == "loop" or (
-        outro_cfg.get("enabled") is False and bool(outro_cfg.get("loop"))
-    )
-    loop_bridge_n = int(tl.get("loop_bridge_frames") or outro_cfg.get("bridge_frames") or 8) if seamless_loop else 0
+    kinds, samples, stills, prev = {}, [], [], None
     try:
-        for seg_idx, seg in enumerate(segs):
-            is_outro = seg["sid"] == "OUTRO"
-            is_last = seg_idx == len(segs) - 1
-            shot = shots.get(seg["sid"])
-            cur_eng = codeshot.engine_of(shot, style_res) if (shot and codeshot.is_3d(shot)) else None
-            cam = cams.get(seg["sid"]) if cams else None
-            if is_outro and os.path.exists(os.path.join(outro_dir, f"f{seg['n'] - 1:04d}.jpg")):
-                src, kind, draw = EngineSource(outro_dir, seg["n"]), "outro_code", None
-            elif is_outro:
-                draw = outro.shorts_drawer(sb, seg["n"], first_frame)
-                src, kind = None, "outro"
-            else:
-                src, kind = make_source(proj, shot, seg, trims, ingested)
-                draw = None
-            kinds[kind] = kinds.get(kind, 0) + 1
-            head_c, head_f, tail_c, tail_f = [], [], [], []
-            n_loop = 5 if (is_outro and kind == "outro_code" and outro_cfg.get("loop", True)) else 0
-            bridge_n = max(1, min(loop_bridge_n, max(1, seg["n"] // 2))) if (
-                seamless_loop and is_last and not is_outro and loop_bridge_n > 0
-            ) else 0
-            # đổi engine 2D html ↔ 3D three.js: chuyển êm bằng 'dip' cho cut/whip, giữ nguyên các Agency Transitions
-            cross_eng = bool(prev_eng and cur_eng and prev_eng != cur_eng and {prev_eng, cur_eng} == {"html", "three"})
-            trans = "dip" if (cross_eng and seg["transition"] in ("cut", "whip")) else seg["transition"]
-            next_seg = segs[seg_idx + 1] if seg_idx + 1 < len(segs) else None
-            next_trans = next_seg["transition"] if next_seg else None
-            prev_shot = shots.get(prev_sid) if prev_sid else None
-            zt_in = partzoom.target(proj, prev_shot, shot) if trans == "zoom_through" else None
-            zt_out = (partzoom.target(proj, shot, shots.get(next_seg["sid"]))
-                      if next_trans == "zoom_through" and next_seg else None)
-            skip_in = bool(spine_ids and seg["sid"] in spine_ids and prev_sid in spine_ids
-                           and trans not in AGENCY_TRANSITIONS)
-            skip_out = bool(next_seg and spine_ids and seg["sid"] in spine_ids and next_seg["sid"] in spine_ids
-                            and next_trans not in AGENCY_TRANSITIONS)
-            for i in range(seg["n"]):
-                fa = seg["start_f"] + i
-                t_abs = fa / FPS
-                if draw is not None:
-                    img = draw(i)
-                    clean = img
-                else:
-                    img = src.frame(i)
-                    if kind in ("clip", "image", "placeholder") and cam is not None:
-                        img = vcam.apply(img, *cam.frame(i))
-                    clean = img
-                # cú máy liền: không chồng transition thường, nhưng vẫn giữ các Agency Transitions chủ đích
-                if not skip_in:
-                    img = apply_transition_in(img, prev_clean, trans, i, zt_in)
-                if next_trans and not skip_out:
-                    img = apply_transition_out(img, next_trans, i, seg["n"], zt_out)
-                if not is_outro:
-                    img = layer.draw(img.copy() if img is clean else img, clean, seg, shot, fa, t_abs)
-                    # vòng 21: chip nguồn "Source: …" (sổ dữ kiện); story_film: né vật theo dải phụ đề
-                    img = cite.draw(img, shot, i, seg["n"], t0=seg["start_f"] / FPS)
-                    if captions is not None:
-                        img = captions.draw(img, t_abs, shot=shot)
-                if first_frame is None:
-                    first_frame = clean.copy()
-                if first_rendered is None:
-                    first_rendered = img.copy()
-                if bridge_n and i >= seg["n"] - bridge_n and first_rendered is not None:
-                    k_br = (i - (seg["n"] - bridge_n) + 1) / (bridge_n + 1)
-                    if loop_aligned is None:                 # quyết một lần ở frame đầu cầu nối, không đổi giữa chừng
-                        ref = first_frame if first_frame is not None else first_rendered
-                        loop_aligned = loop_alignment(clean, ref) >= LOOP_BLEND_MIN
-                    img = apply_loop_bridge(img, first_rendered, k_br, loop_aligned)
-                elif n_loop and i >= seg["n"] - n_loop and first_frame is not None:
-                    img = _whip_to(img, first_frame, (i - (seg["n"] - n_loop) + 1) / (n_loop + 1))
-                if i < 3:
-                    head_c.append(_gray_small(clean))
-                    head_f.append(img.resize((270, 480)))
-                if i >= seg["n"] - 3:
-                    tail_c.append(_gray_small(clean))
-                    tail_f.append(img.resize((270, 480)))
+        for s in comp.segs:
+            kinds[s.kind] = kinds.get(s.kind, 0) + 1
+            sm = {"sid": s.sid, "start_f": s.seg["start_f"], "transition": s.seg["transition"],
+                  "head_clean": [], "head_final": [], "tail_clean": [], "tail_final": []}
+            for i, clean, img in comp.frames(s.k, 0, s.n, prev):
+                for side in (["head"] if i < 3 else []) + (["tail"] if i >= s.n - 3 else []):
+                    sm[side + "_clean"].append(_gray_small(clean))
+                    sm[side + "_final"].append(thumb(img))
+                fa = s.seg["start_f"] + i
                 if stills_at and fa in stills_at:
                     stills.append((stills_at[fa], fa, img.copy()))
-                # PHẦN Z3: Áp LUT 3D chung của kênh + dither chống banding cho cả three/html/remotion khi unified_grade bật
-                if grade_on:
-                    is_day = bool(sb.get("film_day_look") or seg.get("segment_look") == "film_day")
-                    g_mode = "film_day" if is_day else "night_stage"
-                    img = grade_lut.apply_lut_image(img, mode=g_mode, dither=True, seed=fa)
                 if enc:
-                    enc.stdin.write(img.tobytes())
-            prev_clean, prev_sid, prev_eng = clean, seg["sid"], cur_eng
-            if src:
-                src.close()
-            samples.append({"sid": seg["sid"], "start_f": seg["start_f"], "transition": seg["transition"],
-                            "head_clean": head_c, "head_final": head_f, "tail_clean": tail_c, "tail_final": tail_f})
+                    enc.stdin.write(comp.graded(s, img).tobytes())
+            prev = clean
+            samples.append(sm)
     finally:
         if enc:
             enc.stdin.close()
@@ -463,7 +376,7 @@ def render(proj, sb, tl, layer, trims, ingested, cams, out_video=None, stills_at
                 raise StudioError("Lỗi khi encode video.")
     if out_video:
         replace_retry(out_video + ".part.mp4", out_video)
-    return {"kinds": kinds, "samples": samples, "first_frame": first_frame, "stills": stills}
+    return {"kinds": kinds, "samples": samples, "first_frame": comp.first_clean, "stills": stills}
 
 
 def sheet(items, path, cols=6, cell=(270, 480)):

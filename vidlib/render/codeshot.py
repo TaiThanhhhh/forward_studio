@@ -16,6 +16,7 @@ from engines import adapter
 
 from .. import coderender, textstyle  # noqa: F401 — coderender: nơi khác gọi codeshot.coderender.job_hash
 from ..common import FPS, H, ROOT, W, StudioError, load_json
+from . import auditcache
 
 SCENES_DIR = os.path.join(ROOT, "engines", "three", "scenes")
 
@@ -484,7 +485,7 @@ def text_audit(job_path, frames):
     eng = _job_engine(job_path)
     fn = getattr(eng, "text_audit", None)
     if callable(fn):
-        return fn(job_path, frames)
+        return auditcache.text_audit(job_path, frames, fn)
     return {"crops": eng.text_crops(job_path, frames), "overlaps": [], "boxes": []}
 
 

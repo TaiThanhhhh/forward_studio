@@ -57,7 +57,7 @@ class TestStudioPolishWired(unittest.TestCase):
     def test_z3_grade_follows_flag_order(self):
         self.assertTrue(grade_lut.enabled({}, {"unified_grade": True}))
         self.assertFalse(grade_lut.enabled({"unified_grade": False}, {"unified_grade": True}))
-        with open(os.path.join(ROOT, "vidlib", "render", "compose.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "vidlib", "render", "composer.py"), encoding="utf-8") as fh:
             self.assertIn("grade_lut.enabled(sb)", fh.read())
 
     def test_z4_supersample_reaches_the_job_only_when_on(self):

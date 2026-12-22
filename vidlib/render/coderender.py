@@ -19,7 +19,7 @@ import sys
 import threading
 import time
 
-from ..common import ROOT, StudioError, channel, save_json
+from ..common import ROOT, StudioError, channel, load_json, save_json
 
 GPU_ARGS = {"on": ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"],
             "high": ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--force_high_performance_gpu"],
@@ -168,6 +168,25 @@ def job_hash(job):
     return hashlib.sha1(json.dumps(job, sort_keys=True).encode()).hexdigest()[:12]
 
 
+def edge_frames(old, new):
+    """Hai job html chỉ khác nhau ở ô HÀNG XÓM của cú máy liền (`spine.prev/next`) → tập khung nhìn thấy ô đó (chặng bay
+    đầu/cuối, engines/html/core.js spineCam), phần giữa shot giữ nguyên. Khác chỗ nào khác → None (vẽ lại hết)."""
+    a, b = old.get("spine"), new.get("spine")
+    if new.get("engine") != "html" or not a or not b or old.get("qa_frames") != new.get("qa_frames"):
+        return None
+    if {**old, "spine": 0} != {**new, "spine": 0}:
+        return None
+    if any(a.get(k) != b.get(k) for k in set(a) | set(b) if k not in ("prev", "next")):
+        return None
+    n, span, out = int(new["frames"]), max(4, int(b.get("L") or 9)) + 4, set()      # +4: nhịp giữ khung (hold) của look
+    for side, fr in (("prev", range(min(n, span))), ("next", range(max(0, n - span), n))):
+        if bool(a.get(side)) != bool(b.get(side)):
+            return None
+        if a.get(side) != b.get(side):
+            out |= set(fr)
+    return out
+
+
 def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
     """Render các frame của một job (mặc định tất cả).
     Trả về thống kê {frames, rendered, sec, sec_per_frame, workers, gl}."""
@@ -179,11 +198,13 @@ def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
     os.makedirs(out_dir, exist_ok=True)
     stamp = os.path.join(out_dir, "_job.hash")
     if not os.path.exists(stamp) or open(stamp).read().strip() != h:  # job đổi → bỏ frame cũ
+        only = edge_frames(load_json(os.path.join(out_dir, "_job.json"), {}), job) if os.path.exists(stamp) else None
         for fn in os.listdir(out_dir):
-            if fn.endswith(".jpg"):
+            if fn.endswith(".jpg") and (only is None or int(fn[1:5]) in only):
                 os.remove(os.path.join(out_dir, fn))
         with open(stamp, "w") as fh:
             fh.write(h)
+        save_json(os.path.join(out_dir, "_job.json"), job)            # U3: `dirty` nói được params nào đã đổi
     todo = [f for f in frames if not (c["resume"] and os.path.exists(os.path.join(out_dir, f"f{f:04d}.jpg")))]
     if not todo:
         return {"frames": len(frames), "rendered": 0, "sec": 0.0, "sec_per_frame": None, "workers": 0, "gl": "(resume)"}

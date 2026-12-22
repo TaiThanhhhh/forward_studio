@@ -160,6 +160,8 @@ class TextStages:
         order = [x["id"] for x in self.csb["shots"]]
         zoom_next = {order[i - 1] for i in range(1, len(order))                 # vòng 21: shot đứng trước một zoom_through
                      if shots_by_id[order[i]].get("transition_in") == "zoom_through"}
+        from ...render import shotcomp, shotdeps, shotstore  # noqa: PLC0415
+        cache_on = shotcomp.enabled(self.csb)
         for sid, job in self.code_jobs.items():
             jdata = load_json(job, {})
             want_cap = bool(self.csb["_captions_on"]) and sid != "OUTRO"
@@ -180,6 +182,8 @@ class TextStages:
                 elif "story_hud" in jdata:
                     jdata.pop("story_hud", None)
                     changed = True
+                if cache_on and shotcomp.apply_pin(self.work, sid, jdata, codeshot.frames_dir(self.proj, sid), self.log):
+                    changed = True
                 if changed:
                     save_json(job, jdata)
             meta = self._code_meta(sid, job)
@@ -188,6 +192,13 @@ class TextStages:
             self.code_cues += [(round(t0 + c["f"] / FPS, 3), pack.get(c["name"], c["name"])) for c in meta.get("cues", [])]
             self.code_texts = getattr(self, "code_texts", {})
             self.code_texts[sid] = meta.get("texts", [])
+        held = sorted(shotstore.pins(self.work)) if cache_on else []
+        if held:
+            self.log(f"  ⚠ {len(held)} shot đang ghim bản dựng bằng mã cũ: {', '.join(held)} "
+                     f"(bỏ ghim: studio.py shot {self.slug} --unpin)")
+        if cache_on and self.code_jobs:
+            shotdeps.update(self.work, {sid: load_json(j) for sid, j in self.code_jobs.items()}, log=self.log,
+                            keep=set(shotstore.pins(self.work)))
         self.board = None
         if self.spine() or self.board_ids():
             media = boardplan.media_sources(self.proj, self.csb, self.tl, self.trims, self.ingested, extract=False)

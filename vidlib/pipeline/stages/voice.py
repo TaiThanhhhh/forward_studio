@@ -42,15 +42,25 @@ class VoiceStages:
                f"ElevenLabs {a.get('model_id')} · giọng {voices.short(a.get('voice') or {})}")
         self.head("voice", f"{who} · {a.get('duration', 0):.1f}s · {a.get('words_per_sec')} từ/giây")
 
+    def qa_fp(self, fp):
+        """Dấu "đã qua QA" = đầu vào của bản dựng + mã QA (U7). Tắt `shot_cache` → như cũ (mã QA đã nằm trong fp)."""
+        from ...render import shotcomp  # noqa: PLC0415
+        return _fp(fp, code_rev("qa", "publish")) if shotcomp.enabled(self.csb) else fp
+
     def render_inputs_fp(self):
         # Lời đọc sinh ra (vo.*) không nằm trong dấu vân tay: nó được quyết định bởi csb + config/voice.json (đã có ở
         # đây) → lần chạy sau TTS không render lại vô cớ (AUD-202). Chỉ âm thanh người dùng đưa vào (nhạc…) được tính.
         user_audio = sorted(f for f in glob.glob(self.p("audio", "*")) if not os.path.basename(f).startswith("vo"))
+        from ...render import shotcomp, shotdeps  # noqa: PLC0415
+        if shotcomp.enabled(self.csb) and shotdeps.enabled():        # U1/U7: chỉ mã + file engine mà video này dùng
+            code, eng = code_rev("plan", "voice", "render", "compose"), shotdeps.current(self.work) or codeshot.engine_rev()
+        else:
+            code, eng = code_rev(), codeshot.engine_rev()
         return _fp(self.csb, load_json(os.path.join(self.work, "trim.json"), {}), *user_audio, _board_src_fp(),
-                   code_rev(), os.path.join(CONFIG_DIR, "voice.json"),
+                   code, os.path.join(CONFIG_DIR, "voice.json"),
                    os.path.join(CONFIG_DIR, "channel.json"), os.path.join(CONFIG_DIR, "mix.json"), BRAND_DIR,
                    os.path.join(ROOT, "styles"), os.path.join(ROOT, "assets", "brand"), os.path.join(ROOT, "assets", "sfx"),
-                   codeshot.engine_rev(), sorted(os.listdir(ingest.ingest_dir(self.proj)))
+                   eng, sorted(os.listdir(ingest.ingest_dir(self.proj)))
                    if os.path.isdir(ingest.ingest_dir(self.proj)) else [])
 
     def s_assemble(self):
@@ -71,6 +81,9 @@ class VoiceStages:
         if self.spine() and outro_sec:
             outro_sec = boardplan.cfg().get("outro_sec", outro_sec)
         self.tl = timeline.build(self.csb, self.vo, beats, outro_sec)
+        from ...render import shotcomp, timeline_lock  # noqa: PLC0415
+        if shotcomp.enabled(self.csb) and not self.spine():
+            timeline_lock.apply(self.work, self.tl, self.csb, self.vo, log=self.log)
         if self.spine():  # một camera liên tục: không còn điểm cắt — chuyển cảnh là camera/flash/glitch của board
             for seg in self.tl["segments"]:
                 seg["transition"] = "glitch" if seg["sid"] == "OUTRO" else (
