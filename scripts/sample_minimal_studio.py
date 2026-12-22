@@ -701,7 +701,7 @@ def traffic():
             "C12",
             "twist",
             "loop",
-            "No crash needed. Just one tap of the brakes.",
+            "No crash needed, just one tap of the brakes.",
             3.2,
             [ring(31, 37)],
             {**jam, "look": [1.6, 0.05, 2.1], "dist": 5.4},

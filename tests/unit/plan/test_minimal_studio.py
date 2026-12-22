@@ -4,11 +4,12 @@ import copy
 import json
 import math
 import os
+import tempfile
 import unittest
 
 from vidlib import storyboard, textstyle
 from vidlib.common import ROOT
-from vidlib.plan import color_rules, dataviz_facts, look_profiles
+from vidlib.plan import color_rules, dataviz_facts, linter, look_profiles
 
 
 def _sb(props, vo="It flew at 13.7 meters per second.", claims=(), **params):
@@ -81,6 +82,9 @@ class SampleStoryboardTest(unittest.TestCase):
         for make in (smp.throwing, smp.traffic):
             sb = make()
             self.assertEqual(storyboard.validate(sb)[0], [], sb["slug"])
+            with tempfile.TemporaryDirectory() as proj:
+                rows = linter.lint(storyboard.normalize({**sb, "style_resolved": sb["style"]}), proj)
+            self.assertEqual([r["msg"] for r in rows if r["level"] == "error"], [], sb["slug"])
 
 
 class ColorRuleTest(unittest.TestCase):
