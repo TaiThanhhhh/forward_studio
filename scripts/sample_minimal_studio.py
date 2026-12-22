@@ -320,8 +320,8 @@ def throwing():
             "In one model, the lower throw lands about two feet farther.",
             3.8,
             [
-                path("p45", HIGH, "mean_a", 0.0, 0.3, z=0, text="20.4 m", side="left", mark_offset=[-0.7, 0.9]),
-                path("p38", LOW, "accent", 0.0, 0.3, z=0, text="21.0 m", side="up", mark_offset=[0.9, 0.7]),
+                path("p45", HIGH, "mean_a", 0.0, 0.3, z=0, text="20.4 m", side="left", mark_offset=[-1.1, 1.5]),
+                path("p38", LOW, "accent", 0.0, 0.3, z=0, text="21.0 m", side="up", mark_offset=[1.0, 2.0]),
                 {
                     "id": "gap",
                     "type": "dimension",
