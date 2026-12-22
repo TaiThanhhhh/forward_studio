@@ -119,6 +119,23 @@ def _animate(sh: dict, *, keys: list[dict] | None = None, actor: int = 0, push: 
 
 
 
+def _photons(sh: dict, paths: list[tuple[str, float, float]], *, y: tuple[float, float], laps: int = 3,
+             start: float = 0.04) -> None:
+    """Hạt ánh sáng (màu, x đầu, x cuối) bay từ y[0] tới y[1], lặp `laps` lượt trong shot."""
+    acts = sh["code"]["params"]["actors"]
+    for i, (col, x0, x1) in enumerate(paths):
+        keys = []
+        for n in range(laps):
+            step = (1 - start) / (laps + 0.3)
+            u0 = start + (n + 0.12 * i) * step
+            u1 = u0 + 0.8 * step
+            keys += [{"u": round(u0, 3), "x": x0, "y": y[0], "alpha": 0}, {"u": round(u0 + 0.02, 3), "alpha": 1},
+                     {"u": round(u1, 3), "x": x1, "y": y[1], "alpha": 1, "ease": "easeIn"},
+                     {"u": round(u1 + 0.02, 3), "alpha": 0}]
+        acts.append({"id": f"photon{i + 1}", "icon": {"parts": [{"k": "circle", "x": 0, "y": 0, "r": 1, "role": col}]},
+                     "x": x0, "y": y[0], "size": 64, "keys": keys})
+
+
 def _polish_html_scenes(sb: dict, *, default_dim: float = 0.50, hook_dim: float = 0.46) -> None:
     """Fix pitch-black dim=0.95 voids on retained html:scene shots and add W4 ambient motion."""
     for idx, sh in enumerate(sb.get("shots") or []):
@@ -256,6 +273,20 @@ def upgrade_screens(sb: dict) -> None:
     # C14: Match "Same yellow, no yellow light."
     _rename_actor_id(_shot(sb, "C14"), 0, "yellow_light_screen")
 
+    # C09–C13 gần như đứng im: hạt ánh sáng bay vào đúng tế bào nón đang được kể, cột đo dâng theo
+    _animate(_shot(sb, "C09"), push=(0.0, 0.16), keys=[
+        {"u": 0.0, "p": 0}, {"u": 0.35, "p": 0.9, "ease": "smooth"}, {"u": 0.6, "p": 0.35, "ease": "smooth"},
+        {"u": 0.9, "p": 1.0, "ease": "smooth"}])
+    _photons(_shot(sb, "C09"), [("#4b6bff", 0.23, 0.23), ("#2fd35a", 0.5, 0.5), ("#ff3b30", 0.77, 0.77)], y=(0.215, 0.33))
+    _animate(_shot(sb, "C10"), push=(0.0, 0.26))
+    _photons(_shot(sb, "C10"), [("#ffe23a", 0.56, 0.5), ("#ffe23a", 0.56, 0.68)], y=(0.36, 0.6))
+    _animate(_shot(sb, "C11"), push=(0.05, 0.28))
+    _photons(_shot(sb, "C11"), [("#2fd35a", 0.45, 0.5), ("#ff3b30", 0.74, 0.66)], y=(0.36, 0.63), start=0.42)
+    # C13: giọt nước (kính lúp) trượt qua các chấm
+    _animate(_shot(sb, "C13"), actor=1, push=(0.1, 0.5), keys=[
+        {"u": 0.0, "alpha": 0.3, "x": 0.25, "y": 0.4}, {"u": 0.5, "alpha": 0.3, "x": 0.7, "y": 0.42, "ease": "smooth"},
+        {"u": 1.0, "alpha": 0.3, "x": 0.4, "y": 0.5, "ease": "smooth"}])
+
 
 def upgrade_tickle(sb: dict) -> None:
     _apply_common_v4(sb, is_3d=False)
@@ -297,6 +328,9 @@ def upgrade_fingers(sb: dict) -> None:
         {"u": 0.0, "p": 0, "y": 0.62, "rot": -6}, {"u": 0.3, "p": 0.1, "y": 0.42, "rot": 2, "ease": "out"},
         {"u": 0.65, "p": 0.7, "rot": -3, "ease": "smooth"}, {"u": 0.95, "p": 1, "rot": 2, "ease": "smooth"}])
     _animate(_shot(sb, "C08"), push=(0.0, 0.5))
+    signal, tighten = _shot(sb, "C08")["code"]["params"]["labels"]      # máy tiến gần thì nhãn dưới đè mép ngón → lên trên
+    signal["out"] = 0.5
+    tighten.update(x=0.5, y=0.16)
     _animate(_shot(sb, "C09"), push=(0.05, 0.55), keys=[
         {"u": 0.05, "p": 0.55}, {"u": 0.4, "p": 0.85, "size": 1580, "ease": "smooth"},
         {"u": 0.65, "size": 1480, "ease": "smooth"}, {"u": 0.95, "p": 1, "size": 1540, "ease": "smooth"}])
