@@ -1016,7 +1016,8 @@ if (FF_STABLE.on) {
   FF_STABLE.k = sm.length ? sm[Math.floor(sm.length / 2)] : null;
 }
 // M1: look tối giản có máy khai `look` + `dist` → giữ đúng bố cục đã khai (khoảng trống là chủ ý), không tự lùi máy
-const FRAME_LOCK = LK.studio && JOB.params && JOB.params.camera && JOB.params.camera.dist !== undefined;
+// Cú máy liền (`flight`) cũng khoá: tự lùi máy theo từng cảnh sẽ làm hình khựng ở ranh giới hai cảnh.
+const FRAME_LOCK = LK.studio && JOB.params && (Array.isArray(JOB.params.flight) || (JOB.params.camera && JOB.params.camera.dist !== undefined));
 if (FF_STABLE.on && !FRAME_LOCK && typeof window.subjectBoxes === 'function') {
   const nF = Math.max(1, Number(JOB.frames) || 1), TOP_FREE = 480, BOT_FREE = 1238, FLOOR_PX = 1880, K_MAX = 2.2;
   for (let it = 0; it < 10; it++) {

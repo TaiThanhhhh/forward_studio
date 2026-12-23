@@ -780,11 +780,12 @@ export function build(ctx, params) {
     if (it && k.index !== undefined && it.o.anchorAt) return add3(add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), k.radial || 0).at), o);
     return it ? add3(tgtPos(k.of, F, k.lag ?? 0.12), o) : [k.look[0], k.look[1] + BASE, k.look[2]];
   };
-  /** Vật máy đang bám ở khung F (chặng gần nhất): {id} = cả vật · {at, r} = một phần vật (một xe trong vòng). null = mọi vật trong khung. */
+  /** Vật máy đang bám ở khung F: {id} = cả vật · {at, r} = một phần vật (một xe trong vòng). Rời chặng quá 20 % → đã là vật sắp tới. null = mọi vật trong khung. */
   const flightSubject = (f) => {
     if (!FLIGHT) return null;
-    const F = OFF + f, k = FLIGHT.reduce((a, b) => (Math.abs(b.f - F) < Math.abs(a.f - F) ? b : a)), it = k.of && byIdItem[k.of];
-    if (it && k.index !== undefined && it.o.anchorAt) return { at: add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), 0).at), r: k.subject_r ?? 0.13 };
+    const F = OFF + f, i = FLIGHT.findIndex((q) => q.f > F), a = FLIGHT[i < 0 ? FLIGHT.length - 1 : Math.max(0, i - 1)], b = i < 0 ? a : FLIGHT[i];
+    const k = F - a.f > 0.2 * (b.f - a.f) ? b : a, ix = k.subject_index ?? k.index, it = byIdItem[k.subject || k.of];
+    if (it && ix !== undefined && it.o.anchorAt) return { at: add3(posOf(it, S(F)), it.o.anchorAt(ix, S(F), 0).at), r: k.subject_r ?? (ix === 'jam' ? 0.3 : 0.13) };
     return k.subject || k.of ? { id: k.subject || k.of } : null;
   };
   const camAt = (F) => {
