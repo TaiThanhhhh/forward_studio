@@ -33,7 +33,7 @@
   --err: #f2554b;   --err-soft: rgba(242, 85, 75, 0.14);
   --proc: #35b6c9;  --proc-soft: rgba(53, 182, 201, 0.14);
   /* engine (chỉ chấm/viền nhỏ, không nền lớn) */
-  --eng-flow: #8b7cf6; --eng-three: #35b6c9; --eng-html: #3fb950; --eng-manim: #d6a01e; --eng-board: #f2554b;
+  --eng-flow: #8b7cf6; --eng-three: #35b6c9; --eng-html: #3fb950; --eng-board: #f2554b;
 
   /* chữ */
   --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;

@@ -13,8 +13,6 @@ kiểu bay hợp ngữ pháp của nó (swiss chỉ lia thẳng theo lưới, sk
 Vòng 10: NHỚ LỊCH SỬ KÊNH — kiểu bay của các video gần nhất (vidlib/motionplan.recent_moves) bị đẩy xuống cuối, kiểu chưa
 dùng được ưu tiên; dự án sinh trước `channel.json → motion.apply_since` giữ đúng bộ kiểu bay + thứ tự cũ (không đổi hình).
 Mỗi shot chỉ cần biết ô TRƯỚC và ô SAU (tương đối với chính nó) → vẫn render từng shot riêng, song song, RESUME.
-Shot Manim cũng nằm trong chuỗi: Manim dựng cả khung hình nên chặng bay được áp sau bằng warp affine (`travel_matrix`,
-cùng công thức với core.js); với shot html, hàng xóm Manim là "ô ma" (camera bay qua, không vẽ lại nội dung).
 """
 
 import hashlib
@@ -33,7 +31,7 @@ MOVES = {
     "spin": {"x": 1560.0, "y": 0.0, "s": 1.0, "r": math.pi / 2},
     "dive": {"x": FOCUS[0], "y": FOCUS[1], "s": 0.14, "r": 0.0},
     "pull": {"x": -FOCUS[0] / 0.14, "y": -FOCUS[1] / 0.14, "s": 1 / 0.14, "r": 0.0},
-    # vòng 10 — chỉ là vị trí ô (x, y, s, r) nên core.js/travel_matrix chạy được ngay; `fx` là gợi ý cho engine có hỗ trợ
+    # vòng 10 — chỉ là vị trí ô (x, y, s, r) nên core.js chạy được ngay; `fx` là gợi ý cho engine có hỗ trợ
     "orbit_tilt": {"x": -1150.0, "y": 760.0, "s": 1.0, "r": -0.42},
     "push_through": {"x": FOCUS[0], "y": FOCUS[1], "s": 0.06, "r": 0.18},
     "rack": {"x": 260.0, "y": -420.0, "s": 0.62, "r": 0.0, "fx": "rack"},
@@ -187,41 +185,12 @@ def _interp(a, b, e, same):
             "z": z * (1 - 0.16 * math.sin(math.pi * e)) if same else z, "rot": a["rot"] + (b["rot"] - a["rot"]) * e}
 
 
-def travel_matrix(sp, f, n, width, height):
-    """Ma trận affine 2×3 (ảnh của chính shot → màn hình) ở frame f nếu f nằm trong chặng bay, không thì None.
-    Cho engine dựng sẵn cả khung hình (Manim): cùng kiểu bay, cùng công thức với engine html, chỉ không vẽ ô hàng xóm."""
-    if not sp:
-        return None
-    L = max(4, int(sp.get("L", 9)))
-    me = {"cx": 0.0, "cy": 0.0, "z": 1.0, "rot": 0.0}
-
-    def at(t):
-        return {"cx": t["x"], "cy": t["y"], "z": 1 / t["s"], "rot": t["r"]}
-    prv, nxt = sp.get("prev"), sp.get("next")
-    if prv and f < L:
-        t = prv["tile"]
-        cam = _interp(at(t), me, _tease((f + L) / (2 * L)), abs(t["s"] - 1) < 1e-3)
-    elif nxt and f >= n - L:
-        t = nxt["tile"]
-        cam = _interp(me, at(t), _tease((f - (n - L)) / (2 * L)), abs(t["s"] - 1) < 1e-3)
-    else:
-        return None
-    z, r = cam["z"], -cam["rot"]
-    a, b, c, d = z * math.cos(r), -z * math.sin(r), z * math.sin(r), z * math.cos(r)
-    cx, cy = width / 2, height / 2
-    # màn hình = C + A·(p − C − cam)
-    px, py = cx + cam["cx"], cy + cam["cy"]
-    return [[a, b, cx - (a * px + b * py)], [c, d, cy - (c * px + d * py)]]
-
-
-def _portal_cuts(run, entry):
-    """{chỉ số shot trong chuỗi: through} cho các shot ghi `zoom_through` mà cả hai phía là html thật (không phải ô ma)."""
+def _portal_cuts(run):
+    """{chỉ số shot trong chuỗi: through} cho các shot ghi `zoom_through`."""
     out = {}
     for i in range(1, len(run)):
-        sh, psh = run[i][1], run[i - 1][1]
+        sh = run[i][1]
         if sh.get("transition_in") != "zoom_through":
-            continue
-        if entry(sh).get("ghost") or entry(psh).get("ghost"):
             continue
         out[i] = sh.get("through") or "center"
     return out
@@ -272,8 +241,8 @@ def _has_foreground_actor(sh):
 
 def context(segments, shots, style, seed_text, is_html, entry, prefer=None, archetype=None, calm=False):
     """{sid: spine} cho mọi shot nằm trong một chuỗi liền nhau. segments = timeline (thứ tự + số frame),
-    shots = {sid: shot}, is_html(shot) → bool (shot thuộc chuỗi: engine html, hoặc manim dưới dạng "ô ma"),
-    entry(shot) → {scene, params[, ghost]} (params đã có index), prefer = kiểu bay hợp dạng kịch bản (narratives.moves),
+    shots = {sid: shot}, is_html(shot) → bool (shot thuộc chuỗi: engine html),
+    entry(shot) → {scene, params} (params đã có index), prefer = kiểu bay hợp dạng kịch bản (narratives.moves),
     archetype = phong cách đạo diễn (config/archetypes.json → moves) được ưu tiên khi có."""
     if not enabled(style):
         return {}
@@ -309,7 +278,7 @@ def context(segments, shots, style, seed_text, is_html, entry, prefer=None, arch
         for j in range(len(moves)):
             if moves[j] in ZOOMS and (_has_foreground_actor(run[j][1]) or _has_foreground_actor(run[j + 1][1])):
                 moves[j] = CALM[j % len(CALM)]
-        portals = _portal_cuts(run, entry)
+        portals = _portal_cuts(run)
         moves = _with_portals(moves, portals, pool_for(style, prefer, legacy, archetype=archetype))
         # shot ngắn: chặng bay ngắn lại, không chồng nhau
         run_L = max(4, min(base_L, min(int(seg["n"]) for seg, _ in run) // 3))

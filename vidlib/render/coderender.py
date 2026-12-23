@@ -331,7 +331,7 @@ def text_crops(job_path, frames):
 
 def stills(job_path, frames):
     """Dựng vài frame trong MỘT lần mở trang → [(frame, ảnh PIL RGB, điểm neo {id | id.bộ_phận: [X, Y, R]} toạ độ
-    màn hình)]. Engine không có điểm neo (three/manim) → dict rỗng. Dùng cho bìa: biết người/vật nằm đâu ở frame đó."""
+    màn hình)]. Engine không có điểm neo (three) → dict rỗng. Dùng cho bìa: biết người/vật nằm đâu ở frame đó."""
     import base64  # noqa: PLC0415
     import io  # noqa: PLC0415
 

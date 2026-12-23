@@ -9,18 +9,14 @@ from ..common import PROMPTS_DIR, StudioError, brand, channel, flow_models
 LANG_NAMES = {"en": "English", "vi": "Vietnamese"}
 
 
-def engine_help(compact=False, include_experimental=True):
-    """Beat của engine html/manim (vòng 7) — mô tả lấy từ PARAMS của từng engine, không viết tay ở đây.
+def engine_help(compact=False):
+    """Beat của engine html (vòng 7) — mô tả lấy từ PARAMS của engine, không viết tay ở đây.
     compact=True (K3): chỉ nhúng tên beat + dẫn tới prompts/reference/html_icons.md để tiết kiệm token.
     """
-    from engines import html, manim  # noqa: PLC0415
+    from engines import html  # noqa: PLC0415
 
     from .. import textstyle  # noqa: PLC0415
-    by = {}
-    for sid in textstyle.list_styles():
-        e = textstyle.load_style(sid).get("code_engine")
-        if e in ("html", "manim"):
-            by.setdefault(e, []).append(sid)
+    by = [sid for sid in textstyle.list_styles() if textstyle.load_style(sid).get("code_engine") == "html"]
     if compact:
         groups = ", ".join(f"{g} ({len(items)})" for g, items in html.icon_groups().items())
         out = [
@@ -33,9 +29,6 @@ def engine_help(compact=False, include_experimental=True):
                 f"`{b}`: {'|'.join(opts)}" for b, opts in html.LAYOUTS.items()
             ) + ".",
         ]
-        if include_experimental:
-            m_beats = ", ".join(f"`{b}`" for b in manim.BEATS)
-            out.append(f"Experimental engines (only when requested): `manim` ({m_beats}).")
         out.append(mix_help(compact=True))
         out.append(cinema_help(compact=True))
         return "\n\n".join(out).replace("{{", "{").replace("}}", "}")
@@ -52,18 +45,14 @@ def engine_help(compact=False, include_experimental=True):
            "(k: circle|rect|poly{{pts}}|line{{pts}}|arc{{r,a0,a1}}; coordinates -1..1, y down). An unknown icon name is an "
            "error. `role` is hot | cold | accent | ink | dim. All on-screen strings must be short natural English."
            + _user_assets_help()]
-    for name, mod in (("html", html), ("manim", manim)):
-        beats = " · ".join(
-            f"`{b}` — {mod.PARAMS[b][1]}" if b in mod.PARAMS else f"`{b}`"
-            for b in mod.BEATS
-        )
-        out.append(f"Engine `{name}` (styles: {', '.join(by.get(name, [])) or '—'}): {beats}")
+    beats = " · ".join(f"`{b}` — {html.PARAMS[b][1]}" if b in html.PARAMS else f"`{b}`" for b in html.BEATS)
+    out.append(f"Engine `html` (styles: {', '.join(by) or '—'}): {beats}")
     lh = getattr(html, "LAYOUT_HELP", None) or {}        # mô tả bố cục (engines/html, nếu có) — không viết tay ở đây
     layouts = " · ".join(f"`{b}`: " + " | ".join(f"{o} ({lh[b][o]})" if (lh.get(b) or {}).get(o) else o for o in opts)
                          for b, opts in html.LAYOUTS.items())
     out.append("Html beat `layout` variants (omit `layout` and the tool picks one that fits the data and was not used in "
                f"this video or the channel's last videos; or pick one): {layouts}.")
-    out.append('A beat the style engine lacks falls back to `html`. Force an engine with `"engine": "three|html|manim"`.')
+    out.append('A beat the style engine lacks falls back to `html`. Force an engine with `"engine": "three|html"`.')
     out.append(mix_help())
     out.append(cinema_help())
     return "\n\n".join(out).replace("{{", "{").replace("}}", "}")
@@ -105,16 +94,12 @@ def mix_help(compact=False):
     ]
     if compact:
         lines.append(
-            "  - Visual budget: 1 shot = 1 beat (≤ 3 actors in `scene`, ≤ 5 framed props in `stage`); "
+            "  - Visual budget: 1 shot = 1 beat (≤ 3 actors in `scene`); "
             "subjects in Zone B (`y: 390–1240`), captions in Zone C (`y: 1340–1460`). "
             "Cinema 2D beats: `dossier`, `xray_cutaway`, `hero_stat`; persistent `story_hud` in Zone A; "
             "3D `frame.preset`: `ecu_macro|low_hero|tracking_low|over_shoulder|dolly_zoom`."
         )
         return "\n".join(lines)
-    from engines import manim  # noqa: PLC0415
-    if manim.available():
-        lines.append("  - Forces, equations, plotted functions → engine `manim` (`\"engine\": \"manim\"`): "
-                     "`vectors`, `equation`, `graph`.")
     lines.append(f"  - At least {c['min_mechanism_shots']} shots show a mechanism. Change engine at a beat change "
                  "(setup → escalate → payoff), not every shot. `scale` and `outro` exist in both three and html: html "
                  "`scale` needs `items[]`.")
@@ -158,8 +143,7 @@ def mix_help(compact=False):
 def scene_help(plan=None, compact=None):
     if compact is None:
         compact = bool((channel().get("brief_budget") or {}).get("compact", True))
-    allow_exp = bool((channel().get("engines") or {}).get("allow_experimental", False))
-    return _three_help(compact=compact) + "\n\n" + engine_help(compact=compact, include_experimental=allow_exp)
+    return _three_help(compact=compact) + "\n\n" + engine_help(compact=compact)
 
 
 def _three_help(compact=False):

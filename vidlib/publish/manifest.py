@@ -53,7 +53,7 @@ def tool_versions():
         out["ffmpeg"] = (r.stdout.splitlines() or [""])[0].replace("ffmpeg version ", "").split(" Copyright")[0]
     except (OSError, subprocess.SubprocessError):
         out["ffmpeg"] = None
-    for pkg in ("pillow", "numpy", "opencv-python", "playwright", "manim"):
+    for pkg in ("pillow", "numpy", "opencv-python", "playwright"):
         try:
             out[pkg] = importlib.metadata.version(pkg)
         except importlib.metadata.PackageNotFoundError:

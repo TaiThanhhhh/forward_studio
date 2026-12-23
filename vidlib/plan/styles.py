@@ -32,7 +32,7 @@ def info(name):
             "auto": auto_ok(name)}
 
 
-EXPERIMENTAL_ENGINES = frozenset({"board", "manim", "flow"})
+EXPERIMENTAL_ENGINES = frozenset({"board", "flow"})
 
 
 def allow_experimental():
@@ -52,7 +52,7 @@ def auto_ok(name):
 
 
 def engine(name):
-    """Engine chính của style: flow | three | board | html | manim (để hiển thị và để chọn engine cho shot code)."""
+    """Engine chính của style: flow | three | board | html (để hiển thị và để chọn engine cho shot code)."""
     st = textstyle.load_style(name)
     if st.get("code_engine"):
         return st["code_engine"]
@@ -87,17 +87,11 @@ def score_tag(tag, text, stems=None):
 
 def score(name, text):
     """Mức hợp chủ đề: số nhãn (`tags` trong styles/<id>.json) xuất hiện trong chủ đề (so cả dạng gốc của từ). Nhãn nhiều từ
-    viết bằng gạch nối (how-big) được 2 điểm. Vd scale-zoom → kích thước; physics-diagram → nhiệt/lực; hud → không gian."""
+    viết bằng gạch nối (how-big) được 2 điểm. Vd scale-zoom → kích thước; hud → không gian."""
     stems = _stems(text)
     return sum((2 if "-" in t else 1) for t in textstyle.load_style(name).get("tags") or [] if score_tag(t, text, stems))
 
 
-def engine_ready(name):
-    """Engine của style dùng được trên máy này (vd Manim chưa cài → không tự chọn physics-diagram-black)."""
-    if engine(name) == "manim":
-        from engines import manim  # noqa: PLC0415
-        return manim.available()
-    return True
 
 
 def uses_flow(name):
@@ -123,11 +117,11 @@ def ranked(sb, slug=None, flow=None):
     c = channel().get("styles", {})
     share, n = _balance(slug)
     want_flow = float(c.get("flow_share", 0.5))
-    pool = [s for s in names if s not in rec and not info(s)["special"] and auto_ok(s) and engine_ready(s)
+    pool = [s for s in names if s not in rec and not info(s)["special"] and auto_ok(s)
             and (not info(s)["code_only"] or sb.get("allow_code_only", True))
             and (flow is None or uses_flow(s) == bool(flow))]
     if not pool and flow is not None:                  # mọi style loại đó vừa dùng hết → nới chống lặp, giữ ràng buộc Flow
-        pool = [s for s in names if not info(s)["special"] and auto_ok(s) and engine_ready(s) and uses_flow(s) == bool(flow)]
+        pool = [s for s in names if not info(s)["special"] and auto_ok(s) and uses_flow(s) == bool(flow)]
 
     def bonus(s):
         if share is None or flow is not None:

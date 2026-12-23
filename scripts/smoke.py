@@ -6,7 +6,6 @@ Mỗi ca là một dự án `projects/_smoke-<tên>/` dựng từ một storyboa
   flowday  — style Flow (chalk): shot Flow + cảnh three.js `stage` + beat motion html (graph, counter) theo look của chalk
   board    — evidence board (board-black, board_spine): thẻ Flow + DOC_FOCUS + NUMBER_CARD + thẻ motion html được ghim
   three    — style toàn code three.js (toon3d-lab)
-  manim    — physics-diagram-black: graph/vectors/equation (Manim) + drop (beat html dự phòng)
   html     — một style motion html (hud-black) với đạo cụ tự ghép (parts)
 Ghi kết quả từng ca: exit code, stage cuối, QA (ĐẠT/CẦN XEM), thời lượng, engine đã dùng.
 """
@@ -137,67 +136,6 @@ CASES = {
                 2.4,
                 "[dramatically] The twist: gravity never cared about weight.",
                 **code("counter", title="Fall time", to=1.4, decimals=1, suffix=" s", icon="clock"),
-            ),
-        ],
-    },
-    "manim": {
-        "style": "physics-diagram-black",
-        "cover": "STEEL BALL",
-        "shots": [
-            shot(
-                "C01",
-                "hook",
-                2.6,
-                "[excited] A steel ball loses most of its heat in just two seconds.",
-                **code(
-                    "graph",
-                    title="Cooling",
-                    x_label="seconds",
-                    y_label="°C",
-                    y_unit="°C",
-                    points=[[0, 1000], [2, 330], [10, 20]],
-                    marks=[{"x": 2, "label": "steam collapses"}],
-                ),
-            ),
-            shot(
-                "C02",
-                "setup",
-                2.6,
-                "Two forces fight over it: weight and the steam cushion.",
-                **code(
-                    "vectors",
-                    title="Forces",
-                    object={"label": "ball", "role": "hot"},
-                    vectors=[
-                        {"label": "weight", "dir": [0, -1], "mag": 1, "role": "hot"},
-                        {"label": "steam", "dir": [0, 1], "mag": 0.8, "role": "cold"},
-                    ],
-                ),
-            ),
-            shot(
-                "C03",
-                "escalate",
-                2.6,
-                "Heat lost equals mass times heat capacity times the drop.",
-                **code(
-                    "equation",
-                    title="Heat",
-                    lines=[{"text": "Q = m·c·ΔT"}, {"text": "Q ≈ 0.1 × 450 × 980"}],
-                    result="Q ≈ 44 kJ",
-                ),
-            ),
-            shot(
-                "C04",
-                "twist",
-                2.4,
-                "[dramatically] And the ice still stays at zero.",
-                **code(
-                    "drop",
-                    title="Drop",
-                    a={"icon": "ball", "role": "hot"},
-                    b={"icon": "glass", "label": "ice water"},
-                    result="Still 0°C",
-                ),
             ),
         ],
     },

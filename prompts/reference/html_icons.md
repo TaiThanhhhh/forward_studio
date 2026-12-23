@@ -6,5 +6,3 @@
 - **2D People (`rig:*`):** `athlete`, `marathoner`, `runnerf`, `lifter`, `lifterf`, `bigguy`, `coach`, `elder`, `student`, `office`, `cyclist`, `medic`, `trailrunner`, `casual`, `casualf`.
   - Keyable `view`: `"side" | "front" | "back"`, `outfit`, `hair`, `beard`, `glasses`, `xray` (0..1) + `organs`, `focus`, `hold`, `talk`, `look_at`.
   - Front-view actions: `tickle_self`, `tickle`, `squirm`, `wash`, `crack_knuckles`, `pull_finger`, `look_hand`, `stir`, `shrug`; `expr: "laugh"`; `sx: -1` mirrors hand.
-- **Experimental engines (only when explicitly requested):**
-  - `manim`: `vectors`, `equation`, `graph`, `counter`, `compare`, `title`, `fact`, `outro`.

@@ -522,7 +522,7 @@ def shot_job(proj, sid, no_text=False):
     if not shot:
         raise SbError(f"Không có shot {sid}.")
     if not codeshot.is_3d(shot):
-        raise SbError(f"{shot['id']} không phải shot code (three/html/manim) — shot Flow xem ảnh khung ở Generate; shot "
+        raise SbError(f"{shot['id']} không phải shot code (three/html) — shot Flow xem ảnh khung ở Generate; shot "
                       "board xem bằng Render lại.")
     codeshot.assign_layouts(sb, style)
     tl = load_json(os.path.join(proj, "work", "timeline.json"), {}) if os.path.exists(
@@ -574,7 +574,7 @@ def _preview_marks(proj, sb, shot, seg, n):
 
 
 def preview(proj, sid, u=0.5, log=print, no_text=False):
-    """Dựng MỘT frame của shot code (three/html/manim) từ storyboard hiện tại → work/preview/<sid>.jpg.
+    """Dựng MỘT frame của shot code (three/html) từ storyboard hiện tại → work/preview/<sid>.jpg.
     Không đụng work/code/<sid>/ (frame render thật giữ nguyên). Bố cục html chọn như lúc render (assign_layouts).
     no_text=True: bỏ chữ trong cảnh (nền thumbnail) → work/preview/<sid>_clean.jpg."""
     import shutil  # noqa: PLC0415

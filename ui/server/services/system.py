@@ -43,11 +43,6 @@ def checks():
         add("ffmpeg", "ffmpeg", False, str(e))
     b = _browser()
     add("browser", "Edge/Chromium (engine three.js + html)", b, b or "Không thấy — engine code-shot cần Edge/Chromium")
-    try:
-        from engines import manim  # noqa: PLC0415
-        add("manim", "Manim CE (style physics-diagram)", manim.available(), "pip install manim", level="warn")
-    except Exception as e:  # noqa: BLE001
-        add("manim", "Manim CE", False, str(e), level="warn")
     for k, lab, lvl in (("ELEVENLABS_API_KEY", "ElevenLabs (giọng đọc)", "warn"),
                         ("ANTHROPIC_API_KEY", "Anthropic API (--ai claude)", "info"),
                         ("GEMINI_API_KEY", "Gemini API (--ai gemini)", "info")):

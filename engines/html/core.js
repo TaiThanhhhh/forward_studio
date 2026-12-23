@@ -821,8 +821,7 @@ const nb = (side) => {
   const o = SP && SP[side];
   if (!o) return null;
   const p = o.params || {};
-  // "ô ma" (shot của engine khác, vd Manim): camera vẫn bay tới/từ ô đó nhưng không vẽ lại nội dung bằng html
-  if (o.ghost || !BEATS[o.scene]) return { ...o, p, S: null };
+  if (!BEATS[o.scene]) return { ...o, p, S: null };
   return { ...o, p, S: BEATS[o.scene](makeCtx(0, o.n, p), p) };
 };
 const PREV = nb('prev'), NEXT = nb('next');

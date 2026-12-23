@@ -57,17 +57,6 @@
       }
     ]
   },
-  "manim": {
-    "beat": "graph",
-    "style": "physics-diagram-black",
-    "frames": 90,
-    "rendered": 90,
-    "sec": 54.32,
-    "sec_per_frame": 0.604,
-    "workers": 1,
-    "gl": "manim/cairo",
-    "native_frames": 90
-  },
   "hyperframes": {
     "ok": true,
     "frames": 90,

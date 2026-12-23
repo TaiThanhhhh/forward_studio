@@ -392,10 +392,9 @@ def validate(sb):
                 elif eng == "three":
                     from engines.adapter import validate_three  # noqa: PLC0415
                     errs += [f"{tag}: {m}" for m in validate_three(s["code"]["scene"], s["code"].get("params"))]
-                elif eng in ("html", "manim"):
-                    import importlib  # noqa: PLC0415
-                    errs += [f"{tag}: {m}" for m in importlib.import_module(f"engines.{eng}").validate(
-                        s["code"]["scene"], s["code"].get("params"))]
+                elif eng == "html":
+                    from engines import html  # noqa: PLC0415
+                    errs += [f"{tag}: {m}" for m in html.validate(s["code"]["scene"], s["code"].get("params"))]
         if board_eng:
             from .. import boardplan  # noqa: PLC0415
             errs += boardplan.validate_shot(s)

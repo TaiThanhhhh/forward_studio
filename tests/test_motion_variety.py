@@ -141,38 +141,6 @@ class TestNarratives(unittest.TestCase):
         self.assertEqual(spine.pool_for("flat-vector-black", None), spine.LOOK_MOVES.get("flat", spine.ALL))
 
 
-class TestSpineManimTravel(unittest.TestCase):
-    def test_travel_matrix_only_inside_windows_and_meets_html_camera_at_cut(self):
-        sp = {"L": 8, "next": {"n": 60, "tile": dict(spine.MOVES["pan_r"])},
-              "prev": {"n": 60, "tile": spine.inverse(spine.MOVES["dive"])}}
-        n = 60
-        self.assertIsNone(spine.travel_matrix(sp, 30, n, 1080, 1920))
-        self.assertIsNone(spine.travel_matrix(None, 0, n, 1080, 1920))
-        m = spine.travel_matrix(sp, n - 1, n, 1080, 1920)        # cuối shot: camera lia sang phải → hình trôi sang trái
-        self.assertLess(m[0][2], -50)
-        m0 = spine.travel_matrix(sp, 0, n, 1080, 1920)           # đầu shot sau một cú "dive": ô này còn nhỏ, đang lớn dần
-        self.assertLess(m0[0][0], 1.0)
-        m7 = spine.travel_matrix(sp, 7, n, 1080, 1920)
-        self.assertGreater(m7[0][0], m0[0][0])
-
-    def test_manim_shots_join_the_one_take_as_ghost_tiles(self):
-        sb = {"slug": "m", "shots": [
-            {"id": "C01", "mode": "code", "code": {"scene": "graph", "params": {"points": [[0, 1], [1, 2]]}}},
-            {"id": "C02", "mode": "code", "code": {"scene": "scale", "params": {"items": [{"label": "a", "size": 1}]}}},
-        ]}
-        tl = {"segments": [{"sid": "C01", "n": 60}, {"sid": "C02", "n": 60}]}
-        ctx = codeshot.spine_context(sb, tl, "physics-diagram-black")
-        self.assertEqual(codeshot.engine_of(sb["shots"][0], "physics-diagram-black"), "manim")
-        self.assertEqual(codeshot.engine_of(sb["shots"][1], "physics-diagram-black"), "html")
-        self.assertTrue(ctx["C02"]["prev"]["ghost"])               # html không vẽ lại sơ đồ Manim
-        self.assertIn("next", ctx["C01"])
-        with tempfile.TemporaryDirectory() as proj:
-            jp = codeshot.job_for(proj, sb, sb["shots"][0], 60, "physics-diagram-black", ctx["C01"])
-            j = adapter.load_job(jp)
-            self.assertEqual(set(j["spine"]["next"]), {"n", "tile"})  # nội dung hàng xóm không vào hash job Manim
-            self.assertTrue(j["qa_frames"])
-
-
 class TestHaveAllHashAndMotionGate(unittest.TestCase):
     def test_have_all_checks_job_hash(self):
         with tempfile.TemporaryDirectory() as proj:
@@ -330,7 +298,7 @@ class TestThree3DAndFlow3D(unittest.TestCase):
     def test_hybrid_multi_engine_mixing_shares_style_palette(self):
         with tempfile.TemporaryDirectory() as proj:
             sb = storyboard.normalize({
-                "topic": "Hybrid 3D + Charts + Manim",
+                "topic": "Hybrid 3D + Charts",
                 "style": "hud-black",
                 "language": "en",
                 "shots": [
@@ -338,8 +306,6 @@ class TestThree3DAndFlow3D(unittest.TestCase):
                      "code": {"scene": "stage", "params": {"props": [{"type": "mannequin", "pose": "run"}]}}},
                     {"id": "C02", "beat": "setup", "mode": "code", "target_sec": 2.0,
                      "code": {"scene": "graph", "params": {"title": "Heart Rate", "points": [[0, 60], [1, 180]]}}},
-                    {"id": "C03", "beat": "escalate", "mode": "code", "target_sec": 2.0,
-                     "code": {"engine": "manim", "scene": "equation", "params": {"lines": [{"text": "F = m * a"}]}}},
                     {"id": "C04", "beat": "payoff", "mode": "code", "target_sec": 2.0,
                      "code": {"scene": "counter", "params": {"to": 200, "unit": "BPM"}}},
                 ],
@@ -348,8 +314,7 @@ class TestThree3DAndFlow3D(unittest.TestCase):
             self.assertEqual(errs, [])
             self.assertEqual(codeshot.engine_of(sb["shots"][0], "hud-black"), "three")
             self.assertEqual(codeshot.engine_of(sb["shots"][1], "hud-black"), "html")
-            self.assertEqual(codeshot.engine_of(sb["shots"][2], "hud-black"), "manim")
-            self.assertEqual(codeshot.engine_of(sb["shots"][3], "hud-black"), "html")
+            self.assertEqual(codeshot.engine_of(sb["shots"][2], "hud-black"), "html")
 
             j3 = adapter.load_job(codeshot.job_for(proj, sb, sb["shots"][0], 30, "hud-black"))
             jh = adapter.load_job(codeshot.job_for(proj, sb, sb["shots"][1], 30, "hud-black"))

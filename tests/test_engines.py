@@ -1,4 +1,4 @@
-"""Vòng 7: adapter chung, engine html/manim, style card, chấm điểm chủ đề. Không mở trình duyệt, không gọi mạng."""
+"""Vòng 7: adapter chung, engine html, style card, chấm điểm chủ đề. Không mở trình duyệt, không gọi mạng."""
 
 import json
 import os
@@ -9,7 +9,6 @@ from unittest import mock
 
 from engines.js_source import js_source
 from engines import adapter, html
-from engines import manim as manim_engine
 from vidlib import codeshot, storyboard, styles, textstyle
 from vidlib.common import ROOT
 
@@ -27,7 +26,6 @@ NEW = [
     "flowchart-black",
     "sketchnote-black",
     "gallery-pointillist-black",
-    "physics-diagram-black",
 ]
 
 
@@ -66,7 +64,6 @@ class TestHtmlEngine(unittest.TestCase):
                 self.assertNotIn(
                     word, src.replace("'steel ball', 'iron ball'", "").replace("'ice water', 'water'", ""), f"{fn}: {word}"
                 )
-        self.assertNotIn("Leidenfrost", read("engines", "manim", "scenes.py"))
 
     def test_no_network_in_engine_pages(self):
         for fn in os.listdir(os.path.join(ROOT, "engines", "html")):
@@ -95,8 +92,8 @@ class TestHtmlEngine(unittest.TestCase):
 
 
 class TestAdapter(unittest.TestCase):
-    def test_four_engines_one_interface(self):
-        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "manim", "board"})
+    def test_engines_one_interface(self):
+        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "board"})
         for name in adapter.ENGINE_NAMES:
             e = adapter.get(name)
             for attr in ("scenes", "rev", "job", "render", "meta", "text_crops"):
@@ -112,9 +109,6 @@ class TestAdapter(unittest.TestCase):
         self.assertEqual(codeshot.engine_of(sh("drop"), "forward"), "html")
         self.assertEqual(codeshot.engine_of(sh("outro"), "forward"), "three")  # style cũ: outro vẫn là cảnh three.js
         self.assertEqual(codeshot.engine_of(sh("outro"), "swiss-motion-black"), "html")
-        self.assertEqual(codeshot.engine_of(sh("graph"), "physics-diagram-black"), "manim")
-        self.assertEqual(codeshot.engine_of(sh("drop"), "physics-diagram-black"), "html")  # beat manim không có → html
-        self.assertEqual(codeshot.engine_of(sh("graph", engine="html"), "physics-diagram-black"), "html")
         self.assertTrue(codeshot.is_3d(sh("drop")))
         self.assertFalse(codeshot.is_3d({"id": "C01", "code": {"engine": "board"}}))
 
@@ -134,27 +128,6 @@ class TestAdapter(unittest.TestCase):
         base["shots"][0]["code"] = {"scene": "nope", "params": {}}
         errs, _ = storyboard.validate(storyboard.normalize(base))
         self.assertTrue(any("không có cảnh/beat 'nope'" in e for e in errs), errs)
-
-    def test_manim_job_and_meta_without_rendering(self):
-        with tempfile.TemporaryDirectory() as d:
-            spec = adapter.ShotSpec(
-                sid="C05",
-                engine="manim",
-                scene="graph",
-                frames=60,
-                style="physics-diagram-black",
-                work=d,
-                params={"title": "Curve", "points": [[0, 1], [1, 0]]},
-            )
-            jp = adapter.get("manim").job(spec)
-            job = adapter.load_job(jp)
-            meta = manim_engine.meta(jp)
-        self.assertEqual(job["font"]["family"], "Montserrat")
-        self.assertEqual(job["tokens"]["palette"]["bg"], "#000000")
-        self.assertIn("Curve", meta["texts"])
-        self.assertTrue(all(0 <= c["f"] < 60 for c in meta["cues"]))
-        self.assertTrue(manim_engine.validate("graph", {}))
-
 
 class TestStyleCards(unittest.TestCase):
     REQUIRED = (
@@ -182,7 +155,7 @@ class TestStyleCards(unittest.TestCase):
             st = textstyle.load_style(sid)
             for k in self.REQUIRED:
                 self.assertTrue(st.get(k), f"{sid}: thiếu {k}")
-            self.assertIn(st["code_engine"], ("html", "manim"))
+            self.assertEqual(st["code_engine"], "html")
             self.assertGreaterEqual(len(st["not"]), 3, sid)
             for k in ("medium", "look", "motion"):
                 self.assertTrue(st["flow"].get(k), f"{sid}: flow.{k}")
@@ -228,7 +201,6 @@ class TestStyleCards(unittest.TestCase):
 class TestStyleSelection(unittest.TestCase):
     def test_topic_tags_pick_style(self):
         self.assertGreater(styles.score("scale-zoom-black", "how big is the sun compared to an atom"), 2)
-        self.assertGreater(styles.score("physics-diagram-black", "the temperature and heat of a steel ball"), 1)
         self.assertGreater(styles.score("hud-black", "a robot in space under extreme pressure"), 2)
         self.assertEqual(styles.score("hud-black", "baking bread at home"), 0)
         top = styles.ranked({"topic": "How big is an atom compared to a planet?"})[0][0]
@@ -249,7 +221,7 @@ class TestStyleSelection(unittest.TestCase):
     def test_new_styles_in_rotation(self):
         for sid in NEW:
             self.assertTrue(textstyle.style_exists(sid))
-            self.assertIn(styles.engine(sid), ("html", "manim"))
+            self.assertEqual(styles.engine(sid), "html")
         self.assertEqual(styles.engine("board-black"), "board")
         self.assertEqual(styles.engine("toon3d-lab"), "three")
         self.assertEqual(styles.engine("chalk"), "flow")

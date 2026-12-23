@@ -369,9 +369,9 @@
     "balance_window": 6
   },
   "engines": {
-    "_doc": "Đường chính: three + html. Các engine board, manim, flow là experimental (không tự chọn khi allow_experimental=false).",
+    "_doc": "Đường chính: three + html. Các engine board, flow là experimental (không tự chọn khi allow_experimental=false).",
     "primary": ["three", "html"],
-    "experimental": ["board", "manim", "flow"],
+    "experimental": ["board", "flow"],
     "allow_experimental": false
   },
   "code_render": {

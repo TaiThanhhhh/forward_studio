@@ -8,7 +8,7 @@
 - **Đường chính (duy nhất được ưu tiên chạy, test và tối ưu):**
   `ý tưởng → storyboard → giọng (ElevenLabs / Edge) → dựng code (three + html) → chữ & âm thanh → QA → đăng`.
 - **Engine chính:** `engines/three` (cảnh 3D, vật lý, cơ thể, ánh sáng) và `engines/html` (số liệu, quy trình, chữ động, nhân vật 2D).
-- **Experimental (không tự chọn trong chế độ mặc định):** `engines/board`, `engines/manim`, Google Flow (`flow_share = 0`).
+- **Experimental (không tự chọn trong chế độ mặc định):** `engines/board`, Google Flow (`flow_share = 0`).
 - **Độ dài mặc định:** profile `short` (24–36 giây). Chỉ dùng `long` (50–62 giây) hoặc `deep` (65–90 giây) khi chủ kênh ghi rõ bằng cờ `--length`.
 - **Phong cách:** thống nhất theo `brand/motion_system.json` và style chữ ký đặt ở `config/channel.json → styles.default` (không xoay style ngẫu nhiên mỗi video).
 

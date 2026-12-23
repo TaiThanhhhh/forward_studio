@@ -166,7 +166,7 @@ def match_score(v, shot):
 # ------------------------------------------------------------------ vật chính + điểm neo của engine
 def hero_focus(sb, sid):
     """[x, y] (0..1) của vật chính trong shot theo storyboard (vị trí đầu): người tả thực/rig trước, rồi vật to nhất —
-    dự phòng khi engine không báo điểm neo (three/manim)."""
+    dự phòng khi engine không báo điểm neo (three)."""
     s = next((x for x in sb.get("shots") or [] if x.get("id") == sid), None)
     acts = _actors(s)
     if not acts:

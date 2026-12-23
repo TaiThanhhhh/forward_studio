@@ -6,8 +6,8 @@ import * as undo from '../core/undo.js';
 import * as store from '../core/store.js';
 import { Btn, St, Field, Split, Empty, Callout, confirm, toast, copyText } from '../ui/kit.js';
 
-const ENG = { flow: 'Flow', three: '3D', html: '2D', manim: 'Manim', board: 'Board' };
-const MODES = [['code', 'code (3D / 2D / Manim / Board)'], ['frames_start', 'Flow · ảnh đầu'],
+const ENG = { flow: 'Flow', three: '3D', html: '2D', board: 'Board' };
+const MODES = [['code', 'code (3D / 2D / Board)'], ['frames_start', 'Flow · ảnh đầu'],
   ['frames_start_end', 'Flow · ảnh đầu + cuối'], ['ingredients', 'Flow · Ingredients'], ['auto', 'auto']];
 
 export function shotState(s) {
@@ -131,7 +131,7 @@ export async function render(ctx) {
     const [stTxt, stTone] = shotState(s);
     const code = s.code || {};
     let curParams = JSON.parse(JSON.stringify(code.params || {}));
-    const canPreview = ['three', 'html', 'manim'].includes(s.engine) || (code && code.scene);
+    const canPreview = ['three', 'html'].includes(s.engine) || (code && code.scene);
 
     // ---- Khung xem trước 1 frame (sb/preview) ----
     const prevImgBox = h('div', { style: { background: '#000', borderRadius: 'var(--r2)', border: '1px solid var(--line)', minHeight: '160px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' } });
@@ -149,7 +149,7 @@ export async function render(ctx) {
     drawPrevImg(s.preview || s.still, s.preview_mtime, s.preview ? `work/preview/${s.id}.jpg` : (s.still ? 'frame đã render' : ''));
 
     const doPreview = async () => {
-      if (!canPreview) { toast('Chỉ shot code (three/html/manim) mới dựng preview 1 frame.', { kind: 'warn' }); return; }
+      if (!canPreview) { toast('Chỉ shot code (three/html) mới dựng preview 1 frame.', { kind: 'warn' }); return; }
       prevMeta.textContent = `Đang dựng frame u=${uVal}…`;
       const res = await api.sbPreview(ctx.slug, s.id, uVal);
       if (!res.ok) {

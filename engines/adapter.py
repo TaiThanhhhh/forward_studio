@@ -1,8 +1,7 @@
-"""Adapter chung cho mọi engine của `mode: code` (vòng 7) — một giao diện, bốn engine:
+"""Adapter chung cho mọi engine của `mode: code` (vòng 7) — một giao diện, ba engine:
 
     three  — three.js toon 3D trong Edge/Chromium headless   (engines/three/,        GPU)
     html   — motion graphics Canvas 2D trong Edge/Chromium   (engines/html/,  CPU trình duyệt)
-    manim  — sơ đồ vật lý/toán bằng Manim Community Edition  (engines/manim/, CPU, Cairo)
     board  — evidence board Python + OpenCV                   (engines/board/, CPU)
 
 Hợp đồng: nhận một `ShotSpec` (shot nào, engine nào, cảnh/beat nào, tham số, số frame, style) → trả về `Clip`: thư mục
@@ -23,15 +22,15 @@ from dataclasses import asdict, dataclass, field
 from .js_source import THREE_DIR, js_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINE_NAMES = ("three", "html", "manim", "board")
-FRAME_ENGINES = ("three", "html", "manim")  # engine xuất frame riêng (board dùng board.json)
+ENGINE_NAMES = ("three", "html", "board")
+FRAME_ENGINES = ("three", "html")  # engine xuất frame riêng (board dùng board.json)
 
 
 @dataclass
 class ShotSpec:
     sid: str  # id shot (C03, OUTRO…)
-    engine: str  # three | html | manim | board
-    scene: str  # cảnh (three) hoặc beat (html/manim)
+    engine: str  # three | html | board
+    scene: str  # cảnh (three) hoặc beat (html)
     params: dict = field(default_factory=dict)
     frames: int = 60
     fps: int = 30
@@ -327,7 +326,7 @@ def style_tokens(style, key):
 
 
 def font_entries(style, key):
-    """Font cho engine html/manim: font chữ chính của style + font mono (tuỳ chọn trong khối engine của style)."""
+    """Font cho engine html: font chữ chính của style + font mono (tuỳ chọn trong khối engine của style)."""
     from vidlib import textstyle  # noqa: PLC0415
 
     st = textstyle.load_style(style)
@@ -674,38 +673,6 @@ def with_spine(job, spec):
     return job
 
 
-class ManimEngine:
-    name = "manim"
-
-    def scenes(self):
-        from engines import manim as m  # noqa: PLC0415
-
-        return list(m.BEATS)
-
-    def rev(self, scene=None):
-        return _hash_files(src_files(os.path.join(ROOT, "engines", "manim"), (".py",)))
-
-    def job(self, spec):
-        from engines import manim as m  # noqa: PLC0415
-
-        return save_job(spec, with_spine(m.job(spec, self.rev()), spec))
-
-    def render(self, job_path, frames_dir, frames=None, log=print, workers=None):
-        from engines import manim as m  # noqa: PLC0415
-
-        return m.render(job_path, frames_dir, log=log)
-
-    def meta(self, job_path):
-        from engines import manim as m  # noqa: PLC0415
-
-        return m.meta(job_path)
-
-    def text_crops(self, job_path, frames):
-        from engines import manim as m  # noqa: PLC0415
-
-        return m.text_crops(job_path, frames)
-
-
 class BoardEngine:
     """Engine board dựng từ `board.json` (vidlib/boardplan.py sinh từ storyboard + timeline + VO) — một camera cho cả video
     nên không có job riêng từng shot. Adapter bọc `engines.board.render` để cùng trả về Clip: spec.params =
@@ -765,7 +732,6 @@ def _make_engines():
     return {
         "three": ThreeEngine(),
         "html": HtmlEngine(),
-        "manim": ManimEngine(),
         "board": BoardEngine(),
     }
 

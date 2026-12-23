@@ -296,7 +296,7 @@
     },
     {
       "id": "style:huashu-art-motion",
-      "path": "styles/physics-diagram-black, scale-zoom luật camera, gallery-pointillist-black",
+      "path": "scale-zoom luật camera, gallery-pointillist-black",
       "source": "alchaincyf/huashu-art-motion 14681965",
       "license": "MIT",
       "commercial": "yes"
@@ -331,13 +331,6 @@
       "license": "Apache-2.0",
       "commercial": "yes",
       "note": "chỉ benchmark"
-    },
-    {
-      "id": "lib:manim",
-      "path": "pip manim",
-      "source": "ManimCommunity",
-      "license": "MIT",
-      "commercial": "yes"
     },
     {
       "id": "lib:tools",

@@ -1,4 +1,4 @@
-"""Vòng 7: benchmark engine html / manim (+ HyperFrames để quyết định có thay harness hay không) và gallery style.
+"""Vòng 7: benchmark engine html (+ HyperFrames để quyết định có thay harness hay không) và gallery style.
 
 python studio.py perf engines        → docs/perf_engines.json + mục 3–4 của docs/PERF.md
 python studio.py styles --gallery    → qa/styles/<id>.jpg + qa/styles-gallery.png (mỗi style một style frame 9:16)
@@ -48,19 +48,6 @@ def bench_html(frames=90, beat="drop", style="hud-black", workers=(1, 2, 4, 6, 8
         rows.append({"workers": w, **st})
         shutil.rmtree(out, ignore_errors=True)
     return {"beat": beat, "style": style, "frames": frames, "rows": rows}
-
-
-def bench_manim(frames=90, beat="graph", style="physics-diagram-black"):
-    eng = adapter.get("manim")
-    spec = _spec("manim", beat, style, frames, "PERF_MANIM")
-    job = eng.job(spec)
-    shutil.rmtree(os.path.join(spec.work, "frames"), ignore_errors=True)
-    return {
-        "beat": beat,
-        "style": style,
-        "frames": frames,
-        **eng.render(job, os.path.join(spec.work, "frames"), log=lambda m: None),
-    }
 
 
 def bench_hyperframes(frames=90, beat="drop", style="hud-black"):
@@ -175,7 +162,6 @@ def perf_engines(frames=90):
     data = {
         "meta": {"date": f"{datetime.date.today():%d/%m/%Y}", "cpu": _cpu(), "cores": os.cpu_count() or 2, "frames": frames},
         "html": bench_html(frames),
-        "manim": bench_manim(frames),
         "hyperframes": bench_hyperframes(frames),
     }
     with open(os.path.join(ROOT, "docs", "perf_engines.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -189,10 +175,10 @@ def perf_section():
     if not os.path.exists(p):
         return []
     d = load_json(p)
-    m, h, mn, hf = d["meta"], d["html"], d["manim"], d.get("hyperframes")
+    m, h, hf = d["meta"], d["html"], d.get("hyperframes")
     best = min(h["rows"], key=lambda r: r["sec_per_frame"])
     L = [
-        "## 3. Engine html (engines/html/, Canvas 2D trong Edge headless) và engine manim",
+        "## 3. Engine html (engines/html/, Canvas 2D trong Edge headless)",
         "",
         f"Đo ngày {m['date']} bằng `python studio.py perf engines` · {m['frames']} frame 1080×1920 · beat `{h['beat']}` · style `{h['style']}` "
         f"· {m['cpu']} ({m['cores']} luồng).",
@@ -205,14 +191,10 @@ def perf_section():
         for r in h["rows"]
     ]
     L += [
-        f"| manim CE (Cairo, 1 tiến trình; beat `{mn['beat']}`) | 1 | {mn['sec']} | {mn['sec_per_frame']} |",
-    ]
-    L += [
         "",
         f"- html nhanh nhất: {best['workers']} worker → **{best['sec_per_frame']} s/frame**. Canvas 2D chạy trên CPU của tiến trình "
         "trình duyệt, nhưng shot ngắn (60–150 frame) thì thời gian mở trình duyệt chiếm phần lớn → ít worker nhanh hơn. "
           "Mặc định `code_render.html_workers = 0` (= 2, theo số đo).",
-        "- manim chậm hơn hẳn (dựng lại chữ mỗi frame) → chỉ dùng cho shot sơ đồ (đồ thị, vector, phương trình).",
         "",
     ]
     L += ["## 4. Có thay harness render bằng HyperFrames không?", ""]
@@ -253,24 +235,15 @@ def perf_section():
 
 # ---------------------------------------------------------------------------------------------------------------------
 def style_frame(style, out):
-    """Một style frame 9:16 của style → out (.jpg). html/manim: frame thật của engine; còn lại: thẻ chữ theo kiểu chữ của style."""
+    """Một style frame 9:16 của style → out (.jpg). html: frame thật của engine; còn lại: thẻ chữ theo kiểu chữ của style."""
     from PIL import Image, ImageDraw, ImageFont  # noqa: PLC0415
 
     st = textstyle.load_style(style)
     eng = st.get("code_engine")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    if eng in ("html", "manim"):
-        beat = (
-            "graph"
-            if eng == "manim"
-            else (
-                "scale"
-                if st.get("html", {}).get("look") == "zoom"
-                else "process"
-                if st.get("html", {}).get("look") in ("flow", "picto")
-                else "drop"
-            )
-        )
+    if eng == "html":
+        look = st.get("html", {}).get("look")
+        beat = "scale" if look == "zoom" else "process" if look in ("flow", "picto") else "drop"
         n = 60
         spec = adapter.ShotSpec(
             sid=style,

@@ -155,7 +155,7 @@ def vocab():
 def _vocab(_stamp):
     """Từ vựng engine thật lúc này — nguồn để validate recipe và để brief nói đúng tên (không viết tay)."""
     import lib.motion as mo  # noqa: PLC0415
-    from engines import html, manim  # noqa: PLC0415
+    from engines import html  # noqa: PLC0415
 
     from .. import codeshot  # noqa: PLC0415
     params = {}
@@ -217,8 +217,6 @@ def _vocab(_stamp):
         "exprs": set(re.findall(r"\b([a-z]+)\b", (re.search(r"expr:\s+([a-z ]+)·", head) or [None, ""])[1]))
         | cexpr,
         "species": species, "gaits": gaits, "rig_species": rig,
-        "manim_beats": set(manim.BEATS),
-        "manim_params": {b: _tokens(manim.PARAMS[b][1].split(" — ")[0]) | set(manim.PARAMS[b][0]) for b in manim.BEATS},
         "verbs": set(mo.VERBS), "ease": set(mo.EASE) | {"bounce", "out", "snap", "dead", "expo"},
         "verb_support": verb_support(),
     }
@@ -410,14 +408,8 @@ def recipe_errors(rec, v=None):
             return errs, needs
         allowed = (v["stage_tokens"] | {"physics", "body"}) if scene == "stage" else None
         walk(params, scene, allowed, "three", {})
-    elif eng == "manim":
-        from engines import manim  # noqa: PLC0415
-        if scene not in v["manim_beats"]:
-            errs.append(f"beat manim '{scene}' không có")
-            return errs, needs
-        walk(params, scene, v["manim_params"][scene], "manim", _enums(manim.PARAMS[scene][1]))
     else:
-        errs.append(f"engine '{eng}' không có (three|html|manim)")
+        errs.append(f"engine '{eng}' không có (three|html)")
     return errs, needs
 
 

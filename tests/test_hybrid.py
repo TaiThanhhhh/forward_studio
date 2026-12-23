@@ -1,4 +1,4 @@
-"""Vòng 8: trộn nhiều engine trong một video (3D three.js + chart html + manim) và các look 3D của engine three.js."""
+"""Vòng 8: trộn nhiều engine trong một video (3D three.js + chart html) và các look 3D của engine three.js."""
 import os
 import re
 import unittest
@@ -25,7 +25,6 @@ class TestRouting(unittest.TestCase):
         self.assertEqual(codeshot.engine_of({"code": {"scene": "outro", "params": {"teaser": "x"}}}, "toon3d-lab"), "three")
         self.assertEqual(codeshot.engine_of({"code": {"scene": "graph", "params": {"points": [[0, 0]]}}}, "toon3d-lab"),
                          "html")
-        self.assertEqual(codeshot.engine_of({"code": {"engine": "manim", "scene": "graph"}}, "toon3d-lab"), "manim")
 
     def test_three_param_names_read_from_scene_header(self):
         self.assertIn("ball_g", adapter.three_param_names("scale"))
@@ -40,15 +39,6 @@ class TestRouting(unittest.TestCase):
             if name != "stage":
                 self.assertIn(name, three)
         self.assertNotIn("`gauge`", txt.split("engine `three`:", 1)[1].split("\n", 1)[0])
-
-
-class TestManimPalette(unittest.TestCase):
-    def test_dark_colours_lifted_for_thin_lines(self):
-        from engines.manim import _lift
-        self.assertEqual(_lift("#FFD27A"), "#FFD27A")          # đủ sáng → giữ nguyên
-        lifted = _lift("#1849F7")
-        self.assertNotEqual(lifted, "#1849F7")
-        self.assertGreater(int(lifted[1:3], 16), 0x18)
 
 
 class TestLook3D(unittest.TestCase):

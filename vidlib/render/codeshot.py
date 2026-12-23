@@ -71,22 +71,18 @@ def engine_of(shot, style=None):
     if style and style != "auto":
         with contextlib.suppress(Exception):
             pref = textstyle.load_style(style).get("code_engine")
-    if pref in ("html", "manim"):         # style dựng bằng engine mới: beat trùng tên (outro, scale) thuộc về nó
-        for cand in (pref, "html"):
-            if sc in scenes(cand):
-                return cand
+    if pref == "html":         # style dựng bằng engine mới: beat trùng tên (outro, scale) thuộc về nó
+        if sc in scenes("html"):
+            return "html"
     if sc in scenes("three"):
         if sc in scenes("html") and _looks_html(sc, c.get("params") or {}):
             return "html"                             # video trộn engine: `scale` kiểu thang kích thước (items) là html
         return "three"
-    for cand in ("html", "manim"):
-        if sc in scenes(cand):
-            return cand
-    return "three"
+    return "html" if sc in scenes("html") else "three"
 
 
 def is_3d(shot):
-    """Shot code xuất frame riêng (three.js, html hoặc manim) → work/code/<sid>/frames. (Tên giữ từ vòng 5.)"""
+    """Shot code xuất frame riêng (three.js hoặc html) → work/code/<sid>/frames. (Tên giữ từ vòng 5.)"""
     c = shot.get("code") or {}
     return bool(c.get("scene")) and c.get("engine") != "board"
 
@@ -350,12 +346,9 @@ PASS_FLAGS = ("scene_manifest", "motion_director", "film_look", "film_day_look",
 
 
 def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):
-    """Ghi work/code/<sid>/job.json (three | html | manim). Trả về đường dẫn."""
+    """Ghi work/code/<sid>/job.json (three | html). Trả về đường dẫn."""
     eng = engine_of(shot, style) if is_3d(shot) else None
-    if eng == "manim" and spine:     # Manim chỉ cần vị trí ô hàng xóm để bay camera (nội dung hàng xóm không đổi hash)
-        spine = {k: v for k, v in spine.items() if k not in ("prev", "next")} | {
-            side: {"n": spine[side]["n"], "tile": spine[side]["tile"]} for side in ("prev", "next") if spine.get(side)}
-    spec = spec_for(proj, sb, shot, n_frames, style, spine=spine if eng in SPINE_ENGINES else None,
+    spec = spec_for(proj, sb, shot, n_frames, style, spine=spine if eng == "html" else None,
                     vo=vo, seg=seg, word_events=word_events)
     from . import supersample  # noqa: PLC0415
     if supersample.enabled(sb):
@@ -364,9 +357,6 @@ def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word
         if supersample.should_supersample({**shot, "code": {**(shot.get("code") or {}), "params": spec.params}}, idx):
             spec.supersample = float(supersample.cfg().get("scale_factor", 1.5))
     return adapter.get(spec.engine).job(spec)
-
-
-SPINE_ENGINES = ("html", "manim")
 
 
 def take_shot(sb, shot, segs):
@@ -401,7 +391,7 @@ def take_shot(sb, shot, segs):
     out = copy.deepcopy(shot)
     out.setdefault("code", {})["params"] = merged
     out["code"].setdefault("scene", "stage")
-    return out   # engine đi được trong "một cú máy liền" (manim: hậu kỳ affine, xem spine.travel_matrix)
+    return out
 
 
 def assign_layouts(sb, style, extra=None, history=None):
@@ -432,9 +422,8 @@ def assign_layouts(sb, style, extra=None, history=None):
 
 
 def spine_context(sb, tl, style, extra=None):
-    """{sid: spine} — các shot html (và manim) liền nhau thành một cú máy liền (vidlib/spine.py). extra: shot ngoài
-    storyboard (vd OUTRO) để chuỗi nối luôn vào thẻ kết. Shot manim là "ô ma" với hàng xóm html: camera vẫn bay qua,
-    html không vẽ lại nội dung Manim (khác nét) — Manim tự bay camera trên khung của nó."""
+    """{sid: spine} — các shot html liền nhau thành một cú máy liền (vidlib/spine.py). extra: shot ngoài
+    storyboard (vd OUTRO) để chuỗi nối luôn vào thẻ kết."""
     if sb.get("spine") is False:      # vòng 27: storyboard tắt cú máy liền → cắt cứng
         return {}
     from .. import narratives, spine  # noqa: PLC0415
@@ -443,11 +432,9 @@ def spine_context(sb, tl, style, extra=None):
     ids = [s["id"] for s in sb.get("shots", [])]
 
     def in_run(sh):
-        return is_3d(sh) and engine_of(sh, style) in SPINE_ENGINES
+        return is_3d(sh) and engine_of(sh, style) == "html"
 
     def entry(sh):
-        if engine_of(sh, style) != "html":
-            return {"scene": sh["code"]["scene"], "params": {}, "ghost": True}
         p = dict((sh.get("code") or {}).get("params") or {})
         if sh["id"] in ids and "index" not in p:
             p["index"] = [ids.index(sh["id"]) + 1, len(ids)]

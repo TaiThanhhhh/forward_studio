@@ -1,7 +1,7 @@
 """`python studio.py doctor` — kiểm môi trường + cấu hình trong một lệnh (AUD-1302).
 
 Mỗi dòng: OK / WARN / FAIL. FAIL → exit 1 (pipeline sẽ hỏng). WARN → chạy được nhưng thiếu một phần (vd không có
-Tesseract → mất kiểm OCR; không có Manim → bỏ style physics-diagram). Không bao giờ in giá trị API key.
+Tesseract → mất kiểm OCR). Không bao giờ in giá trị API key.
 """
 import glob
 import importlib.metadata
@@ -15,7 +15,7 @@ import sys
 from ..common import CONFIG_DIR, PROJECTS, ROOT, env, ffbin
 
 REQ = [("pillow", "Pillow", True), ("numpy", "numpy", True), ("opencv-python", "OpenCV", True),
-       ("playwright", "Playwright (engine three/html)", True), ("manim", "Manim CE (engine manim)", False)]
+       ("playwright", "Playwright (engine three/html)", True)]
 
 
 def _row(level, what, detail=""):

@@ -6,7 +6,7 @@ import os
 from vidlib import narratives, pipeline, styles, textstyle, voices
 from vidlib.common import ROOT
 
-ENGINE_LABEL = {"flow": "Google Flow", "three": "3D three.js", "html": "Motion 2D (html)", "manim": "Sơ đồ Manim",
+ENGINE_LABEL = {"flow": "Google Flow", "three": "3D three.js", "html": "Motion 2D (html)",
                 "board": "Evidence board"}
 
 
@@ -39,7 +39,7 @@ def style_list():
             "look3d": (lk if isinstance(lk, str) else (lk or {}).get("kind")) if lk else None,
             "html_look": (st.get("html") or {}).get("look"), "font": st.get("font"),
             "is_3d": bool((st.get("flow") or {}).get("is_3d")) or bool(lk), "special": info["special"],
-            "ready": styles.engine_ready(sid), "last_used": last.get(sid), "preview": _preview(sid),
+            "ready": True, "last_used": last.get(sid), "preview": _preview(sid),
             "card": f"{sid}.md" if os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")) else None,
             "category": info.get("category") or "", "category_name": st.get("category_name") or "",
             "tier": info.get("tier"), "brand_fit": info.get("brand_fit"), "auto": info.get("auto", True),

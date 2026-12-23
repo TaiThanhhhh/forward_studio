@@ -10,7 +10,7 @@
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. Pipeline        vidlib/  — stage idea → … → qa, idempotent theo dấu vân tay (work/state.json) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. Engine dựng     engines/adapter.py → three · html · manim · board (+ Google Flow) │
+│ 3. Engine dựng     engines/adapter.py → three · html · board (+ Google Flow) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 4. Dữ liệu/cấu hình config/ · styles/ · prompts/ · brand/ · assets/   (một nguồn sự thật)         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -41,7 +41,6 @@ studio/
 │   ├── three/             three.js trong Edge headless: main.js (minimal_studio/cinema/plate), minimal_studio.js, flight_camera.js,
 │   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
 │   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
-│   ├── manim/             sơ đồ Manim CE (experimental)
 │   ├── board/             evidence board + phim câm (experimental)
 ├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
 │                          niche-research, ponytail MIT, 6 skill Remotion chính thức)

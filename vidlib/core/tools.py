@@ -150,7 +150,7 @@ def write_perf_md():
               "- Video board_spine có cảnh three.js (thẻ 'màn hình nhỏ') thì cảnh đó render bằng three.js trước, "
               "engine board "
               "dùng frame của nó làm texture.", ""]
-    from .. import enginebench  # noqa: PLC0415 — mục 3–4: engine html/manim + quyết định HyperFrames (vòng 7)
+    from .. import enginebench  # noqa: PLC0415 — mục 3–4: engine html + quyết định HyperFrames (vòng 7)
     L += enginebench.perf_section()
     p = os.path.join(ROOT, "docs", "PERF.md")
     with open(p, "w", encoding="utf-8", newline="\n") as f:

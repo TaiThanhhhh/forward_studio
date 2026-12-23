@@ -88,7 +88,7 @@ async function stylesTab(ctx) {
   draw();
   const toolbar = h('div.row.wrap', { style: { padding: '8px 12px', borderBottom: '1px solid var(--line)' } }, q,
     sel_('cat', CATS), sel_('tier', [['', 'Mọi tier'], ['1', 'Tier 1'], ['2', 'Tier 2']]), sel_('fit', [['', 'Mọi brand_fit'], ['ok', 'ok'], ['adapted', 'adapted'], ['off-brand', 'off-brand']]),
-    sel_('eng', [['', 'Mọi engine'], ['three', '3D three.js'], ['flow', 'Flow'], ['html', '2D html'], ['manim', 'Manim'], ['board', 'Board']]), count);
+    sel_('eng', [['', 'Mọi engine'], ['three', '3D three.js'], ['flow', 'Flow'], ['html', '2D html'], ['board', 'Board']]), count);
   return Split([h('div', { style: { display: 'flex', flexDirection: 'column' } }, toolbar, h('div', { style: { flex: 1, overflow: 'auto' } }, grid)), insp], { id: 'lib-styles', sizes: [null, 380] });
 }
 
