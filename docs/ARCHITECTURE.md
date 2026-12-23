@@ -10,7 +10,7 @@
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. Pipeline        vidlib/  — stage idea → … → qa, idempotent theo dấu vân tay (work/state.json) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. Engine dựng     engines/adapter.py → three · html · manim · board · remotion (+ Google Flow) │
+│ 3. Engine dựng     engines/adapter.py → three · html · manim · board (+ Google Flow) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 4. Dữ liệu/cấu hình config/ · styles/ · prompts/ · brand/ · assets/   (một nguồn sự thật)         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -43,7 +43,6 @@ studio/
 │   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
 │   ├── manim/             sơ đồ Manim CE (experimental)
 │   ├── board/             evidence board + phim câm (experimental)
-│   └── remotion/          engine thử nghiệm (Node + Remotion 4.0.286, giấy phép pending)
 ├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
 │                          niche-research, ponytail MIT, 6 skill Remotion chính thức)
 ├── .gemini/               Cấu hình riêng Gemini CLI: settings.json (hooks), commands/*.toml (7 lệnh), agents/{director,harsh-viewer,fact-checker}.md
@@ -86,6 +85,5 @@ payoff bằng 3D. Shot 2D liền nhau bay liền một cú máy (`vidlib/spine.p
 | Look 3D | một mục trong `LOOK3D` (`engines/three/main.js`) → `world.look3d` của style | `scripts/props3d_sheet.py` |
 | Đạo cụ 3D | hàm trong `engines/three/props.js` + mục `mk` trong `scenes/stage.js` | `scripts/props3d_sheet.py` |
 | Beat 2D | hàm trong `engines/html/beats.js` + `PARAMS` trong `engines/html/__init__.py` | `scripts/html_sheet.py` |
-| Beat Remotion | composition trong `engines/remotion/src/compositions/` + đăng ký `Root.tsx` & `engines/remotion/__init__.py` | `npx tsc --noEmit` + `tests/test_remotion_engine.py` |
 | Màn hình UI | `ui/web/app/features/<tên>/view.js` + `define()` trong `main.js` | `tests/test_ui.py` |
 | API UI | hàm `@route` trong `ui/server/app.py`, logic ở `ui/server/services/` | `tests/test_ui.py` |

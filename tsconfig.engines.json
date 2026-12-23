@@ -13,5 +13,5 @@
   "include": [
     "engines/three/scenes/stage_env.js"
   ],
-  "exclude": ["engines/remotion", "vendor"]
+  "exclude": ["vendor"]
 }

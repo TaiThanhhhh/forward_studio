@@ -5,9 +5,6 @@ import unittest
 
 from vidlib.common import ROOT
 FORBIDDEN = re.compile(r"^\s*def\s+(_ease|ease_|_spring|smooth\b)", re.MULTILINE)
-EXCLUDED_SUFFIXES = (
-    os.path.join("engines", "remotion", "src", "motion.ts"),
-)
 
 
 class NoDuplicateEasingTests(unittest.TestCase):
@@ -22,8 +19,6 @@ class NoDuplicateEasingTests(unittest.TestCase):
                         continue
                     path = os.path.join(dirpath, fn)
                     rel = os.path.relpath(path, ROOT)
-                    if any(rel.endswith(s) for s in EXCLUDED_SUFFIXES):
-                        continue
                     with open(path, encoding="utf-8") as fh:
                         src = fh.read()
                     for m in FORBIDDEN.finditer(src):

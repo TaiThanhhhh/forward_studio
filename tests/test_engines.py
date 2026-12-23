@@ -96,7 +96,7 @@ class TestHtmlEngine(unittest.TestCase):
 
 class TestAdapter(unittest.TestCase):
     def test_four_engines_one_interface(self):
-        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "manim", "board", "remotion"})
+        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "manim", "board"})
         for name in adapter.ENGINE_NAMES:
             e = adapter.get(name)
             for attr in ("scenes", "rev", "job", "render", "meta", "text_crops"):

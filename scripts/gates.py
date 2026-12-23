@@ -39,7 +39,6 @@ def _available_baseline_slugs():
 
 def _tsc_bin():
     for cand in (
-        os.path.join(ROOT, "engines", "remotion", "node_modules", ".bin", "tsc.cmd" if sys.platform == "win32" else "tsc"),
         "tsc.cmd" if sys.platform == "win32" else "tsc",
     ):
         if os.path.isfile(cand):

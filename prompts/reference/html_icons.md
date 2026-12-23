@@ -8,4 +8,3 @@
   - Front-view actions: `tickle_self`, `tickle`, `squirm`, `wash`, `crack_knuckles`, `pull_finger`, `look_hand`, `stir`, `shrug`; `expr: "laugh"`; `sx: -1` mirrors hand.
 - **Experimental engines (only when explicitly requested):**
   - `manim`: `vectors`, `equation`, `graph`, `counter`, `compare`, `title`, `fact`, `outro`.
-  - `remotion`: transparent overlays / documentary lower-thirds only (`transparent: true`); NEVER standalone opaque full-screen UI cards (`lift3d`, `stat_card`, `recipe:depth_layers`).

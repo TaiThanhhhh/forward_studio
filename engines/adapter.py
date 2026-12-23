@@ -23,8 +23,8 @@ from dataclasses import asdict, dataclass, field
 from .js_source import THREE_DIR, js_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINE_NAMES = ("three", "html", "manim", "board", "remotion")
-FRAME_ENGINES = ("three", "html", "manim", "remotion")  # engine xuất frame riêng (board dùng board.json)
+ENGINE_NAMES = ("three", "html", "manim", "board")
+FRAME_ENGINES = ("three", "html", "manim")  # engine xuất frame riêng (board dùng board.json)
 
 
 @dataclass
@@ -762,14 +762,11 @@ class BoardEngine:
 
 
 def _make_engines():
-    from engines.remotion import RemotionEngine  # noqa: PLC0415
-
     return {
         "three": ThreeEngine(),
         "html": HtmlEngine(),
         "manim": ManimEngine(),
         "board": BoardEngine(),
-        "remotion": RemotionEngine(),
     }
 
 

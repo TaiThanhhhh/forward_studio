@@ -8,7 +8,7 @@ from engines.js_source import js_files
 from vidlib.core.common import ROOT
 
 MAX_LINES = 1200
-SKIP = ("vendor/", "engines/remotion/node_modules/")
+SKIP = ("vendor/",)
 EXTS = (".py", ".js", ".mjs", ".ts", ".tsx", ".css", ".html")
 
 

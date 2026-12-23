@@ -32,7 +32,7 @@ def info(name):
             "auto": auto_ok(name)}
 
 
-EXPERIMENTAL_ENGINES = frozenset({"board", "manim", "remotion", "flow"})
+EXPERIMENTAL_ENGINES = frozenset({"board", "manim", "flow"})
 
 
 def allow_experimental():

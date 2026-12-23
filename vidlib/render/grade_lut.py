@@ -1,6 +1,6 @@
 """PHẦN Z3 — Một màu cho cả video (`unified_grade`):
 - Sinh LUT 3D `.cube` thủ tục từ bảng màu kênh cho `night_stage` và `film_day` (không dùng LUT thương mại bên ngoài).
-- Áp chung cho mọi shot (`three`, `html`, `remotion`) trong bước compose + dither nhẹ chống banding nền tối.
+- Áp chung cho mọi shot (`three`, `html`) trong bước compose + dither nhẹ chống banding nền tối.
 - QA VÀNG `grade_jump`: hai shot liền cùng nơi chốn lệch độ sáng hoặc sắc độ quá ngưỡng.
 - Đo banding trên vùng gradient tối (`measure_dark_banding`).
 """

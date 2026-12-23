@@ -62,7 +62,7 @@ def engine_files(job):
         def skip(src, _dst, names):          # beats.js chỉ là cửa vào: bỏ module của những beat shot này không vẽ
             return src == barrel and bool(names) and names <= beats and not names & scenes
         return js_source.closure([os.path.join(HTML_DIR, "index.html"), os.path.join(HTML_DIR, "core.js")], skip)
-    if job.get("engine") not in (None, "three"):               # manim / remotion: cả thư mục engine (ít dùng)
+    if job.get("engine") not in (None, "three"):               # manim: cả thư mục engine (ít dùng)
         base = os.path.join(ROOT, "engines", str(job["engine"]))
         return [os.path.join(r, f) for r, dn, fs in os.walk(base) if "node_modules" not in r and "__pycache__" not in r
                 for f in fs if f.endswith((".py", ".js", ".ts", ".tsx", ".json"))]

@@ -369,16 +369,15 @@
     "balance_window": 6
   },
   "engines": {
-    "_doc": "Đường chính: three + html. Các engine board, manim, remotion, flow là experimental (không tự chọn khi allow_experimental=false).",
+    "_doc": "Đường chính: three + html. Các engine board, manim, flow là experimental (không tự chọn khi allow_experimental=false).",
     "primary": ["three", "html"],
-    "experimental": ["board", "manim", "remotion", "flow"],
+    "experimental": ["board", "manim", "flow"],
     "allow_experimental": false
   },
   "code_render": {
     "_doc": "Engine code-shot (three.js trong Edge/Chromium headless). Đo trên máy này (docs/PERF.md): GPU rời + 2 worker nhanh nhất (~0.03 s/frame); nhiều worker hơn chỉ tranh GPU. gpu: high (ép card rời, không có thì dùng card sẵn) | auto | off (swiftshader CPU). workers 0 = 2.",
     "browser_channel": "msedge",
     "workers": 0,
-    "remotion_workers": 2,
     "gpu": "high",
     "resume": true,
     "jpeg_quality": 0.95

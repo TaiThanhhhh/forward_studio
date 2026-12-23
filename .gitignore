@@ -60,10 +60,6 @@ assets/lib/mixamo/
 assets/lib/svg/phosphor/
 assets/cache/
 
-# vòng 28 (WP-R, D-028-0): engine Remotion — cài cục bộ trong engines/remotion/
-engines/remotion/node_modules/
-engines/remotion/out/
-engines/remotion/public/fonts/
 
 # KIỂM E/F: ảnh soát và số đo tạm (không commit)
 scratch/
