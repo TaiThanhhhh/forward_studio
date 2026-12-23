@@ -1,46 +1,7 @@
 {
-  "_doc": "5 Format Family độc lập về Medium + Assembly + Ngôi kể (POV) — xoay vòng cứng để 2 video liền nhau KHÔNG bao giờ mang cùng 1 khuôn hình ảnh hay kiểu kịch bản.",
+  "_doc": "5 Format Family độc lập về Medium + Ngôi kể (POV) — xoay vòng cứng để 2 video liền nhau KHÔNG bao giờ mang cùng 1 khuôn hình ảnh hay kiểu kịch bản.",
   "avoid_recent": 3,
   "formats": {
-    "evidence_board_doc": {
-      "name": "Hồ sơ điều tra bảng đen 1 cú máy (Johnny Harris · LEMMiNO)",
-      "reference_studios": [
-        "Johnny Harris",
-        "LEMMiNO",
-        "Vox Investigations"
-      ],
-      "assembly": "board_spine",
-      "styles": [
-        "board-black",
-        "lab-notebook-black",
-        "chalk-case-black",
-        "silent-film-black"
-      ],
-      "pov": "Investigative micro-documentary grounded in a real date, place, event, or incident. Tell it as a tense factual reconstruction with physical evidence, circled records, and red-string causality — NEVER as a generic '21 studies show' slideshow.",
-      "visual_grammar": "ONE continuous camera flying across a matte black evidence board (`engines/board/`): `DOC_FOCUS` (circled report lines), `NUMBER_CARD` / `COUNTER`, `REVEAL_PHOTO` (pinned 3D/Flow polaroids), `STAMP`, `CONNECT` (red yarn string cause→effect), `THESIS` (red cross-out twist), ending with `NETWORK_REVEAL` pulling back over the entire investigation wall.",
-      "forbidden_habits": "Do NOT use `cuts` infographic widgets (`hero_stat`, `xray_cutaway`, `fact:flip`). Every shot lives on the shared board via `beat_recipe` + `board`.",
-      "tags": [
-        "history",
-        "disaster",
-        "bug",
-        "rocket",
-        "crash",
-        "mystery",
-        "case",
-        "true-story",
-        "code",
-        "incident",
-        "secret",
-        "failure",
-        "software",
-        "investigation"
-      ],
-      "strong": [
-        "\\b(19\\d\\d|20\\d\\d)\\b",
-        "\\b(blew up|crashed|destroyed|exploded|disaster|bug|incident|heist|scandal)\\b"
-      ],
-      "base": 1.1
-    },
     "cinema_3d_film": {
       "name": "Phim ngắn 3D vật lý 100% không slide 2D (Fern · Zack D. Films)",
       "reference_studios": [
@@ -48,7 +9,6 @@
         "Zack D. Films",
         "Blender Documentary"
       ],
-      "assembly": "cuts",
       "styles": [
         "clay3d-black",
         "toon3d-lab",
@@ -86,7 +46,6 @@
         "Cleo Abram",
         "Neo"
       ],
-      "assembly": "cuts",
       "styles": [
         "vox-editorial-black",
         "swiss-motion-black",
@@ -118,7 +77,6 @@
         "Ordinary Folk",
         "Giant Ant"
       ],
-      "assembly": "cuts",
       "styles": [
         "scale-zoom-black",
         "sketchnote-black",
@@ -154,7 +112,6 @@
         "ByteByteGo",
         "Branch Education"
       ],
-      "assembly": "cuts",
       "styles": [
         "hud-black",
         "flowchart-black",
@@ -195,7 +152,6 @@
         "Life Noggin",
         "MinuteEarth"
       ],
-      "assembly": "cuts",
       "styles": [
         "cosmic-flat-black",
         "essay-ink-black",

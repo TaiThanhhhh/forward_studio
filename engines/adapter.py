@@ -1,8 +1,7 @@
-"""Adapter chung cho mọi engine của `mode: code` (vòng 7) — một giao diện, ba engine:
+"""Adapter chung cho mọi engine của `mode: code` (vòng 7) — một giao diện, hai engine:
 
     three  — three.js toon 3D trong Edge/Chromium headless   (engines/three/,        GPU)
     html   — motion graphics Canvas 2D trong Edge/Chromium   (engines/html/,  CPU trình duyệt)
-    board  — evidence board Python + OpenCV                   (engines/board/, CPU)
 
 Hợp đồng: nhận một `ShotSpec` (shot nào, engine nào, cảnh/beat nào, tham số, số frame, style) → trả về `Clip`: thư mục
 frame fNNNN.jpg đúng số frame, clip MP4 đúng thời lượng, kèm frame đầu/cuối (PNG) để nối mạch với shot bên cạnh
@@ -22,14 +21,14 @@ from dataclasses import asdict, dataclass, field
 from .js_source import THREE_DIR, js_files
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENGINE_NAMES = ("three", "html", "board")
-FRAME_ENGINES = ("three", "html")  # engine xuất frame riêng (board dùng board.json)
+ENGINE_NAMES = ("three", "html")
+FRAME_ENGINES = ("three", "html")
 
 
 @dataclass
 class ShotSpec:
     sid: str  # id shot (C03, OUTRO…)
-    engine: str  # three | html | board
+    engine: str  # three | html
     scene: str  # cảnh (three) hoặc beat (html)
     params: dict = field(default_factory=dict)
     frames: int = 60
@@ -673,66 +672,10 @@ def with_spine(job, spec):
     return job
 
 
-class BoardEngine:
-    """Engine board dựng từ `board.json` (vidlib/boardplan.py sinh từ storyboard + timeline + VO) — một camera cho cả video
-    nên không có job riêng từng shot. Adapter bọc `engines.board.render` để cùng trả về Clip: spec.params =
-    {"board": <board.json>, "f0": frame đầu, "f1": frame cuối (không gồm)}."""
-
-    name = "board"
-
-    def scenes(self):
-        from vidlib.storyboard import RECIPES  # noqa: PLC0415
-
-        return list(RECIPES)
-
-    def rev(self, scene=None):
-        return _hash_files(src_files(os.path.join(ROOT, "engines", "board"), (".py",)))
-
-    def job(self, spec):
-        return save_job(
-            spec,
-            {
-                "engine": "board",
-                "scene": spec.scene,
-                "params": spec.params,
-                "frames": int(spec.frames),
-                "fps": spec.fps,
-                "shot": spec.sid,
-                "engine_rev": self.rev(),
-            },
-        )
-
-    def render(self, job_path, frames_dir, frames=None, log=print, workers=None):
-        import time  # noqa: PLC0415
-
-        from engines.board import render as brender  # noqa: PLC0415
-
-        p = load_job(job_path)["params"]
-        t0 = time.time()
-        brender.frames(p["board"], int(p["f0"]), int(p["f1"]), frames_dir)
-        n = int(p["f1"]) - int(p["f0"])
-        dt = time.time() - t0
-        return {
-            "frames": n,
-            "rendered": n,
-            "sec": round(dt, 2),
-            "sec_per_frame": round(dt / max(1, n), 3),
-            "workers": 1,
-            "gl": "opencv",
-        }
-
-    def meta(self, job_path):
-        return {"cues": [], "texts": []}
-
-    def text_crops(self, job_path, frames):
-        return []
-
-
 def _make_engines():
     return {
         "three": ThreeEngine(),
         "html": HtmlEngine(),
-        "board": BoardEngine(),
     }
 
 

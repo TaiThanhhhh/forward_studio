@@ -10,8 +10,6 @@ _MODULE_MAP = {
     "assets3d": "vidlib.core.assets3d",
     "atlas": "vidlib.core.atlas",
     "autocaptions": "vidlib.render.autocaptions",
-    "boardplan": "vidlib.plan.boardplan",
-    "boardqa": "vidlib.qa.boardqa",
     "brief": "vidlib.plan.brief",
     "cinema_lint": "vidlib.plan.cinema_lint",
     "cleanup": "vidlib.core.cleanup",

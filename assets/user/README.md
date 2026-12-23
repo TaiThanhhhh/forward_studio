@@ -1,16 +1,7 @@
 # assets/user — ảnh, icon SVG, animation Lottie/Rive do BẠN đưa vào
 
-Engine board không bao giờ tự tải ảnh người thật từ web. Video nhắc tới nhà khoa học thật (vd Leidenfrost):
-- hoặc để tool **vẽ** chân dung tối giản (đoạn chèn `SILENT_FILM`, actor `figure`),
-- hoặc tự tải ảnh **public domain** (Wikimedia Commons, Library of Congress) vào thư mục này, ghi nguồn + giấy phép vào
-  `sources` của storyboard, rồi dùng trong shot:
-
-```json
-{"id": "C04", "beat": "setup", "vo": "…", "beat_recipe": "REVEAL_PHOTO",
- "board": {"image": "assets/user/leidenfrost_1756.jpg", "gray": true, "caption": "J. G. LEIDENFROST"}}
-```
-
-Shot chỉ có `board.image` (không có `start_frame`/`action`) không cần clip Flow. Không đưa logo/masthead báo đài vào đây.
+Tool không tự tải ảnh người thật từ web. Ảnh **public domain** (Wikimedia Commons, Library of Congress) tự tải vào đây thì
+ghi nguồn + giấy phép vào `sources` của storyboard. Không đưa logo/masthead báo đài vào đây.
 
 ## Icon SVG, Lottie, Rive (từ 18/11/2026)
 

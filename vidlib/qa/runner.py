@@ -147,7 +147,7 @@ def to_checks(items, level_fn):
 
 def run_all(run_obj):
     """Chạy toàn bộ kiểm QA cho một phiên `Run`, ghi `qa/report.md`, `qa/report.html` và `work/qa.json`."""
-    from .. import (boardqa, facts, ingest, lightcheck, mix, motiongate, policy, qa, qagate, retention, rights, seo,
+    from .. import (facts, ingest, lightcheck, mix, motiongate, policy, qa, qagate, retention, rights, seo,
                     textstyle, wordsync)
 
     cuts = qa.cut_strips(run_obj.rinfo["samples"], run_obj.p("qa", "cuts")) if getattr(run_obj, "rinfo", None) else []
@@ -168,8 +168,6 @@ def run_all(run_obj):
     fz = qa.freeze_black(final, holds, textstyle.load_style(run_obj.sb["style_resolved"]).get("qa_black_pic_th"))
     checks["freeze ≥ 0.4s (ngoài hold)"] = (f"{len(fz['freezes_bad'])} đoạn", not fz["freezes_bad"])
     blacks = fz["blacks"]
-    if run_obj.spine():
-        blacks = [b for b in blacks if b[0] < info["duration"] - 0.25]
     checks["black frame"] = (f"{len(blacks)} đoạn", not blacks)
 
     mg = motiongate.measure(final)
@@ -209,14 +207,6 @@ def run_all(run_obj):
     if ws_qa:
         save_json(os.path.join(run_obj.work, "word_sync_qa.json"), ws_qa)
         checks["độ lệch mốc từ (wordsync)"] = wordsync.verdict(ws_qa)
-
-    bq = None
-    if run_obj.spine() and getattr(run_obj, "board", None):
-        vf = boardqa.VideoFrames(final, boardqa.frames_needed(run_obj.board),
-                                 run_obj.board["width"], run_obj.board["height"])
-        bq = boardqa.run(run_obj.board, vf, run_obj.p("qa", "board"))
-        save_json(os.path.join(run_obj.work, "board_qa.json"), bq)
-        checks.update(boardqa.summary_checks(bq))
 
     qa.qa_sheet(final, run_obj.p("qa", "qa_sheet.jpg"))
     ocr_rep = qa.ocr_report(getattr(run_obj, "render_events", []), run_obj.proj, run_obj.code_jobs,
@@ -457,8 +447,7 @@ def run_all(run_obj):
                      for ln in (run_obj.vo or {}).get("lines", [])],
         "text_events": run_obj.text_report, "mix": run_obj.mix, "thumbs": getattr(run_obj, "thumbs", []),
         "notes": run_obj.notes, "issues": [i for i in run_obj.issues if i["level"] != "info"],
-        "freeze": fz, "ocr": ocr_rep, "board_qa": bq, "board_stats": getattr(run_obj, "board_stats", None) or load_json(
-            os.path.join(run_obj.work, "board_stats.json"), {}),
+        "freeze": fz, "ocr": ocr_rep,
         "look": getattr(run_obj, "look_metrics", None) or load_json(
             os.path.join(run_obj.work, "look.json"), {}), "code_stats": run_obj.code_stats or load_json(
             os.path.join(run_obj.work, "code_stats.json"), {}),

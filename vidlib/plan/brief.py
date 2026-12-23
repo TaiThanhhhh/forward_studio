@@ -213,9 +213,6 @@ def plan_block(plan):
                   "single-icon cards. Template beats already have multiple layouts (auto-rotated by the tool). Choose "
                   "icons that show THIS topic (named icons or `{\"parts\": [...]}` drawn from shapes). All on-screen "
                   "strings short natural English.")
-    elif (st.get("assembly") or "") == "board_spine":
-        body = ("**FLOW DAY on the evidence board** — Flow clips become pinned cards; fill `beat_recipe` + `board` on every "
-                "shot (§4b). Board-native recipes (DOC_FOCUS, NUMBER_CARD, THESIS, COUNTER…) need no Flow clip.")
     else:
         body = ("**FLOW DAY** — most shots are Google Flow clips (§3, `\"mode\": \"auto\"`). Use code shots only where Flow "
                 "is weak: three.js scenes, or motion-graphics beats (`counter`, `graph`, `compare`, `scale`, `process`, "
@@ -257,8 +254,8 @@ def _read_ref(name):
         return fh.read().strip()
 
 
-def _conditional_blocks(plan, active_st, vm, caps, im):
-    """Chỉ nhúng khối Flow hoặc Evidence-Board khi video hiện tại thực sự dùng (PHẦN K3)."""
+def _conditional_blocks(plan, vm, caps, im):
+    """Chỉ nhúng khối Flow khi video hiện tại thực sự dùng (PHẦN K3)."""
     pl = plan or {}
     flow_block = ""
     if pl.get("uses_flow"):
@@ -269,15 +266,7 @@ def _conditional_blocks(plan, active_st, vm, caps, im):
             first_last_max=caps.get("first_last_max_sec", "—"),
             image_model=im,
         )
-    board_block = ""
-    sid = str(pl.get("style") or "")
-    if (
-        (active_st or {}).get("assembly") == "board_spine"
-        or pl.get("format_family") == "evidence_board_doc"
-        or "board" in sid
-    ):
-        board_block = _read_ref("board_grammar.md")
-    return flow_block, board_block
+    return flow_block
 
 
 def build(idea, slug, video_model=None, proj=None, plan=None, log=None):
@@ -365,7 +354,7 @@ def build(idea, slug, video_model=None, proj=None, plan=None, log=None):
         except ValueError:
             pass
     unis = "\n".join(f"- {k}) {n}: {desc}" for k, (n, desc) in cfg["universes"].items() if k in cfg["universe"])
-    flow_block, board_block = _conditional_blocks(plan, active_st, vm, caps, im)
+    flow_block = _conditional_blocks(plan, vm, caps, im)
     vals = {
         "channel_name": cfg["name"], "format_label": cfg["format_label"], "universes": unis, "idea": idea, "slug": slug,
         "min_sec": prof["min_sec"], "max_sec": prof["max_sec"], "target_sec": prof["target_sec"],
@@ -394,7 +383,6 @@ def build(idea, slug, video_model=None, proj=None, plan=None, log=None):
         "identity_block": identity_block().replace("{", "{{").replace("}", "}}"),
         "story_film_block": _story_film_block(plan),
         "flow_block": flow_block.replace("{", "{{").replace("}", "}}"),
-        "board_block": board_block.replace("{", "{{").replace("}", "}}"),
     }
     text = re.sub(r"\{(\w+)\}", lambda m: str(vals.get(m.group(1), m.group(0))), tpl)
     text = text.replace("{{", "{").replace("}}", "}")

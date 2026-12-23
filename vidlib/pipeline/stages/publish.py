@@ -61,8 +61,6 @@ class PublishStages:
         for sid, st in (self.code_stats or {}).items():
             if isinstance(st, dict) and st.get("sec"):
                 cost.record(self.proj, "render", engine=st.get("engine", "code"), sec=st["sec"], shot=sid)
-        if getattr(self, "board_stats", None) and self.board_stats.get("sec"):
-            cost.record(self.proj, "render", engine="board", sec=self.board_stats["sec"])
         gate = getattr(self, "gate", {}) or {}
         qa_info = {"verdict": verdict, "accepted_by_hand": bool(self.accept_qa and verdict == "red"),
                    **{k: v for k, v in gate.items() if k in ("red", "yellow", "green", "red_items")}}

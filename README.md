@@ -2,10 +2,10 @@
 
 # `forward_video`
 
-**Nền tảng sản xuất video ngắn tự động bằng một lệnh — kết hợp 2D Motion Graphics, 3D Procedural (Three.js + Rapier Physics), Manim, Evidence Board, Auto-Captions kiểu CapCut và Cổng kiểm định QA tự động.**
+**Nền tảng sản xuất video ngắn tự động bằng một lệnh — kết hợp 2D Motion Graphics, 3D Procedural (Three.js + Rapier Physics), Auto-Captions kiểu CapCut và Cổng kiểm định QA tự động.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Engines](https://img.shields.io/badge/Render%20Engines-5%20Hybrid-1849F7?style=flat-square)](engines/)
+[![Engines](https://img.shields.io/badge/Render%20Engines-2%20%2B%20Flow-1849F7?style=flat-square)](engines/)
 [![Styles](https://img.shields.io/badge/Th%C6%B0%20vi%E1%BB%87n%20Style-80%20Preset-F5D547?style=flat-square)](styles/)
 [![Metaphors](https://img.shields.io/badge/Kho%20c%C6%A1%20ch%E1%BA%BF-175%20Metaphors-2EBFA5?style=flat-square)](config/metaphors.json)
 [![Tests](https://img.shields.io/badge/Unit%20Tests-314%20Passed-22C55E?style=flat-square)](tests/)
@@ -46,7 +46,7 @@ Thay vì ghép nối thủ công nhiều phần mềm dựng phim, toàn bộ qu
 | Hạng mục | Quy mô hiện tại | Ghi chú kỹ thuật |
 |---|---|---|
 | **Thư viện Style** | **80 style** (`styles/*.json`) | Gồm 2D, 3D, 37 biến thể Dark-Stage từ 3D Style Atlas, `retro90-lowpoly-black`, `vox-editorial-black`, `cartoon-story-black` |
-| **Engine dựng hình** | **5 engine** dùng chung adapter | `three.js` · `html` (Canvas 2D) · `manim` · `board` · `Google Flow` (trộn được trong cùng 1 video) |
+| **Engine dựng hình** | **2 engine** dùng chung adapter, thêm Google Flow khi bật tay | `three.js` · `html` (Canvas 2D) · `Google Flow` (trộn được trong cùng 1 video) |
 | **Kho cơ chế chuyển động** | **175 cơ chế** (`config/metaphors.json`) | Chống lặp khung xương giữa các video (`vidlib/motionplan.py`) |
 | **Bối cảnh & Sinh vật 3D** | **8 bối cảnh** · **22 loài 3D** · **400+ glTF** | `stadium`, `track`, `diorama`, `meadow`, `street`, `tabletop`, `lab`, `black` + vật lý Rapier |
 | **Look 2D & Nhân vật 2D** | **22 look** · **15 beat** · **189+ icon** · **16 loài rig2d** | Hỗ trợ chiều sâu `z`/DOF, camera dolly, motion verbs và tài sản SVG/Lottie/Rive |
@@ -66,7 +66,7 @@ flowchart LR
     D --> E["Đồng bộ Timeline\nAuto-Timing · Punch-in · SFX"]
     E --> F1["Engine Three.js\n3D · Physics · Diorama"]
     E --> F2["Engine HTML 2D\n22 Look · 15 Beat · Rig2D"]
-    E --> F3["Manim / Board / Flow\nToán · Bảng điều tra · AI Clip"]
+    E --> F3["Google Flow (bật tay)\nAI Clip"]
     F1 & F2 & F3 --> G["Composite & Render\nTransition dip · text_fx · Auto-Captions CapCut"]
     G --> H["Master Audio\nGated RMS · Ducking · -14 LUFS"]
     H --> I["Cổng QA Tự Động\nOCR · Spec · Freeze · Motion Gate"]
@@ -188,11 +188,9 @@ forward_video/
 ├── studio.py                 # Điểm vào CLI chính của toàn bộ pipeline
 ├── config/                   # Cấu hình kênh (channel.json), 175 cơ chế (metaphors.json), 10 narratives, delivery, atlas
 ├── styles/                   # 80 preset style (2D, 3D, Vox Editorial, Cartoon Story, Retro 90s, 3D Style Atlas)
-├── engines/                  # 5 đường dựng thống nhất qua adapter.py
+├── engines/                  # Hai engine, chung giao diện adapter.py
 │   ├── three/                #   Engine 3D Three.js: 11 look, 22 loài 3D, 8 bối cảnh diorama/stadium, vật lý Rapier, hybrid 2D↔3D
-│   ├── html/                 #   Engine 2D Canvas: 22 look, 15 beat, 189+ icon, nhân vật rig2d, post2d WebGL2
-│   ├── manim/                #   Engine đồ thị, vector & phương trình toán/vật lý
-│   └── board/                #   Engine bảng điều tra (Evidence Board) & phim câm
+│   └── html/                 #   Engine 2D Canvas: 22 look, 15 beat, 189+ icon, nhân vật rig2d, post2d WebGL2
 ├── vidlib/                   # Lõi pipeline: storyboard, motionplan, autocaptions, render, mix, qa, qagate, deliver
 ├── lib/motion/               # Thư viện easing, spring & từ vựng motion verbs dùng chung Python ↔ JS
 ├── ui/                       # Giao diện Web Studio 8 công đoạn (Python stdlib backend + ES Modules frontend)

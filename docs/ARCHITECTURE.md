@@ -10,7 +10,7 @@
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 2. Pipeline        vidlib/  — stage idea → … → qa, idempotent theo dấu vân tay (work/state.json) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. Engine dựng     engines/adapter.py → three · html · board (+ Google Flow) │
+│ 3. Engine dựng     engines/adapter.py → three · html (+ Google Flow) │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │ 4. Dữ liệu/cấu hình config/ · styles/ · prompts/ · brand/ · assets/   (một nguồn sự thật)         │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -41,7 +41,6 @@ studio/
 │   ├── three/             three.js trong Edge headless: main.js (minimal_studio/cinema/plate), minimal_studio.js, flight_camera.js,
 │   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
 │   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
-│   ├── board/             evidence board + phim câm (experimental)
 ├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
 │                          niche-research, ponytail MIT, 6 skill Remotion chính thức)
 ├── .gemini/               Cấu hình riêng Gemini CLI: settings.json (hooks), commands/*.toml (7 lệnh), agents/{director,harsh-viewer,fact-checker}.md
@@ -72,8 +71,8 @@ studio/
 
 Mỗi shot tự chọn engine (`codeshot.engine_of`): `code.engine` ghi rõ → engine đó; không thì theo tên cảnh (cảnh của
 three.js → 3D; beat html → 2D; trùng tên như `scale`/`outro` → theo params); style chỉ quyết định engine mặc định.
-Mọi engine lấy màu/font của style video (three.js: `world` + `look3d`; manim: palette html, tự nâng độ sáng màu tối),
-nên một video có thể: hook bằng 3D → số liệu bằng chart 2D → cơ chế bằng `scene`/`process` hoặc vector Manim →
+Mọi engine lấy màu/font của style video (three.js: `world` + `look3d`),
+nên một video có thể: hook bằng 3D → số liệu bằng chart 2D → cơ chế bằng `scene`/`process` →
 payoff bằng 3D. Shot 2D liền nhau bay liền một cú máy (`vidlib/spine.py`); ranh giới engine dùng chuyển cảnh.
 
 ## Thêm một thứ mới

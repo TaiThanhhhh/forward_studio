@@ -19,51 +19,6 @@ OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")
 ARCHETYPES = ("before_disaster", "split", "big_number", "vs", "red_circle")
 ID_RE = re.compile(r"^C\d{2,3}$")
-# Ngữ pháp evidence board (engine board, vòng 6) — `beat_recipe` của từng shot. Xem vidlib/boardplan.py.
-RECIPES = ("REVEAL_PHOTO", "DOC_FOCUS", "NUMBER_CARD", "NAME_TAG", "CONNECT", "STAMP", "HIGHLIGHT_LINE", "THESIS",
-           "NETWORK_REVEAL", "COUNTER", "TITLE_GLITCH", "SILENT_FILM")
-NATIVE_RECIPES = ("DOC_FOCUS", "NUMBER_CARD", "THESIS", "NETWORK_REVEAL", "COUNTER", "TITLE_GLITCH", "SILENT_FILM")
-MARK_RECIPES = ("NAME_TAG", "CONNECT", "STAMP", "HIGHLIGHT_LINE")
-ASSEMBLIES = ("auto", "board_spine", "cuts")
-
-
-def has_media(s):
-    """Shot có hình riêng (clip Flow / cảnh three.js / ảnh người dùng) để ghim lên bảng."""
-    c = s.get("code") or {}
-    sf = s.get("start_frame") or {}
-    if isinstance(sf, str):
-        sf = {"desc": sf}
-    return bool(c.get("scene") or sf.get("desc") or sf.get("seed_from") or s.get("continues_from") or s.get("action")
-                or (s.get("board") or {}).get("image"))
-
-
-def recipe_of(s):
-    """beat_recipe tường minh, hoặc suy ra: shot có hình → REVEAL_PHOTO; thẻ board thuần → theo tham số board."""
-    r = (s.get("beat_recipe") or "").upper()
-    if r:
-        return r
-    b = s.get("board") or {}
-    if b.get("old") and b.get("new"):
-        return "THESIS"
-    if b.get("film"):
-        return "SILENT_FILM"
-    if b.get("number"):
-        return "NUMBER_CARD"
-    if b.get("lines"):
-        return "DOC_FOCUS"
-    if b.get("counter") or (b.get("to") is not None and b.get("unit")):
-        return "COUNTER"
-    if s.get("beat") == "outro" and not has_media(s):
-        return "NETWORK_REVEAL"
-    return "REVEAL_PHOTO"
-
-
-def board_native(s):
-    """Shot dựng hoàn toàn bằng engine board (không cần clip Flow)."""
-    r = recipe_of(s)
-    return r in NATIVE_RECIPES or (r in MARK_RECIPES and not has_media(s))
-
-
 def path_of(proj):
     return os.path.join(proj, "storyboard.json")
 
@@ -162,7 +117,6 @@ def normalize(sb, model_override=None):
     look_profiles.apply(sb)                                # F3: cờ của look, cờ ghi ở storyboard thắng
     sb.setdefault("voice", "auto")
     sb.setdefault("cues", [])
-    sb.setdefault("assembly", "auto")
     pub = sb.setdefault("publish", {})
     pub.setdefault("titles", [])
     pub.setdefault("description", "")
@@ -238,14 +192,6 @@ def normalize(sb, model_override=None):
         s.setdefault("override", {})
         s["avoid_drop"] = _list(s.get("avoid_drop"))
         s.setdefault("code", None)
-        s.setdefault("beat_recipe", None)
-        s["board"] = s.get("board") or {}
-        if s["beat_recipe"]:
-            s["beat_recipe"] = str(s["beat_recipe"]).upper()
-        img_only = s["board"].get("image") and not (s.get("start_frame") or {}).get("desc") and not s.get("action")
-        if (board_native(s) or img_only) and not (s.get("code") or {}).get("scene"):
-            s["mode"] = "code"  # thẻ board thuần: engine board vẽ, không cần Flow
-            s["code"] = {**(s.get("code") or {}), "engine": "board"}
         s.setdefault("hold", False)  # true = được phép đứng hình có chủ đích (QA không bắt freeze)
         s.setdefault("clip_file", f"clips/{s['id']}.mp4")
     sb["shots"] = shots
@@ -368,11 +314,7 @@ def validate(sb):
         cf = s.get("continues_from") or s.get("start_frame", {}).get("seed_from")
         if cf and cf not in seen:
             errs.append(f"{tag}: continues_from/seed_from '{cf}' phải là một shot ĐỨNG TRƯỚC.")
-        board_eng = (s.get("code") or {}).get("engine") == "board"
-        if s.get("beat_recipe") and s["beat_recipe"] not in RECIPES:
-            errs.append(f"{tag}: beat_recipe '{s['beat_recipe']}' không hợp lệ ({'|'.join(RECIPES)}).")
-        if (s.get("mode") == "code" and not s.get("code")) or (s.get("code") and not s["code"].get("scene")
-                                                                 and not board_eng):
+        if (s.get("mode") == "code" and not s.get("code")) or (s.get("code") and not s["code"].get("scene")):
             errs.append(f"{tag}: shot code cần 'code': {{'scene': '<engine/scenes/*.js>', 'params': {{...}}}} "
                         "(ý tưởng mới: scene 'stage').")
         from .. import textfx  # noqa: PLC0415 — chữ trong cảnh: behavior/anchor/layer/vật tham chiếu hợp lệ
@@ -395,10 +337,7 @@ def validate(sb):
                 elif eng == "html":
                     from engines import html  # noqa: PLC0415
                     errs += [f"{tag}: {m}" for m in html.validate(s["code"]["scene"], s["code"].get("params"))]
-        if board_eng:
-            from .. import boardplan  # noqa: PLC0415
-            errs += boardplan.validate_shot(s)
-        elif not s.get("code"):
+        if not s.get("code"):
             if not (s.get("start_frame", {}).get("desc") or cf or s.get("mode") == "ingredients"):
                 errs.append(f"{tag}: thiếu start_frame.desc (mô tả ảnh khung đầu).")
             if not s.get("action"):
@@ -414,8 +353,6 @@ def validate(sb):
             errs.append(f"{tag}: story_hud phải là object JSON hoặc false/null.")
         seen.add(tag)
         prev_shot = s
-    if sb.get("assembly", "auto") not in ASSEMBLIES:
-        errs.append(f"assembly '{sb.get('assembly')}' không hợp lệ ({'|'.join(ASSEMBLIES)}).")
     om = (sb.get("outro") or {}).get("mode")
     if om and om not in OUTRO_MODES:
         errs.append(f"outro.mode '{om}' không hợp lệ ({'|'.join(OUTRO_MODES)}).")

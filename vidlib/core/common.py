@@ -124,7 +124,6 @@ def duration_profile(sb_or_name=None):
                 pass
     d = cfg.get("duration") or {}
     p = cfg.get("pacing") or {}
-    b = cfg.get("board") or {}
     base = {
         "name": name,
         "label": "Standard Short (30–45s)",
@@ -135,8 +134,6 @@ def duration_profile(sb_or_name=None):
         "shot_avg_max": p.get("shot_avg_max", 3.8),
         "shot_max_sec": p.get("shot_max_sec", 4.8),
         "code_shot_max_sec": p.get("code_shot_max_sec", 5.5),
-        "board_crf": b.get("crf", 19),
-        "board_maxrate": b.get("maxrate", "10M"),
         "rehooks": "1 mid-video pattern interrupt around 12–16s",
     }
     base.update(profs.get(name) or {})

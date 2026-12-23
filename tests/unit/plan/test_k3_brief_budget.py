@@ -22,8 +22,7 @@ class TestK3BriefBudget(unittest.TestCase):
         # Phần tĩnh (Static Channel Rules + Schema) phải đứng trước phần động (IDEA) để tận dụng token caching
         self.assertLess(txt.index("Static Channel Rules"), txt.index("**IDEA:**"))
         self.assertLess(txt.index("## 4. Schema"), txt.index("**IDEA:**"))
-        # Video không dùng Flow / Board → không nhúng khối Flow và Board
-        self.assertNotIn("Evidence-Board Grammar Reference", txt)
+        # Video không dùng Flow → không nhúng khối Flow
         self.assertNotIn("Flow Mode Reference", txt)
 
     def test_default_look_asks_for_one_continuous_take(self):
@@ -33,15 +32,7 @@ class TestK3BriefBudget(unittest.TestCase):
         old = brief.build("Why do cats land?", "demo-old", plan={"style": "cinema3d-night", "uses_flow": False})
         self.assertNotIn("ONE CONTINUOUS CAMERA", old)
 
-    def test_conditional_board_and_flow_blocks(self):
-        b_board = brief.build(
-            "Test board",
-            "demo-board",
-            plan={"style": "board-black", "uses_flow": False, "format_family": "evidence_board_doc"},
-        )
-        self.assertIn("Evidence-Board Grammar Reference", b_board)
-        self.assertNotIn("Flow Mode Reference", b_board)
-
+    def test_conditional_flow_block(self):
         b_flow = brief.build(
             "Test flow",
             "demo-flow",

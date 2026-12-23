@@ -3,7 +3,6 @@ export const ENGINES = {
   flow: { label: 'Google Flow', short: 'Flow' },
   three: { label: '3D three.js', short: '3D' },
   html: { label: 'Motion 2D (html)', short: '2D' },
-  board: { label: 'Evidence board', short: 'Board' },
 };
 
 export const STATUS = {

@@ -55,7 +55,7 @@
         border-radius: var(--r1); color: var(--t2); font-size: var(--fs-11); white-space: nowrap; }
 .eng { border-left: 2px solid var(--t3); padding-left: 6px; }
 .eng.flow { border-color: var(--eng-flow); } .eng.three { border-color: var(--eng-three); } .eng.html { border-color: var(--eng-html); }
-.eng.board { border-color: var(--eng-board); }
+
 kbd { display: inline-block; min-width: 18px; text-align: center; padding: 0 4px; border: 1px solid var(--line-2); border-bottom-width: 2px;
       border-radius: var(--r1); background: var(--s2); color: var(--t2); font-size: var(--fs-11); line-height: 16px; }
 
@@ -144,7 +144,7 @@ kbd { display: inline-block; min-width: 18px; text-align: center; padding: 0 4px
 .tl .clip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .tl .clip.flow { border-left: 2px solid var(--eng-flow); } .tl .clip.three { border-left: 2px solid var(--eng-three); }
 .tl .clip.html { border-left: 2px solid var(--eng-html); }
-.tl .clip.board { border-left: 2px solid var(--eng-board); }
+
 .tl .clip.text { background: var(--s2); color: var(--t2); }
 .tl canvas.wave { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tl .playhead { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--err); pointer-events: none; z-index: 2; }

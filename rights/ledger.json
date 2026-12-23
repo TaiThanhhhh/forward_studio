@@ -273,11 +273,11 @@
     },
     {
       "id": "code:kaz-documentary",
-      "path": "ý tưởng engines/board/*",
+      "path": "vidlib/audio/sfx.py (typing, scratch, projector)",
       "source": "plugin Kaz 0.1.0",
       "license": "không có license",
       "commercial": "yes",
-      "note": "mã viết lại, rủi ro thấp; bản sao đã gỡ khỏi vendor/ (AUD-606)"
+      "note": "mã viết lại, rủi ro thấp; bản sao đã gỡ khỏi vendor/ (AUD-606); engine board dùng phần lớn ý tưởng này đã gỡ 24/12/2026"
     },
     {
       "id": "style:mg-styles-15",

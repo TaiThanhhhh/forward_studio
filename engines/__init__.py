@@ -1,1 +1,1 @@
-"""Engine dựng hình bằng Python (không cần trình duyệt). Hiện có: `engines.board` (evidence board + phim câm)."""
+"""Engine dựng hình: `three` (3D) và `html` (Canvas 2D), gọi qua `engines.adapter`."""

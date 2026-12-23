@@ -45,8 +45,6 @@ class Seg:
 def _source_spec(proj, shot, seg, trims, ingested):
     if codeshot.is_3d(shot):
         return "code3d", ("frames", codeshot.frames_dir(proj, shot["id"]))
-    if codeshot.is_board(shot):
-        return "board", ("frames", codeshot.board_frames_dir(proj, shot["id"]))
     vid = ingested(shot["id"])
     if vid and os.path.exists(vid) and shot["id"] in trims:
         tr = trims[shot["id"]]

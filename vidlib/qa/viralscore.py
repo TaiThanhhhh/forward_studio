@@ -1,7 +1,7 @@
 """Agency Viral & Craft Scorecard (Vòng 13–14 — 0..100 trên 6 trục, Format-Agnostic).
 
 Chấm điểm tự động mức độ điện ảnh, nhịp giữ chân và tính chống lặp "PowerPoint" của một storyboard
-theo đúng Format Family của video (`evidence_board_doc`, `cinema_3d_film`, `editorial_infographic`,
+theo đúng Format Family của video (`cinema_3d_film`, `editorial_infographic`,
 `infinite_zoom_journey`, `fast_tech_autopsy`) để KHÔNG ép mọi video phải dùng chung 1 bộ widget:
 - hook_loop (0..20): Hook ≤ 2.4s, cold-open giàu hình ảnh, không mở bài kiểu bài giảng, kết vòng lặp/pull-back.
 - narrative_freshness (0..15): có Director Archetype / Format Family hợp lệ, mạch But/Therefore, re-hook giữa video.
@@ -36,13 +36,6 @@ AXIS_LABELS = {
 COLD_OPEN_SCENES = frozenset({
     "drop", "stage", "scene", "xray_cutaway", "dossier", "hero_stat", "code_terminal", "chat_prompt",
 })
-BOARD_HOOK_RECIPES = frozenset({
-    "number_card", "reveal_photo", "doc_focus", "counter", "stamp", "title_glitch", "silent_film",
-})
-BOARD_RICH_RECIPES = frozenset({
-    "reveal_photo", "doc_focus", "counter", "thesis", "network_reveal", "silent_film", "stamp", "number_card",
-})
-BOARD_REHOOK_RECIPES = frozenset({"stamp", "connect", "counter", "reveal_photo", "thesis", "silent_film"})
 TECH_RICH_SCENES = frozenset({
     "process", "split", "xray_cutaway", "dossier", "hero_stat", "stage", "code_terminal", "chat_prompt",
 })
@@ -100,8 +93,6 @@ def _shot_engine_scene(sb, sh):
     code = sh.get("code") or {}
     scene = code.get("scene")
     mode = sh.get("mode_resolved") or sh.get("mode")
-    if code.get("engine") == "board":
-        return "board", str(sh.get("beat_recipe") or "board").lower()
     if scene:
         eng = code.get("engine")
         if not eng:
@@ -115,26 +106,6 @@ def _shot_engine_scene(sb, sh):
     return "html", ""
 
 
-def _board_recipe(sh):
-    r = (sh.get("beat_recipe") or "").strip().lower()
-    if r:
-        return r
-    b = sh.get("board") or {}
-    if b.get("old") and b.get("new"):
-        return "thesis"
-    if b.get("film"):
-        return "silent_film"
-    if b.get("number"):
-        return "number_card"
-    if b.get("lines"):
-        return "doc_focus"
-    if b.get("counter") or (b.get("to") is not None and b.get("unit")):
-        return "counter"
-    if sh.get("beat") == "outro" and not (sh.get("code") or {}).get("scene"):
-        return "network_reveal"
-    return "reveal_photo"
-
-
 def detect_format(sb, eng_scenes):
     """Nhận diện Format Family của storyboard để chấm điểm công bằng theo đúng ngôn ngữ hình ảnh."""
     valid = set(narratives.format_ids())
@@ -142,14 +113,9 @@ def detect_format(sb, eng_scenes):
     if explicit in valid:
         return explicit
 
-    asm = sb.get("assembly_resolved") or sb.get("assembly") or ""
     style = str(sb.get("style_resolved") or sb.get("style") or "").lower()
     shots = list(sb.get("shots") or [])
     n = max(1, len(shots))
-    board_n = sum(1 for sh, (eng, _) in zip(shots, eng_scenes) if eng == "board" or sh.get("beat_recipe"))
-    if asm == "board_spine" or style.startswith("board") or board_n / n >= 0.50:
-        return "evidence_board_doc"
-
     stage_n = sum(1 for eng, sc in eng_scenes if eng == "three" and sc == "stage")
     if len(shots) >= 3 and stage_n / n >= 0.80:
         return "cinema_3d_film"
@@ -205,10 +171,7 @@ def _score_hook_loop(sb, shots, eng_scenes, fmt, suggestions):
     else:
         suggestions.append(f"Hook {s0.get('id', 'C01')} dài {dur0:.1f}s (> 2.4s) — cắt gọn vào thẳng nghịch lý ở frame 0.")
 
-    if fmt == "evidence_board_doc":
-        rec0 = _board_recipe(s0)
-        cold_ok = eng0 in ("board", "three", "flow") or rec0 in BOARD_HOOK_RECIPES or sc0 in COLD_OPEN_SCENES
-    elif fmt == "infinite_zoom_journey":
+    if fmt == "infinite_zoom_journey":
         cold_ok = sc0 in COLD_OPEN_SCENES or sc0 in ("scale", "timeline") or eng0 == "flow"
     else:
         cold_ok = sc0 in COLD_OPEN_SCENES or eng0 == "flow"
@@ -229,8 +192,7 @@ def _score_hook_loop(sb, shots, eng_scenes, fmt, suggestions):
     else:
         suggestions.append("Bỏ lời mở bài giáo khoa ('Today we...', 'Did you know...') — vào thẳng nghịch lý ở câu 1.")
 
-    has_board_payoff = fmt == "evidence_board_doc" and any(_board_recipe(s) == "network_reveal" for s in shots[-2:])
-    if _has_explicit_loop(sb, shots) or has_board_payoff:
+    if _has_explicit_loop(sb, shots):
         pts += 4
     else:
         suggestions.append("Dùng `outro.mode: \"loop\"` (hoặc câu cầu nối vòng lặp) để đẩy AVD > 100%.")
@@ -276,17 +238,12 @@ def _score_narrative(sb, shots, eng_scenes, fmt, history, suggestions):
             eng_switch = eng_scenes[i][0] != eng_scenes[i - 1][0]
             trans_interrupt = shots[i].get("transition_in") in AGENCY_TRANSITIONS
             vo_contrast = bool(CONTRAST_RX.search(tts.strip_tags(shots[i].get("vo", ""))))
-            board_shift = (
-                fmt == "evidence_board_doc"
-                and (_board_recipe(shots[i]) in BOARD_REHOOK_RECIPES
-                     or bool((shots[i].get("board") or {}).get("from")))
-            )
             cam_shift = False
             if fmt == "cinema_3d_film":
                 p_cur = (((shots[i].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
                 p_prev = (((shots[i - 1].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
                 cam_shift = bool(p_cur and p_prev and p_cur != p_prev)
-            if eng_switch or trans_interrupt or vo_contrast or board_shift or cam_shift:
+            if eng_switch or trans_interrupt or vo_contrast or cam_shift:
                 has_rehook = True
                 break
     if has_rehook:
@@ -320,53 +277,6 @@ def _score_narrative(sb, shots, eng_scenes, fmt, history, suggestions):
 
 def _score_visual_craft(sb, shots, eng_scenes, fmt, suggestions):
     n = max(1, len(shots))
-
-    if fmt == "evidence_board_doc":
-        recipes = [_board_recipe(s) for s in shots]
-        rich_count = 0
-        for sh, (eng, _), rec in zip(shots, eng_scenes, recipes):
-            b = sh.get("board") or {}
-            if rec in BOARD_RICH_RECIPES or eng in ("three", "flow") or b.get("circle") or b.get("from"):
-                rich_count += 1
-        rich_share = rich_count / n
-        rich_pts = round(14 * min(1.0, rich_share / 0.50))
-        if rich_share < 0.50:
-            suggestions.append(
-                f"Bảng đen mới có {rich_share:.0%} thẻ chứng cứ giàu chiều sâu — bổ sung `REVEAL_PHOTO`, "
-                "`DOC_FOCUS` khoanh đỏ, `COUNTER`, `STAMP`, `THESIS`."
-            )
-
-        tactile_links = sum(
-            1 for sh, rec in zip(shots, recipes)
-            if rec in ("connect", "stamp", "name_tag", "thesis")
-            or bool((sh.get("board") or {}).get("from"))
-            or bool((sh.get("board") or {}).get("circle"))
-            or bool((sh.get("board") or {}).get("marks"))
-        )
-        tactile_pts = 4 if tactile_links >= 2 else (2 if tactile_links == 1 else 0)
-        if tactile_links < 2:
-            suggestions.append(
-                "Thêm ≥ 2 dấu vết điều tra trên bảng đen (khoanh tròn `board.circle`, chỉ đỏ `CONNECT`/`board.from`, "
-                "`STAMP` hoặc `NAME_TAG`)."
-            )
-
-        unique_rec = len(set(recipes))
-        div_pts = round(7 * min(1.0, unique_rec / 5.0))
-        if unique_rec < 5:
-            suggestions.append(f"Mới dùng {unique_rec} loại beat bảng đen (mục tiêu ≥ 5) — đa dạng hoá thẻ chứng cứ.")
-
-        max_same_run, cur_run, prev_r = 0, 0, None
-        for r in recipes:
-            if r == prev_r and r != "reveal_photo":
-                cur_run += 1
-            else:
-                cur_run = 1
-                prev_r = r
-            max_same_run = max(max_same_run, cur_run)
-        penalty = min(8, (max_same_run - 2) * 3) if max_same_run > 2 else 0
-        if penalty:
-            suggestions.append(f"Lặp {max_same_run} thẻ `{prev_r}` liên tiếp trên bảng đen — xen loại chứng cứ khác.")
-        return max(0, min(MAX_AXES["visual_craft"], rich_pts + tactile_pts + div_pts - penalty))
 
     if fmt == "cinema_3d_film":
         rich_count = 0
@@ -458,42 +368,6 @@ def _score_visual_craft(sb, shots, eng_scenes, fmt, suggestions):
 
 
 def _score_camera_matchcut(sb, shots, eng_scenes, fmt, suggestions):
-    if fmt == "evidence_board_doc":
-        recipes = [_board_recipe(s) for s in shots]
-        has_pullback = "network_reveal" in recipes
-        has_embedded_media = any(
-            eng in ("three", "flow") or bool((s.get("board") or {}).get("fill"))
-            for s, (eng, _) in zip(shots, eng_scenes)
-        )
-        synced_reveals = sum(1 for s in shots if bool((s.get("board") or {}).get("sync")))
-        if has_pullback and (has_embedded_media or synced_reveals >= 2):
-            cam_pts = 7
-        elif has_pullback or has_embedded_media or synced_reveals >= 2:
-            cam_pts = 4
-            suggestions.append(
-                "Kết hợp `REVEAL_PHOTO` (`fill: true` ghim 3D/clip) + `board.sync` + cú kéo lùi `NETWORK_REVEAL` "
-                "để tối đa hoá biên đạo camera bảng đen."
-            )
-        else:
-            cam_pts = 1
-            suggestions.append("Bổ sung `REVEAL_PHOTO` có media và `NETWORK_REVEAL` ở cuối cho camera 1-shot bảng đen.")
-
-        spatial_links = sum(
-            1 for s, rec in zip(shots, recipes)
-            if rec in ("connect", "stamp")
-            or bool((s.get("board") or {}).get("from"))
-            or bool((s.get("board") or {}).get("fill"))
-        )
-        if spatial_links >= 2:
-            trans_pts = 8
-        elif spatial_links == 1:
-            trans_pts = 5
-            suggestions.append("Thêm chỉ đỏ `CONNECT` (`board.from`) hoặc đẩy máy `fill: true` để dẫn mắt giữa các thẻ.")
-        else:
-            trans_pts = 0
-            suggestions.append("Thiếu chỉ đỏ `CONNECT`/`board.from` nối nhân-quả trên bảng điều tra.")
-        return max(0, min(MAX_AXES["camera_matchcut"], cam_pts + trans_pts))
-
     presets = set()
     engines_used = set()
     has_2d_cinematic = False

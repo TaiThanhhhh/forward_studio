@@ -4,7 +4,6 @@
 
 Mỗi ca là một dự án `projects/_smoke-<tên>/` dựng từ một storyboard nhỏ (nằm trong mã dưới đây, không phải video thật):
   flowday  — style Flow (chalk): shot Flow + cảnh three.js `stage` + beat motion html (graph, counter) theo look của chalk
-  board    — evidence board (board-black, board_spine): thẻ Flow + DOC_FOCUS + NUMBER_CARD + thẻ motion html được ghim
   three    — style toàn code three.js (toon3d-lab)
   html     — một style motion html (hud-black) với đạo cụ tự ghép (parts)
 Ghi kết quả từng ca: exit code, stage cuối, QA (ĐẠT/CẦN XEM), thời lượng, engine đã dùng.
@@ -68,52 +67,6 @@ CASES = {
                 **code("counter", title="Surface", to=1000, suffix="°C", icon="thermometer"),
             ),
             shot("C04", "twist", 2.4, "[dramatically] The twist: the water barely warms up.", **FLOW),
-        ],
-    },
-    "board": {
-        "style": "board-black",
-        "cover": "11 DAYS AWAKE",
-        "assembly": "auto",
-        "shots": [
-            shot(
-                "C01", "hook", 2.6, "[excited] A teenager stayed awake for eleven days.", beat_recipe="REVEAL_PHOTO", **FLOW
-            ),
-            shot(
-                "C02",
-                "setup",
-                2.6,
-                "Doctors wrote down every symptom.",
-                beat_recipe="DOC_FOCUS",
-                board={
-                    "lines": ["CASE FILE — 1964", "Day 4: hallucinations", "Day 11: blank stare"],
-                    "circle": "hallucinations",
-                },
-            ),
-            shot(
-                "C03",
-                "escalate",
-                2.4,
-                "Two hundred sixty-four hours in total.",
-                beat_recipe="NUMBER_CARD",
-                board={"number": "264 h", "from": 0, "caption": "HOURS AWAKE"},
-            ),
-            shot(
-                "C04",
-                "payoff",
-                2.6,
-                "Turns out, his brain kept taking tiny naps.",
-                **code(
-                    "callout", title="Microsleeps", icon="brain", labels=[{"text": "Seconds long"}, {"text": "Eyes open"}]
-                ),
-            ),
-            shot(
-                "C05",
-                "twist",
-                2.6,
-                "[dramatically] Then he slept fourteen hours and was fine.",
-                beat_recipe="THESIS",
-                board={"old": "No sleep breaks you forever.", "new": "He recovered in one night"},
-            ),
         ],
     },
     "three": {

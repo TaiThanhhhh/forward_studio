@@ -43,7 +43,7 @@ DESCRIPTIONS = {
     "splash": "rơi xuống nước",
     "sizzle": "xèo — vật nóng chạm nước",
     "bubbles": "sôi lục bục",
-    # từ sound_bed.py của kaz-documentary (engine board, vòng 6). Tên có tham số: "<tên>:<giây>" (vd typing:0.8)
+    # từ sound_bed.py của kaz-documentary (vòng 6). Tên có tham số: "<tên>:<giây>" (vd typing:0.8)
     "typing": "gõ máy chữ 22 ký tự/giây (nhãn băng dính) — typing:<giây>",
     "stamp": "đóng dấu: thud trầm + tiếng giấy",
     "scratch": "bút dạ khoanh tròn / gạch — scratch:<giây>",

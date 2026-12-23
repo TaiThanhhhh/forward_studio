@@ -144,7 +144,6 @@ def base(slug, topic, title, hook, **kw):
         "voice": "auto",
         "language": "en",
         "captions": "minimal_key",
-        "assembly": "auto",
         "format": {"aspect": "9:16", "fps": 30, "target_sec": 38},
         "length_profile": "explainer",
         "series": "everyday-physics",

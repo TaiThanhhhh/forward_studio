@@ -171,20 +171,6 @@ def sequence(n, style, seed_text, prefer=None, avoid=None, legacy=False, archety
     return out
 
 
-def _tease(x):
-    x = min(1.0, max(0.0, x))
-    return 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2
-
-
-def _interp(a, b, e, same):
-    """Bản Python của interp() trong engines/html/core.js — zoom theo log, vị trí theo 1/z, lia thì chùng zoom giữa chặng."""
-    lz = math.log(a["z"]) + (math.log(b["z"]) - math.log(a["z"])) * e
-    z = math.exp(lz)
-    w = (1 / a["z"] - 1 / z) / (1 / a["z"] - 1 / b["z"]) if abs(a["z"] - b["z"]) > 1e-4 else e
-    return {"cx": a["cx"] + (b["cx"] - a["cx"]) * w, "cy": a["cy"] + (b["cy"] - a["cy"]) * w,
-            "z": z * (1 - 0.16 * math.sin(math.pi * e)) if same else z, "rot": a["rot"] + (b["rot"] - a["rot"]) * e}
-
-
 def _portal_cuts(run):
     """{chỉ số shot trong chuỗi: through} cho các shot ghi `zoom_through`."""
     out = {}

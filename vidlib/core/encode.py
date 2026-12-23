@@ -2,7 +2,7 @@
 
 - Màu: chuyển RGB→YUV bằng ma trận BT.709, dải limited (tv), gắn tag bt709 cả trong VUI của x264 lẫn container.
 - Khung: yuv420p, High profile, level khoá tường minh, GOP đóng = ½ fps, 2 B-frame (khuyến nghị upload của YouTube).
-- Bitrate: CRF + trần maxrate/bufsize (engine board từng ra 40–81 Mb/s).
+- Bitrate: CRF + trần maxrate/bufsize.
 - Container: +faststart, không edit list.
 Cấu hình: config/channel.json → "encode" (mặc định ở DEFAULTS bên dưới).
 """

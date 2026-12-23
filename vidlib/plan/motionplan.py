@@ -561,13 +561,9 @@ def _is_code(sh):
 
 
 def shot_token(sh, style):
-    """Một shot → token khung xương: tên beat/cảnh code (title, counter, scene, stage…), 'flow' cho clip Flow,
-    tên recipe board (doc_focus…) cho shot board."""
+    """Một shot → token khung xương: tên beat/cảnh code (title, counter, scene, stage…), 'flow' cho clip Flow."""
     from .. import codeshot  # noqa: PLC0415
     c = sh.get("code") or {}
-    if c.get("engine") == "board" or (not c.get("scene") and sh.get("beat_recipe") not in (None, "", "REVEAL_PHOTO")
-                                       and not sh.get("start_frame", {}).get("desc")):
-        return str(sh.get("beat_recipe") or "board").lower()
     if c.get("scene") and (_is_code(sh) or codeshot.is_3d(sh)):
         return c["scene"]
     return "flow"
@@ -578,8 +574,6 @@ def _engine(sh, style):
     tok = shot_token(sh, style)
     if tok == "flow":
         return "flow"
-    if (sh.get("code") or {}).get("engine") == "board" or tok == str(sh.get("beat_recipe") or "").lower():
-        return "board"
     try:
         return codeshot.engine_of(sh, style) or "three"
     except Exception:  # noqa: BLE001
@@ -649,7 +643,7 @@ def signature(sb, style=None, jobs=None, spine_ctx=None, slug=None):
             )
         )
         is_mech = bool(mid) or (eng != "three" and tok in mech_sc) or three_is_mech or (
-            tok == "flow" and c["flow_is_mechanism"]) or (eng == "board" and tok == "silent_film")
+            tok == "flow" and c["flow_is_mechanism"])
         shots.append({"id": sh.get("id"), "beat": sh.get("beat"), "token": tok, "engine": eng, "layout": lay,
                       "move_in": sp.get("move_in"), "move_out": sp.get("move_out"), "verbs": vb, "mechanism": mid,
                       "mechanism_inferred": inf, "generic": tok in generic, "mechanism_shot": is_mech})

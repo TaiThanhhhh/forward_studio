@@ -44,8 +44,6 @@ Khác:
   python studio.py ideas import <lô> <file|->   dán 10 ý tưởng (kiểm trước khi ghi ideas/<lô>/ideas.json)
   python studio.py charsheet [style] character test sheet → docs/charsheet_<style>.jpg
   python studio.py perf [frames]     benchmark engine three.js (s/frame theo số worker) → docs/PERF.md
-  python studio.py perf board [board.json]   benchmark engine board (1/4/8/12 tiến trình) → docs/PERF.md
-  python -m engines.board.render <board.json> insert <id> <out.mp4> [--sec 4]   đoạn phim câm đứng riêng
 
 Lệnh cũ (wrapper mỏng gọi pipeline mới): new, prompts, preview, build, cover.
 Trong Claude Code: /video "<ý tưởng>".
@@ -1033,8 +1031,6 @@ def main(argv=None):
             if rest and rest[0] == "engines":
                 from vidlib import enginebench  # noqa: PLC0415
                 print(enginebench.perf_engines(int(rest[1]) if len(rest) > 1 else 90))
-            elif rest and rest[0] == "board":
-                print(tools.perf_board(rest[1] if len(rest) > 1 else None))
             else:
                 print(tools.perf(int(rest[0]) if rest else 48))
             return 0

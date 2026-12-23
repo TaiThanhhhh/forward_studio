@@ -259,7 +259,6 @@ class TestAntiRepeat(unittest.TestCase):
             back = spine.inverse(inv)
             for k in ("x", "y", "s", "r"):
                 self.assertAlmostEqual(back[k], spine.MOVES[m][k], places=6)
-            sp = {"L": 8, "next": {"n": 60, "tile": spine._tile(m)}}
         seq = spine.sequence(30, STYLE, "zz")
         for x, y in zip(seq, seq[1:]):
             self.assertFalse(x in spine.ZOOMS and y in spine.ZOOMS, (x, y))

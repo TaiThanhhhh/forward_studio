@@ -3,9 +3,9 @@ import glob
 import os
 
 from ... import audio as audiolib
-from ... import (boardplan, codeshot, fakes, ingest, timeline, tts, vo, voices)
+from ... import (codeshot, fakes, ingest, timeline, tts, vo, voices)
 from ...common import (BRAND_DIR, CONFIG_DIR, ROOT, channel, env, load_json, save_json)
-from ..helpers import _board_src_fp, _fp, code_rev
+from ..helpers import _fp, code_rev
 
 
 class VoiceStages:
@@ -56,7 +56,7 @@ class VoiceStages:
             code, eng = code_rev("plan", "voice", "render", "compose"), shotdeps.current(self.work) or codeshot.engine_rev()
         else:
             code, eng = code_rev(), codeshot.engine_rev()
-        return _fp(self.csb, load_json(os.path.join(self.work, "trim.json"), {}), *user_audio, _board_src_fp(),
+        return _fp(self.csb, load_json(os.path.join(self.work, "trim.json"), {}), *user_audio,
                    code, os.path.join(CONFIG_DIR, "voice.json"),
                    os.path.join(CONFIG_DIR, "channel.json"), os.path.join(CONFIG_DIR, "mix.json"), BRAND_DIR,
                    os.path.join(ROOT, "styles"), os.path.join(ROOT, "assets", "brand"), os.path.join(ROOT, "assets", "sfx"),
@@ -78,16 +78,10 @@ class VoiceStages:
             outro_sec = 0.0
         else:
             outro_sec = channel()["outro"]["duration_sec"] if o.get("enabled", True) else 0.0
-        if self.spine() and outro_sec:
-            outro_sec = boardplan.cfg().get("outro_sec", outro_sec)
         self.tl = timeline.build(self.csb, self.vo, beats, outro_sec)
         from ...render import shotcomp, timeline_lock  # noqa: PLC0415
-        if shotcomp.enabled(self.csb) and not self.spine():
+        if shotcomp.enabled(self.csb):
             timeline_lock.apply(self.work, self.tl, self.csb, self.vo, log=self.log)
-        if self.spine():  # một camera liên tục: không còn điểm cắt — chuyển cảnh là camera/flash/glitch của board
-            for seg in self.tl["segments"]:
-                seg["transition"] = "glitch" if seg["sid"] == "OUTRO" else (
-                    "flash" if seg["transition"] == "flash" else "cut")
         self.notes += self.tl["notes"]
         save_json(os.path.join(self.work, "timeline.json"), self.tl)
         self.head("assemble", f"{self.tl['duration']:.1f}s · {len(self.tl['segments'])} đoạn · "

@@ -93,7 +93,7 @@ class TestHtmlEngine(unittest.TestCase):
 
 class TestAdapter(unittest.TestCase):
     def test_engines_one_interface(self):
-        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html", "board"})
+        self.assertEqual(set(adapter.ENGINE_NAMES), {"three", "html"})
         for name in adapter.ENGINE_NAMES:
             e = adapter.get(name)
             for attr in ("scenes", "rev", "job", "render", "meta", "text_crops"):
@@ -110,7 +110,6 @@ class TestAdapter(unittest.TestCase):
         self.assertEqual(codeshot.engine_of(sh("outro"), "forward"), "three")  # style cũ: outro vẫn là cảnh three.js
         self.assertEqual(codeshot.engine_of(sh("outro"), "swiss-motion-black"), "html")
         self.assertTrue(codeshot.is_3d(sh("drop")))
-        self.assertFalse(codeshot.is_3d({"id": "C01", "code": {"engine": "board"}}))
 
     def test_storyboard_validates_engine_params(self):
         base = {
@@ -222,7 +221,6 @@ class TestStyleSelection(unittest.TestCase):
         for sid in NEW:
             self.assertTrue(textstyle.style_exists(sid))
             self.assertEqual(styles.engine(sid), "html")
-        self.assertEqual(styles.engine("board-black"), "board")
         self.assertEqual(styles.engine("toon3d-lab"), "three")
         self.assertEqual(styles.engine("chalk"), "flow")
 

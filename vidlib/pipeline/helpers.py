@@ -74,15 +74,14 @@ _COMPOSE = ("autocaptions", "compose", "composer", "fx", "grade_lut", "hud", "mo
 CODE_GROUPS = {
     "plan": ("vidlib/plan/*.py", "vidlib/core/*.py", "prompts/blocks/*.txt"),
     "voice": ("vidlib/audio/*.py", "vidlib/core/*.py"),
-    "render": ("vidlib/render/*.py", "vidlib/pipeline/*.py", "vidlib/pipeline/*/*.py", "engines/*.py", "lib/motion/*",
-               "engines/board/*.py"),
+    "render": ("vidlib/render/*.py", "vidlib/pipeline/*.py", "vidlib/pipeline/*/*.py", "engines/*.py", "lib/motion/*"),
     "compose": (*(f"vidlib/render/{n}.py" for n in _COMPOSE), "vidlib/core/common.py", "vidlib/core/encode.py",
                 "vidlib/core/lang.py", "vidlib/plan/facts.py", "lib/motion/*.py"),
     "qa": ("vidlib/qa/*.py", "vidlib/qa/*/*.py"),
     "publish": ("vidlib/publish/*.py",),
 }
 ALL_CODE = ("vidlib/*.py", "vidlib/*/*.py", "vidlib/*/*/*.py", "lib/motion/*.py", "lib/motion/*.js", "engines/adapter.py",
-            "engines/board/*.py", "prompts/blocks/*.txt")
+            "prompts/blocks/*.txt")
 
 
 def code_rev(*stages):
@@ -112,17 +111,6 @@ def _ffmpeg_version():
         except (OSError, subprocess.SubprocessError):
             _FFV.append("?")
     return _FFV[0]
-
-
-def _board_src_fp():
-    """Hash mã engine board (chỉ *.py, bỏ __pycache__) — đổi engine thì render lại."""
-    d = os.path.join(ROOT, "engines", "board")
-    h = hashlib.sha1()
-    for f in sorted(os.listdir(d)):
-        if f.endswith(".py"):
-            with open(os.path.join(d, f), "rb") as fh:
-                h.update(fh.read())
-    return h.hexdigest()[:12]
 
 
 def textstyle_cache_clear():

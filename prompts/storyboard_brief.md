@@ -65,7 +65,6 @@ Channel universes (pick ONE):
 
 {flow_block}
 
-{board_block}
 
 {motion_block}
 

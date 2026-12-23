@@ -6,8 +6,7 @@ import os
 from vidlib import narratives, pipeline, styles, textstyle, voices
 from vidlib.common import ROOT
 
-ENGINE_LABEL = {"flow": "Google Flow", "three": "3D three.js", "html": "Motion 2D (html)",
-                "board": "Evidence board"}
+ENGINE_LABEL = {"flow": "Google Flow", "three": "3D three.js", "html": "Motion 2D (html)"}
 
 
 def _preview(sid):
@@ -34,7 +33,7 @@ def style_list():
         out.append({
             "id": sid, "name": info["name"], "description": info["description"], "engine": info["engine"],
             "engine_label": ENGINE_LABEL.get(info["engine"], info["engine"]), "code_only": info["code_only"],
-            "uses_flow": styles.uses_flow(sid), "tags": info["tags"], "assembly": info["assembly"],
+            "uses_flow": styles.uses_flow(sid), "tags": info["tags"],
             "palette": {k: v for k, v in pal.items() if isinstance(v, str) and v.startswith("#")},
             "look3d": (lk if isinstance(lk, str) else (lk or {}).get("kind")) if lk else None,
             "html_look": (st.get("html") or {}).get("look"), "font": st.get("font"),

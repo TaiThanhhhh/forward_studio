@@ -84,16 +84,7 @@ def engine_of(shot, style=None):
 def is_3d(shot):
     """Shot code xuất frame riêng (three.js hoặc html) → work/code/<sid>/frames. (Tên giữ từ vòng 5.)"""
     c = shot.get("code") or {}
-    return bool(c.get("scene")) and c.get("engine") != "board"
-
-
-def is_board(shot):
-    """Shot dựng bằng engine board (engines/board/, Python) — engine thứ hai của mode: code."""
-    return (shot.get("code") or {}).get("engine") == "board" and not is_3d(shot)
-
-
-def board_frames_dir(proj, sid):
-    return os.path.join(proj, "work", "board", "frames", sid)
+    return bool(c.get("scene"))
 
 
 def have_all_dir(d, n):

@@ -2,9 +2,9 @@
 import os
 import subprocess
 
-from ... import (boardplan, boardqa, codeshot, qa, render, textfx, vcam)
+from ... import (codeshot, qa, render, textfx, vcam)
 from ...common import (FPS, ROOT, load_json, save_json)
-from ..helpers import Stop, _board_src_fp, _fp
+from ..helpers import Stop
 
 
 class PreviewStages:
@@ -151,10 +151,6 @@ class PreviewStages:
         for sid in self.code_jobs:   # shot code: chỉ render frame cần cho sheet
             seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
             codeshot.render_stills(self.proj, sid, [0, seg["n"] // 2, seg["n"] - 1])
-        if self.spine():
-            return self.look_board(sheet, fp)
-        if self.board:
-            self.board_shot_frames(stills=True)
         stills_at = {}
         for k, seg in enumerate(self.tl["segments"]):
             stills_at[seg["start_f"]] = f"{seg['sid']} ▸đầu"
@@ -185,69 +181,3 @@ class PreviewStages:
             raise Stop("look_check", f"Xem contact sheet trước khi render đầy đủ: {sheet}\n"
                                      f"  Đạt → chạy lại với --look-ok · Sai → sửa storyboard/cảnh code rồi chạy lại.")
         self.mark("look", fp)
-
-    def look_board(self, sheet, fp):
-        """board_spine: still ở đầu/giữa/cuối mỗi beat + đúng lúc mỗi dấu đỏ/nhãn vừa hiện (kiểm lệch từ khoá)."""
-        from PIL import Image  # noqa: PLC0415
-
-        from engines.board import color as bcol  # noqa: PLC0415
-        from engines.board.scene import Scene  # noqa: PLC0415
-        boardplan.media_sources(self.proj, self.csb, self.tl, self.trims, self.ingested, extract=True, log=self.log)
-        at = {}
-        for seg in self.tl["segments"]:
-            at.setdefault(seg["start_f"] + 3, f"{seg['sid']} ▸đầu")
-            at.setdefault(seg["start_f"] + seg["n"] // 2, f"{seg['sid']} giữa")
-            at.setdefault(seg["start_f"] + seg["n"] - 2, f"{seg['sid']} cuối◂")
-        for m in self.board["qa"]["marks"]:
-            at[m["onset_f"] + 7] = f"{m['sid']} {m['what'][:18]}"
-        sc = Scene(self.board)
-        items = []
-        os.makedirs(self.p("qa", "look", "board"), exist_ok=True)
-        for fa in sorted(at):
-            fa = min(fa, self.tl["frames"] - 1)
-            im = Image.fromarray(bcol.to_rgb(sc.frame(fa)))
-            im.save(self.p("qa", "look", "board", f"f{fa:05d}.jpg"), quality=90)
-            sid = next((s["sid"] for s in self.tl["segments"] if s["start_f"] <= fa < s["start_f"] + s["n"]), "")
-            items.append((f"{at[fa]} {fa / FPS:.1f}s", im, sid, "board"))
-        render.sheet(items, sheet, cols=6)
-        q = boardqa.run(self.board, sc.frame, self.p("qa", "board"))  # QA trên frame engine, TRƯỚC render đầy đủ
-        save_json(os.path.join(self.work, "board_qa_look.json"), q)
-        self.look_metrics = {"rows": [], "board": True, "marks": self.board["qa"]["marks"]}
-        save_json(os.path.join(self.work, "look.json"), self.look_metrics)
-        self.head("look", f"{os.path.relpath(sheet, ROOT)} · {len(items)} still board")
-        for k, (v, ok) in boardqa.summary_checks(q).items():
-            self.log(f"  {'✔' if ok else '✖'} {k}: {v}")
-        if self.state.get("look") != fp and not (self.look_ok or self.dry or self.yes):
-            self.state["look_pending"] = fp
-            save_json(self.state_path, self.state)
-            raise Stop("look_check", f"Xem contact sheet trước khi render đầy đủ: {sheet}\n"
-                                     "  Đạt → chạy lại với --look-ok · Sai → sửa storyboard (beat_recipe/board) "
-                                     "rồi chạy lại.")
-        self.mark("look", fp)
-
-    def board_shot_frames(self, stills=False):
-        """assembly `cuts`: shot board thuần render thành frame riêng (work/board/frames/<sid>/) như shot code."""
-        import cv2  # noqa: PLC0415
-
-        from engines.board import render as brender  # noqa: PLC0415
-        from engines.board.scene import Scene  # noqa: PLC0415
-        sc = None
-        for sid in self.board_ids():
-            seg = next((s for s in self.tl["segments"] if s["sid"] == sid), None)
-            if not seg:
-                continue
-            d = codeshot.board_frames_dir(self.proj, sid)
-            key = self.board_key()
-            if codeshot.have_all_dir(d, seg["n"]) and load_json(os.path.join(d, "_key.json"), {}).get("k") == key:
-                continue
-            if stills:
-                os.makedirs(d, exist_ok=True)
-                sc = sc or Scene(self.board)
-                for j in (0, seg["n"] // 2, seg["n"] - 1):
-                    cv2.imwrite(os.path.join(d, f"f{j:04d}.jpg"), sc.frame(seg["start_f"] + j))
-                continue
-            brender.frames(self.board_path, seg["start_f"], seg["start_f"] + seg["n"], d)
-            save_json(os.path.join(d, "_key.json"), {"k": key})
-
-    def board_key(self):
-        return _fp(self.board, _board_src_fp())

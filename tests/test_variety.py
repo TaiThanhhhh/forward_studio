@@ -175,8 +175,6 @@ class TestStylePlan(unittest.TestCase):
         flow = brief.plan_block({"style": "forward", "uses_flow": True, "reason": "r"})
         self.assertIn("FLOW DAY", flow)
         self.assertNotIn("NO-FLOW", flow)
-        board = brief.plan_block({"style": "board-black", "uses_flow": True, "reason": "r"})
-        self.assertIn("evidence board", board)
 
     def test_old_vietnamese_projects_keep_forward(self):
         sb = storyboard.normalize(

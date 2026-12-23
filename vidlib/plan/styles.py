@@ -12,8 +12,7 @@ import re
 from .. import textstyle
 from ..common import PROJECTS, channel, load_json
 
-# Thứ tự ưu tiên khi style = "auto" (bỏ qua style đã dùng trong avoid_recent video gần nhất). Style board (vòng 6) xen kẽ
-# với style cắt cảnh để kênh không lặp một kiểu ghép; silent-film-black để cuối (hợp video có đoạn lịch sử).
+# Thứ tự ưu tiên khi style = "auto" (bỏ qua style đã dùng trong avoid_recent video gần nhất).
 PREFERENCE = ["plate-night", "cinema3d-night", "toon3d-lab", "flat-vector-black", "hud-black", "forward"]
 
 
@@ -25,14 +24,13 @@ def available():
 def info(name):
     st = textstyle.load_style(name)
     return {"id": name, "name": st.get("name", name), "code_only": bool(st.get("code_only")), "has_world": "world" in st,
-            "description": st.get("description", ""), "assembly": st.get("assembly") or "cuts",
-            "engine": engine(name), "tags": list(st.get("tags") or []), "special": bool(st.get("special")),
+            "description": st.get("description", ""), "engine": engine(name), "tags": list(st.get("tags") or []), "special": bool(st.get("special")),
             "source": (st.get("source") or {}).get("repo", ""), "category": st.get("category") or "",
             "tier": st.get("tier"), "brand_fit": st.get("brand_fit") or "ok", "variant": st.get("variant") or "",
             "auto": auto_ok(name)}
 
 
-EXPERIMENTAL_ENGINES = frozenset({"board", "flow"})
+EXPERIMENTAL_ENGINES = frozenset({"flow"})
 
 
 def allow_experimental():
@@ -52,12 +50,10 @@ def auto_ok(name):
 
 
 def engine(name):
-    """Engine chính của style: flow | three | board | html (để hiển thị và để chọn engine cho shot code)."""
+    """Engine chính của style: flow | three | html (để hiển thị và để chọn engine cho shot code)."""
     st = textstyle.load_style(name)
     if st.get("code_engine"):
         return st["code_engine"]
-    if (st.get("assembly") or "") == "board_spine":
-        return "board"
     return "three" if st.get("code_only") else "flow"
 
 

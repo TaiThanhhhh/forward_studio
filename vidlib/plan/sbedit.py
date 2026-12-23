@@ -150,7 +150,7 @@ def locate(text, start=0):
 
 # ------------------------------------------------------------------ kiểm
 FIELD_HINTS = (   # (trường trong shot, regex trên câu báo lỗi) — để trỏ lỗi về đúng ô/dòng
-    ("beat_recipe", r"beat_recipe"), ("transition_in", r"transition_in"), ("mode", r"\bmode '"),
+    ("transition_in", r"transition_in"), ("mode", r"\bmode '"),
     ("code.params", r"thiếu params|layout|params|icon|actor|camera|depth|groups|events|meter|split|body\.|physics|prop|"
                     r"set '|keys|verb|svg:|lottie|rive"),
     ("code.scene", r"không có cảnh|cảnh/beat|beat html '\w+' không có|shot code cần|code\.engine"),
@@ -184,7 +184,7 @@ def _entry(msg, sb, where=None, lines=None, level="error"):
     elif where and where not in ("model",):
         path = where
     else:
-        for top in ("topic", "shots", "assembly", "style", "voice", "flow", "thumbnail", "outro", "publish"):
+        for top in ("topic", "shots", "style", "voice", "flow", "thumbnail", "outro", "publish"):
             if re.search(rf"\b{top}\b", msg):
                 path = top
                 break
@@ -214,7 +214,7 @@ def _structure(data):
                 errs.append(f"shots[{i}] phải là object {{ id, beat, vo, … }}.")
                 continue
             for key, typ, label in (("code", dict, "object {scene, params}"), ("start_frame", (dict, str), "object"),
-                                    ("trim", dict, "object"), ("override", dict, "object"), ("board", dict, "object")):
+                                    ("trim", dict, "object"), ("override", dict, "object")):
                 if s.get(key) is not None and not isinstance(s[key], typ):
                     errs.append(f"shots[{i}].{key} phải là {label}.")
             c = s.get("code")
@@ -289,7 +289,7 @@ def check(proj, data, text=None, start=0):
     from .. import codeshot  # noqa: PLC0415
     mix = {}
     for s in shots:
-        e = "board" if (s.get("code") or {}).get("engine") == "board" else (
+        e = (
             (codeshot.engine_of(s, style) or "three") if (s.get("code") or {}).get("scene") else "flow")
         mix[e] = mix.get(e, 0) + 1
     rep["summary"] = {"title": sb.get("title") or sb.get("topic"), "shots": len(shots), "words": words,
@@ -523,7 +523,7 @@ def shot_job(proj, sid, no_text=False):
         raise SbError(f"Không có shot {sid}.")
     if not codeshot.is_3d(shot):
         raise SbError(f"{shot['id']} không phải shot code (three/html) — shot Flow xem ảnh khung ở Generate; shot "
-                      "board xem bằng Render lại.")
+                      "xem bằng Render lại.")
     codeshot.assign_layouts(sb, style)
     tl = load_json(os.path.join(proj, "work", "timeline.json"), {}) if os.path.exists(
         os.path.join(proj, "work", "timeline.json")) else {}

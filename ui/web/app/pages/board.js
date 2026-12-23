@@ -6,8 +6,8 @@ import * as undo from '../core/undo.js';
 import * as store from '../core/store.js';
 import { Btn, St, Field, Split, Empty, Callout, confirm, toast, copyText } from '../ui/kit.js';
 
-const ENG = { flow: 'Flow', three: '3D', html: '2D', board: 'Board' };
-const MODES = [['code', 'code (3D / 2D / Board)'], ['frames_start', 'Flow · ảnh đầu'],
+const ENG = { flow: 'Flow', three: '3D', html: '2D' };
+const MODES = [['code', 'code (3D / 2D)'], ['frames_start', 'Flow · ảnh đầu'],
   ['frames_start_end', 'Flow · ảnh đầu + cuối'], ['ingredients', 'Flow · Ingredients'], ['auto', 'auto']];
 
 export function shotState(s) {

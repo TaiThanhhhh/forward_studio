@@ -264,7 +264,7 @@ def style_frame(style, out):
     if (st.get("world") or {}).get("look3d") and eng in (None, "three") and not os.environ.get("STUDIO_NO_BROWSER"):
         return style_frame_3d(style, out)
     im = Image.new("RGB", (1080, 1920), (0, 0, 0))
-    try:  # style Flow/board/three: mẫu chữ thật của style (textstyle) trên nền đen
+    try:  # style Flow/three: mẫu chữ thật của style (textstyle) trên nền đen
         art = textstyle.render("STEEL vs ICE", st, scale=1.0) if hasattr(textstyle, "render") else None
     except Exception:  # noqa: BLE001
         art = None

@@ -32,29 +32,18 @@ def _deep_storyboard():
         ("twist", 3.8, "The deadliest bug was never a typo — it was trusting yesterday's assumptions today."),
         ("outro", 1.4, ""),
     ]
-    recipes = ["NUMBER_CARD", "DOC_FOCUS", "COUNTER", "DOC_FOCUS", "NUMBER_CARD", "STAMP"]
+    presets = ["ecu_macro", "tracking_low", "low_hero", "dolly_zoom", "over_shoulder"]
+    fx = ["sparks", "fire", "smoke", "explosion"]
     for idx, (beat, sec, vo) in enumerate(vo_lines, start=1):
-        rec = "NETWORK_REVEAL" if beat == "outro" else ("THESIS" if beat == "twist" else recipes[(idx - 1) % len(recipes)])
-        board = {}
-        if rec == "NUMBER_CARD":
-            board = {"number": "32,767", "from": 0, "caption": "MAX 16-BIT"}
-        elif rec == "DOC_FOCUS":
-            board = {"lines": ["FLIGHT LOG", "Overflow at 37s"], "circle": "Overflow"}
-        elif rec == "COUNTER":
-            board = {"label": "VELOCITY", "from": 0, "to": 32768, "unit": "bit", "decimals": 0}
-        elif rec == "STAMP":
-            board = {"text": "CONFIRMED"}
-        elif rec == "THESIS":
-            board = {"old": "A simple typo", "new": "Yesterday's assumption"}
         shots.append({
             "id": f"C{idx:02d}",
             "beat": beat,
             "target_sec": sec,
             "vo": vo,
             "mode": "code",
-            "beat_recipe": rec,
-            "board": board,
-            "transition_in": "iris_match" if idx in (7, 11) else "cut",
+            "code": {"engine": "three", "scene": "stage", "params": {
+                "props": [{"type": "anvil"}], "frame": {"preset": presets[idx % 5]}, "fx": fx[idx % 4]}},
+            "transition_in": "iris_match" if idx % 3 == 1 and idx > 1 else "cut",
             "sfx": ["boom" if idx == 1 else ("riser" if idx in (6, 10) else "paper")],
         })
     sb = {
@@ -62,9 +51,8 @@ def _deep_storyboard():
         "topic": "Why one integer overflow blew up a rocket",
         "title": "Why One Integer Overflow Blew Up a Rocket",
         "language": "en",
-        "style": "board-black",
-        "assembly": "board_spine",
-        "format_family": "evidence_board_doc",
+        "style": "clay3d-black",
+        "format_family": "cinema_3d_film",
         "archetype": "forensic_mystery",
         "length_profile": "deep",
         "format": {"aspect": "9:16", "fps": 30, "target_sec": 75},
@@ -83,7 +71,6 @@ class TestRound18DeepMode(unittest.TestCase):
         self.assertEqual(deep_p["name"], "deep")
         self.assertGreaterEqual(deep_p["min_sec"], 60)
         self.assertEqual(deep_p["target_sec"], 75)
-        self.assertEqual(deep_p["board_maxrate"], "6M")
 
         # Auto-detection from storyboard format.target_sec >= 60
         inferred = duration_profile({"format": {"target_sec": 72}})

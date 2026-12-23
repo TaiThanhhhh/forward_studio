@@ -598,57 +598,8 @@ def write_publish(sb, path):
     return path, warns
 
 
-# ------------------------------------------------------------------ báo cáo
 def _ok(v):
     return "✓" if v else "✗"
-
-
-def board_md(ctx):
-    """Phần engine board (vòng 6): lệch frame, thời gian đọc, glyph, màu, đứng hình, OCR, tốc độ render."""
-    q = ctx.get("board_qa")
-    if not q:
-        return []
-    L = ["## Engine board — dấu đỏ / nhãn ↔ từ khoá (phải bắt đầu 0–3 frame TRƯỚC từ)",
-         "| Shot | Dấu | Từ khoá | Frame từ | Frame dấu | Sớm (frame) | Đạt |", "|---|---|---|---|---|---|---|"]
-    for r in q["marks"]:
-        L.append(f"| {r['sid']} | {r['what']} | {r['word']} | {r['word_f']} | {r['onset_f']} | {r['lead_f']} | {_ok(r['ok'])} |")
-    L += ["", "| Nhãn / con dấu | Shot | Còn đọc được (s) |", "|---|---|---|"]
-    L += [f"| {r['what']} | {r['sid']} | {r['read_sec']:.2f} |" for r in q.get("reads", [])]
-    L += ["", f"- Glyph: {sum(r['ok'] for r in q['glyphs'])}/{len(q['glyphs'])} chuỗi đủ glyph (FreeMono Bold / Caladea "
-          f"Bold, dự phòng từng ký tự)",
-          "- Màu (đo trên frame, phải là đỏ accent): " + "; ".join(f"{r['where']} → RGB {r['median_rgb']}" for r in q["color"]),
-          f"- Camera: đứng dài nhất {q['still']['longest_sec']:.2f}s · dịch tối thiểu {q['still']['min_px']} px/frame · "
-          f"trung vị {q['still']['median_px']} px/frame", ""]
-    o = q["ocr"]
-    L += [f"### OCR chữ board ({o['ok']}/{o['total']} đọc được · {o['exact']}/{o['total']} khớp 100%)",
-          "| Ở đâu | Chữ | Frame | OCR đọc | Sprite sạch | Trong frame | Đạt |", "|---|---|---|---|---|---|---|"]
-    for r in o["rows"]:
-        L.append(f"| {r['where']} | {r['expected']} | {r['frame']} | {r['found'][:40]} | {r['ocr_clean']:.0%} | "
-                 f"{r['ocr_frame']:.0%} | {_ok(r['ok'])} |")
-    st = ctx.get("board_stats") or {}
-    if st:
-        L += ["", f"- Render engine board: {st.get('frames')} frame · {st.get('workers')} tiến trình · "
-              f"{st.get('sec')} s · {st.get('sec_per_frame')} s/frame (wall)"]
-    return L + [""]
-
-
-def board_html(ctx, e, table, img):
-    q = ctx.get("board_qa")
-    if not q:
-        return ""
-    rows = [f"<tr><td>{e(r['sid'])}</td><td>{e(r['what'])}</td><td>{e(str(r['word']))}</td><td>{r['word_f']}</td>"
-            f"<td>{r['onset_f']}</td><td>{r['lead_f']}</td><td class={'ok' if r['ok'] else 'bad'}>{_ok(r['ok'])}</td></tr>"
-            for r in q["marks"]]
-    o = q["ocr"]
-    orow = [f"<tr><td>{e(r['where'])}</td><td>{e(r['expected'])}</td><td>{r['frame']}</td><td>{e(r['found'][:50])}</td>"
-            f"<td>{r['ocr_frame']:.0%}</td><td class={'ok' if r['ok'] else 'bad'}>{_ok(r['ok'])}</td></tr>" for r in o["rows"]]
-    crops = "".join(img(f"board/{f}", f, "31%") for f in sorted(os.listdir(os.path.join(os.path.dirname(ctx.get("_qa_dir", "")),
-                                                                                         "board"))) if f.endswith(".png")) \
-        if ctx.get("_qa_dir") and os.path.isdir(os.path.join(os.path.dirname(ctx["_qa_dir"]), "board")) else ""
-    return ("<h2>Engine board — dấu đỏ / nhãn ↔ từ khoá</h2>"
-            + table(["Shot", "Dấu", "Từ khoá", "Frame từ", "Frame dấu", "Sớm", "Đạt"], rows)
-            + f"<h2>OCR chữ board ({o['ok']}/{o['total']} đọc được · {o['exact']}/{o['total']} khớp 100%)</h2>"
-            + table(["Ở đâu", "Chữ", "Frame", "OCR đọc", "Trong frame", "Đạt"], orow) + f"<div>{crops}</div>")
 
 
 LEVEL_WORD = {"green": "XANH", "yellow": "VÀNG", "red": "ĐỎ"}
@@ -768,7 +719,6 @@ def write_report(path, ctx):
                 L.append(f"| {k} | {a['n']} | {a['line_px']} | {a['bg_black']:.0%} | {a['neutral_of_fg']:.0%} | "
                          f"{a['accent_blue_of_fg']:.0%} |")
         L.append("")
-    L += board_md(ctx)
     oc = ctx.get("ocr") or {}
     if oc.get("rows"):
         L += [f"## OCR ({oc['ok']}/{oc['total']} đúng)", "| Ở đâu | Chữ cần có | OCR đọc | Đúng | Đè chủ thể |",
@@ -897,7 +847,6 @@ def write_html(path, ctx, proj):
         "<h2>Kiểm tra</h2>", table(["Mức", "Kiểm tra", "Giá trị"], checks),
         f'<p class="mut">Freeze (n={fz.get("noise")}, ≥{fz.get("threshold_sec")}s): {e(fr)} · Black: {e(bl)}</p>',
         viral_html(ctx, e, table, proj=proj, path=path),
-        board_html(ctx, e, table, img),
         "<h2>Contact sheet trước render (look-check)</h2>", img("look/sheet.jpg", "giữa mỗi shot + hai phía mỗi điểm cắt"),
         table(["Nguồn", "Still", "Nét mực px", "Nền đen", "Trung tính", "Xanh accent"], look_rows),
         "<h2>QA sheet video cuối (2 fps)</h2>", img("qa_sheet.jpg"),

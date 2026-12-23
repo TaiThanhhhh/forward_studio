@@ -79,7 +79,7 @@ class Round16LeanPipelineTests(unittest.TestCase):
             with open(os.path.join(proj, "idea.txt"), "w", encoding="utf-8") as fh:
                 fh.write("demo\n")
             r = pipeline.Run(proj, platforms="youtube_shorts,tiktok", log=lambda *_: None)
-            r.sb = {"assembly_resolved": "cuts"}
+            r.sb = {}
             r.csb = {"outro": {"enabled": True, "mode": "code"}}
             with mock.patch.object(pipeline.outro, "render_endscreen") as rend:
                 r.s_outro()

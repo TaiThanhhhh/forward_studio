@@ -353,8 +353,6 @@ def format_history(exclude=None):
         sb = load_json(paths[1], {}) if os.path.exists(paths[1]) else {}
         pl = load_json(paths[2], {}) if os.path.exists(paths[2]) else {}
         fid = sb.get("format_family_resolved") or sb.get("format_family") or pl.get("format_family")
-        if not fid and (sb.get("assembly_resolved") == "board_spine" or sb.get("assembly") == "board_spine"):
-            fid = "evidence_board_doc"
         if fid in valid:
             out.append((os.path.getmtime(have[0]), slug, fid))
     return sorted(out, reverse=True)
@@ -438,7 +436,7 @@ def resolve_format(sb, plan=None):
 
 
 def format_block(fid):
-    """Đoạn brief Format Family (tiếng Anh) khóa Medium + Assembly + POV khác biệt hẳn nhau."""
+    """Đoạn brief Format Family (tiếng Anh) khóa Medium + POV khác biệt hẳn nhau."""
     d = get_format(fid)
     if not d:
         items = []
@@ -446,16 +444,16 @@ def format_block(fid):
             studios = " / ".join(v.get("reference_studios") or [])
             st = ", ".join(f"`{s}`" for s in (v.get("styles") or [])[:3])
             items.append(
-                f"  - `{k}` ({studios}; assembly `{v['assembly']}`; styles {st}): {v['pov']}"
+                f"  - `{k}` ({studios}; styles {st}): {v['pov']}"
             )
-        return ("**FORMAT FAMILY (Medium + Assembly + POV)** — pick ONE distinct format family and write its id "
+        return ("**FORMAT FAMILY (Medium + POV)** — pick ONE distinct format family and write its id "
                 "in `\"format_family\"` (the channel rotates across 5 genuinely different media & storytelling "
                 "formats so consecutive videos NEVER share the same skeleton):\n" + "\n".join(items))
     studios = " / ".join(d.get("reference_studios") or [])
     st = ", ".join(f"`{s}`" for s in (d.get("styles") or []))
     return (
-        f"**FORMAT FAMILY FOR THIS VIDEO:** `{fid}` ({studios}) — write `\"format_family\": \"{fid}\"` "
-        f"and `\"assembly\": \"{d['assembly']}\"`. Recommended styles: {st}.\n"
+        f"**FORMAT FAMILY FOR THIS VIDEO:** `{fid}` ({studios}) — write `\"format_family\": \"{fid}\"`. "
+        f"Recommended styles: {st}.\n"
         f"  - **Storytelling POV:** {d['pov']}\n"
         f"  - **Visual Grammar:** {d['visual_grammar']}\n"
         f"  - **Forbidden Habits:** {d['forbidden_habits']}"

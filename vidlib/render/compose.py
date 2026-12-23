@@ -300,8 +300,6 @@ class EngineSource:
 def make_source(proj, shot, seg, trims, ingested):
     if codeshot.is_3d(shot):
         return EngineSource(codeshot.frames_dir(proj, shot["id"]), seg["n"]), "code3d"
-    if codeshot.is_board(shot):
-        return EngineSource(codeshot.board_frames_dir(proj, shot["id"]), seg["n"]), "board"
     vid = ingested(shot["id"])
     if vid and os.path.exists(vid) and shot["id"] in trims:
         tr = trims[shot["id"]]
@@ -439,8 +437,6 @@ def look_stills(proj, sb, tl, layer, trims, ingested, cams, stills_at, captions=
                 draw = outro.shorts_drawer(sb, seg["n"], None)
         elif codeshot.is_3d(shot):
             src, kind = NearestFrames(codeshot.frames_dir(proj, sid), seg["n"]), "code3d"
-        elif codeshot.is_board(shot):
-            src, kind = NearestFrames(codeshot.board_frames_dir(proj, sid), seg["n"]), "board"
         else:
             src, kind = make_source(proj, shot, seg, trims, ingested)
         clean = None

@@ -1,7 +1,7 @@
 # VISUAL BIBLE — forward. · Measured Cinema (vòng 25)
 
 > Kênh khác minh hoạ. forward. **đo**, và cho người xem **nhìn thấy** điều gì đúng, điều gì sai, điều gì chưa ai chắc.
-> Áp cho MỌI engine (3D three.js · 2D html · 2.5D · board · manim) — mỗi look giữ bút vẽ và bảng màu riêng, chỉ ngữ pháp
+> Áp cho MỌI engine (3D three.js · 2D html · 2.5D) — mỗi look giữ bút vẽ và bảng màu riêng, chỉ ngữ pháp
 > là chung. Chủ kênh chốt bộ dấu hiệu ngày 02/12/2026. Phác thảo bằng hình + nguồn: https://claude.ai/artifact/22aS66Uvx3CykiufbpeXRF
 > Luật đánh ⚙ được kiểm tự động (`vidlib/cinema_lint.py`, chạy trong `linter.lint`; style có `"direction": "measured_cinema"`
 > → lỗi chặn, style cũ → cảnh báo).
@@ -61,14 +61,14 @@ Mọi video của kênh dùng chung một ngữ pháp 4 lớp (bật qua cờ `h
 
 ## 5. Bảng chuyển ngữ engine (tóm tắt — đầy đủ ở docs/ROUND25_PROMPT.md mục 3.3)
 
-| | 3D `three` (stage) | 2D `html` (scene) | board | manim |
-|---|---|---|---|---|
-| A1 | `truth` → kính ma fresnel | `truth` → mờ, khử màu, sáng; disputed nhấp nháy | mực đặc / bút chì mờ | nét liền / đứt |
-| A3 | `marey {n, step}` | `marey {n, step, from}` | dải phim | vệt quỹ đạo |
-| A4/A5 | `lightlabel`, `ruler`, `vector`, `readout` | `labels[].of`, `lenses` | phấn, dây đỏ | trục, ký hiệu |
-| A7 | `twin {a, b, seam}` (render kéo đôi theo scissor) | `twin {a, b, seam}` (clip theo đường nối) | hai thẻ, dây đỏ chỉ chỗ khác | hai bản sơ đồ |
-| B1 | `takes` + `clock` (nhiều shot, một đồng hồ) | spine (một cú máy html) | `board_spine` | camera trên sơ đồ lớn |
-| B3 | `time [{u, rate}]` (story clock) | `freeze` | tua chậm/freeze | — |
+| | 3D `three` (stage) | 2D `html` (scene) |
+|---|---|---|
+| A1 | `truth` → kính ma fresnel | `truth` → mờ, khử màu, sáng; disputed nhấp nháy |
+| A3 | `marey {n, step}` | `marey {n, step, from}` |
+| A4/A5 | `lightlabel`, `ruler`, `vector`, `readout` | `labels[].of`, `lenses` |
+| A7 | `twin {a, b, seam}` (render kéo đôi theo scissor) | `twin {a, b, seam}` (clip theo đường nối) |
+| B1 | `takes` + `clock` (nhiều shot, một đồng hồ) | spine (một cú máy html) |
+| B3 | `time [{u, rate}]` (story clock) | `freeze` |
 
 ## 6. Cơ sở (nguồn)
 

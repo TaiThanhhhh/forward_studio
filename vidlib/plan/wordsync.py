@@ -2,7 +2,7 @@
 
 Nguồn mốc: `vo` đã căn từ `vidlib/vo.py` (ElevenLabs / Edge WordBoundary / whisper / căn khoảng lặng).
 `codeshot.py` đổi mọi `at` dạng từ thành số (`u` hoặc `frame`) TRƯỚC khi ghi `job.json` → engine không
-bao giờ chứa logic thời gian lời nói (cùng kiến trúc với `boardplan.py`).
+bao giờ chứa logic thời gian lời nói.
 
 Quy ước:
 - `at = {"word": str, "nth": int = 1, "offset": float = 0.0, "edge": "start" | "end", "lead": int | None}`

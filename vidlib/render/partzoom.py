@@ -4,7 +4,7 @@ và cảnh sau mở ra từ bên trong bộ phận đó.
 Hai đường dựng:
 - html → html trong cú máy liền (spine): kiểu bay `portal` — engine vẽ lại vector ở mọi độ phóng (core.js), file này
   chỉ quyết định đặt `portal` vào chuỗi kiểu bay (spine.py gọi `portal_tile`).
-- mọi cặp khác (three.js, Flow, board, html không liền mạch): hậu kỳ trong render.py —
+- mọi cặp khác (three.js, Flow, html không liền mạch): hậu kỳ trong render.py —
   đuôi shot trước: phóng tới ZMAX về điểm đích, điểm đích trôi dần về tâm khung (ease-in, có vệt mờ chuyển động);
   đầu shot sau: lộ qua LỖ TRÒN đúng cỡ bộ phận (đã phóng) rồi nở ra phủ khung, phần ngoài lỗ là khung cuối shot trước
   tiếp tục lao vào; cảnh sau tự lùi nhẹ 1.22× → 1× (quán tính tiến tới).

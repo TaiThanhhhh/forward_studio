@@ -60,8 +60,6 @@ def _shot_engine(shot, style):
     from vidlib import codeshot  # noqa: PLC0415
     mode = shot.get("mode_resolved") or shot.get("mode")
     c = shot.get("code") or {}
-    if c.get("engine") == "board" or (mode == "code" and not c.get("scene") and shot.get("beat_recipe")):
-        return "board"
     if mode == "code" and c.get("scene"):
         try:
             return codeshot.engine_of(shot, style) or "three"
@@ -233,7 +231,7 @@ def detail(slug, last_job=None):
                 still = f"work/code/{sh['id']}/frames/{fs[len(fs) // 2]}"
         shots.append({
             "id": sh["id"], "beat": sh.get("beat"), "mode": sh.get("mode_resolved") or sh.get("mode"), "engine": eng,
-            "scene": c.get("scene") or sh.get("beat_recipe"), "vo": sh.get("vo", ""),
+            "scene": c.get("scene"), "vo": sh.get("vo", ""),
             "start": round(seg["start_f"] / FPS, 2) if seg else None, "dur": seg.get("dur") or (
                 round(seg["n"] / FPS, 2) if seg else sh.get("target_sec")),
             "needs_clip": eng == "flow", "clip": clips.get(sh["id"]), "still": still,

@@ -3,7 +3,7 @@ import os
 
 from .. import codeshot, ingest, timeline
 from ..common import ROOT, load_json, save_json, save_text, valid_media
-from .helpers import (ALIASES, EXIT, STAGES, Stop, _board_src_fp, _fp, code_rev, list_models, open_file,  # noqa: F401
+from .helpers import (ALIASES, EXIT, STAGES, Stop, _fp, code_rev, list_models, open_file,  # noqa: F401
                       project_for, resolve_stage, status, textstyle_cache_clear)
 from .stages.audio import AudioStages
 from .stages.flow import FlowStages
@@ -102,16 +102,10 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
 
     def outro_code(self):
         o = self.csb.get("outro", {})
-        if self.is_loop_frame_outro() and not self.spine():
+        if self.is_loop_frame_outro():
             return True
         return (o.get("enabled", True) and o.get("mode", "code") in ("code", "card")
-                and not self.is_loop_outro() and not self.spine())
-
-    def spine(self):
-        return self.sb.get("assembly_resolved") == "board_spine"
-
-    def board_ids(self):
-        return [s["id"] for s in self.csb["shots"] if codeshot.is_board(s)]
+                and not self.is_loop_outro())
 
     # ---------------------------------------------------------------- run
     def run(self):

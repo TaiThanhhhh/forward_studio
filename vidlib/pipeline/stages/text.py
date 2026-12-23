@@ -2,7 +2,7 @@
 import copy
 import os
 
-from ... import (boardplan, codeshot, lang, narratives,
+from ... import (codeshot, lang, narratives,
                  outro, qa, spine, textfx, textstyle)
 from ...common import (FPS, ROOT, channel, duration_profile,
                        load_json, save_json)
@@ -78,8 +78,7 @@ class TextStages:
             "captions": [1340, 1460],
         }
         self.csb["_layout_grid"] = layout_grid
-        self.events = [] if self.spine() else textfx.build_events(self.csb, self.tl, self.vo,
-                                                                   getattr(self, "analyses", {}), self.trims, style)
+        self.events = textfx.build_events(self.csb, self.tl, self.vo, getattr(self, "analyses", {}), self.trims, style)
         self.text_report = textfx.timing_report(self.events)
         self.text_sfx = textfx.sfx_events(self.events)
         save_json(os.path.join(self.work, "captions.json"), self.text_report)
@@ -199,16 +198,7 @@ class TextStages:
         if cache_on and self.code_jobs:
             shotdeps.update(self.work, {sid: load_json(j) for sid, j in self.code_jobs.items()}, log=self.log,
                             keep=set(shotstore.pins(self.work)))
-        self.board = None
-        if self.spine() or self.board_ids():
-            media = boardplan.media_sources(self.proj, self.csb, self.tl, self.trims, self.ingested, extract=False)
-            self.board_path, self.board = boardplan.build(self.proj, self.csb, self.tl, self.vo, style, media)
-            self.code_cues += [(c["t"], c["name"]) for c in self.board["cues"]]
-            for n in self.board["qa"]["notes"]:
-                self.log("  ⚠ board: " + n)
         self.head("text", f"{len(self.events)} chữ text_fx · {len(self.code_jobs)} shot code"
-                  + (f" · board.json ({self.board['assembly']}: {len(self.board['items'])} vật, "
-                     f"{len(self.board['marks'])} dấu đỏ/nhãn, {len(self.board['cues'])} cue)" if self.board else "")
                   + (" · out/captions.srt" if self.vo else ""))
 
     def _code_meta(self, sid, job):
@@ -229,8 +219,7 @@ class TextStages:
         from ... import deliver  # noqa: PLC0415
         want_16x9 = "youtube_16x9" in deliver.preset_names(self.platforms)
         if not want_16x9:
-            self.head("outro", "Shorts: " + ("TITLE_GLITCH trên bảng (engine board)" if self.spine() else
-                                              "cảnh code engine" if self.outro_code() else "template 2D")
+            self.head("outro", "Shorts: " + ("cảnh code engine" if self.outro_code() else "template 2D")
                       + " · bỏ qua endscreen_16x9 (không xuất 16:9)")
             return
         es = self.p("out", "endscreen_16x9.mp4")
@@ -239,6 +228,5 @@ class TextStages:
             return
         outro.render_endscreen(self.csb, es, self.p("out", "endscreen_16x9_guide.png"))
         self.mark("outro", fp)
-        self.head("outro", "Shorts: " + ("TITLE_GLITCH trên bảng (engine board)" if self.spine() else
-                                          "cảnh code engine" if self.outro_code() else "template 2D")
+        self.head("outro", "Shorts: " + ("cảnh code engine" if self.outro_code() else "template 2D")
                   + " · YouTube: out/endscreen_16x9.mp4 (+ guide)")

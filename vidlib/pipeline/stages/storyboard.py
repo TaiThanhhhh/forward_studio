@@ -1,7 +1,7 @@
 """Pipeline stage group: storyboard."""
 import os
 
-from ... import (boardplan, brief, compiler, lang, linter, narratives,
+from ... import (brief, compiler, lang, linter, narratives,
                  page, styles, textstyle, tts, voices)
 from ... import storyboard as sbm
 from ...plan import look_profiles
@@ -77,13 +77,6 @@ class StoryboardStages:
             if non:
                 errs.append(f"style '{style}' dựng TOÀN BỘ bằng code — các shot sau chưa có 'code': {', '.join(non)}.")
         sb["style_resolved"] = style
-        if style in styles.available():
-            sb["assembly_resolved"] = boardplan.assembly(sb, style)
-            if sb["assembly_resolved"] == "board_spine":
-                fx = [s["id"] for s in sb["shots"] if s.get("text_fx") and not s["board"].get("marks")]
-                if fx:
-                    warns.append("board_spine: text_fx của " + ", ".join(fx) + " được đổi thành nhãn băng dính trên "
-                                 "bảng (muốn chủ động hơn: dùng beat_recipe NAME_TAG / board.marks).")
         if note:
             warns.append(note)
         if sb.get("voice", "auto") == "auto" and not sb.get("voice_resolved"):
