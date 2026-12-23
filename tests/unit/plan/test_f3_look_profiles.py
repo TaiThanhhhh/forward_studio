@@ -87,7 +87,7 @@ class TestStudioPolishWired(unittest.TestCase):
             self.assertEqual(jobs[True, "C01"]["supersample"], 1.5)               # hook luôn siêu mẫu
             self.assertNotIn("supersample", jobs[True, "C02"])                    # cảnh minh hoạ thường: không tốn thêm
         b = budget.Budget(cfg={"max_sec_per_video_sec": 1})
-        b.applied = ["pathtrace_off"]
+        b.applied = ["sim_reuse_bake"]
         job = {"shot": "C05", "supersample": 1.5}
         self.assertIn("supersample", b.apply(job))
         self.assertNotIn("supersample", job)

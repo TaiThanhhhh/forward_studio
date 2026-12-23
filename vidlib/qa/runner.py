@@ -76,8 +76,6 @@ LABEL_PREFIX_TO_ID = (
     ("clip Mixamo dự phòng", "clip_fallback"),
     ("phủ sự kiện theo câu", "beat_coverage"),
     ("độ lệch vị trí qua cắt cảnh", "cut_jump"),
-    ("hậu quả thấy được sau nguyên nhân", "effect_missing"),
-    ("path tracer dự phòng", "pathtrace_fallback"),
     ("hình khớp lời từng shot (shot_match)", "shot_match"),
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
     ("độ giựt hình (jitter)", "jitter"),
@@ -294,15 +292,6 @@ def run_all(run_obj):
         checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
         cj_chk = check_cut_jump(run_obj.csb)
         checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
-    if any(run_obj.csb.get(k) or ms_cfg.get(k) for k in ("film_pacing", "film_look")):
-        from ..plan.film_pacing import check_effect_missing  # noqa: PLC0415
-        em_chk = check_effect_missing(run_obj.csb)
-        checks[em_chk.label_vi] = (em_chk.value, em_chk.ok)
-    if run_obj.csb.get("pathtrace") or ms_cfg.get("pathtrace"):
-        from .checks.pathtrace import check_pathtrace_fallback  # noqa: PLC0415
-        pt_chk = check_pathtrace_fallback(getattr(run_obj, "code_stats", None) or load_json(
-            os.path.join(run_obj.work, "code_stats.json"), {}))
-        checks[pt_chk.label_vi] = (pt_chk.value, pt_chk.ok)
     from .checks import shot_match as sm_mod  # noqa: PLC0415
     if sm_mod.enabled(run_obj.csb, ms_cfg):
         sm_frames = sm_mod.frames_from_video(final, run_obj.tl.get("segments") or [], run_obj.p("qa", "shot_match"),

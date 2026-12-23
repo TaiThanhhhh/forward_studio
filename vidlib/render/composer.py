@@ -211,8 +211,7 @@ class Composer:
         """PHẦN Z3: LUT 3D chung của kênh + dither chống banding (dither đứng yên theo không gian)."""
         if not self.grade:
             return img
-        day = bool(self.sb.get("film_day_look") or s.seg.get("segment_look") == "film_day")
-        return grade_lut.apply_lut_image(img, mode="film_day" if day else "night_stage", dither=True)
+        return grade_lut.apply_lut_image(img, dither=True)
 
 
 def thumb(img):

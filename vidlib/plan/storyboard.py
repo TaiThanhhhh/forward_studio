@@ -242,10 +242,6 @@ def normalize(sb, model_override=None):
     if flag("motion_director"):
         from .beat_director import direct_beats  # noqa: PLC0415
         sb = direct_beats(sb, manifest=sb.get("manifest"))
-    if flag("film_look") or flag("film_day_look"):
-        # E1: chọn look theo đoạn (film_day | night_stage) sau luật chuyển cảnh D7
-        from .segment_look import assign_segment_looks  # noqa: PLC0415
-        sb = assign_segment_looks(sb)
     if flag("art_direction"):
         # PHẦN H: color script H2 + tiền cảnh thật H5 khi cờ art_direction bật
         from .art_direction import apply_art_direction  # noqa: PLC0415
@@ -258,10 +254,6 @@ def normalize(sb, model_override=None):
         # PHẦN S2: tự áp theme mùa theo lịch đăng hoặc ghi đè storyboard (bảo vệ hook)
         from .season import apply_season_to_storyboard  # noqa: PLC0415
         sb = apply_season_to_storyboard(sb, ms=ms)
-    if flag("film_pacing") or flag("film_look"):
-        # E6: nhịp film_day 1.5–3 s + cut_on_action, nguyên nhân trong VO → hậu quả thấy được ở shot sau
-        from .film_pacing import apply_film_pacing  # noqa: PLC0415
-        sb = apply_film_pacing(sb)
     if flag("story_film"):
         # Vòng 2 tuần 27: phim liền mạch — chuyển cảnh êm, không phồng/xoay giả, nhân vật 30 khung/giây
         from .story_film import apply_story_film  # noqa: PLC0415

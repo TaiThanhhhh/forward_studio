@@ -1,7 +1,7 @@
 """PHẦN F2 — ngân sách thời gian render (brand/motion_system.json → render_budget).
 
 Theo dõi giây render cho mỗi giây video thực tế; vượt trần `max_sec_per_video_sec` thì tự hạ đúng thứ tự cố định:
-  1. tắt pathtrace  2. motion blur 6 → 3 khung con  3. dùng lại mô phỏng đã bake  4. bóng 1024 → 512 (shadow_res)
+  1. dùng lại mô phỏng đã bake  2. bóng 1024 → 512 (shadow_res)
 Mỗi lần vượt trần chỉ hạ thêm 1 bậc. Log tiếng Việt liệt kê đúng những gì đã hạ và ghi vào production.json.
 Chỉ hoạt động khi cờ `preview_first` bật (hoặc render_budget.auto_degrade = true) — mặc định không đổi job nào.
 """
@@ -10,10 +10,8 @@ import os
 
 from ..core.common import ROOT
 
-STEPS = ("pathtrace_off", "blur_3", "sim_reuse_bake", "shadow_512")
+STEPS = ("sim_reuse_bake", "shadow_512")
 STEP_VI = {
-    "pathtrace_off": "tắt path tracer (shot hero render WebGL thường)",
-    "blur_3": "giảm khung con motion blur 6 → 3",
     "sim_reuse_bake": "dùng lại mô phỏng đã bake (sim_reuse_bake)",
     "shadow_512": "hạ độ phân giải bóng 1024 → 512",
 }
@@ -61,16 +59,6 @@ class Budget:
         if self.applied and job.get("supersample") and job.get("shot") != "C01":   # Z4: vượt trần → chỉ giữ cho hook
             job.pop("supersample")
             changed.append("supersample")
-        if "pathtrace_off" in self.applied and job.get("pathtrace"):
-            for k in ("pathtrace", "pathtrace_module", "pathtrace_denoise", "pathtrace_tiles"):
-                job.pop(k, None)
-            prm = job.get("params") or {}
-            prm.pop("pathtrace", None)
-            prm.pop("pathtrace_shot", None)
-            changed.append("pathtrace")
-        if "blur_3" in self.applied and job.get("shutter_blur") and int(job.get("motion_blur_subframes") or 6) > 3:
-            job["motion_blur_subframes"] = 3
-            changed.append("motion_blur_subframes")
         if "sim_reuse_bake" in self.applied and job.get("sim_fx"):
             job["sim_reuse_bake"] = True
             changed.append("sim_reuse_bake")

@@ -174,7 +174,7 @@
  "productions": {
   "fixture-video-01": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director",
     "punch_center"
    ],
@@ -289,7 +289,7 @@
   },
   "fixture-video-03": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director",
     "punch_center"
    ],
@@ -403,7 +403,7 @@
   },
   "fixture-video-05": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director"
    ],
    "segment_looks": [
@@ -516,7 +516,7 @@
   },
   "fixture-video-07": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director"
    ],
    "segment_looks": [
@@ -629,7 +629,7 @@
   },
   "fixture-video-09": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director"
    ],
    "segment_looks": [
@@ -742,7 +742,7 @@
   },
   "fixture-video-11": {
    "flags_on": [
-    "film_look",
+    "story_film",
     "motion_director"
    ],
    "segment_looks": [

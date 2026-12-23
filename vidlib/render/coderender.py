@@ -149,18 +149,16 @@ def worker(url, out_dir, frames, quality, channel_name, gpu, resume):
 
 
 def merge_render_stats(parts):
-    """Gộp thống kê của các worker (E3 nhoè màn trập, E7 path tracer) — chỉ những khoá thật sự có."""
+    """Gộp thống kê của các worker (nhoè chuyển động) — chỉ những khoá thật sự có."""
     out = {}
     for rs in parts:
         for k, v in (rs or {}).items():
-            if k in ("motion_blur_frames", "motion_blur_sec", "pathtrace_frames", "pathtrace_sec"):
+            if k in ("motion_blur_frames", "motion_blur_sec"):
                 out[k] = round(out.get(k, 0) + float(v or 0), 3) if k.endswith("_sec") else int(out.get(k, 0) + int(v or 0))
-            elif k in ("motion_blur_degraded", "pathtrace_fallback"):
+            elif k == "motion_blur_degraded":
                 out[k] = bool(out.get(k)) or bool(v)
             elif k == "motion_blur_subframes":
                 out[k] = min(int(v), out.get(k, int(v)))
-            elif k == "pathtrace_reason" and v:
-                out.setdefault(k, str(v))
     return out
 
 

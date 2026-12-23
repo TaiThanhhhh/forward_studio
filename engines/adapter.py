@@ -171,11 +171,11 @@ def _load_prop_actions():
 
 def _sim_fx_on(params):
     p = params or {}
-    return bool(p.get("sim_fx")) or (bool(p.get("film_look")) and p.get("sim_fx") is not False)
+    return bool(p.get("sim_fx"))
 
 
 def _sim_job_fields(params):
-    """E4: bảng sim_kinds chỉ nhúng khi cờ sim_fx / film_look bật VÀ shot có hành động mô phỏng. Cờ tắt → hành động
+    """E4: bảng sim_kinds chỉ nhúng khi cờ sim_fx bật VÀ shot có hành động mô phỏng. Cờ tắt → hành động
     kind "sim" (splash/foam_on/steam/burn… vốn là no-op từ D3) giữ nguyên không vẽ gì, pour giữ dòng hạt cũ."""
     p = params or {}
     if not _sim_fx_on(p):
@@ -236,27 +236,6 @@ def _needs_gestures(params):
         if isinstance(pr, dict) and (pr.get("gestures") or pr.get("gesture")):
             return True
     return False
-
-
-def _local_hdri(params):
-    """E1: đường dẫn HDRI .hdr cục bộ cho shot film_day (chỉ khi cờ film_look bật và file thật sự có — không commit HDRI).
-    Chọn theo `params.hdri` (tên file) nếu có, không thì file đầu tiên theo tên trong thư mục
-    styles/film-day.json → world.hdri_dir."""
-    p = params or {}
-    if not p.get("film_look") or str(p.get("segment_look") or "") != "film_day":
-        return None
-    rel = "assets/lib/3d/polyhaven/hdri"
-    sp = os.path.join(ROOT, "styles", "film-day.json")
-    if os.path.exists(sp):
-        with open(sp, encoding="utf-8") as fh:
-            rel = ((json.load(fh).get("world") or {}).get("hdri_dir")) or rel
-    base = os.path.join(ROOT, rel)
-    if not os.path.isdir(base):
-        return None
-    files = sorted(f for f in os.listdir(base) if f.lower().endswith(".hdr"))
-    want = str(p.get("hdri") or "")
-    pick = next((f for f in files if f == want or os.path.splitext(f)[0] == want), files[0] if files else None)
-    return "/" + "/".join([rel.strip("/"), pick]) if pick else None
 
 
 def _rig_roles_for(params):
@@ -423,8 +402,6 @@ class ThreeEngine(BrowserEngine):
             **({"real_sizes": _load_real_sizes()}
                if ((spec.params or {}).get("physics_sanity") or (spec.params or {}).get("visual_fix_a")) else {}),
             **({"scene_manifest": True} if (spec.params or {}).get("scene_manifest") else {}),
-            **({"film_look": True} if (spec.params or {}).get("film_look") else {}),
-            **({"hdri": _local_hdri(spec.params)} if _local_hdri(spec.params) else {}),
             **({"outfit_kit": _load_outfit_kit(), "cast_roles": _load_cast_roles()}
                if spec.scene == "stage" and _needs_outfit_data(spec.params) else {}),
             **({"anatomy": _load_anatomy(),
@@ -444,10 +421,8 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
             **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
             **(_minimal_job_fields(style_tokens(spec.style, "world")) if spec.scene == "stage" else {}),
-            **_blur_job_fields(spec.params),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
-            **(_pathtrace_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
 
@@ -463,12 +438,12 @@ def _minimal_job_fields(world):
 
 
 def _reveal_job_fields(params):
-    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi cờ in_place_reveals / film_look bật VÀ shot có reveals[]."""
+    """E5: bảng reveals.json + micro_kits.json chỉ nhúng khi cờ in_place_reveals bật VÀ shot có reveals[]."""
     p = params or {}
     rv = p.get("reveals")
     if not (isinstance(rv, list) and rv):
         return {}
-    if not (p.get("in_place_reveals") or (p.get("film_look") and p.get("in_place_reveals") is not False)):
+    if not p.get("in_place_reveals"):
         return {}
     out = {"reveals_cfg": _load_config_json("reveals.json")}
     if any(isinstance(r, dict) and r.get("type") == "micro_zoom" for r in rv):
@@ -503,38 +478,6 @@ CAMERA_MOVES = tuple((camera_moves_table().get("moves") or {}).keys())
 def _uses_camera_object(params):
     cam = (params or {}).get("camera")
     return isinstance(cam, dict) and bool(cam)
-
-
-def _render_budget():
-    p = os.path.join(ROOT, "brand", "motion_system.json")
-    if not os.path.exists(p):
-        return {}
-    with open(p, encoding="utf-8") as fh:
-        return dict(json.load(fh).get("render_budget") or {})
-
-
-def _blur_job_fields(params):
-    """E3: trường nhoè màn trập chỉ nhúng khi cờ shutter_blur bật (hoặc film_look bật mà shutter_blur không tắt hẳn)."""
-    p = params or {}
-    on = bool(p.get("shutter_blur")) or (bool(p.get("film_look")) and p.get("shutter_blur") is not False)
-    if not on:
-        return {}
-    rb = _render_budget()
-    return {"shutter_blur": True, "motion_blur_subframes": int(rb.get("motion_blur_subframes") or 6),
-            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
-
-
-def _pathtrace_job_fields(params):
-    """E7: path tracer chỉ cho shot hero đánh dấu (`pathtrace_shot`) KHI cờ pathtrace bật; ngoài ra job không đổi."""
-    p = params or {}
-    if not (p.get("pathtrace") and p.get("pathtrace_shot")):
-        return {}
-    cfg = _load_config_json("pathtrace.json")
-    rb = _render_budget()
-    return {"pathtrace": True, "pathtrace_module": cfg.get("module") or "vendor/three-gpu-pathtracer/build/index.module.js",
-            "pathtrace_denoise": cfg.get("denoise") or {"blur_px": 0.6, "mix": 0.5},
-            **({"pathtrace_tiles": cfg["tiles"]} if cfg.get("tiles") else {}),
-            "render_budget": {k: v for k, v in rb.items() if not str(k).startswith("_")}}
 
 
 def materials3d_library():
@@ -573,10 +516,10 @@ def living_only_names():
 
 
 def _needs_living_materials(params):
-    """Cờ living_materials / film_look bật, hoặc params dùng decal / tên vật liệu chỉ có ở preset sống.
+    """Cờ living_materials bật, hoặc params dùng decal / tên vật liệu chỉ có ở preset sống.
     Storyboard cũ (không cờ, không tên mới) → không nhúng gì → job_hash giữ nguyên."""
     p = params or {}
-    if p.get("living_materials") or p.get("film_look") or p.get("decals") or p.get("reveals"):
+    if p.get("living_materials") or p.get("decals") or p.get("reveals"):
         return True
     blob = json.dumps(p, ensure_ascii=False)
     return any(f'"{n}"' in blob for n in living_only_names())

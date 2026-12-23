@@ -190,13 +190,13 @@ class TestRevealJobAndValidation(unittest.TestCase):
         self.assertNotIn("reveals_cfg", plain)
         self.assertNotIn("micro_kits", plain)
         no_flag = self._job({"props": [{"id": "a", "type": "box"}], "reveals": [{"type": "cut_reveal", "of": "a"}]})
-        self.assertNotIn("reveals_cfg", no_flag)                       # cờ in_place_reveals / film_look tắt → bỏ qua
+        self.assertNotIn("reveals_cfg", no_flag)                       # cờ in_place_reveals tắt → bỏ qua
         cut = self._job({"in_place_reveals": True, "props": [{"id": "a", "type": "box"}],
                          "reveals": [{"type": "cut_reveal", "of": "a"}]})
         self.assertIn("reveals_cfg", cut)
         self.assertNotIn("micro_kits", cut)
         self.assertIn("materials3d_living", cut)                     # mặt trong dùng chất liệu sống E2
-        mz = self._job({"film_look": True, "props": [{"id": "a", "type": "box"}], "reveals": [{"type": "micro_zoom", "of": "a"}]})
+        mz = self._job({"in_place_reveals": True, "props": [{"id": "a", "type": "box"}], "reveals": [{"type": "micro_zoom", "of": "a"}]})
         self.assertIn("micro_kits", mz)
 
     def test_validation(self):

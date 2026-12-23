@@ -1,39 +1,39 @@
 {
-  "_doc": "PHẦN E3 — bảng chuyển động máy có tên cho stage `camera: {move, of, from, lens, aperture, ease, dist, elev, azim, angle, span, handheld}`. Mỗi shot đúng MỘT move chính; `handheld` là lớp rung phụ cộng thêm (camera.handheld: true | {amp, freq, seed}) hoặc move riêng (rack + rung). engines/three/camera_moves.js dựng keyframe từ dữ liệu này, KHÔNG có if/else theo tên move. ecu = cận cực (luật frame_fill dùng tỉ lệ lấp khung macro). Quy ước key: u (0..1 của shot) hoặc frames (số frame sau key trước); az/el cộng vào góc gốc (độ); d nhân với khoảng cách gốc; el_min = sàn góc tuyệt đối; look_dy = dời điểm nhìn theo trục y (× cỡ vật); fov_k nhân FOV; ease true = easing của shot (mặc định sine) hoặc tên easing lib/motion. mode: orbit (quanh vật) | slide (trượt sát mặt đỉnh) | rig (đặt theo nhân vật `from`: pov, over_shoulder, hands) | follow (bám vật đang di chuyển). lens/aperture: mặc định của move; film_lens dùng khi segment_look = film_day (50–85 mm, macro 100 mm; f/2–2.8).",
+  "_doc": "PHẦN E3 — bảng chuyển động máy có tên cho stage `camera: {move, of, from, lens, aperture, ease, dist, elev, azim, angle, span, handheld}`. Mỗi shot đúng MỘT move chính; `handheld` là lớp rung phụ cộng thêm (camera.handheld: true | {amp, freq, seed}) hoặc move riêng (rack + rung). engines/three/camera_moves.js dựng keyframe từ dữ liệu này, KHÔNG có if/else theo tên move. ecu = cận cực (luật frame_fill dùng tỉ lệ lấp khung macro). Quy ước key: u (0..1 của shot) hoặc frames (số frame sau key trước); az/el cộng vào góc gốc (độ); d nhân với khoảng cách gốc; el_min = sàn góc tuyệt đối; look_dy = dời điểm nhìn theo trục y (× cỡ vật); fov_k nhân FOV; ease true = easing của shot (mặc định sine) hoặc tên easing lib/motion. mode: orbit (quanh vật) | slide (trượt sát mặt đỉnh) | rig (đặt theo nhân vật `from`: pov, over_shoulder, hands) | follow (bám vật đang di chuyển). lens/aperture: mặc định của move.",
   "default_move": "push_in",
   "fallback": {"mode": "orbit", "keys": [{"u": 0, "az": 0, "el": 0, "d": 1.0}, {"u": 1, "az": 8, "el": 0, "d": 0.92, "ease": true}]},
   "moves": {
-    "push_in": {"mode": "orbit", "lens": 50, "film_lens": 65, "keys": [
+    "push_in": {"mode": "orbit", "lens": 50, "keys": [
       {"u": 0, "az": -6, "el": 0, "d": 1.18}, {"u": 0.5, "az": 0, "el": -1, "d": 1.0, "ease": true}, {"u": 1, "az": 8, "el": -2, "d": 0.82, "ease": true}]},
-    "pull_out": {"mode": "orbit", "lens": 50, "film_lens": 50, "keys": [
+    "pull_out": {"mode": "orbit", "lens": 50, "keys": [
       {"u": 0, "az": -4, "el": -2, "d": 0.8}, {"u": 0.5, "az": 2, "el": 0, "d": 1.02, "ease": true}, {"u": 1, "az": 10, "el": 3, "d": 1.28, "ease": true}]},
-    "orbit_slow": {"mode": "orbit", "lens": 50, "film_lens": 50, "orbit": {"n": 4, "angle": 75, "el_wave": 3, "d_from": 1.06, "d_to": 0.94}},
-    "crane_down": {"mode": "orbit", "lens": 50, "film_lens": 50, "keys": [
+    "orbit_slow": {"mode": "orbit", "lens": 50, "orbit": {"n": 4, "angle": 75, "el_wave": 3, "d_from": 1.06, "d_to": 0.94}},
+    "crane_down": {"mode": "orbit", "lens": 50, "keys": [
       {"u": 0, "az": 0, "el": 28, "d": 1.12}, {"u": 0.5, "az": 5, "el": 12, "d": 0.98, "ease": true},
       {"u": 1, "az": 10, "el": -4, "el_min": 2, "d": 0.88, "ease": true}]},
-    "rack": {"mode": "orbit", "lens": 50, "film_lens": 85, "keys": [
+    "rack": {"mode": "orbit", "lens": 50, "keys": [
       {"u": 0, "az": 0, "el": 0, "d": 1.03}, {"u": 1, "az": 4, "el": 0, "d": 0.96, "ease": true}]},
-    "macro_slide": {"mode": "slide", "ecu": true, "lens": 85, "film_lens": 100, "aperture": 2.4, "elev": 10, "keys": [
+    "macro_slide": {"mode": "slide", "ecu": true, "lens": 85, "aperture": 2.4, "elev": 10, "keys": [
       {"u": 0, "pos": [1.0, 0.22, 0.85], "look": [-0.12, 0.04]}, {"u": 0.5, "pos": [0.3, 0.19, 0.76], "look": [-0.08, 0.04], "ease": true},
       {"u": 1, "pos": [-0.2, 0.17, 0.68], "look": [-0.05, 0.04], "ease": true}]},
-    "pov": {"mode": "rig", "anchor": "eye", "lens": 35, "film_lens": 35, "aperture": 2.8, "_doc": "góc nhìn nhân vật `from` nhìn xuống vật `of`; tay của nhân vật ở tiền cảnh",
+    "pov": {"mode": "rig", "anchor": "eye", "lens": 35, "aperture": 2.8, "_doc": "góc nhìn nhân vật `from` nhìn xuống vật `of`; tay của nhân vật ở tiền cảnh",
       "keys": [{"u": 0, "fwd": 0.06, "up": 0.0, "side": 0.0, "look_t": 0.0}, {"u": 1, "fwd": 0.1, "up": -0.02, "side": 0.01, "look_t": 0.0, "ease": true}]},
-    "over_shoulder": {"mode": "rig", "anchor": "shoulder", "lens": 50, "film_lens": 65, "aperture": 2.8,
+    "over_shoulder": {"mode": "rig", "anchor": "shoulder", "lens": 50, "aperture": 2.8,
       "keys": [{"u": 0, "fwd": -0.42, "up": 0.3, "side": 0.3}, {"u": 1, "fwd": -0.36, "up": 0.28, "side": 0.28, "ease": true}]},
-    "hands_ecu": {"mode": "rig", "ecu": true, "anchor": "hands", "lens": 85, "film_lens": 100, "aperture": 2.2, "_doc": "cận cực tay đang làm việc (slot hand_r/hand_l D1), không có tay → cận vật `of`",
+    "hands_ecu": {"mode": "rig", "ecu": true, "anchor": "hands", "lens": 85, "aperture": 2.2, "_doc": "cận cực tay đang làm việc (slot hand_r/hand_l D1), không có tay → cận vật `of`",
       "keys": [{"u": 0, "az": 16, "el": 8, "d": 0.3}, {"u": 1, "az": 24, "el": 6, "d": 0.26, "ease": true}]},
-    "follow_lock": {"mode": "follow", "lens": 50, "film_lens": 65, "samples": 6, "az": 28, "el": 10, "d": 1.0},
-    "crash_zoom": {"mode": "orbit", "lens": 50, "film_lens": 50, "blur": true, "_doc": "đẩy rất nhanh 6–10 frame (frames: 8) — shutter_blur luôn bật cho đoạn này",
+    "follow_lock": {"mode": "follow", "lens": 50, "samples": 6, "az": 28, "el": 10, "d": 1.0},
+    "crash_zoom": {"mode": "orbit", "lens": 50, "blur": true, "_doc": "đẩy rất nhanh 6–10 frame (frames: 8) — nhoè chuyển động luôn bật cho đoạn này",
       "keys": [{"u": 0, "az": 0, "el": 0, "d": 1.3}, {"u": 0.32, "az": 0, "el": 0, "d": 1.26}, {"frames": 8, "az": 2, "el": -1, "d": 0.5, "fov_k": 0.82, "ease": "expoOut"},
         {"u": 1, "az": 3, "el": -1, "d": 0.47, "fov_k": 0.82, "ease": true}]},
-    "snap_tilt": {"mode": "orbit", "lens": 50, "film_lens": 50, "_doc": "nhìn lên cao rồi gập máy xuống vật trong ~7 frame",
+    "snap_tilt": {"mode": "orbit", "lens": 50, "_doc": "nhìn lên cao rồi gập máy xuống vật trong ~7 frame",
       "keys": [{"u": 0, "az": 0, "el": 4, "d": 1.05, "look_dy": 1.3}, {"u": 0.35, "az": 0, "el": 4, "d": 1.05, "look_dy": 1.25},
         {"frames": 7, "az": 1, "el": 6, "d": 1.0, "look_dy": 0.0, "ease": "back"}, {"u": 1, "az": 3, "el": 6, "d": 0.97, "look_dy": 0.0, "ease": true}]},
-    "tactical_top": {"mode": "orbit", "lens": 85, "film_lens": 85, "elev": 84, "_doc": "PHẦN M4 — nhìn gần thẳng từ trên xuống, ống kính hẹp ít méo; dùng với floor_theme",
+    "tactical_top": {"mode": "orbit", "lens": 85, "elev": 84, "_doc": "PHẦN M4 — nhìn gần thẳng từ trên xuống, ống kính hẹp ít méo; dùng với floor_theme",
       "keys": [{"u": 0, "az": 0, "el": 0, "d": 1.06}, {"u": 1, "az": 4, "el": 0, "d": 0.98, "ease": true}]},
-    "tactical_high": {"mode": "orbit", "lens": 70, "film_lens": 70, "elev": 48, "_doc": "PHẦN M4 — trên cao chếch, thấy cả đội hình lẫn mặt sàn",
+    "tactical_high": {"mode": "orbit", "lens": 70, "elev": 48, "_doc": "PHẦN M4 — trên cao chếch, thấy cả đội hình lẫn mặt sàn",
       "keys": [{"u": 0, "az": 0, "el": 0, "d": 1.05}, {"u": 1, "az": 8, "el": -2, "d": 0.96, "ease": true}]},
-    "handheld": {"mode": "orbit", "lens": 50, "film_lens": 65, "handheld": {"amp": 0.012, "freq": 1.3},
+    "handheld": {"mode": "orbit", "lens": 50, "handheld": {"amp": 0.012, "freq": 1.3},
       "keys": [{"u": 0, "az": 0, "el": 0, "d": 1.02}, {"u": 1, "az": 3, "el": 0, "d": 0.97, "ease": true}]}
   },
   "handheld": {"amp": 0.008, "freq": 1.1, "rot_deg": 0.35, "beat_boost": 1.6, "beat_decay_frames": 7,

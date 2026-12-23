@@ -21,13 +21,13 @@ def _fixture():
 
 class TestProduction(unittest.TestCase):
     def test_record_fields_and_manual_cell_preserved(self):
-        csb = {"narrative": "mystery", "film_look": True, "auto_beats": [{}, {}],
+        csb = {"narrative": "mystery", "story_film": True, "auto_beats": [{}, {}],
                "shots": [{"id": "C01", "beat": "hook", "segment_look": "film_day",
                           "code": {"params": {"camera": {"move": "hands_ecu"}}}}]}
-        ms = {"film_look": False, "motion_director": True, "frame_fill": True, "render_budget": {}}
+        ms = {"story_film": False, "motion_director": True, "frame_fill": True, "render_budget": {}}
         qa_rows = [{"id": "static_share", "value": "16.5% (15/91 cặp)"}, {"id": "dead_air", "value": "28.6% (6.50s)"}]
         rec = experiments.production_record(csb, ms, qa_rows, {"C01": {"sec": 12.5}}, {"degradations": ["blur_3"]})
-        self.assertEqual(rec["flags_on"], ["film_look", "frame_fill", "motion_director"])
+        self.assertEqual(rec["flags_on"], ["frame_fill", "motion_director", "story_film"])
         self.assertEqual(rec["segment_looks"], ["film_day"])
         self.assertEqual(rec["camera_moves"], ["hands_ecu"])
         self.assertEqual(rec["auto_beats"], 2)
@@ -65,7 +65,7 @@ class TestCompare(unittest.TestCase):
     def test_conclusive_only_with_enough_samples(self):
         d = _fixture()
         res = experiments.compare(d["rows"], d["productions"])
-        fl = res["features"]["film_look"]
+        fl = res["features"]["story_film"]
         self.assertTrue(fl["conclusive"])
         self.assertEqual(fl["groups"]["bật"]["n"], 6)
         self.assertGreater(fl["groups"]["bật"]["avg_view_pct"], fl["groups"]["tắt"]["avg_view_pct"])
@@ -81,7 +81,7 @@ class TestCompare(unittest.TestCase):
         for r in rows:
             r["views"] = 40                                                  # 6 × 40 = 240 < 300
         res = experiments.compare(rows, d["productions"])
-        self.assertFalse(res["features"]["film_look"]["conclusive"])
+        self.assertFalse(res["features"]["story_film"]["conclusive"])
         md = experiments.compare_md(res)
         self.assertIn("Ẩn kết luận", md)
         self.assertIn("thiếu mẫu", md)
@@ -98,7 +98,7 @@ class TestCompare(unittest.TestCase):
         lines = [ln for ln in txt.splitlines() if ln.startswith("- ")]
         self.assertGreaterEqual(len(lines), 3)
         self.assertLessEqual(len(lines), 5)
-        self.assertIn("film_look", txt)
+        self.assertIn("story_film", txt)
         self.assertIn("not proof", txt)
         self.assertEqual(experiments.storyboard_lessons(d["rows"][:3], d["productions"]), "")
 

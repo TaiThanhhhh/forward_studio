@@ -13,8 +13,6 @@ import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 import { makePlatePass } from './looks/plate.js';
-import { applyFilmDayLook } from './looks/film_day.js';
-import * as PTX from './pathtrace.js';
 import { DOF_FS, GOURAUD_FS, GOURAUD_VS, INK_FS } from './shaders.js';
 import {
   NON_HERO_TYPES,
@@ -110,19 +108,12 @@ const LOOK3D = {
   // Mục 8.2 — "Bản khắc sáng": nét khắc ngà trên nền đen từ depth/normal + gạch chéo bám bề mặt + riso halftone
   plate: { mat: 'standard', rough: 0.78, metal: 0.05, env: 0.7, tm: 1, exposure: 1.08, ink_px: 0, plate: true,
     post: { smaa: true } },
-  // PHẦN E1 — "film_day": ánh sáng ban ngày mềm cho đoạn đời thật, không viền ink, DOF nông, IBL mềm
-  film_day: { mat: 'physical', rough: 0.52, metal: 0.02, env: 1.05, env_kind: 'studio', tm: 1, exposure: 1.12,
-    ink_px: 0, grain: 0.012, film_day: true, post: { smaa: true, bloom: { intensity: 0.25, threshold: 0.92, radius: 0.45 } } },
   // PHẦN M1 — "minimal_studio": đất sét mờ, không nét mực, AO mềm, bloom chỉ chạm vệt/vòng sáng; sân khấu ở minimal_studio.js
   minimal_studio: { mat: 'standard', rough: 0.88, metal: 0, env: 0.42, env_kind: 'studio', tm: 1, exposure: 1.0, ink_px: 0, blob: 0.5,
     ao: 0.85, ao_r: 0.16, bloom: 0, grain: 0, fog_exp: 0.006, light_rig: 'minimal_studio', studio: true, studio_body: true,
     post: { smaa: true, bloom: { intensity: 0.22, threshold: 0.86, radius: 0.5 } } },
 };
 const LK = (() => {
-  const segLook = JOB.params && String(JOB.params.segment_look || '').toLowerCase();
-  if (segLook === 'film_day' && (JOB.film_look || (JOB.params && JOB.params.film_look))) {
-    return { ...LOOK3D.film_day, kind: 'film_day' };
-  }
   const raw = ST.look3d || 'toon', o = typeof raw === 'string' ? { kind: raw } : { kind: 'toon', ...raw };
   return { ...(LOOK3D[o.kind] || LOOK3D.toon), ...o };
 })();
@@ -538,21 +529,6 @@ if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loa
 window.stage = 'scene';
 const mod = await import(`./scenes/${JOB.scene}.js`);
 const S = await mod.build(ctx, JOB.params || {});
-if (LK.film_day) {
-  applyFilmDayLook(ctx, JOB.params || {});
-  // E1: HDRI CC0 Poly Haven tải cục bộ (assets/lib/3d/polyhaven/hdri, gitignore) → IBL thật qua RGBELoader + PMREM.
-  // Không có file / nạp lỗi → giữ env "studio" dựng bằng code ở trên (không chặn render).
-  if (JOB.hdri) {
-    try {
-      const { RGBELoader } = await import('../../vendor/three/addons/loaders/RGBELoader.js');
-      const hdr = await new RGBELoader().loadAsync(JOB.hdri);
-      hdr.mapping = THREE.EquirectangularReflectionMapping;
-      const pm = new THREE.PMREMGenerator(renderer);
-      scene.environment = pm.fromEquirectangular(hdr).texture; pm.dispose(); hdr.dispose();
-      window.meta_hdri = JOB.hdri;
-    } catch (e) { window.meta_hdri_error = String(e && e.message || e); }
-  }
-}
 // WP-X: hậu kỳ 3D theo look 2D (pixel/halftone/misregister/paper) + lớp overlay 2D bám prop 3D trong CÙNG trang
 const flatLK = (JOB.params && JOB.params.flat_moment)
   ? { ...LK, post: { paper: 0.72, posterize: 5, halftone: 5, misregister: 1.2 } }
@@ -639,7 +615,6 @@ function _findHeroObj() {
   }
   return null;
 }
-const FILM_LOOK_ON = Boolean(JOB.film_look || (JOB.params && JOB.params.film_look));
 const FF_STABLE = { on: Boolean(JOB.story_film || (JOB.params && JOB.params.story_film)), sampling: false, samples: [], k: null };
 function _applyFrameFill(st, c) {
   const ffOn = !!(JOB.frame_fill || (JOB.params && JOB.params.frame_fill));
@@ -723,7 +698,6 @@ function _applyFrameFill(st, c) {
     if (FF_STABLE.k !== null) desiredDist = Math.max(minSafe, dist * FF_STABLE.k);
   }
   // KIỂM E: frame fill dời máy dọc trục nhìn → dời theo mặt phẳng nét (trước đây nét giữ khoảng cũ → cận tay nhoè cả khung)
-  if (FILM_LOOK_ON && st.dof && st.dof.focus > 0) st.dof = { ...st.dof, focus: Math.max(0.05, st.dof.focus + (desiredDist - dist)) };
   const newPos = lookV.clone().addScaledVector(dir.normalize(), desiredDist);
   camera.position.copy(newPos);
   camera.up.set(0, 1, 0);
@@ -906,10 +880,8 @@ const renderOnce = (f, st0 = null) => {
 // ---- PHẦN E3: nhoè chuyển động kiểu màn trập (góc 180°) — CHỈ cho frame có chuyển động nhanh trên màn hình
 // Đo vận tốc màn hình của vật lớn + máy giữa f−0.5 và f+0.5; vượt ngưỡng → render N khung con đều trong [f−0.25, f+0.25]
 // rồi trộn trung bình (2D canvas, running average). Trần thời gian: render_budget.max_sec_per_video_sec → hạ N 6→3.
-const BLUR_ON = Boolean(JOB.shutter_blur) && JOB.scene === 'stage';
-const RB = JOB.render_budget || {};
-const BLUR = { n: Math.max(2, Math.min(16, JOB.motion_blur_subframes || RB.motion_blur_subframes || 6)), thr: JOB.motion_blur_threshold ?? 0.015,
-  frames: 0, sub: 0, sec: 0, degraded: false, frameBudget: (Number(RB.max_sec_per_video_sec) || 12) / (JOB.fps || 30) };
+const BLUR = { n: 6,
+  frames: 0, sub: 0, sec: 0, degraded: false, frameBudget: 12 / (JOB.fps || 30) };
 const baseOut = window.outCanvas;
 let blurCanvas = null, blurCtx = null;
 const _bsph = new THREE.Sphere(), _bv = new THREE.Vector3();
@@ -1038,10 +1010,9 @@ window.capSafe = CAP_SAFE;   // chẩn đoán: coderender.meta() ghi vào meta.j
 window.renderStats = null;
 window.renderFrame = (f) => {
   const st = S.frame(f) || {};
-  if (!BLUR_ON && !st.blur) { window.outCanvas = baseOut; return renderOnce(f, st); }
+  if (!st.blur) { window.outCanvas = baseOut; return renderOnce(f, st); }
   const t0 = performance.now();
   const speed = window.screenSpeed(f);
-  if (!st.blur && speed <= BLUR.thr) { window.outCanvas = baseOut; return renderOnce(f); }
   if (!blurCanvas) {
     blurCanvas = document.createElement('canvas'); blurCanvas.width = W; blurCanvas.height = H;
     blurCtx = blurCanvas.getContext('2d');
@@ -1066,50 +1037,6 @@ window.renderFrame = (f) => {
     motion_blur_sec: +BLUR.sec.toFixed(3), motion_blur_degraded: BLUR.degraded, last_speed: +speed.toFixed(4) };
   return true;
 };
-// ---- PHẦN E7: path tracer tuỳ chọn cho shot hero (job.pathtrace chỉ có khi cờ bật + shot đánh dấu). Thiếu WebGL2 /
-// không nạp được module / quá pathtrace_timeout_sec một frame → render WebGL thường + pathtrace_fallback/reason.
-if (JOB.pathtrace) {
-  const PT = { frames: 0, sec: 0, fallback: false, reason: '', on: false, lib: null, tracer: null,
-    samples: Math.max(1, Number(RB.pathtrace_samples) || 16), timeout: Number(RB.pathtrace_timeout_sec) || 8 };
-  const DN = JOB.pathtrace_denoise || { blur_px: 0.6, mix: 0.5 };
-  const plan = PTX.ptPlan(JOB, { webgl2: Boolean(renderer.capabilities && renderer.capabilities.isWebGL2) });
-  if (!plan.on) { PT.fallback = true; PT.reason = plan.reason; } else {
-    const ld = await PTX.ptLoad((p) => import(p), `../../${String(JOB.pathtrace_module || 'vendor/three-gpu-pathtracer/build/index.module.js')}`);
-    if (ld.lib) { PT.lib = ld.lib; PT.on = true; } else { PT.fallback = true; PT.reason = ld.reason; }
-  }
-  let ptCanvas = null, ptCtx = null;
-  const stamp = () => { window.renderStats = { ...(window.renderStats || {}), ...PTX.ptStats(PT) }; };
-  const fallBack = (reason) => { PT.on = false; PT.fallback = true; PT.reason = reason; };
-  stamp();
-  const renderFrameBase = window.renderFrame;
-  window.renderFrame = (f) => {
-    if (!PT.on) { const r = renderFrameBase(f); stamp(); return r; }
-    const st = S.frame(f) || {};
-    renderOnce(f, st);                                           // đặt máy/đèn như thường (đồng thời là ảnh dự phòng)
-    window.outCanvas = baseOut;
-    try {
-      if (!PT.tracer) {
-        PT.tracer = new PT.lib.WebGLPathTracer(renderer);
-        if (PT.tracer.tiles && JOB.pathtrace_tiles) PT.tracer.tiles.set(...JOB.pathtrace_tiles);
-      }
-      PT.tracer.setScene(scene, camera);
-    } catch (e) {
-      fallBack(`error: ${String((e && e.message) || e).slice(0, 120)}`); renderOnce(f, st); stamp(); return true;
-    }
-    const res = PTX.ptRun(PT.tracer, { samples: PT.samples, timeoutSec: PT.timeout, now: () => performance.now() });
-    PT.sec += res.sec;
-    if (!res.ok) { fallBack(res.reason); renderOnce(f, st); stamp(); return true; }
-    PT.frames += 1;
-    if (!ptCanvas) { ptCanvas = document.createElement('canvas'); ptCanvas.width = W; ptCanvas.height = H; ptCtx = ptCanvas.getContext('2d'); }
-    ptCtx.filter = 'none'; ptCtx.globalAlpha = 1; ptCtx.drawImage(renderer.domElement, 0, 0, W, H);
-    ptCtx.filter = `blur(${Number(DN.blur_px) || 0.6}px)`; ptCtx.globalAlpha = Number(DN.mix ?? 0.5);   // khử nhiễu nhẹ
-    ptCtx.drawImage(renderer.domElement, 0, 0, W, H);
-    ptCtx.filter = 'none'; ptCtx.globalAlpha = 1;
-    window.outCanvas = ptCanvas;
-    stamp();
-    return true;
-  };
-}
 if (SS > 1) {                                          // xuất khung đúng cỡ 1080×1920
   const base = window.renderFrame, out = document.createElement('canvas'), o2 = out.getContext('2d');
   out.width = W; out.height = H; o2.imageSmoothingEnabled = true; o2.imageSmoothingQuality = 'high';

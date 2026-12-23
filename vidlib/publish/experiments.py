@@ -19,7 +19,7 @@ from ..core.common import ROOT
 PROJECTS = os.path.join(ROOT, "projects")
 MIN_VIDEOS = 5
 MIN_VIEWS = 300
-FEATURES = ("film_look", "motion_director", "chapter_pill", "punch_center", "body_bright", "narrative", "camera.move",
+FEATURES = ("story_film", "motion_director", "chapter_pill", "punch_center", "body_bright", "narrative", "camera.move",
             "dead_air")
 DISCLAIMER = ("Đây là GỢI Ý THEO DÕI từ số liệu quan sát, CHƯA PHẢI chứng minh nhân quả "
               "(chủ đề, giờ đăng, tiêu đề… cũng khác nhau).")
@@ -132,7 +132,7 @@ def feature_values(prod):
     on = set(prod.get("flags_on") or [])
     da = prod.get("dead_air")
     return {
-        "film_look": "bật" if "film_look" in on else "tắt",
+        "story_film": "bật" if "story_film" in on else "tắt",
         "motion_director": "bật" if "motion_director" in on else "tắt",
         "chapter_pill": "bật" if "chapter_pill" in on else "tắt",
         "punch_center": "bật" if "punch_center" in on else "tắt",

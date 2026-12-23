@@ -69,7 +69,6 @@ class TestLivingPresets(unittest.TestCase):
         self.assertNotIn("living", lib)
         self.assertFalse(adapter._needs_living_materials({"props": [{"id": "a", "type": "tire", "material": "rubber_new"}]}))
         self.assertTrue(adapter._needs_living_materials({"living_materials": True}))
-        self.assertTrue(adapter._needs_living_materials({"film_look": True}))
         self.assertTrue(adapter._needs_living_materials({"props": [{"id": "a", "material": "organ_wet"}]}))
         self.assertIn("soap_foam", adapter.materials3d_vocab())
 

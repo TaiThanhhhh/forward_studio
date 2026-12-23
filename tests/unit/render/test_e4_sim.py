@@ -156,7 +156,7 @@ class TestSimJobAndSanity(unittest.TestCase):
         self.assertTrue(pour_on["sim_fx"])
         foam_off = self._job({"props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]}, "foamoff")
         self.assertNotIn("sim_kinds", foam_off)                 # cờ tắt: foam_on giữ no-op như D3 (storyboard cũ không đổi)
-        foam = self._job({"film_look": True, "props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]},
+        foam = self._job({"sim_fx": True, "props": [{"id": "hand", "type": "box", "prop_actions": [{"action": "foam_on"}]}]},
                          "foam")
         self.assertIn("foam", foam["sim_kinds"]["kinds"])
 

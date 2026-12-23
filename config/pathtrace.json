@@ -1,8 +1,0 @@
-{
-  "_doc": "PHẦN E7 — đường render Path Tracer tuỳ chọn (cờ pathtrace trong brand/motion_system.json, mặc định false) cho shot hero ngắn đánh dấu `pathtrace: true`. Gói three-gpu-pathtracer (giấy phép MIT — đã kiểm 16/12/2026 qua api.github.com/repos/gkjohnson/three-gpu-pathtracer/license = MIT và npm registry license = MIT) KHÔNG vendor sẵn và KHÔNG bắt buộc: bản mới nhất (0.0.31) đòi three ≥ 0.187 + three-mesh-bvh ≥ 0.10 trong khi vendor/three là r160. Muốn dùng: tự đặt một bản build ESM tương thích r160 (vd 0.0.20–0.0.23 + three-mesh-bvh 0.7.x, đã bundle) vào `module` dưới đây (thư mục vendor/ không vào git). Thiếu WebGL2 / không nạp được module / vượt pathtrace_timeout_sec mỗi frame → tự rơi về render WebGL thường, ghi pathtrace_fallback + pathtrace_reason vào code_stats.json và QA VÀNG pathtrace_fallback. Số mẫu & trần thời gian lấy từ brand/motion_system.json → render_budget.",
-  "module": "vendor/three-gpu-pathtracer/build/index.module.js",
-  "license": "MIT",
-  "license_checked": "2026-12-16",
-  "denoise": {"blur_px": 0.6, "mix": 0.5},
-  "tiles": [2, 2]
-}

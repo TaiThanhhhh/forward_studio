@@ -302,22 +302,13 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
         params["body_bright"] = True
     # PHẦN B/D/E/F: cờ chỉ được ghi vào params khi BẬT (shot → storyboard → motion_system) để job_hash không đổi khi tắt
     for fl in PASS_FLAGS:
-        # E7: `pathtrace: true` trên SHOT là dấu shot hero, không phải cờ — cờ chỉ lấy từ storyboard / motion_system
-        v = shot.get(fl) if fl != "pathtrace" else None
+        v = shot.get(fl)
         if v is None:
             v = (sb or {}).get(fl)
         if v is None:
             v = ms.get(fl, False)
         if v:
             params[fl] = True
-        elif fl == "pathtrace":
-            params.pop("pathtrace", None)                            # cờ tắt thắng mọi ghi tay trong code.params
-    if params.get("pathtrace") and (shot.get("pathtrace") or params.get("pathtrace_shot")):
-        params["pathtrace_shot"] = True
-    elif "pathtrace_shot" in params and not params.get("pathtrace"):
-        params.pop("pathtrace_shot")                                 # cờ tắt → không dấu vết trong job
-    if params.get("film_look") and shot.get("segment_look") and "segment_look" not in params:
-        params["segment_look"] = shot["segment_look"]
     from .. import wordsync  # noqa: PLC0415
     if wordsync.has_word_at(params):
         shot_ctx = dict(shot)
@@ -332,8 +323,7 @@ def spec_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, wor
                             vo=str(shot.get("vo") or "") if vfa_flag else None)
 
 
-PASS_FLAGS = ("scene_manifest", "motion_director", "film_look", "film_day_look", "living_materials", "shutter_blur",
-              "sim_fx", "in_place_reveals", "film_pacing", "pathtrace", "story_film")
+PASS_FLAGS = ("scene_manifest", "motion_director", "living_materials", "sim_fx", "in_place_reveals", "story_film")
 
 
 def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word_events=None):

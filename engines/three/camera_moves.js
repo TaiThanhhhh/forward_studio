@@ -11,9 +11,8 @@ export function moveSpec(table, name) {
   return (T.moves && T.moves[nm]) || T.fallback || { mode: 'orbit', keys: [{ u: 0, az: 0, el: 0, d: 1 }] };
 }
 
-/** Lens mặc định: film_day dùng film_lens (50–85 mm, macro 100 mm), còn lại lens của move (cũ: 50, macro_slide 85). */
-export function lensFor(spec, filmDay) {
-  if (filmDay && spec.film_lens !== undefined) return spec.film_lens;
+/** Lens mặc định của move (mm). */
+export function lensFor(spec) {
   return spec.lens ?? 50;
 }
 

@@ -45,10 +45,9 @@ export function planCamera({ P, ctx, realF, BASE, fovOfKey, byIdItem, items, THR
     // rồi lao vào màn hình đúng cuối câu (vòng 2 tuần 27). Không khai keys = giữ nguyên move trong config.
     const MV0 = CM.moveSpec(CAM_TABLE, CAM_OBJ.move);
     const MV = Array.isArray(CAM_OBJ.keys) && CAM_OBJ.keys.length ? { ...MV0, mode: MV0.mode || 'orbit', keys: CAM_OBJ.keys } : MV0;
-    const filmDay = String(P.segment_look || '').toLowerCase() === 'film_day' && Boolean(P.film_look);
-    camLensMm = CAM_OBJ.lens ?? CM.lensFor(MV, filmDay);
+    camLensMm = CAM_OBJ.lens ?? CM.lensFor(MV);
     camFov = CAM_OBJ.fov ?? lensToFov(camLensMm);
-    camAperture = CAM_OBJ.aperture ?? MV.aperture ?? (filmDay ? 2.4 : null);
+    camAperture = CAM_OBJ.aperture ?? MV.aperture ?? null;
     camFocusSpec = CAM_OBJ.focus ?? (CAM_OBJ.of ? `prop:${CAM_OBJ.of}` : null);
     camFocusPull = Array.isArray(CAM_OBJ.focus_pull) ? CAM_OBJ.focus_pull : null;
     const ease = CAM_OBJ.ease || 'sine'; // luật #2: inOutSine mặc định

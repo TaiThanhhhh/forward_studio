@@ -68,9 +68,6 @@ def engine_files(job):
                 for f in fs if f.endswith((".py", ".js", ".ts", ".tsx", ".json"))]
     main = [os.path.join(THREE_DIR, "index.html"), os.path.join(THREE_DIR, "main.js")]
     out = js_source.closure(main + [os.path.join(THREE_DIR, "scenes", f"{s}.js") for s in scenes])
-    pt = job.get("pathtrace_module")
-    if pt and os.path.isfile(os.path.join(ROOT, pt)):
-        out.append(os.path.join(ROOT, pt))
     return out
 
 

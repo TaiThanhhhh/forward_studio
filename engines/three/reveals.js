@@ -1,4 +1,4 @@
-// PHẦN E5 — Nhìn xuyên & đi vào bên trong NGAY TẠI CHỖ (cờ in_place_reveals / film_look), lời đọc không cắt:
+// PHẦN E5 — Nhìn xuyên & đi vào bên trong NGAY TẠI CHỖ (cờ in_place_reveals), lời đọc không cắt:
 //   xray_reveal — vỏ/da của vật đang trong khung mờ dần theo vùng tròn quanh `focus` (viền Fresnel giữ dáng), bên trong
 //                 (B5 body / B4 parts_inside / prop `inside`) hiện ra đúng chỗ, rồi máy đẩy vào;
 //   cut_reveal  — mặt phẳng cắt chạy (kèm dao/kéo/kính lúp), mép cắt có độ dày, mặt trong phủ chất liệu sống E2;

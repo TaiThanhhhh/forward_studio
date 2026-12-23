@@ -1,6 +1,6 @@
 // GENERAL data-driven code scene — works for ANY new idea, no JavaScript needed.
 // Storyboard: "code": {"scene": "stage", "params": {set, props[], fx[], camera[]?, kicks[], cues[], flash[], dof, frame}}
-// decals[] (E2, needs living_materials/film_look): {kind dirt|burn|wet|cut|inflammation, of, center?, at|u0, end_at|u1,
+// decals[] (E2, needs living_materials): {kind dirt|burn|wet|cut|inflammation, of, center?, at|u0, end_at|u1,
 //          spread_from, spread_to (× prop size), organ?, dir?, ease?} — a stain/burn/cut that spreads on the prop over time.
 // Units: metres, y up, +z toward the camera. A character card is 2.25 m × s tall; a 3D mannequin is ~1.7 m × s tall.
 // set:     "black" (empty black stage, default) | "lab" (dark lab bench, top at 0.92 m; prop y is measured from the top)
@@ -251,7 +251,7 @@ export function build(ctx, params) {
   // Bảng `type` → hàm dựng prop, rồi dựng mọi prop của shot (stage/actors.js)
   const { items } = buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, fOf, realF });
   const byIdItem = Object.fromEntries(items.map((it) => [it.id, it]));
-  // PHẦN E2: decal lan dần (bẩn/bỏng/ướt/cắt/viêm) — chỉ khi job có khối chất liệu sống (cờ living_materials/film_look)
+  // PHẦN E2: decal lan dần (bẩn/bỏng/ướt/cắt/viêm) — chỉ khi job có khối chất liệu sống (cờ living_materials)
   const DECALS = Array.isArray(P.decals) && P.decals.length && ctx.job && ctx.job.materials3d_living
     ? attachDecals(ctx, P.decals, byIdItem, { fOf, NS, ease: (n) => MO.M && MO.M[n] }) : null;
   // E5: nhìn xuyên / cắt mở / zoom micro ngay tại chỗ — chỉ khi job có bảng reveals_cfg (adapter nhúng khi shot dùng reveals[])

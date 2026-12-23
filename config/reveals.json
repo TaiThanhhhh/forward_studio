@@ -1,5 +1,5 @@
 {
-  "_doc": "PHẦN E5 — mặc định cho reveals[] trong stage (cờ in_place_reveals / film_look). xray_reveal: vùng tròn quanh focus mờ dần (alpha tối thiểu + viền Fresnel), bên trong hiện ra rồi máy đẩy vào. cut_reveal: mặt phẳng cắt chạy, mép cắt dày, mặt trong phủ chất liệu sống E2. micro_zoom: xem config/micro_kits.json. tools: dụng cụ cắt dựng từ khối hình học (đơn vị mét, trục y = dọc lưỡi).",
+  "_doc": "PHẦN E5 — mặc định cho reveals[] trong stage (cờ in_place_reveals). xray_reveal: vùng tròn quanh focus mờ dần (alpha tối thiểu + viền Fresnel), bên trong hiện ra rồi máy đẩy vào. cut_reveal: mặt phẳng cắt chạy, mép cắt dày, mặt trong phủ chất liệu sống E2. micro_zoom: xem config/micro_kits.json. tools: dụng cụ cắt dựng từ khối hình học (đơn vị mét, trục y = dọc lưỡi).",
   "xray_reveal": {"u": [0.15, 0.7], "radius_k": 0.6, "soft_k": 0.35, "min_alpha": 0.06, "rim_color": "#9fe6ff", "push": 0.35, "fade_share": 0.55},
   "cut_reveal": {"u": [0.15, 0.75], "depth": 0.5, "edge_w": 0.012, "edge_color": "#f3d2c0", "interior": "organ_wet", "interior_color": "#b8434e", "tool": "knife"},
   "micro_zoom": {"u": [0.1, 0.95], "kit": "skin_to_bacteria", "approach_share": 0.22, "d_start": 0.8, "fov": 40, "bar_frac": 0.16},

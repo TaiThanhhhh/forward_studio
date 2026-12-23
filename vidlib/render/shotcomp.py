@@ -116,7 +116,7 @@ def _cite_id(comp, s):
 
 
 def _look_id(comp, s):
-    return [comp.grade and [grade_lut.cfg(), bool(comp.sb.get("film_day_look")), s.seg.get("segment_look")],
+    return [comp.grade and grade_lut.cfg(),
             shotstore.cfg().get("clip_args"), encode.RGB_TO_YUV, W, H, FPS, FORMAT, lang.language()]
 
 

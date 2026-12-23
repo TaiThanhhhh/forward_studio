@@ -1,6 +1,6 @@
 """Vòng 2 tuần 27 — chế độ phim ngắn (`story_film`): làm êm và liền mạch mọi storyboard ở tầng công cụ.
 
-Chạy trong `storyboard.normalize()` SAU beat_director / film_pacing khi cờ `story_film` bật. Mỗi sửa đổi ghi vào
+Chạy trong `storyboard.normalize()` SAU beat_director khi cờ `story_film` bật. Mỗi sửa đổi ghi vào
 `sb["_story_film_notes"]` để chủ kênh thấy công cụ đã đổi gì. Sửa đúng các gốc rễ reviewer bắt (17/12/2026):
 
 - Chuyển cảnh: chỉ `cut` / `match` / `fade` (hoà tan ngắn). whip/flash/glitch/iris/tape_stop → cut; zoom_through → fade.

@@ -16,18 +16,17 @@ from vidlib.render import budget
 
 
 def _job():
-    return {"width": 1080, "height": 1920, "shutter_blur": True, "motion_blur_subframes": 6, "sim_fx": True,
-            "sim_kinds": {"pour": {}}, "pathtrace": True, "pathtrace_module": "x.js",
-            "params": {"pathtrace": True, "pathtrace_shot": True, "sim_fx": True, "props": []}}
+    return {"width": 1080, "height": 1920, "sim_fx": True, "sim_kinds": {"pour": {}},
+            "params": {"sim_fx": True, "props": []}}
 
 
 class TestBudget(unittest.TestCase):
     def test_degrades_in_fixed_order_one_step_per_overrun(self):
         b = budget.Budget(max_sec_per_video_sec=10)
         self.assertIsNone(b.observe("C01", 20, 3))           # 6.7 s/giây ≤ trần
-        got = [b.observe(f"C0{i}", 60, 3) for i in range(2, 7)]
-        self.assertEqual(got[:4], ["pathtrace_off", "blur_3", "sim_reuse_bake", "shadow_512"])
-        self.assertIsNone(got[4])                               # hết bậc để hạ
+        got = [b.observe(f"C0{i}", 60, 3) for i in range(2, 5)]
+        self.assertEqual(got[:2], ["sim_reuse_bake", "shadow_512"])
+        self.assertIsNone(got[2])                               # hết bậc để hạ
         self.assertEqual(b.applied, list(budget.STEPS))
 
     def test_apply_changes_job_only_for_applied_steps(self):
@@ -36,15 +35,10 @@ class TestBudget(unittest.TestCase):
         self.assertEqual(b.apply(j), [])
         self.assertEqual(j, _job())
         b.observe("C01", 100, 3)
-        b.observe("C02", 100, 3)
         j = _job()
-        self.assertEqual(b.apply(j), ["pathtrace", "motion_blur_subframes"])
-        self.assertNotIn("pathtrace", j)
-        self.assertNotIn("pathtrace_shot", j["params"])
-        self.assertEqual(j["motion_blur_subframes"], 3)
+        self.assertEqual(b.apply(j), ["sim_reuse_bake"])
         self.assertNotIn("shadow_res", j)
-        b.observe("C03", 100, 3)
-        b.observe("C04", 100, 3)
+        b.observe("C02", 100, 3)
         j = _job()
         b.apply(j)
         self.assertTrue(j["sim_reuse_bake"])
@@ -56,7 +50,7 @@ class TestBudget(unittest.TestCase):
         b.observe("C02", 100, 3)
         txt = "\n".join(b.log_lines())
         self.assertIn("đã tự hạ 1 bậc", txt)
-        self.assertIn("tắt path tracer", txt)
+        self.assertIn("dùng lại mô phỏng", txt)
         self.assertIn("sau C02", txt)
 
     def test_budget_off_by_default_and_production_json(self):
@@ -66,11 +60,11 @@ class TestBudget(unittest.TestCase):
         self.assertTrue(budget.enabled({"preview_first": True}, ms))
         tmp = tempfile.mkdtemp()
         try:
-            budget.write_production(tmp, "render_budget", {"degradations": ["blur_3"]})
+            budget.write_production(tmp, "render_budget", {"degradations": ["shadow_512"]})
             budget.write_production(tmp, "preview", {"ok": True})
             with open(os.path.join(tmp, "production.json"), encoding="utf-8") as fh:
                 data = json.load(fh)
-            self.assertEqual(data["render_budget"]["degradations"], ["blur_3"])
+            self.assertEqual(data["render_budget"]["degradations"], ["shadow_512"])
             self.assertTrue(data["preview"]["ok"])
         finally:
             shutil.rmtree(tmp)
@@ -88,7 +82,7 @@ class TestPreview(unittest.TestCase):
     def test_draft_job_strips_heavy_features(self):
         j = preview_gate.make_draft_job(_job(), (540, 960))
         self.assertEqual((j["width"], j["height"]), (540, 960))
-        for k in ("shutter_blur", "sim_kinds", "sim_fx", "pathtrace", "pathtrace_module", "motion_blur_subframes"):
+        for k in ("sim_kinds", "sim_fx"):
             self.assertNotIn(k, j)
         self.assertNotIn("animatic", j)            # vật liệu thật: animatic phẳng xoá mất lỗi cửa sổ
         self.assertTrue(j["preview_draft"])

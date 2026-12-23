@@ -3,7 +3,6 @@
 - ong 6 chân không còn làm vỡ trang (creatures.js: pha gait chia theo i % n — dáng kiềng ba chân);
 - body + inside_view: máy không còn macro_slide trên đỉnh vỏ thân (beat_director + stage.js nhắm tâm cơ quan);
 - direct_beats idempotent; cờ D/E chỉ vào params khi BẬT (job_hash không đổi khi tắt);
-- normalize() gắn segment_look khi film_look bật; HDRI cục bộ chỉ khi film_look + segment film_day + có file;
 - pill chương vẽ ở bước ghép cuối cho shot 3D (không vẽ lại trên shot html), phụ đề nhận sb (punch_center);
 - tiếng theo động tác (D6) vào bảng cue với trần 3/s tính cả cue sẵn có, tiếng lặp nhỏ hơn, duck dưới lời đọc;
 - rig 2D đọc vai từ config/cast_roles.json (không bảng cứng) + cử chỉ D5 từ config/gestures.json.
@@ -119,48 +118,11 @@ class TestFlagPlumbing(unittest.TestCase):
     def test_pass_flags_only_when_on(self):
         from vidlib.render import codeshot
 
-        self.assertIn("film_look", codeshot.PASS_FLAGS)
+        self.assertIn("sim_fx", codeshot.PASS_FLAGS)
         self.assertIn("motion_director", codeshot.PASS_FLAGS)
         src = _read("vidlib", "render", "codeshot.py")
         self.assertIn("for fl in PASS_FLAGS:", src)
         self.assertIn("if v:\n            params[fl] = True", src)
-
-    def test_normalize_assigns_segment_looks_only_when_film_look_on(self):
-        from vidlib.plan import storyboard as sbm
-
-        def raw(flag):
-            return {
-                "topic": "soap", "style": "cinema3d-night", **({"film_look": True} if flag else {}),
-                "shots": [
-                    {"id": "C01", "beat": "hook", "vo": "Why does soap still clean?", "mode": "code",
-                     "code": {"engine": "three", "scene": "stage", "params": {"props": []}}},
-                    {"id": "C02", "beat": "twist", "vo": "Inside, micelles grab the oil.", "mode": "code",
-                     "code": {"engine": "three", "scene": "stage", "params": {"inside_view": True, "props": []}}},
-                ],
-            }
-
-        off = sbm.normalize(raw(False))
-        self.assertNotIn("segment_look", off["shots"][0])
-        on = sbm.normalize(raw(True))
-        self.assertEqual([s["segment_look"] for s in on["shots"]], ["film_day", "night_stage"])
-        self.assertEqual(on["shots"][1]["transition_in"], "zoom_through")
-
-    def test_local_hdri_only_with_film_look_film_day_and_file(self):
-        from engines import adapter
-
-        self.assertIsNone(adapter._local_hdri({"segment_look": "film_day"}))
-        self.assertIsNone(adapter._local_hdri({"film_look": True, "segment_look": "night_stage"}))
-        with mock.patch.object(adapter.os.path, "isdir", return_value=True), \
-                mock.patch.object(adapter.os, "listdir", return_value=["b_room.hdr", "a_studio.hdr", "x.exr"]):
-            got = adapter._local_hdri({"film_look": True, "segment_look": "film_day"})
-            self.assertEqual(got, "/assets/lib/3d/polyhaven/hdri/a_studio.hdr")
-            got = adapter._local_hdri({"film_look": True, "segment_look": "film_day", "hdri": "b_room"})
-            self.assertEqual(got, "/assets/lib/3d/polyhaven/hdri/b_room.hdr")
-
-    def test_film_day_is_segment_only_not_auto_picked(self):
-        from vidlib.plan import styles
-
-        self.assertFalse(styles.auto_ok("film-day"))
 
 
 class TestChapterPillCompose(unittest.TestCase):

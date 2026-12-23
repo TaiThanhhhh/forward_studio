@@ -1,6 +1,6 @@
 """PHẦN F2 (cờ `preview_first`) — xem nháp trước, render đủ sau.
 
-Render bản nháp nhỏ (540×960, vật liệu thật, không motion blur / mô phỏng / path tracer, mỗi 2 frame lấy 1)
+Render bản nháp nhỏ (540×960, vật liệu thật, không mô phỏng, mỗi 2 frame lấy 1)
 cho mọi shot code → ghép work/preview/preview.mp4 → chạy QA hình: frame_fill + hook_frame_fill, shot_match, static_share,
 dead_air, verb_motion, beat_coverage. Có ĐỎ → dừng, in rõ shot lỗi; chỉ render đủ khi hết ĐỎ hoặc chủ kênh `--force`.
 Khi chưa có giọng đọc, mốc từ (`at: {word}`) được căn tạm bằng cách rải đều các từ của câu đọc trên thời lượng shot.
@@ -15,9 +15,8 @@ import time
 from ..core.common import ROOT
 
 FPS = 30
-_HEAVY_JOB_KEYS = ("shutter_blur", "motion_blur_subframes", "sim_kinds", "sim_fx", "sim_reuse_bake", "pathtrace",
-                   "pathtrace_module", "pathtrace_denoise", "pathtrace_tiles")
-_HEAVY_PARAM_KEYS = ("shutter_blur", "sim_fx", "pathtrace", "pathtrace_shot")
+_HEAVY_JOB_KEYS = ("sim_kinds", "sim_fx", "sim_reuse_bake")
+_HEAVY_PARAM_KEYS = ("sim_fx",)
 
 
 def _ms():
@@ -42,12 +41,12 @@ def draft_marks(shot, dur):
 
 
 def make_draft_job(job, size=(540, 960)):
-    """Job đầy đủ → job nháp: cỡ nhỏ, vật liệu thật, bỏ nhoè/mô phỏng/path tracer. Trả bản sao."""
+    """Job đầy đủ → job nháp: cỡ nhỏ, vật liệu thật, bỏ mô phỏng. Trả bản sao."""
     j = copy.deepcopy(job)
     j["width"], j["height"] = int(size[0]), int(size[1])
     # Không bật JOB.animatic: vật liệu phẳng Lambert xoá mất đúng lỗi cần bắt (cửa sổ phát sáng, cơ quan xray trong suốt —
     # đã thử ở KIỂM F). Bản nháp giữ vật liệu thật; rẻ nhờ cỡ 540×960 (270×480 làm vạch mảnh răng cưa),
-    # bỏ nhoè/mô phỏng/path tracer và mỗi 2 frame lấy 1.
+    # bỏ mô phỏng và mỗi 2 frame lấy 1.
     j["preview_draft"] = True
     for k in _HEAVY_JOB_KEYS:
         j.pop(k, None)

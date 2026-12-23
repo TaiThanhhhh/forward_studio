@@ -15,7 +15,7 @@ GD = os.path.join(ROOT, "tests", "fixtures", "golden")
 
 class TestGoldenFixtures(unittest.TestCase):
     def test_four_storyboards_valid(self):
-        self.assertEqual(golden.CASES, ("side_stitch", "honeybees", "hex_pencil_part_c", "soap_film_part_e"))
+        self.assertEqual(golden.CASES, ("side_stitch", "honeybees", "hex_pencil_part_c"))
         for name in golden.CASES:
             csb = storyboard.normalize(copy.deepcopy(golden.load_case(name)))
             errs, _w = storyboard.validate(csb)

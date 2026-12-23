@@ -15,7 +15,7 @@ from ..core.common import ROOT
 
 GOLDEN_DIR = os.path.join(ROOT, "tests", "fixtures", "golden")
 BASELINES = os.path.join(GOLDEN_DIR, "baselines.json")
-CASES = ("side_stitch", "honeybees", "hex_pencil_part_c", "soap_film_part_e")
+CASES = ("side_stitch", "honeybees", "hex_pencil_part_c")
 TOLERANCE = {
     "void_ratio": 0.06, "hero_area": 0.06, "static_share": 0.06, "dead_air_share": 0.05, "bg_luma_median": 12.0,
     "hero_bg_contrast": 12.0, "shot_match_score": 0.10, "hook_ssim_min": 0.80,

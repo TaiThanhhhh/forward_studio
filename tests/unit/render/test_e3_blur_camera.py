@@ -157,7 +157,7 @@ for (const mv of {json.dumps(list(NEW_MOVES))}) {{
     rig: spec.mode === 'rig' ? rig : null, centerAt: (f) => [f * 0.01, 0.5, 0], tb: new THREE.Box3(), fallback: T.fallback }};
   const out = CM.buildKeys(spec, E);
   res[mv] = {{ keys: out.keys, blur: CM.blurWindow(spec, out.keys), hh: !!CM.handheldSpec(T, spec, {{}}),
-    lens: CM.lensFor(spec, false), film: CM.lensFor(spec, true), ap: spec.aperture ?? null }};
+    lens: CM.lensFor(spec), ap: spec.aperture ?? null }};
 }}
 const hh = CM.handheldSpec(T, CM.moveSpec(T, 'push_in'), {{ handheld: true, seed: 3 }});
 const o1 = CM.handheldOffset(40, hh, 30, [], 2), o2 = CM.handheldOffset(40, hh, 30, [], 2), o3 = CM.handheldOffset(40, hh, 30, [38], 2);
@@ -181,9 +181,9 @@ console.log(JSON.stringify(res));
             for k in ks:
                 self.assertEqual(len(k["pos"]), 3)
                 self.assertTrue(all(isinstance(v, (int, float)) for v in k["pos"] + k["look"]), mv)
-            # lens film_day: cận cảnh 50–100 mm; pov là cú máy chủ quan góc rộng hơn (35 mm, thấy tay tiền cảnh)
-            self.assertGreaterEqual(out[mv]["film"], 35 if mv == "pov" else 50, mv)
-            self.assertLessEqual(out[mv]["film"], 100, mv)
+            # lens: cận cảnh 50–100 mm; pov là cú máy chủ quan góc rộng hơn (35 mm, thấy tay tiền cảnh)
+            self.assertGreaterEqual(out[mv]["lens"], 35 if mv == "pov" else 50, mv)
+            self.assertLessEqual(out[mv]["lens"], 100, mv)
         pov = out["pov"]["keys"][0]
         self.assertAlmostEqual(pov["pos"][1], 1.62, delta=0.05)   # máy ở tầm mắt nhân vật
         self.assertGreater(pov["pos"][2], 0)                      # ra trước mặt, không nằm trong đầu
@@ -223,15 +223,13 @@ class TestStageAndJobWiring(unittest.TestCase):
         self.assertIn("CM.applyHandheld(", st)
         self.assertNotIn("('push_in', 'pull_out'", _read("engines", "adapter.py"))
 
-    def test_job_embeds_camera_table_and_blur_only_when_used(self):
+    def test_job_embeds_camera_table_only_when_used(self):
         tmp = os.path.join(ROOT, "projects", "_tmp_e3_job")
         try:
             eng = adapter.ThreeEngine()
             jobs = {}
             cases = {"plain": {"props": [{"id": "a", "type": "box"}]},
-                     "cam": {"props": [{"id": "a", "type": "box"}], "camera": {"move": "crash_zoom", "of": "a"}},
-                     "blur": {"props": [{"id": "a", "type": "box"}], "shutter_blur": True},
-                     "film": {"props": [{"id": "a", "type": "box"}], "film_look": True}}
+                     "cam": {"props": [{"id": "a", "type": "box"}], "camera": {"move": "crash_zoom", "of": "a"}}}
             for tag, prm in cases.items():
                 work = os.path.join(tmp, tag)
                 os.makedirs(work, exist_ok=True)
@@ -240,12 +238,7 @@ class TestStageAndJobWiring(unittest.TestCase):
                 with open(os.path.join(work, "job.json"), encoding="utf-8") as fh:
                     jobs[tag] = json.load(fh)
             self.assertNotIn("camera_moves", jobs["plain"])
-            self.assertNotIn("shutter_blur", jobs["plain"])
             self.assertIn("crash_zoom", jobs["cam"]["camera_moves"]["moves"])
-            self.assertTrue(jobs["blur"]["shutter_blur"])
-            self.assertEqual(jobs["blur"]["motion_blur_subframes"], 6)
-            self.assertIn("max_sec_per_video_sec", jobs["blur"]["render_budget"])
-            self.assertTrue(jobs["film"]["shutter_blur"])                 # film_look kéo theo nhoè
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -258,15 +251,13 @@ class TestStageAndJobWiring(unittest.TestCase):
 
 
 class TestShutterBlurWiring(unittest.TestCase):
-    def test_main_js_blurs_only_fast_frames_with_budget(self):
+    def test_main_js_blurs_only_marked_frames_with_time_cap(self):
         m = _read("engines", "three", "main.js")
         self.assertIn("window.screenSpeed = (f)", m)
-        self.assertRegex(m, r"speed <= BLUR\.thr")
         self.assertIn("f - 0.25 + (0.5 * (k + 0.5)) / n", m)        # góc trập 180°: khung con đều trong [f−¼, f+¼]
-        self.assertIn("JOB.motion_blur_subframes", m)
         self.assertIn("BLUR.n = 3; BLUR.degraded = true", m)        # vượt trần → 6 → 3
         self.assertIn("window.renderStats", m)
-        self.assertTrue(re.search(r"if \(!BLUR_ON && !st\.blur\) \{ window\.outCanvas = baseOut; return renderOnce\(f, st\); \}", m))
+        self.assertTrue(re.search(r"if \(!st\.blur\) \{ window\.outCanvas = baseOut; return renderOnce\(f, st\); \}", m))
 
     def test_worker_stats_merge(self):
         st = coderender.merge_render_stats([
@@ -280,14 +271,3 @@ class TestShutterBlurWiring(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestFrameFillKeepsFocus(unittest.TestCase):
-    """KIỂM E: frame fill dời máy → mặt phẳng nét dời theo (chỉ khi film_look), để cận tay không nhoè cả khung."""
-
-    def test_focus_follows_frame_fill_only_with_film_look(self):
-        with open(os.path.join(ROOT, "engines", "three", "main.js"), encoding="utf-8") as fh:
-            src = fh.read()
-        self.assertIn("const FILM_LOOK_ON = Boolean(JOB.film_look || (JOB.params && JOB.params.film_look));", src)
-        self.assertIn("if (FILM_LOOK_ON && st.dof && st.dof.focus > 0) st.dof = { ...st.dof, focus: Math.max(0.05, "
-                      "st.dof.focus + (desiredDist - dist)) };", src)
