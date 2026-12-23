@@ -259,7 +259,7 @@ class TestNoForeignSkills(unittest.TestCase):
     def test_only_channel_skill_and_no_agent_dirs_in_vendor(self):
         """Không skill bên ngoài nào tự kích hoạt trong repo: .claude/skills chỉ có skill của kênh và file trỏ sang
         skill dự án đã duyệt (test_k5 giữ danh sách; không mở skill Remotion); vendor/ không có
-        thư mục .claude/.agents/.codex/.cursor (plugin kaz-documentary do người dùng đưa vào từ vòng 6 là ngoại lệ)."""
+        thư mục .claude/.agents/.codex/.cursor."""
         from tests.unit.core.test_k5_hooks_and_skills import EXPECTED_SKILLS  # noqa: PLC0415
         self.assertEqual(sorted(os.listdir(os.path.join(ROOT, ".claude", "skills"))),
                          sorted({"black-lab-toon", *EXPECTED_SKILLS}))
@@ -269,7 +269,6 @@ class TestNoForeignSkills(unittest.TestCase):
             bad += [os.path.join(dp, d) for d in dn if d in (".claude", ".agents", ".codex", ".cursor", ".claude-plugin")]
             if dp.count(os.sep) - ROOT.count(os.sep) > 5:
                 dn[:] = []
-        bad = [b for b in bad if "kaz-documentary" not in b]
         self.assertEqual(bad, [])
         skill = read(".claude", "skills", "black-lab-toon", "SKILL.md")
         for name in ("hyperframes", "lemo-opuscar", "mg-styles"):

@@ -12,10 +12,10 @@
 | `vendor/rapier/rapier.mjs` | Rapier 3D (dimforge) — npm `@dimforge/rapier3d-deterministic-compat@0.21.0` (`dist/rapier.mjs`, WASM nhúng base64; tarball khớp integrity sha512 của npm, không chạy script cài) | 0.21.0, sha256 `9f0c4ea9…` | Apache-2.0 (`vendor/rapier/LICENSE`) |
 | `vendor/claude-animated-shorts/toon.ts` | github.com/mromidev/claude-animated-shorts `templates/bridge/toon.ts` | commit `e3b817b6` (01/11/2026), sha256 `524f6dfa…` | MIT (`vendor/claude-animated-shorts/LICENSE`) |
 | `vendor/claude-animated-shorts/toonbase.js` | sinh từ `toon.ts` bằng `node module.stripTypeScriptTypes` (Node 22.16) | — | MIT (như trên) |
-| `vendor/cartoon-short-kit/` | `cartoon-short-kit.zip` do người dùng cung cấp (+ `SKILL.md` của kit) — tài liệu tham khảo, không chạy trực tiếp | — | của người dùng; phần dựa trên claude-animated-shorts theo MIT |
+| cartoon-short-kit (bản sao đã gỡ; mã port ở `engines/three`, `lib/motion`) | `cartoon-short-kit.zip` do người dùng cung cấp (+ `SKILL.md` của kit) — tài liệu tham khảo, không chạy trực tiếp | — | của người dùng; phần dựa trên claude-animated-shorts theo MIT |
 | `assets/fonts/Anton-Regular.ttf` | Google Fonts (github.com/google/fonts `ofl/anton`) | — | OFL (`OFL-anton.txt`) |
 | `assets/fonts/LuckiestGuy-Regular.ttf` | Google Fonts `apache/luckiestguy` | — | Apache 2.0 (`LICENSE-luckiestguy.txt`) |
-| `vendor/kaz-documentary/` | `kaz-documentary.plugin` (zip) do người dùng cung cấp — tài liệu tham khảo, không chạy trực tiếp | 0.1.0 | của tác giả plugin (Kaz) |
+| kaz-documentary (bản sao đã gỡ) | `kaz-documentary.plugin` (zip) do người dùng cung cấp — tài liệu tham khảo, không chạy trực tiếp | 0.1.0 | của tác giả plugin (Kaz) |
 | `assets/fonts/FreeMonoBold.ttf`, `FreeSerifBold.ttf` | GNU FreeFont (ftp.gnu.org/gnu/freefont, `freefont-ttf-20120503.zip`) | 20120503 | GPL v3+ kèm font exception (`LICENSE-freefont.txt`) |
 | `assets/fonts/Caladea-Bold.ttf` | Caladea, Huerta Tipografia (github.com/huertatipografica/Caladea; bản 1.002 có trong Windows Fonts) | 1.002 | Apache 2.0 (`LICENSE-caladea.txt`) |
 | `assets/fonts/PressStart2P-Regular.ttf` | Press Start 2P — CodeMan38 (Google Fonts `ofl/pressstart2p`) | — | OFL 1.1 (`OFL-pressstart2p.txt`) |

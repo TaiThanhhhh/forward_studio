@@ -266,19 +266,19 @@
     },
     {
       "id": "code:cartoon-short-kit",
-      "path": "vendor/cartoon-short-kit/ → engines/three/main.js, paint.js, lib/motion/motion.js",
+      "path": "engines/three/main.js, paint.js, lib/motion/motion.js",
       "source": "zip người dùng đưa",
       "license": "không rõ",
       "commercial": "decision:cartoon_short_kit_license",
-      "note": "có đoạn gần nguyên văn (AUD-605)"
+      "note": "có đoạn gần nguyên văn (AUD-605); bản sao zip đã gỡ khỏi vendor/"
     },
     {
       "id": "code:kaz-documentary",
-      "path": "vendor/kaz-documentary/ → ý tưởng engines/board/*",
+      "path": "ý tưởng engines/board/*",
       "source": "plugin Kaz 0.1.0",
       "license": "không có license",
       "commercial": "yes",
-      "note": "mã viết lại, rủi ro thấp; bản sao trong git nên bỏ (AUD-606)"
+      "note": "mã viết lại, rủi ro thấp; bản sao đã gỡ khỏi vendor/ (AUD-606)"
     },
     {
       "id": "style:mg-styles-15",

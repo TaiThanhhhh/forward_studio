@@ -66,7 +66,7 @@ studio/
 │                          vendor_fetch.py
 ├── docs/                  ARCHITECTURE (file này), CHANGELOG, PERF, STYLE_AUDIT, CREDITS, BLENDER_MCP, CLEANUP_PLAN
 │                          · archive/ = tài liệu lịch sử không còn bảo trì (chỉ mục: docs/archive/README.md)
-└── vendor/                mã bên thứ ba: three/ (r160), cartoon-short-kit, claude-animated-shorts (+ repo tham khảo
+└── vendor/                mã bên thứ ba: three/ (r160), claude-animated-shorts (+ repo tham khảo
                            chỉ-đọc, dựng lại bằng scripts/vendor_fetch.py)
 ```
 
