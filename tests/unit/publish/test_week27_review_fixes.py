@@ -1,4 +1,4 @@
-"""Lỗi tìm thấy khi review tuần 27/12 (docs/WEEK27_REMAKE_MASTER_PROMPT.md §1.1).
+"""Lỗi tìm thấy khi review tuần 27/12.
 
 R1 — analytics.project_meta không được chết khi dự án chưa có production.json (F3 chỉ ghi khi cờ bật).
 R2 — nơi chốn chỉ bằng dữ liệu (config/locations/presets.json, B8) phải qua được bộ kiểm `stage`.

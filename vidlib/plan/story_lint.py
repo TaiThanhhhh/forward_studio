@@ -1,6 +1,6 @@
 """Vòng 2 tuần 27 (story_film, S2/S3/S7): cổng kịch bản–dàn cảnh chặn TRƯỚC khi render.
 
-Mỗi luật ứng với một ý review của chủ kênh (17/12/2026, docs/WEEK27_ROUND2_STORY_FILM_MASTER_PROMPT.md):
+Mỗi luật ứng với một ý review của chủ kênh (17/12/2026, D-030 trong docs/DECISIONS.md):
 - `takeaway`            (G10) "giải thích xong không đưa giải pháp" → `question_arc.takeaway {shot, text, source}` bắt buộc,
                         nằm sau shot đáp án, nguồn có trong `sources`.
 - `evidence_visual`     (G11) lời nhắc nghiên cứu / tình nguyện viên / bác sĩ / phòng lab mà shot không có người.
