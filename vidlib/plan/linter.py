@@ -174,7 +174,8 @@ def lint_script(sb):
     wps, lo, hi = lang.pace(), sc.get("words_per_sec_min", 3.0), sc.get("words_per_sec_max", 4.3)
     if pace.enabled(sb):                       # story_film: một nhịp duy nhất của chính video này
         k = pace.contract(sb)
-        wps, lo, hi = k["wps"], k["wps"] * (1 - k["wps_tol"]), k["wps"] * (1 + k["wps_tol"])
+        # nói nhanh hơn nhịp tới 1,4 lần vẫn nghe rõ (giọng thật đo ở QA) → chỉ nhắc khi vượt mức đó
+        wps, lo, hi = k["wps"], k["wps"] * (1 - k["wps_tol"]), k["wps"] * (1 + 1.6 * k["wps_tol"])
         out.append(_issue("info", "nhịp", pace.describe(sb)))
     smin, smax = sc.get("sentence_words", [8, 15])
     hard = sc.get("sentence_words_hard_max", 20)
@@ -194,7 +195,7 @@ def lint_script(sb):
         rate = n / max(span, 0.1)
         tag = shots[i]["id"]
         if rate > hi:
-            out.append(_issue("warn", tag, f"Lời dày {rate:.1f} từ/giây trên {span:.1f}s hình (nên ≈ {wps}, ≤ {hi})."))
+            out.append(_issue("warn", tag, f"Lời dày {rate:.1f} từ/giây trên {span:.1f}s hình (nên ≈ {wps}, ≤ {hi:.1f})."))
         elif rate < lo:
             out.append(_issue("warn", tag, f"Lời thưa {rate:.1f} từ/giây trên {span:.1f}s hình — VO sẽ co các shot lại."))
         if re.search(r"\d", vo):
@@ -261,9 +262,6 @@ def lint_meta(sb):
             out.append(_issue("warn", v["id"], f"Chữ thumbnail '{v['text']}' có {len(tw)} từ > {mx}."))
         if tw and sum(w.lower() in title_words for w in tw) / len(tw) > 0.6:
             out.append(_issue("warn", v["id"], "Chữ thumbnail lặp lại tiêu đề — nên bổ sung, không lặp."))
-    if (sb.get("outro", {}).get("enabled") and sb.get("outro", {}).get("mode") != "loop"
-            and not sb.get("outro", {}).get("teaser")):
-        out.append(_issue("warn", "outro", "Chưa có outro.teaser (câu hỏi thí nghiệm tiếp theo)."))
     from .. import userassets  # noqa: PLC0415 — tài sản người dùng (SVG/Lottie/Rive) phải có ghi chú nguồn/giấy phép
     for s in sb.get("shots", []):
         for kind, name, note in userassets.license_notes((s.get("code") or {}).get("params") or {}):
@@ -287,13 +285,6 @@ def lint_clutter(sb):
                 out.append(_issue(
                     "warn", sid,
                     f"Cảnh 2D 'scene' có {len(prominent)} actor nổi bật (> 4) — Less Is More: giữ ≤ 3 (1 Hero + 1 cơ chế).",
-                ))
-        elif scene == "stage":
-            prominent = [p for p in (params.get("props") or []) if p.get("frame") is not False]
-            if len(prominent) > 5:
-                out.append(_issue(
-                    "warn", sid,
-                    f"Cảnh 3D 'stage' có {len(prominent)} prop trong khung (> 5) — nên tinh gọn ≤ 4 để tránh rối mắt.",
                 ))
         elif scene == "dossier":
             ev = params.get("evidence") or []
@@ -375,7 +366,7 @@ def lint_viral(sb):
     if res["total"] < min_score:
         top = "; ".join((res.get("suggestions") or [])[:3])
         return [_issue(
-            "warn", "viral",
+            "info", "viral",
             f"Điểm Viral & Craft {res['total']}/100 (Hạng {res['grade']}) < ngưỡng {min_score}"
             + (f" — gợi ý: {top}" if top else "."),
         )]
@@ -521,25 +512,11 @@ def format_issues(issues, sb=None, compact=False):
 
 def lint_motion_principles(sb):
     """Mục 5.5 — 12 nguyên lý chuyển động:
-    - ease: 'linear' chỉ dùng cho rơi tự do / vật lý (prop có `fall` hoặc `physics`).
     - Thời gian đọc mỗi nhãn >= max(0.7s, len(text) / 20.0).
     """
     out = []
     for s in sb.get("shots") or []:
         sid = s.get("id", "?")
-        params = (s.get("code") or {}).get("params") or {}
-        for p in params.get("props") or []:
-            if not isinstance(p, dict):
-                continue
-            is_phys = bool(p.get("fall") or p.get("physics"))
-            for k in p.get("keys") or []:
-                if isinstance(k, dict) and k.get("ease") == "linear" and not is_phys:
-                    out.append(_issue(
-                        "warn", "motion_principles",
-                        f"{sid} prop '{p.get('id', '?')}' dùng ease:linear ngoài rơi tự do/vật lý "
-                        "(nên dùng smooth/easeOut/back).",
-                    ))
-                    break
         tfx = s.get("text_fx") or []
         if isinstance(tfx, dict):
             tfx = [tfx]

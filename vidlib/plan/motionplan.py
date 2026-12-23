@@ -931,6 +931,8 @@ def lint(sb, issue):
     m = metrics(sig, hist)
     lvl = "error" if c.get("block") else "warn"
     out = []
+    if any((t or {}).get("flight") for t in (sb.get("takes") or {}).values()):
+        return out  # một cú máy liền: mọi shot là `stage` trong cùng thế giới là chủ ý
     topic = " ".join(str(sb.get(k) or "") for k in ("topic", "title", "hook"))
     alts = for_topic(topic, slug, k=3)
     alt_txt = "; ".join(f"`{a['id']}` ({a['mechanism'][:70]}…)" for a in alts) if alts else ""

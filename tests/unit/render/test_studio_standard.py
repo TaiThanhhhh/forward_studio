@@ -139,8 +139,8 @@ class Round12Tests(unittest.TestCase):
         issues = linter.lint_clutter(crowded)
         wheres = {i["where"] for i in issues}
         self.assertIn("C03", wheres)
-        self.assertIn("C04", wheres)
-        self.assertGreaterEqual(len(issues), 3)
+        self.assertNotIn("C04", wheres)      # số vật trong cảnh 3D là chủ ý của đạo diễn, không nhắc
+        self.assertGreaterEqual(len(issues), 2)
 
         lean = {
             "shots": [

@@ -609,7 +609,7 @@ def _engine_catalog():
 
 MINIMAL_TAKE = (
     "**LOOK `minimal-studio` (channel default) — ONE DETAILED MODEL WORLD, ONE CONTINUOUS CAMERA.** This replaces any "
-    "rule above about night places, `place`/`foreground` or cutting between shots. Put the world in `takes.T1` "
+    "rule above about night places or cutting between shots. Put the world in `takes.T1` "
     "(`props`, `flight`, `halo_of`, `floor`) and give every shot `params: {\"take\": \"T1\"}`. The camera glides from "
     "idea to idea with `flight` keys `{shot, u, look|of+index, dist, elev, azim, subject}`: arrive near u 0.4, drift, "
     "travel in the next shot's first third; mix close, wide and top views; finish on the opening frame. Replay events "
@@ -629,7 +629,7 @@ def cinema_help(compact=False):
         return (
             "**MEASURED CINEMA (`cinema3d-night`):** ONE world + ONE camera journey (`takes.T1` + shot `take: \"T1\"`). "
             f"Sets: `{sets_str}`. Species: `{species_str}`. Roles: `{roles_str}`. "
-            "3 layers (`place` + `foreground`, never empty void); data in light (`lightlabel`, `ruler`, `vector`, `band`); "
+            "Data in light (`lightlabel`, `ruler`, `vector`, `band`); "
             "1 inside-view before 40% (`frame.dive`/`explode`/`cutaway`); physics `fall` + `time` clock; "
             "truth glass (`truth: myth|disputed`)."
         )
@@ -642,12 +642,9 @@ def cinema_help(compact=False):
         "and give each 3D shot `\"code\": {{\"engine\": \"three\", \"scene\": \"stage\", \"params\": "
         "{{\"take\": \"T1\"}}}}`. "
         "Keys may say `{{\"shot\": \"C03\", \"u\": 0.4}}` (u inside that shot, synced to the voice). Shots render "
-        f"separately but join frame-exact. Real places at night: `set: {sets_str}` (never `black`).\n"
+        f"separately but join frame-exact. Real places at night: `set: {sets_str}`.\n"
         f"- Cast & roles (match the VO): species `{species_str}`; "
         f"human `role` values: `{roles_str}` (optional `era` e.g. `1901`).\n"
-        "- Real places at night (3 layers): every 3D shot names `place` (night setting behind hero, e.g. tabletop "
-        "with lit window, apartment_night, rain_street) and `foreground` (blurred edge framing prop); never float a "
-        "subject on an empty black void.\n"
         "- Story camera: camera keys `{{u, pos, look}}` | `{{u, follow: id, offset, look_offset}}` | "
         "`{{u, orbit: {{of, r, az, el}}}}` | `{{u, pos, look_at: id}}`; move only for a reason (follow the subject, fall "
         "with it, crane to reveal, pass a door exactly when the idea changes). Hook: something moves TOWARD the lens in "

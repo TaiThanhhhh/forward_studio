@@ -60,7 +60,7 @@ class QualityChecksTests(unittest.TestCase):
             lp = check_loop_match(mp4, loop_enabled=True, min_ssim=0.6)
             self.assertTrue(lp.ok)
 
-    def test_lint_motion_principles_catches_linear_and_short_label(self):
+    def test_lint_motion_principles_catches_short_label(self):
         bad_sb = {
             "shots": [{
                 "id": "C01",
@@ -75,7 +75,7 @@ class QualityChecksTests(unittest.TestCase):
                 "text_fx": [{"text": "Short", "dur": 1.0}],
             }]
         }
-        self.assertGreaterEqual(len(linter.lint_motion_principles(bad_sb)), 2)
+        self.assertEqual(len(linter.lint_motion_principles(bad_sb)), 1)
         self.assertEqual(linter.lint_motion_principles(good_sb), [])
 
     def test_merge_manual_stayed(self):

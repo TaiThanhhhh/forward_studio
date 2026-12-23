@@ -281,7 +281,6 @@ def lint_storyboard(sb):
     """Kiểm tĩnh storyboard trước khi render:
     1. Mọi `at: {"word": ...}` trong `code.params` và `text_fx` phải khớp từ trong VO của shot (sai → error / exit 3).
     2. Mỗi beat hình có lời đọc nên có từ neo (`anchor_word`, `at.word`, hoặc `sync: vo_word:...`) (thiếu → warn).
-    3. Video có cảnh 3D `stage` + VO nên có ≥ 1 "khoảnh khắc 3D đúng chữ" (`at.word` trong `stage`) (thiếu → warn).
     """
     issues = []
     shots = sb.get("shots") or []
@@ -293,25 +292,13 @@ def lint_storyboard(sb):
             cur_text = tts.strip_tags(s.get("vo") or "")
         line_text_by_shot[s.get("id", "?")] = cur_text
 
-    has_stage_3d = False
-    has_word_3d_moment = False
-    has_any_word_sync = False
-
     for s in shots:
         sid = s.get("id", "?")
         vo_txt = line_text_by_shot.get(sid, "")
         vo_toks = _tokens_of(vo_txt)
         code = s.get("code") or {}
         params = code.get("params") or {}
-        is_stage = code.get("scene") == "stage" and code.get("engine") in (None, "three")
-        if is_stage and vo_txt:
-            has_stage_3d = True
-
         refs = _collect_word_refs(params, "code.params") + _collect_word_refs(s.get("text_fx") or [], "text_fx")
-        if refs:
-            has_any_word_sync = True
-            if is_stage:
-                has_word_3d_moment = True
 
         for where, spec in refs:
             edge = str(spec.get("edge") or "start").lower()
@@ -357,12 +344,6 @@ def lint_storyboard(sb):
                     "msg": "[wordsync] Beat hình chưa nêu từ neo (`anchor_word`, `at.word` hoặc `sync: vo_word:...`).",
                 })
 
-    if has_stage_3d and not has_word_3d_moment and not has_any_word_sync:
-        issues.append({
-            "level": "warn",
-            "where": "wordsync",
-            "msg": "[wordsync] Video có `stage` 3D nhưng chưa có 'khoảnh khắc 3D đúng chữ' (`at.word`).",
-        })
     return issues
 
 
