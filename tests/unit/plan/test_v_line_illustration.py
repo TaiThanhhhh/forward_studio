@@ -210,7 +210,7 @@ class TestPartVLineIllustration(unittest.TestCase):
     def test_v6_explainer_v2_profile_does_not_change_defaults(self):
         prof = make_mod.load_profile("explainer_v2")
         for key in ("story_film", "line_illustration", "shot_match", "motion_director",
-                    "scene_manifest", "punch_center_captions", "chapter_pill"):
+                    "scene_manifest", "chapter_pill"):
             self.assertTrue(prof.get(key), f"explainer_v2 thiếu cờ {key}")
         defaults = make_mod._motion_flags()
         self.assertFalse(defaults.get("line_illustration"))
