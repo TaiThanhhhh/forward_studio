@@ -425,3 +425,14 @@ Chủ kênh chọn sau khi xem hai video mẫu: giữ look, thêm chi tiết, m�
 4. **Tua lại thay vì cắt:** đồng hồ mô phỏng `traffic_ring.sim` chạy tới/lui; bớt xe bằng `fewer`.
 5. **Brief** tự thêm khối "ONE CONTINUOUS CAMERA" khi look là `minimal-studio`; chi tiết ở `prompts/reference/three_stage.md`.
 6. **Gỡ `detail-dark`/`detail-bright`:** style, đèn, tường `greeble`, cờ `detail_set`, bộ kiểm T8, phụ đề `detail_pop`, script nâng cấp tuần 27. Giữ `detail_scenes`, `line_illustration`, `speed_lines` vì engine html/3D khác còn dùng. **Hệ quả:** 7 video tuần 27 không dựng lại được từ nhánh này; file `final.mp4` vẫn còn, cần sửa thì mở commit `4e7aeac`.
+
+## D-040 · Dọn code và rule thừa (2026-12-24)
+Chủ kênh duyệt danh sách 1–21 rồi yêu cầu làm trọn. Mỗi mục một commit để dễ lấy lại.
+
+- **Đã gỡ:** engine `remotion`, `manim`, `board` (kèm style riêng và format `evidence_board_doc`); nhóm cờ `film_look`,
+  `film_day_look`, `film_pacing`, `pathtrace`, `shutter_blur`; beat `geo_map`, `sound_space`, `transition_plus`; công cụ
+  `assets ingest` và tạo model trả tiền; script, tài liệu, hàm không còn ai gọi; các cảnh báo chỏi với look mới.
+- **Căn cứ:** quét 52 dự án trên máy, không storyboard thật nào bật các phần này. Dự án `_smoke-*`, `bench-*`, `cmp-*` có shot
+  `remotion`/`board`/`manim` không dựng lại được nữa; muốn dựng thì quay về commit `6a91ae6`.
+- **Giữ lại:** `styles/archive` (24 dự án cũ còn trỏ tới), theme mùa lễ, tìm chủ đề niche, model 3D đã tải kèm giấy phép.
+- Storyboard cũ còn trường `assembly`, `beat_recipe`, `board` vẫn hợp lệ; các trường đó bị bỏ qua.

@@ -49,7 +49,7 @@ Thay vì ghép nối thủ công nhiều phần mềm dựng phim, toàn bộ qu
 | **Engine dựng hình** | **2 engine** dùng chung adapter, thêm Google Flow khi bật tay | `three.js` · `html` (Canvas 2D) · `Google Flow` (trộn được trong cùng 1 video) |
 | **Kho cơ chế chuyển động** | **175 cơ chế** (`config/metaphors.json`) | Chống lặp khung xương giữa các video (`vidlib/motionplan.py`) |
 | **Bối cảnh & Sinh vật 3D** | **8 bối cảnh** · **22 loài 3D** · **400+ glTF** | `stadium`, `track`, `diorama`, `meadow`, `street`, `tabletop`, `lab`, `black` + vật lý Rapier |
-| **Look 2D & Nhân vật 2D** | **22 look** · **15 beat** · **189+ icon** · **16 loài rig2d** | Hỗ trợ chiều sâu `z`/DOF, camera dolly, motion verbs và tài sản SVG/Lottie/Rive |
+| **Look 2D & Nhân vật 2D** | **22 look** · **24 beat** · **189+ icon** · **16 loài rig2d** | Hỗ trợ chiều sâu `z`/DOF, camera dolly, motion verbs và tài sản SVG/Lottie/Rive |
 | **Auto-Captions CapCut** | **4 preset + tắt** | `capcut_pop` · `capcut_pill` · `capcut_box` · `vox_highlight` (khớp từng từ ElevenLabs) |
 | **Tốc độ render GPU** | **~0.06 – 0.12 giây/frame** | Playwright Headless Edge/Chromium · 2 worker GPU · hỗ trợ **RESUME** theo hash |
 | **Kiểm định chất lượng** | **314 unit tests · 0 lỗi Ruff** | Cổng QA Đỏ/Vàng/Xanh: BT.709, `-14 LUFS`, True Peak `≤ -1 dBTP`, freeze/black, OCR, motion gate |
@@ -65,7 +65,7 @@ flowchart LR
     C --> D["Tổng hợp giọng đọc\nElevenLabs v3 + Mốc từng từ"]
     D --> E["Đồng bộ Timeline\nAuto-Timing · Punch-in · SFX"]
     E --> F1["Engine Three.js\n3D · Physics · Diorama"]
-    E --> F2["Engine HTML 2D\n22 Look · 15 Beat · Rig2D"]
+    E --> F2["Engine HTML 2D\n22 Look · 24 Beat · Rig2D"]
     E --> F3["Google Flow (bật tay)\nAI Clip"]
     F1 & F2 & F3 --> G["Composite & Render\nTransition dip · text_fx · Auto-Captions CapCut"]
     G --> H["Master Audio\nGated RMS · Ducking · -14 LUFS"]
@@ -79,7 +79,7 @@ flowchart LR
 
 ### 1. Đa Engine Hybrid 2D ↔ 3D liền mạch
 - **Engine `three.js` (`engines/three/`)**: 11 chất liệu 3D (`toon`, `clay`, `plastic`, `glass`, `chrome`, `lowpoly`, `paper`, `holo`, `xray`, `retro90`, `psx`), mô phỏng vật lý cứng **Rapier**, 22 loài sinh vật/người 3D vẽ mặt trên texture, 8 bối cảnh thu nhỏ kiểu **3D Style Atlas** (`stadium`, `track`, `diorama`, `meadow`, `street`, `tabletop`, `lab`, `black`), camera 3/4 tự động bám chủ thể (`frame.follow`) và lớp `overlay2d` gắn pin đánh số (`pin: 1, 2, 3`).
-- **Engine `html` (`engines/html/`)**: 22 ngôn ngữ đồ họa trên nền tối (bao gồm **Vox Editorial Dark-Mode** với bút dạ quang vàng quẹt theo từ khóa và **Cartoon Story Dark-Mode** viền đen sắc nét), 15 beat động theo dữ liệu (`timeline`, `split`, `meter`, `units`, `compare:race`, `process:domino`, `fact:flip`, `scene` tự do có chiều sâu `z` và motion verbs).
+- **Engine `html` (`engines/html/`)**: 22 ngôn ngữ đồ họa trên nền tối (bao gồm **Vox Editorial Dark-Mode** với bút dạ quang vàng quẹt theo từ khóa và **Cartoon Story Dark-Mode** viền đen sắc nét), 24 beat động theo dữ liệu (`timeline`, `split`, `meter`, `units`, `compare:race`, `process:domino`, `fact:flip`, `scene` tự do có chiều sâu `z` và motion verbs).
 - **Chuyển cảnh thông minh (`vidlib/fx.py`, `vidlib/render.py`)**: Tự áp chuyển cảnh `dip` mượt mà khi chuyển giữa 2D `html` ↔ 3D `three.js`, nối các shot 2D liền kề thành **một cú máy liên tục (HTML spine)**.
 
 ### 2. Auto-Captions kiểu CapCut bám chính xác từng từ (`vidlib/autocaptions.py`)
@@ -190,7 +190,7 @@ forward_video/
 ├── styles/                   # 80 preset style (2D, 3D, Vox Editorial, Cartoon Story, Retro 90s, 3D Style Atlas)
 ├── engines/                  # Hai engine, chung giao diện adapter.py
 │   ├── three/                #   Engine 3D Three.js: 11 look, 22 loài 3D, 8 bối cảnh diorama/stadium, vật lý Rapier, hybrid 2D↔3D
-│   └── html/                 #   Engine 2D Canvas: 22 look, 15 beat, 189+ icon, nhân vật rig2d, post2d WebGL2
+│   └── html/                 #   Engine 2D Canvas: 22 look, 24 beat, 189+ icon, nhân vật rig2d, post2d WebGL2
 ├── vidlib/                   # Lõi pipeline: storyboard, motionplan, autocaptions, render, mix, qa, qagate, deliver
 ├── lib/motion/               # Thư viện easing, spring & từ vựng motion verbs dùng chung Python ↔ JS
 ├── ui/                       # Giao diện Web Studio 8 công đoạn (Python stdlib backend + ES Modules frontend)
