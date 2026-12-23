@@ -1,4 +1,4 @@
-"""PHẦN F2 — không file mã nào vượt 1.200 dòng (trừ vendor, mã sinh tự động và kho lưu trữ scripts/archive)."""
+"""PHẦN F2 — không file mã nào vượt 1.200 dòng (trừ vendor và mã sinh tự động)."""
 import os
 import re
 import subprocess
@@ -8,7 +8,7 @@ from engines.js_source import js_files
 from vidlib.core.common import ROOT
 
 MAX_LINES = 1200
-SKIP = ("vendor/", "scripts/archive/", "engines/remotion/node_modules/")
+SKIP = ("vendor/", "engines/remotion/node_modules/")
 EXTS = (".py", ".js", ".mjs", ".ts", ".tsx", ".css", ".html")
 
 

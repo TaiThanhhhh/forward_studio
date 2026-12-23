@@ -1,6 +1,6 @@
 {
   "include": ["vidlib", "scripts"],
-  "exclude": ["**/__pycache__", "scripts/archive", "vendor", "projects", "out", "qa", "engines"],
+  "exclude": ["**/__pycache__", "vendor", "projects", "out", "qa", "engines"],
   "typeCheckingMode": "basic",
   "reportMissingImports": "none",
   "reportMissingModuleSource": "none",
