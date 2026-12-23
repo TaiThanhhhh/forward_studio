@@ -362,8 +362,8 @@
     ]
   },
   "styles": {
-    "_doc": "Phong cách nhất quán theo brand/motion_system.json (D-033: detail-dark mặc định dark mode ngày 20/12/2026; detail-bright tuỳ chọn; cinema3d-night giữ cho video cũ); avoid_recent=0, flow_share=0.",
-    "default": "detail-dark",
+    "_doc": "Phong cách nhất quán theo brand/motion_system.json (D-039: minimal-studio là look mặc định từ 23/12/2026; cinema3d-night giữ cho video cũ); avoid_recent=0, flow_share=0.",
+    "default": "minimal-studio",
     "avoid_recent": 0,
     "flow_share": 0.0,
     "balance_window": 6

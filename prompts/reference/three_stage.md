@@ -18,8 +18,14 @@ Read `engines/three/scenes/stage.js` header or inspect via `python studio.py dre
 - `fx[]`: `dust_motes`, `strands`, `air_jet`, `debris`, `drip`, plus `time: [{u, rate}]` (story clock).
 - Word sync: `"at": {"word": "<word>", "offset_frames": -2}` (fail-fast exit 3 if word missing from VO).
 
-## Look `minimal-studio` (PHẦN M) — one subject, real numbers in space
-Style `minimal-studio`: charcoal stage, soft warm halo behind the subject, smooth faceless mannequin, no scenery. Leave `set` empty.
+## Look `minimal-studio` (default, D-039) — one detailed model world, one continuous camera
+Style `minimal-studio`: a finely detailed tabletop model on a charcoal stage with a soft warm halo. The camera never cuts: it glides from idea to idea, and that move IS the transition.
+- **One take:** put the whole world in `takes: {"T1": {"set": "black", "floor": {"y": -0.14, "radius": 13}, "halo_of": "<main prop>", "props": [...], "flight": [...]}}`; every shot is `{"engine": "three", "scene": "stage", "params": {"take": "T1"}}`. Every key names its shot: `{"shot": "C03", "u": 0.4, ...}`.
+- **Flight:** `flight: [{shot, u, look: [x,y,z] | of: "<id>" + index, look_offset, dist, elev, azim, subject: "<id>", fov: 30}]`. Arrive near `u` 0.4, drift slowly until `u` 0.95, then travel during the next shot's first third. `azim` adds up (go past 360, never jump back). Alternate close (`dist` 1.5–2.5), wide (9–17) and top views (`elev` 75–80). End on the first frame's camera so the Short loops.
+- **Subject:** name what the camera looks at (`of` or `subject`); captions and checks follow it. Keep it above y 1455.
+- **Labels in a take:** start with `visible: false`, then key `visible`/`opacity` on and off; only what a sentence needs may be on screen, and its numbers must be in that shot's `claims`.
+- **Rewind instead of cutting:** replay an event by keying it back while the camera looks elsewhere.
+- **Detail:** build the place, not one lonely object: ground with wear marks, edges, fences, trees, lamps, people for scale. Ready worlds: `road_ring` + `traffic_ring` (`sim: [{shot,u,t}]`, `fewer: {n, from, to, back}`), `throw_field {from, unit}`, `cannon {fire: {shot,u}}`; people `mannequin` (clothes, hands, shoes).
 - **Framing:** subject 30–50% of the frame height, between y 430 and 1300 px (title above, captions below). Give `camera.look` + `camera.dist`: the engine then keeps your framing exactly.
 - **Floor:** `floor_theme`: `plain|grid|throw_sector|court|ring_road|table|lanes`; `floor: {radius, span}`.
 - **People:** `mannequin` poses add `throw`, `kick`, `sit` (use `value` 0→1 to play the move). Hold things with `attach: {to: "man", slot: "hand_r"}`.

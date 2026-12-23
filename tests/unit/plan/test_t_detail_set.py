@@ -15,8 +15,8 @@ class TestPartTDetailSet(unittest.TestCase):
     def test_t1_default_dark_mode_and_legacy_preserved(self):
         ch = channel()
         ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"))
-        self.assertEqual(ch["styles"]["default"], "detail-dark")
-        self.assertEqual(ms["signature_style"], "detail-dark")
+        self.assertEqual(ch["styles"]["default"], "minimal-studio")
+        self.assertEqual(ms["signature_style"], "minimal-studio")
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "styles", "detail-dark.json")))
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "styles", "detail-bright.json")))
         self.assertTrue(os.path.isfile(os.path.join(ROOT, "styles", "cinema3d-night.json")))

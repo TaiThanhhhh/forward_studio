@@ -27,7 +27,7 @@ Bạn chịu trách nhiệm dàn shot và chỉ đạo hình ảnh cho một d�
 4. **Chỉ đạo hình (H1–H3, T1–T6)**:
    - Hook `C01` phải đạt ngưỡng bố cục & `squint_contrast` (không `competing_focus`, không `clutter`).
    - Giữ trục 180° (`axis_break`) và dẫn mắt qua điểm cắt (`eyeline_jump ≤ 1/3` khung).
-   - Bám bảng màu `color_script` (đáp án bật accent `#F2A33A`), giữ `detail_dark` dày chi tiết không mảng đen trống.
+   - Bám bảng màu `color_script` (đáp án bật accent `#F2A33A`), giữ look `minimal-studio`: một sa bàn nhiều chi tiết thật, một cú máy liền (`takes` + `flight`), không cắt cảnh rời.
 
 ## Vòng đạo diễn–khán giả (tối đa 2 vòng)
 1. Đề xuất/áp chỉnh sửa `shots` qua `python studio.py sb` hoặc trả patch JSON gọn → dựng bản nháp (`--preview-first --brief-output`).

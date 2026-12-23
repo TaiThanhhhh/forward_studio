@@ -26,6 +26,13 @@ class TestK3BriefBudget(unittest.TestCase):
         self.assertNotIn("Evidence-Board Grammar Reference", txt)
         self.assertNotIn("Flow Mode Reference", txt)
 
+    def test_default_look_asks_for_one_continuous_take(self):
+        txt = brief.build("Why do cats land on their feet?", "demo-min", plan={"uses_flow": False})
+        self.assertIn("ONE CONTINUOUS CAMERA", txt)
+        self.assertFalse(brief.measure(txt)["over_budget"])
+        old = brief.build("Why do cats land?", "demo-old", plan={"style": "cinema3d-night", "uses_flow": False})
+        self.assertNotIn("ONE CONTINUOUS CAMERA", old)
+
     def test_conditional_board_and_flow_blocks(self):
         b_board = brief.build(
             "Test board",

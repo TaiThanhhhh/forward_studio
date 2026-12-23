@@ -368,6 +368,8 @@ def build(idea, slug, video_model=None, proj=None, plan=None, log=None):
             active_st = textstyle.load_style(style_id) or {}
         except Exception:  # noqa: BLE001
             active_st = {}
+    if active_st.get("direction") == "minimal_studio":
+        extra = f"{extra}\n\n{MINIMAL_TAKE}" if extra else MINIMAL_TAKE
     with open(os.path.join(PROMPTS_DIR, "storyboard_brief.md"), encoding="utf-8") as f:
         tpl = f.read()
     with open(os.path.join(PROMPTS_DIR, "storyboard_schema.json"), encoding="utf-8") as f:
@@ -603,6 +605,18 @@ def _engine_catalog():
             species = _re.findall(r"^\s{2}([a-z0-9_]+)\s*:", sm.group(1), _re.M)
 
     return {"sets": sets, "roles": roles, "species": species}
+
+
+MINIMAL_TAKE = (
+    "**LOOK `minimal-studio` (channel default) — ONE DETAILED MODEL WORLD, ONE CONTINUOUS CAMERA.** This replaces any "
+    "rule above about night places, `place`/`foreground` or cutting between shots. Put the world in `takes.T1` "
+    "(`props`, `flight`, `halo_of`, `floor`) and give every shot `params: {\"take\": \"T1\"}`. The camera glides from "
+    "idea to idea with `flight` keys `{shot, u, look|of+index, dist, elev, azim, subject}`: arrive near u 0.4, drift, "
+    "travel in the next shot's first third; mix close, wide and top views; finish on the opening frame. Replay events "
+    "by rewinding, never by cutting. Fill the world with real detail (worn ground, edges, fences, trees, lamps, people "
+    "for scale). Captions `minimal_key`; title `story_hud: {kind: \"chapter\", style: \"title\"}`. Full field list: "
+    "`prompts/reference/three_stage.md`, section `minimal-studio`."
+)
 
 
 def cinema_help(compact=False):

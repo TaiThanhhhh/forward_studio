@@ -396,7 +396,7 @@ Sửa một shot chỉ làm lại shot đó. Cờ `shot_cache` trong `brand/moti
    lệch rất nhỏ (MSE < 0,3 trên thang 0–255) vì x264 nhiều luồng không tất định tuyệt đối.
 
 ## D-037 · Look tuỳ chọn `minimal-studio`: một vật chính, số thật trong không gian (2026-12-23)
-Theo PHẦN M của master prompt vòng 12. **Look mặc định của kênh vẫn là `detail-dark`**; chỉ đổi khi chủ kênh đã xem hai video mẫu và đồng ý.
+Theo PHẦN M của master prompt vòng 12. Chủ kênh đã xem hai video mẫu và chọn làm look mặc định ngày 23/12/2026 (xem D-039).
 
 1. **Chỉ học nguyên lý** (nền than, quầng sáng ấm, vật mờ như đất nặn, một điểm nhìn): không dùng tên, logo, lời, nhân vật, bố cục hay bảng màu của kênh khác. Màu nhấn vẫn là `#F2A33A`, `#9FB4FF`.
 2. **Bật bằng style, không sửa look cũ:** mọi khác biệt nằm ở `styles/minimal-studio.json`, profile `minimal-studio` trong `config/look_profiles.json` và `config/minimal_studio.json`.
@@ -413,3 +413,12 @@ Theo PHẦN M của master prompt vòng 12. **Look mặc định của kênh v�
 
 1. Bản chuẩn `bench-tire-hairs` ghi ngày 12/12, trước khi 8 cờ hình được bật mặc định (14/12). Storyboard của nó phải ghi rõ `false` cho `frame_fill`, `place_layers`, `hybrid_grammar`, `grade_lock`, `face_react`, `physics_sanity`, `cast_match`, `inside_view`. Kết quả 23/12: SSIM 0,99998, lệch 0 frame, ΔLUFS 0.
 2. **Lỗi đã biết:** với cờ mặc định, cảnh `set: black` của dự án cũ bị `place_layers` thêm phòng/bàn che mất vật chính. `visual_fix_a: true` sửa được; mọi video tuần 27 đã bật. Dự án cũ muốn dựng lại phải thêm cờ này. Chưa đổi mặc định vì sẽ đổi hình của look cũ (cần chủ kênh đồng ý).
+
+## D-039 · `minimal-studio` thành look mặc định, một cú máy liền, vật thể chi tiết (2026-12-23)
+Chủ kênh chọn sau khi xem hai video mẫu: giữ look, thêm chi tiết, máy tự rê thay cho cắt cảnh (như video giọt mưa).
+
+1. **Một thế giới, một cú máy:** cả video nằm trong `takes.T1`; máy đi theo `flight` (`engines/three/flight_camera.js`): nội suy trơn, không vọt lố, không đứng hẳn, nghiêng tối đa 3°. Khung cuối trùng khung đầu để lặp.
+2. **Bộ kiểm hiểu cú máy:** `vidlib/plan/takes.py` tách cú máy thành từng cảnh (vật đang hiện, khoá của cảnh, chặng máy), nên luật số liệu, màu, lặp hình vẫn chạy như với shot thường. Vật chính cho phụ đề là vật máy đang bám (`of`/`subject`), không phải cả sa bàn.
+3. **Vật thể:** xe (`car_kit.js`), sa bàn đường vòng (`road_model.js`), sân đẩy tạ và khẩu pháo (`field_model.js`), người mẫu có tay, giày, quần áo, đầu nặn liền khối không mắt miệng (`studio_body.js`). Tất cả bằng code, không thêm tài nguyên.
+4. **Tua lại thay vì cắt:** đồng hồ mô phỏng `traffic_ring.sim` chạy tới/lui; bớt xe bằng `fewer`.
+5. **Brief** tự thêm khối "ONE CONTINUOUS CAMERA" khi look là `minimal-studio`; chi tiết ở `prompts/reference/three_stage.md`.

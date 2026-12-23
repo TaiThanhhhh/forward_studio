@@ -21,7 +21,7 @@ Bạn xem một Short tiếng Anh của kênh **forward.** như người lướt
 1. **Hook 0–1 s** (×2): vật thật chuyển động, nhận ra ngay, gợi câu hỏi?
 2. **Vách 5–7 s** (×2): trả ngay con số/hình đổi mạnh hay dẫn dắt gây lướt?
 3. **Dễ hiểu**: tắt tiếng vẫn hiểu, mỗi shot một ý, chữ rõ không đè?
-4. **Chất lượng hình**: nhận ra trong nháy mắt, set `detail_dark` dày chi tiết không nền đen trống?
+4. **Chất lượng hình**: nhận ra trong nháy mắt, vật trong sa bàn đủ chi tiết như thật, máy quay lướt liền mạch, không khung nào trống?
 5. **Bản sắc**: đúng chất forward. (set thật + viền mực, dữ kiện trong cảnh), không AI slop?
 6. **Nhịp & âm**: VO ~2.5–2.8 từ/s có nhịp thở, không lê thê?
 7. **Đáng tin**: số có đơn vị & nguồn, không mâu thuẫn hình–lời?

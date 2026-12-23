@@ -52,10 +52,10 @@ class LookTest(unittest.TestCase):
             self.assertIs(f[k], False, k)
         self.assertTrue(f["story_film"] and f["art_direction"] and f["chapter_title"])
 
-    def test_default_look_unchanged(self):
-        """Look mặc định của kênh chỉ đổi khi chủ kênh đồng ý (M8)."""
+    def test_default_look_is_the_owners_choice(self):
+        """Chủ kênh chọn minimal-studio làm mặc định ngày 23/12/2026 (D-039); đổi nữa phải hỏi."""
         with open(os.path.join(ROOT, "config", "channel.json"), encoding="utf-8") as fh:
-            self.assertNotEqual(json.load(fh)["styles"]["default"], "minimal-studio")
+            self.assertEqual(json.load(fh)["styles"]["default"], "minimal-studio")
 
     def test_style_keeps_channel_colours(self):
         w = textstyle.load_style("minimal-studio")["world"]

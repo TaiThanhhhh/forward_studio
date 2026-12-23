@@ -1,6 +1,6 @@
 {
-  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt detail-dark mặc định dark mode ngày 20/12/2026, D-033; cinema3d-night giữ làm look tuỳ chọn).",
-  "signature_style": "detail-dark",
+  "_doc": "Hệ thống nhận diện chuyển động duy nhất của kênh @go-forwardd (chủ kênh chốt minimal-studio làm look mặc định ngày 23/12/2026, D-039; cinema3d-night giữ làm look tuỳ chọn).",
+  "signature_style": "minimal-studio",
   "fallback_style": "plate-night",
   "colors": {
     "bg": "#000000",
