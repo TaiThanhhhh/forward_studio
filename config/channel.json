@@ -256,7 +256,7 @@
     "_doc": "Grid 3 tầng cứng (Vòng 12): Zone A header, Zone B sân khấu hình (cấm phụ đề vào), Zone C kênh phụ đề độc lập."
   },
   "captions": {
-    "_doc": "Auto-captions (vidlib/autocaptions.py): preset = studio_clean | detail_pop | capcut_pop | capcut_pill | capcut_box | vox_highlight | off. Dùng word timestamps của ElevenLabs; đặt gọn trong Zone C (layout_grid.captions).",
+    "_doc": "Auto-captions (vidlib/autocaptions.py): preset = studio_clean | capcut_pop | capcut_pill | capcut_box | vox_highlight | off. Dùng word timestamps của ElevenLabs; đặt gọn trong Zone C (layout_grid.captions).",
     "enabled": true,
     "preset": "studio_clean",
     "max_words": 4,

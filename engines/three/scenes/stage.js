@@ -138,7 +138,6 @@ import { buildLocation } from '../locations.js';
 import { getMaterial } from '../materials.js';
 import { simulate } from '../physics.js';
 import { applyPropActions } from '../prop_actions.js';
-import { buildGreebleWall } from '../greeble.js';
 import { buildLightRig } from '../lightrigs.js';
 import { isDataviz, makeSpotlight } from '../dataviz.js';
 import { buildMinimalStudio } from '../minimal_studio.js';
@@ -702,31 +701,12 @@ export function build(ctx, params) {
       }
     }
   };
-  // PHẦN T2 + T3: Dựng tường module dày chi tiết (InstancedMesh) + màn hình/biển trong cảnh khi `greeble_wall` hoặc `detail_set` bật
-  // Không tự đóng tường hộp lên cảnh ngoài trời (street/track/park/outdoor) để tránh chắn camera và đường phố
-  const OUTDOOR_SETS = new Set(['street', 'track', 'park', 'outdoor', 'field', 'road', 'trail', 'beach', 'mountain', 'sky']);
-  const setLow = String(P.set || '').toLowerCase();
-  const GREEBLE_SPEC = P.greeble_wall === false
-    ? null
-    : (P.greeble_wall || ((P.detail_set && !IS_INSIDE_SHOT && setLow !== 'black' && !OUTDOOR_SETS.has(setLow))
-      ? { kit: P.set || 'lab', seed: 42 } : null));
-  const GREEBLE_RES = GREEBLE_SPEC
-    ? buildGreebleWall(ctx, {
-      ...(typeof GREEBLE_SPEC === 'object' ? GREEBLE_SPEC : { kit: String(GREEBLE_SPEC) }),
-      baseY: BASE,
-      diegetic: P.diegetic || [],
-      cfg: ctx.job && ctx.job.greeble_sets,
-    })
-    : null;
-  // ---- vòng 28 (WP-2) + PHẦN H2/H5/T1: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5) + detail_dark/bright (T1)
+  // ---- vòng 28 (WP-2) + PHẦN H2/H5: preset ánh sáng có tên + color script (H2) + khí quyển theo shell (H5)
   const AD_CFG = (ctx.job && ctx.job.art_direction) || null;
   const SHELL_KEY = String(P.shell || (P.location_spec && P.location_spec.shell) || '').toLowerCase();
   const SHELL_ATMO = (AD_CFG && SHELL_KEY && AD_CFG.atmosphere_by_shell && AD_CFG.atmosphere_by_shell[SHELL_KEY]) || null;
   let effectiveRigSpec = P.light_rig || null;
   if (!effectiveRigSpec && ctx.look3d && ctx.look3d.light_rig) effectiveRigSpec = ctx.look3d.light_rig;
-  if (!effectiveRigSpec && (GREEBLE_RES || (ctx.look && (ctx.look.kind === 'detail_dark' || ctx.look.kind === 'detail_bright')))) {
-    effectiveRigSpec = (ctx.look && ctx.look.kind === 'detail_bright') ? 'detail_bright' : 'detail_dark';
-  }
   if (P.color_plan || SHELL_ATMO) {
     const baseSpec = typeof effectiveRigSpec === 'string'
       ? { name: effectiveRigSpec }
@@ -856,7 +836,6 @@ export function build(ctx, params) {
     stageInfo: {
       set: P.set,
       insideBackdrop: useInsideBackdrop,
-      greeble: GREEBLE_RES ? GREEBLE_RES.stats : null,
       isInsideShot: IS_INSIDE_SHOT,
       bodyBright: BODY_BRIGHT,
       bgColor: brightBgColor,

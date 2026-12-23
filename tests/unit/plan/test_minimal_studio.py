@@ -44,7 +44,6 @@ class LookTest(unittest.TestCase):
         for k in (
             "line_illustration",
             "detail_scenes",
-            "detail_set",
             "frame_fill",
             "motion_director",
             "place_layers",
@@ -90,7 +89,7 @@ class SampleStoryboardTest(unittest.TestCase):
 class ColorRuleTest(unittest.TestCase):
     def test_identity_colours_from_the_first_shot(self):
         self.assertTrue(color_rules.identity_colors({"style": "minimal-studio"}))
-        self.assertFalse(color_rules.identity_colors({"style": "detail-dark"}))
+        self.assertFalse(color_rules.identity_colors({"style": "cinema3d-night"}))
 
     def test_classify(self):
         self.assertEqual(color_rules.classify("#F2A33A"), "accent")

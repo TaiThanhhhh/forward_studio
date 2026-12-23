@@ -25,8 +25,8 @@ def _sb(style, **extra):
 
 class TestLookProfiles(unittest.TestCase):
     def test_profile_fills_missing_flags_and_storyboard_wins(self):
-        out = storyboard.normalize(_sb("detail-dark", unified_grade=False))
-        self.assertTrue(out["story_film"] and out["voice_chain"] and out["chapter_pill"])
+        out = storyboard.normalize(_sb("minimal-studio", unified_grade=False))
+        self.assertTrue(out["story_film"] and out["voice_chain"] and out["chapter_title"])
         self.assertFalse(out["unified_grade"])                                    # cờ riêng của storyboard thắng
 
     def test_baseline_look_and_unknown_look_get_nothing(self):
@@ -58,7 +58,7 @@ class TestLookProfiles(unittest.TestCase):
 class TestStableInputs(unittest.TestCase):
     def test_no_random_hash_seeds(self):
         """`hash(str)` đổi mỗi lần chạy → cùng storyboard ra hình khác; phải dùng crc32/sha."""
-        for rel in ("plan/diegetic.py", "plan/season.py"):
+        for rel in ("plan/season.py",):
             with open(os.path.join(ROOT, "vidlib", *rel.split("/")), encoding="utf-8") as fh:
                 self.assertNotRegex(fh.read(), r"[^\w.]hash\(", rel)
 

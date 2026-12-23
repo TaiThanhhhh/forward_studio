@@ -216,28 +216,6 @@ def _load_art_direction():
     return _load_config_json("art_direction.json")
 
 
-def _load_greeble_sets():
-    return _load_config_json("greeble_sets.json")
-
-
-def _load_detail_set():
-    return _load_config_json("detail_set.json")
-
-
-def _needs_detail_set(params, style=""):
-    if isinstance(params, dict) and (params.get("detail_set") or params.get("greeble_wall") or params.get("diegetic")):
-        return True
-    if str(style or "").startswith("detail-"):
-        return True
-    p = os.path.join(ROOT, "brand", "motion_system.json")
-    try:
-        with open(p, encoding="utf-8") as fh:
-            ms = json.load(fh)
-        return bool((ms or {}).get("detail_set", False))
-    except OSError:
-        return False
-
-
 def _needs_art_direction(params):
     if not isinstance(params, dict):
         return False
@@ -463,8 +441,6 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_gestures(spec.params) else {}),
             **({"art_direction": _load_art_direction()}
                if spec.scene == "stage" and _needs_art_direction(spec.params) else {}),
-            **({"greeble_sets": _load_greeble_sets(), "detail_set": _load_detail_set()}
-               if spec.scene == "stage" and _needs_detail_set(spec.params, spec.style) else {}),
             **({"materials3d": materials3d_library()} if spec.scene == "stage" else {}),
             **({"materials3d_living": materials3d_living()}
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),

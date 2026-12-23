@@ -49,7 +49,7 @@ void main(){
   gl_FragColor = vec4(mix(b.rgb * vLit + sp + uEmissive, uFogCol, vFog), b.a);
 }`;
 
-export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, inkDarkMode, lodB; uniform vec3 inkCol, rimCol; uniform float aoK, aoR, tanV; varying vec2 vUv;
+export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, lodB; uniform vec3 inkCol, rimCol; uniform float aoK, aoR, tanV; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l + lodB).rgb; float k = 1./(l-1.5);
@@ -94,8 +94,7 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
     float e = px > .05 ? edgeAt(vUv, px) : 0.;
     float depthNow = texture2D(nd, vUv).a;
     float depthFade = depthNow > 0. ? clamp(1. - (depthNow - 4.5) / 14., .42, 1.) : 1.;
-    vec3 effInk = inkDarkMode > .5 && depthNow > 4.5 ? c * .44 : inkCol;
-    c = mix(c, effInk, e * depthFade);
+    c = mix(c, inkCol, e * depthFade);
     c = mix(c, rimCol, rimAt(vUv, rimPx));
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);

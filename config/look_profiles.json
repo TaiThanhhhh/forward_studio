@@ -2,19 +2,6 @@
   "_doc": "PHẦN F3 — mỗi look khai bộ cờ nó bật. Thứ tự ưu tiên: cờ ghi ở storyboard > profile của look > brand/motion_system.json. Storyboard cũ không có cờ vẫn chạy như trước (cinema3d-night để trống để baseline không đổi). Nạp ở vidlib/plan/look_profiles.py.",
   "profiles": {
     "cinema3d-night": {},
-    "detail-dark": {
-      "story_film": true,
-      "detail_scenes": true,
-      "line_illustration": true,
-      "art_direction": true,
-      "voice_chain": true,
-      "unified_grade": true,
-      "shot_match": true,
-      "motion_director": true,
-      "chapter_pill": true,
-      "detail_set": true,
-      "camera_momentum": true
-    },
     "minimal-studio": {
       "_doc": "PHẦN M — transition_plus tắt vì story_film chỉ cho cut/match/fade; look tối giản cần cắt êm (D-037).",
       "art_direction": true,
@@ -28,7 +15,6 @@
       "story_film": true,
       "transition_plus": false,
       "detail_scenes": false,
-      "detail_set": false,
       "line_illustration": false,
       "place_layers": false
     }

@@ -113,15 +113,10 @@ const LOOK3D = {
   // PHẦN E1 — "film_day": ánh sáng ban ngày mềm cho đoạn đời thật, không viền ink, DOF nông, IBL mềm
   film_day: { mat: 'physical', rough: 0.52, metal: 0.02, env: 1.05, env_kind: 'studio', tm: 1, exposure: 1.12,
     ink_px: 0, grain: 0.012, film_day: true, post: { smaa: true, bloom: { intensity: 0.25, threshold: 0.92, radius: 0.45 } } },
-  // PHẦN T1 (D-033) — "detail_dark" (mặc định dark mode) & "detail_bright" (biến thể sáng): set dày chi tiết + nét mực phân lớp
-  detail_dark: { mat: 'physical', rough: 0.66, metal: 0.08, env: 0.78, env_kind: 'night', tm: 1, exposure: 1.08,
-    ink_px: 2.2, ink_dark_mode: 1, bloom: 0.22, bloom_th: 0.76, grain: 0.014, fog_exp: 0.018, post: { smaa: true } },
   // PHẦN M1 — "minimal_studio": đất sét mờ, không nét mực, AO mềm, bloom chỉ chạm vệt/vòng sáng; sân khấu ở minimal_studio.js
   minimal_studio: { mat: 'standard', rough: 0.88, metal: 0, env: 0.42, env_kind: 'studio', tm: 1, exposure: 1.0, ink_px: 0, blob: 0.5,
     ao: 0.85, ao_r: 0.16, bloom: 0, grain: 0, fog_exp: 0.006, light_rig: 'minimal_studio', studio: true, studio_body: true,
     post: { smaa: true, bloom: { intensity: 0.22, threshold: 0.86, radius: 0.5 } } },
-  detail_bright: { mat: 'physical', rough: 0.62, metal: 0.04, env: 1.08, env_kind: 'studio', tm: 1, exposure: 1.12,
-    ink_px: 2.2, ink_dark_mode: 0, bloom: 0.14, bloom_th: 0.86, grain: 0.010, fog_exp: 0.012, post: { smaa: true } },
 };
 const LK = (() => {
   const segLook = JOB.params && String(JOB.params.segment_look || '').toLowerCase();
@@ -423,7 +418,6 @@ const inkU = {
   lodB: { value: Math.log2(SS) },        // siêu mẫu: bloom đọc đúng mức mip như khi không siêu mẫu
   seamX: { value: -1 },                  // vòng 25 (A7 Controlled Twin): đường nối sáng dọc tại x (0..1), -1 = không có
   aoK: { value: LK.ao ?? 0 }, aoR: { value: LK.ao_r ?? 0.15 }, tanV: { value: 0.35 },   // M1: bóng khe mềm từ pass normal/depth
-  inkDarkMode: { value: LK.ink_dark_mode ? 1 : 0 }, // PHẦN T1: dark mode → nét set tối hơn bề mặt 1 bậc, nhân vật nét đậm + rim sáng
 };
 if (LK.ink_px !== undefined) inkU.px.value = LK.ink_px;
 // VIỆC 5 (cờ grade_lock, mặc định tắt): khoá một lớp chỉnh màu chung giữa mọi shot (exposure, sat, vig, temp)

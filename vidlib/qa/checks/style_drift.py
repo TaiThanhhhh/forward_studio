@@ -1,9 +1,6 @@
 """PHẦN H7 — So phong cách video mới với khung mẫu đã duyệt (`assets/style_frames/`) → QA VÀNG `style_drift`.
 
-Hỗ trợ hai chế độ:
-- Đầy đủ (mặc định): màu (biểu đồ HSV/Lab) + cấu trúc biên (+ OpenCLIP khi `open_clip` đã cài).
-- `ignore_brightness=True` (dùng cho PHẦN T8): chỉ so cấu trúc/cạnh + độ bão hoà/sắc độ, bỏ qua chênh độ sáng
-  (để so bản dark mode `detail_dark` với khung mẫu bản sáng).
+So màu (biểu đồ HSV/Lab) + cấu trúc biên (+ OpenCLIP khi `open_clip` đã cài).
 """
 
 import os
@@ -46,29 +43,19 @@ def _to_pil(img):
     return img.convert("RGB")
 
 
-def image_descriptor(img, ignore_brightness=False):
+def image_descriptor(img):
     """Trích đặc trưng màu (HSV) + cấu trúc biên (edge grid) tất định cho 1 ảnh."""
     pil = _to_pil(img).resize((180, 320), Image.Resampling.BILINEAR)
     rgb = np.asarray(pil, dtype=np.uint8)
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
 
-    if ignore_brightness:
-        # Chỉ dùng Hue + Saturation (bỏ kênh Value để so sáng↔tối cùng ngôn ngữ thiết kế)
-        hist_h = cv2.calcHist([hsv], [0], None, [18], [0, 180]).flatten()
-        hist_s = cv2.calcHist([hsv], [1], None, [12], [0, 256]).flatten()
-        color_vec = np.concatenate([hist_h, hist_s]).astype(np.float32)
-    else:
-        hist_h = cv2.calcHist([hsv], [0], None, [18], [0, 180]).flatten()
-        hist_s = cv2.calcHist([hsv], [1], None, [10], [0, 256]).flatten()
-        hist_v = cv2.calcHist([hsv], [2], None, [10], [0, 256]).flatten()
-        color_vec = np.concatenate([hist_h, hist_s, hist_v]).astype(np.float32)
+    hist_h = cv2.calcHist([hsv], [0], None, [18], [0, 180]).flatten()
+    hist_s = cv2.calcHist([hsv], [1], None, [10], [0, 256]).flatten()
+    hist_v = cv2.calcHist([hsv], [2], None, [10], [0, 256]).flatten()
+    color_vec = np.concatenate([hist_h, hist_s, hist_v]).astype(np.float32)
     color_vec /= max(1e-6, float(np.linalg.norm(color_vec)))
 
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-    # Chuẩn hoá độ tương phản cục bộ trước khi dò cạnh nếu ignore_brightness
-    if ignore_brightness:
-        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
-        gray = clahe.apply(gray)
     edges = (cv2.Canny(gray, 55, 145) > 0).astype(np.float32)
     # Chia lưới 4×6 đo mật độ biên theo vùng (đại diện cho bố cục & độ chi tiết set)
     eh, ew = edges.shape
@@ -132,7 +119,6 @@ def check_style_drift(
     frames_dir=None,
     look=None,
     shell=None,
-    ignore_brightness=False,
     max_distance=None,
 ):
     """So khung chính của video mới với khung mẫu gần nhất → Check VÀNG `style_drift` khi lệch xa."""
@@ -154,13 +140,11 @@ def check_style_drift(
         "color": float(cfg.get("color_weight", 0.30)),
         "edge": float(cfg.get("edge_weight", 0.15)),
     }
-    if ignore_brightness:
-        weights = {"clip": 0.45, "color": 0.15, "edge": 0.40}
 
-    ref_descs = [(r, image_descriptor(r["path"], ignore_brightness=ignore_brightness)) for r in refs]
+    ref_descs = [(r, image_descriptor(r["path"])) for r in refs]
     dists = []
     for idx, frm in enumerate(sample_frames):
-        d_new = image_descriptor(frm, ignore_brightness=ignore_brightness)
+        d_new = image_descriptor(frm)
         best_r, best_d = min(
             ((r, style_distance(d_new, rd, weights=weights)) for r, rd in ref_descs),
             key=lambda x: x[1],
@@ -175,7 +159,7 @@ def check_style_drift(
         label_vi="độ lệch phong cách so khung mẫu (style_drift)",
         severity="green" if ok else "yellow",
         value=f"TB {mean_d:.3f} (lệch nhất {worst['distance']:.3f} so {worst['nearest']})",
-        limit=f"≤ {limit:.2f}" + (" (so ngôn ngữ thiết kế, bỏ độ sáng)" if ignore_brightness else ""),
+        limit=f"≤ {limit:.2f}",
         ok=ok,
         detail=", ".join(f"#{x['idx']}:{x['distance']:.2f}({x['nearest']})" for x in dists[:6]),
     )

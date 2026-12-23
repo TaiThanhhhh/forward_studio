@@ -304,10 +304,6 @@ def normalize(sb, model_override=None):
         # PHẦN H: color script H2 + tiền cảnh thật H5 khi cờ art_direction bật
         from .art_direction import apply_art_direction  # noqa: PLC0415
         sb = apply_art_direction(sb, ms=ms)
-    if flag("detail_set"):
-        # PHẦN T3+T4: chữ/màn hình trong cảnh + nhân vật bám set khi cờ detail_set bật
-        from .diegetic import plan_diegetic_and_grounding  # noqa: PLC0415
-        sb = plan_diegetic_and_grounding(sb, ms=ms)
     if flag("camera_momentum"):
         # PHẦN G3: truyền vận tốc máy quay 3D qua điểm cắt bằng lò xo giảm chấn tới hạn
         from .camera_momentum import apply_camera_momentum  # noqa: PLC0415

@@ -38,7 +38,7 @@ studio/
 │   └── qa/                runner, lightcheck, checks/{composition,style_drift,detail,shot_match,jitter,manifest_qa,…}
 ├── engines/               ENGINE DỰNG SHOT CODE — chung một giao diện engines/adapter.py
 │   ├── adapter.py         ShotSpec → Clip; chọn engine; hash mã engine cho RESUME
-│   ├── three/             three.js trong Edge headless: main.js (detail_dark/detail_bright/cinema/plate), greeble.js (T2),
+│   ├── three/             three.js trong Edge headless: main.js (minimal_studio/cinema/plate), minimal_studio.js, flight_camera.js,
 │   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
 │   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
 │   ├── manim/             sơ đồ Manim CE (experimental)

@@ -350,6 +350,8 @@ Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn trong `docs/RULES_REVIEW
 5. Caption TikTok kiểm cùng luật xin tương tác với lời đọc (`tiktok_kit.validate_project`).
 
 ## D-033 · Chốt ngôn ngữ thiết kế "set thật, dày chi tiết + nhân vật viền mực", mặc định DARK MODE `detail-dark` (2026-12-20)
+> **Hết hiệu lực từ 23/12/2026 (D-039):** look `detail-dark`/`detail-bright` và code riêng của nó đã gỡ khỏi repo; muốn xem lại thì dùng commit `4e7aeac`.
+
 Quyết định trực tiếp của chủ kênh ngày 20/12/2026 (PHẦN T):
 
 1. **Look mặc định mới của kênh là `detail-dark` (`detail_dark`)** thay `cinema3d-night` trong `config/channel.json → styles.default` và `brand/motion_system.json → signature_style`.
@@ -422,3 +424,4 @@ Chủ kênh chọn sau khi xem hai video mẫu: giữ look, thêm chi tiết, m�
 3. **Vật thể:** xe (`car_kit.js`), sa bàn đường vòng (`road_model.js`), sân đẩy tạ và khẩu pháo (`field_model.js`), người mẫu có tay, giày, quần áo, đầu nặn liền khối không mắt miệng (`studio_body.js`). Tất cả bằng code, không thêm tài nguyên.
 4. **Tua lại thay vì cắt:** đồng hồ mô phỏng `traffic_ring.sim` chạy tới/lui; bớt xe bằng `fewer`.
 5. **Brief** tự thêm khối "ONE CONTINUOUS CAMERA" khi look là `minimal-studio`; chi tiết ở `prompts/reference/three_stage.md`.
+6. **Gỡ `detail-dark`/`detail-bright`:** style, đèn, tường `greeble`, cờ `detail_set`, bộ kiểm T8, phụ đề `detail_pop`, script nâng cấp tuần 27. Giữ `detail_scenes`, `line_illustration`, `speed_lines` vì engine html/3D khác còn dùng. **Hệ quả:** 7 video tuần 27 không dựng lại được từ nhánh này; file `final.mp4` vẫn còn, cần sửa thì mở commit `4e7aeac`.

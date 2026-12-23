@@ -135,7 +135,7 @@ class TestPartHArtDirection(unittest.TestCase):
         self.assertEqual(morphed.size, im_b.size)
         self.assertGreater(float(np.abs(np.asarray(morphed, float) - np.asarray(im_a, float)).mean()), 2.0)
 
-        # H7: style_drift so với khung mẫu + chế độ ignore_brightness cho dark mode
+        # H7: style_drift so với khung mẫu
         with tempfile.TemporaryDirectory() as tmp:
             ref_p = os.path.join(tmp, "ref_bright.png")
             ref_im, _ = _make_clean_frame(bg=(220, 224, 232), fg=(242, 163, 58))
@@ -143,10 +143,9 @@ class TestPartHArtDirection(unittest.TestCase):
             dark_im, _ = _make_clean_frame(bg=(16, 20, 28), fg=(242, 163, 58))
             chk_same = style_drift.check_style_drift([ref_im], frames_dir=tmp)
             self.assertTrue(chk_same.ok)
-            chk_struct = style_drift.check_style_drift([dark_im], frames_dir=tmp, ignore_brightness=True)
-            self.assertTrue(chk_struct.ok)
+            self.assertFalse(style_drift.check_style_drift([dark_im], frames_dir=tmp).ok)
             index = os.path.join(tmp, "index.json")
-            cases = ((False, "minimal-studio", []), (True, "minimal-studio", ["m"]), (True, "detail-dark", []))
+            cases = ((False, "minimal-studio", []), (True, "minimal-studio", ["m"]), (True, "cinema3d-night", []))
             for approved, look, want in cases:
                 with open(index, "w", encoding="utf-8") as fh:
                     entry = {"id": "m", "file": "ref_bright.png", "look": "minimal-studio", "approved": approved}

@@ -137,6 +137,14 @@ class TestRound3QaFixes(unittest.TestCase):
         self.assertGreater(shot_match.fallback_score(sh, None, None, actors=True)[0], 0.12)
         self.assertEqual(shot_match.fallback_score(sh)[0], 0.0)
 
+    def test_speed_lines_and_flat_compare_at_most_twice(self):
+        from vidlib.plan import story_lint
+        shots = [{"id": f"C0{i}", "code": {"params": {"speed_lines": True, "flat_compare": True}}} for i in (1, 2, 3)]
+        self.assertEqual(story_lint.lint_flat_effects({"shots": shots[:2]}), [])
+        where = [e["where"] for e in story_lint.lint_flat_effects({"shots": shots})]
+        self.assertEqual(where, ["C03/speed_lines_limit", "C03/flat_compare_limit"])
+
+
 
 if __name__ == "__main__":
     unittest.main()

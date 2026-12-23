@@ -723,15 +723,12 @@ def lint_morph_cut(sb):
     )]
 
 
-def lint_detail_set(sb):
-    """PHẦN T3/T5/T6:
-    - T3: kiểm chữ/màn hình trong cảnh (`diegetic.lint_diegetic_text`, ĐỎ nếu số liệu sai facts/sources).
-    - T5: tối đa 2 khung 2D phẳng so sánh (`flat_compare`) mỗi video.
-    - T6: tối đa 2 lần tia tốc độ (`speed_lines`) mỗi video.
+def lint_flat_effects(sb):
+    """Giới hạn hiệu ứng phẳng trong một video:
+    - tối đa 2 khung 2D phẳng so sánh (`flat_compare`) mỗi video.
+    - tối đa 2 lần tia tốc độ (`speed_lines`) mỗi video.
     """
-    from . import diegetic  # noqa: PLC0415
-
-    out = list(diegetic.lint_diegetic_text(sb))
+    out = []
     speed_ids = []
     flat_ids = []
     for sh in sb.get("shots") or []:
@@ -762,5 +759,5 @@ def lint(sb):
     from . import niche  # noqa: PLC0415
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
             + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
-            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb) + lint_detail_set(sb)
+            + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb) + lint_flat_effects(sb)
             + niche.lint_niche_facts(sb))

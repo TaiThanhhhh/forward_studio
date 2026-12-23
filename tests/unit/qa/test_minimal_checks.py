@@ -114,7 +114,7 @@ class OldChecksByLookTest(unittest.TestCase):
     def test_place_missing_skipped_only_for_minimal(self):
         shot = {"id": "C01", "code": {"engine": "three", "scene": "stage", "params": {"props": [{"type": "box"}]}}}
         self.assertTrue(visual_craft.check_place_missing({"style_resolved": "minimal-studio", "shots": [shot]}).ok)
-        self.assertIsNone(visual_craft.check_place_missing({"style_resolved": "detail-dark", "shots": [shot]}).ok)
+        self.assertIsNone(visual_craft.check_place_missing({"style_resolved": "cinema3d-night", "shots": [shot]}).ok)
 
 
 if __name__ == "__main__":
