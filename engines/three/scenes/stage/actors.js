@@ -8,6 +8,7 @@ import { makeBodyProp } from '../../anatomy.js';
 import { makeInvisibleFxProp } from '../stage_env.js';
 import { isDataviz, makeDataviz } from '../../dataviz.js';
 import { trafficRing } from '../../props/traffic.js';
+import { roadRing } from '../../props/road_model.js';
 import { ICONS, iconFor } from '../../../html/icons.js';
 
 // Bảng `type` → hàm dựng prop, rồi dựng mọi prop của shot
@@ -186,7 +187,8 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
     dish: (p) => PROPS.HERO.dish(ctx, p),
     water_molecules: (p) => PROPS.HERO.water_molecules(ctx, p),
     retina_cones: (p) => PROPS.HERO.retina_cones(ctx, p),
-    traffic_ring: (p) => trafficRing(ctx, p),                              // PHẦN M8: xe chạy vòng tự sinh kẹt xe
+    road_ring: (p) => roadRing(ctx, p),                                  // D-039: sa bàn đường vòng
+    traffic_ring: (p) => { const at = (k) => ({ ...k, f: fOf(k) }), w = p.fewer; return trafficRing(ctx, { ...p, sim: p.sim && p.sim.map(at), fewer: w && { ...w, sim: w.sim.map(at), f0: fOf(w.from), f1: fOf(w.to), ...(w.back ? { b0: fOf(w.back[0]), b1: fOf(w.back[1]) } : {}) } }); },                              // PHẦN M8: xe chạy vòng tự sinh kẹt xe
   };
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });

@@ -1,6 +1,7 @@
 // PHẦN M1 — sân khấu tối giản: sàn tối tan vào nền than, vẽ được nét chủ đề (lưới, sân, đường vòng) + quầng ấm mềm luôn nằm
 // SAU LƯNG vật chính theo vị trí của nó trên màn hình. Số liệu ở config/minimal_studio.json (job.minimal) — không bảng cứng ở đây.
 import { screenColor } from './dataviz.js';
+import { channel } from './flight_camera.js';
 
 const radialAlpha = (ctx, inner, outer) => {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
@@ -34,7 +35,7 @@ export function buildMinimalStudio(ctx, P, BASE) {
     const r = F.radius ?? 9, fl = flag(new THREE.Mesh(new THREE.CircleGeometry(r, 96),
       new THREE.MeshStandardMaterial({ color: ctx.C(F.color || '#1b1d22'), roughness: 0.96, metalness: 0, envMapIntensity: 0.25, transparent: true, depthWrite: false,
         alphaMap: radialAlpha(ctx, F.fade_from ?? 0.3, 1) })));
-    fl.rotation.x = -Math.PI / 2; fl.position.y = BASE; fl.receiveShadow = true; fl.renderOrder = -4; root.add(fl);
+    fl.rotation.x = -Math.PI / 2; fl.position.y = BASE + (F.y ?? 0); fl.receiveShadow = true; fl.renderOrder = -4; root.add(fl);
     const marks = F.marks || (cfg.floor_themes || {})[P.floor_theme || F.theme || 'plain'];
     if (!marks) throw new Error(`minimal_studio: floor_theme '${P.floor_theme}' không có (có: ${Object.keys(cfg.floor_themes || {}).join(', ')})`);
     if (marks.length) {
@@ -44,7 +45,7 @@ export function buildMinimalStudio(ctx, P, BASE) {
       rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-in'; g.fillStyle = rg; g.fillRect(0, 0, S, S);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
       const ln = flag(new THREE.Mesh(new THREE.PlaneGeometry(span, span), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false })));
-      ln.rotation.x = -Math.PI / 2; ln.position.y = BASE + 0.003; ln.renderOrder = -3; ln.userData.ndSkip = true; root.add(ln);
+      ln.rotation.x = -Math.PI / 2; ln.position.y = BASE + (F.y ?? 0) + 0.003; ln.renderOrder = -3; ln.userData.ndSkip = true; root.add(ln);
     }
   }
   let halo = null;
@@ -62,8 +63,14 @@ export function buildMinimalStudio(ctx, P, BASE) {
   }
   const v = new THREE.Vector3(), f = new THREE.Vector3(), r = new THREE.Vector3(), u = new THREE.Vector3();
   /** gọi SAU khi máy đã chốt vị trí (frame_fill, chừa phụ đề): quầng nằm đúng sau vật chính trên màn hình */
-  const onCamera = (cam, center, radius) => {
+  const TR = Array.isArray(P.halo_track) && P.halo_track.length > 1 && P.halo_track.every((k) => k.warm !== null && k.warm !== undefined) ? P.halo_track : null;
+  const cool = screenColor(ctx, H.cool || '#3a3f49'), hot = screenColor(ctx, H.color || '#6a5238');
+  const onCamera = (cam, center, radius, F = 0) => {
     if (!halo) return;
+    if (TR) {                                                // một cú máy liền: độ ấm/độ sáng trôi theo mạch truyện
+      const at = (k) => channel(TR.map((q) => q.f), TR.map((q) => q[k]), F)[0];
+      halo.material.uniforms.uC.value.copy(cool).lerp(hot, at('warm')).multiplyScalar((H.strength ?? 1) * at('halo'));
+    }
     const far = H.distance ?? 60, tV = Math.tan(cam.fov * Math.PI / 360);
     cam.matrixWorld.extractBasis(r, u, f); f.negate(); v.copy(center).sub(cam.position);
     const z = Math.max(0.1, v.dot(f)), lim = H.max_shift ?? 0.45, nx = Math.max(-lim, Math.min(lim, v.dot(r) / (z * tV * cam.aspect))), ny = Math.max(-lim, Math.min(lim, v.dot(u) / (z * tV)));

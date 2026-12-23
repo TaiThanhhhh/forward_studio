@@ -100,6 +100,7 @@
 //            · fall: {u|t, v_t m/s, g, floor, sfx} (rơi có lực cản giải tích từ khoá đó; tiếp đất tự sinh cue + kick)
 //   camera key: {u, pos, look} | {u, follow: id, offset, look_offset, lag} | {u, orbit: {of, r, az, el, look_offset}}
 //               | {u, pos, look_at: id} — trộn được, nội suy giữa các key theo ease. dof: {of: id, cinf} = tự lấy nét.
+//   flight: [{shot, u, look | of (+ index), look_offset, dist, elev, azim, lens|fov}] — thay camera: một cú máy lướt liền (flight_camera.js)
 //   time: [{u, rate}] — đồng hồ câu chuyện (rate 0 = đứng hình, máy vẫn chạy = bullet-time). Khoá u của PROP tính theo
 //         thời gian thật trên màn hình rồi đổi qua đồng hồ câu chuyện (đừng đặt khoá prop bên trong đoạn đứng hình).
 //   clock: {offset, total, shots: {sid: [start, n]}} — do tool đặt cho shot thuộc một take (storyboard.takes): mọi u/t
@@ -126,6 +127,7 @@ import * as HYBRID from '../hybrid.js';
 import * as CR from '../creatures.js';
 import * as MODELS from '../models.js';
 import * as CM from '../camera_moves.js';
+import { flightAt } from '../flight_camera.js';
 import { makeRecipeProp } from '../recipe.js';
 import { makeBodyProp } from '../anatomy.js';
 import { makeInvisibleFxProp, buildShellDustMotes, buildRealForegroundProp } from './stage_env.js';
@@ -790,7 +792,16 @@ export function build(ctx, params) {
     }
     return { f: k.f, pos, look, fov: k.fov ?? 38, roll: k.roll || 0, ease: k.ease, path: k.path };
   };
+  let haloF = OFF;
+  const FLIGHT = Array.isArray(P.flight) && P.flight.length ? P.flight.map((k) => ({ ...k, f: realF(k), fov: fovOfKey(k, 34) })).sort((a, b) => a.f - b.f) : null;
+  const flightLook = (k, F) => {                             // vật có anchorAt (vd. một xe trong vòng) → bám đúng chiếc đó
+    const it = k.of ? byIdItem[k.of] : null, o = k.look_offset || [0, 0, 0];
+    if (k.of && !it) throw new Error(`stage: flight tham chiếu prop '${k.of}' không có`);
+    if (it && k.index !== undefined && it.o.anchorAt) return add3(add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), k.radial || 0).at), o);
+    return it ? add3(tgtPos(k.of, F, k.lag ?? 0.12), o) : [k.look[0], k.look[1] + BASE, k.look[2]];
+  };
   const camAt = (F) => {
+    if (FLIGHT) return MO.camFromKeys([flightAt(FLIGHT, F, flightLook)], F, { creep: 0, kicks });
     if (!storyCam) return MO.camFromKeys(keys, F, { creep: 0.0015, kicks });
     let i = keys.findIndex((k) => k.f > F); if (i === -1) i = keys.length;
     const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)];
@@ -847,13 +858,14 @@ export function build(ctx, params) {
       const it = (P.halo_of && byIdItem[P.halo_of]) || items.find((x) => x.o.g && !x.o.dataviz && !x.o.place && x.p.frame !== false && x.o.g.visible);
       const b = it && boxOf(it), c = new THREE.Vector3(), z = new THREE.Vector3();
       if (b) { b.getCenter(c); b.getSize(z); } else c.set(0, BASE + 0.8, 0);
-      STUDIO.onCamera(camera, c, b ? Math.max(z.x, z.y, z.z) / 2 : 0.8);
+      STUDIO.onCamera(camera, c, b ? Math.max(z.x, z.y, z.z) / 2 : 0.8, haloF);
     } : null,
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
     overlay2d: effectiveOverlay2D,
     texts,
     frame(f) {
       const F = OFF + f, fs = S(F);
+      haloF = F;
       CIN.ghostTick(fs);
       const cam = CAM_HH ? CM.applyHandheld(camAt(F), F, CAM_HH, FPS, kicks.map((k) => k.f)) : camAt(F);   // E3: + rung tay
       // PHẦN G3: Quán tính máy quay 3D qua điểm cắt (lò xo giảm chấn tới hạn trong 8–14 frame, kẹp max_offset_m)

@@ -384,6 +384,8 @@ def lint_viral(sb):
 
 def lint(sb, proj=None):
     """sb phải là bản đã compile (compiler.compile_all). proj: thư mục dự án (đối chiếu work/research.json)."""
+    from . import takes  # noqa: PLC0415  (D-039: một cú máy liền → từng cảnh vẫn được kiểm như một shot)
+    sb = takes.view(sb)
     name, caps = compiler.video_caps(sb)
     _, img = compiler.image_caps(sb)
     out = []

@@ -2,8 +2,12 @@
 // Không vẽ tay cụm kẹt: xe 0 chạm phanh một nhịp rồi cụm tự sinh ra và lùi ngược chiều. Hằng số ở config/minimal_studio.json → traffic,
 // chỉnh để khớp số đo thật (Tadaki 2013: tự do ~40 km/h, cụm lùi ~20 km/h). Tất định: cùng tham số → cùng đường đi.
 //   {type:'traffic_ring', n, length_m, start_kmh, r (bán kính vẽ), t0, t1 (giây mô phỏng ở đầu/cuối shot) hoặc khoá `value` = giây,
+//    sim:[{shot,u,t}] = đồng hồ mô phỏng của một cú máy dài (tua lùi được), fewer:{n, brake_at, sim, from, to, back:[{shot,u},{shot,u}]} = nhấc bớt xe rồi thả lại,
 //    brake_at (giây xe 0 chạm phanh), mark:[số xe luôn màu nhấn], dim 0..1 (mờ các xe khác), slow_color, color}
 // Neo cho lớp số liệu: of:'<id>', index: 0..n−1 (một xe) | 'jam' (tâm cụm xe chậm).
+import { channel } from '../flight_camera.js';
+import { carGeometry, carMaterials, makeCar } from './car_kit.js';
+
 const TAU = Math.PI * 2;
 
 /** Mô phỏng → {dt, X:[Float32Array n], V}: vị trí (m, cộng dồn) và tốc độ (m/s) mỗi bước. */
@@ -21,43 +25,46 @@ export function simulateRing(o) {
   return { dt, X, V };
 }
 
-function carGeometry(THREE, len, wid) {
-  const h = len * 0.17, s = new THREE.Shape(), q = len / 2;          // thân nhìn nghiêng, bo tròn; không theo mẫu xe nào
-  s.moveTo(-q * 0.94, 0); s.lineTo(q * 0.94, 0); s.quadraticCurveTo(q, 0, q, h * 0.45); s.quadraticCurveTo(q * 0.98, h * 0.9, q * 0.6, h);
-  s.lineTo(-q * 0.8, h); s.quadraticCurveTo(-q, h, -q, h * 0.5); s.quadraticCurveTo(-q, 0, -q * 0.94, 0);
-  const t = new THREE.Shape();
-  t.moveTo(-q * 0.66, 0); t.lineTo(q * 0.42, 0); t.quadraticCurveTo(q * 0.2, h * 0.8, q * 0.02, h * 0.86); t.lineTo(-q * 0.38, h * 0.86); t.quadraticCurveTo(-q * 0.6, h * 0.8, -q * 0.66, 0);
-  const ex = (sh, w) => { const bv = w * 0.12, g = new THREE.ExtrudeGeometry(sh, { depth: w - bv * 2, bevelEnabled: true, bevelSize: bv * 0.6, bevelThickness: bv, bevelSegments: 4, curveSegments: 10 }); g.translate(0, bv * 0.6, -(w - bv * 2) / 2); return g; };
-  return { body: ex(s, wid), top: ex(t, wid * 0.82), h };
-}
+const shortest = (d) => Math.atan2(Math.sin(d), Math.cos(d));
 
 export function trafficRing(ctx, p) {
   const { THREE } = ctx, M = { ...(((ctx.job || {}).minimal || {}).traffic || {}) }, n = p.n ?? 22, L = p.length_m ?? 230, R = p.r ?? 3, k = R * TAU / L;
-  const t0 = p.t0 ?? 0, t1 = p.t1 ?? t0 + 5, keyT = [t0, t1, p.value ?? 0, ...(p.keys || []).map((q) => q.value ?? 0)];
-  const v0 = (p.start_kmh ?? 30) / 3.6, sim = simulateRing({ ...M, ...(p.brake_at !== undefined ? { brake_at: p.brake_at } : {}), n, L, v0, T: Math.max(...keyT) + 0.2 });
+  const t0 = p.t0 ?? 0, t1 = p.t1 ?? t0 + 5, v0 = (p.start_kmh ?? 30) / 3.6, FW = p.fewer || null;
+  const make = (cnt, keys, at) => { const s = simulateRing({ ...M, ...(at !== undefined ? { brake_at: at } : {}), n: cnt, L, v0, T: Math.max(...keys) + 0.4 }); return { ...s, n: cnt }; };
+  const sim = make(n, [t0, t1, p.value ?? 0, ...(p.keys || []).map((q) => q.value ?? 0), ...(p.sim || []).map((q) => q.t)], p.brake_at);
+  const simB = FW ? make(FW.n, FW.sim.map((q) => q.t), FW.brake_at) : null;                    // cùng con đường, ít xe hơn: một mô phỏng riêng
   const g = new THREE.Group(); ctx.world.add(g);
-  const geo = carGeometry(THREE, (p.car_m ?? M.car_m) * k * (p.car_scale ?? 1), 1.8 * k * (p.car_scale ?? 1));
-  const cBase = new THREE.Color(ctx.C(p.color || 'group_1')), cSlow = new THREE.Color(ctx.C(p.slow_color || 'mean_b')), cMark = new THREE.Color(ctx.C(p.mark_color || 'accent')), cBg = new THREE.Color(ctx.C(((ctx.job || {}).world || {}).bg || '#17191e')), glass = new THREE.Color(ctx.C('iron'));
-  const marks = new Set(p.mark || []), cars = Array.from({ length: n }, () => {
-    const c = new THREE.Group(), mb = ctx.toon(p.color || 'group_1').clone(), mt = ctx.toon('iron').clone();
-    const b = new THREE.Mesh(geo.body, mb), t = new THREE.Mesh(geo.top, mt); t.position.y = geo.h; for (const q of [b, t]) { q.castShadow = q.receiveShadow = true; } c.add(b, t); g.add(c); return { c, mb, mt };
-  });
-  const S = { value: null, dim: p.dim ?? 0 };
-  const simT = (f) => S.value ?? t0 + (t1 - t0) * Math.max(0, Math.min(1, f / Math.max(1, ((ctx.job || {}).frames || 2) - 1)));
-  const read = (A, t, i) => { const u = Math.max(0, Math.min(sim.X.length - 1.001, t / sim.dt)), j = Math.floor(u); return A[j][i] + (A[j + 1][i] - A[j][i]) * (u - j); };
+  const geo = carGeometry(THREE), mats = carMaterials(ctx), sc = k * (p.car_scale ?? 1);
+  const cBase = new THREE.Color(ctx.C(p.color || 'group_1')).multiplyScalar(0.5), cSlow = new THREE.Color(ctx.C(p.slow_color || 'mean_b')), cMark = new THREE.Color(ctx.C(p.mark_color || 'accent')), cBg = new THREE.Color(ctx.C(((ctx.job || {}).world || {}).bg || '#17191e'));
+  const marks = new Set(p.mark || []), cars = Array.from({ length: n }, (_, i) => { const c = makeCar(ctx, geo, mats, { color: p.color || 'group_1', seed: i }); c.g.scale.setScalar(sc); g.add(c.g); return c; });
+  const S = { value: null, dim: p.dim ?? 0, mark: p.mark_on ?? 1 }, along = (keys, f) => channel(keys.map((q) => q.f), keys.map((q) => q.t), f)[0];
+  const simT = (f) => (p.sim ? along(p.sim, f) : S.value ?? t0 + (t1 - t0) * Math.max(0, Math.min(1, f / Math.max(1, ((ctx.job || {}).frames || 2) - 1))));
+  const read = (q, A, t, i) => { const u = Math.max(0, Math.min(q.X.length - 1.001, t / q.dt)), j = Math.floor(u); return A[j][i] + (A[j + 1][i] - A[j][i]) * (u - j); };
   // góc tăng = chạy NGƯỢC chiều kim đồng hồ khi nhìn từ trên xuống
-  const angle = (x) => x / L * TAU, spot = (a, rr = R) => [Math.cos(a) * rr, 0, -Math.sin(a) * rr];
-  const slow = (v) => { const e = Math.max(0, Math.min(1, (M.slow_hi - v * 3.6) / (M.slow_hi - M.slow_lo))); return e * e * (3 - 2 * e); };
-  const jamAngle = (t) => { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = slow(read(sim.V, t, i)), a = angle(read(sim.X, t, i)); c += w * Math.cos(a); s += w * Math.sin(a); } return Math.atan2(s, c); };
+  const angle = (x) => x / L * TAU, spot = (a, rr = R) => [Math.cos(a) * rr, 0, -Math.sin(a) * rr], soft = (e) => { const q = Math.max(0, Math.min(1, e)); return q * q * (3 - 2 * q); };
+  const slow = (v) => soft((M.slow_hi - v * 3.6) / (M.slow_hi - M.slow_lo));
+  const stay = FW ? Array.from({ length: FW.n }, (_, j) => Math.round(j * n / FW.n)) : [], slot = new Map(stay.map((i, j) => [i, j]));
+  /** Trạng thái một xe ở frame f: góc, tốc độ, phanh, quãng đường, và phần đã nhấc khỏi đường (xe bớt đi). */
+  const state = (i, f) => {
+    const t = simT(f), v = read(sim, sim.V, t, i), x = read(sim, sim.X, t, i), dec = (v - read(sim, sim.V, t + 0.25, i)) / 0.25;
+    let s = { a: angle(x), v, x, brake: Math.max(soft((dec - 0.35) / 1.2), soft((9 - v * 3.6) / 7)), gone: 0 };
+    const m = FW ? soft((f - FW.f0) / Math.max(1, FW.f1 - FW.f0)) * (FW.b0 === undefined ? 1 : 1 - soft((f - FW.b0) / Math.max(1, FW.b1 - FW.b0))) : 0;
+    if (m > 0) {
+      if (!slot.has(i)) return { ...s, gone: m };
+      const j = slot.get(i), tb = along(FW.sim, f), vb = read(simB, simB.V, tb, j), xb = read(simB, simB.X, tb, j), d2 = (vb - read(simB, simB.V, tb + 0.25, j)) / 0.25;
+      s = { a: s.a + shortest(angle(xb) - s.a) * m, v: s.v + (vb - s.v) * m, x: s.x + (xb - s.x) * m, brake: s.brake * (1 - m) + m * Math.max(soft((d2 - 0.35) / 1.2), soft((9 - vb * 3.6) / 7)), gone: 0 };
+    }
+    return s;
+  };
+  const jamAngle = (f) => { let c = 0, s = 0; for (let i = 0; i < n; i++) { const q = state(i, f), w = q.gone > 0 ? 0 : slow(q.v); c += w * Math.cos(q.a); s += w * Math.sin(q.a); } return Math.atan2(s, c); };
   const update = (f) => {
-    const t = simT(f);
     for (let i = 0; i < n; i++) {
-      const a = angle(read(sim.X, t, i)), q = cars[i], e = slow(read(sim.V, t, i)), d = marks.has(i) ? 0 : S.dim;
-      q.c.position.set(...spot(a)); q.c.rotation.y = a + Math.PI / 2;
-      q.mb.color.copy(marks.has(i) ? cMark : cBase).lerp(cSlow, marks.has(i) ? 0 : e).lerp(cBg, d); q.mt.color.copy(glass).lerp(cBg, d * 0.7);
+      const s = state(i, f), q = cars[i], e = slow(s.v), mk = marks.has(i) ? S.mark : 0, d = S.dim * (1 - mk), up = s.gone;
+      const [x, , z] = spot(s.a); q.g.position.set(x, up * 1.6, z); q.g.rotation.set(0, s.a + Math.PI / 2, 0); q.g.visible = up < 0.985; q.g.scale.setScalar(sc * (1 - 0.85 * up));
+      q.paint.color.copy(cBase).lerp(cSlow, e).lerp(cMark, mk).lerp(cBg, d); q.set({ brake: s.brake * (1 - d) * (1 - up), roll: s.x, lights: (1 - d) * (1 - up) });
     }
   };
   update(0);
-  return { g, noBlob: true, tick: update, set: { value: (v) => { S.value = v; }, dim: (v) => { S.dim = v; } }, sim,
-    anchorAt: (idx, f, dr = 0) => { const t = simT(f), a = idx === 'jam' ? jamAngle(t) : angle(read(sim.X, t, Number(idx))); return { at: spot(a, R + dr), forward: [-Math.sin(a), 0, -Math.cos(a)] }; } };
+  return { g, noBlob: true, tick: update, set: { value: (v) => { S.value = v; }, dim: (v) => { S.dim = v; }, mark_on: (v) => { S.mark = v; } }, sim,
+    anchorAt: (idx, f, dr = 0) => { const a = idx === 'jam' ? jamAngle(f) : state(Number(idx), f).a; return { at: spot(a, R + dr), forward: [-Math.sin(a), 0, -Math.cos(a)] }; } };
 }
