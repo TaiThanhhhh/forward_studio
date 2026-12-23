@@ -176,13 +176,6 @@ def resolve(at, shot, marks, *, fps=FPS, lead_frames=None, min_read_sec=0.7, cla
     return int(clamp(frame, 0, max(0, n_frames - 1)))
 
 
-def resolve_u(at, shot, marks, *, fps=FPS, lead_frames=None, min_read_sec=0.7, clamp_read=False):
-    """Đổi `at` dạng từ → `u` chuẩn hoá `[0.0, 1.0]` cho các engine nhận keyframe theo `u`."""
-    _, _, _, n_frames = _extract_marks(shot, marks, fps=fps)
-    f = resolve(at, shot, marks, fps=fps, lead_frames=lead_frames, min_read_sec=min_read_sec, clamp_read=clamp_read)
-    return round(f / max(n_frames - 1, 1), 6)
-
-
 def resolve_shot_params(params, shot, marks, *, fps=FPS):
     """Duyệt toàn bộ `code.params` của 1 shot, đổi mọi `at` dạng `{"word": ...}` thành số (`u` hoặc `frame`).
 

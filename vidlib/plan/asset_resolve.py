@@ -132,13 +132,6 @@ def _match_organ(obj, organs_set):
     return None
 
 
-def _is_simple_geometric(query):
-    q = _norm_key(query)
-    if not q:
-        return False
-    return any(re.search(rf"\b{re.escape(w)}", q) for w in SIMPLE_GEOM_HINTS)
-
-
 def resolve_character(char, style="cinema3d-night", registry_dir=None):
     cid = str(char.get("id") or "actor")
     desc = f"{char.get('species', 'human')} {char.get('role', '')} {char.get('signature', '')}".strip()
@@ -486,34 +479,6 @@ def resolve_name_quick(term, kind="object", style="cinema3d-night", flags=None):
     if kind == "character" or low in ("person", "runner", "human", "rider"):
         return resolve_character({"id": low.replace(" ", "_"), "species": "human", "role": low}, style=style)
     return resolve_object({"id": low.replace(" ", "_"), "shape": low, "name": term}, style=style, flags=flags)
-
-
-def summarize_build_vi(manifest):
-    """Một dòng tiếng Việt tóm tắt kết quả resolver (B1)."""
-    build = manifest.get("build") or {}
-    n_char = len(manifest.get("characters") or [])
-    n_obj = len(manifest.get("objects") or [])
-    n_loc = len(manifest.get("locations") or [])
-    reused = sum(1 for v in build.values() if v.get("source") == "registry")
-    fallback = sum(1 for v in build.values() if v.get("source") == "card2d_fallback")
-    built_new = len(build) - reused - fallback
-    return (
-        f"Resolver: {n_char} nhân vật, {n_obj} vật, {n_loc} nơi chốn — "
-        f"dùng lại kho kênh: {reused}, dựng mới/thư viện: {built_new}, giấy cắt dự phòng: {fallback}."
-    )
-
-
-def format_resolution_report(manifest):
-    """PHẦN X5: in bảng gọn id → bước resolver → nguồn → điểm giống cho mỗi video."""
-    build = (manifest or {}).get("build") or {}
-    lines = ["| ID | Bước | Nguồn | Model/Loại | Điểm giống |", "|---|---|---|---|---|"]
-    for ref, b in build.items():
-        if not isinstance(b, dict):
-            continue
-        sc = f"{float(b['score']):.2f}" if b.get("score") is not None else "—"
-        detail = b.get("model") or b.get("organ") or b.get("preset") or b.get("type") or "—"
-        lines.append(f"| {ref} | {b.get('step', '?')} | {b.get('source', '?')} | {detail} | {sc} |")
-    return "\n".join(lines)
 
 
 def missing_assets_report(last_n=10, projects_dir=None):

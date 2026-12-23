@@ -16,10 +16,6 @@ def load_presets():
     return dict(data.get("presets") or {})
 
 
-def known_location_names():
-    return set(load_presets().keys()) | set(LEGACY_STAGE_SETS)
-
-
 def resolve_location_preset(name_or_spec):
     """Trả về (spec_dict, approx_bool). Preset lạ không rơi về workshop."""
     presets = load_presets()

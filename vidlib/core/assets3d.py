@@ -94,21 +94,6 @@ def stem(t):
     return t
 
 
-def _score(q, name, e):
-    qs = [stem(t) for t in tokens(q)]
-    if not qs:
-        return 0.0
-    nm = {stem(t) for t in tokens(name)}
-    kw = {stem(t) for k in e.get("keywords") or [] for t in tokens(k)}
-    tg = {stem(t) for k in e.get("tags") or [] for t in tokens(k)}
-    sc = 0.0
-    for t in qs:
-        sc += 3 if t in nm else 2 if t in kw else 1 if t in tg else 0
-    if name == q.strip().lower():
-        sc += 10
-    return sc / len(qs)
-
-
 @functools.lru_cache(maxsize=4)
 def _indexed_terms(mtime, kind):
     """PHẦN Y2: tiền lập chỉ mục token/stem cho toàn bộ kho model/SVG một lần theo mtime (tránh O(N) re-stem mỗi lần tra)."""
@@ -164,14 +149,6 @@ def semantic_threshold():
 
 
 NEVER_AUTO_LOOKS = ("fantasy",)
-
-
-def pack_look(pack_id, entry=None):
-    """Look của một gói/mô hình ('pbr' | 'lowpoly' | 'fantasy' | 'toy')."""
-    if isinstance(entry, dict) and entry.get("look"):
-        return str(entry["look"]).lower()
-    pk = packs().get(pack_id) or {}
-    return str(pk.get("look") or "lowpoly").lower()
 
 
 def allowed_looks_for_style(style_name="cinema3d-night", flat_moment=False):

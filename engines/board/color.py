@@ -42,11 +42,6 @@ def mix(c1, c2, t):
     return tuple(int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
 
-def hexs(c):
-    r, g, b = rgb(c)
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
 def sprite(img):
     """PIL RGBA → np.uint8 (h, w, 4) BGRA với màu đã nhân alpha (premultiplied)."""
     a = np.asarray(img.convert("RGBA"), dtype=np.uint16)

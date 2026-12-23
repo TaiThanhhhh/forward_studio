@@ -901,7 +901,3 @@ def build(proj, sb, tl, vo, style, media, size=None):
     path = os.path.join(proj, "work", "board", "board.json")
     save_json(path, data)
     return path, data
-
-
-def native_ids(sb):
-    return [s["id"] for s in sb["shots"] if sbm.board_native(s)]

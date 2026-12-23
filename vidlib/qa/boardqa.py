@@ -133,10 +133,6 @@ def color_rows(board, get_frame):
 
 
 # ------------------------------------------------------------------ OCR
-def _item(board, iid):
-    return next((it for it in board["items"] if it["id"] == iid), None)
-
-
 def _poly(center, rot, box):
     r = math.radians(rot)
     x0, y0, x1, y1 = box

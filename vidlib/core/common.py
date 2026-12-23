@@ -44,12 +44,6 @@ def load_json(path, default=None):
             raise StudioError(f"{os.path.relpath(path, ROOT)} không phải JSON hợp lệ: {ex}") from ex
 
 
-def load_json_cached(path, default=None):
-    """PHẦN Y1/Y2: đọc JSON chỉ đọc lại đĩa khi mtime/size thay đổi (qua config_cache)."""
-    from .config_cache import load_cached_json  # noqa: PLC0415
-    return load_cached_json(path, default=default)
-
-
 def motion_system():
     """PHẦN Y1: đọc `brand/motion_system.json` qua lớp cache duy nhất."""
     from .config_cache import motion_system as _ms  # noqa: PLC0415

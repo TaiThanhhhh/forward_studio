@@ -807,29 +807,6 @@ def encode(frames_dir, n, fps, out, crf=None):
     return out
 
 
-def render_clip(spec, mp4=True, log=print, workers=None):
-    """ShotSpec → Clip (frame đủ + MP4 đúng thời lượng + frame đầu/cuối).
-    RESUME: frame đã có của cùng job không render lại."""
-    from PIL import Image  # noqa: PLC0415
-
-    eng = get(spec.engine)
-    job_path = eng.job(spec)
-    frames_dir = os.path.join(spec.work, "frames")
-    stats = {"rendered": 0}
-    stamp = os.path.join(frames_dir, "_job.hash")
-    same = os.path.exists(stamp) and open(stamp).read().strip() == job_hash(load_job(job_path))
-    if not (same and have_all(frames_dir, spec.frames)):
-        stats = eng.render(job_path, frames_dir, None, log=log, workers=workers)
-    clip = Clip(spec.sid, spec.engine, frames_dir, int(spec.frames), stats=stats)
-    for attr, f in (("first_frame", 0), ("last_frame", spec.frames - 1)):
-        dst = os.path.join(spec.work, f"{attr.split('_')[0]}.png")
-        Image.open(os.path.join(frames_dir, f"f{f:04d}.jpg")).convert("RGB").save(dst)
-        setattr(clip, attr, dst)
-    if mp4:
-        clip.mp4 = encode(frames_dir, spec.frames, spec.fps, os.path.join(spec.work, "clip.mp4"))
-    return clip
-
-
 from .stage_rules import (  # noqa: E402,F401 — re-export: nơi gọi cũ dùng adapter.<tên>
     DIVE_PARTS,
     HERO_DETAIL_LEVELS,

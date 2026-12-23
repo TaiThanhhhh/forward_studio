@@ -215,12 +215,3 @@ def build(proj, names=None, meta=None, log=print, sb=None):
         log(f"  · {p['label']}: {qagate.verdict(rows)} · {os.path.getsize(video) / 1e6:.1f} MB")
     save_json(os.path.join(proj, "out", "deliver", "deliver.json"), res)
     return res
-
-
-def checks_of(res):
-    """Gộp dòng kiểm của mọi preset để đưa vào cổng QA."""
-    out = {}
-    for r in res.values():
-        for row in r["rows"]:
-            out[row["label"]] = (row["value"], row["ok"])
-    return out

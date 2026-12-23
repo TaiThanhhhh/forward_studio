@@ -8,7 +8,6 @@ import cv2
 import numpy as np
 
 from . import camera
-from . import color as col
 
 
 class Sprite:
@@ -213,7 +212,3 @@ def rgb_split(f, px):
     out[..., 2] = np.roll(f[..., 2], px, axis=1)
     out[..., 0] = np.roll(f[..., 0], -px, axis=1)
     return out
-
-
-def bgr_of(c):
-    return col.bgr(c)

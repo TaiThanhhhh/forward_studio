@@ -261,18 +261,3 @@ def analyze_storyboard(sb, manifest=None, alignment=None, write_to_sb=True):
     if write_to_sb:
         sb["visual_intents"] = intents
     return intents
-
-
-def format_intents_table(intents):
-    """In bảng gọn cho log / sheet duyệt: shot | loại câu | từ khoá | metaphor | manifest."""
-    lines = [
-        "| Shot | Loại câu | Từ khoá chính | Metaphor | Manifest | Câu |",
-        "|---|---|---|---|---|---|",
-    ]
-    for it in intents or []:
-        m = (it.get("metaphor") or {}).get("id") or "—"
-        mids = ", ".join(it.get("manifest_ids") or []) or "—"
-        kws = ", ".join((it.get("keywords") or [])[:3]) or "—"
-        sent = str(it.get("sentence") or "").replace("|", "/")[:64]
-        lines.append(f"| {it.get('shot_id', '?')} | `{it.get('intent_type', '?')}` | {kws} | {m} | {mids} | {sent} |")
-    return "\n".join(lines)

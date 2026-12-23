@@ -39,20 +39,6 @@ def _safe_id(name):
     return re.sub(r"[^a-z0-9_-]+", "_", str(name or "icon").lower()).strip("_") or "icon"
 
 
-def build_svg_prompt(concept_id, description, prev_errors=None):
-    """Prompt ngắn gọn đúng luật style kênh để đưa cho model vẽ SVG."""
-    base = (
-        f"Draw a clean flat-vector SVG icon for '{concept_id}' ({description}). "
-        "Rules: viewBox='0 0 128 128', simple geometric shapes only (path/circle/rect/line/polygon), "
-        "at most 4 colors from channel roles (ink #F2F4F8, accent #F2A33A, hot #FF3B30, cold #9FB4FF, dim #7A8496), "
-        "uniform stroke-width (4 to 6), NO <text>/<tspan>, NO letters/numbers, NO brand logos or watermarks. "
-        "Return ONLY raw <svg>...</svg>."
-    )
-    if prev_errors:
-        base += " Fix previous lint issues: " + "; ".join(prev_errors[:4])
-    return base
-
-
 def lint_svg_style(svg_text, max_colors=5):
     """Kiểm style của chuỗi SVG trước khi chuyển sang parts."""
     errs = []

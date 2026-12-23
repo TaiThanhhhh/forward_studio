@@ -10,7 +10,7 @@ import os
 
 import numpy as np
 
-from ..common import ASSETS_DIR, ROOT, db2amp, load_json
+from ..common import ROOT, db2amp, load_json
 
 CFG_PATH = os.path.join(ROOT, "config", "studio_polish.json")
 LEDGER_PATH = os.path.join(ROOT, "rights", "ledger.json")
@@ -26,54 +26,6 @@ def enabled(sb=None, ms=None):
     if ms is None:
         ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
     return bool((ms or {}).get("sound_space", False))
-
-
-def list_licensed_audio(platform="youtube"):
-    """Liệt kê file tiếng thật trong assets/sfx/ & assets/music/ cùng trạng thái giấy phép theo nền tảng."""
-    ledger = load_json(LEDGER_PATH, {}) or {}
-    by_path = {}
-    for entry in ledger.get("assets") or []:
-        if isinstance(entry, dict) and entry.get("path"):
-            by_path[str(entry["path"]).replace("\\", "/")] = entry
-
-    out = []
-    for folder in ("sfx", "music"):
-        base = os.path.join(ASSETS_DIR, folder)
-        if not os.path.isdir(base):
-            continue
-        for fn in sorted(os.listdir(base)):
-            if not fn.lower().endswith((".wav", ".mp3", ".flac", ".ogg")):
-                continue
-            rel = f"assets/{folder}/{fn}"
-            meta = by_path.get(rel) or {}
-            platforms = meta.get("platforms_allowed")
-            allowed = True if not platforms else (str(platform).lower() in [str(p).lower() for p in platforms])
-            out.append({
-                "kind": folder,
-                "name": os.path.splitext(fn)[0],
-                "path": rel,
-                "license": meta.get("license", "unregistered"),
-                "source": meta.get("source", "local"),
-                "commercial": meta.get("commercial", "unknown"),
-                "platforms_allowed": platforms or ["youtube", "tiktok", "reels"],
-                "allowed_for_platform": allowed,
-            })
-    return out
-
-
-def check_platform_allowed(rel_path, platform="tiktok"):
-    """Kiểm một file âm thanh có được phép dùng trên nền tảng đích không (tránh dùng track chỉ-YouTube cho TikTok)."""
-    norm = str(rel_path or "").replace("\\", "/")
-    ledger = load_json(LEDGER_PATH, {}) or {}
-    for entry in ledger.get("assets") or []:
-        if isinstance(entry, dict) and str(entry.get("path", "")).replace("\\", "/") == norm:
-            if entry.get("commercial") == "no":
-                return False, "giấy phép không thương mại"
-            plats = entry.get("platforms_allowed")
-            if plats and str(platform).lower() not in [str(p).lower() for p in plats]:
-                return False, f"chỉ cấp phép cho {', '.join(plats)} (không dùng cho {platform})"
-            return True, entry.get("license", "ok")
-    return True, "builtin_or_unlisted"
 
 
 def pan_stereo(sig, x_norm=0.0, max_pan=None):

@@ -36,11 +36,6 @@ def load_cached_json(path: str, default: Any = None) -> Any:
     return data
 
 
-def clear_cache() -> None:
-    """Xoá cache cấu hình (dùng trong test khi sửa file tạm)."""
-    _CACHE.clear()
-
-
 def motion_system() -> dict[str, Any]:
     """Đọc `brand/motion_system.json` (có cache theo mtime)."""
     val = load_cached_json(os.path.join(BRAND_DIR, "motion_system.json"), {})
@@ -52,12 +47,6 @@ def motion_flag(name: str, default: bool = False, sb: dict[str, Any] | None = No
     if isinstance(sb, dict) and name in sb:
         return bool(sb.get(name))
     return bool(motion_system().get(name, default))
-
-
-def channel_config() -> dict[str, Any]:
-    """Đọc `config/channel.json` (có cache theo mtime)."""
-    val = load_cached_json(os.path.join(CONFIG_DIR, "channel.json"), {})
-    return val if isinstance(val, dict) else {}
 
 
 def style_config(style_id: str) -> dict[str, Any]:

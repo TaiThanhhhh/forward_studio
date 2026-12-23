@@ -47,10 +47,6 @@ def _stage_params(sb, s):
     return p if c.get("scene") == "stage" else None
 
 
-def _key_time(k):
-    return (k.get("shot") or "", k.get("u", k.get("t", 0)))
-
-
 def lint(sb):
     style = sb.get("style_resolved") or sb.get("style")
     strict = is_direction(style)

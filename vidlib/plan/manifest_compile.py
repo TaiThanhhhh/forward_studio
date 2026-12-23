@@ -3,7 +3,6 @@
 import copy
 import os
 import shutil
-import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -329,7 +328,3 @@ def approve_manifest_items(slug_or_dir, ids=None, recurring=False, registry_dir=
             save_json(out_file, record)
             saved.append(out_file)
     return saved
-
-
-def _temp_dir_safe():
-    return tempfile.mkdtemp(prefix="manifest_sheet_")

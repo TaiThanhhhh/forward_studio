@@ -3,7 +3,6 @@
 Dùng `trimesh` (trong `requirements-assets.txt`) và `gltf-transform` (tuỳ chọn) nếu máy đã cài;
 nếu chưa cài vẫn đọc đo trực tiếp glTF/GLB/OBJ bằng Python chuẩn để pipeline và test luôn chạy sạch.
 """
-import json
 import math
 import os
 import shutil
@@ -209,10 +208,3 @@ def check_scale_sanity(dims, est_height_m, tol=2.5):
         "ratio": round(ratio, 3),
         "note": "đạt" if ok else f"sai tỉ lệ {ratio:.2f}x (thực {actual:.3f}m vs ước lượng {est_height_m:.3f}m)",
     }
-
-
-def save_norm_report(path, data):
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=2)
-        fh.write("\n")

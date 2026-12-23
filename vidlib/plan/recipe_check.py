@@ -1,6 +1,5 @@
 """PHẦN B4 — Kiểm tra công thức dựng vật (recipe JSON), retry tối đa 2 lần, và cache theo hash mô tả."""
 import hashlib
-import json
 import math
 import os
 
@@ -243,7 +242,3 @@ def build_or_retry_recipe(desc, size_m, generator_fn=None, max_retries=2, cache_
         save_cached(desc, rec, size_m, cache_dir=cache_dir)
         return {"ok": True, "source": "recipe", "recipe": rec, "errors": []}
     return {"ok": False, "source": "card2d_fallback", "recipe": None, "errors": errs}
-
-
-def format_recipe_summary(rec):
-    return json.dumps({"parts": len((rec or {}).get("parts") or []), "size_m": (rec or {}).get("size_m")})

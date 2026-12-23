@@ -62,24 +62,6 @@ def path(pid, spec, color, u0, u1, z=0.0, text=None, side="up", apex=None, mark_
     }
 
 
-def thrower(pid="man", at=(0, 0, 0), scale=1.0, u0=0.1, u1=0.6, rot=90, **kw):
-    return {
-        "id": pid,
-        "type": "mannequin",
-        "pose": "throw",
-        "at": list(at),
-        "rot": [0, rot, 0],
-        "scale": scale,
-        "value": 0,
-        "keys": [
-            {"u": u0, "value": 0},
-            {"u": round(u0 + (u1 - u0) * 0.72, 3), "value": 0.72, "ease": "easeIn"},
-            {"u": u1, "value": 1, "ease": "easeOut"},  # đà tay hãm dần, không khựng
-        ],
-        **kw,
-    }
-
-
 def shot_ball(of="man", r=0.06, gone=None):
     out = {"keys": [{"u": 0, "visible": True}, {"u": gone, "visible": False}]} if gone else {}
     return {

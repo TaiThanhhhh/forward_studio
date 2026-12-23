@@ -210,20 +210,3 @@ def make_generator(provider=None, llm_fn=None, render_fn=None, clip_fn=None, cli
         return last_rec or extended_procedural_recipe(desc, size_m=size_m)
 
     return _gen
-
-
-def default_provider():
-    """Chọn provider khả dụng theo biến môi trường (None nếu offline)."""
-    if os.environ.get("GEMINI_API_KEY"):
-        return "gemini"
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return "claude"
-    return None
-
-
-def recipe_cache_summary():
-    """Thống kê số recipe đã cache trong assets/cache/recipes/."""
-    d = recipe_check.CACHE_DIR
-    if not os.path.isdir(d):
-        return 0
-    return sum(1 for f in os.listdir(d) if f.endswith(".json"))
