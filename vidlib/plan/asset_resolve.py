@@ -6,7 +6,7 @@ Mỗi id trong manifest (char:<id>, obj:<id>, loc:<id>) đi qua đúng thứ t�
   3. Cơ quan → `body` (B5). Người/loài → bộ dựng thuộc tính (B3).
   4. Model thư viện qua tìm theo nghĩa (B0) hoặc tên/bí danh chính xác, đạt ngưỡng điểm, đúng giấy phép & cổng style (B7).
   5. Recipe (B4), gồm cache — cho vật hình học đơn giản.
-  6. Tạo mới bằng dịch vụ 3D (B0, chỉ khi cờ `asset_generate` bật và còn ngân sách), chờ approve.
+  6. (Đã bỏ: tạo model mới bằng dịch vụ trả tiền — giữ số 7 cho bước dự phòng vì manifest cũ đã ghi số này.)
   7. Dự phòng: giấy cắt `card2d` theo `hybrid_grammar.json`, cảnh báo VÀNG `"asset_fallback"`.
 Không bao giờ thay bằng vật khác nghĩa.
 """
@@ -15,7 +15,7 @@ import os
 import re
 
 from ..common import ROOT, load_json
-from ..core import asset_ingest, assets3d
+from ..core import assets3d
 from . import locations, manifest as manifest_mod, recipe_check
 
 REGISTRY_DIR = os.path.join(ROOT, "assets", "registry")
@@ -266,7 +266,7 @@ def resolve_location(loc, style="cinema3d-night", registry_dir=None):
     }
 
 
-def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, recipe_fn=None, budget_state=None):
+def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, recipe_fn=None):
     oid = str(obj.get("id") or "object")
     shape_desc = str(obj.get("shape_desc") or obj.get("shape") or obj.get("name") or oid).strip()
     size_m = float(obj.get("size_m") or 0.25)
@@ -393,31 +393,6 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
                 "license": "channel-procedural",
             }
 
-    # Bước 6 (PHẦN X3): Tạo mới bằng dịch vụ 3D (chỉ khi cờ asset_generate bật và còn ngân sách; truyền đủ slug)
-    if fl.get("asset_generate"):
-        bstate = budget_state if budget_state is not None else {"spent_usd": 0.0}
-        gen_cfg = (assets3d.index().get("generate") or {})
-        max_usd = float(fl.get("max_usd_per_video", gen_cfg.get("max_usd_per_video") or 0.0))
-        if max_usd > 0.0 and bstate.get("spent_usd", 0.0) < max_usd:
-            gen_res = asset_ingest.generate_3d_asset(
-                shape_desc,
-                slug=oid,
-                budget_usd=max_usd - bstate.get("spent_usd", 0.0),
-                flags=fl,
-            )
-            if gen_res.get("ok"):
-                bstate["spent_usd"] = bstate.get("spent_usd", 0.0) + float(gen_res.get("cost_usd") or 0.0)
-                return {
-                    "ref": f"obj:{oid}",
-                    "step": 6,
-                    "source": "generated_3d",
-                    "pending_approve": True,
-                    "type": f"model:{gen_res.get('name', oid)}",
-                    "params": {"id": oid, "type": f"model:{gen_res.get('name', oid)}", "h": size_m},
-                    "license": gen_res.get("license") or gen_res.get("output_license") or "CC-BY-4.0",
-                    "cost_usd": float(gen_res.get("cost_usd") or 0.0),
-                }
-
     # Bước 7: Dự phòng giấy cắt card2d theo hybrid_grammar.json + cảnh báo VÀNG asset_fallback
     return {
         "ref": f"obj:{oid}",
@@ -442,7 +417,6 @@ def resolve_object(obj, style="cinema3d-night", flags=None, registry_dir=None, r
 def resolve_manifest(manifest, style="cinema3d-night", flags=None, registry_dir=None, recipe_fn=None):
     """Giải toàn bộ id trong manifest theo chuỗi 7 bước cố định và ghi vào `manifest['build']`."""
     build = {}
-    budget_state = {"spent_usd": 0.0}
     fl = flags if flags is not None else _motion_flags()
 
     for ch in manifest.get("characters") or []:
@@ -463,7 +437,6 @@ def resolve_manifest(manifest, style="cinema3d-night", flags=None, registry_dir=
                 flags=fl,
                 registry_dir=registry_dir,
                 recipe_fn=recipe_fn,
-                budget_state=budget_state,
             )
             build[res["ref"]] = res
 

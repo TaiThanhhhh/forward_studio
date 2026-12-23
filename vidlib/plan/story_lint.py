@@ -703,7 +703,7 @@ def lint_manifest_strict(sb):
                 out.append(_issue(
                     "error", f"{sid}/primary_asset_fallback",
                     f"Vật chính '{ref or pr.get('id')}' rơi về giấy cắt dự phòng (card2d_fallback) — "
-                    "nạp thêm model (`studio.py assets ingest all`) hoặc dùng recipe (X2) / tạo mới (X3).",
+                    "đổi sang model có trong kho (`studio.py assets search`) hoặc dùng recipe (X2).",
                 ))
     return out
 

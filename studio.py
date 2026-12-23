@@ -677,35 +677,6 @@ def run_assets(argv):
     if sub == "fetch":
         args = ["svg"] + [a for a in rest if a != "svg"] if "svg" in rest else rest
         return subprocess.call([sys.executable, os.path.join("scripts", "assets_fetch.py"), *args])
-    if sub == "ingest":
-        from vidlib.core import asset_ingest  # noqa: PLC0415
-
-        ap = argparse.ArgumentParser(prog="studio.py assets ingest")
-        ap.add_argument("source", help="all | polyhaven | smithsonian | gso | sketchfab | bodyparts3d | mixamo | local")
-        ap.add_argument("--query", default=None)
-        ap.add_argument("--limit", type=int, default=20)
-        ap.add_argument("--local", dest="local_zip", default=None)
-        ap.add_argument("--look", default="lowpoly")
-        a = ap.parse_args(rest)
-        if a.source == "all":
-            res = asset_ingest.ingest_all(limit=a.limit, query=a.query)
-            print(f"✔ ingest all: nạp thêm {res['total_ingested']} model · kho hiện có {res['library_models']} "
-                  f"({res['library_mb']} MB)")
-            for src_name, st in res["per_source"].items():
-                print(f"  · {src_name:<12}: +{st['ingested']} model · từ chối {st['rejected']}")
-            if res["by_license"]:
-                print("  · giấy phép: " + ", ".join(f"{k}={v}" for k, v in sorted(res["by_license"].items())))
-            for rej in res["rejected"][:10]:
-                print(f"  ✖ [{rej.get('source', '?')}] {rej.get('name', '?')}: {rej.get('reason', '?')}")
-            return 0
-        if a.local_zip:
-            res = asset_ingest.ingest_local_zip(a.local_zip, source_name=a.source, look=a.look, limit=a.limit)
-        else:
-            res = asset_ingest.ingest_remote(a.source, query=a.query, limit=a.limit)
-        print(f"✔ ingest {res['source']}: nạp {res['ingested']} model · từ chối {len(res['rejected'])}")
-        for rej in res["rejected"][:10]:
-            print(f"  ✖ {rej['name']}: {rej['reason']}")
-        return 0
     if sub == "missing":
         from vidlib.plan import asset_resolve  # noqa: PLC0415
 

@@ -34775,17 +34775,5 @@
     "threshold": 0.3,
     "index_dir": "assets/lib/3d/_index",
     "thumbs_dir": "assets/lib/3d/_thumbs"
-  },
-  "generate": {
-    "provider": "meshy",
-    "max_usd_per_video": 0.0,
-    "allowed_providers": [
-      "meshy",
-      "trellis2"
-    ],
-    "rejected_providers": [
-      "hunyuan3d"
-    ],
-    "require_approve": true
   }
 }

@@ -23,8 +23,6 @@ DEFAULT_ALLOWED_HOSTS: frozenset[str] = frozenset({
     "3d-api.si.edu",
     "api.sketchfab.com",
     "storage.googleapis.com",
-    "api.meshy.ai",
-    "assets.meshy.ai",
     "en.wikipedia.org",
     "www.wikidata.org",
     "www.ebi.ac.uk",
@@ -112,7 +110,7 @@ def redact_secrets(text: str) -> str:
     out = str(text or "")
     for pat, repl in _SECRET_PATTERNS:
         out = pat.sub(repl, out)
-    for env_key in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "MESHY_API_KEY", "YOUTUBE_API_KEY"):
+    for env_key in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY", "YOUTUBE_API_KEY"):
         val = os.environ.get(env_key, "").strip()
         if len(val) >= 8 and val in out:
             out = out.replace(val, f"[REDACTED_{env_key}]")

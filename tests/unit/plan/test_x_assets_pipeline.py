@@ -4,9 +4,7 @@ import json
 import os
 import tempfile
 import unittest
-from unittest import mock
 
-from vidlib.core import asset_ingest
 from vidlib.pipeline import make as make_mod
 from vidlib.plan import asset_resolve, story_lint
 
@@ -70,73 +68,13 @@ class TestPartXAssetsPipeline(unittest.TestCase):
         self.assertIn("C01/unresolved_type", wheres)
         self.assertIn("C02/primary_asset_fallback", wheres)
 
-    def test_x3_generate_3d_asset_budget_zero_missing_key_and_meshy_mock(self):
-        # 1. asset_generate bật + trần 0 → KHÔNG gọi API
-        http_called = []
-        r0 = asset_ingest.generate_3d_asset(
-            "a vintage brass microscope", "microscope",
-            budget_usd=0.0, flags={"asset_generate": True},
-            http_fn=lambda *_a, **_kw: http_called.append(1),
-        )
-        self.assertFalse(r0["ok"])
-        self.assertIn("budget_exceeded", r0["reason"])
-        self.assertEqual(http_called, [])
-
-        # 2. trần > 0 + thiếu MESHY_API_KEY → báo rõ, không lỗi TypeError
-        with mock.patch.dict(os.environ, {"MESHY_API_KEY": ""}, clear=False):
-            r_no_key = asset_ingest.generate_3d_asset(
-                "a vintage brass microscope", "microscope",
-                budget_usd=1.0, flags={"asset_generate": True},
-            )
-        self.assertFalse(r_no_key["ok"])
-        self.assertEqual(r_no_key["reason"], "missing_MESHY_API_KEY")
-
-        # 3. resolve_object truyền đủ slug không còn TypeError khi bật asset_generate + trần > 0
-        with mock.patch.dict(os.environ, {"MESHY_API_KEY": ""}, clear=False):
-            res_obj = asset_resolve.resolve_object(
-                {"id": "quantum_flux_tapestry", "shape": "abstract quantum tapestry", "size_m": 0.8},
-                flags={"semantic_lookup": True, "asset_generate": True, "max_usd_per_video": 1.0},
-            )
-            self.assertEqual(res_obj["step"], 7)
-
-        # 4. Meshy v2 mock đầy đủ: create -> poll SUCCEEDED -> download GLB -> normalize -> pending_approve
-        polls = [
-            {"id": "task-123", "status": "PENDING"},
-            {"id": "task-123", "status": "SUCCEEDED", "output": {"model_urls": {"glb": "https://assets.meshy.ai/m.glb"}}},
-        ]
-
-        def fake_http(method, url, api_key, body=None, timeout=60):
-            if method == "POST":
-                self.assertTrue(url.endswith("/openapi/v2/text-to-3d"))
-                return {"id": "task-123", "status": "PENDING"}
-            self.assertIn("/openapi/v2/tasks/task-123", url)
-            return polls.pop(0)
-
-        with tempfile.TemporaryDirectory() as tmp:
-            fake_norm = {"ok": True, "dims": [0.2, 0.3, 0.2], "tris": 1200, "bbox": [[-0.1, 0, -0.1], [0.1, 0.3, 0.1]]}
-            with mock.patch.dict(os.environ, {"MESHY_API_KEY": "test_key", "MESHY_TIER": "free"}, clear=False), \
-                 mock.patch.object(asset_ingest.A, "LIB3D", tmp), \
-                 mock.patch.object(asset_ingest.asset_norm, "normalize_to_glb", return_value=fake_norm), \
-                 mock.patch.object(asset_ingest.A, "sha256_file", return_value="abc123"), \
-                 mock.patch.object(asset_ingest, "_upsert_index") as mock_up:
-                r_ok = asset_ingest.generate_3d_asset(
-                    "a brass microscope", "brass_microscope",
-                    budget_usd=1.0, flags={"asset_generate": True},
-                    http_fn=fake_http, download_fn=lambda _u: b"glTF_BYTES",
-                )
-            self.assertTrue(r_ok["ok"], r_ok)
-            self.assertEqual(r_ok["license"], "CC-BY-4.0")
-            self.assertTrue(r_ok["pending_approve"])
-            self.assertEqual(r_ok["cost_usd"], 0.25)
-            mock_up.assert_called_once()
-
     def test_x4_x5_30_everyday_objects_dry_run_and_missing_report(self):
         fallbacks = 0
         rows = []
         for oid, shape, sz in EVERYDAY_30:
             res = asset_resolve.resolve_object(
                 {"id": oid, "shape": shape, "name": shape, "size_m": sz},
-                flags={"semantic_lookup": True, "asset_generate": False},
+                flags={"semantic_lookup": True},
             )
             rows.append((oid, res["step"], res["source"], res.get("model") or res.get("type")))
             if res["source"] == "card2d_fallback":

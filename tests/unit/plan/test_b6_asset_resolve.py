@@ -10,7 +10,7 @@ from vidlib.plan import asset_resolve
 
 class TestB6AssetResolve(unittest.TestCase):
     def test_problematic_terms_never_return_wrong_models_or_none(self):
-        flags = {"semantic_lookup": True, "scene_manifest": True, "asset_generate": False}
+        flags = {"semantic_lookup": True, "scene_manifest": True}
         checks = {
             "fire station": ("location_preset", None),
             "light bulb": ("hero", "bulb"),
@@ -59,7 +59,7 @@ class TestB6AssetResolve(unittest.TestCase):
     def test_step_7_card2d_fallback_emits_asset_fallback_flag(self):
         res = asset_resolve.resolve_object(
             {"id": "quantum_flux_tapestry", "shape": "abstract shimmering quantum tapestry", "size_m": 0.8},
-            flags={"semantic_lookup": True, "asset_generate": False},
+            flags={"semantic_lookup": True},
         )
         self.assertEqual(res["step"], 7)
         self.assertEqual(res["source"], "card2d_fallback")

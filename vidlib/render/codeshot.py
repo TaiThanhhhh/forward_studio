@@ -87,10 +87,6 @@ def is_3d(shot):
     return bool(c.get("scene"))
 
 
-def have_all_dir(d, n):
-    return all(os.path.exists(os.path.join(d, f"f{f:04d}.jpg")) for f in range(n))
-
-
 def suggest(shot):
     """(scene hoặc None, lý do) — cảnh mà Flow hay làm kém: sơ đồ, cân/thước/nhiệt kế/bộ đếm, chữ trong cảnh."""
     txt = " ".join([shot.get("subject", ""), shot.get("start_frame", {}).get("desc", ""),
@@ -491,5 +487,3 @@ def export_frame(proj, sid, f, dst):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     Image.open(src).convert("RGB").save(dst)
     return dst
-
-

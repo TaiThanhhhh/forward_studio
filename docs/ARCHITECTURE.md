@@ -31,7 +31,7 @@ studio/
 │   └── web/               frontend ES module thuần (tokens → components → features)
 │
 ├── vidlib/                PIPELINE (Python) — storyboard, timeline, giọng (Z1), âm thanh không gian (Z2),
-│   ├── core/              common, config_cache (mtime cache Y1), security (Y4), assets3d, asset_ingest (Meshy v2), motion_assets
+│   ├── core/              common, config_cache (mtime cache Y1), security (Y4), assets3d
 │   ├── plan/              brief, story_lint, visual_intent (V1), svg_gen (V5), recipe_llm (X2), color_script (H2),
 │   │                      art_direction (H8), diegetic (T3/T4), camera_momentum (G3), season (S1–S3), niche (N1–N3)
 │   ├── render/            shotdeps + shotcomp + shotstore + timeline_lock (PHẦN U: chỉ làm lại shot bị sửa), composer/compose, fx (morph_cut/flash/whip), grade_lut (Z3), supersample (Z4), autocaptions (T7)

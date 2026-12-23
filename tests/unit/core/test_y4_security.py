@@ -1,14 +1,12 @@
 """Unit tests cho PHẦN Y4 + Y5 — Bảo mật, chống path traversal, zip-slip, subprocess không shell, không except trần."""
 
-import io
 import os
 import re
 import tempfile
 import unittest
 import zipfile
-from unittest import mock
 
-from vidlib.core import asset_ingest, config_cache, security
+from vidlib.core import config_cache, security
 from vidlib.core.common import ROOT, StudioError
 
 
@@ -46,33 +44,6 @@ class TestPartYSecurityAndCleanCore(unittest.TestCase):
             got = security.safe_extract_zip(z_ok, os.path.join(tmp, "out2"), allowed_exts={".glb"})
             self.assertEqual(len(got), 1)
             self.assertTrue(got[0].endswith("cube.glb"))
-
-    def test_f1_gso_ingest_rejects_bad_zips(self):
-        """Đường tải thật của asset_ingest (GSO): zip-slip và zip quá cỡ bị từ chối, không ghi gì ra ngoài."""
-        def run(entries, **limits):
-            buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-                for name, data in entries.items():
-                    zf.writestr(name, data)
-            real = security.safe_extract_zip
-            item = {"name": "Shoe", "license_name": "CC-BY-4.0"}
-            with tempfile.TemporaryDirectory() as tmp:
-                with (mock.patch.object(asset_ingest.A, "LIB3D", os.path.join(tmp, "a", "b")),
-                      mock.patch.object(asset_ingest, "_http_json", return_value=[item]),
-                      mock.patch.object(asset_ingest, "_http_bytes", return_value=buf.getvalue()),
-                      mock.patch.object(asset_ingest, "_upsert_index") as upsert,
-                      mock.patch.object(security, "safe_extract_zip", lambda z, d, **k: real(z, d, **{**k, **limits}))):
-                    res = asset_ingest.ingest_remote("gso", limit=1)
-                left = [f for _dp, _dn, fs in os.walk(tmp) for f in fs]
-            upsert.assert_not_called()
-            return res["rejected"][0]["reason"], left
-
-        why, left = run({"m.obj": "v 0 0 0", "../../pwn.txt": "bad"})
-        self.assertIn("zip-slip", why)
-        self.assertNotIn("pwn.txt", left)
-        why, left = run({"m.obj": "0" * 5_000_000}, max_total_bytes=1_000_000)
-        self.assertIn("vượt ngưỡng", why)
-        self.assertEqual(left, [])
 
     def test_f1_only_security_module_extracts_archives(self):
         pat = re.compile(r"\.extractall\s*\(|\bunpack_archive\s*\(|\bzf\.extract\s*\(")
