@@ -1,5 +1,5 @@
 // Sa bàn đường vòng (D-039): đế tròn có gờ, mặt nhựa có hạt + vệt lốp, vạch sơn, cọc tiêu, máy quay ở tâm. Đơn vị: đơn vị cảnh.
-//   {type:'road_ring', r (tâm làn), w (bề rộng làn), pad (đế rộng hơn), cones, trees, lamps, camera:true}
+//   {type:'road_ring', r (tâm làn), w (bề rộng làn), pad (đế rộng hơn), cones, trees, lamps, lamp_phase, camera:true}
 import { cv, hsh, instanced, mergeGeometries, radialCanvas, speckle, texOf } from '../cinema/kit.js';
 
 const TAU = Math.PI * 2;
@@ -48,7 +48,7 @@ export function roadRing(ctx, p) {
   }
   const lamps = p.lamps ?? 6;
   if (lamps) {                                                                                                                  // cột đèn mô hình + vũng sáng ấm dưới chân
-    const q = r - w * 0.62 - 0.14, at = Array.from({ length: lamps }, (_, i) => { const a = (i + 0.35) / lamps * TAU; return [Math.cos(a) * q, 0, Math.sin(a) * q, 0, -a, 0]; });
+    const q = r - w * 0.62 - 0.14, at = Array.from({ length: lamps }, (_, i) => { const a = (i + (p.lamp_phase ?? 0.35)) / lamps * TAU; return [Math.cos(a) * q, 0, Math.sin(a) * q, 0, -a, 0]; });
     const pole = new THREE.CylinderGeometry(0.006, 0.009, 0.52, 12); pole.translate(0, 0.26, 0); const arm = new THREE.CylinderGeometry(0.005, 0.005, 0.2, 10); arm.rotateZ(Math.PI / 2); arm.translate(0.1, 0.52, 0);
     const foot = new THREE.CylinderGeometry(0.02, 0.026, 0.02, 18); foot.translate(0, 0.01, 0); const hood = new THREE.BoxGeometry(0.09, 0.014, 0.034); hood.translate(0.2, 0.522, 0); const bulb = new THREE.BoxGeometry(0.074, 0.006, 0.024); bulb.translate(0.2, 0.511, 0);
     instanced(ctx, mergeGeometries([pole, arm, foot, hood]), std('#33363d', { roughness: 0.45, metalness: 0.4, envMapIntensity: 0.8 }), at, g).userData.noFrame = true;

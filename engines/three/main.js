@@ -998,7 +998,13 @@ if (JOB.story_film || (JOB.params && JOB.params.story_film)) {
       for (const [co, p] of chars) { co.updateMatrixWorld(true); box.union(charBox(co, p)); }
       const tight = LK.studio && typeof S.objectOf === 'function' ? tightNDC(props.map((p, i) => p && p.frame !== false && S.objectOf(p.id || `${p.type}${i}`)).filter(Boolean), camera, THREE) : null;
       if (LK.studio ? !tight : box.isEmpty()) continue;
-      const n = tight || projectBoxNDC(box, camera, THREE);
+      let n = tight || projectBoxNDC(box, camera, THREE);
+      const fs = tight && S.flightSubject && S.flightSubject(f);                    // một cú máy liền: vật chính = vật máy đang bám, không phải cả thế giới
+      if (fs) {
+        const one = fs.id ? S.objectOf(fs.id) : null, c = fs.at && new THREE.Vector3(...fs.at), h = new THREE.Vector3(1, 0.6, 1).multiplyScalar(fs.r || 0);
+        const q = one ? tightNDC([one], camera, THREE) : c && projectBoxNDC(new THREE.Box3(c.clone().sub(h), c.clone().add(h)), camera, THREE);
+        if (q) n = { ...q, parts: tight.parts };
+      }
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));
       out.push({ f, box: [cl((n.minX + 1) / 2 * W, 0, W), cl((1 - n.maxY) / 2 * H, 0, H),
         cl((n.maxX + 1) / 2 * W, 0, W), cl((1 - n.minY) / 2 * H, 0, H)].map((v) => Math.round(v)),

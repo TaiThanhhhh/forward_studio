@@ -18,7 +18,8 @@ const at = (f) => m.flightAt(K, f, (k) => k.look), P = [], d = (c) => Math.hypot
 for (let f = 0; f <= 120; f++) P.push(at(f));
 const jump = P.slice(2).map((c, i) => Math.hypot(...c.pos.map((v, q) => v - 2 * P[i + 1].pos[q] + P[i].pos[q])));
 console.log(JSON.stringify({ hit: d(at(60)), max: Math.max(...P.map(d)), min: Math.min(...P.map(d)), jerk: Math.max(...jump),
-  still: P.slice(1).filter((c, i) => Math.hypot(...c.pos.map((v, q) => v - P[i].pos[q])) < 1e-4).length, roll: Math.max(...P.map((c) => Math.abs(c.roll))) }));
+  still: P.slice(1).filter((c, i) => Math.hypot(...c.pos.map((v, q) => v - P[i].pos[q])) < 1e-4).length,
+  roll: Math.max(...P.map((c) => Math.abs(c.roll))) }));
 """
 
 
@@ -76,6 +77,19 @@ class TakeViewTest(unittest.TestCase):
         self.assertEqual([[p["id"] for p in g["props"]] for g in got], [["a"], ["a", "b"], ["a"]])
         self.assertEqual((got[0]["camera"]["dist"], got[1]["camera"]["dist"]), (2, 9))
         self.assertEqual(self.SB["shots"][0]["code"]["params"], {"take": "T1"})
+
+    def test_faded_out_prop_is_not_in_the_shot(self):
+        keys = [
+            {"shot": "C02", "u": 0.3, "opacity": 0},
+            {"shot": "C02", "u": 0.6, "opacity": 1},
+            {"shot": "C03", "u": 0, "opacity": 0},
+        ]
+        sb = {
+            **self.SB,
+            "takes": {"T1": {"flight": [{"shot": "C01", "u": 0}], "props": [{"id": "p", "opacity": 0, "keys": keys}]}},
+        }
+        got = [len(s["code"]["params"]["props"]) for s in takes.view(sb)["shots"]]
+        self.assertEqual(got, [0, 1, 0])
 
     def test_storyboard_without_flight_is_untouched(self):
         sb = {"takes": {"T1": {"camera": []}}, "shots": self.SB["shots"]}

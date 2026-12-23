@@ -11,16 +11,20 @@ def _order(k, idx):
 
 
 def _shown(prop, sid, idx):
-    """Vật có hiện (dù một lúc) trong cảnh `sid` không — theo khoá `visible` nối tiếp qua cả cú máy."""
-    on, here = prop.get("visible", True), idx[sid]
-    keys = sorted((k for k in prop.get("keys") or [] if "visible" in k), key=lambda k: _order(k, idx))
-    for k in keys:
+    """Vật có hiện (dù một lúc) trong cảnh `sid` không — theo khoá `visible` và `opacity` nối tiếp qua cả cú máy."""
+    now = {"visible": prop.get("visible", True), "opacity": prop.get("opacity", 1)}
+    here, inside = idx[sid], []
+    for k in sorted(prop.get("keys") or [], key=lambda k: _order(k, idx)):
         s, u = _order(k, idx)
         if s < here or (s == here and u <= 0.02):
-            on = bool(k["visible"])
-        elif s == here and k["visible"]:
+            now.update({a: k[a] for a in now if a in k})
+        elif s == here:
+            inside.append(k)
+    for k in [{}, *inside]:
+        now.update({a: k[a] for a in now if a in k})
+        if now["visible"] and float(now["opacity"]) > 0.02:
             return True
-    return bool(on)
+    return False
 
 
 def shot_params(sb, shot):

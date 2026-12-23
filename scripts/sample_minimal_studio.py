@@ -5,6 +5,7 @@ Số trong đường bay tính từ công thức ở engine; số trên hình ph
 """
 
 import argparse
+import math
 import os
 import sys
 
@@ -175,237 +176,278 @@ def base(slug, topic, title, hook, **kw):
     }
 
 
-def throwing():
-    # nhìn chếch theo hướng bay: người ném ở gần, điểm rơi ở xa → khung dọc chứa trọn 21 m
-    along = {"move": "orbit_slow", "look": [-0.3, 0.7, 0], "dist": 18.5, "elev": 10, "azim": -65}
-    floor = {"radius": 14}
-    man = thrower(at=[RELEASE[0] - 0.12, 0, 0], scale=MAN, u0=0.0, u1=0.16)
+def hop(spec, s):
+    """Vị trí quả tạ trên đường bay thật ở phần `s` của thời gian bay (đơn vị cảnh)."""
+    a = math.radians(spec["angle"])
+    vx, vy = spec["v0"] * math.cos(a), spec["v0"] * math.sin(a)
+    t = s * (vy + math.sqrt(vy * vy + 2 * 9.81 * spec["h0"])) / 9.81
+    y = spec["h0"] + vy * t - 4.905 * t * t
+    return [round(RELEASE[0] + SC * vx * t, 3), round(SC * y, 3), 0]
+
+
+def throwing_take():
+    """Một thế giới, một cú máy (D-039): sân đẩy tạ; máy theo quả tạ, vòng ra toàn cảnh, lướt qua khẩu pháo rồi về tay."""
+    man_x = RELEASE[0] - 0.12
+
+    def throws(*legs):
+        """legs = (cảnh, u bắt đầu, u rời tay): đẩy chậm rồi bung; máy đi chỗ khác thì người ném lùi về thế thủ."""
+        out = []
+        for back, (s, u0, u1) in legs:
+            out += [at(*back, value=0, ease="smooth")] if back else []
+            mid = u0 + (u1 - u0) * 0.7
+            out += [at(s, u0, value=0), at(s, mid, value=0.6, ease="smooth"), at(s, u1, value=1, ease="easeIn")]
+            out += [at(s, min(1, u1 + 0.02), value=1)]
+        return out
+
+    def flown(pid, spec, color, z, *legs):
+        """legs = (cảnh rời tay, u, cảnh chạm đất, u, reveal cuối, cảnh tắt, u tắt)."""
+        keys = []
+        for s0, u0, s1, u1, far, s2, u2 in legs:
+            keys += [
+                at(s0, max(0, u0 - 0.002), reveal=0, opacity=0),
+                at(s0, u0 + 0.006, reveal=0.004, opacity=1),
+                at(s1, u1, reveal=far, ease="linear"),
+                at(s2, max(0, u2 - 0.08), opacity=1),
+                at(s2, u2, reveal=far, opacity=0),
+            ]
+        out = path(pid, spec, color, 0, 1, z=z, opacity=0)
+        return {**out, "head": {"r": 0.03}, "keys": keys}
+
     hand = {"of": "ball", "at": None}
-    duo = [path("p45", HIGH, "mean_a", 0.0, 0.8, z=-0.12), path("p38", LOW, "accent", 0.0, 0.8, z=0.12)]
-    shots = [
-        shot(
-            "C01",
-            "hook",
-            "hook",
-            "Does forty-five degrees throw farthest?",
-            2.9,
-            [
-                thrower(u0=0.0, u1=0.26),
-                shot_ball(gone=0.6),
-                arc(hand, 45, "45°", "mean_a", u0=0.24, u1=0.45),
-                fly(HIGH, "mean_a", 0.6),
+    chip = {"size": 0.042}
+    gun = [-2.55, 0, -1.0]
+    push = during(
+        "v",
+        "arrow_thin",
+        ("C06", 0.18, "C07", 0.05),
+        of="ball",
+        dir=[0.79, 0.61, 0],
+        len=0.4,
+        color="accent",
+        text="SPEED",
+        label_size=0.042,
+        side="right",
+    )
+    push["keys"] += [at("C06", 0.45, value=1), at("C06", 0.95, value=0.5)]
+    push["keys"].sort(key=lambda k: (k["shot"], k["u"]))
+    ball = shot_ball(r=0.025)
+    ball["keys"] = [
+        at(s, u, visible=v)
+        for s, u, v in (
+            ("C01", 0, True),
+            ("C01", 0.6, False),
+            ("C03", 0.02, True),
+            ("C03", 0.66, False),
+            ("C05", 0.5, True),
+            ("C07", 0.08, False),
+            ("C08", 0.5, True),
+            ("C09", 0.6, False),
+            ("C10", 0.06, True),
+            ("C10", 0.62, False),
+        )
+    ]
+    props = [
+        {"id": "field", "type": "throw_field", "at": [0, 0, 0], "from": [man_x + 0.02, 0], "unit": SC, "frame": False},
+        {
+            "id": "man",
+            "type": "mannequin",
+            "pose": "throw",
+            "at": [man_x, 0, 0],
+            "rot": [0, 90, 0],
+            "scale": MAN,
+            "value": 0,
+            "keys": throws(
+                (None, ("C01", 0.0, 0.6)),
+                (("C03", 0.0), ("C03", 0.1, 0.66)),
+                (("C05", 0.4), ("C06", 0.1, 0.98)),
+                (("C08", 0.4), ("C09", 0.05, 0.6)),
+                (("C10", 0.22), ("C10", 0.24, 0.62)),
+            ),
+        },
+        ball,
+        *(
+            {
+                "id": f"judge{i}",
+                "type": "mannequin",
+                "pose": "stand",
+                "at": [x, 0, z],
+                "rot": [0, ry, 0],
+                "scale": MAN * 0.94,
+                "frame": False,
+            }
+            for i, (x, z, ry) in enumerate(((1.3, -1.6, 35), (3.3, -1.55, 25)))
+        ),
+        flown(
+            "p45",
+            HIGH,
+            "mean_a",
+            -0.05,
+            ("C01", 0.6, "C02", 0.8, 1, "C04", 0.99),
+            ("C07", 0.08, "C07", 0.84, 1, "C08", 0.99),
+            ("C10", 0.62, "C10", 1, 0.3, "C10", 1),
+        ),
+        flown(
+            "p38",
+            LOW,
+            "accent",
+            0.05,
+            ("C03", 0.66, "C04", 0.5, 1, "C04", 0.99),
+            ("C07", 0.08, "C07", 0.76, 1, "C08", 0.99),
+            ("C09", 0.6, "C10", 0.3, 1, "C10", 0.4),
+        ),
+        *(
+            during(
+                f"a{n}",
+                "angle_arc",
+                (s, u0, s, u1),
+                a0=0,
+                a1=a,
+                r=0.24,
+                text=f"{a}°",
+                color=c,
+                label_size=0.042,
+                **hand,
+            )
+            for n, (s, u0, u1, a, c) in enumerate(
+                (
+                    ("C01", 0.2, 0.62, 45, "mean_a"),
+                    ("C03", 0.3, 0.68, 38, "accent"),
+                    ("C09", 0.25, 0.62, 38, "accent"),
+                    ("C10", 0.4, 0.64, 45, "mean_a"),
+                )
+            )
+        ),
+        {
+            "id": "gun",
+            "type": "cannon",
+            "at": gun,
+            "fire": at("C05", 0.42),
+            "keys": [
+                at("C05", 0.42, at=gun),
+                at("C05", 0.5, at=[gun[0] - 0.2, 0, gun[2]], ease="easeOut"),
+                at("C05", 0.95, at=[gun[0] - 0.06, 0, gun[2]], ease="smooth"),
             ],
-            {"move": "push_in", "look": [0.45, 0.95, 0], "dist": 10.4, "elev": 2, "azim": 8},
-            anchor="farthest",
-            claims=["CL1", "CL4"],
+        },
+        {
+            **flown("shell", HIGH, "mean_a", gun[2], ("C05", 0.42, "C05", 0.98, 0.42, "C05", 0.99)),
+            "from": [gun[0] + 0.27, round(0.45 - HIGH["h0"] * SC, 3), gun[2]],
+        },
+        push,
+        during(
+            "m45",
+            "label_chip",
+            ("C08", 0.25, "C08", 0.999),
+            at=[LAND_HIGH, 0.02, 0],
+            text="20.4 m",
+            color="mean_a",
+            side="left",
+            offset=[-0.4, 2.6],
+            **chip,
         ),
-        shot(
-            "C02",
-            "setup",
-            "setup",
-            "Your physics class said yes.",
-            2.0,
-            [man, path("p45", HIGH, "mean_a", 0.05, 0.85)],
-            along,
-            claims=["CL4"],
-            floor_theme="grid",
-            floor=floor,
+        during(
+            "m38",
+            "label_chip",
+            ("C08", 0.25, "C08", 0.999),
+            at=[LAND_LOW, 0.02, 0],
+            text="21.0 m",
+            color="accent",
+            side="right",
+            offset=[0.4, 2.6],
+            **chip,
         ),
-        shot(
-            "C03",
-            "setup",
-            "evidence",
-            "But top shot putters release at around thirty-eight.",
-            3.2,
-            [
-                thrower(u0=0.0, u1=0.28),
-                shot_ball(gone=0.66),
-                arc(hand, 38, "38°", "accent", u0=0.28, u1=0.5, r=0.42),
-                fly(LOW, "accent", 0.66),
-            ],
-            {"move": "push_in", "look": [0.45, 0.8, 0], "dist": 9.6, "elev": -3, "azim": 6},
-            claims=["CL2"],
+        during(
+            "gap",
+            "dimension",
+            ("C08", 0.45, "C08", 0.999),
+            **{"from": [LAND_HIGH, 0, 0.12], "to": [LAND_LOW, 0, 0.12]},
+            tick_dir=[0, 0, 1],
+            tick=0.03,
+            text="2 FEET",
+            side="down",
         ),
-        shot(
-            "C04",
-            "escalate",
-            "rehook",
-            "So who's wrong, the textbook or the athletes?",
-            2.8,
-            [man, *duo],
-            {**along, "azim": -73, "elev": 16},
-            claims=["CL2", "CL4"],
-            floor_theme="grid",
-            floor=floor,
-        ),
-        shot(
-            "C05",
-            "escalate",
-            "mechanism",
-            "The math treats your arm like a cannon.",
-            2.8,
-            [
-                {
-                    "id": "gun",
-                    "type": "parts",
-                    "at": [-0.3, 0, 0],
-                    "keys": [  # nổ → giật lùi rồi lăn về
-                        {"u": 0.33, "at": [-0.3, 0, 0]},
-                        {"u": 0.4, "at": [-0.62, 0, 0], "ease": "easeOut"},
-                        {"u": 0.8, "at": [-0.4, 0, 0], "ease": "smooth"},
-                    ],
-                    "parts": [
-                        {
-                            "k": "cylinder",
-                            "r": 0.16,
-                            "h": 1.2,
-                            "at": [0.2, 0.6, 0],
-                            "rot": [0, 0, -45],
-                            "color": "grey",
-                        },
-                        {
-                            "k": "cylinder",
-                            "r": 0.33,
-                            "h": 0.09,
-                            "at": [0.02, 0.33, 0.21],
-                            "rot": [90, 0, 0],
-                            "color": "group_1",
-                        },
-                        {
-                            "k": "cylinder",
-                            "r": 0.33,
-                            "h": 0.09,
-                            "at": [0.02, 0.33, -0.3],
-                            "rot": [90, 0, 0],
-                            "color": "group_1",
-                        },
-                    ],
-                },
-                {
-                    "id": "b1",
-                    "type": "sphere",
-                    "r": 0.12,
-                    "color": "iron",
-                    "at": [0.32, 1.02, 0],
-                    "ground_snap": False,
-                    "blob": False,
-                    "visible": False,
-                    "keys": [
-                        {"u": 0.34, "at": [0.32, 1.02, 0], "visible": True},
-                        {"u": 0.7, "at": [2.6, 3.3, 0], "ease": "linear"},
-                    ],
-                },
-                {"id": "tr", "type": "trajectory", "of": "b1", "from_u": 0.34, "color": "mean_a", "fade": True},
-            ],
-            {"move": "push_in", "look": [0.15, 0.75, 0], "dist": 8.2, "elev": 4, "azim": 8},
-            anchor="cannon",
-        ),
-        shot(
+    ]
+    body = [man_x + 0.16, 0.5, 0]
+    marks = [(LAND_HIGH + LAND_LOW) / 2, 0.03, 0.03]
+    wide = [-0.1, 0.45, 0]
+    flight = [
+        at("C01", 0, subject="man", look=body, dist=1.6, elev=5, azim=22),
+        at("C01", 0.6, subject="man", look=[body[0] + 0.06, 0.56, 0], dist=1.85, elev=3, azim=6),
+        at("C02", 0.15, subject="p45", look=hop(HIGH, 0.5), dist=6.2, elev=5, azim=-16),
+        at("C02", 0.85, subject="p45", look=[LAND_HIGH - 0.1, 0.22, 0], dist=3.0, elev=15, azim=-40),
+        at("C03", 0.4, subject="man", look=body, dist=1.75, elev=5, azim=14),
+        at("C03", 0.68, subject="man", look=[body[0] + 0.05, 0.54, 0], dist=1.8, elev=3, azim=4),
+        at("C04", 0.5, subject="man", look=wide, dist=9.6, elev=27, azim=-77),
+        at("C04", 0.95, subject="man", look=wide, dist=9.4, elev=30, azim=-70),
+        at("C05", 0.35, subject="gun", look=[gun[0] + 0.05, 0.28, gun[2]], dist=1.75, elev=9, azim=26),
+        at("C05", 0.92, subject="gun", look=[gun[0] + 0.25, 0.42, gun[2]], dist=2.4, elev=7, azim=8),
+        at("C06", 0.35, subject="man", look=body, dist=1.65, elev=5, azim=-10),
+        at("C06", 0.96, subject="man", look=body, dist=1.85, elev=4, azim=-24),
+        at("C07", 0.55, subject="man", look=wide, dist=9.6, elev=22, azim=-73),
+        at("C07", 0.92, subject="man", look=wide, dist=9.2, elev=25, azim=-66),
+        at("C08", 0.42, subject="gap", look=marks, dist=1.6, elev=25, azim=-20),
+        at("C08", 0.95, subject="gap", look=marks, dist=1.4, elev=22, azim=-8),
+        at("C09", 0.32, subject="man", look=body, dist=1.75, elev=6, azim=16),
+        at("C09", 0.62, subject="man", look=[body[0] + 0.06, 0.56, 0], dist=1.85, elev=4, azim=6),
+        at("C10", 0.0, subject="man", look=[-2.6, 1.0, 0], dist=3.6, elev=4, azim=-4),
+        at("C10", 0.42, subject="man", look=body, dist=1.85, elev=4, azim=8),
+        at("C10", 1, subject="man", look=body, dist=1.6, elev=5, azim=22),
+    ]
+    return {
+        "set": "black",
+        "floor": {"y": -0.14, "radius": 13},
+        "halo_of": "man",
+        "props": props,
+        "flight": [{"fov": 30, **k} for k in flight],
+        "shadow_ext": 5.2,
+    }
+
+
+def throwing():
+    rows = [
+        ("C01", "hook", "hook", "Does forty-five degrees throw farthest?", 2.9, ["CL1", "CL4"], "farthest"),
+        ("C02", "setup", "setup", "Your physics class said yes.", 2.0, ["CL4"], None),
+        ("C03", "setup", "evidence", "But top shot putters release at around thirty-eight.", 3.2, ["CL2", "CL4"], None),
+        ("C04", "escalate", "rehook", "So who's wrong, the textbook or the athletes?", 2.8, ["CL2", "CL4"], None),
+        ("C05", "escalate", "mechanism", "The math treats your arm like a cannon.", 2.8, ["CL1", "CL4"], "cannon"),
+        (
             "C06",
             "escalate",
             "mechanism",
             "But the steeper you push, the slower the ball leaves your hand.",
             3.9,
-            [
-                thrower(u0=0.0, u1=0.3),
-                shot_ball(),
-                {
-                    "id": "v",
-                    "type": "arrow_thin",
-                    "of": "ball",
-                    "dir": [0.79, 0.61, 0],
-                    "len": 0.9,
-                    "color": "accent",
-                    "text": "SPEED",
-                    "side": "right",
-                    "reveal": 0,
-                    "keys": [
-                        {"u": 0.3, "reveal": 0, "value": 1},
-                        {"u": 0.45, "reveal": 1, "value": 1},
-                        {"u": 0.6, "value": 1},
-                        {"u": 0.95, "value": 0.55},
-                    ],
-                },
-            ],
-            {"move": "push_in", "look": [0.5, 0.88, 0], "dist": 10.6, "elev": 3, "azim": -6},
-            claims=["CL3"],
-            anchor="slower",
+            ["CL3"],
+            "slower",
         ),
-        shot(
+        (
             "C07",
             "payoff",
             "answer",
             "So a lower throw leaves faster, and that speed wins.",
             3.6,
-            [man, path("p45", HIGH, "mean_a", 0.05, 0.86, z=-0.12), path("p38", LOW, "accent", 0.05, 0.8, z=0.12)],
-            {**along, "azim": -68, "elev": 7},
-            claims=["CL2", "CL4"],
-            floor_theme="grid",
-            floor=floor,
-            anchor="speed",
-            tr="fade",
+            ["CL2", "CL4"],
+            "speed",
         ),
-        shot(
+        (
             "C08",
             "payoff",
             "evidence",
             "In one model, the lower throw lands about two feet farther.",
             3.8,
-            [
-                path("p45", HIGH, "mean_a", 0.0, 0.3, z=0, text="20.4 m", side="left", mark_offset=[-1.1, 1.5]),
-                path("p38", LOW, "accent", 0.0, 0.3, z=0, text="21.0 m", side="up", mark_offset=[1.0, 2.0]),
-                {
-                    "id": "gap",
-                    "type": "dimension",
-                    "from": [LAND_HIGH, 0, 0.12],
-                    "to": [LAND_LOW, 0, 0.12],
-                    "tick_dir": [0, 0, 1],
-                    "tick": 0.03,
-                    "text": "2 FEET",
-                    "side": "down",
-                    "reveal": 0,
-                    "keys": [{"u": 0.45, "reveal": 0}, {"u": 0.65, "reveal": 1}],
-                },
-            ],
-            {"move": "push_in", "look": [4.0, 0.12, 0], "dist": 2.1, "elev": 22, "azim": -14},
-            claims=["CL2", "CL4"],
-            floor_theme="grid",
-            floor=floor,
-            anchor="farther",
+            ["CL2", "CL4"],
+            "farther",
         ),
-        shot(
-            "C09",
-            "twist",
-            "takeaway",
-            "For a heavy throw, aim a little lower and push hard.",
-            3.6,
-            [
-                thrower(u0=0.05, u1=0.36),
-                shot_ball(gone=0.62),
-                arc(hand, 38, "38°", "accent", u0=0.34, u1=0.52),
-                fly(LOW, "accent", 0.62),
-            ],
-            {"move": "push_in", "look": [0.45, 0.82, 0], "dist": 9.8, "elev": 6, "azim": 10},
-            claims=["CL2"],
-            anchor="lower",
-        ),
-        shot(
+        ("C09", "twist", "takeaway", "For a heavy throw, aim a little lower and push hard.", 3.6, ["CL2"], "lower"),
+        (
             "C10",
             "twist",
             "loop",
             "Forty-five is perfect, if you forget the human.",
             3.2,
-            [
-                thrower(u0=0.0, u1=0.28),
-                shot_ball(gone=0.55),
-                arc(hand, 45, "45°", "mean_a", u0=0.28, u1=0.45),
-                fly(HIGH, "mean_a", 0.55),
-            ],
-            {"move": "pull_out", "look": [0.45, 0.8, 0], "dist": 10.0, "elev": 2, "azim": 8},
-            claims=["CL1", "CL4"],
-            anchor="human",
+            ["CL1", "CL4", "CL2"],
+            "human",
         ),
     ]
+    shots = [take_shot(*r) for r in rows]
     steps = [
         {"shot": "C01", "text": "THE TEXTBOOK"},
         {"shot": "C03", "text": "THE ATHLETES"},
@@ -556,6 +598,7 @@ def throwing():
         "What angle would you pick?",
         ["Physics", "ShotPut", "Science"],
     )
+    sb["takes"] = {"T1": throwing_take()}
     sb["shots"] = shots
     return sb
 
@@ -636,7 +679,7 @@ def traffic_take():
     }
     chip = {"size": 0.042}
     props = [
-        {"id": "road", "type": "road_ring", "at": [0, 0, 0], "frame": False},
+        {"id": "road", "type": "road_ring", "at": [0, 0, 0], "lamp_phase": 0.8, "frame": False},
         cars,
         *(
             {
@@ -651,7 +694,7 @@ def traffic_take():
             for i, (x, z, ry) in enumerate(((0.26, 0.1, -60), (-0.2, 0.24, 140)))
         ),
         during("n22", "label_chip", ("C03", 0.45, "C04", 0.1), at=[0, 0.75, 0], text="22 CARS", side="center", **chip),
-        during("r0", "focus_ring", ("C06", 0.3, "C07", 0.15), of="ring", index=0, r=0.27, color="accent"),
+        during("r0", "focus_ring", ("C06", 0.3, "C07", 0.15), of="ring", index=0, r=0.2, color="accent"),
         during(
             "t0",
             "name_chip",
@@ -664,7 +707,7 @@ def traffic_take():
             offset=[0, 3.6],
             **chip,
         ),
-        during("r21", "focus_ring", ("C07", 0.2, "C08", 0.06), of="ring", index=21, r=0.27, color="mean_b"),
+        during("r21", "focus_ring", ("C07", 0.2, "C08", 0.06), of="ring", index=21, r=0.2, color="mean_b"),
         during(
             "t21",
             "name_chip",
@@ -698,15 +741,15 @@ def traffic_take():
             side="center",
             **chip,
         ),
-        during("r9", "focus_ring", ("C10", 0.15, "C10", 0.99), of="ring", index=9, r=0.27, color="mean_a"),
+        during("r9", "focus_ring", ("C10", 0.15, "C10", 0.99), of="ring", index=9, r=0.2, color="mean_a"),
         during(
             "space", "label_chip", ("C11", 0.3, "C12", 0.02), at=[0, 0.75, 0], text="MORE SPACE", side="center", **chip
         ),
     ]
     mid = [0, 0, 0.35]
     flight = [
-        at("C01", 0, of="ring", index="jam", look_offset=[0, 0.02, 0], dist=1.35, elev=9, azim=58),
-        at("C01", 0.85, of="ring", index="jam", look_offset=[0, 0.0, 0], dist=2.0, elev=17, azim=30),
+        at("C01", 0, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.02, 0], dist=1.35, elev=9, azim=58),
+        at("C01", 0.85, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.0, 0], dist=2.0, elev=17, azim=30),
         at("C02", 0.6, look=[0, 0, 0.5], dist=11, elev=33, azim=-14),
         at("C03", 0.45, look=mid, dist=17.5, elev=79, azim=-42),
         at("C03", 0.95, look=mid, dist=17, elev=76, azim=-52),
@@ -726,8 +769,8 @@ def traffic_take():
         at("C10", 0.95, of="ring", index=9, look_offset=[0, 0.12, 0], dist=3.4, elev=26, azim=226),
         at("C11", 0.35, look=mid, dist=14, elev=54, azim=290),
         at("C11", 0.92, look=mid, dist=15, elev=60, azim=310),
-        at("C12", 0.6, of="ring", index="jam", look_offset=[0, 0.0, 0], dist=1.9, elev=15, azim=392),
-        at("C12", 1, of="ring", index="jam", look_offset=[0, 0.02, 0], dist=1.35, elev=9, azim=418),
+        at("C12", 0.6, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.0, 0], dist=1.9, elev=15, azim=392),
+        at("C12", 1, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.02, 0], dist=1.35, elev=9, azim=418),
     ]
     return {
         "set": "black",

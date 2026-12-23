@@ -408,7 +408,9 @@ def take_shot(sb, shot, segs):
     if merged.get("flight"):                          # D-039: quầng sáng đổi dần theo cả cú máy, không nhảy ở ranh giới cảnh
         merged.pop("camera_carry", None)
         plans = [(shots[m["id"]], m["code"]["params"].get("color_plan") or {}) for m in members]
-        merged["halo_track"] = [{"f": a + n / 2, "halo": float(q.get("halo", 1.0)), "warm": q.get("halo_warm")} for (a, n), q in plans]
+        merged["halo_track"] = [
+            {"f": a + n / 2, "halo": float(q.get("halo", 1.0)), "warm": q.get("halo_warm")} for (a, n), q in plans
+        ]
     out = copy.deepcopy(shot)
     out.setdefault("code", {})["params"] = merged
     out["code"].setdefault("scene", "stage")

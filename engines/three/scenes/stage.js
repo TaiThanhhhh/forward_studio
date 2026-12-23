@@ -800,6 +800,13 @@ export function build(ctx, params) {
     if (it && k.index !== undefined && it.o.anchorAt) return add3(add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), k.radial || 0).at), o);
     return it ? add3(tgtPos(k.of, F, k.lag ?? 0.12), o) : [k.look[0], k.look[1] + BASE, k.look[2]];
   };
+  /** Vật máy đang bám ở khung F (chặng gần nhất): {id} = cả vật · {at, r} = một phần vật (một xe trong vòng). null = mọi vật trong khung. */
+  const flightSubject = (f) => {
+    if (!FLIGHT) return null;
+    const F = OFF + f, k = FLIGHT.reduce((a, b) => (Math.abs(b.f - F) < Math.abs(a.f - F) ? b : a)), it = k.of && byIdItem[k.of];
+    if (it && k.index !== undefined && it.o.anchorAt) return { at: add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), 0).at), r: k.subject_r ?? 0.13 };
+    return k.subject || k.of ? { id: k.subject || k.of } : null;
+  };
   const camAt = (F) => {
     if (FLIGHT) return MO.camFromKeys([flightAt(FLIGHT, F, flightLook)], F, { creep: 0, kicks });
     if (!storyCam) return MO.camFromKeys(keys, F, { creep: 0.0015, kicks });
@@ -860,6 +867,7 @@ export function build(ctx, params) {
       if (b) { b.getCenter(c); b.getSize(z); } else c.set(0, BASE + 0.8, 0);
       STUDIO.onCamera(camera, c, b ? Math.max(z.x, z.y, z.z) / 2 : 0.8, haloF);
     } : null,
+    flightSubject,
     objectOf: (id) => { const it = items.find((x) => x.id === id); return it && it.o.g; },   // test/công cụ: group 3D của prop
     overlay2d: effectiveOverlay2D,
     texts,
