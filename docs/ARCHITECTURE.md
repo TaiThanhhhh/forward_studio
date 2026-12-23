@@ -34,13 +34,13 @@ studio/
 │   ├── core/              common, config_cache (mtime cache Y1), security (Y4), assets3d, asset_ingest (Meshy v2), motion_assets
 │   ├── plan/              brief, story_lint, visual_intent (V1), svg_gen (V5), recipe_llm (X2), color_script (H2),
 │   │                      art_direction (H8), diegetic (T3/T4), camera_momentum (G3), season (S1–S3), niche (N1–N3)
-│   ├── render/            shotdeps + shotcomp + shotstore + timeline_lock (PHẦN U: chỉ làm lại shot bị sửa), composer/compose, fx (morph_cut/light_leak/whip_long), grade_lut (Z3), supersample (Z4), autocaptions (T7)
+│   ├── render/            shotdeps + shotcomp + shotstore + timeline_lock (PHẦN U: chỉ làm lại shot bị sửa), composer/compose, fx (morph_cut/flash/whip), grade_lut (Z3), supersample (Z4), autocaptions (T7)
 │   └── qa/                runner, lightcheck, checks/{composition,style_drift,detail,shot_match,jitter,manifest_qa,…}
 ├── engines/               ENGINE DỰNG SHOT CODE — chung một giao diện engines/adapter.py
 │   ├── adapter.py         ShotSpec → Clip; chọn engine; hash mã engine cho RESUME
 │   ├── three/             three.js trong Edge headless: main.js (minimal_studio/cinema/plate), minimal_studio.js, flight_camera.js,
 │   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
-│   ├── html/              motion graphics 2D Canvas: 25 look × 25 beat (gồm ui_mock, checklist, invisible_fx, geo_map) × geomap.js
+│   ├── html/              motion graphics 2D Canvas: 25 look × 24 beat (gồm ui_mock, checklist, invisible_fx)
 ├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
 │                          niche-research, ponytail MIT, 6 skill Remotion chính thức)
 ├── .gemini/               Cấu hình riêng Gemini CLI: settings.json (hooks), commands/*.toml (7 lệnh), agents/{director,harsh-viewer,fact-checker}.md

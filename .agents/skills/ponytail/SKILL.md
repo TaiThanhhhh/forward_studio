@@ -18,7 +18,7 @@ Trước khi viết bất kỳ hàm, lớp hay module mới nào cho `forward_st
 2. **Trong repo đã có sẵn chưa?** — Tái dùng `lib/motion`, `lang.phrase_chunks`, `vidlib/core/wav.py`, `vidlib/core/common.py`, các engine và QA check có sẵn.
 3. **Thư viện chuẩn Python / Web API chuẩn làm được không?** — Ưu tiên `json`, `pathlib`, `re`, `tomllib`, `urllib`, Canvas/WebGL chuẩn.
 4. **Tính năng nền tảng / trình duyệt đã hỗ trợ sẵn chưa?** — Không viết polyfill thừa.
-5. **Gói đã cài trong repo giải quyết được chưa?** — Dùng `numpy`, `cv2`, `PIL`, `three`, `d3-geo` đã có trước khi nghĩ tới gói mới.
+5. **Gói đã cài trong repo giải quyết được chưa?** — Dùng `numpy`, `cv2`, `PIL`, `three` đã có trước khi nghĩ tới gói mới.
 6. **Viết gọn trong vài dòng rõ nghĩa được không?** — Tránh đẻ class wrapper chỉ bọc 1 lời gọi hàm.
 7. **Chỉ lúc đó mới viết lượng code tối thiểu rõ ràng để chạy đúng.**
 

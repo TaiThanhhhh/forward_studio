@@ -26,7 +26,7 @@ def head_window(kind):
              "whip": int(tc["whip_frames"]), "glitch": int(tc["glitch_frames"]),
              "fade": min(4, tc["max_crossfade_frames"]), "dip": min(4, tc["max_crossfade_frames"]),
              "morph_cut": max(4, int(tc.get("morph_frames", 8)))}
-    return fixed.get(kind, 12)                                 # whip_long / light_leak và kind lạ: trần chung
+    return fixed.get(kind, 12)                                 # kind lạ: trần chung
 
 
 def tail_window(next_kind, n):

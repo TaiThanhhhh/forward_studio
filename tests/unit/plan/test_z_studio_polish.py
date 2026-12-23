@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 from PIL import Image, ImageDraw
 
-from vidlib.audio import sound_space, vo
+from vidlib.audio import vo
 from vidlib.core.wav import write_wav
 from vidlib.render import grade_lut, supersample
 
@@ -28,36 +28,6 @@ class TestPartZStudioPolish(unittest.TestCase):
             self.assertIsNotNone(rep["before_lufs"])
             self.assertIsNotNone(rep["after_lufs"])
             self.assertIn("highpass=f=80", rep["filter"])
-
-    def test_z2_panning_reverb_room_tone_and_jl_cuts(self):
-        sr = 48000
-        mono = np.zeros(4800, dtype=np.float32)
-        mono[100:200] = 0.8
-        left = sound_space.pan_stereo(mono, x_norm=-0.8)
-        right = sound_space.pan_stereo(mono, x_norm=0.8)
-        self.assertGreater(float(np.abs(left[:, 0]).sum()), float(np.abs(left[:, 1]).sum()))
-        self.assertGreater(float(np.abs(right[:, 1]).sum()), float(np.abs(right[:, 0]).sum()))
-
-        rev = sound_space.apply_shell_reverb(left, sr, shell="interior")
-        dry = sound_space.apply_shell_reverb(left, sr, shell="outdoor")
-        # interior có đuôi vang sau sample 1200, outdoor khô không có
-        self.assertGreater(float(np.abs(rev[1200:]).sum()), float(np.abs(dry[1200:]).sum()))
-
-        rt = sound_space.generate_room_tone(0.5, sr, shell="inside_body", seed=7)
-        self.assertEqual(rt.shape, (24000, 2))
-        self.assertGreater(float(np.abs(rt).max()), 0.0)
-
-        sb_shots = [
-            {"id": "C01", "location": "kitchen", "transition_in": "cut"},
-            {"id": "C02", "location": "lab", "transition_in": "cut"},
-            {"id": "C03", "location": "lab", "role": "twist", "transition_in": "tape_stop"},
-            {"id": "C04", "location": "lab", "transition_in": "morph_cut"},
-        ]
-        jls = sound_space.plan_jl_cuts(sb_shots, fps=30)
-        targets = [x["to_shot"] for x in jls]
-        self.assertIn("C02", targets)
-        self.assertIn("C04", targets)
-        self.assertNotIn("C03", targets)
 
     def test_z3_cube_lut_dither_and_grade_jump(self):
         im = Image.new("RGB", (180, 320), (30, 38, 52))

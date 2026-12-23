@@ -1,5 +1,4 @@
-// Beat hồ sơ, mặt cắt, bản đồ — tách từ engines/html/beats.js (PHẦN F2); beats.js vẫn là cửa vào và re-export.
-import { drawGeoMap } from '../geomap.js';
+// Beat hồ sơ, mặt cắt — tách từ engines/html/beats.js (PHẦN F2); beats.js vẫn là cửa vào và re-export.
 import { beatTimes, bob, drawHeader, fitText, hasHdr, lubdub, names, num, wrapLinesPx } from './kit.js';
 
 export function dossier(c0, P) {                              // thẻ hồ sơ lưu trữ (LEMMiNO · Johnny Harris · Fern)
@@ -392,22 +391,6 @@ export function invisible_fx(c0, P) {
       }
       g.restore();
       if (P.label) c.text(P.label, cx, cy + r + 58, { size: 42, role: 'accent', k: c.k(6, 10), weight: 800 });
-    },
-  };
-}
-
-// ---- PHẦN G1: geo_map (2D) — bản đồ địa lý d3-geo (ISC) + Natural Earth 110m (Public Domain)
-export function geo_map(c0, P) {
-  const pins = Array.isArray(P.pins) ? P.pins : [];
-  const N = c0.N;
-  const cues = pins.map((p, i) => ({ f: p.u !== undefined ? Math.round(Number(p.u) * N) : Math.min(N - 2, 6 + i * 10), name: 'pop' }));
-  if (!cues.length) cues.push({ f: 4, name: 'whoosh' });
-  return {
-    cues,
-    texts: names(P.kicker, P.title, ...pins.map((p) => p && p.label)),
-    draw(c) {
-      drawHeader(c, P, c.k(1, 10));
-      drawGeoMap(c, P);
     },
   };
 }

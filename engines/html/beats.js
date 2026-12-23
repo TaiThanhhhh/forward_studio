@@ -3,9 +3,9 @@ import { checklist, drop, fork, process, split, timeline, ui_mock } from './beat
 import { compare, counter, graph, hero_stat, meter, scale, units } from './beats/data.js';
 import { scene } from './beats/scene.js';
 import { outro } from './beats/outro.js';
-import { dossier, geo_map, invisible_fx, xray_cutaway } from './beats/explain.js';
+import { dossier, invisible_fx, xray_cutaway } from './beats/explain.js';
 
-export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist, invisible_fx, geo_map };
+export const BEATS = { title, drop, counter, compare, graph, process, scale, callout, fact, scene, outro, units, timeline, split, meter, dossier, xray_cutaway, hero_stat, code_terminal, chat_prompt, fork, ui_mock, checklist, invisible_fx };
 
 // ---- công cụ nội bộ (KHÔNG cho storyboard dùng): bảng xem đạo cụ theo look — scripts/icon_sheet.py
 function catalog(c0, P) {

@@ -38,51 +38,15 @@ def _primary_prop_pos(sh):
     return None
 
 
-def guard_flashes(shots, max_flashes_per_sec=3, min_light_leak_gap_sec=10.0):
-    """PHẦN G2 — Bảo vệ an toàn nhấp nháy (WCAG 2.3.1 ≤ 3 flash/giây) và giới hạn tối đa 1 `light_leak` mỗi 10 giây."""
-    t_cur = 0.0
-    flash_times = []
-    last_leak_t = -1e9
-    downgraded = []
-    for sh in shots or []:
-        if not isinstance(sh, dict):
-            continue
-        tr = str(sh.get("transition_in") or "cut").lower()
-        sid = sh.get("id", "?")
-        if tr == "light_leak":
-            if (t_cur - last_leak_t) < float(min_light_leak_gap_sec):
-                sh["transition_in"] = "whip_long"
-                downgraded.append(f"{sid}: light_leak → whip_long (khoảng cách < {min_light_leak_gap_sec:.0f}s)")
-            else:
-                last_leak_t = t_cur
-        elif tr == "flash":
-            flash_times = [ft for ft in flash_times if (t_cur - ft) < 1.0]
-            if len(flash_times) >= int(max_flashes_per_sec):
-                sh["transition_in"] = "cut"
-                downgraded.append(f"{sid}: flash → cut (vượt ngưỡng WCAG {max_flashes_per_sec}/s)")
-            else:
-                flash_times.append(t_cur)
-        t_cur += max(0.3, float(sh.get("duration") or sh.get("dur") or 2.5))
-    return downgraded
-
-
-TIME_JUMP_RE = re.compile(
-    r"\b(later|years? ago|centur(?:y|ies)|minutes? later|hours? later|meanwhile|next day|back in \d{4})\b", re.I,
-)
-
-
-def apply_transition_rules(sb, flags=None):
-    """Áp luật chọn chuyển cảnh D7 + PHẦN G2 (`transition_plus`):
+def apply_transition_rules(sb):
+    """Áp luật chọn chuyển cảnh D7:
       - Câu mở đầu But/Yet/Instead → whip_match (hoặc tape_stop nếu lật myth)
       - Đi vào bên trong (inside_view, body, cutaway) → zoom_through
       - Gọi lại triệu chứng cũ (callback_of) → match cut giữ nguyên camera & bố cục shot cũ
-      - Khi `transition_plus` bật: đổi nơi / nhảy thời gian → `whip_long` / `light_leak` (≤ 1 leak/10s)
       - Còn lại → cut
     """
     if not isinstance(sb, dict):
         return sb
-    fl = flags if isinstance(flags, dict) else {}
-    tplus = bool(fl.get("transition_plus", sb.get("transition_plus", False)))
     shots = [s for s in (sb.get("shots") or []) if isinstance(s, dict)]
     by_id = {s.get("id"): s for s in shots if s.get("id")}
 
@@ -109,19 +73,8 @@ def apply_transition_rules(sb, flags=None):
             sh["transition_in"] = "zoom_through"
         elif PIVOT_START_RE.search(vo):
             sh["transition_in"] = "tape_stop" if "myth" in vo.lower() or "wrong" in vo.lower() else "whip_match"
-        elif tplus:
-            loc_a = prev.get("location") or ((prev.get("code") or {}).get("params") or {}).get("set")
-            loc_b = sh.get("location") or ((sh.get("code") or {}).get("params") or {}).get("set")
-            if TIME_JUMP_RE.search(vo):
-                sh["transition_in"] = "light_leak"
-            elif loc_a and loc_b and loc_a != loc_b:
-                sh["transition_in"] = "whip_long"
-            else:
-                sh["transition_in"] = "cut"
         else:
             sh["transition_in"] = "cut"
-    if tplus:
-        guard_flashes(shots)
     return sb
 
 

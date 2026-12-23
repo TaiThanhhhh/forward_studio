@@ -29,7 +29,7 @@ from ..common import PROJECTS, channel, load_json
 
 TEMPLATE_BEATS = {"title", "counter", "compare", "fact", "meter", "dossier", "xray_cutaway", "hero_stat", "callout",
                   "drop", "process", "timeline", "graph", "scale", "split", "units", "zoomin", "outro",
-                  "code_terminal", "chat_prompt", "fork", "ui_mock", "checklist", "geo_map"}
+                  "code_terminal", "chat_prompt", "fork", "ui_mock", "checklist"}
 SHOCK = re.compile(r"\b(kill(s|ed|ing)?|deadly|death|die(s|d)?|dying|destroy(s|ed)?|crush(es|ed)?|explode(s|d)?|"
                    r"toxic|poison(s|ed)?|horrif\w*|terrifying|disgusting|shocking|insane)\b", re.I)
 ADVICE = re.compile(r"\b(you (should|must|need to|have to)|always (take|eat|drink)|never (eat|drink|take|run)|"

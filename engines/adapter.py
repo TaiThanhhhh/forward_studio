@@ -598,10 +598,6 @@ class HtmlEngine(BrowserEngine):
             job["ambient_motion"] = amb_cfg
         if params.get("detail_scenes") or spec.scene in ("ui_mock", "checklist"):
             job["card_finish"] = load_json(os.path.join(CONFIG_DIR, "card_finish.json"), {}) or {}
-        if spec.scene == "geo_map":
-            ne_path = os.path.join(ROOT, "vendor", "geo", "ne_110m_countries.geojson")
-            if os.path.isfile(ne_path):
-                job["geo_countries"] = load_json(ne_path, {}) or {}
         return save_job(spec, with_spine(job, spec))
 
 

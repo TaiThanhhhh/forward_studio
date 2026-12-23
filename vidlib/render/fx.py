@@ -17,42 +17,7 @@ def _hblur(arr, px):
     return (acc / steps).astype(np.uint8)
 
 
-def _apply_ca(arr, shift_px):
-    """PHẦN G2: lệch màu (chromatic aberration) nhẹ theo trục ngang khi whip/crash_zoom (0 khi đứng yên)."""
-    sh = int(round(shift_px))
-    if sh < 1:
-        return arr
-    out = arr.copy()
-    out[..., 0] = np.roll(arr[..., 0], sh, axis=1)
-    out[..., 2] = np.roll(arr[..., 2], -sh, axis=1)
-    return out
-
-
-def _procedural_light_leak(prev, img, p):
-    """PHẦN G2: dải lóe sáng ấm tạo thủ tục (không file stock), quét mượt qua khung theo tiến độ p ∈ [0, 1]."""
-    p_rgb = prev.convert("RGB")
-    n_rgb = img.convert("RGB")
-    if p_rgb.size != n_rgb.size:
-        p_rgb = p_rgb.resize(n_rgb.size, Image.Resampling.BILINEAR)
-    a0 = np.asarray(p_rgb, dtype=np.float32)
-    a1 = np.asarray(n_rgb, dtype=np.float32)
-    h, w = a0.shape[:2]
-    base = a0 * (1.0 - p) + a1 * p
-    # Dải ánh sáng hổ phách-vàng di chuyển từ trái sang phải, đạt đỉnh ở giữa (p = 0.5)
-    env = float(np.sin(np.pi * p)) ** 1.3
-    xx = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
-    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
-    beam = np.exp(-((xx - p) / 0.24) ** 2) * (0.65 + 0.35 * np.exp(-((yy - 0.38) / 0.45) ** 2))
-    warm = np.zeros_like(base)
-    warm[..., 0] = 255.0
-    warm[..., 1] = 178.0
-    warm[..., 2] = 68.0
-    gain = np.clip(beam[..., None] * env * 0.72, 0.0, 0.85)
-    out = np.clip(base + warm * gain, 0.0, 255.0).astype(np.uint8)
-    return Image.fromarray(out)
-
-
-def transition(img, prev, kind, i, ca=False):
+def transition(img, prev, kind, i):
     """Áp transition vào frame thứ i của shot mới (prev = frame sạch cuối của shot trước)."""
     tc = channel()["transitions"]
     if prev is None or kind in ("cut", "match"):
@@ -64,8 +29,8 @@ def transition(img, prev, kind, i, ca=False):
         if i < nf + dec:
             return Image.blend(img, Image.new("RGB", (W, H), (255, 255, 255)), 0.6 * (1 - (i - nf + 1) / (dec + 1)))
         return img
-    if kind in ("whip", "whip_long"):
-        n = max(8, min(12, int(tc.get("whip_long_frames", 10)))) if kind == "whip_long" else int(tc["whip_frames"])
+    if kind == "whip":
+        n = int(tc["whip_frames"])
         if i >= n:
             return img
         p = ease_out((i + 1) / (n + 1))
@@ -77,16 +42,8 @@ def transition(img, prev, kind, i, ca=False):
         comp[:, : w - off] = a_prev[:, off:]
         comp[:, w - off:] = a_new[:, :off]
         speed_env = 1.0 - abs(2.0 * p - 1.0)
-        blurred = _hblur(comp, (135 if kind == "whip_long" else 110) * speed_env + 12)
-        if ca or kind == "whip_long":
-            blurred = _apply_ca(blurred, max(1, round(5.0 * speed_env)))
+        blurred = _hblur(comp, 110 * speed_env + 12)
         return Image.fromarray(blurred)
-    if kind == "light_leak":
-        n = max(6, min(12, int(tc.get("light_leak_frames", 8))))
-        if i >= n:
-            return img
-        p = ease_out((i + 1) / (n + 1))
-        return _procedural_light_leak(prev, img, p)
     if kind == "glitch":
         if i >= tc["glitch_frames"]:
             return img

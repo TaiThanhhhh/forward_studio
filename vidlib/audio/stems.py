@@ -343,18 +343,11 @@ def build_stems(proj, sb, tl, vo, events, music_path, stem_dir, cue_gains=None):
         write_wav(paths["music"], mm, sr)
         info["music_stop"] = stop
     s = np.zeros((n, 2), np.float32)
-    from . import sound_space  # noqa: PLC0415
-    space = sound_space.Space(sb, tl) if sound_space.enabled(sb) else None      # Z2: tắt mặc định, chờ chủ kênh nghe duyệt
     for t, name in events:
         a = sfxlib.load(name, sr)
-        if space:
-            a = space.place(a, t, sr)
         i0 = int(round(t * sr))
         a = a[: max(0, n - i0)]
         s[i0:i0 + len(a)] += a * db2amp(sfxlib.level_db(name) + (cue_gains or {}).get((round(t, 2), name), 0.0))
-    if space:
-        s += space.room_tone(n, sr)
-        info["sound_space"] = space.summary()
     if np.abs(s).max() > 0:
         paths["sfx"] = os.path.join(stem_dir, "sfx.wav")
         write_wav(paths["sfx"], s, sr)

@@ -14,19 +14,6 @@
     "comp_release_ms": 120.0,
     "comp_makeup_db": 1.5
   },
-  "sound_space": {
-    "max_pan_abs": 0.55,
-    "jl_cut_lead_frames": 4,
-    "jl_cut_min_frames": 2,
-    "jl_cut_max_frames": 6,
-    "shells": {
-      "interior": {"reverb_wet": 0.16, "reverb_ms": [24, 53, 84], "room_tone_db": -44.0, "room_kind": "warm_room"},
-      "street": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -42.0, "room_kind": "city_air"},
-      "outdoor": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -44.0, "room_kind": "open_air"},
-      "inside_body": {"reverb_wet": 0.0, "reverb_ms": [], "room_tone_db": -38.0, "room_kind": "body_sub"},
-      "space": {"reverb_wet": 0.04, "reverb_ms": [18], "room_tone_db": -46.0, "room_kind": "cabin_hum"}
-    }
-  },
   "unified_grade": {
     "lut_size": 17,
     "dither_strength": 0.65,

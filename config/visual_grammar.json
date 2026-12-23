@@ -60,10 +60,10 @@
     "place_or_time": {
       "label_vi": "địa điểm / thời gian",
       "engine_prefer": ["html", "three"],
-      "beats_or_tools": ["geo_map", "timeline", "story_hud", "stage"],
+      "beats_or_tools": ["timeline", "story_hud", "stage"],
       "framing": "map_or_match_cut",
-      "required_any": ["beat:geo_map", "beat:timeline", "story_hud", "match_cut", "place_set"],
-      "hint_vi": "Dùng bản đồ (geo_map), đồng hồ/lịch (timeline/story_hud), hoặc match cut sang nơi mới (≤ 3 nơi)."
+      "required_any": ["beat:timeline", "story_hud", "match_cut", "place_set"],
+      "hint_vi": "Dùng đồng hồ/lịch (timeline/story_hud), hoặc match cut sang nơi mới (≤ 3 nơi)."
     },
     "claim": {
       "label_vi": "dẫn chứng có nguồn",

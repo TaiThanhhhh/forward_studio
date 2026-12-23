@@ -4,12 +4,9 @@ import os
 import re
 import tempfile
 import unittest
-from unittest import mock
 
-import numpy as np
 
 from vidlib import codeshot
-from vidlib.audio import sound_space, stems
 from vidlib.core.common import ROOT, load_json
 from vidlib.plan import look_profiles, storyboard
 from vidlib.render import budget, grade_lut
@@ -91,28 +88,6 @@ class TestStudioPolishWired(unittest.TestCase):
         job = {"shot": "C05", "supersample": 1.5}
         self.assertIn("supersample", b.apply(job))
         self.assertNotIn("supersample", job)
-
-    def test_z2_sound_space_changes_the_sfx_stem_only_when_on(self):
-        tl = {"duration": 2.0, "segments": [{"sid": "C01", "start_f": 0, "n": 30}, {"sid": "C02", "start_f": 30, "n": 30}]}
-        beep = np.stack([np.sin(np.linspace(0, 300, 4800))] * 2, 1).astype(np.float32) * 0.3
-        got = {}
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(stems.sfxlib, "load", return_value=beep), \
-                mock.patch.object(stems, "write_wav", lambda p, a, sr: got.__setitem__(os.path.basename(p), a.copy())):
-            for on in (False, True):
-                sb = {**_sb("cinema3d-night"), "sound_space": on}
-                stems.build_stems(d, sb, tl, None, [(0.2, "pop")], None, d)
-                got[on] = got.pop("sfx.wav")
-        self.assertAlmostEqual(float(np.abs(got[False][:, 0] - got[False][:, 1]).max()), 0.0)
-        seg = got[True][9600:14400]
-        self.assertGreater(np.abs(seg[:, 1]).mean(), np.abs(seg[:, 0]).mean() * 1.5)   # vật bên phải → nghe bên phải
-        self.assertGreater(float(np.abs(got[True][-6000:]).max()), 0.0)                 # room tone chạy nền
-        self.assertLess(float(np.abs(got[True][-6000:]).max()), 0.05)
-
-    def test_z2_shell_follows_the_place(self):
-        def shell(**p):
-            return sound_space.shell_of({"code": {"params": p}})
-        got = [shell(backdrop={"kind": "kitchen"}), shell(set="track"), shell(set="street"), shell(inside_view=True)]
-        self.assertEqual(got, ["interior", "outdoor", "street", "inside_body"])
 
 
 if __name__ == "__main__":

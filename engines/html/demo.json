@@ -915,19 +915,5 @@
     "icon": "lungs",
     "dir": "right",
     "label": "4000 ppm stagnation zone"
-  },
-  "geo_map": {
-    "kicker": "FLIGHT PATH",
-    "title": "New York to Tokyo",
-    "projection": "morph",
-    "center_from": [-74.0, 40.7],
-    "center_to": [139.7, 35.7],
-    "highlight": ["United States of America", "Japan"],
-    "routes": [{"from": [-74.0, 40.7], "to": [139.7, 35.7], "u0": 0.1, "u1": 0.85}],
-    "pins": [
-      {"at": [-74.0, 40.7], "label": "New York", "u": 0.05},
-      {"at": [139.7, 35.7], "label": "Tokyo", "u": 0.65}
-    ],
-    "counter": {"unit": "km"}
   }
 }

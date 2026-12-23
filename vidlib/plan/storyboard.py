@@ -13,7 +13,7 @@ from ..common import ROOT, StudioError, channel, duration_profile, flow_models, 
 
 BEATS = ("hook", "setup", "escalate", "payoff", "twist", "outro")
 MODES = ("auto", "frames_start", "frames_start_end", "ingredients", "code")
-TRANSITIONS = ("cut", "flash", "whip", "whip_long", "light_leak", "match", "glitch", "fade", "dip",
+TRANSITIONS = ("cut", "flash", "whip", "match", "glitch", "fade", "dip",
                "iris_match", "whip_match", "tape_stop", "zoom_through", "morph_cut")
 OUTRO_MODES = ("code", "loop", "template", "2d", "card", "loop_frame")
 ONSCREEN_KINDS = ("caption", "label", "counter", "arrow", "circle", "tag", "compare")

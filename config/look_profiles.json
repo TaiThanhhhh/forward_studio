@@ -3,7 +3,7 @@
   "profiles": {
     "cinema3d-night": {},
     "minimal-studio": {
-      "_doc": "PHẦN M — transition_plus tắt vì story_film chỉ cho cut/match/fade; look tối giản cần cắt êm (D-037).",
+      "_doc": "PHẦN M — story_film chỉ cho cut/match/fade; look tối giản cần cắt êm (D-037).",
       "art_direction": true,
       "voice_chain": true,
       "unified_grade": true,
@@ -13,7 +13,6 @@
       "frame_fill": false,
       "chapter_title": true,
       "story_film": true,
-      "transition_plus": false,
       "detail_scenes": false,
       "line_illustration": false,
       "place_layers": false
