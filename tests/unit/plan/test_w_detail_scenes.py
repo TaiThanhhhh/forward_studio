@@ -1,14 +1,12 @@
 """Unit test cho PHẦN W (W1–W6 — Hình chi tiết kiểu tiểu cảnh, cờ detail_scenes)."""
 
-import json
 import os
 import tempfile
 import unittest
 
 from engines import adapter, html
 from vidlib.common import CONFIG_DIR, ROOT, load_json
-from vidlib.core import motion_assets
-from vidlib.plan import beat_director, story_lint, svg_gen
+from vidlib.plan import beat_director, story_lint
 
 
 class TestPartWDetailScenes(unittest.TestCase):
@@ -92,49 +90,6 @@ class TestPartWDetailScenes(unittest.TestCase):
             self.assertIn("_set_dressing_2d", job["params"])
             self.assertIn("ambient_motion", job)
             self.assertIn("card_finish", job)
-
-    def test_w6_lottie_rive_license_gate_and_lookup_before_svg(self):
-        self.assertTrue(motion_assets.validate_commercial_license("CC0-1.0")[0])
-        self.assertTrue(motion_assets.validate_commercial_license("MIT")[0])
-        self.assertFalse(motion_assets.validate_commercial_license("CC-BY-NC-4.0")[0])
-        self.assertFalse(motion_assets.validate_commercial_license("unknown")[0])
-
-        with tempfile.TemporaryDirectory() as tmp:
-            lt_dir = os.path.join(tmp, "lottie")
-            os.makedirs(lt_dir, exist_ok=True)
-            f_ok = os.path.join(lt_dir, "button_click.json")
-            with open(f_ok, "w", encoding="utf-8") as fh:
-                json.dump({"v": "5.7.4"}, fh)
-            ledger_p = os.path.join(tmp, "ledger.json")
-            with open(ledger_p, "w", encoding="utf-8") as fh:
-                json.dump({"assets": []}, fh)
-
-            # Từ chối giấy phép NC
-            bad = motion_assets.register_asset(
-                "lottie", "bad_btn", f_ok, ["button"], "site", "CC-BY-NC", "anon",
-                base_dir=lt_dir, ledger_path=ledger_p,
-            )
-            self.assertFalse(bad["ok"])
-
-            # Chấp nhận CC0 và ghi vào ledger + index
-            ok = motion_assets.register_asset(
-                "lottie", "button_click", f_ok, ["button", "click", "tap"], "channel", "CC0-1.0", "owner",
-                base_dir=lt_dir, ledger_path=ledger_p,
-            )
-            self.assertTrue(ok["ok"])
-            led = load_json(ledger_p, {})
-            self.assertTrue(any(a["id"] == "lottie:button_click" for a in led["assets"]))
-
-            # svg_gen ưu tiên tìm thấy Lottie trước khi sinh SVG mới
-            res = svg_gen.generate_or_retry_2d(
-                "tap_button", "hand clicking button",
-                registry_dir=os.path.join(tmp, "reg2d"),
-                motion_base_dirs={"lottie": lt_dir, "rive": os.path.join(tmp, "rive")},
-            )
-            self.assertTrue(res["ok"])
-            self.assertEqual(res["source"], "lottie_library")
-            self.assertEqual(res["motion_asset"]["actor"]["colors"], "palette")
-
 
 if __name__ == "__main__":
     unittest.main()

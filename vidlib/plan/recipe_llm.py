@@ -7,78 +7,11 @@ Hỗ trợ kiểm 4 góc bằng OpenCLIP khi `open_clip` có sẵn; khi chưa c�
 và `procedural_fallback_recipe` mở rộng để không ghép bừa vật khác nghĩa.
 """
 
-import json
-import os
-import re
 
 from . import recipe_check
 
 ALLOWED_PRIMITIVES = ("lathe", "bevel", "pattern", "strand", "box", "cylinder", "sphere", "torus", "cone")
 DEFAULT_CLIP_THRESHOLD = 0.22
-
-
-def build_recipe_prompt(desc, size_m=0.25, prev_errors=None, clip_feedback=None):
-    """Dựng prompt ngắn gọn gửi model để sinh recipe JSON ≤ 12 bộ phận."""
-    mats = sorted(recipe_check.valid_materials())
-    prompt = (
-        f"Create a 3D procedural recipe JSON for object: '{desc}' (real size_m ≈ {float(size_m or 0.25):.3f} m).\n"
-        f"- Allowed part kinds (`k`): {', '.join(ALLOWED_PRIMITIVES)} (max {recipe_check.MAX_PARTS} parts).\n"
-        f"- Allowed `material` values: {', '.join(mats[:24])}.\n"
-        "- All parts must touch/connect (no floating parts) and overall bounding span must be within ±30% of size_m.\n"
-        "- Optional `wear` (0..1) and `color` hex.\n"
-        "- Return ONLY JSON: "
-        '{"size_m": <float>, "parts": [{"name": "...", "k": "...", "at": [x,y,z], "material": "..."}]}.'
-    )
-    if prev_errors:
-        prompt += "\nFix previous geometry/schema errors: " + "; ".join(str(e) for e in prev_errors[:4])
-    if clip_feedback:
-        prompt += (
-            f"\nPrevious 4-view visual check scored {clip_feedback:.2f} "
-            f"(too low for '{desc}'); make silhouette more recognizable."
-        )
-    return prompt
-
-
-def _extract_json_obj(raw):
-    if isinstance(raw, dict):
-        return raw
-    txt = re.sub(r"^```(?:json)?|```$", "", str(raw or "").strip(), flags=re.M).strip()
-    a, b = txt.find("{"), txt.rfind("}")
-    if a < 0 or b < 0:
-        raise ValueError("Phản hồi model không chứa JSON object.")
-    return json.loads(txt[a:b + 1])
-
-
-def _call_llm_raw(prompt, provider="gemini"):
-    from . import brief  # noqa: PLC0415
-    return brief.ask(provider, prompt)
-
-
-def openclip_available():
-    """Kiểm OpenCLIP cục bộ đã cài và được bật chưa (không tự cài gói)."""
-    if os.environ.get("OPENCLIP_ENABLED", "1") == "0":
-        return False
-    try:
-        import open_clip  # noqa: F401, PLC0415
-        return True
-    except ImportError:
-        return False
-
-
-def score_recipe_4views(recipe, object_name, render_fn=None, clip_fn=None):
-    """Render nhanh 4 góc của recipe và chấm OpenCLIP với câu 'a 3D model of <tên vật>'.
-    Khi không có OpenCLIP/renderer (offline) trả available=False để giữ luồng chạy trung thực.
-    """
-    if clip_fn is None and not openclip_available():
-        return {"available": False, "score": None, "views": 0}
-    if render_fn is None:
-        return {"available": False, "score": None, "views": 0}
-    imgs = render_fn(recipe, [0, 90, 180, 270])
-    if not imgs:
-        return {"available": False, "score": None, "views": 0}
-    prompt_text = f"a 3D model of {object_name}"
-    score = float(clip_fn(imgs, prompt_text))
-    return {"available": True, "score": round(score, 4), "views": len(imgs), "prompt": prompt_text}
 
 
 def extended_procedural_recipe(desc, size_m=0.25, material="plastic_matte", color=None):
@@ -175,38 +108,3 @@ def extended_procedural_recipe(desc, size_m=0.25, material="plastic_matte", colo
             ],
         }
     return recipe_check.procedural_fallback_recipe(desc, size_m=s, material=mat, color=color)
-
-
-def make_generator(provider=None, llm_fn=None, render_fn=None, clip_fn=None, clip_threshold=DEFAULT_CLIP_THRESHOLD):
-    """Tạo `generator_fn(desc, size_m, prev_errors, attempt)` để truyền vào `recipe_check.build_or_retry_recipe`.
-    - Nếu có `llm_fn` hoặc `provider` (với API key hợp lệ): gọi model sinh recipe JSON, chấm 4 góc bằng OpenCLIP nếu có.
-    - Nếu không có model (chế độ offline): dùng `extended_procedural_recipe` để mọi vật thiếu đều dựng được sạch sẽ.
-    """
-    has_key = bool(
-        llm_fn
-        or (provider == "gemini" and os.environ.get("GEMINI_API_KEY"))
-        or (provider == "claude" and os.environ.get("ANTHROPIC_API_KEY"))
-    )
-
-    def _gen(desc, size_m, prev_errors, attempt):
-        if not has_key:
-            return extended_procedural_recipe(desc, size_m=size_m)
-        clip_fb = None
-        last_rec = None
-        for _ in range(2):
-            prompt = build_recipe_prompt(desc, size_m=size_m, prev_errors=prev_errors, clip_feedback=clip_fb)
-            raw = llm_fn(prompt) if llm_fn else _call_llm_raw(prompt, provider=provider or "gemini")
-            rec = _extract_json_obj(raw)
-            last_rec = rec
-            ok, errs = recipe_check.check_recipe(rec, expected_size_m=size_m)
-            if not ok:
-                prev_errors = errs
-                continue
-            v = score_recipe_4views(rec, desc, render_fn=render_fn, clip_fn=clip_fn)
-            if v["available"] and v["score"] is not None and v["score"] < float(clip_threshold):
-                clip_fb = v["score"]
-                continue
-            return rec
-        return last_rec or extended_procedural_recipe(desc, size_m=size_m)
-
-    return _gen

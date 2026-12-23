@@ -14,25 +14,6 @@ from vidlib.render import grade_lut, supersample
 
 class TestPartZStudioPolish(unittest.TestCase):
     def test_z1_pronunciation_and_voice_chain_ffmpeg(self):
-        out_txt = vo.apply_pronunciation("CO2 reaches 4000 ppm in the ISS near alveoli at 37 °C.")
-        self.assertIn("C O two", out_txt)
-        self.assertIn("parts per million", out_txt)
-        self.assertIn("al-VEE-oh-ly", out_txt)
-        self.assertIn("degrees Celsius", out_txt)
-
-        # Kiểm phát âm với mock whisper (lệch từ → VÀNG)
-        chk_ok = vo.check_pronunciation_whisper(
-            "dummy.wav", "Carbon dioxide climbs around the astronaut",
-            transcribe_fn=lambda _p: "carbon dioxide climbs around the astronaut",
-        )
-        self.assertTrue(chk_ok.ok)
-        chk_bad = vo.check_pronunciation_whisper(
-            "dummy.wav", "Leidenfrost trigeminal peritoneum alveoli",
-            transcribe_fn=lambda _p: "apple banana orange",
-        )
-        self.assertFalse(chk_bad.ok)
-        self.assertEqual(chk_bad.severity, "yellow")
-
         # Chạy thật ffmpeg voice_chain trên 1.2 giây sóng giọng tổng hợp
         sr = 48000
         t = np.arange(int(sr * 1.2), dtype=np.float32) / sr
@@ -79,13 +60,6 @@ class TestPartZStudioPolish(unittest.TestCase):
         self.assertNotIn("C03", targets)
 
     def test_z3_cube_lut_dither_and_grade_jump(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            p = os.path.join(tmp, "night.cube")
-            grade_lut.write_cube_lut(p, mode="night_stage", size=17)
-            with open(p, encoding="utf-8") as fh:
-                txt = fh.read()
-            self.assertIn("LUT_3D_SIZE 17", txt)
-
         im = Image.new("RGB", (180, 320), (30, 38, 52))
         graded = grade_lut.apply_lut_image(im, mode="night_stage", dither=True, seed=3)
         self.assertEqual(graded.size, im.size)

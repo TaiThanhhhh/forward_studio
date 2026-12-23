@@ -8,7 +8,7 @@ from unittest import mock
 
 from vidlib.core import asset_ingest
 from vidlib.pipeline import make as make_mod
-from vidlib.plan import asset_resolve, recipe_llm, story_lint
+from vidlib.plan import asset_resolve, story_lint
 
 EVERYDAY_30 = [
     ("kitchen_scale", "kitchen scale", 0.22),
@@ -69,32 +69,6 @@ class TestPartXAssetsPipeline(unittest.TestCase):
         wheres = [i["where"] for i in iss]
         self.assertIn("C01/unresolved_type", wheres)
         self.assertIn("C02/primary_asset_fallback", wheres)
-
-    def test_x2_recipe_llm_generator_with_mock_llm_and_clip_retry(self):
-        calls = []
-
-        def fake_llm(prompt):
-            calls.append(prompt)
-            return json.dumps({
-                "size_m": 0.25,
-                "parts": [
-                    {"name": "base", "k": "box", "size": [0.24, 0.08, 0.20],
-                     "at": [0, 0.04, 0], "material": "steel_brushed"},
-                    {"name": "plate", "k": "cylinder", "r": 0.10, "h": 0.03,
-                     "at": [0, 0.09, 0], "material": "plastic_matte"},
-                ],
-            })
-
-        clip_scores = [0.10, 0.32]
-        gen = recipe_llm.make_generator(
-            llm_fn=fake_llm,
-            render_fn=lambda rec, angs: [b"img"] * len(angs),
-            clip_fn=lambda imgs, txt: clip_scores.pop(0),
-            clip_threshold=0.22,
-        )
-        rec = gen("kitchen scale", 0.25, [], 1)
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(len(rec["parts"]), 2)
 
     def test_x3_generate_3d_asset_budget_zero_missing_key_and_meshy_mock(self):
         # 1. asset_generate bật + trần 0 → KHÔNG gọi API

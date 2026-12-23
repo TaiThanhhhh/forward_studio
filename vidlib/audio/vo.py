@@ -388,22 +388,6 @@ def process(proj, sb, sr=None, log=print):
             "speed": speed, "timing": how, "notes": notes, "voice_chain": voice_chain_rep}
 
 
-def apply_pronunciation(text, lexicon=None):
-    """PHẦN Z1 — Thay từ khó đọc / viết tắt / đơn vị theo `config/pronunciation.json` trước khi gửi TTS."""
-    terms = lexicon if lexicon is not None else ((load_json(PRONUNCIATION_PATH, {}) or {}).get("terms") or {})
-    out = str(text or "")
-    for src, spoken in sorted(terms.items(), key=lambda kv: -len(kv[0])):
-        if not src:
-            continue
-        pat = re.escape(src)
-        if src[0].isalnum():
-            pat = r"\b" + pat
-        if src[-1].isalnum():
-            pat = pat + r"\b"
-        out = re.sub(pat, str(spoken), out)
-    return out
-
-
 def voice_chain_filter(cfg=None):
     """Dựng chuỗi bộ lọc ffmpeg xử lý giọng đọc từ `config/studio_polish.json → voice_chain`."""
     c = dict((load_json(STUDIO_POLISH_PATH, {}) or {}).get("voice_chain") or {})
@@ -470,45 +454,3 @@ def apply_voice_chain_array(mono, sr, cfg=None):
         rep = apply_voice_chain_wav(src, dst, cfg=cfg)
         out = sfxlib.decode(dst, sr, mono=True)
     return out, rep
-
-
-def check_pronunciation_whisper(wav_path, script_text, transcribe_fn=None):
-    """PHẦN Z1 — Đọc lại audio bằng Whisper (nếu đã cài) so với kịch bản; lệch từ → QA VÀNG `pronunciation`."""
-    from ..qa.types import Check  # noqa: PLC0415
-
-    heard = None
-    if transcribe_fn is not None:
-        heard = str(transcribe_fn(wav_path) or "")
-    else:
-        try:
-            from faster_whisper import WhisperModel  # noqa: PLC0415
-            model = WhisperModel("base.en", device="cpu", compute_type="int8")
-            segs, _ = model.transcribe(wav_path)
-            heard = " ".join(s.text for s in segs)
-        except Exception as ex:  # noqa: BLE001 — chưa cài hoặc không tải được model: báo rõ, không làm sập QA
-            why = ("chưa cài faster-whisper" if isinstance(ex, ImportError)
-                   else f"không chạy được model ({type(ex).__name__})")
-            return Check(
-                id="pronunciation",
-                label_vi="phát âm chuẩn thuật ngữ (pronunciation)",
-                severity="yellow",
-                value=f"{why} — CHƯA kiểm đọc lại",
-                limit="từ đọc lại khớp kịch bản",
-                ok=None,
-            )
-    exp_words = re.findall(r"[a-z]{4,}", str(script_text or "").lower())
-    got_words = set(re.findall(r"[a-z]{3,}", str(heard or "").lower()))
-    mismatched = [
-        w for w in dict.fromkeys(exp_words)
-        if w not in got_words and not any(g.startswith(w[:4]) for g in got_words)
-    ]
-    ok = len(mismatched) <= max(1, int(len(exp_words) * 0.15))
-    return Check(
-        id="pronunciation",
-        label_vi="phát âm chuẩn thuật ngữ (pronunciation)",
-        severity="green" if ok else "yellow",
-        value="đạt" if ok else f"{len(mismatched)} từ lệch: {', '.join(mismatched[:5])}",
-        limit="từ đọc lại khớp kịch bản",
-        ok=ok,
-        detail=", ".join(mismatched[:8]),
-    )

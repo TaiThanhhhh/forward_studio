@@ -71,27 +71,6 @@ def build_channel_lut_table(mode="night_stage", size=17):
     return rgb
 
 
-def write_cube_lut(out_path, mode="night_stage", size=17):
-    """Xuất file LUT 3D chuẩn `.cube` (Adobe/FFmpeg lut3d) từ bảng LUT kênh."""
-    table = build_channel_lut_table(mode=mode, size=size)
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    lines = [
-        f"# forward_studio procedural channel LUT ({mode})",
-        "DOMAIN_MIN 0.0 0.0 0.0",
-        "DOMAIN_MAX 1.0 1.0 1.0",
-        f"LUT_3D_SIZE {size}",
-    ]
-    # Chuẩn .cube: R tăng nhanh nhất, rồi G, rồi B
-    for b in range(size):
-        for g in range(size):
-            for r in range(size):
-                vr, vg, vb = table[r, g, b]
-                lines.append(f"{vr:.6f} {vg:.6f} {vb:.6f}")
-    with open(out_path, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    return out_path
-
-
 def _pil_lut(mode="night_stage", size=17):
     """Tạo và cache PIL ImageFilter.Color3DLUT (nội suy trilinear C thuần, nhanh hơn ~20-40x numpy)."""
     key = (str(mode), int(size))

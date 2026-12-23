@@ -63,13 +63,6 @@ def resolve_action(action_name, mixamo_clips=None):
     }
 
 
-def stride_matched_distance(stride_m, dur_sec, cadence_hz=1.8):
-    """Tính quãng đường tịnh tiến khớp độ dài bước của clip/gait để chân không trượt."""
-    if stride_m <= 0 or dur_sec <= 0:
-        return 0.0
-    return round(float(stride_m) * float(cadence_hz) * float(dur_sec), 3)
-
-
 def check_clip_fallback(csb, mixamo_clips=None):
     """QA VÀNG `clip_fallback`: báo các hành động 3D đang dùng gait/cử chỉ thủ tục do chưa có file Mixamo cục bộ."""
     clips = available_mixamo_clips() if mixamo_clips is None else mixamo_clips

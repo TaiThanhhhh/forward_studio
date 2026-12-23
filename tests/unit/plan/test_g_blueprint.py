@@ -84,13 +84,6 @@ class TestPartGBlueprint(unittest.TestCase):
         # Khác nơi chốn → KHÔNG áp camera_carry
         self.assertNotIn("camera_carry", sb["shots"][2]["code"]["params"])
 
-        # Tại frame 0: độ dời = 0 (không làm tăng cut_jump), vận tốc = v0 (liền mạch không khựng)
-        dx0, v0 = camera_momentum.eval_critically_damped_carry(cc2["v_pos"], 0, carry_frames=10, fps=30)
-        dx10, v10 = camera_momentum.eval_critically_damped_carry(cc2["v_pos"], 10, carry_frames=10, fps=30)
-        self.assertEqual(dx0, [0.0, 0.0, 0.0])
-        self.assertAlmostEqual(v0[2], cc2["v_pos"][2], places=4)
-        self.assertEqual(dx10, [0.0, 0.0, 0.0])
-        self.assertEqual(v10, [0.0, 0.0, 0.0])
         self.assertTrue(transitions.check_cut_jump(sb).ok)
 
 

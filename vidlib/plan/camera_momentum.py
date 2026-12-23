@@ -56,31 +56,6 @@ def _end_camera_velocity(shot, fps=30):
     return [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
 
 
-def eval_critically_damped_carry(v0_vec, frame_idx, *, carry_frames=10, fps=30, max_offset_m=0.35):
-    """Tính độ dời và vận tốc tức thời của lò xo giảm chấn tới hạn tại frame `frame_idx` (0..carry_frames):
-      x(t) = v0 * t * exp(-omega * t)
-      v(t) = v0 * (1 - omega * t) * exp(-omega * t)
-    Tại t=0: x(0)=0 (không nhảy vị trí qua điểm cắt → cut_jump không tăng) và v(0)=v0 (liền vận tốc không khựng!).
-    """
-    n = max(8, min(14, int(carry_frames)))
-    if frame_idx < 0 or frame_idx > n:
-        return [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]
-    t = float(frame_idx) / max(1.0, float(fps))
-    dur = float(n) / max(1.0, float(fps))
-    # omega chọn sao cho tại t=dur độ dời đã tắt gần hết (exp(-4.5) ≈ 0.011)
-    omega = 4.5 / max(1e-4, dur)
-    decay = math.exp(-omega * t)
-    # Cửa sổ tắt êm về 0 đúng ở frame cuối n
-    env = 1.0 if frame_idx < n else 0.0
-    dx = [float(v) * t * decay * env for v in v0_vec]
-    mag = math.sqrt(sum(c * c for c in dx))
-    if mag > max_offset_m and mag > 1e-9:
-        sc = max_offset_m / mag
-        dx = [c * sc for c in dx]
-    vel = [float(v) * (1.0 - omega * t) * decay * env for v in v0_vec]
-    return dx, vel
-
-
 def apply_camera_momentum(sb, fps=30, carry_frames=10, max_offset_m=0.35):
     """Áp quán tính máy quay 3D cho các cặp shot đủ điều kiện trong storyboard."""
     if not isinstance(sb, dict):

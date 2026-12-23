@@ -24,9 +24,6 @@ class TestD2ActionLexicon(unittest.TestCase):
         self.assertFalse(r_yes["clip_fallback"])
         self.assertTrue(r_yes["use_mixamo"])
 
-        dist = action_lexicon.stride_matched_distance(r_no["stride_m"], 2.0)
-        self.assertGreater(dist, 3.0)
-
         sb = {"shots": [{"id": "C01", "vo": "A runner sprints down the track."}]}
         chk = action_lexicon.check_clip_fallback(sb, mixamo_clips={})
         self.assertFalse(chk.ok)

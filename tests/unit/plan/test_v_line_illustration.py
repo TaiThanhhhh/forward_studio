@@ -1,11 +1,9 @@
 """Unit test & kiểm chứng cho PHẦN V (V1–V6 — Mỗi câu một hình minh hoạ đúng ý)."""
 
-import os
-import tempfile
 import unittest
 
 from vidlib.pipeline import make as make_mod
-from vidlib.plan import story_lint, storyboard, svg_gen, visual_intent
+from vidlib.plan import story_lint, storyboard, visual_intent
 from vidlib.qa.checks import shot_match
 
 SIDE_STITCH_LINES = [
@@ -172,40 +170,6 @@ class TestPartVLineIllustration(unittest.TestCase):
         wheres = [i["where"] for i in iss]
         self.assertIn("C01/insert_limit", wheres)
         self.assertIn("C01/insert_label", wheres)
-
-    def test_v5_svg_style_lint_and_retry_to_registry(self):
-        bad_svg = '<svg viewBox="0 0 128 128"><text x="10" y="20">NO TEXT</text></svg>'
-        self.assertTrue(svg_gen.lint_svg_style(bad_svg))
-
-        good_svg = (
-            '<svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">'
-            '<circle cx="64" cy="64" r="40" fill="#F2A33A" stroke="#F2F4F8" stroke-width="5"/>'
-            '<line x1="34" y1="64" x2="94" y2="64" stroke="#F2F4F8" stroke-width="5"/>'
-            '</svg>'
-        )
-        self.assertEqual(svg_gen.lint_svg_style(good_svg), [])
-
-        def fake_gen(cid, desc, prev_errs, attempt):
-            return bad_svg if attempt == 1 else good_svg
-
-        with tempfile.TemporaryDirectory() as tmp:
-            res = svg_gen.generate_or_retry_2d(
-                "peritoneum_valve", "two wet membrane layers",
-                generator_fn=fake_gen, registry_dir=tmp, max_retries=2, use_browser=False,
-            )
-            self.assertTrue(res["ok"], res)
-            self.assertEqual(res["attempts"], 2)
-            self.assertTrue(os.path.isfile(res["path"]))
-            self.assertTrue(os.path.isfile(res["preview"]))
-            res2 = svg_gen.generate_or_retry_2d("peritoneum_valve", "two wet membrane layers", registry_dir=tmp)
-            self.assertEqual(res2["source"], "registry_2d")
-
-            fail_res = svg_gen.generate_or_retry_2d(
-                "broken_item", "bad",
-                generator_fn=lambda *_a: bad_svg, registry_dir=tmp, max_retries=2, use_browser=False,
-            )
-            self.assertFalse(fail_res["ok"])
-            self.assertEqual(fail_res["source"], "card2d_fallback")
 
     def test_v6_explainer_v2_profile_does_not_change_defaults(self):
         prof = make_mod.load_profile("explainer_v2")

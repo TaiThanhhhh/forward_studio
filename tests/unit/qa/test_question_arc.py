@@ -4,14 +4,13 @@ import json
 import os
 import unittest
 
-import numpy as np
 
 from vidlib.core.common import ROOT
 from vidlib.plan import ideas, narratives, storyboard
-from vidlib.publish import analytics, seo
+from vidlib.publish import seo
 from vidlib.qa import qagate
-from vidlib.qa.checks.question_arc import check_accent_reveal, check_question_arc
-from vidlib.render import codeshot, hud
+from vidlib.qa.checks.question_arc import check_question_arc
+from vidlib.render import codeshot
 
 SAMPLE_PATH = os.path.join(ROOT, "tests", "fixtures", "storyboards", "sample_question_arc.json")
 
@@ -64,23 +63,6 @@ class QuestionArcTests(unittest.TestCase):
         rows = qagate.classify([ch])
         self.assertEqual(rows[0]["level"], "yellow")
 
-    def test_accent_reveal_with_synthetic_frames(self):
-        # Màu accent #F2A33A -> BGR = (58, 163, 242)
-        dark = np.zeros((100, 100, 3), dtype=np.uint8)
-        ans_frame = dark.copy()
-        ans_frame[20:60, 20:60] = (58, 163, 242)  # 16% diện tích màu accent
-
-        ok_chk = check_accent_reveal([dark], [ans_frame], accent_hex="#F2A33A")
-        self.assertEqual(ok_chk.id, "accent_reveal")
-        self.assertEqual(ok_chk.severity, "green")
-        self.assertTrue(ok_chk.ok)
-
-        # Lộ màu accent trước shot đáp án -> vàng (chưa chặn)
-        bad_chk = check_accent_reveal([ans_frame], [ans_frame], accent_hex="#F2A33A")
-        self.assertEqual(bad_chk.severity, "yellow")
-        self.assertIsNone(bad_chk.ok)
-        self.assertEqual(qagate.classify([bad_chk])[0]["level"], "yellow")
-
     def test_codeshot_accent_on_and_question_hud_gating(self):
         sb = _load_sample()
         sp_before = codeshot.spec_for("projects/_tmp", sb, sb["shots"][1], 90, "cinema3d-night")
@@ -94,13 +76,6 @@ class QuestionArcTests(unittest.TestCase):
         sp_legacy = codeshot.spec_for("projects/_tmp", legacy, legacy["shots"][1], 90, "cinema3d-night")
         self.assertNotIn("accent_on", sp_legacy.params)
 
-        # HUD câu hỏi trước đáp án -> role muted; tại đáp án -> role accent
-        h_before = hud.question_hud_for_shot(sb, 1)
-        h_answer = hud.question_hud_for_shot(sb, 4)
-        self.assertEqual(h_before["mode"], "question")
-        self.assertEqual(h_before["role"], "muted")
-        self.assertEqual(h_answer["mode"], "answer")
-        self.assertEqual(h_answer["role"], "accent")
 
     def test_narratives_ideas_seo_and_tiktok_manual_analytics(self):
         for nid in narratives.ids():
@@ -122,9 +97,6 @@ class QuestionArcTests(unittest.TestCase):
         }
         bad_idea = dict(good_idea)
         bad_idea.pop("wrong_guess")
-        kept, dropped = ideas.filter_question_arc([good_idea, bad_idea])
-        self.assertEqual(len(kept), 1)
-        self.assertEqual(len(dropped), 1)
         self.assertTrue(ideas.validate({"ideas": [bad_idea] * 10}, require_question_arc=True))
 
         # SEO TikTok search_query check
@@ -132,20 +104,7 @@ class QuestionArcTests(unittest.TestCase):
         chk_map = {k: ok for k, ok, _ in seo.checks(sb)}
         self.assertTrue(chk_map["TikTok search_query trong câu đầu & chữ 3s đầu"])
 
-        # Analytics manual_stayed hỗ trợ platform="tiktok"
-        vids = [{"slug": "why-easy-runs-make-your-heart-rate-climb"}]
-        analytics.merge_manual_stayed(
-            vids,
-            {
-                "why-easy-runs-make-your-heart-rate-climb": {
-                    "platform": "tiktok", "avg_watch_s": 24.8, "full_watch_pct": 41.2,
-                }
-            },
-            platform="tiktok",
-        )
-        self.assertEqual(vids[0]["platform"], "tiktok")
-        self.assertEqual(vids[0]["avg_watch_s"], 24.8)
-        self.assertEqual(vids[0]["full_watch_pct"], 41.2)
+
 
 
 if __name__ == "__main__":

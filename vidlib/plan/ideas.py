@@ -59,18 +59,6 @@ def question_arc_errors(it):
     return [f"thiếu '{k}'" for k in QUESTION_ARC_KEYS if not str((it or {}).get(k) or "").strip()]
 
 
-def filter_question_arc(ideas_list):
-    """Giữ các ý tưởng đủ (question, answer, wrong_guess), trả về (hợp_lệ, bị_loại)."""
-    kept, dropped = [], []
-    for it in ideas_list or []:
-        errs = question_arc_errors(it)
-        if errs:
-            dropped.append((it, errs))
-        else:
-            kept.append(it)
-    return kept, dropped
-
-
 def validate(data, require_question_arc=False):
     errs = []
     ideas = data.get("ideas") or []

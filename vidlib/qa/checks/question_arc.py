@@ -5,8 +5,6 @@
 import re
 import unicodedata
 
-import cv2
-import numpy as np
 
 from ...core.common import hook_sec
 from ..types import Check
@@ -210,56 +208,6 @@ def check_question_arc(csb, vo=None, tl=None):
         value=f"đạt ({len(micro_times)} micro, đáp án {ans_shot})",
         limit="≤2.5s hỏi · ≤8s micro · 65–85% đáp án · không lộ sớm · bonus ≤16 từ",
         ok=True,
-    )
-
-
-def _hex_to_bgr(hex_color):
-    h = str(hex_color or "#F2A33A").lstrip("#")
-    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-    return np.array([b, g, r], dtype=np.uint8)
-
-
-def accent_area_share(frame_bgr, accent_hex="#F2A33A"):
-    """Đo tỉ lệ điểm ảnh mang màu accent (dùng HSV hue gần màu đích + saturation/value đủ cao)."""
-    if frame_bgr is None or frame_bgr.size == 0:
-        return 0.0
-    target_bgr = _hex_to_bgr(accent_hex).reshape(1, 1, 3)
-    target_hsv = cv2.cvtColor(target_bgr, cv2.COLOR_BGR2HSV)[0, 0]
-    t_h = int(target_hsv[0])
-
-    hsv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV)
-    h = hsv[:, :, 0].astype(np.int16)
-    s = hsv[:, :, 1]
-    v = hsv[:, :, 2]
-    dh = np.minimum(np.abs(h - t_h), 180 - np.abs(h - t_h))
-    mask = (dh <= 14) & (s >= 110) & (v >= 90)
-    return float(np.mean(mask))
-
-
-def check_accent_reveal(frames_before, frames_answer, accent_hex="#F2A33A", before_max=0.005, answer_min=0.02):
-    """Kiểm QA `accent_reveal` (vàng, chưa chặn):
-    - Trước answer_shot: diện tích màu accent <= 0.5%
-    - Trong answer_shot: diện tích màu accent >= 2.0%
-    """
-    if not frames_before or not frames_answer:
-        return Check(
-            id="accent_reveal",
-            label_vi="màu đáp án (accent_reveal)",
-            severity="yellow",
-            value="không đủ frame mẫu để đo",
-            limit="≤0.5% trước đáp án · ≥2% tại đáp án",
-            ok=None,
-        )
-    before_share = float(np.mean([accent_area_share(f, accent_hex) for f in frames_before]))
-    answer_share = float(np.mean([accent_area_share(f, accent_hex) for f in frames_answer]))
-    ok = (before_share <= before_max + 1e-6) and (answer_share >= answer_min - 1e-6)
-    return Check(
-        id="accent_reveal",
-        label_vi="màu đáp án (accent_reveal)",
-        severity="green" if ok else "yellow",
-        value=f"trước {before_share * 100:.2f}% · đáp án {answer_share * 100:.2f}%",
-        limit="≤0.5% trước đáp án · ≥2% tại đáp án",
-        ok=True if ok else None,
     )
 
 

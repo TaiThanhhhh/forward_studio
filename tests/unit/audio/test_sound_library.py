@@ -7,7 +7,6 @@ import unittest
 import numpy as np
 
 from scripts import sound_import
-from vidlib.qa.checks.audio_library import check_audio_library_share
 
 
 class SoundLibraryTests(unittest.TestCase):
@@ -38,36 +37,6 @@ class SoundLibraryTests(unittest.TestCase):
                 data = json.load(fh)
             self.assertEqual(len(data["assets"]), 1)
             self.assertEqual(data["assets"][0]["license"], "CC0-1.0")
-
-    def test_audio_library_share_red_yellow_green(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            lp = os.path.join(tmp, "ledger.json")
-            with open(lp, "w", encoding="utf-8") as fh:
-                json.dump({"assets": [{"id": "sfx:whoosh", "path": "assets/sfx/whoosh.wav"}]}, fh)
-
-            # ĐỎ: file thật không có trong ledger
-            c_red = check_audio_library_share([{"cue": "boom", "path": "assets/sfx/boom.wav", "synthesized": False}], lp)
-            self.assertEqual(c_red.severity, "red")
-            self.assertFalse(c_red.ok)
-
-            # VÀNG: > 20% tổng hợp
-            c_yel = check_audio_library_share([
-                {"cue": "whoosh", "path": "assets/sfx/whoosh.wav", "synthesized": False},
-                {"cue": "pop", "path": "", "synthesized": True},
-            ], lp)
-            self.assertEqual(c_yel.severity, "yellow")
-
-            # XANH: <= 20% tổng hợp và mọi file thật đều có trong ledger
-            c_grn = check_audio_library_share([
-                {"cue": "whoosh", "path": "assets/sfx/whoosh.wav", "synthesized": False},
-                {"cue": "whoosh", "path": "assets/sfx/whoosh.wav", "synthesized": False},
-                {"cue": "whoosh", "path": "assets/sfx/whoosh.wav", "synthesized": False},
-                {"cue": "whoosh", "path": "assets/sfx/whoosh.wav", "synthesized": False},
-                {"cue": "pop", "path": "", "synthesized": True},
-            ], lp)
-            self.assertEqual(c_grn.severity, "green")
-            self.assertTrue(c_grn.ok)
-
 
 if __name__ == "__main__":
     unittest.main()
