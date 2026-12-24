@@ -452,14 +452,13 @@ def have_all(proj, sid, n):
     d = frames_dir(proj, sid)
     jp = os.path.join(code_dir(proj, sid), "job.json")
     if os.path.exists(jp):
-        job = load_json(jp, {})
-        if job.get("engine") in ("three", "html"):
-            stamp = os.path.join(d, "_job.hash")
-            if not os.path.exists(stamp):
+        # khung phải được vẽ từ ĐÚNG job hiện tại (job three không ghi trường "engine" nên không được dựa vào nó)
+        stamp = os.path.join(d, "_job.hash")
+        if not os.path.exists(stamp):
+            return False
+        with open(stamp, encoding="utf-8") as fh:
+            if fh.read().strip() != coderender.job_hash(load_json(jp, {})):
                 return False
-            with open(stamp, encoding="utf-8") as fh:
-                if fh.read().strip() != coderender.job_hash(job):
-                    return False
     return all(os.path.exists(os.path.join(d, f"f{f:04d}.jpg")) for f in range(n))
 
 

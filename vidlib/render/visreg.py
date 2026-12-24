@@ -85,16 +85,19 @@ def render(case, out):
             os.environ.pop("STUDIO_NO_BROWSER", None)
     else:
         enginebench.style_frame(style, tmp)
-    Image.open(tmp).convert("RGB").save(out)
+    with Image.open(tmp) as im:
+        im.convert("RGB").save(out)
     os.remove(tmp)
     return out
 
 
-def run(update=False, cases=None, log=print):
-    os.makedirs(OUT, exist_ok=True)
+def run(update=False, cases=None, log=print, out_dir=None):
+    """So mỗi ca với golden. `out_dir`: nơi ghi ảnh dựng (test dùng thư mục riêng vì các cổng chạy song song)."""
+    dest = out_dir or OUT
+    os.makedirs(dest, exist_ok=True)
     rows = []
     for case in [c for c in CASES if not cases or c[0] in cases]:
-        cur = render(case, os.path.join(OUT, f"{case[0]}.png"))
+        cur = render(case, os.path.join(dest, f"{case[0]}.png"))
         gold = os.path.join(GOLDEN, f"{case[0]}.png")
         if update or not os.path.exists(gold):
             os.makedirs(GOLDEN, exist_ok=True)
@@ -107,6 +110,6 @@ def run(update=False, cases=None, log=print):
     L = ["# Visual regression", "", f"Ngưỡng: SSIM ≥ {SSIM_MIN} · pHash ≤ {PHASH_MAX} bit (so ở {SIZE[0]}×{SIZE[1]}).", "",
          "| Ca | SSIM | pHash | Đạt | Ghi chú |", "|---|---|---|---|---|"]
     L += [f"| {r['case']} | {r['ssim']:.4f} | {r['phash']} | {'✓' if r['ok'] else '✗'} | {r['note']} |" for r in rows]
-    with open(os.path.join(OUT, "report.md"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(dest, "report.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(L) + "\n")
     return rows
