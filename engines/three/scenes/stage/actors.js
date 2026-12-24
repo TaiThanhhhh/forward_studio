@@ -9,6 +9,7 @@ import { makeInvisibleFxProp } from '../stage_env.js';
 import { isDataviz, makeDataviz } from '../../dataviz.js';
 import { trafficRing } from '../../props/traffic.js';
 import { roadRing } from '../../props/road_model.js';
+import { DIORAMAS } from '../../props/dioramas.js';
 import { cannon, throwField } from '../../props/field_model.js';
 import { ICONS, iconFor } from '../../../html/icons.js';
 
@@ -193,6 +194,9 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
     road_ring: (p) => roadRing(ctx, p),                                  // D-039: sa bàn đường vòng
     traffic_ring: (p) => { const at = (k) => ({ ...k, f: fOf(k) }), w = p.fewer; return trafficRing(ctx, { ...p, sim: p.sim && p.sim.map(at), fewer: w && { ...w, sim: w.sim.map(at), f0: fOf(w.from), f1: fOf(w.to), ...(w.back ? { b0: fOf(w.back[0]), b1: fOf(w.back[1]) } : {}) } }); },                              // PHẦN M8: xe chạy vòng tự sinh kẹt xe
   };
+  // D-041: sa bàn có đồng hồ riêng — `tracks: {tên: [{shot, u, v, ease}]}` đổi sang frame của cả cú máy rồi giao cho sa bàn
+  const onTime = (p) => ({ ...p, tracks: Object.fromEntries(Object.entries(p.tracks || {}).map(([k, v]) => [k, v.map((q) => ({ ...q, f: fOf(q) }))])) });
+  for (const [type, make] of Object.entries(DIORAMAS)) mk[type] = (p) => make(ctx, onTime(p));
   function mkCreature(p, species) {
     const c = CR.creature(ctx, { ...p, species });
     return { g: c.g, tick: (f, env) => c.update(f, { ...env, base: BASE }), bind: c.bind, set: c.set, creature: c };

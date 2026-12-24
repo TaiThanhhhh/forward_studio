@@ -2,7 +2,7 @@
 
 import os
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from ..common import ASSETS_DIR, ROOT, load_json
 from lib import motion as _M
@@ -107,8 +107,33 @@ def draw_chapter_pill_rgba(frame_rgba, text, frame_in_step=6, is_answer=False, l
     dr.text((tx, ty), lbl, font=font, fill=(242, 244, 248, fg_a))
     return Image.alpha_composite(frame_rgba.convert("RGBA"), overlay)
 
-def draw_chapter_title_rgba(frame_rgba, text, frame_in_step=6, layout_grid=None):
-    """PHẦN M6 — tiêu đề chương kiểu tối giản: chữ hoa đậm màu trắng ở mép trên, không nền, không biểu tượng."""
+def has_backdrop(sb):
+    """Video có phông cảnh thật (`takes.*.env` hoặc `scenes`): nền có thể sáng (mây, trời) nên chữ trắng cần quầng tối."""
+    from ..plan.takes import places  # noqa: PLC0415
+
+    takes = (sb or {}).get("takes") if isinstance(sb, dict) else None
+    return isinstance(takes, dict) and any(places(t) for t in takes.values())
+
+
+def glow_under(overlay, box, scale=1.0, strength=0.8):
+    """Quầng tối mềm ôm sát nét chữ đã vẽ trong `box` của lớp phủ RGBA (sửa tại chỗ): dễ đọc trên nền sáng."""
+    r = max(2, int(round(15 * scale)))
+    x0, y0, x1, y1 = (int(v) for v in box)
+    x0, y0, x1, y1 = max(0, x0 - 3 * r), max(0, y0 - 3 * r), min(overlay.width, x1 + 3 * r), min(overlay.height, y1 + 3 * r)
+    if x1 <= x0 or y1 <= y0:
+        return
+    ink = overlay.crop((x0, y0, x1, y1))
+    alpha = ink.getchannel("A")
+    near, far = (alpha.filter(ImageFilter.GaussianBlur(q)) for q in (r * 0.35, r))
+    halo = ImageChops.lighter(near.point(lambda v: min(255, int(v * 1.5))), far.point(lambda v: min(255, int(v * 2.2))))
+    under = Image.new("RGBA", ink.size, (8, 10, 16, 0))
+    under.putalpha(halo.point(lambda v: int(v * strength)))
+    under.alpha_composite(ink)
+    overlay.paste(under, (x0, y0))
+
+
+def draw_chapter_title_rgba(frame_rgba, text, frame_in_step=6, layout_grid=None, glow=False):
+    """PHẦN M6 — tiêu đề chương kiểu tối giản: chữ hoa đậm màu trắng ở mép trên, không nền (`glow`: thêm quầng tối)."""
     lbl = " ".join(str(text or "").strip().upper().split()[:5])
     if not lbl:
         return frame_rgba
@@ -132,6 +157,8 @@ def draw_chapter_title_rgba(frame_rgba, text, frame_in_step=6, layout_grid=None)
     for dy, al in ((2, 0.45), (6, 0.25)):
         dr.text((x, y + int(dy * scale)), lbl, font=font, fill=(0, 0, 0, int(a * al)))
     dr.text((x, y), lbl, font=font, fill=(242, 241, 236, a))
+    if glow:
+        glow_under(overlay, dr.textbbox((x, y), lbl, font=font), scale)
     return Image.alpha_composite(frame_rgba.convert("RGBA"), overlay)
 
 
@@ -273,6 +300,7 @@ class ChapterPillLayer:
             and (self.title or _chapter_pill_enabled(self.sb))
         )
         self.fps = float(fps or 30)
+        self.glow = has_backdrop(self.sb)
         self.layout_grid = layout_grid
         self.starts = {s.get("sid"): int(s.get("start_f", 0)) for s in (tl or {}).get("segments", [])}
 
@@ -293,7 +321,7 @@ class ChapterPillLayer:
         fin = fa - self.starts.get(shot.get("id"), fa) if info.get("changed") else 6
         if self.title:
             out = draw_chapter_title_rgba(img, info["text"], frame_in_step=fin if info.get("changed") else 8,
-                                          layout_grid=self.layout_grid)
+                                          layout_grid=self.layout_grid, glow=self.glow)
             return out.convert(img.mode) if out.mode != img.mode else out
         out = draw_chapter_pill_rgba(img, info["text"], frame_in_step=fin, is_answer=info["is_answer"],
                                      layout_grid=self.layout_grid)

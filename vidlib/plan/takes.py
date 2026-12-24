@@ -6,6 +6,59 @@ máy ở đâu, số nào hiện" nên cần bản tách: vật đang hiện tro
 import copy
 
 
+def scene_of(take, sid, order):
+    """Nơi diễn ra cảnh `sid` theo mốc `cuts` gần nhất ở trước nó → (tên nơi, các cảnh liền nhau cùng nơi đó).
+    Video một nơi: (None, order)."""
+    cuts = [c for c in take.get("cuts") or [] if c["shot"] in order]
+    if not cuts:
+        return None, list(order)
+    cuts.sort(key=lambda c: order.index(c["shot"]))
+    k = max((i for i, c in enumerate(cuts) if order.index(c["shot"]) <= order.index(sid)), default=0)
+    a = order.index(cuts[k]["shot"]) if k else 0
+    b = order.index(cuts[k + 1]["shot"]) if k + 1 < len(cuts) else len(order)
+    return cuts[k]["scene"], order[a:b]
+
+
+def in_scene(take, sid, order):
+    """Bản cú máy của riêng nơi chứa cảnh `sid`: phông (`scenes.<tên>` ghi đè cấu hình chung), vật và chặng máy của nơi đó.
+    Vật không khai `in` thì có mặt ở mọi nơi."""
+    name, run = scene_of(take, sid, order)
+    out = {k: v for k, v in take.items() if k not in ("scenes", "cuts")}
+    if name is None:
+        return out
+    here = lambda p: "in" not in p or name in ([p["in"]] if isinstance(p["in"], str) else p["in"])  # noqa: E731
+    out.update((take.get("scenes") or {}).get(name) or {})
+    out["props"] = [{k: v for k, v in p.items() if k != "in"} for p in take.get("props") or [] if here(p)]
+    out["flight"] = [k for k in take.get("flight") or [] if k.get("shot") in run]
+    return out
+
+
+def places(take):
+    """Mọi phông cảnh một cú máy dùng: của chính nó và của từng nơi trong `scenes`."""
+    return [t["env"] for t in (take, *((take or {}).get("scenes") or {}).values()) if isinstance(t, dict) and t.get("env")]
+
+
+def scene_errors(sb):
+    """Lỗi khai nơi chốn của cú máy: cắt sang nơi chưa khai, vật thuộc nơi không có, nơi không có chặng máy nào."""
+    out, order = [], [s.get("id") for s in sb.get("shots") or []]
+    for tid, take in (sb.get("takes") or {}).items() if isinstance(sb.get("takes"), dict) else ():
+        if not isinstance(take, dict) or not (take.get("cuts") or take.get("scenes")):
+            continue
+        known, cuts = set(take.get("scenes") or {}), take.get("cuts") or []
+        for c in cuts:
+            if c.get("shot") not in order or c.get("scene") not in known:
+                have = ", ".join(sorted(known))
+                out.append(f"takes.{tid}.cuts: {c.get('shot')} → '{c.get('scene')}' sai (nơi đã khai: {have}).")
+        for p in take.get("props") or []:
+            home = [p["in"]] if isinstance(p.get("in"), str) else p.get("in") or []
+            if lost := [n for n in home if n not in known]:
+                out.append(f"takes.{tid}: vật '{p.get('id')}' thuộc nơi chưa khai: {', '.join(lost)}.")
+        for sid in [c["shot"] for c in cuts if c.get("shot") in order]:
+            if take.get("flight") and not in_scene(take, sid, order)["flight"]:
+                out.append(f"takes.{tid}: đoạn bắt đầu ở {sid} chưa có mốc máy nào trong `flight`.")
+    return out
+
+
 def _order(k, idx):
     return idx.get(k.get("shot"), 0), float(k.get("u") or 0)
 
@@ -34,7 +87,9 @@ def shot_params(sb, shot):
     if not isinstance(take, dict) or not take.get("flight"):
         return p
     sid = shot["id"]
-    idx = {s["id"]: i for i, s in enumerate(sb.get("shots") or [])}
+    order = [s["id"] for s in sb.get("shots") or []]
+    idx = {s: i for i, s in enumerate(order)}
+    take = in_scene(take, sid, order)
     out = {k: v for k, v in copy.deepcopy(take).items() if k not in ("flight", "props")}
     out.update({k: v for k, v in p.items() if k != "take"})
     out["props"] = []

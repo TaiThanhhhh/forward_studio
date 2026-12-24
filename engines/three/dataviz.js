@@ -81,7 +81,7 @@ class Chip {
     cv.width = tw + padX * 2; cv.height = H; g = cv.getContext('2d');
     if (o.bare !== true) {
       g.beginPath(); g.roundRect(4, 4, cv.width - 8, H - 8, o.round ?? 40);
-      g.fillStyle = o.fill || 'rgba(18,20,24,0.82)'; g.fill();
+      g.fillStyle = o.fill || (ctx.job && ctx.job.environments ? 'rgba(18,20,24,0.96)' : 'rgba(18,20,24,0.82)'); g.fill();
       g.lineWidth = 5; g.strokeStyle = ctx.C(o.color || 'grey'); g.stroke();
     }
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ctx.C(o.text_color || 'white'); g.fillText(String(text), cv.width / 2, H / 2 + 5);
@@ -226,8 +226,8 @@ function arrow_thin(ctx, p) {
     const o = p.anchor_offset || [0, 0, 0], an = anchor(p, env, f), a = an.p.map((v, i) => v + o[i]);
     if (an.forward && (p.dir === 'forward' || p.dir === 'back')) { d.set(...an.forward).multiplyScalar(p.dir === 'back' ? -1 : 1); tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); }
     const L = (p.len ?? 0.6) * clamp(S.reveal) * S.value, b = a.map((v, i) => v + d.getComponent(i) * L), dist = Math.hypot(...b.map((v, i) => v - env.cam.pos[i]));
-    const hs = 0.02 * dist * Math.tan((env.cam.fov || 38) * DEG / 2) * 1.6, on = L > hs * 0.8;
-    m.opacity = tip.material.opacity = S.opacity; shaft.set(on ? segment(a, b.map((v, i) => v - d.getComponent(i) * hs * 0.6)) : [], env.cam, LINE);
+    const wt = p.weight ?? 1, hs = 0.02 * dist * Math.tan((env.cam.fov || 38) * DEG / 2) * 1.6 * (0.5 + 0.5 * wt), on = L > hs * 0.8;
+    m.opacity = tip.material.opacity = S.opacity; shaft.set(on ? segment(a, b.map((v, i) => v - d.getComponent(i) * hs * 0.6)) : [], env.cam, LINE * wt);
     tip.visible = on; tip.scale.setScalar(hs); tip.position.set(...b.map((v, i) => v - d.getComponent(i) * hs * 0.5));
     if (chip) chip.place(b, env.cam, ...sideOf(p, chip), S.opacity * clamp((S.reveal - 0.5) / 0.3));
   });
@@ -237,7 +237,7 @@ function aperture_ring(ctx, p) {
   const root = newRoot(ctx), S = base(p), m = basic(ctx, p.color || 'accent'), rb = new Ribbon(ctx, root, 97, m), r = p.r ?? 0.4;
   const n = new ctx.THREE.Vector3(...(p.axis || [1, 0, 0])).normalize(), q = new ctx.THREE.Quaternion().setFromUnitVectors(new ctx.THREE.Vector3(0, 0, 1), n), v = new ctx.THREE.Vector3();
   return wrap(root, S, (f, env) => {
-    const c = p.of && env.byId[p.of] ? env.posOf(env.byId[p.of], f) : lift(p.at || [0, 0, 0], env), k = 1 + 0.6 * (1 - clamp(S.reveal));
+    const c = anchor(p, env, f).p.map((q, i) => q + (p.anchor_offset || [0, 0, 0])[i]), k = 1 + 0.6 * (1 - clamp(S.reveal));
     m.opacity = S.opacity * clamp(S.reveal * 1.6);
     rb.set(Array.from({ length: 97 }, (_, i) => { const a = i / 96 * Math.PI * 2; v.set(Math.cos(a) * r * k, Math.sin(a) * r * k, 0).applyQuaternion(q); return [c[0] + v.x, c[1] + v.y, c[2] + v.z]; }), env.cam, LINE * 1.1);
   });

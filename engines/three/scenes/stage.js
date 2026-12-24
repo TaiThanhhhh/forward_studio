@@ -141,6 +141,7 @@ import { applyPropActions } from '../prop_actions.js';
 import { buildLightRig } from '../lightrigs.js';
 import { isDataviz, makeSpotlight } from '../dataviz.js';
 import { buildMinimalStudio } from '../minimal_studio.js';
+import { buildEnv } from '../env/index.js';
 import { buildInsideBackdrop, estimatePropSizeM, isInsideShotSpec } from './stage/inside.js';
 import { buildActors } from './stage/actors.js';
 import { buildSet } from './stage/set.js';
@@ -367,7 +368,9 @@ export function build(ctx, params) {
   const { SET, brightBgColor, brightFogColor, brightDayLight } = _buildSet;
   let { placeFg } = _buildSet;
   // PHẦN M1: look tối giản → sàn tan dần + quầng sau lưng vật chính, thay cho mọi bối cảnh
-  const STUDIO = ctx.look3d && ctx.look3d.studio ? buildMinimalStudio(ctx, P, BASE) : null;
+  // D-041: `env` = phông cảnh thật quanh sa bàn (bảo tàng, phòng tập, công viên…) → thay sàn tan và quầng
+  const ENV = P.env ? buildEnv(ctx, P, { dur: NT / FPS, base: BASE }) : null;
+  const STUDIO = ctx.look3d && ctx.look3d.studio && !ENV ? buildMinimalStudio(ctx, P, BASE) : null;
   const SPOT = makeSpotlight(ctx, P, items, fOf);
 
   // ---- bóng tròn dưới vật (blob — máy thời 90 không có shadow map): look retro90/psx bật sẵn, params.blob ghi đè
@@ -729,6 +732,7 @@ export function build(ctx, params) {
     }
     effectiveRigSpec = baseSpec;
   }
+  if (ENV && ENV.rig) effectiveRigSpec = { ...(typeof effectiveRigSpec === 'string' ? { name: effectiveRigSpec } : effectiveRigSpec || { name: 'minimal_studio' }), ...ENV.rig };
   const LIGHT_RIG = (effectiveRigSpec || P.light_sweep) ? buildLightRig(ctx, effectiveRigSpec, P.light_sweep) : null;
   // PHẦN H5 (tách sang stage_env.js theo Y1): hạt bụi trong luồng sáng + tiền cảnh thật
   const atmoDust = buildShellDustMotes(ctx, SHELL_ATMO, BASE);
@@ -780,13 +784,18 @@ export function build(ctx, params) {
     if (it && k.index !== undefined && it.o.anchorAt) return add3(add3(posOf(it, S(F)), it.o.anchorAt(k.index, S(F), k.radial || 0).at), o);
     return it ? add3(tgtPos(k.of, F, k.lag ?? 0.12), o) : [k.look[0], k.look[1] + BASE, k.look[2]];
   };
-  /** Vật máy đang bám ở khung F: {id} = cả vật · {at, r} = một phần vật (một xe trong vòng). Rời chặng quá 20 % → đã là vật sắp tới. null = mọi vật trong khung. */
+  /** Vật máy đang bám ở khung F: {id} = cả vật · {at, r} = một phần vật (một xe trong vòng). Rời chặng quá 20 % → đã là vật sắp tới (`before` = vật vừa rời,
+   *  dùng khi vật sắp tới còn to hơn cả khung hình). null = mọi vật trong khung. */
+  const subjectOf = (k, F) => {
+    const ix = k.subject_index ?? k.index, it = byIdItem[k.subject || k.of];
+    if (it && ix !== undefined && it.o.anchorAt) return { at: add3(posOf(it, S(F)), it.o.anchorAt(ix, S(F), 0).at), r: k.subject_r ?? (ix === 'jam' ? 0.3 : 0.13) };
+    return k.subject || k.of ? { id: k.subject || k.of } : null;
+  };
   const flightSubject = (f) => {
     if (!FLIGHT) return null;
     const F = OFF + f, i = FLIGHT.findIndex((q) => q.f > F), a = FLIGHT[i < 0 ? FLIGHT.length - 1 : Math.max(0, i - 1)], b = i < 0 ? a : FLIGHT[i];
-    const k = F - a.f > 0.2 * (b.f - a.f) ? b : a, ix = k.subject_index ?? k.index, it = byIdItem[k.subject || k.of];
-    if (it && ix !== undefined && it.o.anchorAt) return { at: add3(posOf(it, S(F)), it.o.anchorAt(ix, S(F), 0).at), r: k.subject_r ?? (ix === 'jam' ? 0.3 : 0.13) };
-    return k.subject || k.of ? { id: k.subject || k.of } : null;
+    const next = F - a.f > 0.2 * (b.f - a.f), now = subjectOf(next ? b : a, F);
+    return now && { ...now, before: subjectOf(next ? a : b, F) };
   };
   const camAt = (F) => {
     if (FLIGHT) return MO.camFromKeys([flightAt(FLIGHT, F, flightLook)], F, { creep: 0, kicks });
@@ -906,9 +915,10 @@ export function build(ctx, params) {
         }
         lightRig = LIGHT_RIG.update(cam, tPos, f / Math.max(1, N - 1), tRad);
       }
+      if (ENV) { ENV.tick(F / FPS, cam, F); lightRig = ENV.light(lightRig, F / FPS); }
       let flash = 0;
       for (const k of flashes) { const d = f - k.f; if (d >= 0 && d < k.n) flash = 0.9; else if (d >= k.n && d < k.n + 3) flash = Math.max(flash, 0.6 * (1 - (d - k.n + 1) / 4)); }
-      let dof = P.dof ? { ...P.dof } : { focus: camDist, cinf: 0 };
+      let dof = P.dof ? { ...P.dof } : ENV && ENV.cfg.dof ? { focus: Math.hypot(...cam.pos.map((v, i) => v - cam.look[i])), ...ENV.cfg.dof } : { focus: camDist, cinf: 0 };
       const resolveFocusDist = (spec) => {
         if (typeof spec === 'number' && Number.isFinite(spec)) return Math.max(0.05, spec);
         const pid = parseFocusProp(spec);
@@ -986,7 +996,7 @@ export function build(ctx, params) {
       if (RV && RV.dofFocus) dof = { ...dof, focus: RV.dofFocus, ...(RV.noDof ? { cinf: 0 } : {}) };
       // Vòng 3 tuần 27 (story_film): reviewer "object bị mờ" ở 4/7 video — khẩu độ macro f/2.8 làm nhoè cả vật chính lẫn
       // bối cảnh. Story-film kẹp vòng nhoè (cinf, px) ở mức "nền hơi mềm": vật và bối cảnh luôn đọc được.
-      if (P.story_film && dof && dof.cinf > 0) dof = { ...dof, cinf: Math.min(dof.cinf, Number(P.dof_cinf_max ?? 2.2)), near: Math.min(dof.near ?? 1, 1) };
+      if (P.story_film && !ENV && dof && dof.cinf > 0) dof = { ...dof, cinf: Math.min(dof.cinf, Number(P.dof_cinf_max ?? 2.2)), near: Math.min(dof.near ?? 1, 1) };
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
       return { cam, actors, flash, dof, twin, lightRig, ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),

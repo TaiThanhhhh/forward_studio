@@ -774,7 +774,7 @@ const renderOnce = (f, st0 = null) => {
     if (lr.hemi) { hemi.color.set(C(lr.hemi.sky)); hemi.groundColor.set(C(lr.hemi.ground)); hemi.intensity = lr.hemi.intensity; }
     if (lr.exposure !== undefined && !GRADE_LOCK) inkU.expo.value = lr.exposure;
     if (lr.fogExp !== undefined && lr.fogExp > 0) {
-      scene.fog = new THREE.FogExp2(C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
+      scene.fog = new THREE.FogExp2(lr.fogLinear || C(lr.fogColor || ST.fog || ST.bg || '#04060b'), lr.fogExp);
     }
   }
   if (st.dayLight) {
@@ -967,8 +967,13 @@ if (JOB.story_film || (JOB.params && JOB.params.story_film)) {
       let n = tight || projectBoxNDC(box, camera, THREE);
       const fs = tight && S.flightSubject && S.flightSubject(f);                    // một cú máy liền: vật chính = vật máy đang bám, không phải cả thế giới
       if (fs) {
-        const one = fs.id ? S.objectOf(fs.id) : null, c = fs.at && new THREE.Vector3(...fs.at), h = new THREE.Vector3(1, 0.6, 1).multiplyScalar(fs.r || 0);
-        const q = one ? tightNDC([one], camera, THREE) : c && projectBoxNDC(new THREE.Box3(c.clone().sub(h), c.clone().add(h)), camera, THREE);
+        const boxOf = (s) => {
+          if (s.id) return tightNDC([S.objectOf(s.id)].filter(Boolean), camera, THREE);
+          const c = new THREE.Vector3(...s.at), h = new THREE.Vector3(1, 0.6, 1).multiplyScalar(s.r || 0);
+          return projectBoxNDC(new THREE.Box3(c.clone().sub(h), c.clone().add(h)), camera, THREE);
+        };
+        let q = boxOf(fs);
+        if (q && fs.id && fs.before && q.minY < -1 && q.maxY > 1) q = boxOf(fs.before) || q;          // cả vật còn tràn khung: mắt đang nhìn phần vừa/sắp cận
         if (q) n = { ...q, parts: tight.parts };
       }
       const cl = (v, a, b) => Math.max(a, Math.min(b, v));

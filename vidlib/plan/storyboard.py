@@ -280,6 +280,9 @@ def validate(sb):
     ids = [s.get("id") for s in sb.get("shots", [])]
     if len(set(ids)) != len(ids):
         errs.append("Có id shot bị trùng.")
+    from .takes import scene_errors  # noqa: PLC0415
+
+    errs += scene_errors(sb)
     ing_ids = {i.get("id") for i in sb.get("ingredients", [])}
     seen, prev_shot = set(), None
     for s in sb.get("shots", []):

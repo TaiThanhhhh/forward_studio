@@ -17,3 +17,6 @@ ignore = ["B905", "E731", "UP015"]
 "scripts/ui_shots.py" = ["E501"]
 "scripts/ui_e2e.py" = ["E501"]  # storyboard mẫu của bài kiểm
 "scripts/verify_partc.py" = ["E501"]
+"scripts/sample_minimal_studio.py" = ["E501"]  # dữ liệu storyboard: mỗi vật/mốc máy quay một dòng
+"scripts/week_*.py" = ["E501"]
+"tests/unit/render/test_motion_laws.py" = ["E501"]  # JS nhúng chạy bằng node

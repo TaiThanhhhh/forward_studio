@@ -7,6 +7,7 @@
 // Neo cho lớp số liệu: of:'<id>', index: 0..n−1 (một xe) | 'jam' (tâm cụm xe chậm).
 import { channel } from '../flight_camera.js';
 import { carGeometry, carMaterials, makeCar } from './car_kit.js';
+import { tracksOf } from './motion_laws.js';
 
 const TAU = Math.PI * 2;
 
@@ -67,4 +68,19 @@ export function trafficRing(ctx, p) {
   update(0);
   return { g, noBlob: true, tick: update, set: { value: (v) => { S.value = v; }, dim: (v) => { S.dim = v; }, mark_on: (v) => { S.mark = v; } }, sim,
     anchorAt: (idx, f, dr = 0) => { const a = idx === 'jam' ? jamAngle(f) : state(Number(idx), f).a; return { at: spot(a, R + dr), forward: [-Math.sin(a), 0, -Math.cos(a)] }; } };
+}
+
+/** `highway_jam` — cùng mô hình lái xe đó trên một đoạn cao tốc thẳng (đường vòng rất dài cắt ra): sóng phanh tự sinh rồi lùi về phía sau.
+ *    {n, length_m, unit (đơn vị cảnh mỗi mét), lanes:[{lane, shift (m), brake_at}], center:{t, s}: lúc t giây tâm cụm kẹt nằm ở s mét phía trước, tracks:{t} = giây mô phỏng, paint:[màu]}
+ *  Xe chạy về −z; làn k cách tim đường (k + ½)·3,6 + 1,6 m, khớp với phông `highway`. Neo: 'jam' (tâm cụm ở làn đầu tiên) | số xe của làn đầu. */
+export function highwayJam(ctx, p) {
+  const { THREE } = ctx, M = { ...(((ctx.job || {}).minimal || {}).traffic || {}) }, n = p.n ?? 34, L = p.length_m ?? 356, k = p.unit ?? 0.15, c = { t: 37, s: 0, ...(p.center || {}) }, g = new THREE.Group(); ctx.world.add(g);
+  const along = tracksOf(p, { t: c.t }).t, T = Math.max(c.t, ...((p.tracks || {}).t || []).map((q) => q.v)) + 0.6, geo = carGeometry(THREE), mats = carMaterials(ctx), soft = (e) => { const q = Math.max(0, Math.min(1, e)); return q * q * (3 - 2 * q); };
+  const read = (A, dt, t, i) => { const u = Math.max(0, Math.min(A.length - 1.001, t / dt)), j = Math.floor(u); return A[j][i] + (A[j + 1][i] - A[j][i]) * (u - j); }, wrap = (x) => ((x + L / 2) % L + L) % L - L / 2;
+  const jamOf = (q, t) => { let C = 0, S = 0; for (let i = 0; i < n; i++) { const w = soft((M.slow_hi - read(q.V, q.dt, t, i) * 3.6) / (M.slow_hi - M.slow_lo)), a = read(q.X, q.dt, t, i) / L * TAU; C += w * Math.cos(a); S += w * Math.sin(a); } return Math.atan2(S, C) / TAU * L; };
+  const lanes = (p.lanes || [{ lane: 1 }, { lane: 0, shift: 6 }, { lane: 2, shift: -9 }]).map((o, r) => { const q = simulateRing({ ...M, n, L, v0: (p.start_kmh ?? 30) / 3.6, T, ...(o.brake_at === undefined ? {} : { brake_at: o.brake_at }) }); return { ...q, x: ((o.lane + 0.5) * 3.6 + 1.6) * k, off: c.s + (o.shift || 0) - jamOf(q, c.t), cars: Array.from({ length: n }, (_, i) => { const m = makeCar(ctx, geo, mats, { color: (p.paint || ['group_1'])[(i * 5 + r * 3) % (p.paint || [0]).length], seed: i + r * 50 }); m.g.scale.setScalar(k); m.g.rotation.y = Math.PI / 2; g.add(m.g); m.g.traverse((e) => { e.userData.noFrame = true; }); return m; }) }; });
+  const spot = (q, t, i) => wrap(read(q.X, q.dt, t, i) + q.off);
+  const update = (f) => { const t = along(f); for (const q of lanes) q.cars.forEach((m, i) => { const v = read(q.V, q.dt, t, i), d = (v - read(q.V, q.dt, t + 0.25, i)) / 0.25; m.g.position.set(q.x, 0, -spot(q, t, i) * k); m.set({ brake: Math.max(soft((d - 0.35) / 1.2), soft((9 - v * 3.6) / 7)), roll: read(q.X, q.dt, t, i), lights: 1 }); }); };
+  update(0);
+  return { g, noBlob: true, tick: update, anchorAt: (idx, f) => { const q = lanes[0], t = along(f), s = idx === 'jam' ? wrap(jamOf(q, t) + q.off) : spot(q, t, Number(idx)); return { at: [q.x, 0, -s * k], forward: [0, 0, -1] }; } };
 }

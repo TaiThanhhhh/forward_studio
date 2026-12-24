@@ -2,18 +2,18 @@
 // hình khối: thân mịn liền nhau, bàn tay năm ngón, mặt gợi khối (không mắt miệng), quần áo và giày tập trung tính (D-039). Đơn vị mét, người cao ~1.75 m.
 
 /** Khối tròn xoay theo biên dạng [[bán kính, y]…], nội suy mượt; sz = bẹt theo chiều sâu. */
-function lathe(ctx, prof, mat, parent, { sx = 1, sz = 1, seg = 40 } = {}) {
+export function lathe(ctx, prof, mat, parent, { sx = 1, sz = 1, seg = 40 } = {}) {
   const { THREE } = ctx, curve = new THREE.SplineCurve(prof.map(([r, y]) => new THREE.Vector2(r, y)));
   const pts = curve.getPoints(prof.length * 8).map((p) => new THREE.Vector2(Math.max(0.0005, p.x), p.y));
   const me = ctx.add(new THREE.LatheGeometry(pts, seg), mat, 0, 0, 0, parent); me.scale.set(sx, 1, sz); return me;
 }
 /** Chi thuôn hai đầu bo tròn, treo xuống từ khớp (y = 0 → −L); mid = độ phồng cơ ở `at`. Biên dạng đi từ dưới lên (mặt ra ngoài). */
-function limb(ctx, r0, r1, L, mat, parent, mid = 1.04, at = 0.35) {
+export function limb(ctx, r0, r1, L, mat, parent, mid = 1.04, at = 0.35) {
   const arc = (r, y, s) => [10, 35, 62].map((d) => [r * Math.sin(d * Math.PI / 180), y + s * r * Math.cos(d * Math.PI / 180)]);
   const prof = [...arc(r1, -L, -1), [r1, -L], [r1 * 1.03, -L * 0.88], [(r0 + (r1 - r0) * at) * mid, -L * at], [r0, 0], ...arc(r0, 0, 1).reverse()];
   return lathe(ctx, prof, mat, parent, { seg: 32 });
 }
-const ball = (ctx, r, mat, parent, x = 0, y = 0, z = 0, sc = [1, 1, 1]) => { const m = ctx.add(new ctx.THREE.SphereGeometry(r, 36, 26), mat, x, y, z, parent); m.scale.set(...sc); return m; };
+export const ball = (ctx, r, mat, parent, x = 0, y = 0, z = 0, sc = [1, 1, 1]) => { const m = ctx.add(new ctx.THREE.SphereGeometry(r, 36, 26), mat, x, y, z, parent); m.scale.set(...sc); return m; };
 
 const std = (ctx, color, o = {}) => new ctx.THREE.MeshStandardMaterial({ color: ctx.C(color), roughness: 0.86, metalness: 0, envMapIntensity: 0.45, ...o });
 const KIT = new WeakMap();
@@ -27,7 +27,7 @@ function outfit(ctx) {
     shoe: std(ctx, '#33383f', { roughness: 0.6 }), sole: std(ctx, '#d8d4c9', { roughness: 0.7 }), hair: std(ctx, '#2b2724', { roughness: 0.78 }), lace: std(ctx, '#bdb9ae') };
   KIT.set(ctx, K); return K;
 }
-const hoop = (ctx, r, t, mat, parent, y, sx = 1, sz = 1) => { const m = ctx.add(new ctx.THREE.TorusGeometry(r, t, 10, 56), mat, 0, y, 0, parent); m.rotation.x = Math.PI / 2; m.scale.set(sx, sz, 1); return m; };
+export const hoop = (ctx, r, t, mat, parent, y, sx = 1, sz = 1) => { const m = ctx.add(new ctx.THREE.TorusGeometry(r, t, 10, 56), mat, 0, y, 0, parent); m.rotation.x = Math.PI / 2; m.scale.set(sx, sz, 1); return m; };
 
 /** Đầu một khối liền: sống mũi, gờ mày, hốc mắt, cằm nặn ngay trên lưới (không mắt miệng); tóc ngắn phồng từ CHÍNH lưới đó nên không hở da. */
 function sculptHead(ctx, head, bodyM, hairM) {
@@ -103,6 +103,18 @@ export const STUDIO_POSES = {
     J.armR.sh.rotation.set(-0.75 - 1.5 * d, 0, 0.62 - 0.5 * d); J.armR.el.rotation.x = -2.35 + 2.25 * d;
     J.armL.sh.rotation.set(-1.25 + 1.0 * d, 0, -0.5 - 0.35 * d); J.armL.el.rotation.x = -0.35 - 0.75 * d;
     J.legR.hip.rotation.x = -0.25 + 0.55 * d; J.legR.knee.rotation.x = 0.95 - 0.75 * d; J.legL.hip.rotation.x = -0.55 + 0.22 * d; J.legL.knee.rotation.x = 0.55 - 0.5 * d;
+  },
+  // đứng cầm hai vật chìa ra trước (0 = vừa thả tay, 1 = đang giữ)
+  hold_out: (J, d) => {
+    J.torso.rotation.x = 0.06; J.head.rotation.x = 0.2;
+    for (const A of [J.armL, J.armR]) { A.sh.rotation.set(-0.72, 0, A.side * (0.34 + 0.12 * (1 - d))); A.el.rotation.x = -0.86; }
+    for (const L of [J.legL, J.legR]) { L.hip.rotation.set(-0.06, 0, L.side * 0.09); L.knee.rotation.x = 0.1; }
+  },
+  // rơi tự do: 0 = úp bụng dang tay chân, 1 = cắm đầu khép người (thân xoay quanh hông)
+  freefall: (J, d) => {
+    const k = 1 - d; J.root.rotation.x = Math.PI / 2 * (1 + d); J.torso.rotation.x = -0.24 * k; J.head.rotation.x = -0.5 * k - 0.1;
+    for (const A of [J.armL, J.armR]) { A.sh.rotation.set(-0.35 * k, 0, A.side * (0.1 + 1.5 * k)); A.el.rotation.set(-1.25 * k - 0.05, 0, 0); }
+    for (const L of [J.legL, J.legR]) { L.hip.rotation.set(0.22 * k, 0, L.side * (0.05 + 0.33 * k)); L.knee.rotation.x = 0.95 * k + 0.05; L.foot.rotation.x = 0.95; }
   },
   kick: (J, d) => {
     J.torso.rotation.set(-0.08 - 0.12 * d, 0.25 - 0.4 * d, 0); J.armL.sh.rotation.set(-0.5 - 0.5 * d, 0, -0.9); J.armR.sh.rotation.set(0.5 - 0.2 * d, 0, 0.75);

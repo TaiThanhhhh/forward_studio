@@ -421,6 +421,8 @@ class ThreeEngine(BrowserEngine):
                if spec.scene == "stage" and _needs_living_materials(spec.params) else {}),
             **({"camera_moves": camera_moves_table()} if spec.scene == "stage" and _uses_camera_object(spec.params) else {}),
             **(_minimal_job_fields(style_tokens(spec.style, "world")) if spec.scene == "stage" else {}),
+            **({"environments": _load_config_json("environments.json")}
+               if spec.scene == "stage" and (spec.params or {}).get("env") else {}),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
         }

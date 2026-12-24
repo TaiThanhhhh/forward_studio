@@ -24,6 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .. import lang, textstyle
 from ..common import ASSETS_DIR, W, channel
+from .hud import glow_under, has_backdrop
 
 PRESETS = (
     "studio_clean", "capcut_pop", "capcut_pill", "capcut_box", "vox_highlight", "punch_center", "minimal_key",
@@ -187,6 +188,7 @@ class Layer:
         self.st = textstyle.load_style(style) if style else {}
         self.upper = self.preset in ("capcut_pop", "capcut_pill", "punch_center")
         self.sb = sb if isinstance(sb, dict) else {}
+        self.glow = has_backdrop(self.sb)
         qa_arc = (self.sb.get("question_arc") or {}) if isinstance(self.sb.get("question_arc"), dict) else {}
         self._answer_shot = str(qa_arc.get("answer_shot") or "").strip()
         self._shot_order = {
@@ -590,6 +592,8 @@ class Layer:
                         )
                     d.text((tx, ty), s, font=f_use, fill=fill_col, stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
             x += w_i + gap
+        if is_key and self.glow:
+            glow_under(ov, pill_box, iw / 1080)
 
         self.last_draw_info = {
             "suppressed": False,

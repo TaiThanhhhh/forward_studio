@@ -356,7 +356,9 @@ def take_shot(sb, shot, segs):
     t0 = min(int(segs[m["id"]]["start_f"]) for m in members)
     shots = {m["id"]: [int(segs[m["id"]]["start_f"]) - t0, int(segs[m["id"]]["n"])] for m in members}
     total = max(a + n for a, n in shots.values())
-    merged = copy.deepcopy(takes[tid])
+    from ..plan.takes import in_scene  # noqa: PLC0415
+
+    merged = copy.deepcopy(in_scene(takes[tid], shot["id"], [m["id"] for m in members]))   # chỉ lấy nơi của cảnh này
     merged.update({k: v for k, v in p.items() if k != "take"})
     merged["clock"] = {"offset": shots[shot["id"]][0], "total": total, "shots": shots}
     if merged.get("flight"):                          # D-039: quầng sáng đổi dần theo cả cú máy, không nhảy ở ranh giới cảnh
