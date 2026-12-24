@@ -104,7 +104,16 @@ def guard_flashes(trans, starts):
 def is_seamless_loop(sb):
     """True khi outro chạy chế độ vòng lặp liền mạch (không thẻ outro tĩnh)."""
     o = (sb or {}).get("outro") or {}
-    return o.get("mode") == "loop" or (o.get("enabled") is False and bool(o.get("loop")))
+    if o.get("enabled") is False:
+        return bool(o.get("loop"))
+    return o.get("mode") == "loop" or (o.get("mode") == "loop_frame" and flight_loops(sb))
+
+
+def flight_loops(sb):
+    """Cả video là một cú máy bay liền (take có `flight`): mốc cuối = mốc đầu nên hình tự khép vòng, không cần cảnh kết."""
+    shots = (sb or {}).get("shots") or []
+    ends = {((s.get("code") or {}).get("params") or {}).get("take") for s in shots[:1] + shots[-1:]}
+    return len(ends) == 1 and bool((((sb or {}).get("takes") or {}).get(ends.pop()) or {}).get("flight"))
 
 
 def build(sb, vo=None, beats=None, outro_sec=0.0):
@@ -150,6 +159,8 @@ def build(sb, vo=None, beats=None, outro_sec=0.0):
                      "shake": s.get("beat") in ("payoff",) and trans[i] == "flash"})
     total_f = fb[-1]
     bridge_frames = int(((sb or {}).get("outro") or {}).get("bridge_frames") or 8) if seamless_loop else 0
+    if flight_loops(sb):  # máy đang bay đúng về khung đầu: cắt thẳng là liền, hoà hình hay tối dần chỉ làm lộ mối nối
+        bridge_frames = 0
     if outro_sec > 0 and not seamless_loop:
         n = int(round(outro_sec * FPS))
         segs.append({"sid": "OUTRO", "index": len(segs), "start_f": total_f, "n": n, "dur": n / FPS, "scale": 1.0,

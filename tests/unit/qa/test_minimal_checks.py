@@ -75,17 +75,23 @@ class TitleAndMotionTest(unittest.TestCase):
     SB = {"story_hud": {"kind": "chapter", "style": "title", "steps": [{"shot": "C01", "text": "THE GHOST JAM"}]},
           "shots": [{"id": "C01"}]}
 
-    def _over(self, parts):
+    def _over(self, parts, labels=None):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "code", "C01"))
             with open(os.path.join(d, "code", "C01", "meta.json"), "w", encoding="utf-8") as fh:
-                json.dump({"subject_boxes": [{"f": f, "box": [0, 0, 9, 9], "parts": parts} for f in range(0, 30, 3)]}, fh)
-            return minimal.title_overlaps(self.SB, d)
+                row = {"box": [0, 0, 9, 9], "parts": parts, "labels": labels or []}
+                json.dump({"subject_boxes": [{"f": f, **row} for f in range(0, 30, 3)]}, fh)
+            return minimal.title_overlaps(self.SB, d) if labels is None else minimal.labels_on_title(self.SB, d)
 
     def test_title_on_top_of_cars_is_found(self):
         self.assertEqual([r[0] for r in self._over([[420, 290, 620, 345]])], ["C01"])
         self.assertEqual(self._over([[420, 150, 620, 215], [0, 900, 1080, 1100]]), [])
         self.assertTrue({"title_over_subject", "label_over_subject"} <= set(qagate.blocking()))
+
+    def test_label_stacked_on_the_title_is_found(self):
+        """Nhãn "+54% IMPACT" từng bị kẹp đúng vào dải tiêu đề chương."""
+        self.assertEqual(self._over([], [{"text": "+54%", "box": [430, 215, 640, 295]}]), [("C01", "+54%", 1.0)])
+        self.assertEqual(self._over([], [{"text": "+54%", "box": [430, 365, 640, 445]}]), [])
 
     def test_calm_look_still_blocks_a_frozen_picture(self):
         calm = minimal.config()["calm_motion"]

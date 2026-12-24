@@ -76,7 +76,7 @@ class Composer:
         oc = self.outro_cfg
         seamless = bool(tl.get("seamless_loop")) or oc.get("mode") == "loop" or (
             oc.get("enabled") is False and bool(oc.get("loop")))
-        bridge = int(tl.get("loop_bridge_frames") or oc.get("bridge_frames") or 8) if seamless else 0
+        bridge = int(tl.get("loop_bridge_frames", oc.get("bridge_frames") or 8)) if seamless else 0
         media = self.media
         outro_dir = codeshot.frames_dir(media, "OUTRO")
         out, prev, prev_eng = [], None, None

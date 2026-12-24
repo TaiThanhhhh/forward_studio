@@ -98,7 +98,7 @@ class Run(PlanStages, StoryboardStages, FlowStages, VoiceStages, TextStages,
 
         o = (getattr(self, "csb", None) or getattr(self, "sb", None) or {}).get("outro") or {}
         mode = o.get("mode") or (channel().get("outro") or {}).get("mode", "card")
-        return str(mode).lower() == "loop_frame" and o.get("enabled", True) is not False
+        return str(mode).lower() == "loop_frame" and o.get("enabled", True) is not False and not self.is_loop_outro()
 
     def outro_code(self):
         o = self.csb.get("outro", {})

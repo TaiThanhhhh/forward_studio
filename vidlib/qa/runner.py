@@ -63,6 +63,7 @@ LABEL_PREFIX_TO_ID = (
     ("phụ đề đè vật chính", "caption_overlap"),
     ("tỉ lệ âm thanh thư viện", "audio_library_share"),
     ("khớp vòng lặp", "loop_match"),
+    ("khung trống (empty_frame)", "empty_frame"),
     ("hành động khớp động từ", "verb_motion"),
     ("câu đầu = câu hỏi tiêu đề", "title_spoken"),
     ("tỉ lệ khung đứng yên", "static_share"),
@@ -249,7 +250,10 @@ def run_all(run_obj):
     if held:                                                   # U3 --keep-others: nhắc cho tới khi được làm lại
         checks["ghim bản dựng bằng mã cũ (pinned_old_code)"] = (
             f"{', '.join(held)} — làm lại: studio.py redo {run_obj.slug} {' '.join(held)}", None)
-    if getattr(run_obj, "is_loop_frame_outro", lambda: False)():
+    from .checks.empty import check_empty_frames  # noqa: PLC0415
+    em_chk = check_empty_frames(final)
+    checks[em_chk.label_vi] = (em_chk.value, em_chk.ok)
+    if any(getattr(run_obj, k, lambda: False)() for k in ("is_loop_frame_outro", "is_loop_outro")):
         from .checks.loop import check_loop_match  # noqa: PLC0415
         lp_chk = check_loop_match(final, loop_enabled=True)
         checks[lp_chk.label_vi] = (lp_chk.value, lp_chk.ok)
