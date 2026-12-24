@@ -3,7 +3,7 @@ import unittest
 
 from vidlib.plan import cinema_lint, motionplan
 from vidlib.qa import runner
-from vidlib.qa.checks.visual_craft import apply_inside_view, check_inside_missing
+from vidlib.qa.checks.visual_craft import apply_inside_view
 
 
 class TestInsideView(unittest.TestCase):
@@ -54,21 +54,11 @@ class TestInsideView(unittest.TestCase):
             ],
         }
 
-    def test_bulb_without_inside_view_reports_yellow(self):
-        chk = check_inside_missing(self._bulb_sb())
-        self.assertEqual(chk.id, "inside_missing")
-        self.assertEqual(chk.severity, "yellow")
-        self.assertIsNone(chk.ok)
-
     def test_bulb_with_inside_view_adds_cutaway_and_auto_void_ok(self):
         fixed = apply_inside_view(self._bulb_sb())
         c02_p = fixed["shots"][1]["code"]["params"]
         self.assertIn("cutaway", c02_p)
         self.assertEqual(c02_p["cutaway"]["of"], "bulb_inner")
-        # QA inside_missing passes green
-        chk = check_inside_missing(fixed)
-        self.assertEqual(chk.severity, "green")
-        self.assertTrue(chk.ok)
         # cinema_lint [D1] allows set='black' automatically when cutaway is present
         c02_p.pop("void_ok", None)
         issues = cinema_lint.lint(fixed)

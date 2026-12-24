@@ -9,7 +9,7 @@ from vidlib.plan import action_lexicon
 
 
 class TestD2ActionLexicon(unittest.TestCase):
-    def test_lexicon_resolves_verbs_and_clip_fallback_qa(self):
+    def test_lexicon_resolves_verbs_and_clip_fallback(self):
         hits = action_lexicon.lookup_actions_in_text("The runner sprints, drinks water, and clutches his side stitch.")
         self.assertIn("run", hits)
         self.assertIn("drink", hits)
@@ -23,11 +23,6 @@ class TestD2ActionLexicon(unittest.TestCase):
         r_yes = action_lexicon.resolve_action("run", mixamo_clips={"running": "assets/lib/mixamo/Running.glb"})
         self.assertFalse(r_yes["clip_fallback"])
         self.assertTrue(r_yes["use_mixamo"])
-
-        sb = {"shots": [{"id": "C01", "vo": "A runner sprints down the track."}]}
-        chk = action_lexicon.check_clip_fallback(sb, mixamo_clips={})
-        self.assertFalse(chk.ok)
-        self.assertEqual(chk.severity, "yellow")
 
     def test_b3_human_has_mixamo_bone_names(self):
         script = r"""

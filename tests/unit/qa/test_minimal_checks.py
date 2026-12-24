@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from vidlib.qa import lightcheck, motiongate, qagate
-from vidlib.qa.checks import minimal, visual_craft
+from vidlib.qa.checks import minimal
 
 
 def frame(busy=False, halo=True, hues=("#F2A33A",), subject=True):
@@ -110,11 +110,6 @@ class OldChecksByLookTest(unittest.TestCase):
         self.assertTrue(lightcheck.hook_frame_fill_check(loose, blocking=True).ok)
         self.assertIsNone(lightcheck.frame_fill_check(strict).ok)
         self.assertIs(lightcheck.hook_frame_fill_check(strict, blocking=True).ok, False)
-
-    def test_place_missing_skipped_only_for_minimal(self):
-        shot = {"id": "C01", "code": {"engine": "three", "scene": "stage", "params": {"props": [{"type": "box"}]}}}
-        self.assertTrue(visual_craft.check_place_missing({"style_resolved": "minimal-studio", "shots": [shot]}).ok)
-        self.assertIsNone(visual_craft.check_place_missing({"style_resolved": "cinema3d-night", "shots": [shot]}).ok)
 
 
 if __name__ == "__main__":

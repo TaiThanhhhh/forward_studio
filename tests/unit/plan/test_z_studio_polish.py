@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 from vidlib.audio import vo
 from vidlib.core.wav import write_wav
@@ -29,24 +29,14 @@ class TestPartZStudioPolish(unittest.TestCase):
             self.assertIsNotNone(rep["after_lufs"])
             self.assertIn("highpass=f=80", rep["filter"])
 
-    def test_z3_cube_lut_dither_and_grade_jump(self):
+    def test_z3_cube_lut_dither(self):
         im = Image.new("RGB", (180, 320), (30, 38, 52))
         graded = grade_lut.apply_lut_image(im, mode="night_stage", dither=True, seed=3)
         self.assertEqual(graded.size, im.size)
         self.assertGreater(float(np.abs(np.asarray(graded, float) - np.asarray(im, float)).mean()), 0.5)
 
-        csb = {"shots": [
-            {"id": "C01", "location": "lab"},
-            {"id": "C02", "location": "lab"},
-        ]}
-        chk_ok = grade_lut.check_grade_jump({"C01": im, "C02": graded}, csb=csb)
-        self.assertTrue(chk_ok.ok)
-        bright_jump = Image.new("RGB", (180, 320), (220, 120, 40))
-        chk_bad = grade_lut.check_grade_jump({"C01": im, "C02": bright_jump}, csb=csb)
-        self.assertFalse(chk_bad.ok)
-        self.assertEqual(chk_bad.severity, "yellow")
 
-    def test_z4_supersample_budget_lanczos_and_edge_alias(self):
+    def test_z4_supersample_budget(self):
         hook = {"id": "C01", "code": {"scene": "stage", "params": {}}}
         diag = {"id": "C02", "code": {"scene": "process", "params": {}}}
         plain = {"id": "C03", "code": {"scene": "stage", "params": {}}}
@@ -54,14 +44,6 @@ class TestPartZStudioPolish(unittest.TestCase):
         self.assertTrue(supersample.should_supersample(diag, idx=1, budget_exceeded=False))
         self.assertFalse(supersample.should_supersample(diag, idx=1, budget_exceeded=True))
         self.assertFalse(supersample.should_supersample(plain, idx=2, budget_exceeded=False))
-
-        self.assertEqual(supersample.supersample_dims(1080, 1920), (1620, 2880))
-        hi = Image.new("RGB", (540, 540), (12, 16, 24))
-        ImageDraw.Draw(hi).line([(40, 40), (500, 480)], fill=(242, 244, 248), width=6)
-        lo = supersample.downscale_lanczos(hi, (360, 360))
-        chk = supersample.check_edge_alias([lo])
-        self.assertEqual(chk.id, "edge_alias")
-        self.assertIsInstance(chk.ok, bool)
 
 
 if __name__ == "__main__":

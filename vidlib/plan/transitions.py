@@ -18,26 +18,6 @@ def _is_inside_shot(sh):
     return any(isinstance(pr, dict) and pr.get("type") == "body" for pr in (params.get("props") or []))
 
 
-def _primary_prop_pos(sh):
-    """Ước lượng toạ độ (x, y) của vật chính trong shot để đo nhảy vị trí qua cắt cảnh."""
-    params = ((sh.get("code") or {}).get("params") or {})
-    for pr in params.get("props") or []:
-        if not isinstance(pr, dict):
-            continue
-        if pr.get("frame") is False:
-            continue
-        pt = str(pr.get("type") or "").lower()
-        if pt in ("lightlabel", "ruler", "arc", "band", "sign", "text", "glow", "fx", "vector"):
-            continue
-        at = pr.get("at")
-        if isinstance(at, (list, tuple)) and len(at) >= 2:
-            return float(at[0]), float(at[1])
-        keys = pr.get("keys") or []
-        if keys and isinstance(keys[0], dict) and isinstance(keys[0].get("at"), (list, tuple)):
-            return float(keys[0]["at"][0]), float(keys[0]["at"][1])
-    return None
-
-
 def apply_transition_rules(sb):
     """Áp luật chọn chuyển cảnh D7:
       - Câu mở đầu But/Yet/Instead → whip_match (hoặc tape_stop nếu lật myth)
@@ -76,37 +56,6 @@ def apply_transition_rules(sb):
         else:
             sh["transition_in"] = "cut"
     return sb
-
-
-def check_cut_jump(csb, max_jump_frac=0.15, frame_span_m=4.0):
-    """QA VÀNG `cut_jump`: cảnh báo khi vật chính nhảy > 15% khung giữa 2 shot liên tiếp cùng nơi chốn."""
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    jumps = []
-    for i in range(1, len(shots)):
-        a, b = shots[i - 1], shots[i]
-        loc_a = a.get("location") or ((a.get("code") or {}).get("params") or {}).get("set")
-        loc_b = b.get("location") or ((b.get("code") or {}).get("params") or {}).get("set")
-        if not loc_a or loc_a != loc_b:
-            continue
-        pa = _primary_prop_pos(a)
-        pb = _primary_prop_pos(b)
-        if pa is None or pb is None:
-            continue
-        dx = abs(pb[0] - pa[0]) / max(0.5, float(frame_span_m))
-        dy = abs(pb[1] - pa[1]) / max(0.5, float(frame_span_m))
-        frac = max(dx, dy)
-        if frac > max_jump_frac + 1e-6:
-            jumps.append(f"{a.get('id', '?')}->{b.get('id', '?')} ({frac * 100:.0f}%)")
-    ok = not jumps
-    return Check(
-        id="cut_jump",
-        label_vi="độ lệch vị trí qua cắt cảnh (cut_jump)",
-        severity="green" if ok else "yellow",
-        value="đạt" if ok else f"{len(jumps)} cú nhảy > 15%: {', '.join(jumps[:4])}",
-        limit=f"≤ {max_jump_frac * 100:.0f}% khung giữa 2 shot cùng nơi chốn",
-        ok=ok,
-        detail=", ".join(jumps),
-    )
 
 
 def _entity_motion_dir(sh):

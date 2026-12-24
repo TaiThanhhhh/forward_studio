@@ -4,7 +4,6 @@ import os
 import re
 
 from ..common import ROOT, load_json
-from ..qa.types import Check
 
 LEXICON_PATH = os.path.join(ROOT, "config", "action_lexicon.json")
 
@@ -61,25 +60,3 @@ def resolve_action(action_name, mixamo_clips=None):
         "rig2d_action": spec.get("rig2d_action") or "idle",
         "stride_m": float(spec.get("stride_m") or 0.0),
     }
-
-
-def check_clip_fallback(csb, mixamo_clips=None):
-    """QA VÀNG `clip_fallback`: báo các hành động 3D đang dùng gait/cử chỉ thủ tục do chưa có file Mixamo cục bộ."""
-    clips = available_mixamo_clips() if mixamo_clips is None else mixamo_clips
-    fallbacks = []
-    for sh in (csb or {}).get("shots") or []:
-        sid = sh.get("id", "?")
-        for act in lookup_actions_in_text(sh.get("vo") or ""):
-            r = resolve_action(act, mixamo_clips=clips)
-            if r and r["clip_fallback"]:
-                fallbacks.append(f"{sid}:{act}")
-    ok = not fallbacks
-    return Check(
-        id="clip_fallback",
-        label_vi="clip Mixamo dự phòng thủ tục (clip_fallback)",
-        severity="green" if ok else "yellow",
-        value="đủ clip Mixamo" if ok else f"{len(fallbacks)} động tác dùng thủ tục: {', '.join(fallbacks[:4])}",
-        limit="có clip Mixamo cục bộ trong assets/lib/mixamo/ (không bắt buộc)",
-        ok=ok,
-        detail=", ".join(fallbacks),
-    )

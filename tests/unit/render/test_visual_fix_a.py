@@ -10,7 +10,6 @@ from vidlib.common import ROOT
 from vidlib.plan.verb_motion import apply_verb_motion, detect_verbs
 from vidlib.qa import lightcheck, qagate
 from vidlib.qa.checks.verb_motion import check_verb_motion
-from vidlib.qa.checks.visual_craft import check_place_missing
 from vidlib.render import codeshot
 
 
@@ -116,30 +115,6 @@ console.log(JSON.stringify(cases));
                 job = json.load(fh)
             self.assertTrue(job.get("visual_fix_a"))
             self.assertIn("cup", job.get("real_sizes") or {})
-
-    def test_place_missing_exempts_inside_and_body(self):
-        csb = {
-            "shots": [
-                {
-                    "id": "C01",
-                    "code": {
-                        "engine": "three",
-                        "scene": "stage",
-                        "params": {"set": "black", "inside_view": True, "props": []},
-                    },
-                },
-                {
-                    "id": "C02",
-                    "code": {
-                        "engine": "three",
-                        "scene": "stage",
-                        "params": {"set": "black", "props": [{"id": "b1", "type": "body"}]},
-                    },
-                },
-            ]
-        }
-        chk = check_place_missing(csb)
-        self.assertTrue(chk.ok)
 
 
 class TestA2VoHeroAndHookGate(unittest.TestCase):

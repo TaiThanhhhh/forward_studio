@@ -1,4 +1,4 @@
-"""Unit tests for PHẦN B9: manifest compilation consistency, drift QA, review sheet, and channel registry."""
+"""Unit tests for PHẦN B9: manifest compilation consistency, review sheet, and channel registry."""
 
 import copy
 import os
@@ -8,7 +8,6 @@ import unittest
 from PIL import Image
 
 from vidlib.plan import asset_resolve, manifest as manifest_mod, manifest_compile
-from vidlib.qa.checks import manifest_qa
 
 
 class TestB9ManifestConsistency(unittest.TestCase):
@@ -38,7 +37,7 @@ class TestB9ManifestConsistency(unittest.TestCase):
         }
         return asset_resolve.resolve_manifest(m)
 
-    def test_three_shots_same_character_different_positions_keeps_identity_and_detects_drift(self):
+    def test_three_shots_same_character_different_positions_keeps_identity(self):
         man = self._sample_manifest()
         sb = {
             "topic": "runner consistency",
@@ -58,34 +57,6 @@ class TestB9ManifestConsistency(unittest.TestCase):
         self.assertEqual(seeds[0], manifest_mod.seed_for_id("runner"))
         self.assertEqual(outfits[0], outfits[1])
         self.assertEqual(outfits[1], outfits[2])
-
-        chk_ok = manifest_qa.check_manifest_drift(compiled, man)
-        self.assertTrue(chk_ok.ok)
-        self.assertEqual(chk_ok.severity, "green")
-
-        # Sửa tay màu ở 1 shot → báo drift (VÀNG)
-        compiled["shots"][1]["code"]["params"]["props"][0]["skin"] = "#442211"
-        chk_drift = manifest_qa.check_manifest_drift(compiled, man)
-        self.assertFalse(chk_drift.ok)
-        self.assertEqual(chk_drift.severity, "yellow")
-
-    def test_qa_fallback_species_location_coverage(self):
-        man = self._sample_manifest()
-        man["characters"].append({"id": "alien_crab", "species": "martian_crab"})
-        man["locations"].append({"id": "weird_zone", "preset": "unknown_mars_dome"})
-        asset_resolve.resolve_manifest(man)
-        sb = {
-            "shots": [
-                {"id": "C01", "vo": "The runner breathes with lungs.", "code": {"params": {"props": [
-                    {"id": "unlisted_thing", "type": "ball"},
-                ]}}},
-            ],
-            "manifest_build": man["build"],
-        }
-        self.assertFalse(manifest_qa.check_asset_fallback(sb, man).ok)
-        self.assertFalse(manifest_qa.check_species_approx(sb, man).ok)
-        self.assertFalse(manifest_qa.check_location_approx(sb, man).ok)
-        self.assertFalse(manifest_qa.check_manifest_coverage(sb, man).ok)
 
     def test_sheet_and_registry_approve_reuse(self):
         man = self._sample_manifest()

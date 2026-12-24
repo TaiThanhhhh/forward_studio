@@ -14,11 +14,9 @@ import copy
 import re
 import unicodedata
 
-import numpy as np
 
-from .. import timing, tts
+from .. import tts
 from ..common import FPS, StudioError, channel, clamp
-from ..core.wav import write_wav
 
 
 class WordSyncError(StudioError):
@@ -341,91 +339,6 @@ def lint_storyboard(sb):
 
 
 # ------------------------------------------------------------------ Đo độ chính xác mốc từ (whisper / acoustic fallback)
-def measure_vo_accuracy(vo_obj):
-    """So mốc từ gốc trong `vo_obj` với whisper (nếu cài) để đo độ lệch ms (mục tiêu: trung vị ≤ 40 ms, tối đa ≤ 200 ms).
-
-    Nếu máy chưa cài faster-whisper/openai-whisper: KHÔNG bịa số whisper — ghi rõ `whisper_available=False`
-    và đo kiểm chéo biên độ bắt đầu từng câu trên audio thật (`method="acoustic_onset"`).
-    """
-    if not vo_obj or not vo_obj.get("lines") or vo_obj.get("audio") is None:
-        return None
-    audio = np.asarray(vo_obj["audio"], np.float32)
-    mono = audio.mean(axis=1) if audio.ndim == 2 else audio
-    sr = int(vo_obj.get("sr") or 48000)
-    lines = vo_obj["lines"]
-    orig_words = [w for ln in lines for w in (ln.get("words") or [])]
-    if not orig_words:
-        return None
-
-    ww, why = timing.whisper_words(mono, sr, write_wav)
-    if ww:
-        matched = timing.match_whisper(ww, lines) or []
-        diffs_ms = []
-        for a, b in zip(orig_words, matched):
-            if _fold(a.get("w")) == _fold(b.get("w")):
-                diffs_ms.append(abs(float(a["start"]) - float(b["start"])) * 1000.0)
-        if diffs_ms:
-            arr = np.asarray(diffs_ms, float)
-            med = round(float(np.median(arr)), 1)
-            p95 = round(float(np.percentile(arr, 95)), 1)
-            mx = round(float(np.max(arr)), 1)
-            return {
-                "method": "whisper",
-                "whisper_available": True,
-                "note": why,
-                "timing_source": vo_obj.get("timing", ""),
-                "n_compared": int(len(diffs_ms)),
-                "median_ms": med,
-                "p95_ms": p95,
-                "max_ms": mx,
-                "ok": bool(med <= 40.0 and mx <= 200.0),
-            }
-
-    # Không có whisper → kiểm chéo trung thực bằng khởi phát tiếng (RMS onset) đầu mỗi câu trên audio thật
-    win = max(1, int(0.01 * sr))
-    m = len(mono) // win
-    if m < 5:
-        return {
-            "method": "none",
-            "whisper_available": False,
-            "note": why,
-            "timing_source": vo_obj.get("timing", ""),
-            "n_compared": 0,
-            "median_ms": None,
-            "max_ms": None,
-            "ok": None,
-        }
-    rms = np.sqrt((mono[:m * win].reshape(m, win) ** 2).mean(1) + 1e-12)
-    db = 20.0 * np.log10(rms / (rms.max() + 1e-12))
-    voiced = db >= -34.0
-    onset_diffs = []
-    for ln in lines:
-        ws = ln.get("words") or []
-        if not ws:
-            continue
-        t_mark = float(ws[0]["start"])
-        i_mark = int(round(t_mark * 100))
-        lo = max(0, i_mark - 25)
-        hi = min(m, i_mark + 25)
-        # Tìm biên chuyển lặng→có tiếng gần mốc từ đầu câu nhất
-        edges = [idx for idx in range(max(1, lo), hi) if voiced[idx] and not voiced[idx - 1]]
-        if edges:
-            nearest = min(edges, key=lambda idx: abs(idx - i_mark))
-            onset_diffs.append(abs(nearest - i_mark) * 10.0)
-        elif 0 <= i_mark < m and voiced[i_mark]:
-            onset_diffs.append(0.0)
-    med = round(float(np.median(onset_diffs)), 1) if onset_diffs else None
-    mx = round(float(np.max(onset_diffs)), 1) if onset_diffs else None
-    return {
-        "method": "acoustic_onset",
-        "whisper_available": False,
-        "note": f"{why} — đo dự phòng bằng biên khởi phát âm thanh đầu câu",
-        "timing_source": vo_obj.get("timing", ""),
-        "n_compared": int(len(onset_diffs)),
-        "median_ms": med,
-        "max_ms": mx,
-        "ok": None if med is None else bool(med <= 40.0 and mx <= 200.0),
-    }
 
 
 def verdict(m):

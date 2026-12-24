@@ -11,16 +11,6 @@ import os
 import re
 
 from ...common import ROOT
-from ..types import Check
-
-
-def _is_three_shot(s):
-    c = s.get("code") or {}
-    eng = c.get("engine")
-    sc = c.get("scene")
-    if eng == "three":
-        return True
-    return eng is None and sc == "stage"
 
 
 def _is_inside_shot(s):
@@ -40,111 +30,10 @@ def _is_inside_shot(s):
     return False
 
 
-def check_place_missing(csb):
-    """VIỆC 3 — QA VÀNG `place_missing`: shot 3D phải có `place` hoặc `set` khác `black`."""
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    three_shots = [s for s in shots if _is_three_shot(s)]
-    from .minimal import applies as _minimal  # noqa: PLC0415  (PHẦN M7: sân khấu trống là chủ ý của look tối giản)
-    if not three_shots or _minimal((csb or {}).get("style_resolved") or (csb or {}).get("style")):
-        return Check(
-            id="place_missing",
-            label_vi="nơi chốn 3 lớp (place_missing)",
-            severity="green",
-            value="không có shot 3D cần kiểm",
-            limit="mọi shot 3D có place/set thực (trừ cảnh cắt bổ/dive)",
-            ok=True,
-        )
-    missing = []
-    for s in three_shots:
-        if _is_inside_shot(s):
-            continue
-        p = (s.get("code") or {}).get("params") or {}
-        place = str(s.get("place") or p.get("place") or "").strip().lower()
-        st = str(p.get("set") or "black").strip().lower()
-        has_place = (bool(place) and place != "black") or (bool(st) and st != "black")
-        if not has_place:
-            missing.append(s.get("id", "?"))
-    if missing:
-        return Check(
-            id="place_missing",
-            label_vi="nơi chốn 3 lớp (place_missing)",
-            severity="yellow",
-            value=f"{len(missing)}/{len(three_shots)} shot 3D thiếu nơi chốn (nền đen trống): {', '.join(missing[:4])}",
-            limit="mọi shot 3D có place/set thực",
-            ok=None,
-        )
-    return Check(
-        id="place_missing",
-        label_vi="nơi chốn 3 lớp (place_missing)",
-        severity="green",
-        value=f"đạt ({len(three_shots)}/{len(three_shots)} shot 3D có nơi chốn)",
-        limit="mọi shot 3D có place/set thực",
-        ok=True,
-    )
-
-
 CARD_SCENES = frozenset({
     "fact", "callout", "hero_stat", "dossier", "meter", "title",
     "textcard", "stat_card", "lift3d", "recipe:depth_layers",
 })
-
-
-def _is_card_shot(s):
-    if str(s.get("mode") or "").lower() == "textcard":
-        return True
-    c = s.get("code") or {}
-    sc = str(c.get("scene") or "").strip().lower()
-    if sc in CARD_SCENES or sc.startswith("recipe:"):
-        return True
-    return False
-
-
-def check_card_share(csb, tl=None, max_share=0.15, max_beats=1):
-    """VIỆC 4 — QA VÀNG `card_share`: tổng thời lượng thẻ chữ/dashboard ≤ 15% và tối đa 1 beat/video."""
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    if not shots:
-        return Check(
-            id="card_share",
-            label_vi="hạn mức thẻ chữ (card_share)",
-            severity="green",
-            value="0% (0 thẻ)",
-            limit=f"≤ {max_share:.0%} thời lượng · tối đa {max_beats} thẻ",
-            ok=True,
-        )
-    seg_dur = {}
-    total_dur = 0.0
-    if tl and tl.get("segments"):
-        for seg in tl["segments"]:
-            sid = seg.get("sid")
-            d = float(seg.get("dur") or 0.0)
-            if sid and sid != "OUTRO":
-                seg_dur[sid] = d
-                total_dur += d
-    if total_dur <= 0.0:
-        for s in shots:
-            d = float(s.get("target_sec") or 3.0)
-            seg_dur[s.get("id", "")] = d
-            total_dur += d
-    total_dur = max(total_dur, 0.1)
-
-    card_ids = []
-    card_dur = 0.0
-    for s in shots:
-        if _is_card_shot(s):
-            sid = s.get("id", "?")
-            card_ids.append(sid)
-            card_dur += float(seg_dur.get(sid, s.get("target_sec") or 3.0))
-    share = card_dur / total_dur
-    bad = (share > max_share + 1e-6) or (len(card_ids) > max_beats)
-    ids_str = f" ({', '.join(card_ids[:4])})" if card_ids else ""
-    return Check(
-        id="card_share",
-        label_vi="hạn mức thẻ chữ (card_share)",
-        severity="yellow" if bad else "green",
-        value=f"{share:.0%} · {len(card_ids)} thẻ{ids_str}",
-        limit=f"≤ {max_share:.0%} thời lượng · tối đa {max_beats} thẻ",
-        ok=None if bad else True,
-    )
 
 
 def _load_hybrid_grammar():
@@ -153,104 +42,6 @@ def _load_hybrid_grammar():
         return {}
     with open(p, encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def check_hybrid_grammar(csb, jobs=None):
-    """VIỆC 5 — QA VÀNG `hybrid_grammar`: kiểm 4 lớp hybrid cố định theo config/hybrid_grammar.json."""
-    cfg = _load_hybrid_grammar()
-    paper = cfg.get("paper") or {}
-    min_thick = float(paper.get("min_thickness", 0.01))
-    req_look = str(paper.get("look", "cutout"))
-    max_flat = int(((cfg.get("layers") or {}).get("flat_moment") or {}).get("max_per_video", 2))
-
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    if not shots:
-        return Check(
-            id="hybrid_grammar",
-            label_vi="ngữ pháp hybrid (hybrid_grammar)",
-            severity="green",
-            value="đạt (không có shot)",
-            limit="4 lớp cố định theo config/hybrid_grammar.json",
-            ok=True,
-        )
-
-    violations = []
-    engines_seq = []
-    flat_moments = 0
-
-    for s in shots:
-        sid = s.get("id", "?")
-        c = s.get("code") or {}
-        eng = c.get("engine") or ("three" if c.get("scene") == "stage" else None)
-        engines_seq.append((sid, eng))
-        p = c.get("params") or {}
-
-        # Khoảnh khắc dẹt (post2d paper/posterize hoặc cờ flat_moment)
-        if p.get("flat_moment") or s.get("flat_moment"):
-            flat_moments += 1
-
-        # Kiểm đạo cụ trong shot 3D
-        for pr in (p.get("props") or []):
-            if not isinstance(pr, dict):
-                continue
-            pt = str(pr.get("type") or "").lower()
-            if pt == "character":
-                violations.append(f"{sid}: nhân vật 2D phẳng 'character' không độ dày/bóng (dùng card2d)")
-            if pt in ("robot", "mascot") or str(pr.get("icon") or "").lower() in ("robot", "mascot"):
-                violations.append(f"{sid}: dùng mascot/robot bị cấm ({pt})")
-            if pt == "card2d":
-                thick = float(pr.get("thickness") or 0.0)
-                if thick < min_thick:
-                    violations.append(f"{sid}: card2d '{pr.get('id', '?')}' thiếu thickness ≥ {min_thick}")
-                if pr.get("lit") is False or pr.get("cast") is False:
-                    violations.append(f"{sid}: card2d '{pr.get('id', '?')}' tắt đèn/bóng")
-                if pr.get("look") and str(pr.get("look")) != req_look:
-                    violations.append(f"{sid}: card2d look '{pr.get('look')}' khác chuẩn '{req_look}'")
-
-        # Kiểm lớp Mực (overlay2d phải có neo `of`)
-        for ov in (p.get("overlay2d") or []):
-            if isinstance(ov, dict) and not ov.get("of"):
-                violations.append(f"{sid}: overlay2d thiếu neo 'of' (trôi nổi)")
-
-    # Cấm shot html toàn khung chen giữa video three
-    has_three = any(e == "three" for _, e in engines_seq)
-    if has_three:
-        for i, (sid, eng) in enumerate(engines_seq):
-            if eng == "html":
-                prev_three = any(e == "three" for _, e in engines_seq[:i])
-                next_three = any(e == "three" for _, e in engines_seq[i + 1:])
-                if prev_three and next_three:
-                    violations.append(f"{sid}: shot toàn 2D (html) chen giữa video three")
-
-    if flat_moments > max_flat:
-        violations.append(f"{flat_moments} khoảnh khắc dẹt > giới hạn {max_flat}")
-
-    # Kiểm thêm job three nếu có
-    for _sid, j in (jobs or {}).items():
-        if not isinstance(j, dict):
-            continue
-        post = ((j.get("world") or {}).get("look3d") or {}).get("post") or {}
-        if isinstance(post, dict) and (post.get("paper") or post.get("posterize")):
-            flat_moments += 1
-
-    if violations:
-        return Check(
-            id="hybrid_grammar",
-            label_vi="ngữ pháp hybrid (hybrid_grammar)",
-            severity="yellow",
-            value=f"{len(violations)} vi phạm: " + "; ".join(violations[:3]),
-            limit="4 lớp cố định theo config/hybrid_grammar.json",
-            detail="; ".join(violations),
-            ok=None,
-        )
-    return Check(
-        id="hybrid_grammar",
-        label_vi="ngữ pháp hybrid (hybrid_grammar)",
-        severity="green",
-        value="đạt (đúng 4 lớp hybrid cố định)",
-        limit="4 lớp cố định theo config/hybrid_grammar.json",
-        ok=True,
-    )
 
 
 FACE_REACT_EXPRS = ("shock", "angry", "sleepy", "happy", "sad")
@@ -337,55 +128,6 @@ def _detect_roles_and_places(vo_text, cfg):
     return roles_found, places_found
 
 
-def check_cast_match(csb):
-    """VIỆC 9 — QA VÀNG `cast_match`: so vai nhân vật & nơi chốn trong VO với props và set trên hình."""
-    cfg = _load_cast_roles()
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    mismatches = []
-    for s in shots:
-        sid = s.get("id", "?")
-        vo = str(s.get("vo") or "")
-        if not vo.strip():
-            continue
-        roles_wanted, places_wanted = _detect_roles_and_places(vo, cfg)
-        p = (s.get("code") or {}).get("params") or {}
-        props = [pr for pr in (p.get("props") or []) if isinstance(pr, dict)]
-        cur_roles = set()
-        for pr in props:
-            for k in ("role", "outfit", "cast_role", "job_role"):
-                if pr.get(k):
-                    cur_roles.add(str(pr[k]).lower())
-            draw = str(pr.get("draw") or "").lower()
-            if draw.startswith("rig:"):
-                cur_roles.add(draw.split(":")[1])
-        for rw in roles_wanted:
-            if rw not in cur_roles:
-                mismatches.append(f"{sid}: VO nói '{rw}' nhưng thiếu diễn viên có role='{rw}'")
-        cur_set = str(p.get("set") or s.get("place") or "black").lower()
-        for pw in places_wanted:
-            if cur_set != pw:
-                mismatches.append(f"{sid}: VO nói '{pw}' nhưng set đang là '{cur_set}'")
-
-    if mismatches:
-        return Check(
-            id="cast_match",
-            label_vi="nhân vật & bối cảnh (cast_match)",
-            severity="yellow",
-            value=f"{len(mismatches)} lệch: " + "; ".join(mismatches[:3]),
-            limit="vai nhân vật và set khớp danh từ trong lời đọc",
-            detail="; ".join(mismatches),
-            ok=None,
-        )
-    return Check(
-        id="cast_match",
-        label_vi="nhân vật & bối cảnh (cast_match)",
-        severity="green",
-        value="đạt (vai nhân vật và bối cảnh khớp lời đọc)",
-        limit="vai nhân vật và set khớp danh từ trong lời đọc",
-        ok=True,
-    )
-
-
 def apply_cast_match(sb):
     """VIỆC 9 — Khi cờ `cast_match: true`, tự gắn role/era cho diễn viên và đổi set khớp lời đọc."""
     cfg = _load_cast_roles()
@@ -468,40 +210,6 @@ def _shot_has_inside_view(s):
     return False
 
 
-def check_inside_missing(csb):
-    """VIỆC 10 — QA VÀNG `inside_missing`: lời đọc giải thích cơ chế nhưng thiếu shot vào bên trong."""
-    shots = [s for s in (csb or {}).get("shots") or [] if isinstance(s, dict)]
-    all_vo = " ".join(str(s.get("vo") or "") for s in shots)
-    needs_inside = bool(_INSIDE_VO_RX.search(all_vo))
-    if not needs_inside:
-        return Check(
-            id="inside_missing",
-            label_vi="cảnh nhìn bên trong (inside_missing)",
-            severity="green",
-            value="không yêu cầu giải thích bên trong",
-            limit="≥ 1 shot dive/cutaway/explode khi VO giải thích cơ chế",
-            ok=True,
-        )
-    inside_ids = [s.get("id", "?") for s in shots if _shot_has_inside_view(s)]
-    if not inside_ids:
-        return Check(
-            id="inside_missing",
-            label_vi="cảnh nhìn bên trong (inside_missing)",
-            severity="yellow",
-            value="VO giải thích cơ chế bên trong nhưng chưa có shot dive/cutaway/explode/xray",
-            limit="≥ 1 shot vào bên trong (đặt trước 40% thời lượng, tối đa 2)",
-            ok=None,
-        )
-    return Check(
-        id="inside_missing",
-        label_vi="cảnh nhìn bên trong (inside_missing)",
-        severity="green",
-        value=f"đạt ({len(inside_ids)} shot bên trong: {', '.join(inside_ids[:2])})",
-        limit="≥ 1 shot vào bên trong (đặt trước 40% thời lượng, tối đa 2)",
-        ok=True,
-    )
-
-
 def apply_inside_view(sb):
     """VIỆC 10 — Khi cờ `inside_view: true` và chưa có cảnh bên trong, tự gắn cutaway vào shot cơ chế sớm (≤ 40%)."""
     out = copy.deepcopy(sb)
@@ -531,8 +239,3 @@ def apply_inside_view(sb):
             p["cutaway"] = {"of": tgt_id, "plane": "z", "u": [0.12, 0.78]}
             p["void_ok"] = True
     return out
-
-
-
-
-

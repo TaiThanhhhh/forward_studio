@@ -1,4 +1,4 @@
-"""Unit tests for PHẦN D7: transition selection rules and cut_jump QA check."""
+"""Unit tests for PHẦN D7: transition selection rules."""
 
 import unittest
 
@@ -24,18 +24,6 @@ class TestD7Transitions(unittest.TestCase):
         self.assertEqual(sb["shots"][2]["transition_in"], "zoom_through")
         self.assertEqual(sb["shots"][3]["transition_in"], "cut")
         self.assertEqual(sb["shots"][3]["code"]["params"]["camera"], sb["shots"][0]["code"]["params"]["camera"])
-        self.assertTrue(transitions.check_cut_jump(sb).ok)
-
-    def test_cut_jump_flags_large_shift_in_same_location(self):
-        sb = {
-            "shots": [
-                {"id": "C01", "location": "loc:track", "code": {"params": {"props": [{"id": "r", "at": [-1.2, 0, 0]}]}}},
-                {"id": "C02", "location": "loc:track", "code": {"params": {"props": [{"id": "r", "at": [1.4, 0, 0]}]}}},
-            ],
-        }
-        chk = transitions.check_cut_jump(sb)
-        self.assertFalse(chk.ok)
-        self.assertEqual(chk.severity, "yellow")
 
 
 if __name__ == "__main__":

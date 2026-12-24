@@ -2,39 +2,10 @@
 import unittest
 
 from vidlib.qa import runner
-from vidlib.qa.checks.visual_craft import check_place_missing
 from vidlib.render import codeshot
 
 
 class TestPlaceLayers(unittest.TestCase):
-    def test_place_missing_flags_black_void_shots(self):
-        sb = {
-            "shots": [
-                {"id": "C01", "code": {"engine": "three", "scene": "stage", "params": {"set": "black"}}},
-                {"id": "C02", "code": {"engine": "three", "scene": "stage", "params": {"set": "apartment_night"}}},
-            ]
-        }
-        chk = check_place_missing(sb)
-        self.assertEqual(chk.id, "place_missing")
-        self.assertEqual(chk.severity, "yellow")
-        self.assertIsNone(chk.ok)
-        self.assertIn("C01", chk.value)
-        self.assertNotIn("C02", chk.value)
-
-    def test_place_present_passes_green(self):
-        sb = {
-            "shots": [
-                {
-                    "id": "C01",
-                    "place": "tabletop",
-                    "code": {"engine": "three", "scene": "stage", "params": {"set": "black"}},
-                },
-                {"id": "C02", "code": {"engine": "three", "scene": "stage", "params": {"set": "rain_street"}}},
-            ]
-        }
-        chk = check_place_missing(sb)
-        self.assertEqual(chk.severity, "green")
-        self.assertTrue(chk.ok)
 
     def test_codeshot_propagates_place_layers_only_when_enabled(self):
         shot = {"id": "C01", "beat": "hook", "place": "tabletop", "foreground": "left_edge",

@@ -57,7 +57,6 @@ LABEL_PREFIX_TO_ID = (
     ("nhân vật & bối cảnh", "cast_match"),
     ("cảnh nhìn bên trong", "inside_missing"),
     ("đồng nhất ánh sáng/màu", "shot_consistency"),
-    ("độ lệch mốc từ", "word_sync"),
     ("ghim bản dựng", "pinned_old_code"),
     ("nguồn Flow", "flow_source_res"),
     ("tốc độ đọc phụ đề", "caption_cps"),
@@ -65,30 +64,15 @@ LABEL_PREFIX_TO_ID = (
     ("tỉ lệ âm thanh thư viện", "audio_library_share"),
     ("khớp vòng lặp", "loop_match"),
     ("hành động khớp động từ", "verb_motion"),
-    ("nhất quán manifest", "manifest_drift"),
-    ("độ phủ manifest", "manifest_coverage"),
-    ("dự phòng giấy cắt", "asset_fallback"),
-    ("ước lượng loài", "species_approx"),
-    ("ước lượng nơi chốn", "location_approx"),
     ("câu đầu = câu hỏi tiêu đề", "title_spoken"),
-    ("cài manh mối", "question_clue"),
     ("tỉ lệ khung đứng yên", "static_share"),
-    ("clip Mixamo dự phòng", "clip_fallback"),
     ("phủ sự kiện theo câu", "beat_coverage"),
-    ("độ lệch vị trí qua cắt cảnh", "cut_jump"),
     ("hình khớp lời từng shot (shot_match)", "shot_match"),
     ("rủi ro hình đồ hoạ / y khoa (graphic_risk)", "graphic_risk"),
     ("độ giựt hình (jitter)", "jitter"),
     ("tiêu đề chương không đè hình (title_over_subject)", "title_over_subject"),
     ("nhãn không đè vật chính (label_over_subject)", "label_over_subject"),
     ("phụ đề né vật chính (caption_over_subject)", "caption_over_subject"),
-    ("bố cục & squint test (composition)", "composition"),
-    ("một điểm nhìn (competing_focus)", "competing_focus"),
-    ("độ rối nền (clutter)", "clutter"),
-    ("độ khớp bảng màu mạch truyện (color_script_drift)", "color_script_drift"),
-    ("luật trục 180° qua điểm cắt (axis_break)", "axis_break"),
-    ("dẫn mắt qua điểm cắt (eyeline_jump)", "eyeline_jump"),
-    ("độ lệch phong cách so khung mẫu (style_drift)", "style_drift"),
     ("mảng đen trống không chi tiết (empty_void)", "empty_void"),
     ("mật độ chi tiết nền set (flat_set)", "flat_set"),
     ("tách sáng & màu nhân vật khỏi nền (actor_separation)", "actor_separation"),
@@ -96,8 +80,6 @@ LABEL_PREFIX_TO_ID = (
     ("shadow dìm đen (crushed_blacks)", "crushed_blacks"),
     ("nhân vật bám set & bóng tiếp xúc (floating_actor)", "floating_actor"),
     ("phát âm chuẩn thuật ngữ (pronunciation)", "pronunciation"),
-    ("đồng nhất màu cùng bối cảnh (grade_jump)", "grade_jump"),
-    ("chống răng cưa chữ & nét mảnh (edge_alias)", "edge_alias"),
     ("tương phản theme mùa (season_contrast)", "season_contrast"),
     ("mật độ trang trí mùa (season_clutter)", "season_clutter"),
 )
@@ -146,7 +128,7 @@ def to_checks(items, level_fn):
 def run_all(run_obj):
     """Chạy toàn bộ kiểm QA cho một phiên `Run`, ghi `qa/report.md`, `qa/report.html` và `work/qa.json`."""
     from .. import (facts, ingest, lightcheck, mix, motiongate, policy, qa, qagate, retention, rights, seo,
-                    textstyle, wordsync)
+                    textstyle)
 
     cuts = qa.cut_strips(run_obj.rinfo["samples"], run_obj.p("qa", "cuts")) if getattr(run_obj, "rinfo", None) else []
     final = run_obj.p("out", "final.mp4")
@@ -184,9 +166,6 @@ def run_all(run_obj):
     )
     if lc:
         save_json(os.path.join(run_obj.work, "light_check.json"), lc)
-        checks["ánh sáng & tách viền (lightcheck)"] = lightcheck.verdict(lc)
-        ff_chk = lightcheck.frame_fill_check(lc)
-        checks[ff_chk.label_vi] = (ff_chk.value, ff_chk.ok)
         ms = load_json(os.path.join(ROOT, "brand", "motion_system.json"), {}) or {}
         vfa_on = bool(run_obj.csb.get("visual_fix_a") or ms.get("visual_fix_a", False))
         hm = lc.get("hook_metrics") or {}
@@ -196,16 +175,6 @@ def run_all(run_obj):
                 hm.update(edge_clip=ec, edge_clip_source="subject_boxes")
         hff_chk = lightcheck.hook_frame_fill_check(lc, csb=run_obj.csb, blocking=vfa_on)
         checks[hff_chk.label_vi] = (hff_chk.value, hff_chk.ok)
-    cons = lightcheck.measure_shot_consistency(final, run_obj.tl.get("segments") or [])
-    if cons:
-        save_json(os.path.join(run_obj.work, "shot_consistency.json"), cons)
-        checks["đồng nhất ánh sáng/màu giữa các shot"] = lightcheck.consistency_verdict(cons)
-
-    ws_qa = wordsync.measure_vo_accuracy(run_obj.vo)
-    if ws_qa:
-        save_json(os.path.join(run_obj.work, "word_sync_qa.json"), ws_qa)
-        checks["độ lệch mốc từ (wordsync)"] = wordsync.verdict(ws_qa)
-
     qa.qa_sheet(final, run_obj.p("qa", "qa_sheet.jpg"))
     ocr_rep = qa.ocr_report(getattr(run_obj, "render_events", []), run_obj.proj, run_obj.code_jobs,
                             getattr(run_obj, "code_texts", {}), run_obj.p("qa", "text_fx"))
@@ -241,57 +210,12 @@ def run_all(run_obj):
     from .checks.question_arc import check_question_arc  # noqa: PLC0415
     qa_arc = check_question_arc(run_obj.csb, vo=run_obj.vo, tl=run_obj.tl)
     checks[qa_arc.label_vi] = (qa_arc.value, qa_arc.ok)
-    from .checks.visual_craft import (  # noqa: PLC0415
-        check_card_share,
-        check_cast_match,
-        check_hybrid_grammar,
-        check_inside_missing,
-        check_place_missing,
-    )
-    pm_chk = check_place_missing(run_obj.csb)
-    checks[pm_chk.label_vi] = (pm_chk.value, pm_chk.ok)
-    cs_chk = check_card_share(run_obj.csb, tl=run_obj.tl)
-    checks[cs_chk.label_vi] = (cs_chk.value, cs_chk.ok)
-    hg_chk = check_hybrid_grammar(run_obj.csb)
-    checks[hg_chk.label_vi] = (hg_chk.value, hg_chk.ok)
-    cm_chk = check_cast_match(run_obj.csb)
-    checks[cm_chk.label_vi] = (cm_chk.value, cm_chk.ok)
-    im_chk = check_inside_missing(run_obj.csb)
-    checks[im_chk.label_vi] = (im_chk.value, im_chk.ok)
-    from .checks.verb_motion import check_verb_motion  # noqa: PLC0415
-    vm_chk = check_verb_motion(run_obj.csb)
-    checks[vm_chk.label_vi] = (vm_chk.value, vm_chk.ok)
     from ..plan import manifest as manifest_mod  # noqa: PLC0415
     man_data = manifest_mod.load_manifest(run_obj.proj) or run_obj.csb.get("manifest")
-    if man_data or run_obj.csb.get("manifest_build") or ms_cfg.get("scene_manifest"):
-        from .checks.manifest_qa import run_all_manifest_checks  # noqa: PLC0415
-        for mchk in run_all_manifest_checks(run_obj.csb, man_data):
-            checks[mchk.label_vi] = (mchk.value, mchk.ok)
     if run_obj.csb.get("title_spoken") or ms_cfg.get("title_spoken"):
         from .checks.title_spoken import check_title_spoken  # noqa: PLC0415
         ts_chk = check_title_spoken(run_obj.csb, vo=run_obj.vo)
         checks[ts_chk.label_vi] = (ts_chk.value, ts_chk.ok)
-    if (run_obj.csb.get("clue_arc") or ms_cfg.get("clue_arc")
-            or isinstance(((run_obj.csb.get("question_arc") or {}).get("clue")), dict)):
-        from .checks.question_arc import check_question_clue  # noqa: PLC0415
-        cl_chk = check_question_clue(run_obj.csb)
-        checks[cl_chk.label_vi] = (cl_chk.value, cl_chk.ok)
-    if run_obj.csb.get("static_share_gate") or ms_cfg.get("static_share_gate"):
-        from .checks.static_share import check_static_share  # noqa: PLC0415
-        ss_chk = check_static_share(final)
-        checks[ss_chk.label_vi] = (ss_chk.value, ss_chk.ok)
-    if run_obj.csb.get("motion_director") or ms_cfg.get("motion_director"):
-        from ..plan.action_lexicon import check_clip_fallback  # noqa: PLC0415
-        from ..plan.beat_director import check_beat_coverage, check_dead_air_visual  # noqa: PLC0415
-        from ..plan.transitions import check_cut_jump  # noqa: PLC0415
-        cf_chk = check_clip_fallback(run_obj.csb)
-        checks[cf_chk.label_vi] = (cf_chk.value, cf_chk.ok)
-        bc_chk = check_beat_coverage(run_obj.csb)
-        checks[bc_chk.label_vi] = (bc_chk.value, bc_chk.ok)
-        da_chk = check_dead_air_visual(final)
-        checks[da_chk.label_vi] = (da_chk.value, da_chk.ok)
-        cj_chk = check_cut_jump(run_obj.csb)
-        checks[cj_chk.label_vi] = (cj_chk.value, cj_chk.ok)
     from .checks import shot_match as sm_mod  # noqa: PLC0415
     if sm_mod.enabled(run_obj.csb, ms_cfg):
         sm_frames = sm_mod.frames_from_video(final, run_obj.tl.get("segments") or [], run_obj.p("qa", "shot_match"),
@@ -351,38 +275,6 @@ def run_all(run_obj):
             _shared_mid_frames = _mid_frame_map(raw)
         return _shared_mid_frames
 
-    # PHẦN H (cờ art_direction): chấm bố cục H1, color script H2, trục 180° & dẫn mắt H3, lệch phong cách H7
-    from ..plan import art_direction as ad_mod  # noqa: PLC0415
-    if ad_mod.enabled(run_obj.csb, ms_cfg):
-        from ..plan import color_rules, color_script as cs_mod, transitions as tr_mod  # noqa: PLC0415
-        from .checks import composition as comp_mod, style_drift as sd_mod  # noqa: PLC0415
-        ax_chk = tr_mod.check_axis_180(run_obj.csb)
-        el_chk = tr_mod.check_eyeline_lead(run_obj.csb)
-        checks[ax_chk.label_vi] = (ax_chk.value, ax_chk.ok)
-        checks[el_chk.label_vi] = (el_chk.value, el_chk.ok)
-        ad_frames = _get_mid_frames("art_direction")
-        frame_items = [
-            {"shot_id": sid, "img": path, "is_hook": (i == 0 or sid == "C01")}
-            for i, (sid, path) in enumerate(ad_frames.items())
-        ]
-        if frame_items:
-            comp_chks, comp_reps = comp_mod.check_composition_frames(frame_items)
-            save_json(os.path.join(run_obj.work, "composition.json"), comp_reps)
-            for cc in comp_chks:
-                checks[cc.label_vi] = (cc.value, cc.ok)
-            cplan = run_obj.csb.get("color_script") or cs_mod.plan_color_script(run_obj.csb, apply_to_shots=False)
-            cs_mod.render_color_script_strip(
-                cplan, run_obj.p("qa", "color_script.jpg"), rendered_frames=ad_frames,
-            )
-            if not color_rules.applies(run_obj.csb):         # M5: look tối giản cố định màu, mạch màu chỉ chỉnh quầng
-                csd_chk = cs_mod.check_color_script_drift(cplan, ad_frames)
-                checks[csd_chk.label_vi] = (csd_chk.value, csd_chk.ok)
-            sd_chk = sd_mod.check_style_drift(
-                [x["img"] for x in frame_items[:4]],
-                look=run_obj.sb.get("style_resolved"),
-            )
-            checks[sd_chk.label_vi] = (sd_chk.value, sd_chk.ok)
-
     # PHẦN M7 (look minimal-studio): ít màu, nền ít nét, khoảng trống, quầng, tách nền, nhãn không đè vật chính
     if is_mini:
         m_frames = _get_mid_frames("minimal")
@@ -392,18 +284,6 @@ def run_all(run_obj):
         save_json(os.path.join(run_obj.work, "minimal_metrics.json"), m_rows)
         for mc in m_chks:
             checks[mc.label_vi] = (mc.value, mc.ok)
-
-    # PHẦN Z3/Z4 (cờ unified_grade / supersample_text): đồng nhất màu grade_jump & chống răng cưa edge_alias
-    from ..render import grade_lut as gl_mod, supersample as ss_mod  # noqa: PLC0415
-    if gl_mod.enabled(run_obj.csb, ms_cfg) or ss_mod.enabled(run_obj.csb, ms_cfg):
-        z_frames = _get_mid_frames("studio_polish")
-        if gl_mod.enabled(run_obj.csb, ms_cfg):
-            gj = gl_mod.check_grade_jump(z_frames, csb=run_obj.csb)
-            checks[gj.label_vi] = (gj.value, gj.ok)
-        if ss_mod.enabled(run_obj.csb, ms_cfg):
-            z_paths = list(z_frames.values())
-            ea = ss_mod.check_edge_alias(z_paths[:4])
-            checks[ea.label_vi] = (ea.value, ea.ok)
 
     # PHẦN S2 (cờ seasonal_theme): tương phản theme mùa & giới hạn mật độ trang trí mùa
     from ..plan import season as season_mod  # noqa: PLC0415

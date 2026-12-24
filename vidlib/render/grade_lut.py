@@ -11,7 +11,6 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from ..common import ROOT, load_json
-from ..qa.types import Check
 
 CFG_PATH = os.path.join(ROOT, "config", "studio_polish.json")
 _CFG_CACHE = None
@@ -135,46 +134,3 @@ def measure_dark_banding(img):
     step_share = float(((vals >= 1.5) & (vals <= 6.0)).mean())
     score = round(zero_share * min(1.0, step_share * 12.0), 4)
     return score
-
-
-def check_grade_jump(shot_frames, csb=None, max_luma=None, max_chroma=None):
-    """PHẦN Z3 — QA VÀNG `grade_jump`: hai shot liền cùng location lệch độ sáng hoặc sắc độ quá ngưỡng."""
-    c = cfg()
-    lim_l = float(max_luma if max_luma is not None else c.get("grade_jump_luma_max", 26.0))
-    lim_c = float(max_chroma if max_chroma is not None else c.get("grade_jump_chroma_max", 22.0))
-    shots = [s for s in ((csb or {}).get("shots") or []) if isinstance(s, dict)]
-    fmap = shot_frames if isinstance(shot_frames, dict) else {}
-    jumps = []
-    for i in range(1, len(shots)):
-        a, b = shots[i - 1], shots[i]
-        loc_a = a.get("location") or ((a.get("code") or {}).get("params") or {}).get("set")
-        loc_b = b.get("location") or ((b.get("code") or {}).get("params") or {}).get("set")
-        if not loc_a or loc_a != loc_b:
-            continue
-        sa, sb_id = a.get("id"), b.get("id")
-        if sa not in fmap or sb_id not in fmap:
-            continue
-        fa_v, fb_v = fmap[sa], fmap[sb_id]
-        im_a = Image.open(fa_v).convert("RGB") if isinstance(fa_v, (str, os.PathLike)) else fa_v.convert("RGB")
-        im_b = Image.open(fb_v).convert("RGB") if isinstance(fb_v, (str, os.PathLike)) else fb_v.convert("RGB")
-        aa = np.asarray(im_a.resize((90, 160)), dtype=np.float32)
-        bb = np.asarray(im_b.resize((90, 160)), dtype=np.float32)
-        la = float((0.2126 * aa[..., 0] + 0.7152 * aa[..., 1] + 0.0722 * aa[..., 2]).mean())
-        lb = float((0.2126 * bb[..., 0] + 0.7152 * bb[..., 1] + 0.0722 * bb[..., 2]).mean())
-        dl = abs(lb - la)
-        ma, mb = aa.mean(axis=(0, 1)), bb.mean(axis=(0, 1))
-        na = ma / max(1.0, float(ma.mean())) * 128.0
-        nb = mb / max(1.0, float(mb.mean())) * 128.0
-        dc = float(np.linalg.norm(nb - na))
-        if dl > lim_l or dc > lim_c:
-            jumps.append(f"{sa}->{sb_id} (ΔL={dl:.0f}, ΔC={dc:.0f})")
-    ok = not jumps
-    return Check(
-        id="grade_jump",
-        label_vi="đồng nhất màu cùng bối cảnh (grade_jump)",
-        severity="green" if ok else "yellow",
-        value="đạt" if ok else f"{len(jumps)} cú nhảy màu: {', '.join(jumps[:4])}",
-        limit=f"ΔL ≤ {lim_l:.0f}, ΔC ≤ {lim_c:.0f} trong cùng location",
-        ok=ok,
-        detail=", ".join(jumps),
-    )

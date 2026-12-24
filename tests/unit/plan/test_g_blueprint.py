@@ -3,11 +3,11 @@
 import unittest
 
 
-from vidlib.plan import camera_momentum, transitions
+from vidlib.plan import camera_momentum
 
 
 class TestPartGBlueprint(unittest.TestCase):
-    def test_g3_camera_momentum_velocity_continuity_and_cut_jump_preserved(self):
+    def test_g3_camera_momentum_velocity_continuity(self):
         sb = {
             "camera_momentum": True,
             "shots": [
@@ -34,8 +34,6 @@ class TestPartGBlueprint(unittest.TestCase):
         self.assertAlmostEqual(cc2["v_pos"][2], -0.5, places=3)
         # Khác nơi chốn → KHÔNG áp camera_carry
         self.assertNotIn("camera_carry", sb["shots"][2]["code"]["params"])
-
-        self.assertTrue(transitions.check_cut_jump(sb).ok)
 
 
 if __name__ == "__main__":

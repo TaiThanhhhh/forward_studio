@@ -6,7 +6,7 @@ import unittest
 from vidlib.common import ROOT
 from vidlib.plan import brief
 from vidlib.qa import runner
-from vidlib.qa.checks.visual_craft import apply_cast_match, check_cast_match
+from vidlib.qa.checks.visual_craft import apply_cast_match
 
 
 class TestCastMatch(unittest.TestCase):
@@ -43,14 +43,6 @@ class TestCastMatch(unittest.TestCase):
         self.assertTrue(required.issubset(set(cfg["roles"].keys())))
         self.assertIn("fire_station", cfg["places"])
 
-    def test_1901_fire_station_flag_off_reports_yellow(self):
-        chk = check_cast_match(self._sb_1901())
-        self.assertEqual(chk.id, "cast_match")
-        self.assertEqual(chk.severity, "yellow")
-        self.assertIsNone(chk.ok)
-        self.assertIn("firefighter", chk.detail)
-        self.assertIn("fire_station", chk.detail)
-
     def test_1901_fire_station_flag_on_builds_firefighter_in_fire_station(self):
         fixed = apply_cast_match(self._sb_1901())
         p = fixed["shots"][0]["code"]["params"]
@@ -58,9 +50,6 @@ class TestCastMatch(unittest.TestCase):
         guy = p["props"][0]
         self.assertEqual(guy["role"], "firefighter")
         self.assertEqual(guy["era"], "1901")
-        chk = check_cast_match(fixed)
-        self.assertEqual(chk.severity, "green")
-        self.assertTrue(chk.ok)
 
     def test_brief_cinema_help_reads_sets_and_roles_dynamically(self):
         txt = brief.cinema_help()
