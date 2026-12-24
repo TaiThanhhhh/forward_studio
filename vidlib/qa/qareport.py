@@ -176,26 +176,27 @@ def ocr_report(events, proj, code_jobs, code_texts, out_dir):
                     break
         ov = e.qa.get("overlap") or [0]
         row(f"{e.sid} text_fx", want, miss, sims, found, round(float(max(ov)), 3), e.layer)
+    audits = {}
+    with codeshot.coderender.Browser() as br:                      # một trình duyệt cho mọi shot
+        for sid, job in (code_jobs or {}).items():
+            if (code_texts or {}).get(sid):
+                jd = json_load(job)
+                n = int(jd.get("frames", 1))
+                audits[sid] = codeshot.text_audit(job, jd.get("qa_frames") or sorted({n // 2, n - 1}), br)
     for sid, job in (code_jobs or {}).items():
         if not (code_texts or {}).get(sid):
             continue
         jd = json_load(job)
-        n = int(jd.get("frames", 1))
         font = os.path.join(FONT_DIR, os.path.basename(jd["fonts"][0]["url"])) if jd.get("fonts") else None
         best = {}
-        qa_frames = jd.get("qa_frames") or sorted({n // 2, n - 1})   # cú máy liền: frame camera đứng yên
-        audit_fn = getattr(codeshot, "text_audit", None)
-        if callable(audit_fn):
-            audit = audit_fn(job, qa_frames)
-            crops_list = audit.get("crops") or []
-            for ov in audit.get("overlaps") or []:
-                all_overlaps.append({"sid": sid, **ov})
-            for bx in audit.get("boxes") or []:
-                all_boxes.append({"sid": sid, **bx})
-            for ob in audit.get("on_object") or []:
-                all_on_object.append({"sid": sid, **ob})
-        else:
-            crops_list = codeshot.text_crops(job, qa_frames)
+        audit = audits[sid]
+        crops_list = audit.get("crops") or []
+        for ov in audit.get("overlaps") or []:
+            all_overlaps.append({"sid": sid, **ov})
+        for bx in audit.get("boxes") or []:
+            all_boxes.append({"sid": sid, **bx})
+        for ob in audit.get("on_object") or []:
+            all_on_object.append({"sid": sid, **ob})
         for f, want, crop, tex in crops_list:  # engine báo khung bao từng chữ
             crop.save(os.path.join(out_dir, f"{sid}_scene_{f:04d}_{len(best):02d}.png"))
             lines = [ln for ln in want.split(chr(10)) if ocr.norm(ln)]

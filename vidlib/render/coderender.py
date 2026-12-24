@@ -1,7 +1,8 @@
 """Render shot code bằng engine three.js (engines/three/) trong Edge/Chromium headless qua Playwright — không cần Node.
 
 Sửa lỗ hổng "render chậm" của cartoon-short-kit (CPU WebGL swiftshader 3–10 s/frame, một tiến trình):
-- N worker song song (mặc định 2 — đo trên máy thật: nhiều hơn chỉ tranh GPU), mỗi worker một trình duyệt;
+- N worker song song (mặc định 2 — đo trên máy thật: nhiều hơn chỉ tranh GPU), mỗi worker mở trình duyệt MỘT lần cho
+  mọi shot của lượt render;
 - RESUME: frame đã có (cùng hash job) được bỏ qua — chạy lại sau khi bị ngắt không mất gì;
 - GPU: "high" ép card rời (RTX…), "auto" dùng GPU mặc định (ANGLE/D3D11), "off" ép swiftshader; ghi renderer GL;
 - chỉ render shot có mode "code" (không render cả video).
@@ -16,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -80,8 +82,8 @@ def _launch(p, channel_name, gpu):
         return p.chromium.launch(headless=True, args=args)
 
 
-def _open(p, url, channel_name, gpu):
-    b = _launch(p, channel_name, gpu)
+def _load(b, url, gpu):
+    """Mở một trang engine trong trình duyệt `b`, chờ dựng xong cảnh → (trang, renderer GL)."""
     pg = b.new_page(viewport={"width": 540, "height": 960})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -91,16 +93,61 @@ def _open(p, url, channel_name, gpu):
         pg.wait_for_function("window.ready || window.err", timeout=90000)
     except Exception as ex:  # noqa: BLE001
         st = pg.evaluate("window.stage || '(chưa chạy module)'")
-        b.close()
+        pg.close()
         raise StudioError(f"Engine không sẵn sàng sau 90s (kẹt ở bước '{st}'): {' | '.join(errs[:3])}") from ex
     err = pg.evaluate("window.err || null")
     if err:
-        b.close()
+        pg.close()
         raise StudioError(f"Engine lỗi: {err} {' | '.join(errs[:3])}")
-    gl = pg.evaluate("window.glInfo || ''")
-    if gpu == "auto" and "SwiftShader" in gl:
-        pass  # máy không có GPU dùng được → vẫn chạy (chậm), thống kê sẽ ghi rõ
+    return pg, pg.evaluate("window.glInfo || ''")
+
+
+def _open(p, url, channel_name, gpu):
+    b = _launch(p, channel_name, gpu)
+    try:
+        pg, gl = _load(b, url, gpu)
+    except StudioError:
+        b.close()
+        raise
     return b, pg, gl
+
+
+class Browser:
+    """MỘT trình duyệt dùng chung cho nhiều job đọc/soi cảnh (mở khi cần lần đầu). Mở trình duyệt mới cho từng shot tốn
+    vài giây mỗi lần, trang mới trong trình duyệt đang mở chỉ ~0,4 giây."""
+
+    def __init__(self):
+        self._stack, self._b = contextlib.ExitStack(), None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *ex):
+        return self._stack.__exit__(*ex)
+
+    @contextlib.contextmanager
+    def page(self, job_path):
+        c = cfg()
+        if self._b is None:
+            from playwright.sync_api import sync_playwright  # noqa: PLC0415
+            self._port = self._stack.enter_context(serve())
+            self._b = _launch(self._stack.enter_context(sync_playwright()), c["channel"], c["gpu"])
+            self._stack.callback(self._b.close)
+        pg, _gl = _load(self._b, url_for(self._port, job_path), c["gpu"])
+        try:
+            yield pg
+        finally:
+            pg.close()
+
+
+@contextlib.contextmanager
+def _page(job_path, browser=None):
+    if browser is not None:
+        with browser.page(job_path) as pg:
+            yield pg
+    else:
+        with Browser() as b, b.page(job_path) as pg:
+            yield pg
 
 
 def parse_frames(spec):
@@ -117,34 +164,37 @@ def parse_frames(spec):
     return out
 
 
-def worker(url, out_dir, frames, quality, channel_name, gpu, resume):
-    """Tiến trình con: mở engine, render danh sách frame → out_dir/fNNNN.jpg. In 'F n' sau mỗi frame."""
+def _draw(b, task, quality, gpu):
+    """Vẽ một phần việc {url, out, frames} → out/fNNNN.jpg. In 'F n' sau mỗi frame, 'DONE n giây' khi xong."""
     import base64  # noqa: PLC0415
+    t0, n, out_dir = time.time(), 0, task["out"]
+    pg, gl = _load(b, task["url"], gpu)
+    print(f"GL {gl}", flush=True)
+    for f in task["frames"]:
+        dst = os.path.join(out_dir, f"f{f:04d}.jpg")
+        d = pg.evaluate("([f, q]) => { window.renderFrame(f); "
+                        "return (window.outCanvas || document.getElementById('c')).toDataURL('image/jpeg', q); }",
+                        [f, quality])
+        with open(dst + ".tmp", "wb") as fh:
+            fh.write(base64.b64decode(d.split(",", 1)[1]))
+        os.replace(dst + ".tmp", dst)
+        n += 1
+        print(f"F {f}", flush=True)
+    rs = pg.evaluate("window.renderStats || null")                 # E3/E7: thống kê nhoè chuyển động của phần việc này
+    if rs:
+        print("STATS " + json.dumps(rs), flush=True)
+    pg.close()
+    print(f"DONE {n} {time.time() - t0:.3f}", flush=True)
 
+
+def worker(quality, channel_name, gpu):
+    """Tiến trình con: giữ MỘT trình duyệt, nhận từng phần việc (JSON một dòng) từ stdin cho tới khi stdin đóng."""
     from playwright.sync_api import sync_playwright  # noqa: PLC0415
-    os.makedirs(out_dir, exist_ok=True)
     with sync_playwright() as p:
-        b, pg, gl = _open(p, url, channel_name, gpu)
-        print(f"GL {gl}", flush=True)
-        t0, n = time.time(), 0
-        for f in frames:
-            dst = os.path.join(out_dir, f"f{f:04d}.jpg")
-            if resume and os.path.exists(dst) and os.path.getsize(dst) > 0:
-                continue
-            d = pg.evaluate("([f, q]) => { window.renderFrame(f); "
-                            "return (window.outCanvas || document.getElementById('c')).toDataURL('image/jpeg', q); }",
-                            [f, quality])
-            tmp = dst + ".tmp"
-            with open(tmp, "wb") as fh:
-                fh.write(base64.b64decode(d.split(",", 1)[1]))
-            os.replace(tmp, dst)
-            n += 1
-            print(f"F {f}", flush=True)
-        dt = time.time() - t0
-        rs = pg.evaluate("window.renderStats || null")              # E3/E7: thống kê nhoè / path tracer của worker này
-        if rs:
-            print("STATS " + json.dumps(rs), flush=True)
-        print(f"DONE {n} {dt:.3f}", flush=True)
+        b = _launch(p, channel_name, gpu)
+        for line in sys.stdin:
+            if line.strip():
+                _draw(b, json.loads(line), quality, gpu)
         b.close()
 
 
@@ -185,10 +235,8 @@ def edge_frames(old, new):
     return out
 
 
-def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
-    """Render các frame của một job (mặc định tất cả).
-    Trả về thống kê {frames, rendered, sec, sec_per_frame, workers, gl}."""
-    c = cfg()
+def _pending(job_path, out_dir, frames, resume):
+    """(các frame của job, frame còn thiếu trong out_dir) — job đổi thì bỏ frame cũ trước."""
     with open(job_path, encoding="utf-8") as fh:
         job = json.load(fh)
     frames = frames if frames is not None else list(range(int(job["frames"])))
@@ -203,87 +251,119 @@ def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
         with open(stamp, "w") as fh:
             fh.write(h)
         save_json(os.path.join(out_dir, "_job.json"), job)            # U3: `dirty` nói được params nào đã đổi
-    todo = [f for f in frames if not (c["resume"] and os.path.exists(os.path.join(out_dir, f"f{f:04d}.jpg")))]
-    if not todo:
-        return {"frames": len(frames), "rendered": 0, "sec": 0.0, "sec_per_frame": None, "workers": 0, "gl": "(resume)"}
-    nw = max(1, min(workers or c["workers"], len(todo), 16))
-    chunks = [todo[i * len(todo) // nw:(i + 1) * len(todo) // nw] for i in range(nw)]
-    t0 = time.time()
-    gl, done, procs, wstats = "", 0, [], []
-    with serve() as port:
-        url = url_for(port, job_path)
-        for ch in chunks:
-            spec = ",".join(str(x) for x in ch)
-            cmd = [
-                sys.executable, "-m", "vidlib.render.coderender", "worker",
-                "--url", url, "--out", out_dir, "--frames", spec,
-                "--quality", str(c["quality"]), "--channel", c["channel"], "--gpu", gpu or c["gpu"],
-            ]
-            logf = open(os.path.join(out_dir, f"_worker{len(procs)}.log"), "w", encoding="utf-8")  # noqa: SIM115
-            pr = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=logf, text=True,
-                                  encoding="utf-8", errors="replace")
-            pr.logf = logf
-            procs.append(pr)
-        lock = threading.Lock()
-        errs = []
-        last = [time.time()]
-        stall = float((channel().get("timeouts") or {}).get("render_stall", 240))
+    return frames, [f for f in frames if not (resume and os.path.exists(os.path.join(out_dir, f"f{f:04d}.jpg")))]
 
-        def pump(pr):
-            nonlocal gl, done
-            for line in pr.stdout:
-                last[0] = time.time()
-                if line.startswith("GL "):
-                    gl = line[3:].strip()
-                elif line.startswith("STATS "):
-                    with contextlib.suppress(ValueError):
-                        wstats.append(json.loads(line[6:]))
-                elif line.startswith("F "):
-                    with lock:
-                        done += 1
-                        if done % 30 == 0 or done == len(todo):
-                            el = time.time() - t0
-                            log(f"    {done}/{len(todo)} frame · {el / done * nw:.2f} s/frame/worker · {nw} worker")
+
+def render(job_path, out_dir, frames=None, workers=None, log=print, gpu=None):
+    """Render các frame của một job (mặc định tất cả) → {frames, rendered, sec, sec_per_frame, workers, gl}."""
+    return render_many([(job_path, out_dir, frames)], workers, log, gpu)[0]
+
+
+def render_many(jobs, workers=None, log=print, gpu=None):
+    """Render nhiều job [(job.json, thư mục frame, frames | None)] bằng một nhóm worker dùng chung: mỗi worker mở trình
+    duyệt MỘT lần rồi nhận lần lượt từng job. Ít job hơn worker → chia khung của job. Trả thống kê theo thứ tự jobs."""
+    c = cfg()
+    want = workers or c["workers"]
+    stats, tasks = [], []
+    for i, (job_path, out_dir, frames) in enumerate(jobs):
+        frames, todo = _pending(job_path, out_dir, frames, c["resume"])
+        stats.append({"frames": len(frames), "rendered": len(todo), "sec": 0.0, "sec_per_frame": None, "workers": 0,
+                      "gl": "(resume)", "_left": 0, "_blur": []})
+        if todo:
+            tasks.append((i, job_path, out_dir, todo))
+    if len(tasks) < want:
+        k = -(-want // max(1, len(tasks)))
+        tasks = [(i, j, o, t[a * len(t) // k:(a + 1) * len(t) // k]) for i, j, o, t in tasks for a in range(k)]
+        tasks = [t for t in tasks if t[3]]
+    nw = max(1, min(want, len(tasks), 16))
+    for i, *_ in tasks:
+        stats[i]["_left"] += 1
+    queue, lock, errs, procs, last = list(tasks), threading.Lock(), [], [], [time.time()]
+    stall = float((channel().get("timeouts") or {}).get("render_stall", 240))
+    done = [0]
+
+    def feed(pr, port):
+        """Đưa việc cho một worker, đọc kết quả tới khi hết hàng đợi."""
+        try:
+            while not errs:
+                with lock:
+                    if not queue:
+                        break
+                    i, job_path, out_dir, todo = queue.pop(0)
+                st = stats[i]
+                pr.stdin.write(json.dumps({"url": url_for(port, job_path), "out": out_dir, "frames": todo}) + "\n")
+                pr.stdin.flush()
+                for line in pr.stdout:
+                    last[0] = time.time()
+                    if line.startswith("GL "):
+                        st["gl"] = line[3:].strip()
+                    elif line.startswith("STATS "):
+                        with contextlib.suppress(ValueError):
+                            st["_blur"].append(json.loads(line[6:]))
+                    elif line.startswith("F "):
+                        done[0] += 1
+                    elif line.startswith("DONE "):
+                        break
+                else:
+                    raise OSError("worker dừng giữa chừng")
+                with lock:
+                    st["sec"] = round(st["sec"] + float(line.split()[2]), 2)
+                    st["workers"] += 1
+                    st["_left"] -= 1
+                    if not st["_left"]:
+                        log(f"    {os.path.basename(os.path.dirname(os.path.abspath(job_path)))}: {st['rendered']} khung · "
+                            f"{st['sec']:.1f}s · còn {sum(1 for s in stats if s['_left'])} shot")
+            pr.stdin.close()
             rc = pr.wait()
-            pr.logf.close()
-            if rc != 0:
-                with open(pr.logf.name, encoding="utf-8", errors="replace") as fh:
-                    errs.append(fh.read()[-800:])
+        except OSError as ex:
+            rc = pr.wait() or str(ex)
+        if rc:
+            pr.errf.seek(0)
+            errs.append(pr.errf.read()[-800:] or f"worker thoát {rc}")
 
-        ths = [threading.Thread(target=pump, args=(pr,), daemon=True) for pr in procs]
-        for th in ths:
-            th.start()
-        while any(th.is_alive() for th in ths):            # canh treo (AUD-204/808): không frame mới quá lâu → dừng
-            time.sleep(0.5)
-            if time.time() - last[0] > stall:
-                for pr in procs:
-                    with contextlib.suppress(OSError):
-                        pr.kill()
-                for th in ths:
-                    th.join(timeout=5)
-                raise StudioError(f"Render code-shot đứng {stall:.0f}s không ra frame mới (Edge/GPU treo?) — đã dừng "
-                                  f"worker. Chạy lại để RESUME từ frame {done}/{len(todo)}.")
+    if tasks:
+        with contextlib.ExitStack() as stack:
+            port = stack.enter_context(serve())
+            for _ in range(nw):
+                errf = stack.enter_context(tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace"))
+                pr = subprocess.Popen([sys.executable, "-m", "vidlib.render.coderender", "worker", "--quality",
+                                       str(c["quality"]), "--channel", c["channel"], "--gpu", gpu or c["gpu"]],
+                                      cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errf, text=True,
+                                      encoding="utf-8", errors="replace")
+                pr.errf = errf
+                procs.append(pr)
+            ths = [threading.Thread(target=feed, args=(pr, port), daemon=True) for pr in procs]
+            for th in ths:
+                th.start()
+            while any(th.is_alive() for th in ths):        # canh treo (AUD-204/808): không frame mới quá lâu → dừng
+                time.sleep(0.1)
+                if time.time() - last[0] > stall:
+                    for pr in procs:
+                        with contextlib.suppress(OSError):
+                            pr.kill()
+                    for th in ths:
+                        th.join(timeout=5)
+                    raise StudioError(f"Render code-shot đứng {stall:.0f}s không ra frame mới (Edge/GPU treo?) — đã dừng "
+                                      f"worker. Chạy lại để RESUME (đã xong {done[0]} frame).")
     if errs:
         raise StudioError("Render code-shot lỗi (chạy lại để RESUME):\n" + "\n".join(errs))
-    dt = time.time() - t0
-    st = {"frames": len(frames), "rendered": len(todo), "sec": round(dt, 2), "sec_per_frame": round(dt / len(todo), 3),
-          "sec_per_frame_per_worker": round(dt * nw / len(todo), 3), "workers": nw, "gl": gl,
-          **merge_render_stats(wstats)}
-    save_json(os.path.join(out_dir, "_stats.json"), st)
-    return st
+    for (_job, out_dir, _f), st in zip(jobs, stats, strict=True):
+        st.pop("_left")
+        st.update(merge_render_stats(st.pop("_blur")))
+        if st["rendered"]:
+            st["sec_per_frame"] = st["sec_per_frame_per_worker"] = round(st["sec"] / st["rendered"], 3)
+            save_json(os.path.join(out_dir, "_stats.json"), st)
+    return stats
 
 
-def text_audit(job_path, frames):
+def text_audit(job_path, frames, browser=None):
     """Render các frame và trả về {crops, overlaps, boxes} — cho QA OCR, cổng ĐỎ chống chồng chữ & Zone C clearance."""
     import base64  # noqa: PLC0415
     import io  # noqa: PLC0415
 
     from PIL import Image  # noqa: PLC0415
-    from playwright.sync_api import sync_playwright  # noqa: PLC0415
-    c = cfg()
     crops, overlaps, boxes, on_object = [], [], [], []
-    with serve() as port, sync_playwright() as p:
-        b, pg, _gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
+    with _page(job_path, browser) as pg:
         for f in frames:
             d = pg.evaluate("(f) => { window.renderFrame(f); "
                             "return [(window.outCanvas || document.getElementById('c')).toDataURL('image/png'), "
@@ -318,7 +398,6 @@ def text_audit(job_path, frames):
                     crops.append((f, t["text"], im.crop(box), tex))
         if frames:   # vòng 23: phần chữ còn đè hình (beat tự báo sau khi đã vẽ ít nhất một frame)
             on_object = pg.evaluate("typeof window.labelReport === 'function' ? window.labelReport() : []") or []
-        b.close()
     return {"crops": crops, "overlaps": overlaps, "boxes": boxes, "on_object": on_object}
 
 
@@ -334,33 +413,26 @@ def stills(job_path, frames):
     import io  # noqa: PLC0415
 
     from PIL import Image  # noqa: PLC0415
-    from playwright.sync_api import sync_playwright  # noqa: PLC0415
-    c, out = cfg(), []
-    with serve() as port, sync_playwright() as p:
-        b, pg, _gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
+    out = []
+    with _page(job_path) as pg:
         for f in frames:
             d = pg.evaluate("(f) => { window.renderFrame(f); "
                             "return [(window.outCanvas || document.getElementById('c')).toDataURL('image/png'), "
                             "typeof window.anchorsNow === 'function' ? window.anchorsNow() : {}]; }", int(f))
             im = Image.open(io.BytesIO(base64.b64decode(d[0].split(",", 1)[1]))).convert("RGB")
             out.append((int(f), im, {k: [float(q) for q in v] for k, v in (d[1] or {}).items()}))
-        b.close()
     return out
 
 
-def meta(job_path):
+def meta(job_path, browser=None):
     """Đọc metadata cảnh (cues SFX, chữ diegetic) mà không render."""
-    from playwright.sync_api import sync_playwright  # noqa: PLC0415
-    c = cfg()
-    with serve() as port, sync_playwright() as p:
-        b, pg, gl = _open(p, url_for(port, job_path), c["channel"], c["gpu"])
+    with _page(job_path, browser) as pg:
         m = pg.evaluate("window.meta")
         # story_film (S5): hộp bao vật chính theo khung để phụ đề né vật — chỉ engine three khi cờ bật
         boxes = pg.evaluate("typeof window.subjectBoxes === 'function' ? window.subjectBoxes(3) : null")
         if boxes:
             m["subject_boxes"] = boxes
             m["cap_safe"] = pg.evaluate("window.capSafe || null")
-        b.close()
     return m
 
 
@@ -368,13 +440,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m vidlib.coderender")
     sub = ap.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("worker")
-    w.add_argument("--url", required=True)
-    w.add_argument("--out", required=True)
-    w.add_argument("--frames", required=True)
     w.add_argument("--quality", type=float, default=0.95)
     w.add_argument("--channel", default="msedge")
     w.add_argument("--gpu", default="auto")
-    w.add_argument("--no-resume", action="store_true")
     r = sub.add_parser("render", help="render một job.json")
     r.add_argument("job")
     r.add_argument("out")
@@ -383,7 +451,7 @@ def main(argv=None):
     r.add_argument("--gpu")
     a = ap.parse_args(argv)
     if a.cmd == "worker":
-        worker(a.url, a.out, parse_frames(a.frames), a.quality, a.channel, a.gpu, not a.no_resume)
+        worker(a.quality, a.channel, a.gpu)
         return 0
     st = render(a.job, a.out, parse_frames(a.frames) if a.frames else None, a.workers, gpu=a.gpu)
     print(json.dumps(st, ensure_ascii=False))

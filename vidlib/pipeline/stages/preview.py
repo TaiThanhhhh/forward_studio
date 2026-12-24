@@ -103,11 +103,13 @@ class PreviewStages:
             codeshot.render_shot(self.proj, sid, frames=list(range(n_hook)), log=self.log)
         # Render 1 frame giữa mỗi shot để ghép tờ tiếp xúc 3×4
         sheet_frames = []
-        for seg in [s for s in self.tl["segments"] if s["sid"] != "OUTRO"][:12]:
+        segs = [s for s in self.tl["segments"] if s["sid"] != "OUTRO"][:12]
+        mids = {s["sid"]: [s["n"] // 2] for s in segs if s["sid"] in self.code_jobs}
+        codeshot.render_shots(self.proj, list(mids), mids, log=lambda _m: None)
+        for seg in segs:
             s_id = seg["sid"]
             mid = seg["n"] // 2
             if s_id in self.code_jobs:
-                codeshot.render_stills(self.proj, s_id, [mid])
                 fp = os.path.join(codeshot.frames_dir(self.proj, s_id), f"f{mid:04d}.jpg")
                 im = Image.open(fp).convert("RGB").resize((270, 480), Image.LANCZOS) if os.path.exists(fp) else \
                     Image.new("RGB", (270, 480), (14, 16, 22))
@@ -146,11 +148,13 @@ class PreviewStages:
 
     def s_look(self):
         """Contact sheet stills (giữa mỗi shot + 2 phía mỗi điểm cắt) TRƯỚC khi render đầy đủ — để tự xem lại."""
-        sheet = self.p("qa", "look", "sheet.jpg")
         fp = self.render_inputs_fp()
-        for sid in self.code_jobs:   # shot code: chỉ render frame cần cho sheet
-            seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
-            codeshot.render_stills(self.proj, sid, [0, seg["n"] // 2, seg["n"] - 1])
+        if self.look_ok and not self.after_only("look"):           # đã duyệt: không dựng lại ảnh xem trước
+            self.mark("look", fp)
+            return
+        sheet = self.p("qa", "look", "sheet.jpg")
+        need = {s["sid"]: sorted({0, s["n"] // 2, s["n"] - 1}) for s in self.tl["segments"] if s["sid"] in self.code_jobs}
+        codeshot.render_shots(self.proj, list(need), need, log=lambda _m: None)   # chỉ khung cần cho tờ ảnh
         stills_at = {}
         for k, seg in enumerate(self.tl["segments"]):
             stills_at[seg["start_f"]] = f"{seg['sid']} ▸đầu"

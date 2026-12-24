@@ -20,11 +20,15 @@ class RenderStages:
             if wait:
                 self.log(f"  ⚠ shot chưa duyệt hoặc còn ghi lỗi: {', '.join(wait)}")
         bud = budget_mod.Budget() if budget_mod.enabled(self.csb) else None     # F2: chỉ khi cờ preview_first
-        for sid in self.code_jobs:
+        todo = [s["sid"] for s in self.tl["segments"]
+                if s["sid"] in self.code_jobs and not codeshot.have_all(self.proj, s["sid"], s["n"])]
+        if todo and not bud:
+            self.log(f"  · render {len(todo)} shot code: {', '.join(todo)}")
+            self.code_stats.update(codeshot.render_shots(self.proj, todo, log=self.log))
+            todo = []
+        for sid in todo:                                       # có ngân sách: từng shot một để kịp hạ bậc giữa chừng
             seg = next(s for s in self.tl["segments"] if s["sid"] == sid)
-            if codeshot.have_all(self.proj, sid, seg["n"]):
-                continue
-            if bud and bud.applied:
+            if bud.applied:
                 jp = self.code_jobs[sid]
                 job = load_json(jp, {})
                 if bud.apply(job):
@@ -33,10 +37,9 @@ class RenderStages:
             t0 = time.time()
             st = codeshot.render_shot(self.proj, sid, log=self.log)
             self.code_stats[sid] = st
-            if bud:
-                step = bud.observe(sid, time.time() - t0, seg["n"] / 30.0)
-                if step:
-                    self.log(f"  ⚠ vượt ngân sách render → {budget_mod.STEP_VI[step]}")
+            step = bud.observe(sid, time.time() - t0, seg["n"] / 30.0)
+            if step:
+                self.log(f"  ⚠ vượt ngân sách render → {budget_mod.STEP_VI[step]}")
         if bud:
             for ln in bud.log_lines():
                 self.log("  " + ln)

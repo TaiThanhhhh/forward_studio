@@ -335,20 +335,20 @@ class BrowserEngine:
     def workers(self):
         return None
 
-    def meta(self, job_path):
+    def meta(self, job_path, browser=None):
         from vidlib import coderender  # noqa: PLC0415
 
-        return coderender.meta(job_path)
+        return coderender.meta(job_path, browser)
 
     def text_crops(self, job_path, frames):
         from vidlib import coderender  # noqa: PLC0415
 
         return coderender.text_crops(job_path, frames)
 
-    def text_audit(self, job_path, frames):
+    def text_audit(self, job_path, frames, browser=None):
         from vidlib import coderender  # noqa: PLC0415
 
-        return coderender.text_audit(job_path, frames)
+        return coderender.text_audit(job_path, frames, browser)
 
 
 class ThreeEngine(BrowserEngine):

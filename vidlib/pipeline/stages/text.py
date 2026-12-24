@@ -185,7 +185,9 @@ class TextStages:
                     changed = True
                 if changed:
                     save_json(job, jdata)
-            meta = self._code_meta(sid, job)
+        with codeshot.coderender.Browser() as br:
+            metas = {sid: self._code_meta(sid, job, br) for sid, job in self.code_jobs.items()}
+        for sid, meta in metas.items():
             t0 = segs[sid]["start_f"] / FPS
             pack = textstyle.load_style(style).get("sfx_pack") or {}    # gói SFX của style: cue chung → âm cụ thể
             self.code_cues += [(round(t0 + c["f"] / FPS, 3), pack.get(c["name"], c["name"])) for c in meta.get("cues", [])]
@@ -201,12 +203,12 @@ class TextStages:
         self.head("text", f"{len(self.events)} chữ text_fx · {len(self.code_jobs)} shot code"
                   + (" · out/captions.srt" if self.vo else ""))
 
-    def _code_meta(self, sid, job):
+    def _code_meta(self, sid, job, browser=None):
         mp = os.path.join(codeshot.code_dir(self.proj, sid), "meta.json")
         h = codeshot.coderender.job_hash(load_json(job))
         m = load_json(mp, {})
         if m.get("_hash") != h:
-            m = codeshot.meta(job)
+            m = codeshot.meta(job, browser)
             m["_hash"] = h
             save_json(mp, m)
         return m

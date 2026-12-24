@@ -430,21 +430,18 @@ def _job_engine(job_path):
     return adapter.get(adapter.engine_of_job(job_path))
 
 
-def meta(job_path):
+def meta(job_path, browser=None):
     """Metadata cảnh (cue SFX, chữ trong cảnh) — engine nào cũng trả cùng dạng."""
-    return _job_engine(job_path).meta(job_path)
+    return _job_engine(job_path).meta(job_path, browser)
 
 
 def text_crops(job_path, frames):
     return _job_engine(job_path).text_crops(job_path, frames)
 
 
-def text_audit(job_path, frames):
-    eng = _job_engine(job_path)
-    fn = getattr(eng, "text_audit", None)
-    if callable(fn):
-        return auditcache.text_audit(job_path, frames, fn)
-    return {"crops": eng.text_crops(job_path, frames), "overlaps": [], "boxes": []}
+def text_audit(job_path, frames, browser=None):
+    fn = _job_engine(job_path).text_audit
+    return auditcache.text_audit(job_path, frames, lambda j, f: fn(j, f, browser))
 
 
 def frames_dir(proj, sid):
@@ -471,11 +468,11 @@ def render_shot(proj, sid, log=print, frames=None):
     return _job_engine(job).render(job, frames_dir(proj, sid), frames, log=log)
 
 
-def render_stills(proj, sid, frames, log=print):
-    """Stills cho look-check (frame lẻ) — dùng chung thư mục frames nên render đầy đủ sau đó sẽ RESUME."""
-    job = os.path.join(code_dir(proj, sid), "job.json")
-    return _job_engine(job).render(job, frames_dir(proj, sid), sorted(set(frames)), log=lambda m: None,
-                                   workers=min(4, len(set(frames))))
+def render_shots(proj, sids, frames=None, log=print, workers=None):
+    """Render nhiều shot bằng một nhóm trình duyệt dùng chung → {sid: thống kê}. `frames`: {sid: [khung]} (mặc định đủ
+    khung); khung lẻ nằm chung thư mục nên render đầy đủ sau đó chỉ vẽ phần còn thiếu."""
+    jobs = [(os.path.join(code_dir(proj, s), "job.json"), frames_dir(proj, s), (frames or {}).get(s)) for s in sids]
+    return dict(zip(sids, coderender.render_many(jobs, workers, log), strict=True))
 
 
 def export_frame(proj, sid, f, dst):

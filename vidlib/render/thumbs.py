@@ -345,13 +345,9 @@ def _stills(proj, sid, pos, spread=True):
             if sj["engine"] == "html":
                 us = [pos + d for d in ((-0.24, -0.12, 0.0, 0.12, 0.24) if spread else (0.0,))]
                 fs = sorted({max(0, min(n - 1, round(min(0.92, max(0.15, u)) * (n - 1)))) for u in us})
-                out = coderender.stills(sj["job"], fs)
             else:
-                sbedit.preview(proj, sid, u=pos, log=lambda *a: None, no_text=True)
-                p = sbedit.preview_path(proj, sid + "_clean")
-                if os.path.exists(p):
-                    out = [(round(pos * (n - 1)), Image.open(p).convert("RGB"), {})]
-                    os.remove(p)
+                fs = [max(0, min(n - 1, round(pos * (n - 1))))]
+            out = coderender.stills(sj["job"], fs)
         finally:
             shutil.rmtree(sj["work"], ignore_errors=True)
     except Exception:  # noqa: BLE001 — shot không phải code / engine lỗi → nguồn nền khác
