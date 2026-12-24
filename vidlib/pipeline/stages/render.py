@@ -96,7 +96,7 @@ class RenderStages:
 
     def s_thumbnails(self):
         rec_p, sheet = self.p("work", "thumbs.json"), self.p("thumbnails", "contact-sheet.png")
-        fp, rec = _fp("thumbs", self.render_inputs_fp()), load_json(rec_p, None) or []
+        fp, rec = _fp("thumbs", self.render_inputs_fp()), load_json(rec_p, [])
         if rec and self.fresh("thumbnails", fp, [sheet] + [self.p(f) for m in rec for f in m["files"]]):
             self.thumbs = rec
             self.head("thumbnails", f"{len(rec)} biến thể · đã mới nhất")
