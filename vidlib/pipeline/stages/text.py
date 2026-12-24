@@ -114,7 +114,7 @@ class TextStages:
             shot_ids = [s["id"] for s in self.csb.get("shots", [])]
 
             def _in_run(sh):
-                return codeshot.is_3d(sh) and codeshot.engine_of(sh, style) in codeshot.SPINE_ENGINES
+                return codeshot.is_3d(sh) and codeshot.engine_of(sh, style) == "html"
 
             def _entry(sh):
                 if codeshot.engine_of(sh, style) != "html":

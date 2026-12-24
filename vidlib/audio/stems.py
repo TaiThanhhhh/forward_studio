@@ -314,7 +314,7 @@ def build_stems(proj, sb, tl, vo, events, music_path, stem_dir, cue_gains=None):
         cues = cue_times(tl, sb)
         lib_track = find_library_music(mood)
         if lib_track:
-            m = mixlib.decode_pcm(lib_track, sr)
+            m = sfxlib.decode(lib_track, sr)
             if len(m):
                 reps = (n // len(m)) + 2
                 m = np.tile(m, (reps, 1))[:n]
