@@ -1,6 +1,7 @@
 """Unit test cho PHẦN K2: .geminiignore, lệnh tra cứu ngắn trong studio.py và scripts/gates.py."""
 
 import contextlib
+import glob
 import io
 import json
 import os
@@ -65,6 +66,23 @@ class TestK2Tools(unittest.TestCase):
         self.assertEqual(len(errs), 20)
         self.assertEqual(errs[0], "ERR line 0")
         self.assertIn("877 tests (OK)", gates.summarize_output("unittest", 0, "Ran 877 tests in 12.3s\nOK"))
+
+    def test_parallel_lanes_run_every_test_file_once(self):
+        lanes = gates.plan_lanes(gates.build_gates())
+        cmds = [cmd for lane in lanes for name, _p, cmd in lane if name == "unittest"]
+        for f in glob.glob(os.path.join(ROOT, "tests", "**", "test_*.py"), recursive=True):
+            rel = os.path.relpath(f, ROOT).replace(os.sep, "/")
+            hits = sum(1 for c in cmds if rel[:-3].replace("/", ".") in c or any(rel.startswith(f"{a}/") for a in c))
+            self.assertEqual(hits, 1, rel)
+        self.assertEqual({name for lane in lanes for name, _p, _c in lane}, {n for n, _ in gates.build_gates()})
+
+    def test_failed_part_fails_the_whole_gate(self):
+        ok = {"name": "unittest", "ok": True, "rc": 0, "sec": 1.0, "line": "[PASS] · 3 tests (OK)", "errors": []}
+        bad = {**ok, "ok": False, "rc": 1, "line": "[FAIL] · 4 tests (FAIL)", "errors": ["FAIL: x"]}
+        res = gates.merge("unittest", [ok, bad])
+        self.assertFalse(res["ok"])
+        self.assertIn("7 tests (FAIL)", res["line"])
+        self.assertEqual(res["errors"], ["FAIL: x"])
 
 
 if __name__ == "__main__":

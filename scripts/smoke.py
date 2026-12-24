@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -208,15 +209,17 @@ def run(name, proj):
 
 def main(argv):
     names = argv or list(CASES)
-    rows = []
-    for n in names:
-        proj = make(n, CASES[n])
-        r = run(n, proj)
-        rows.append(r)
+
+    def one(n):
+        r = run(n, make(n, CASES[n]))
         print(
             f"{n:<8} exit {r['exit']} · {r['stage']} · QA {r['qa']} · {r['sec']}s · {'+'.join(r['engines'])} · {r['wall']}s",
             flush=True,
         )
+        return r
+
+    with ThreadPoolExecutor(2) as ex:                      # mỗi ca = tiến trình + dự án riêng, chạy 2 ca cùng lúc
+        rows = list(ex.map(one, names))
     L = [
         "# Smoke test — mọi đường dựng (dry-run)",
         "",

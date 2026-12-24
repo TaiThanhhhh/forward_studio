@@ -5,7 +5,7 @@ import time
 from ... import (codeshot, mix, render, textfx, thumbs, vcam)
 from ...common import (ROOT, load_json,
                        save_json)
-from ..helpers import Stop
+from ..helpers import Stop, _fp
 
 
 class RenderStages:
@@ -95,5 +95,13 @@ class RenderStages:
         return layer, _hud.with_chapter_pill(cap_layer, self.csb, self.tl)   # C4: pill chương cho shot không phải html
 
     def s_thumbnails(self):
+        rec_p, sheet = self.p("work", "thumbs.json"), self.p("thumbnails", "contact-sheet.png")
+        fp, rec = _fp("thumbs", self.render_inputs_fp()), load_json(rec_p, None) or []
+        if rec and self.fresh("thumbnails", fp, [sheet] + [self.p(f) for m in rec for f in m["files"]]):
+            self.thumbs = rec
+            self.head("thumbnails", f"{len(rec)} biến thể · đã mới nhất")
+            return
         self.thumbs, sheet = thumbs.make_all(self.proj, self.csb, self.trims, self.ingested)
+        save_json(rec_p, self.thumbs)
+        self.mark("thumbnails", fp)
         self.head("thumbnails", f"{len(self.thumbs)} biến thể · {os.path.relpath(sheet, ROOT)}")

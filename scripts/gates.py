@@ -1,5 +1,7 @@
 """Chạy 5 cổng kiểm bắt buộc của forward_studio, in 1 dòng gọn mỗi cổng + tối đa 20 dòng lỗi đầu (PHẦN K2).
 
+Các cổng chạy SONG SONG theo làn (`LANES`): việc dùng chung file nằm cùng một làn, unittest chia theo thư mục rồi gộp lại.
+
 Cách dùng:
     python scripts/gates.py                          # chạy đủ 5 cổng
     python scripts/gates.py --fast                   # bỏ smoke (chạy ruff, unittest, visreg, baseline)
@@ -13,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,6 +68,63 @@ def build_gates(include_types=False):
         if tsc:
             gates.append(("tsc", [tsc, "-p", "tsconfig.engines.json"]))
     return gates
+
+
+UNIT = os.path.join(ROOT, "tests", "unit")
+# mỗi làn chạy nối tiếp, các làn chạy cùng lúc; "ut:x" = phần x của cổng unittest. Bài dựng hình và visreg cùng làn.
+LANES = (("ruff", "ut:top"), ("ut:plan", "ut:qa", "baseline"), ("ut:render", "visreg"), ("smoke",))
+
+
+def unittest_parts():
+    """{phần: lệnh} — gộp lại đúng bằng `unittest discover -s tests -t .`."""
+    ut = [sys.executable, "-m", "unittest"]
+    top = [f"tests.{os.path.basename(f)[:-3]}" for f in sorted(glob.glob(os.path.join(ROOT, "tests", "test_*.py")))]
+    dirs = sorted(d for d in os.listdir(UNIT) if glob.glob(os.path.join(UNIT, d, "**", "test_*.py"), recursive=True))
+    return {"ut:top": ut + top, **{f"ut:{d}": ut + ["discover", "-s", f"tests/unit/{d}", "-t", "."] for d in dirs}}
+
+
+def plan_lanes(gates):
+    """[(cổng, phần, lệnh)…] cho từng làn; phần không có tên trong LANES vào một làn chung."""
+    jobs = {}
+    for name, cmd in gates:
+        jobs.update({p: (name, c) for p, c in unittest_parts().items()} if name == "unittest" else {name: (name, cmd)})
+    lanes = [[k for k in lane if k in jobs] for lane in LANES]
+    lanes.append([k for k in jobs if not any(k in lane for lane in LANES)])
+    return [[(jobs[k][0], k, jobs[k][1]) for k in lane] for lane in lanes if lane]
+
+
+def merge(name, parts):
+    """Gộp kết quả các phần của một cổng thành một."""
+    if len(parts) == 1:
+        return parts[0]
+    ok, sec = all(p["ok"] for p in parts), max(p["sec"] for p in parts)
+    n = sum(int(m.group(1)) for p in parts for m in [re.search(r"(\d+) tests", p["line"])] if m)
+    line = f"[{'PASS' if ok else 'FAIL'}] {name:<9} ({sec:5.1f}s) · {n} tests ({'OK' if ok else 'FAIL'})"
+    return {"name": name, "ok": ok, "rc": max(p["rc"] for p in parts), "sec": sec, "line": line,
+            "errors": [e for p in parts for e in p["errors"]]}
+
+
+def run_lanes(gates, max_lines=MAX_ERR_LINES, show=print):
+    """Chạy các làn cùng lúc, in từng cổng ngay khi đủ phần. → {cổng: kết quả}"""
+    lanes = plan_lanes(gates)
+    need = {name: sum(1 for lane in lanes for j in lane if j[0] == name) for name, _ in gates}
+    got, done, lock = {name: [] for name in need}, {}, threading.Lock()
+
+    def work(lane):
+        for name, _part, cmd in lane:
+            res = run_gate(name, cmd, max_lines=max_lines)
+            with lock:
+                got[name].append(res)
+                if len(got[name]) == need[name]:
+                    done[name] = merge(name, got[name])
+                    show(done[name])
+
+    threads = [threading.Thread(target=work, args=(lane,)) for lane in lanes]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return done
 
 
 def summarize_output(name, rc, output):
@@ -141,14 +201,13 @@ def main(argv=None):
     elif a.fast:
         gates = [(n, c) for n, c in gates if n != "smoke"]
 
-    failed = 0
-    for name, cmd in gates:
-        res = run_gate(name, cmd, max_lines=a.max_lines)
+    def show(res):
         print(res["line"], flush=True)
-        if not res["ok"]:
-            failed += 1
-            for el in res["errors"]:
-                print(f"  | {el}", flush=True)
+        for el in res["errors"]:
+            print(f"  | {el}", flush=True)
+
+    done = run_lanes(gates, a.max_lines, show)
+    failed = len(gates) - sum(1 for r in done.values() if r["ok"])         # làn chết giữa chừng = cổng chưa đạt
     return 1 if failed else 0
 
 
