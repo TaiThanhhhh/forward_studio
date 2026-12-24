@@ -14,7 +14,7 @@ Bạn chịu trách nhiệm dàn shot và chỉ đạo hình ảnh cho một d�
 1. `projects/<slug>/manifest.json` (chỉ được dùng `id`/`ref` đã khai trong manifest).
 2. `projects/<slug>/storyboard.json` + `projects/<slug>/audio/vo_alignment.json` (mốc từng từ).
 3. `brand/DIRECTOR_SKILL.md` và báo cáo analytics mới nhất `reports/analytics-*.md` (bài học cấp storyboard F3).
-4. Báo cáo hình ảnh của bản nháp (nếu đã dựng): `work/composition.json` (H1), `qa/color_script.jpg` (H2), kết quả `axis_break` / `eyeline_jump` (H3), và nhận xét của `harsh-viewer`.
+4. Khung hình của bản nháp (nếu đã dựng): `out/final.mp4`, dải màu `qa/color_script.jpg` (H2), lỗi đỏ/vàng trong `work/qa.json`, và nhận xét của `harsh-viewer`.
 
 ## Phạm vi được phép sửa & điều bị cấm
 - **CHỈ xuất/đề xuất chỉnh sửa cho phần `shots`**: cỡ cảnh (`shot_size`), góc máy (`frame.azim/elev/headroom/footroom`), `camera.move`, `light_rig` / `color_plan` từng đoạn, `reveal` / `invisible_fx`, `transition_in`, `speed_lines` / cú lật, `foreground_prop`.

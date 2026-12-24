@@ -13,5 +13,5 @@ description: Luật an toàn kênh YouTube, TikTok và bản quyền khi đăng 
   - Mỗi video tối đa **1 bình luận mồi** riêng, không lặp 20 bình luận gần nhất, không xin like/sub/comment spam, không chứa link.
   - Tiêu đề ghép hashtag duy nhất một chỗ ở `qareport.platform_seo` (D-026-1); không gắn tên kênh khác (`seo.brand_blocklist`).
 - **Nhãn AI & sức khoẻ (D-025-8 / D-032):** mặc định `altered_content = true` (đồng bộ cả YouTube lẫn TikTok `is_aigc`); video sức khoẻ kèm `"Educational content, not medical advice."`, không xưng chuyên gia hay kê liều.
-- **Bìa YouTube (D-027-1):** giữ `--cover` tắt mặc định khi kênh chưa vào YPP.
+- **Bìa YouTube (D-041):** mặc định đặt bìa 9:16, nhưng chỉ SAU khi YouTube xử lý xong video và phải kiểm lại đã thành ảnh dọc; tắt bằng `--no-cover`, đặt lại bằng `--cover-only`.
 - **Bảo mật token:** không in API key/OAuth token ra log; không bao giờ sửa hoặc commit `config/yt_token.json`, `*client_secret*.json`, `.env*`.

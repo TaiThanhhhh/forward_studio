@@ -24,12 +24,6 @@ Thứ tự theo giá trị / công sức. Mã AUD trỏ tới `docs/archive/AUDI
 - AUD-802/804: cache TTS nhiều phiên bản theo câu; hash job gồm harness + font.
 - AUD-1103: `studio.py archive <slug>` (nén nguồn sự thật nhẹ: storyboard, plan, audio, manifest).
 
-## 3D Style Atlas — look riêng còn thiếu (D-008)
-- Shader dither 1-bit (Dithered), hatching bút chì (Pencil Sketch), lọc sơn dầu Kuwahara (Painted), instancing hạt
-  (Particle Swarm, Pin Wall, LED Wall), split-flap cơ khí. Mỗi look = một mục trong `LOOK3D` + cảnh/đạo cụ trong `stage`.
-- Khi có look mới: đổi `look3d` trong `config/atlas.json` → `python scripts/atlas_import.py` → `scripts/atlas_frames.py`
-  → `scripts/visual_regression.py --update` (sau khi xem bằng mắt).
-
 ## Xuất bản + số liệu
 - AUD-1206: nhập CSV retention/CTR từ YouTube Studio (`studio.py metrics import <csv>`) → điểm tham khảo cho bộ chọn
   style/hook (chỉ cộng điểm nhẹ, không thay chống lặp).

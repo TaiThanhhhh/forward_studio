@@ -90,3 +90,10 @@ Cùng nội dung (90 frame của engine html), HyperFrames 0.9.45 chụp + mã h
 | `bench-mold-long60` **đầy đủ 1080×1920** (66.3 s, 13 shot: 10 three + 3 Remotion) | trọn pipeline | 2 | **326.3 (5m 26s)** | — | Ngân sách ≤ 25 phút (**ĐẠT**) |
 
 - **Kết luận hiệu năng vòng 28:** thêm vật liệu PBR + ánh sáng 3 điểm + DOF 64 mẫu không làm vỡ ngân sách GPU (shot 3D thực vẫn ~0.035 s/f); Remotion ở 2 worker đạt **0.117–0.141 s/f** trên shot dài 4–6 s, nên dựng trọn video đa cảnh 66.3 s chỉ hết **5 phút 26 giây** (và `--animatic` duyệt nhịp chỉ mất **1 phút 15 giây**).
+
+## Năm cổng và QA sau khi dọn (24/12/2026, cùng máy)
+
+| Việc | Sau khi dọn | Cách làm |
+|---|---|---|
+| `python scripts/gates.py` (đủ 5 cổng) | 73–93 s | chạy song song theo luồng, không bớt cổng nào |
+| Bước QA của một video ~34 s | 34 s, lần sau 18,5 s | một trình duyệt dùng chung; bỏ kiểm chỉ để tham khảo; nhớ kết quả của shot không đổi |

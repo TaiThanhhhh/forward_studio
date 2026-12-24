@@ -19,9 +19,12 @@ trên mỗi view).
 
 ## Bìa (thumbnail) cho Shorts
 
-- Bìa tự tải lên cho Shorts: từ 07/2026, **chỉ kênh trong YPP**; không có A/B test cho bìa Shorts.
+- Bìa tự tải lên cho Shorts: từ 07/2026 cho kênh trong YPP; API nhận bìa dọc cho Shorts từ 03/11/2026, sau khi video xử lý
+  xong ([thumbnails.set](https://developers.google.com/youtube/v3/docs/thumbnails/set),
+  [lịch sử API](https://developers.google.com/youtube/v3/revision_history)). Tool tự gửi rồi kiểm lại ảnh dọc. Không có A/B
+  test cho bìa Shorts.
 - Bìa hiện ở trang chủ và tab Home/Shorts của kênh — **không hiện trong feed lướt** (feed tự phát video).
-- Chưa vào YPP: chọn một khung hình có sẵn trong video → tool cho bìa chính khớp câu mở đầu và lấy khoảnh khắc trong
+- Nếu YouTube không nhận bìa: chọn một khung hình có sẵn trong video → tool cho bìa chính khớp câu mở đầu và lấy khoảnh khắc trong
   3 shot đầu, để khung bạn chọn trên YouTube giống bìa TikTok/Reels.
 - Kích thước YouTube khuyên: 9:16, 2160×3840 (tối thiểu cao 640 px). Tool xuất 1080×1920.
 

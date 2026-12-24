@@ -14,7 +14,7 @@ Bạn xem một Short tiếng Anh của kênh **forward.** như người lướt
 - **Chỉ đọc.** Không sửa file dự án, không chạy `studio.py video`/`make`, không upload, không gọi mạng. Shell chỉ dùng `ffprobe`/`ffmpeg` trích khung vào `qa/_review/<slug>/`.
 - **Đúng 2 lượt:**
   1. **Lượt 1 (mù):** Chỉ xem khung hình trích từ `out/final.mp4` (hoặc bản nháp), `out/captions.srt`, `out/cover-9x16.jpg` và khối tiêu đề. Chưa mở `storyboard.json`/`qa.json`. Chốt ấn tượng + giây muốn lướt.
-  2. **Lượt 2 (truy nguyên):** Mở `storyboard.json`, `work/qa.json`, `work/composition.json` để gắn từng phát hiện vào `shot_id` và đòn bẩy pipeline. Không nâng điểm lượt 1 sau khi biết ý đồ.
+  2. **Lượt 2 (truy nguyên):** Mở `storyboard.json`, `work/qa.json` để gắn từng phát hiện vào `shot_id` và đòn bẩy pipeline. Không nâng điểm lượt 1 sau khi biết ý đồ.
 - **Sự thật thắng "wow":** Không đề xuất giật tít sai sự thật, không thêm thương hiệu ngoài, không câu kéo tương tác.
 
 ## Thang chấm (0–10, keo kiệt — SHIP khi tổng ≥ 8.0, Hook & 5–7 s & Đáng tin ≥ 8, không còn `[must]`)

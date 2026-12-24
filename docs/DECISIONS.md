@@ -436,3 +436,28 @@ Chủ kênh duyệt danh sách 1–21 rồi yêu cầu làm trọn. Mỗi mục 
   `remotion`/`board`/`manim` không dựng lại được nữa; muốn dựng thì quay về commit `6a91ae6`.
 - **Giữ lại:** `styles/archive` (24 dự án cũ còn trỏ tới), theme mùa lễ, tìm chủ đề niche, model 3D đã tải kèm giấy phép.
 - Storyboard cũ còn trường `assembly`, `beat_recipe`, `board` vẫn hợp lệ; các trường đó bị bỏ qua.
+
+## D-041 · Phông cảnh điện ảnh, chuyển động đúng vật lý, dọn style cũ, đăng kèm bìa (2026-12-25)
+Chủ kênh yêu cầu: vật phải chuyển động đúng vật lý và đúng thực tế; phông nền như phim, nhiều người và đồ vật.
+
+1. **Ba cách chuyển động được phép** (`engines/three/props/motion_laws.js`, có test): công thức vật lý (rơi có sức cản, nảy, ném
+   xiên), dáng người có chân trụ không trượt, máy móc quay thấy được. Quay lại từ đầu = nhảy trong ≤ 1 khung lúc vật ngoài khung.
+2. **Sa bàn** (`props/dioramas.js`): `moon_drop`, `air_tube`, `book_drop`, `freefall_pair`, `wind_rider`, `gym_lift`, `nerve_rig`,
+   `habit_path`, `morning_desk`, `hill_run`, `thigh_rig`, `column_row`, `stair_walk`, `highway_jam`. Thêm sa bàn = thêm một dòng.
+3. **Phông cảnh** (`engines/three/env/`): `takes.T1.env = {"kind": …}` với `museum`, `gym`, `test_track`, `park`, `trail`, `stadium`,
+   `skyfall`, `tunnel`, `home` (ba góc: bàn ăn, thảm, cầu thang), `sportlab`, `moon`, `fort`, `highway`. Màu, sương, nắng, độ nhoè
+   ở `config/environments.json`. Không ghi `env` = nền studio như cũ.
+4. **Đám đông** (`env/crowd.js`): cùng bộ xương với người mẫu, đi số vòng nguyên để video lặp mượt. Không đặt chữ đọc được trong phông.
+5. **QA:** khung có `env` bỏ qua luật "nền trống, ít màu, có quầng"; vẫn chặn nhãn đè vật và tiêu đề đè vật.
+6. **Gỡ 74 style lưu trữ** và bộ nhập 3D Style Atlas (còn 7 style). Muốn dựng lại video dùng style cũ: mở commit ngay trước `312976e`.
+7. **QA và cổng nhanh hơn:** một trình duyệt dùng chung, bỏ kiểm chỉ để tham khảo, năm cổng chạy song song. Kiểm có thể chặn video vẫn đủ.
+8. **Đăng:** bìa 9:16 mặc định bật (sau khi YouTube xử lý xong), bình luận mồi bằng `--seed-comment`, mọi lệnh ghi hỏi xác nhận hoặc cần `--yes`.
+9. **Mỗi video là một câu chuyện qua nhiều nơi:** `takes.T1.scenes` + `cuts` cho phép cắt sang nơi khác ở ranh giới cảnh; vật ghi `in`
+   chỉ hiện ở nơi của nó, máy vẫn lướt liền trong từng nơi. Luật: vật và phông phải đúng với câu đang đọc (cốc cà phê nằm trên bàn bếp,
+   không đứng giữa công viên). Ví dụ: búa và lông vũ = Mặt Trăng → bảo tàng → phòng khách → Mặt Trăng.
+10. **Canh khung:** `scripts/fit_flight.py <slug>` chỉnh máy quay để tiêu đề, phụ đề, nhãn không đè vật chính; chạy sau khi sinh storyboard
+   (sinh lại storyboard thì phải canh lại).
+11. **Kết phim:** video một cú máy liền tự khép vòng (khung cuối = khung đầu), không dựng thêm cảnh `OUTRO`. Trước đó cảnh này không nhận
+   được thế giới của cú máy nên giây cuối chỉ còn nền xám.
+12. **Kiểm mới, có quyền chặn:** `empty_frame` (nền trống ≥ 0,5 giây ở bất cứ đâu) và nhãn chồng lên tiêu đề chương (gộp trong
+   `label_over_subject`). Nhãn nay luôn đứng dưới dải tiêu đề (`label_zone.top`).

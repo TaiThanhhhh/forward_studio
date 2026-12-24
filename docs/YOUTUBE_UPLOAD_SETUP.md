@@ -92,12 +92,12 @@ python studio.py upload-yt <slug> --schedule "01/12 07:00"          # hẹn gi�
   Đăng lại cố ý: `--force`.
 - Tự thêm vào **playlist của series** (`storyboard.json → series`, tên playlist trong `channel.json → identity.series`;
   chưa có thì tạo). Tắt: `--no-playlist`.
-- **Bìa riêng mặc định TẮT.** Kênh chưa vào YouTube Partner Program: API vẫn nhận ảnh nhưng YouTube cất thành bìa
-  ngang 16:9 và bỏ luôn ảnh bìa dọc tự động của Shorts → chỗ hiện Shorts không có ảnh (đã gặp 30/11/2026). Chưa vào
-  YPP: chọn khung hình trong app YouTube (Chỉnh sửa → Hình thu nhỏ). Đã vào YPP: thêm `--cover`.
-- **Bình luận ghim:** video hẹn giờ (private) chưa nhận bình luận, và API YouTube không có lệnh ghim. Sau khi video
-  công khai chạy `python studio.py upload-yt --comments` (đăng đúng câu "Bình luận ghim" trong `post.md` cho mọi video
-  vừa công khai, không đăng trùng) → mở app YouTube → bình luận → ⋮ → **Ghim**. Chạy tự động (Task Scheduler): đặt
+- **Bìa 9:16 mặc định BẬT** (D-041). Tool đợi YouTube xử lý xong video rồi mới gửi `out/cover-9x16.jpg`, sau đó kiểm
+  YouTube đã có ảnh dọc chưa. Gửi sớm hơn thì ảnh bị cất thành bìa ngang (đã gặp 30/11/2026). Nếu báo "chưa xử lý xong":
+  `python studio.py upload-yt <slug> --cover-only`. Tắt: `--no-cover`.
+- **Bình luận mồi:** video hẹn giờ (private) chưa nhận bình luận, và API YouTube không có lệnh ghim. Sau khi video
+  công khai chạy `python studio.py upload-yt --seed-comment` (mỗi video một câu trong `post.md`, không đăng trùng, không
+  lặp 20 câu gần nhất) → mở app YouTube → bình luận → ⋮ → **Ghim**. Chạy tự động (Task Scheduler): đặt
   biến môi trường `YOUTUBE_NO_LOGIN=1` để phiên hết hạn thì báo lỗi thay vì mở trình duyệt rồi treo.
 - Hạn mức mặc định: 100 lượt tải video/ngày + 10.000 điểm/ngày cho lệnh khác (phụ đề 400, playlist 50) — đủ cho cả
   lịch tuần trong một lần chạy.
