@@ -347,6 +347,8 @@ def throwing_take():
             side="down",
         ),
     ]
+    for p in props:
+        p["in"] = "fort" if p["id"] in ("gun", "shell") else "stadium"
     body = [man_x + 0.16, 0.27, 0]
     marks = [(LAND_HIGH + LAND_LOW) / 2, 0.03, 0.03]
     wide = [-0.1, 0.45, 0]
@@ -359,8 +361,10 @@ def throwing_take():
         at("C03", 0.68, subject="man", look=[body[0] + 0.05, 0.28, 0], dist=2.95, elev=3, azim=4),
         at("C04", 0.5, subject="man", look=wide, dist=19, elev=27, azim=-77),
         at("C04", 0.95, subject="man", look=wide, dist=18, elev=30, azim=-70),
+        at("C05", 0, subject="gun", look=[gun[0] + 0.05, 0.3, gun[2]], dist=4.2, elev=10, azim=34),
         at("C05", 0.35, subject="gun", look=[gun[0] + 0.05, 0.24, gun[2]], dist=3.0, elev=9, azim=26),
         at("C05", 0.92, subject="gun", look=[gun[0] + 0.25, 0.42, gun[2]], dist=3.6, elev=7, azim=8),
+        at("C06", 0, subject="man", look=body, dist=3.6, elev=6, azim=4),
         at("C06", 0.35, subject="man", look=body, dist=2.75, elev=5, azim=-10),
         at("C06", 0.96, subject="man", look=body, dist=2.95, elev=4, azim=-24),
         at("C07", 0.55, subject="man", look=wide, dist=19, elev=22, azim=-73),
@@ -377,6 +381,11 @@ def throwing_take():
         "set": "black",
         "floor": {"y": -0.14, "radius": 13},
         "halo_of": "man",
+        "scenes": {
+            "stadium": {"env": {"kind": "stadium", "at": [0, -0.012, 0]}},
+            "fort": {"env": {"kind": "fort", "at": gun}, "halo_of": "gun"},
+        },
+        "cuts": [{"shot": s, "scene": n} for s, n in (("C01", "stadium"), ("C05", "fort"), ("C06", "stadium"))],
         "props": props,
         "flight": [{"fov": 30, **k} for k in flight],
         "shadow_ext": 5.2,
@@ -520,13 +529,11 @@ def throwing():
         "variants": [
             {
                 "id": "T1",
-                "archetype": "big_number",
-                "number": "45°",
-                "text": "NOT THE BEST",
-                "accent": "#9FB4FF",
-                "zoom": 1.0,
-                "focus": [0.5, 0.5],
-                "frame": {"shot": "C02", "u": 0.85},
+                "archetype": "before_disaster",
+                "text": "NOT 45°",
+                "zoom": 1.45,
+                "focus": [0.36, 0.25],
+                "frame": {"shot": "C01", "u": 0.02},
                 "emotion": "disbelief",
                 "why": "Breaks a rule people learned at school.",
             },
@@ -610,28 +617,23 @@ def take_shot(sid, beat, story, vo, sec, claims=(), anchor=None):
 
 def traffic_take():
     """Một thế giới, một cú máy (D-039): sa bàn đường vòng; đồng hồ mô phỏng tua tới/lui, máy bay qua từng ý."""
+    # đồng hồ mỗi cảnh chạy tới; "làm lại thí nghiệm" đặt đúng chỗ cắt cảnh nên không xe nào chạy lùi trước mắt
     clock = [
-        at("C01", 0, t=36),
-        at("C02", 0, t=40.5),
-        at("C02", 0.9, t=43),
-        at("C03", 0.45, t=0),
-        at("C04", 0, t=1.4),
-        at("C04", 1, t=4.0),
-        at("C05", 0.15, t=5.5),
-        at("C05", 1, t=22),
-        at("C06", 0.3, t=3.0),
-        at("C06", 1, t=5.4),
-        at("C07", 0.2, t=6.0),
-        at("C07", 1, t=7.4),
-        at("C08", 0.12, t=9),
-        at("C08", 1, t=24),
-        at("C09", 0, t=26),
-        at("C09", 1, t=39),
-        at("C10", 1, t=54),
-        at("C11", 0.4, t=30),
-        at("C12", 0.0, t=30),
-        at("C12", 1, t=36),
+        at("C02", 0, t=0),
+        at("C03", 0, t=2.0),
+        at("C03", 1, t=4.2),
+        at("C04", 0.15, t=5.5),
+        at("C04", 0.995, t=22),
+        at("C05", 0, t=2.6),
+        at("C05", 1, t=5.4),
+        at("C06", 0.2, t=6.0),
+        at("C06", 1, t=7.4),
+        at("C07", 0.12, t=9),
+        at("C07", 1, t=24),
+        at("C08", 0, t=26),
+        at("C08", 1, t=40),
     ]
+    swap = at("C08", 0.999)
     cars = {
         "id": "ring",
         "type": "traffic_ring",
@@ -646,65 +648,54 @@ def traffic_take():
         "fewer": {
             "n": 16,
             "brake_at": 4,
-            "from": at("C11", 0.02),
-            "to": at("C11", 0.3),
-            "back": [at("C12", 0.05), at("C12", 0.45)],
-            "sim": [at("C11", 0, t=0), at("C11", 0.3, t=3.0), at("C11", 1, t=13)],
+            "from": swap,
+            "to": swap,
+            "sim": [at("C09", 0, t=2.4), at("C10", 0, t=6.6)],
         },
         "keys": [
-            at("C06", 0.1, mark_on=0),
-            at("C06", 0.3, mark_on=1),
-            at("C08", 0.0, mark_on=1),
-            at("C08", 0.2, mark_on=0),
+            at("C05", 0.1, mark_on=0),
+            at("C05", 0.3, mark_on=1),
+            at("C07", 0.0, mark_on=1),
+            at("C07", 0.2, mark_on=0),
+            at("C09", 0.05, mark_on=0),
+            at("C09", 0.3, mark_on=1),
         ],
     }
     chip = {"size": 0.042}
     props = [
         {"id": "road", "type": "road_ring", "at": [0, 0, 0], "lamp_phase": 0.8, "frame": False},
         cars,
-        *(
-            {
-                "id": f"crew{i}",
-                "type": "mannequin",
-                "pose": "stand",
-                "at": [x, 0, z],
-                "rot": [0, ry, 0],
-                "scale": 0.15,
-                "frame": False,
-            }
-            for i, (x, z, ry) in enumerate(((0.26, 0.1, -60), (-0.2, 0.24, 140)))
-        ),
-        during("n22", "label_chip", ("C03", 0.45, "C04", 0.1), at=[0, 0.75, 0], text="22 CARS", side="center", **chip),
-        during("r0", "focus_ring", ("C06", 0.3, "C07", 0.15), of="ring", index=0, r=0.2, color="accent"),
+        during("n22", "label_chip", ("C02", 0.5, "C03", 0.1), at=[0, 0.75, 0], text="22 CARS", side="center", **chip),
+        during("r0", "focus_ring", ("C05", 0.3, "C06", 0.15), of="ring", index=0, r=0.2, color="accent"),
         during(
             "t0",
             "name_chip",
-            ("C06", 0.36, "C07", 0.12),
+            ("C05", 0.36, "C06", 0.12),
             of="ring",
             index=0,
             text="BRAKES",
             color="accent",
             side="up",
-            offset=[0, 3.6],
+            offset=[0, 5.2],
             **chip,
         ),
-        during("r21", "focus_ring", ("C07", 0.2, "C08", 0.06), of="ring", index=21, r=0.2, color="mean_b"),
+        during("r21", "focus_ring", ("C06", 0.2, "C07", 0.06), of="ring", index=21, r=0.2, color="mean_b"),
         during(
             "t21",
             "name_chip",
-            ("C07", 0.4, "C08", 0.04),
+            ("C06", 0.4, "C07", 0.04),
             of="ring",
             index=21,
             text="BRAKES HARDER",
             color="mean_b",
             side="up",
-            offset=[0, 3.6],
+            offset=[0, 5.2],
             **chip,
         ),
         during(
             "back",
             "arrow_thin",
-            ("C09", 0.3, "C10", 0.05),
+            ("C08", 0.3, "C08", 0.98),
             of="ring",
             index="jam",
             radial=-0.62,
@@ -715,48 +706,74 @@ def traffic_take():
         during(
             "mph",
             "label_chip",
-            ("C09", 0.55, "C10", 0.05),
+            ("C08", 0.5, "C08", 0.98),
             at=[0, 0.75, 0],
             text="12 MPH BACKWARD",
             color="mean_b",
             side="center",
             **chip,
         ),
-        during("r9", "focus_ring", ("C10", 0.15, "C10", 0.99), of="ring", index=9, r=0.2, color="mean_a"),
         during(
-            "space", "label_chip", ("C11", 0.3, "C12", 0.02), at=[0, 0.75, 0], text="MORE SPACE", side="center", **chip
+            "space",
+            "name_chip",
+            ("C09", 0.36, "C09", 0.98),
+            of="ring",
+            index=21,
+            text="MORE SPACE",
+            side="up",
+            offset=[0, 5.2],
+            **chip,
         ),
     ]
+    for p in props:
+        p["in"] = "track"
+    # mở và kết trên cao tốc thật: đoàn xe đi xa máy, sóng phanh lùi dần về phía người xem
+    queue = {
+        "id": "queue",
+        "type": "highway_jam",
+        "in": "road",
+        "at": [0, 0, 0],
+        "center": {"t": 37.4, "s": 3},
+        "paint": ["#8C9099", "#5A6B86", "#7A4A3C", "#C9C5BA", "#3F444E", "#8A7A5C", "#6B7280"],
+        "tracks": {"t": [at("C01", 0, v=36), at("C01", 1, v=39), at("C05", 0, v=39), at("C05", 0.004, v=33.1), at("C10", 0, v=33.1), at("C10", 1, v=36)]},
+    }  # fmt: skip
+    props.append(queue)
     mid = [0, 0, 0.35]
+    lane = [1.0, 0.12, -0.2]
     flight = [
-        at("C01", 0, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.02, 0], dist=2.9, elev=9, azim=58),
-        at("C01", 0.85, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.0, 0], dist=4.0, elev=11, azim=30),
-        at("C02", 0.6, subject="ring", subject_index="jam", look=[0, 0, 0.5], dist=24, elev=33, azim=-14),
-        at("C03", 0.45, subject="ring", look=mid, dist=28, elev=79, azim=-42),
-        at("C03", 0.95, subject="ring", look=mid, dist=27, elev=76, azim=-52),
-        at("C04", 0.45, of="ring", index=17, look_offset=[0, 0.05, 0], dist=3.4, elev=14, azim=-78),
-        at("C04", 0.92, of="ring", index=17, look_offset=[0, 0.05, 0], dist=3.8, elev=17, azim=-60),
-        at("C05", 0.5, subject="ring", subject_index="jam", look=mid, dist=25, elev=48, azim=-20),
-        at("C05", 0.95, subject="ring", subject_index="jam", look=mid, dist=26, elev=58, azim=2),
-        at("C06", 0.4, of="ring", index=0, look_offset=[0, 0.02, 0], dist=3.3, elev=20, azim=40),
-        at("C06", 0.88, of="ring", index=0, look_offset=[0, 0.02, 0], dist=3.7, elev=20, azim=56),
-        at("C07", 0.28, of="ring", index=21, look_offset=[0, 0.04, 0], dist=3.2, elev=13, azim=74),
-        at("C07", 0.95, of="ring", index=21, look_offset=[0, 0.04, 0], dist=3.6, elev=15, azim=90),
-        at("C08", 0.5, subject="ring", subject_index="jam", look=[0, 0, 0.5], dist=24, elev=32, azim=120),
-        at("C08", 0.95, subject="ring", subject_index="jam", look=mid, dist=25, elev=48, azim=140),
-        at("C09", 0.35, subject="ring", subject_index="jam", look=mid, dist=28, elev=79, azim=170),
-        at("C09", 0.95, subject="ring", subject_index="jam", look=mid, dist=27, elev=75, azim=182),
-        at("C10", 0.4, of="ring", index=9, look_offset=[0, 0.12, 0], dist=4.6, elev=20, azim=206),
-        at("C10", 0.95, of="ring", index=9, look_offset=[0, 0.12, 0], dist=5.6, elev=26, azim=226),
-        at("C11", 0.35, subject="ring", subject_index=9, look=mid, dist=25, elev=54, azim=290),
-        at("C11", 0.92, subject="ring", look=mid, dist=26, elev=60, azim=310),
-        at("C12", 0.6, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.0, 0], dist=3.9, elev=11, azim=392),
-        at("C12", 1, of="ring", index="jam", subject_r=0.3, look_offset=[0, 0.02, 0], dist=2.9, elev=9, azim=418),
+        at("C01", 0, subject="queue", look=lane, dist=5.2, elev=12, azim=13),
+        at("C01", 0.9, subject="queue", look=[1.0, 0.1, -1.2], dist=6.6, elev=15, azim=5),
+        at("C02", 0, subject="ring", look=mid, dist=20, elev=30, azim=-8),
+        at("C02", 0.62, subject="ring", look=mid, dist=28, elev=79, azim=-42),
+        at("C02", 0.95, subject="ring", look=mid, dist=27, elev=76, azim=-52),
+        at("C03", 0.45, of="ring", index=17, look_offset=[0, 0.05, 0], dist=3.4, elev=14, azim=-78),
+        at("C03", 0.92, of="ring", index=17, look_offset=[0, 0.05, 0], dist=3.8, elev=17, azim=-60),
+        at("C04", 0.5, subject="ring", subject_index="jam", look=mid, dist=25, elev=48, azim=-20),
+        at("C04", 0.95, subject="ring", subject_index="jam", look=mid, dist=26, elev=58, azim=2),
+        at("C05", 0, of="ring", index=0, look_offset=[0, 0.02, 0], dist=5.4, elev=24, azim=20),
+        at("C05", 0.46, of="ring", index=0, look_offset=[0, 0.02, 0], dist=3.3, elev=20, azim=40),
+        at("C05", 0.88, of="ring", index=0, look_offset=[0, 0.02, 0], dist=3.7, elev=20, azim=56),
+        at("C06", 0.28, of="ring", index=21, look_offset=[0, 0.04, 0], dist=3.2, elev=13, azim=74),
+        at("C06", 0.95, of="ring", index=21, look_offset=[0, 0.04, 0], dist=3.6, elev=15, azim=90),
+        at("C07", 0.5, subject="ring", subject_index="jam", look=[0, 0, 0.5], dist=24, elev=32, azim=120),
+        at("C07", 0.95, subject="ring", subject_index="jam", look=mid, dist=25, elev=48, azim=140),
+        at("C08", 0.35, subject="ring", subject_index="jam", look=mid, dist=28, elev=79, azim=150),
+        at("C08", 0.95, subject="ring", subject_index="jam", look=mid, dist=27, elev=75, azim=146),
+        at("C09", 0, subject="ring", look=mid, dist=17, elev=42, azim=70),
+        at("C09", 0.5, of="ring", index=0, look_offset=[0, 0.02, 0], dist=5.4, elev=26, azim=62),
+        at("C09", 0.92, of="ring", index=0, look_offset=[0, 0.02, 0], dist=5.8, elev=28, azim=70),
+        at("C10", 0, subject="queue", look=[1.0, 0.1, -3.0], dist=11, elev=20, azim=-8),
+        at("C10", 1, subject="queue", look=lane, dist=5.2, elev=12, azim=13),
     ]
     return {
         "set": "black",
         "floor": {"y": -0.14, "radius": 13},
         "halo_of": "ring",
+        "scenes": {
+            "road": {"env": {"kind": "highway", "at": [0, 0, 0]}, "halo_of": "queue"},
+            "track": {"env": {"kind": "test_track", "at": [0, -0.012, 0]}},
+        },
+        "cuts": [{"shot": s, "scene": n} for s, n in (("C01", "road"), ("C02", "track"), ("C05", "track"), ("C09", "track"), ("C10", "road"))],
         "props": props,
         "flight": [{"fov": 30, **k} for k in flight],
         "shadow_ext": 4.6,
@@ -766,47 +783,15 @@ def traffic_take():
 def traffic():
     shots = [
         take_shot("C01", "hook", "hook", "Why does traffic stop for no reason?", 2.9, anchor="traffic"),
-        take_shot("C02", "setup", "setup", "You'd blame a crash up ahead.", 2.0, anchor="crash"),
-        take_shot(
-            "C03", "setup", "evidence", "So scientists put twenty-two cars on a circle.", 3.0, ["CL1"], "twenty-two"
-        ),
-        take_shot(
-            "C04", "setup", "evidence", "No lights, no exits, everyone told to hold one speed.", 3.2, ["CL1"], "speed"
-        ),
-        take_shot("C05", "escalate", "rehook", "But then a jam appeared out of nowhere.", 2.8, ["CL1"], "jam"),
-        take_shot(
-            "C06", "escalate", "mechanism", "It can start with one driver tapping the brakes.", 3.0, ["CL2"], "brakes"
-        ),
-        take_shot(
-            "C07",
-            "escalate",
-            "mechanism",
-            "The car behind reacts late, so it brakes a bit harder.",
-            3.4,
-            ["CL2"],
-            "harder",
-        ),
-        take_shot(
-            "C08",
-            "escalate",
-            "mechanism",
-            "Car after car, it grows, until someone stops completely.",
-            3.6,
-            ["CL2"],
-            "stops",
-        ),
-        take_shot(
-            "C09",
-            "payoff",
-            "answer",
-            "The jam is a wave, rolling backward at about twelve miles an hour.",
-            4.2,
-            ["CL3"],
-            "wave",
-        ),
-        take_shot("C10", "payoff", "evidence", "Every car still drives forward.", 3.0, ["CL3"], "forward"),
-        take_shot("C11", "twist", "takeaway", "Leave more space, and that brake fades away.", 3.6, ["CL4"], "space"),
-        take_shot("C12", "twist", "loop", "No crash needed, just one tap of the brakes.", 3.2, anchor="brakes"),
+        take_shot("C02", "setup", "setup", "So scientists put twenty-two cars on a circle.", 3.0, ["CL1"], "twenty-two"),
+        take_shot("C03", "setup", "evidence", "You'd blame a crash, but they all held one speed.", 3.2, ["CL1"], "crash"),
+        take_shot("C04", "escalate", "rehook", "Then a jam appeared out of nowhere.", 2.6, ["CL1"], "jam"),
+        take_shot("C05", "escalate", "mechanism", "It can start with one driver tapping the brakes.", 3.0, ["CL2"], "brakes"),
+        take_shot("C06", "escalate", "mechanism", "The next car reacts late, and brakes harder.", 3.0, ["CL2"], "harder"),
+        take_shot("C07", "escalate", "mechanism", "Each car adds a little, until someone stops.", 3.0, ["CL2"], "stops"),
+        take_shot("C08", "payoff", "answer", "The jam is a wave, rolling backward at about twelve miles an hour.", 4.2, ["CL3"], "wave"),
+        take_shot("C09", "twist", "takeaway", "Leave more space, and that brake fades away.", 3.1, ["CL4", "CL3"], "space"),
+        take_shot("C10", "twist", "loop", "No crash needed, just one tap of the brakes.", 2.9, anchor="brakes"),
     ]
     sb = base(
         "why-do-phantom-traffic-jams-happen",
@@ -820,10 +805,10 @@ def traffic():
     sb["takes"] = {"T1": traffic_take()}
     sb["story_hud"]["steps"] = [
         {"shot": "C01", "text": "THE GHOST JAM"},
-        {"shot": "C03", "text": "THE TEST"},
-        {"shot": "C06", "text": "ONE BRAKE"},
-        {"shot": "C09", "text": "THE WAVE"},
-        {"shot": "C11", "text": "THE FIX"},
+        {"shot": "C02", "text": "THE TEST"},
+        {"shot": "C05", "text": "ONE BRAKE"},
+        {"shot": "C08", "text": "THE WAVE"},
+        {"shot": "C09", "text": "THE FIX"},
     ]
     sb["sources"] = [
         {
@@ -881,20 +866,20 @@ def traffic():
     sb["question_arc"] = {
         "question": "Why does traffic stop for no reason?",
         "wrong_guess": "A crash up ahead.",
-        "answer_shot": "C09",
+        "answer_shot": "C08",
         "answer_keywords": ["wave"],
         "micro": [
             {
-                "shot": "C03",
-                "closes": "You'd blame a crash up ahead",
+                "shot": "C02",
+                "closes": "Why does traffic stop for no reason",
                 "opens": "So scientists put twenty-two cars on a circle",
             },
-            {"shot": "C05", "closes": "A jam appeared", "opens": "Out of nowhere?"},
-            {"shot": "C07", "closes": "It can start with one driver tapping the brakes", "opens": ""},
-            {"shot": "C08", "closes": "Car after car, it grows", "opens": ""},
+            {"shot": "C04", "closes": "A jam appeared", "opens": "Out of nowhere?"},
+            {"shot": "C06", "closes": "It can start with one driver tapping the brakes", "opens": ""},
+            {"shot": "C07", "closes": "Each car adds a little", "opens": ""},
         ],
         "takeaway": {
-            "shot": "C11",
+            "shot": "C09",
             "text": "Leave a bigger gap: with more space the same brake fades.",
             "source": "S2",
         },
@@ -904,7 +889,7 @@ def traffic():
             {
                 "id": "T1",
                 "archetype": "before_disaster",
-                "text": "TRAFFIC JAM. NO CRASH.",
+                "text": "TRAFFIC, NO CRASH",
                 "frame": {"shot": "C01", "u": 0.6},
                 "emotion": "disbelief",
                 "why": "Everyone has sat in one.",
@@ -915,7 +900,7 @@ def traffic():
                 "text": "ONE BRAKE",
                 "zoom": 1.0,
                 "focus": [0.5, 0.3],
-                "frame": {"shot": "C06", "u": 0.45},
+                "frame": {"shot": "C05", "u": 0.45},
                 "emotion": "curiosity",
                 "why": "One small cause, a big effect.",
             },
@@ -923,9 +908,9 @@ def traffic():
                 "id": "T3",
                 "archetype": "big_number",
                 "number": "12 MPH",
-                "text": "IT ROLLS BACKWARD AT",
+                "text": "ROLLING BACKWARD",
                 "zoom": 1.0,
-                "frame": {"shot": "C09", "u": 0.6},
+                "frame": {"shot": "C08", "u": 0.6},
                 "emotion": "surprise",
                 "why": "The jam moves the wrong way.",
             },
@@ -940,7 +925,7 @@ def traffic():
         ],
         ["search", "curiosity", "number"],
         "The exact search phrase; the video answers it with a real experiment.",
-        "Traffic can stop with no crash and no roadwork. In a real test, 22 cars on a circle made their own jam. "
+        "Phantom traffic jams happen with no crash and no roadwork. In a real test, 22 cars on a circle made their own jam. "
         "The animation is a computer "
         "model set up like that test.",
         "Sugiyama et al. (2008), New J. Phys. 10:033001; Tadaki et al. (2013), New J. Phys. 15:103034.",
