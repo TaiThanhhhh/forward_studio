@@ -25,8 +25,7 @@ def info(name):
     st = textstyle.load_style(name)
     return {"id": name, "name": st.get("name", name), "code_only": bool(st.get("code_only")), "has_world": "world" in st,
             "description": st.get("description", ""), "engine": engine(name), "tags": list(st.get("tags") or []), "special": bool(st.get("special")),
-            "source": (st.get("source") or {}).get("repo", ""), "category": st.get("category") or "",
-            "tier": st.get("tier"), "brand_fit": st.get("brand_fit") or "ok", "variant": st.get("variant") or "",
+            "source": (st.get("source") or {}).get("repo", ""),
             "auto": auto_ok(name)}
 
 
@@ -38,13 +37,8 @@ def allow_experimental():
 
 
 def auto_ok(name):
-    """Style có vào vòng chọn tự động không: không thuộc styles/archive/, không dùng engine experimental."""
-    if textstyle.is_archived(name):
-        return False
-    if not allow_experimental() and engine(name) in EXPERIMENTAL_ENGINES:
-        return False
-    from .. import atlas  # noqa: PLC0415
-    return atlas.auto_ok(textstyle.load_style(name))
+    """Style có vào vòng chọn tự động không: không dùng engine experimental."""
+    return allow_experimental() or engine(name) not in EXPERIMENTAL_ENGINES
 
 
 def engine(name):
@@ -81,7 +75,7 @@ def score_tag(tag, text, stems=None):
 
 def score(name, text):
     """Mức hợp chủ đề: số nhãn (`tags` trong styles/<id>.json) xuất hiện trong chủ đề (so cả dạng gốc của từ). Nhãn nhiều từ
-    viết bằng gạch nối (how-big) được 2 điểm. Vd scale-zoom → kích thước; hud → không gian."""
+    viết bằng gạch nối (how-big) được 2 điểm. Vd flat-vector → đời sống; hud → không gian."""
     stems = _stems(text)
     return sum((2 if "-" in t else 1) for t in textstyle.load_style(name).get("tags") or [] if score_tag(t, text, stems))
 
@@ -166,7 +160,7 @@ def history(exclude=None):
         fin = os.path.join(PROJECTS, slug, "out", "final.mp4")
         t = os.path.getmtime(fin) if os.path.exists(fin) else os.path.getmtime(sp)
         sb = load_json(sp, {})
-        out.append((t, slug, textstyle.canonical(sb.get("style_resolved") or sb.get("style") or "forward")))
+        out.append((t, slug, sb.get("style_resolved") or sb.get("style") or "forward"))
     return sorted(out, reverse=True)
 
 
@@ -177,12 +171,12 @@ def recent(n=None, exclude=None):
 
 def resolve(sb, slug):
     """(style, ghi chú|None). 'auto' → style đầu tiên theo PREFERENCE chưa nằm trong N video gần nhất."""
-    want = textstyle.canonical(sb.get("style") or channel().get("styles", {}).get("default", "auto"))
+    want = sb.get("style") or channel().get("styles", {}).get("default", "auto")
     rec = recent(exclude=slug)
     names = available()
     if want == "auto":
-        if textstyle.canonical(sb.get("style_resolved")) in names:   # đã chọn ở lần chạy trước → giữ ổn định
-            return textstyle.canonical(sb["style_resolved"]), None
+        if sb.get("style_resolved") in names:   # đã chọn ở lần chạy trước → giữ ổn định
+            return sb["style_resolved"], None
         rk = ranked(sb, slug)
         pick, sc = rk[0] if rk else (names[0], 0)
         why = f"hợp chủ đề {sc} nhãn" if sc else "không nhãn nào khớp chủ đề → theo thứ tự xoay vòng"
@@ -201,12 +195,6 @@ def card_md(name):
     L = [f"# {st.get('name', name)} (`{name}`)", "", st.get("description", ""), "",
          f"- **Engine:** `{engine(name)}`" + (" · toàn bộ bằng code (không cần Flow)" if st.get("code_only") else "")
          + (" · **tập đặc biệt** (không vào vòng xoay auto)" if st.get("special") else ""),
-         *([f"- **3D Style Atlas:** #{st['atlas']['number']:02d} {st['atlas']['name']} · nhóm {st.get('category_name', '')}"
-            f" · tier {st.get('tier')} · brand_fit `{st.get('brand_fit')}` · hợp kênh {st['atlas']['fit']}/5"
-            + (f" · gần `{st['atlas']['duplicate_of']}`" if st['atlas'].get('duplicate_of') else "")
-            + ("" if auto_ok(name) else " · **chỉ chọn tay** (không vào vòng tự động)"),
-            f"- **Block Flow (ảnh):** {st.get('image_style_block', '')}",
-            f"- **Block Flow (chuyển động):** {st.get('video_motion_block', '')}"] if st.get("atlas") else []),
          f"- **Hợp chủ đề (tags):** {', '.join(st.get('tags') or []) or '—'}",
          f"- **Nền đen tối thiểu:** {int(float(st.get('black_min', 0)) * 100)}% khung hình (QA đo)", ""]
     if st.get("not"):

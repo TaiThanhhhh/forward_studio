@@ -207,14 +207,6 @@ def delivery():
     return _j(os.path.join(CONFIG_DIR, "delivery.json"), {}) or {}
 
 
-def atlas_raw(n):
-    """Bản gốc của style atlas số n (chỉ máy này — vendor/3d-style-atlas/raw/ gitignore)."""
-    hits = glob.glob(os.path.join(ROOT, "vendor", "3d-style-atlas", "raw", f"{int(n):02d}-*.json"))
-    if not hits:
-        return None
-    return _j(hits[0], None)
-
-
 def assets():
     led = _j(os.path.join(ROOT, "rights", "ledger.json"), {}) or {}
     fonts = []

@@ -6,7 +6,7 @@
   "hook": "The clocks on GPS satellites run fast, by thirty-eight microseconds a day.",
   "truth": "True",
   "universe": "D",
-  "style": "cosmic-flat-black",
+  "style": "flat-vector-black",
   "voice": "Bella",
   "narrative": "timeline",
   "archetype": "ticking_clock",

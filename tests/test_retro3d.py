@@ -10,7 +10,6 @@ import unittest
 
 from engines import adapter
 from tests.test_hybrid import look3d_kinds
-from vidlib import textstyle
 
 from engines.js_source import js_source
 
@@ -86,23 +85,6 @@ class TestLookRetro(unittest.TestCase):
                 self.assertNotIn("Math.random(", code_only, f)          # tất định: không gọi Math.random thật
         q = src.split("const RETRO = ", 1)[1].split("})() : null;", 1)[0]
         self.assertIn("smoothstep(0., 2./lv", q)                        # đen tuyền không bị dither → nền vẫn #000
-
-    def test_style_retro90(self):
-        st = textstyle.load_style("retro90-lowpoly-black")
-        for k in ("name", "description", "source", "code_engine", "tags", "palette", "not", "pacing", "marks",
-                  "transitions", "sfx_pack", "music", "voice_persona", "thumbnail", "flow", "font", "black_min",
-                  "voice_tags", "html", "world"):
-            self.assertTrue(st.get(k), k)
-        self.assertEqual(st["code_engine"], "three")
-        self.assertEqual(st["world"]["look3d"], "retro90")
-        self.assertTrue(st["flow"]["is_3d"])
-        # Darkmode: nền tối (độ sáng RGB thấp, không bắt buộc #000000 tuyệt đối)
-        bg = st["palette"]["bg"].lstrip("#")
-        self.assertLessEqual(max(int(bg[i:i + 2], 16) for i in (0, 2, 4)), 32)
-        self.assertGreaterEqual(float(st["black_min"]), 0.2)
-        self.assertTrue({"animal", "pet", "dog", "cat", "nostalgia", "retro", "gaming", "childhood", "nature", "farm",
-                         "zoo", "cartoon"} <= set(st["tags"]))
-        self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", "fonts", st["font"])))
 
 
 class TestCreatureVocab(unittest.TestCase):

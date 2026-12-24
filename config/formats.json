@@ -10,10 +10,9 @@
         "Blender Documentary"
       ],
       "styles": [
-        "clay3d-black",
-        "toon3d-lab",
-        "retro90-lowpoly-black",
-        "glass3d-black"
+        "minimal-studio",
+        "cinema3d-night",
+        "toon3d-lab"
       ],
       "pov": "Pure visual cinema — narrate a physical event or simulation in real time with clinical, deadpan clarity while 3D actors and physics carry 100% of the story.",
       "visual_grammar": "100% `three/stage` shots with continuous spatial staging, Rapier physics or acting creatures/mannequins, volumetric lighting, and ≥ 3 distinct cinematic camera angles (`ecu_macro`, `low_hero`, `tracking_low`, `over_shoulder`, `dolly_zoom`) connected by `iris_match` / `whip_match` + `seamless_loop`.",
@@ -47,9 +46,8 @@
         "Neo"
       ],
       "styles": [
-        "vox-editorial-black",
-        "swiss-motion-black",
-        "hud-black"
+        "hud-black",
+        "flat-vector-black"
       ],
       "pov": "Sharp analytical explainer built on a paradox, But/Therefore tension chain, mid-video pattern interrupt (`tape_stop` / `iris_match`), and `seamless_loop`.",
       "visual_grammar": "Mix `dossier`, `xray_cutaway`, `hero_stat`, `story_hud`, and varied 3D `stage` shots with `iris_match`, `whip_match`, and `tape_stop`.",
@@ -78,9 +76,8 @@
         "Giant Ant"
       ],
       "styles": [
-        "scale-zoom-black",
-        "sketchnote-black",
-        "isometric-black"
+        "flat-vector-black",
+        "plate-night"
       ],
       "pov": "Immersive second-person sensory journey ('Imagine you shrink down…' / 'Step inside…') following ONE hero traveller continuously from macro scale down to microscopic/molecular reality.",
       "visual_grammar": "Continuous HTML spine (`dive`, `push_through`, `truck_parallax`) using `scale` (logarithmic zoom), depth-layered `scene` shots (`z` + `camera`), and `timeline`.",
@@ -114,7 +111,6 @@
       ],
       "styles": [
         "hud-black",
-        "flowchart-black",
         "flat-vector-black"
       ],
       "pov": "Crisp, witty, high-signal engineering breakdown of an AI model, algorithm, protocol, or developer bottleneck — zero fluff, dry wit, concrete numbers and system flows.",
@@ -153,12 +149,8 @@
         "MinuteEarth"
       ],
       "styles": [
-        "cosmic-flat-black",
-        "essay-ink-black",
-        "bold-infographic-black",
         "flat-vector-black",
-        "cartoon-story-black",
-        "sketchnote-black"
+        "plate-night"
       ],
       "pov": "Character-led, visually crystal-clear 2D animated explainer that simplifies complex science, psychology, philosophy, or hypothetical scenarios into unmistakable literal metaphors — calm authority, poster-grade framing, zero visual clutter.",
       "visual_grammar": "Rich multi-actor 2D `scene` staging with depth parallax (`z` + `camera`), expressive `rig:*` 2D characters (`rig:adult`, `rig:kid`, `rig:bird`, `rig:cat`), clean `compare`, `process`, `scale`, `xray_cutaway`, and `hero_stat` beats using motivated `zoom_through` part dives (camera flies INTO a character's eye/brain/heart or a prop's window/screen and the next scene opens inside it), `iris_match` / `whip_match` transitions, living-part reveals (`xray` + `organs`, `focus`, `hold`, `talk`) and ≤ 5 words on-screen.",

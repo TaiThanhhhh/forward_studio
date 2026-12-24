@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import unittest
+from unittest import mock
 
 from engines import html
 from vidlib import policy, spine, timeline, ytupload
@@ -89,9 +90,10 @@ class TestPolicy(unittest.TestCase):
 class TestGlyphLint(unittest.TestCase):
     def test_missing_glyph_is_error_before_render(self):
         from vidlib import linter
-        sb = {"style": "pixel16-black", "shots": [{"id": "C01", "code": {"engine": "html", "scene": "scene", "params": {
+        sb = {"style": "flat-vector-black", "shots": [{"id": "C01", "code": {"engine": "html", "scene": "scene", "params": {
             "labels": [{"text": "NOISE → SCENE"}, {"text": "PLAIN TEXT"}], "lenses": [{"title": "ZOOM"}]}}}]}
-        iss = linter.lint_glyphs(sb)
+        with mock.patch("engines.adapter.font_entries", return_value=[{"file": "PixelifySans-Variable.ttf"}]):
+            iss = linter.lint_glyphs(sb)
         self.assertEqual(len(iss), 1)
         self.assertEqual(iss[0]["level"], "error")
         self.assertIn("→", iss[0]["msg"])

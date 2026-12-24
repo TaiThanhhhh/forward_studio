@@ -55,7 +55,7 @@ tải thêm font nào.
 
 | Nguồn | Ngày lấy | Điều khoản | Dùng vào đâu | Cách dùng |
 |---|---|---|---|---|
-| 3D Style Atlas — Futurepedia / HubSpot Media, https://www.futurepedia.io/resources/3d-style-atlas/view | 15/11/2026 | HubSpot Website Terms of Use (sửa 14/04/2026): cá nhân, phi thương mại | 37 preset `styles/atlas-*.json` (biến thể dark-stage) | Chỉ lấy ý tưởng thị giác (chất liệu, ánh sáng, cú máy, vai trò accent). Mọi block prompt + thẻ style viết lại bằng lời của tool, kiểm tự động không trùng cụm 6 từ; dựng bằng engine three.js + look 3D sẵn có của tool, không dùng mã nguồn trong prompt atlas. Bản gốc lưu cục bộ (gitignore). Dùng cho kênh thương mại: chờ chủ kênh quyết định. |
+| 3D Style Atlas — Futurepedia / HubSpot Media, https://www.futurepedia.io/resources/3d-style-atlas/view | 15/11/2026 | HubSpot Website Terms of Use (sửa 14/04/2026): cá nhân, phi thương mại | 37 preset `styles/atlas-*.json` (đã gỡ 24/12/2026, còn trong lịch sử git) | Chỉ lấy ý tưởng thị giác (chất liệu, ánh sáng, cú máy, vai trò accent). Mọi block prompt + thẻ style viết lại bằng lời của tool, kiểm tự động không trùng cụm 6 từ; dựng bằng engine three.js + look 3D sẵn có của tool, không dùng mã nguồn trong prompt atlas. Bản gốc lưu cục bộ (gitignore). Dùng cho kênh thương mại: chờ chủ kênh quyết định. |
 
 ## Vòng 10 — Kho tài sản 3D glTF/GLB (CC0) & Icon SVG (MIT)
 

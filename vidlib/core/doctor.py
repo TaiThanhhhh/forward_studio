@@ -65,7 +65,6 @@ def checks(browser=True):
             bad.append(f"{os.path.relpath(p, ROOT)}: {e}")
     out.append(_row("FAIL" if bad else "OK", "JSON cấu hình + style đọc được", "; ".join(bad)[:200] or "tất cả"))
     out.append(_fonts())
-    out.append(_atlas())
     free = shutil.disk_usage(ROOT).free / 1e9
     out.append(_row("OK" if free > 10 else "WARN" if free > 3 else "FAIL", "Dung lượng trống", f"{free:.1f} GB"))
     try:
@@ -114,12 +113,6 @@ def _fonts():
                 miss.add(f)
     return _row("FAIL" if miss else "OK", "Font mọi style có trong assets/fonts/", ", ".join(sorted(miss)) or "đủ")
 
-
-def _atlas():
-    from .. import atlas  # noqa: PLC0415
-    errs = [f"{atlas.style_id(e)}: {'; '.join(x)}" for e in atlas.entries() if (x := atlas.check(e))]
-    return _row("FAIL" if errs else "OK", "Preset 3D Style Atlas hợp lệ (không chép nguyên văn, đủ trường)",
-                "; ".join(errs)[:200] or f"{len(atlas.entries())} preset")
 
 
 def run(browser=True, log=print):

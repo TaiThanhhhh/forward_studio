@@ -9,7 +9,7 @@ def _cinema_3d_sb():
     return storyboard.normalize({
         "topic": "What happens if a steel ball drops from orbit",
         "title": "Steel Ball From Orbit",
-        "style": "clay3d-black",
+        "style": "minimal-studio",
         "format_family": "cinema_3d_film",
         "archetype": "miniature_lab",
         "outro": {"mode": "loop", "bridge_frames": 8},
@@ -139,7 +139,7 @@ class Round14FormatFamiliesTests(unittest.TestCase):
         b = brief.build(
             "Ariane 5 rocket bug",
             "ariane-5-test",
-            plan={"style": "clay3d-black", "uses_flow": False, "format_family": "cinema_3d_film"},
+            plan={"style": "minimal-studio", "uses_flow": False, "format_family": "cinema_3d_film"},
         )
         self.assertIn("FORMAT FAMILY FOR THIS VIDEO", b)
         self.assertIn("cinema_3d_film", b)

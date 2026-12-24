@@ -14,8 +14,7 @@ from vidlib import textstyle
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEW_LOOKS = ("halftone", "comic", "pixel16", "sprite8", "silhouette", "cutout", "lineart")
-NEW_STYLES = {"halftone-print-black": "halftone", "vintage-comic-black": "comic", "pixel16-black": "pixel16",
-              "sprite8-black": "sprite8", "ink-silhouette-black": "silhouette", "paper-cutout-black": "cutout"}
+STYLES = ("flat-vector-black", "plate-night", "hud-black")
 VISUAL = unittest.skipUnless(os.environ.get("STUDIO_VISUAL"), "đặt STUDIO_VISUAL=1 để chạy ca engine trình duyệt")
 HAS_NODE = unittest.skipUnless(shutil.which("node"), "cần node để chạy bản JS")
 RIG = "file:///" + os.path.join(ROOT, "engines", "html", "rig2d.js").replace(os.sep, "/")
@@ -149,41 +148,6 @@ console.log(JSON.stringify({{ n, bad: bad.slice(0, 5), nbad: bad.length, still, 
 
 
 class Styles(unittest.TestCase):
-    REQUIRED = ("name", "description", "source", "code_engine", "tags", "palette", "not", "pacing", "marks",
-                "transitions", "sfx_pack", "music", "voice_persona", "thumbnail", "flow", "font", "black_min", "html",
-                "world", "voice_tags")
-
-    def test_six_style_cards_complete(self):
-        from vidlib import sfx
-
-        have = set(sfx.available())
-        voice_tags = set()
-        for pool in json.loads(read("config", "voice.json")).get("pools", {}).values():
-            for v in (pool if isinstance(pool, list) else pool.values()):
-                if isinstance(v, dict):
-                    voice_tags |= set(v.get("tags") or [])
-        for sid, look in NEW_STYLES.items():
-            st = textstyle.load_style(sid)
-            for k in self.REQUIRED:
-                self.assertTrue(st.get(k), f"{sid}: thiếu {k}")
-            self.assertEqual(st["code_engine"], "html", sid)
-            self.assertEqual(st["html"]["look"], look, sid)
-            self.assertEqual(st["palette"]["bg"].lower(), "#000000", sid)
-            self.assertEqual(st["html"]["palette"]["bg"].lower(), "#000000", sid)
-            self.assertEqual(st["world"]["bg"].lower(), "#000000", sid)
-            self.assertTrue(st["world"].get("look3d"), sid)
-            self.assertGreaterEqual(float(st["black_min"]), 0.4, sid)
-            self.assertGreaterEqual(len(st["tags"]), 5, sid)
-            self.assertGreaterEqual(len(st["not"]), 3, sid)
-            for k in ("medium", "look", "motion"):
-                self.assertTrue(st["flow"].get(k), f"{sid}: flow.{k}")
-            for f in {st["font"], st["html"]["font"], st["html"].get("mono") or st["font"]}:
-                self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", "fonts", f)), f"{sid}: {f}")
-            for cue, name in st["sfx_pack"].items():
-                self.assertIn(name, have, f"{sid}: {cue}→{name}")
-            odd = set(st["voice_tags"]) - voice_tags
-            self.assertFalse(odd, f"{sid}: voice_tags lạ {odd}")
-
     def test_new_fonts_have_licence(self):
         fonts = (("PressStart2P-Regular.ttf", "OFL-pressstart2p.txt"), ("PixelifySans-Variable.ttf", "OFL-pixelifysans.txt"))
         for f, lic in fonts:
@@ -192,7 +156,7 @@ class Styles(unittest.TestCase):
 
 
 class Render(unittest.TestCase):
-    """Render thật trong Edge headless: mỗi style mới một beat có chữ + một cảnh nhân vật."""
+    """Render thật trong Edge headless: mỗi style một beat có chữ + một cảnh nhân vật."""
 
     def _render(self, style, scene, params, frames, only, sub):
         from engines import adapter
@@ -215,7 +179,7 @@ class Render(unittest.TestCase):
             {"id": "d", "icon": "rig:dog:run:happy", "x": 0.3, "y": 0.55, "size": 300, "keys": [{"u": 1, "x": 0.7}]},
             {"id": "k", "icon": "rig:kid:cheer", "x": 0.68, "y": 0.62, "size": 320}],
             "labels": [{"text": "Fast dog", "of": "d", "u": 0.1}]}
-        for style in NEW_STYLES:
+        for style in STYLES:
             with self.subTest(style=style):
                 full, job = self._render(style, "scene", params, 24, None, "all")
                 one, _ = self._render(style, "scene", params, 24, [17], "one")
@@ -242,7 +206,7 @@ class Render(unittest.TestCase):
             self.skipTest("không có tesseract")
         params = {"title": "Cooling curve", "left": {"icon": "rig:cat", "label": "Cat", "value": 38, "unit": "C"},
                   "right": {"icon": "rig:dog", "label": "Dog", "value": 39, "unit": "C"}, "result": "Dogs run warmer"}
-        for style in NEW_STYLES:
+        for style in STYLES:
             with self.subTest(style=style):
                 _, job = self._render(style, "compare", params, 60, [59], "f")
                 crops = adapter.get("html").text_crops(job, [59])

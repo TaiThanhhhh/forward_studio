@@ -15,7 +15,7 @@ from PIL import Image
 
 from engines import adapter, html
 from engines.html import rig2d
-from vidlib import brief, facts, linter, partzoom, seo, spine, storyboard, styles, textstyle, ytupload
+from vidlib import brief, facts, linter, partzoom, seo, spine, storyboard, ytupload
 from vidlib.common import ROOT
 
 NODE = shutil.which("node")
@@ -129,7 +129,7 @@ class TestPortalAndPost(unittest.TestCase):
              "code": {"engine": "html", "scene": "scene", "params": {"actors": [{"id": "x", "icon": "cell"}]}}}
         C = {"id": "C03", "code": {"engine": "html", "scene": "title", "params": {"title": "t"}}}
         segs = [{"sid": s, "n": 60, "start_f": i * 60} for i, s in enumerate(("C01", "C02", "C03"))]
-        ctx = spine.context(segs, {"C01": A, "C02": B, "C03": C}, "cosmic-flat-black", "portal-test", lambda s: True,
+        ctx = spine.context(segs, {"C01": A, "C02": B, "C03": C}, "flat-vector-black", "portal-test", lambda s: True,
                             lambda s: {"scene": s["code"]["scene"], "params": s["code"]["params"]})
         self.assertEqual(ctx["C01"]["move_out"], "portal")
         self.assertTrue(ctx["C01"]["next"]["tile"]["portal"])
@@ -354,18 +354,6 @@ class TestBriefWebSearch(unittest.TestCase):
             self.assertEqual(brief.web_tools(), [])
         finally:
             os.environ.pop("BRIEF_WEB_SEARCH")
-
-
-class TestStyleAliases(unittest.TestCase):
-    def test_old_brand_ids_resolve_to_genre_styles(self):
-        self.assertEqual(textstyle.canonical("kurzgesagt-black"), "cosmic-flat-black")
-        style, _ = styles.resolve({"style": "school-of-life-black"}, "x")
-        self.assertEqual(style, "essay-ink-black")
-        for sid in ("cosmic-flat-black", "essay-ink-black", "bold-infographic-black"):
-            st = textstyle.load_style(sid)
-            blob = json.dumps({k: st.get(k) for k in ("name", "description", "tags", "flow")}).lower()
-            for brand in ("kurzgesagt", "school of life", "infographics show", "psych2go", "ted-ed", "life noggin"):
-                self.assertNotIn(brand, blob, sid)
 
 
 if __name__ == "__main__":

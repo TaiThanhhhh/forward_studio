@@ -14,18 +14,7 @@ from PIL import Image  # noqa: E402
 
 from engines import adapter, html  # noqa: E402
 
-DEFAULT = [
-    "flat-vector-black",
-    "line-boil-black",
-    "isometric-black",
-    "hud-black",
-    "sticker-explainer-black",
-    "swiss-motion-black",
-    "spy-titles-black",
-    "sketchnote-black",
-    "synthwave-black",
-    "chalk",
-]
+DEFAULT = ["flat-vector-black", "hud-black", "plate-night"]
 PER_PAGE = 40
 
 

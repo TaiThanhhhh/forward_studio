@@ -338,8 +338,9 @@ class ViewerReviewToolFixes(unittest.TestCase):
         self.assertIn("sy", js)
 
     def test_cover_number_uses_style_warm_accent(self):
-        from vidlib import thumbs
-        self.assertEqual(thumbs.number_accent({"style_resolved": "sticker-explainer-black"}), "#FF5A36")
+        from vidlib import textstyle, thumbs
+        want = textstyle.load_style("flat-vector-black")["palette"]["a"]
+        self.assertEqual(thumbs.number_accent({"style_resolved": "flat-vector-black"}), want)
         self.assertIsNone(thumbs.number_accent({"style": "no-such-style"}))
         self.assertIsNone(thumbs.number_accent({}))
 

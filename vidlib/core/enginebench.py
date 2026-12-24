@@ -290,13 +290,12 @@ def style_frame(style, out):
 
 def style_frame_3d(style, out, props=None):
     """Style frame 9:16 thật của engine three.js: cảnh `stage` với đạo cụ kênh (mặc định bi thép nóng + đá + cốc thí
-    nghiệm, `atlas.frame_props` của preset) theo look 3D + palette của style. Lỗi engine → thẻ chữ dự phòng."""
+    nghiệm) theo look 3D + palette của style. Lỗi engine → thẻ chữ dự phòng."""
     from PIL import Image  # noqa: PLC0415
 
     from .. import coderender  # noqa: PLC0415
 
-    st = textstyle.load_style(style)
-    types = props or (st.get("atlas") or {}).get("frame_props") or ["ball", "ice", "beaker"]
+    types = props or ["ball", "ice", "beaker"]
     if list(types) == ["ball", "ice", "beaker"]:   # bố cục chuẩn của kênh: bi thép nóng trên cốc nước đá, hơi bốc
         pr = [{"id": "beaker", "type": "beaker", "at": [0, 0, 0], "r": 0.2, "h": 0.42, "water": 0.72},
               {"id": "ball", "type": "ball", "at": [0, 0.66, 0], "r": 0.12, "hot": 0.9},

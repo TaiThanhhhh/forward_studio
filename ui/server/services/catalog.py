@@ -40,9 +40,7 @@ def style_list():
             "is_3d": bool((st.get("flow") or {}).get("is_3d")) or bool(lk), "special": info["special"],
             "ready": True, "last_used": last.get(sid), "preview": _preview(sid),
             "card": f"{sid}.md" if os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")) else None,
-            "category": info.get("category") or "", "category_name": st.get("category_name") or "",
-            "tier": info.get("tier"), "brand_fit": info.get("brand_fit"), "auto": info.get("auto", True),
-            "atlas": (st.get("atlas") or {}).get("number"), "duplicate_of": (st.get("atlas") or {}).get("duplicate_of"),
+            "auto": info.get("auto", True),
             "frame": f"styles/{sid}.jpg" if os.path.exists(os.path.join(ROOT, "qa", "styles", f"{sid}.jpg")) else None,
         })
     return out
@@ -93,12 +91,6 @@ def plan(topic, flow=None, style=None, narrative=None):
 @functools.lru_cache(maxsize=1)
 def stages():
     return {"stages": pipeline.STAGES, "exit": pipeline.EXIT}
-
-
-ROUND10_STYLES = (
-    "retro90-lowpoly-black", "halftone-print-black", "vintage-comic-black",
-    "pixel16-black", "sprite8-black", "ink-silhouette-black", "paper-cutout-black",
-)
 
 
 def schema():
@@ -152,8 +144,6 @@ def schema():
         three_scenes = adapter.get("three").scenes()
     except Exception:  # noqa: BLE001
         three_scenes = ["stage"]
-    all_styles = style_list()
-    r10_styles = [s for s in all_styles if s["id"] in ROUND10_STYLES]
     return {
         "beats": beats,
         "layouts": {k: list(v) for k, v in html.LAYOUTS.items()},
@@ -166,6 +156,5 @@ def schema():
         "verb_doc": verb_doc,
         "staggers": staggers,
         "metaphors": mets,
-        "round10_styles": r10_styles,
     }
 

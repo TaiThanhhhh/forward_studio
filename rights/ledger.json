@@ -5,7 +5,6 @@
     "_doc": "Chủ kênh điền. unknown/pending → cổng QA báo vàng cho mọi video dùng thứ đó.",
     "elevenlabs_plan": "unknown",
     "flow_plan": "unknown",
-    "atlas_commercial": "pending",
     "cartoon_short_kit_license": "unknown",
     "brand_avatar_origin": "unknown",
     "edge_tts": "unknown"
@@ -293,14 +292,6 @@
       "source": "chuspeeism/dashi-animationstyle aa620f3b",
       "license": "MIT",
       "commercial": "yes"
-    },
-    {
-      "id": "style:3d-style-atlas",
-      "path": "styles/atlas-*.json",
-      "source": "3D Style Atlas — Futurepedia / HubSpot Media",
-      "license": "HubSpot Website Terms of Use (cá nhân, phi thương mại)",
-      "commercial": "decision:atlas_commercial",
-      "note": "chỉ lấy ý tưởng thị giác, chữ + mã viết mới; bản gốc lưu cục bộ"
     },
     {
       "id": "code:anything2explainer",

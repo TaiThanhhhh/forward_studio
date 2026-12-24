@@ -8,7 +8,6 @@ _MODULE_MAP = {
     "aireview": "vidlib.qa.aireview",
     "analytics": "vidlib.publish.analytics",
     "assets3d": "vidlib.core.assets3d",
-    "atlas": "vidlib.core.atlas",
     "autocaptions": "vidlib.render.autocaptions",
     "brief": "vidlib.plan.brief",
     "cinema_lint": "vidlib.plan.cinema_lint",

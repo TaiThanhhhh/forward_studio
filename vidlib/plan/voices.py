@@ -3,7 +3,7 @@
 Mỗi video chọn MỘT giọng và giữ nguyên (`storyboard.voice_resolved`), chạy lại không đổi giọng, không tốn credit:
   1. `storyboard.voice` = tên ("Brian") hoặc id ElevenLabs → dùng đúng giọng đó (cờ CLI `--voice`).
   2. `"auto"` (mặc định) → bỏ giọng của `rotation.avoid_recent` video gần nhất, chấm điểm theo nhãn: giọng có nhãn trùng
-     `voice_tags` của style (vd swiss-motion → formal/steady; line-boil → storyteller/playful), cộng điểm nếu khác giới
+     `voice_tags` của style (vd hud-black → formal/steady; flat-vector → storyteller/playful), cộng điểm nếu khác giới
      tính với video ngay trước (đổi màu giọng giữa các ngày); hoà điểm → giọng lâu chưa dùng nhất, rồi thứ tự trong kho.
 Giọng có `"auto": false` (giọng nhân vật) chỉ dùng khi chỉ định tay hoặc khi style có nhãn `character`.
 Nhịp đọc: mỗi giọng nói nhanh/chậm khác nhau → `vo.py` tự tính atempo theo nhịp thật của bản TTS (xem `tempo_for`).

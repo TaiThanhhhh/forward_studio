@@ -505,7 +505,7 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
         from scripts import contact_sheet
         from vidlib import pipeline, styles, textstyle
 
-        for sid in ("cinema3d-night", "toon3d-lab", "hud-black", "clay3d-black"):
+        for sid in ("cinema3d-night", "toon3d-lab", "hud-black"):
             st = textstyle.load_style(sid)
             mo = st.get("motion") or {}
             for k in ("ease_family", "stagger_sec", "camera_pref", "default_light_rig", "bloom_fog", "accent_colors_max"):

@@ -4,7 +4,7 @@ import re
 import unittest
 
 from engines import adapter
-from vidlib import brief, codeshot, styles, textstyle
+from vidlib import brief, codeshot, textstyle
 from vidlib.common import ROOT
 
 
@@ -46,37 +46,18 @@ class TestLook3D(unittest.TestCase):
         kinds = look3d_kinds()
         self.assertTrue({"toon", "clay", "plastic", "glass", "chrome", "lowpoly", "paper", "holo", "xray"} <= kinds)
         found = 0
-        arch = os.path.join(ROOT, "styles", "archive")
-        all_ids = list(textstyle.list_styles()) + (
-            [os.path.splitext(f)[0] for f in os.listdir(arch) if f.endswith(".json")] if os.path.isdir(arch) else []
-        )
-        for sid in all_ids:
+        for sid in textstyle.list_styles():
             lk = (textstyle.load_style(sid).get("world") or {}).get("look3d")
             if not lk:
                 continue
             found += 1
             kind = lk if isinstance(lk, str) else lk.get("kind", "toon")
             self.assertIn(kind, kinds, sid)
-        self.assertGreaterEqual(found, 8)
-
-    def test_3d_styles_registered_and_routed(self):
-        for sid in ("xray3d-black", "glass3d-black", "chrome3d-black", "lowpoly3d-black", "hologram3d-black",
-                    "plastic-toy3d-black", "papercraft3d-black", "clay3d-black"):
-            self.assertTrue(textstyle.style_exists(sid), sid)
-            st = textstyle.load_style(sid)
-            self.assertTrue((st.get("flow") or {}).get("is_3d"), sid)
-            self.assertIn("html", st, sid)                       # chart/số liệu trong video 3D dùng palette của style
-            if st.get("code_only"):
-                self.assertEqual(styles.engine(sid), "three", sid)
-            self.assertTrue(
-                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md"))
-                or os.path.exists(os.path.join(ROOT, "styles", "archive", f"{sid}.md")),
-                sid,
-            )
+        self.assertGreaterEqual(found, 3)
 
     def test_three_job_carries_look3d(self):
-        w, _ = codeshot.world("xray3d-black")
-        self.assertEqual(w.get("look3d"), "xray")
+        w, _ = codeshot.world("minimal-studio")
+        self.assertTrue(w.get("look3d"))
         w, _ = codeshot.world("toon3d-lab")
         self.assertIsNone(w.get("look3d"))
 

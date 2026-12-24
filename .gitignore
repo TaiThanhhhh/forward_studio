@@ -50,9 +50,8 @@ qa/**/_work/
 qa/**/*.log
 
 # vòng 8: bản chụp 3D Style Atlas (Futurepedia/HubSpot — cá nhân, phi thương mại) chỉ lưu cục bộ
-vendor/3d-style-atlas/raw/
-vendor/3d-style-atlas/shots/
-vendor/3d-style-atlas/cards/
+vendor/3d-style-atlas/
+qa/visreg/
 
 # vòng 10: kho mô hình 3D glTF & SVG thư viện (dựng lại bằng `studio.py assets fetch`)
 assets/lib/3d/

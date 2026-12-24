@@ -45,7 +45,7 @@ Thay vì ghép nối thủ công nhiều phần mềm dựng phim, toàn bộ qu
 
 | Hạng mục | Quy mô hiện tại | Ghi chú kỹ thuật |
 |---|---|---|
-| **Thư viện Style** | **80 style** (`styles/*.json`) | Gồm 2D, 3D, 37 biến thể Dark-Stage từ 3D Style Atlas, `retro90-lowpoly-black`, `vox-editorial-black`, `cartoon-story-black` |
+| **Thư viện Style** | **7 style** (`styles/*.json`) | Mặc định `minimal-studio`; `cinema3d-night`, `plate-night`, `toon3d-lab`, `flat-vector-black`, `hud-black`, `forward` |
 | **Engine dựng hình** | **2 engine** dùng chung adapter, thêm Google Flow khi bật tay | `three.js` · `html` (Canvas 2D) · `Google Flow` (trộn được trong cùng 1 video) |
 | **Kho cơ chế chuyển động** | **175 cơ chế** (`config/metaphors.json`) | Chống lặp khung xương giữa các video (`vidlib/motionplan.py`) |
 | **Bối cảnh & Sinh vật 3D** | **8 bối cảnh** · **22 loài 3D** · **400+ glTF** | `stadium`, `track`, `diorama`, `meadow`, `street`, `tabletop`, `lab`, `black` + vật lý Rapier |
@@ -157,10 +157,8 @@ python studio.py video "Why a human can outrun a horse in a marathon"
 # Chạy thử không tốn credit (dùng giọng & nhạc tổng hợp cục bộ)
 python studio.py video "What happens if you stop sleeping for 7 days" --dry-run --no-flow
 
-# Chọn trực tiếp Style mới (Vox Editorial / Cartoon Story / Retro 90s) và kiểu phụ đề CapCut
-python studio.py video <slug> --style vox-editorial-black --captions vox_highlight --from text --look-ok --yes
-python studio.py video <slug> --style cartoon-story-black --captions capcut_box --from text --look-ok --yes
-python studio.py video <slug> --style retro90-lowpoly-black --captions capcut_pop --from text --look-ok --yes
+# Chọn style và kiểu phụ đề
+python studio.py video <slug> --style cinema3d-night --captions studio_clean --from text --look-ok --yes
 ```
 
 ### Bảng lệnh thường dùng
@@ -186,8 +184,8 @@ python studio.py video <slug> --style retro90-lowpoly-black --captions capcut_po
 ```text
 forward_video/
 ├── studio.py                 # Điểm vào CLI chính của toàn bộ pipeline
-├── config/                   # Cấu hình kênh (channel.json), 175 cơ chế (metaphors.json), 10 narratives, delivery, atlas
-├── styles/                   # 80 preset style (2D, 3D, Vox Editorial, Cartoon Story, Retro 90s, 3D Style Atlas)
+├── config/                   # Cấu hình kênh (channel.json), 175 cơ chế (metaphors.json), 10 narratives, delivery
+├── styles/                   # 7 preset style (mặc định minimal-studio)
 ├── engines/                  # Hai engine, chung giao diện adapter.py
 │   ├── three/                #   Engine 3D Three.js: 11 look, 22 loài 3D, 8 bối cảnh diorama/stadium, vật lý Rapier, hybrid 2D↔3D
 │   └── html/                 #   Engine 2D Canvas: 22 look, 24 beat, 189+ icon, nhân vật rig2d, post2d WebGL2

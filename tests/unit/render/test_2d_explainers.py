@@ -3,9 +3,7 @@ import os
 import tempfile
 import unittest
 
-from engines import html
-from vidlib import aireview, brief, director_skill, narratives, storyboard, styles, textstyle, viralscore
-from vidlib.common import ROOT
+from vidlib import aireview, brief, director_skill, narratives, storyboard, viralscore
 
 
 def _cosmic_2d_sb():
@@ -110,27 +108,6 @@ def _cosmic_2d_sb():
 
 
 class TestRound19ExplainersAndSkill(unittest.TestCase):
-    def test_three_new_2d_looks_and_styles_registered(self):
-        for look_name in ("cosmic", "essay", "bold"):
-            self.assertIn(look_name, html.LOOKS)
-        # vòng 21: tên vòng 19 (theo kênh có thật) chỉ còn là bí danh tương thích ngược
-        self.assertEqual(html.LOOK_ALIASES["kurzgesagt"], "cosmic")
-        for old, new in (("kurzgesagt-black", "cosmic-flat-black"), ("school-of-life-black", "essay-ink-black"),
-                         ("infographics-show-black", "bold-infographic-black")):
-            self.assertEqual(textstyle.load_style(old)["id"], new)
-            self.assertNotIn(old, styles.available())
-
-        expected = {
-            "cosmic-flat-black": "cosmic",
-            "essay-ink-black": "essay",
-            "bold-infographic-black": "bold",
-        }
-        for sid, expected_look in expected.items():
-            self.assertTrue(textstyle.style_exists(sid))
-            st = textstyle.load_style(sid)
-            self.assertEqual(st["code_engine"], "html")
-            self.assertEqual(st["html"]["look"], expected_look)
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, "assets", "fonts", st["font"])), sid)
 
     def test_illustrated_2d_explainer_format_and_viralscore(self):
         self.assertIn("illustrated_2d_explainer", narratives.format_ids())
@@ -146,7 +123,7 @@ class TestRound19ExplainersAndSkill(unittest.TestCase):
 
     def test_director_skill_loaded_in_brief_and_learn_appends(self):
         self.assertTrue(os.path.isfile(director_skill.SKILL_PATH))
-        b = brief.build("Why anxiety hijacks focus", "anxiety-focus", plan={"style": "essay-ink-black"})
+        b = brief.build("Why anxiety hijacks focus", "anxiety-focus", plan={"style": "flat-vector-black"})
         self.assertIn("CHANNEL DIRECTOR SKILL", b)
         self.assertIn("Poster Rule", b)
 

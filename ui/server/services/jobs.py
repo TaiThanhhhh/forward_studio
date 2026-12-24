@@ -259,7 +259,6 @@ class Manager:
                 "html_sheet": ([style or "flat-vector-black"], "scripts/html_sheet.py", "Contact sheet engine html"),
                 "smoke": ([], "scripts/smoke.py", "Smoke test mọi đường dựng"),
                 "doctor": (["doctor"], None, "Kiểm môi trường (doctor)"),
-                "atlas_frames": ([], "scripts/atlas_frames.py", "Style frame preset 3D Style Atlas"),
             }
             if name not in tools:
                 raise JobError(f"Công cụ '{name}' không có.")

@@ -46,7 +46,6 @@ export const api = {
   review: (slug) => request('GET', `/api/v2/projects/${encodeURIComponent(slug)}/review`),
   reviewOp: (slug, body) => request('POST', `/api/v2/projects/${encodeURIComponent(slug)}/review`, body),
   delivery: () => request('GET', '/api/v2/delivery'),
-  atlas: (n) => request('GET', `/api/v2/atlas/${n}`),
   assets: () => request('GET', '/api/v2/assets'),
   session: () => request('GET', '/api/v2/session'),
   // v2 — vòng 10 (sửa storyboard/ideas có kiểm, xem trước 1 frame, cài đặt key .env, schema catalog)

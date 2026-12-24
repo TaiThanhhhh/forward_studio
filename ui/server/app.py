@@ -112,13 +112,6 @@ def v2_delivery(h, q):
     return workspace.delivery()
 
 
-@route("GET", r"/api/v2/atlas/(?P<n>\d{1,2})")
-def v2_atlas(h, q, n):
-    r = workspace.atlas_raw(int(n))
-    if not r:
-        raise ApiError(404, "Chưa có bản gốc trên máy này (vendor/3d-style-atlas/raw/).")
-    return r
-
 
 @route("GET", r"/api/v2/assets")
 def v2_assets(h, q):

@@ -37,7 +37,7 @@ class TestVoices(unittest.TestCase):
     def test_never_repeats_recent_voices(self):
         recent = [v["id"] for v in voices.pool("en")[:5]]
         with mock.patch.object(voices, "history", return_value=hist(*recent)):
-            for style in ("hud-black", "flat-vector-black", "swiss-motion-black", "forward"):
+            for style in ("hud-black", "flat-vector-black", "plate-night", "forward"):
                 v, note = voices.resolve({"voice": "auto", "style_resolved": style, "language": "en"}, "new")
                 self.assertNotIn(v["id"], recent, style)
                 self.assertTrue(v.get("auto_pick"))
@@ -45,11 +45,8 @@ class TestVoices(unittest.TestCase):
 
     def test_style_shapes_voice_choice(self):
         with mock.patch.object(voices, "history", return_value=[]):
-            spy = voices.ranked("spy-titles-black")[0][0]
             hud = voices.ranked("hud-black")[0][0]
-        self.assertIn("storyteller", spy["tags"])
         self.assertTrue({"steady", "formal", "news", "calm"} & set(hud["tags"]))
-        self.assertNotEqual(spy["id"], hud["id"])
 
     def test_gender_alternates_when_tags_tie(self):
         last = voices.find("Liam")
@@ -138,11 +135,9 @@ class TestStylePlan(unittest.TestCase):
             ):
                 picked = styles.plan(topic)["style"]
                 self.assertIn(picked, styles.available(), topic)
-                self.assertFalse(textstyle.is_archived(picked), topic)
 
     def test_stems(self):
         self.assertGreater(styles.score("flat-vector-black", "What if you stop sleeping?"), 0)  # sleeping → sleep
-        self.assertGreater(styles.score("line-boil-black", "burned and burning"), 0)
 
     def test_flow_and_no_flow_days(self):
         with mock.patch.object(styles, "history", return_value=[]):
@@ -160,12 +155,9 @@ class TestStylePlan(unittest.TestCase):
             self.assertFalse(styles.plan(topic)["uses_flow"])
 
     def test_manual_style_and_special(self):
-        self.assertEqual(styles.plan("anything", style="spy-titles-black")["reason"], "chỉ định tay (--style)")
+        self.assertEqual(styles.plan("anything", style="hud-black")["reason"], "chỉ định tay (--style)")
         with self.assertRaises(StudioError):
             styles.plan("anything", style="nope")
-        with mock.patch.object(styles, "history", return_value=[]):
-            picked = styles.plan("What happens if light passes through a prism into a rainbow?")["style"]
-            self.assertFalse(textstyle.is_archived(picked))
 
     def test_brief_tells_the_writer_flow_or_not(self):
         code = brief.plan_block({"style": "hud-black", "uses_flow": False, "reason": "r", "voice": voices.find("Daniel")})

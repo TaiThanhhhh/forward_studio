@@ -40,12 +40,10 @@ def _sample_vo():
 class Round12Tests(unittest.TestCase):
     # ---- WP-1: Adult Editorial Art & 2D/2.5D/3D Sync ----
     def test_wp1_design_system_and_character_style(self):
-        self.assertEqual(codeshot.character_style_of("vox-editorial-black"), "editorial")
         self.assertEqual(codeshot.character_style_of("flat-vector-black"), "editorial")
-        self.assertEqual(codeshot.character_style_of("cartoon-story-black"), "cartoon")
-        self.assertEqual(codeshot.character_style_of("retro90-lowpoly-black"), "cartoon")
+        self.assertEqual(codeshot.character_style_of("x", {"html": {"look": "story"}}), "cartoon")
 
-        w, _ = codeshot.world("vox-editorial-black")
+        w, _ = codeshot.world("flat-vector-black")
         self.assertEqual(w.get("character_style"), "editorial")
         ds = w.get("design_system") or {}
         for tok in ("actor_a", "actor_b", "actor_neutral", "heat_glow"):
@@ -81,7 +79,7 @@ class Round12Tests(unittest.TestCase):
     def test_wp3_studio_clean_preset_zone_c_and_suppression(self):
         self.assertEqual(autocaptions.PRESETS[0], "studio_clean")
         sample = _sample_vo()
-        layer = autocaptions.Layer(sample, preset="studio_clean", style="vox-editorial-black")
+        layer = autocaptions.Layer(sample, preset="studio_clean", style="flat-vector-black")
         base = Image.new("RGB", (1080, 1920), (11, 13, 17))
         out = layer.draw(base.copy(), 0.35, shot={"id": "C02", "beat": "escalate", "code": {"scene": "scene"}})
         diff = np.abs(np.asarray(out, np.int16) - np.asarray(base, np.int16)).sum(axis=2)
@@ -102,7 +100,7 @@ class Round12Tests(unittest.TestCase):
         arr = np.asarray(busy).copy()
         arr[1365:1425, 160:920] = (235, 235, 235)
         busy_img = Image.fromarray(arr)
-        layer2 = autocaptions.Layer(sample, preset="studio_clean", style="vox-editorial-black")
+        layer2 = autocaptions.Layer(sample, preset="studio_clean", style="flat-vector-black")
         layer2.draw(busy_img, 0.35, shot={"id": "C05", "beat": "escalate", "code": {"scene": "stage"}})
         self.assertIsNotNone(layer2.last_draw_info)
         self.assertNotEqual(layer2.last_draw_info.get("cy"), 1395)

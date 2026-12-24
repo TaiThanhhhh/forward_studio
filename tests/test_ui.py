@@ -31,12 +31,12 @@ class TestJobWhitelist(unittest.TestCase):
 
     def test_video_argv(self):
         argv, _, slug, script = self.build("video", {"target": "What if you never slept?", "dry_run": True,
-                                                     "look_ok": True, "style": "xray3d-black", "flow": False,
+                                                     "look_ok": True, "style": "minimal-studio", "flow": False,
                                                      "from": "render"})
         self.assertEqual(argv[:3], ["video", "What if you never slept?", "--no-open"])
         for x in ("--dry-run", "--look-ok", "--no-flow"):
             self.assertIn(x, argv)
-        self.assertEqual(argv[argv.index("--style") + 1], "xray3d-black")
+        self.assertEqual(argv[argv.index("--style") + 1], "minimal-studio")
         self.assertEqual(argv[argv.index("--from") + 1], "render")
         self.assertEqual(slug, "what-if-you-never-slept")
         self.assertIsNone(script)
@@ -197,6 +197,5 @@ class Round10Usability(unittest.TestCase):
         self.assertGreaterEqual(len(sc["beats"]), 15)
         self.assertGreaterEqual(len(sc["verbs"]), 50)
         self.assertGreaterEqual(len(sc["metaphors"]), 150)
-        self.assertGreaterEqual(len(sc.get("round10_styles", [])), 0)
         self.assertIn("dachshund", sc["creatures3d"].get("species", ()))
         self.assertIn("dog", sc["rig2d"].get("species", ()))

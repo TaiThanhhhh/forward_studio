@@ -3,7 +3,7 @@
   python scripts/smoke.py [tên …]       (mặc định: tất cả)   → qa/smoke.md
 
 Mỗi ca là một dự án `projects/_smoke-<tên>/` dựng từ một storyboard nhỏ (nằm trong mã dưới đây, không phải video thật):
-  flowday  — style Flow (chalk): shot Flow + cảnh three.js `stage` + beat motion html (graph, counter) theo look của chalk
+  flowday  — style Flow (forward): shot Flow + cảnh three.js `stage` + beat motion html (graph, counter) theo look của style
   three    — style toàn code three.js (toon3d-lab)
   html     — một style motion html (hud-black) với đạo cụ tự ghép (parts)
 Ghi kết quả từng ca: exit code, stage cuối, QA (ĐẠT/CẦN XEM), thời lượng, engine đã dùng.
@@ -41,7 +41,7 @@ FLOW = {
 
 CASES = {
     "flowday": {
-        "style": "chalk",
+        "style": "forward",
         "cover": "ICE WATER?",
         "shots": [
             shot("C01", "hook", 2.4,

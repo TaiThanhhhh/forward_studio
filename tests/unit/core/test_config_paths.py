@@ -146,15 +146,6 @@ class IdeasAndPublish(unittest.TestCase):
 
 
 class StyleAndLanguage(unittest.TestCase):
-    def test_style_changes_flow_medium_forward_unchanged(self):
-        sb = storyboard.normalize({"topic": "t", "shots": [{"id": "C01", "start_frame": {"desc": "A glass."},
-                                                              "action": "It shakes."}]})
-        base = compiler.compile_all(dict(sb, style_resolved="forward"))["shots"][0]["start_frame"]["prompt"]
-        chalk = compiler.compile_all(dict(sb, style_resolved="chalk"))["shots"][0]["start_frame"]["prompt"]
-        self.assertIn("Flat 2D vector", base)
-        self.assertIn("chalk", chalk.lower())
-        self.assertNotIn("Flat 2D vector", chalk)
-        self.assertIn("Pure solid black background", chalk)          # nền đen giữ nguyên
 
     def test_old_vietnamese_project_detected(self):
         from vidlib import lang

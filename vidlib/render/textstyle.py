@@ -19,7 +19,6 @@ from .. import lang
 from ..common import FONT_DIR, ROOT, StudioError, color, glyph_safe
 
 STYLES_DIR = os.path.join(ROOT, "styles")
-ARCHIVE_DIR = os.path.join(STYLES_DIR, "archive")
 DEFAULTS = {"size": 120, "uppercase": True, "fill": "#FFFFFF", "stroke": 0, "stroke_color": "#000000",
             "outline_only": 0, "texture": None, "glow": None, "shadow": None, "letter_colors": None,
             "letter_jitter_deg": 0, "intro": "pop", "intro_frames": 8, "boil": {"px": 0.8, "every": 2},
@@ -27,32 +26,8 @@ DEFAULTS = {"size": 120, "uppercase": True, "fill": "#FFFFFF", "stroke": 0, "str
             "sfx_role": {"size_mult": 1.3, "rotate": -6}, "frost_color": "#9FC0FF", "heat_color": "#FF2D2D"}
 
 
-# Vòng 21: style vòng 19 từng đặt theo tên kênh có thật → đổi sang tên thể loại (tên thương hiệu lọt vào brief rồi vào
-# metadata khán giả thấy). Bí danh giữ cho storyboard/plan cũ chạy tiếp; không liệt kê bí danh trong list_styles().
-STYLE_ALIASES = {
-    "kurzgesagt-black": "cosmic-flat-black",
-    "school-of-life-black": "essay-ink-black",
-    "infographics-show-black": "bold-infographic-black",
-}
-
-
-def canonical(name):
-    """Tên style chuẩn (bí danh cũ → id mới; tên khác giữ nguyên)."""
-    return STYLE_ALIASES.get(name, name) if isinstance(name, str) else name
-
-
 def style_exists(name):
-    name = canonical(name)
-    return os.path.exists(os.path.join(STYLES_DIR, f"{name}.json")) or os.path.exists(
-        os.path.join(ARCHIVE_DIR, f"{name}.json")
-    )
-
-
-def is_archived(name):
-    name = canonical(name)
-    return not os.path.exists(os.path.join(STYLES_DIR, f"{name}.json")) and os.path.exists(
-        os.path.join(ARCHIVE_DIR, f"{name}.json")
-    )
+    return os.path.exists(os.path.join(STYLES_DIR, f"{name}.json"))
 
 
 def list_styles():
@@ -61,12 +36,10 @@ def list_styles():
 
 @cache
 def load_style(name):
-    name = canonical(name)
     p = os.path.join(STYLES_DIR, f"{name}.json")
     if not os.path.exists(p):
-        p = os.path.join(ARCHIVE_DIR, f"{name}.json")
-    if not os.path.exists(p):
-        raise StudioError(f"Không có style '{name}'. Có: {', '.join(list_styles())}")
+        raise StudioError(f"Không có style '{name}'. Có: {', '.join(list_styles())}. Style cũ (trước 24/12/2026) đã gỡ: "
+                          "video đã đăng thì giữ nguyên file, video mới dùng minimal-studio.")
     with open(p, encoding="utf-8") as f:
         st = {**DEFAULTS, **json.load(f)}
     st["id"] = name

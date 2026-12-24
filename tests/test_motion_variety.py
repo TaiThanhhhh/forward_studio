@@ -53,7 +53,7 @@ class TestSpine(unittest.TestCase):
                 self.assertAlmostEqual(back[k], m[k], places=6, msg=f"{name}.{k}")
 
     def test_sequence_avoids_repeats_and_back_to_back_dive_pull(self):
-        for style in ("flat-vector-black", "hud-black", "scale-zoom-black", "swiss-motion-black"):
+        for style in ("flat-vector-black", "hud-black", "plate-night", "minimal-studio"):
             seq = spine.sequence(12, style, f"seed-{style}")
             self.assertEqual(len(seq), 12)
             for a, b in zip(seq, seq[1:]):
@@ -131,11 +131,6 @@ class TestNarratives(unittest.TestCase):
         self.assertTrue(note)
 
     def test_spine_prefers_narrative_moves_within_look_grammar(self):
-        self.assertEqual(set(spine.sequence(6, "swiss-motion-black", "s", narratives.moves("timeline"))), {"pan_r"})
-        self.assertEqual(spine.pool_for("swiss-motion-black", narratives.moves("escalation")), ["pan_r", "pan_d"])
-        self.assertEqual(spine.look_of("gallery-pointillist-black"), "gallery")      # countdown ∩ gallery = ∅ → theo look
-        self.assertEqual(spine.pool_for("gallery-pointillist-black", narratives.moves("countdown")),
-                         spine.LOOK_MOVES["gallery"])
         seq = spine.sequence(6, "flat-vector-black", "s", narratives.moves("versus"))
         self.assertTrue(set(seq) <= {"pan_r", "pan_l"})
         self.assertEqual(spine.pool_for("flat-vector-black", None), spine.LOOK_MOVES.get("flat", spine.ALL))
@@ -273,27 +268,6 @@ class TestThree3DAndFlow3D(unittest.TestCase):
         h = brief._three_help()
         for kw in ("mannequin", "shoe", "dumbbell", "laptop", "flask", "fx[]:", "icon3d"):
             self.assertIn(kw, h, kw)
-
-    def test_clay3d_black_and_3d_flow_compiler(self):
-        from tests.helpers import mini
-        from vidlib import compiler, styles, textstyle
-
-        self.assertTrue(textstyle.style_exists("clay3d-black"))
-        self.assertTrue(styles.uses_flow("clay3d-black"))
-        sb = mini(style="clay3d-black")
-        sb["style_resolved"] = "clay3d-black"
-        compiled = compiler.compile_all(sb)
-        shot = compiled["shots"][0]
-        self.assertIn("Stylized 3D clay diorama", shot["start_frame"]["prompt"])
-        self.assertNotIn("3D render", shot["start_frame"]["prompt"])
-        self.assertIn("Stylized 3D clay diorama", shot["video_prompt"])
-        self.assertNotIn("3D shading", shot["video_prompt"])
-        self.assertIn("Background stays pure black and static", shot["video_prompt"])
-        self.assertNotIn("3D render", compiled["outro"]["bg_prompt"])
-        self.assertNotIn("3D shading", compiled["outro"]["bg_prompt"])
-        self.assertIn("Stylized 3D clay diorama", compiler.style_bible(compiled))
-        errs = [i for i in linter.lint(compiled) if i["level"] == "error"]
-        self.assertEqual(errs, [])
 
     def test_hybrid_multi_engine_mixing_shares_style_palette(self):
         with tempfile.TemporaryDirectory() as proj:

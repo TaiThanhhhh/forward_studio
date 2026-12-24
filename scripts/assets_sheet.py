@@ -1,6 +1,6 @@
 """Bảng soát kho tài sản thư viện (vòng 10, WP-A) — xem từng mô hình/icon ở các look, loại cái hỏng/xấu (index → rejected).
 
-  python scripts/assets_sheet.py [gói…] [--looks toon3d-lab,retro90-lowpoly-black] [--svg] [--svg-looks a,b]
+  python scripts/assets_sheet.py [gói…] [--looks minimal-studio,toon3d-lab] [--svg] [--svg-looks a,b]
 → qa/assets3d/<gói>__<style>.jpg  (mỗi trang 15 mô hình 3×5, có nhãn tên; nhân vật chạy anim mặc định)
 → qa/assetlib/<style>_pNN.jpg      (icon SVG thư viện, 48/trang, nhãn tên đè bằng PIL)
 3D: MỘT trang trình duyệt cho cả gói — mỗi frame hiện một trang lưới (visible theo frame, cùng ô lưới → cùng khung máy),
@@ -19,8 +19,8 @@ from vidlib import assets3d as A  # noqa: E402
 from vidlib import coderender  # noqa: E402
 
 COLS, ROWS, CELL = 3, 5, 1.15
-LOOKS = ["toon3d-lab", "retro90-lowpoly-black"]
-SVG_LOOKS = ["flat-vector-black", "line-boil-black", "sketchnote-black"]
+LOOKS = ["minimal-studio", "toon3d-lab"]
+SVG_LOOKS = ["flat-vector-black", "plate-night"]
 OUT3D = os.path.join(ROOT, "qa", "assets3d")
 OUT2D = os.path.join(ROOT, "qa", "assetlib")
 THUMBS_DIR = os.path.join(ROOT, "assets", "lib", "3d", "_thumbs")

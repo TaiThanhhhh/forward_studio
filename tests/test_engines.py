@@ -12,21 +12,7 @@ from engines import adapter, html
 from vidlib import codeshot, storyboard, styles, textstyle
 from vidlib.common import ROOT
 
-NEW = [
-    "flat-vector-black",
-    "line-boil-black",
-    "isometric-black",
-    "hud-black",
-    "synthwave-black",
-    "sticker-explainer-black",
-    "swiss-motion-black",
-    "spy-titles-black",
-    "pictogram-black",
-    "scale-zoom-black",
-    "flowchart-black",
-    "sketchnote-black",
-    "gallery-pointillist-black",
-]
+NEW = ["flat-vector-black", "hud-black"]
 
 
 def read(*p):
@@ -108,7 +94,7 @@ class TestAdapter(unittest.TestCase):
         self.assertEqual(codeshot.engine_of(sh("thermometer"), "forward"), "three")
         self.assertEqual(codeshot.engine_of(sh("drop"), "forward"), "html")
         self.assertEqual(codeshot.engine_of(sh("outro"), "forward"), "three")  # style cũ: outro vẫn là cảnh three.js
-        self.assertEqual(codeshot.engine_of(sh("outro"), "swiss-motion-black"), "html")
+        self.assertEqual(codeshot.engine_of(sh("outro"), "hud-black"), "html")
         self.assertTrue(codeshot.is_3d(sh("drop")))
 
     def test_storyboard_validates_engine_params(self):
@@ -162,8 +148,7 @@ class TestStyleCards(unittest.TestCase):
                 self.assertTrue(st["source"].get(k), f"{sid}: source.{k}")
             self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", "fonts", st["font"])), sid)
             self.assertTrue(
-                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md"))
-                or os.path.exists(os.path.join(ROOT, "styles", "archive", f"{sid}.md")),
+                os.path.exists(os.path.join(ROOT, "styles", f"{sid}.md")),
                 f"{sid}.md (python studio.py styles --cards)",
             )
 
@@ -199,12 +184,10 @@ class TestStyleCards(unittest.TestCase):
 
 class TestStyleSelection(unittest.TestCase):
     def test_topic_tags_pick_style(self):
-        self.assertGreater(styles.score("scale-zoom-black", "how big is the sun compared to an atom"), 2)
         self.assertGreater(styles.score("hud-black", "a robot in space under extreme pressure"), 2)
         self.assertEqual(styles.score("hud-black", "baking bread at home"), 0)
         top = styles.ranked({"topic": "How big is an atom compared to a planet?"})[0][0]
         self.assertIn(top, styles.available())
-        self.assertFalse(textstyle.is_archived(top))
 
     def test_special_styles_never_auto_picked(self):
         # cơ chế vẫn còn cho style nào đặt "special": true — hiện không style nào dùng (gallery-pointillist đã vào auto)
@@ -222,7 +205,7 @@ class TestStyleSelection(unittest.TestCase):
             self.assertTrue(textstyle.style_exists(sid))
             self.assertEqual(styles.engine(sid), "html")
         self.assertEqual(styles.engine("toon3d-lab"), "three")
-        self.assertEqual(styles.engine("chalk"), "flow")
+        self.assertEqual(styles.engine("forward"), "flow")
 
 
 class TestNoForeignSkills(unittest.TestCase):

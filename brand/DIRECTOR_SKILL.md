@@ -17,11 +17,11 @@ Mỗi lần bạn sửa một lỗi trên video thật, chạy `python studio.py
 - **Không dùng icon trừu tượng chung chung:** Cấm thay thế khái niệm cụ thể bằng ngôi sao/bóng đèn/nguyên tử/bảng màu vô nghĩa; phải dùng vật thể thật, nhân vật 2D (`rig:adult`, `rig:kid`, `rig:bird`...), `code_terminal`, `chat_prompt`, hoặc sơ đồ đúng cơ chế thực tế.
 - **Luôn bảo vệ vùng an toàn di động 9:16:** Toàn bộ chữ và mặt nhân vật nằm gọn trong `x: 65..940`, `y: 270..1240` để không bị thanh UI TikTok/Shorts che khuất.
 
-## 3. Gu thẩm mỹ 2D Animated Explainer của kênh (tên style = thể loại, KHÔNG mang tên kênh khác)
-- **Khoa học / Vũ trụ / Cơ thể (`cosmic-flat-black`):** vector phẳng sắc nét, bầu trời sao/chiều sâu khí quyển dịu mắt, màu nhấn rực có kiểm soát; nhân vật/hành tinh/tế bào rõ hình khối; zoom xuyên bộ phận (mắt → võng mạc → tế bào) để đi từ vĩ mô vào vi mô.
-- **Tâm lý / Triết lý / Hành vi (`essay-ink-black`):** nền than ấm, nhân vật 2D biểu cảm gần gũi, bong bóng suy nghĩ (`labels[].bubble: "thought"`) cho giọng nội tâm, nhịp chậm nhiều khoảng thở.
-- **Lịch sử / Sự thật / Giả định nhanh (`bold-infographic-black`):** viền đậm tương phản cao, số liệu so sánh trực diện, nhịp gãy gọn.
-- **Vẽ tay / Phác thảo khoa học (`sketchnote-black`):** nét bút vẽ dần + sơ đồ tối giản hiểu được khi tắt tiếng.
+## 3. Gu thẩm mỹ 2D Animated Explainer của kênh (dựng bằng `flat-vector-black` hoặc `plate-night`)
+- **Khoa học / Vũ trụ / Cơ thể:** vector phẳng sắc nét, bầu trời sao/chiều sâu khí quyển dịu mắt, màu nhấn rực có kiểm soát; nhân vật/hành tinh/tế bào rõ hình khối; zoom xuyên bộ phận (mắt → võng mạc → tế bào) để đi từ vĩ mô vào vi mô.
+- **Tâm lý / Triết lý / Hành vi:** nền than ấm, nhân vật 2D biểu cảm gần gũi, bong bóng suy nghĩ (`labels[].bubble: "thought"`) cho giọng nội tâm, nhịp chậm nhiều khoảng thở.
+- **Lịch sử / Sự thật / Giả định nhanh:** viền đậm tương phản cao, số liệu so sánh trực diện, nhịp gãy gọn.
+- **Vẽ tay / Phác thảo khoa học:** nét bút vẽ dần + sơ đồ tối giản hiểu được khi tắt tiếng.
 - **Tham chiếu kênh lớn chỉ để học nghề** — tuyệt đối không ghi tên kênh/studio khác vào lời đọc, chữ trên màn, tiêu đề, mô tả, tag, hashtag hay prompt hình (linter chặn; rủi ro chính sách spam/metadata gây hiểu lầm).
 
 ## 3b. Zoom xuyên bộ phận & bộ phận sống (vòng 21)

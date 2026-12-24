@@ -35,9 +35,9 @@ SKIP = {"character", "glow", "parts", "fx", "track", "sign", "text", "box", "sph
         "grass"}
 PER_PAGE = 12
 COLS = 3
-# look → (style, ghi đè world.look3d) — psx dùng style retro90 với look3d = "psx"
-LOOKS = {"lowpoly": ("lowpoly3d-black", None), "retro90": ("retro90-lowpoly-black", None),
-         "psx": ("retro90-lowpoly-black", "psx"), "toon": ("toon3d-lab", None), "clay": ("clay3d-black", None)}
+# look → (style, ghi đè world.look3d)
+LOOKS = {"lowpoly": ("toon3d-lab", "lowpoly"), "retro90": ("toon3d-lab", "retro90"), "psx": ("toon3d-lab", "psx"),
+         "toon": ("toon3d-lab", None), "clay": ("toon3d-lab", "clay")}
 FONT = os.path.join(ROOT, "assets", "fonts", "Inter-Bold.otf")
 ACTIONS = (("walk", "neutral"), ("sniff", None), ("sit", "happy"))
 
@@ -159,7 +159,7 @@ def do_meadow(video=True):
     out = os.path.join(ROOT, "qa", "retro90")
     os.makedirs(out, exist_ok=True)
     params, n = meadow_scene(), 90
-    need = float(textstyle.load_style("retro90-lowpoly-black").get("black_min", 0.5))
+    need = float(textstyle.load_style("toon3d-lab").get("black_min", 0.5))
     rep = {"scene": params, "frames": n, "black_min": need}
     samples = [0, 30, 50, 75]
     ims, _, _ = render_job("meadow_samples", "retro90", params, samples, n=n)

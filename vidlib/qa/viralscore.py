@@ -44,11 +44,7 @@ EXPLAINER_2D_RICH_SCENES = frozenset({
     "scene", "xray_cutaway", "hero_stat", "dossier", "process", "compare", "scale", "timeline",
     "split", "callout", "code_terminal", "chat_prompt",
 })
-EXPLAINER_2D_STYLES = frozenset({
-    "cosmic-flat-black", "essay-ink-black", "bold-infographic-black", "cartoon-story-black",
-    # bí danh vòng 19 (storyboard cũ chưa chuẩn hoá)
-    "kurzgesagt-black", "school-of-life-black", "infographics-show-black",
-})
+EXPLAINER_2D_STYLES = frozenset({"flat-vector-black", "plate-night"})
 RICH_SCENES = frozenset({"dossier", "xray_cutaway", "hero_stat", "stage", "code_terminal", "chat_prompt"})
 FLAT_CARDS = frozenset({"title", "fact", "counter", "compare"})
 PURPOSEFUL_TRANSITIONS = frozenset({"iris_match", "whip_match", "tape_stop", "match", "whip", "zoom_through"})
@@ -121,7 +117,7 @@ def detect_format(sb, eng_scenes):
         return "cinema_3d_film"
 
     scale_n = sum(1 for _, sc in eng_scenes if sc == "scale")
-    if style == "scale-zoom-black" or scale_n >= 2:
+    if scale_n >= 2:
         return "infinite_zoom_journey"
 
     if style in EXPLAINER_2D_STYLES:

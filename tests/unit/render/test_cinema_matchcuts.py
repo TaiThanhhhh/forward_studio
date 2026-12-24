@@ -32,7 +32,7 @@ def _boring_powerpoint_sb():
     return {
         "topic": "Why running makes you sweat",
         "title": "Running and Sweat",
-        "style": "vox-editorial-black",
+        "style": "flat-vector-black",
         "language": "en",
         "outro": {"enabled": True, "mode": "code", "teaser": "Next topic"},
         "shots": [
@@ -102,7 +102,7 @@ def _agency_viral_sb():
     return {
         "topic": "Your mouth can feed your brain before fuel arrives",
         "title": "The Carb Rinse Paradox",
-        "style": "vox-editorial-black",
+        "style": "flat-vector-black",
         "language": "en",
         "archetype": "forensic_dossier",
         "story_hud": {
@@ -396,7 +396,7 @@ class Round13Tests(unittest.TestCase):
         txt = brief.build(
             "Why heat stops runners first",
             "why-heat-stops-runners",
-            plan={"style": "vox-editorial-black", "uses_flow": False, "archetype": "ticking_clock"},
+            plan={"style": "flat-vector-black", "uses_flow": False, "archetype": "ticking_clock"},
         )
         self.assertIn("DIRECTOR ARCHETYPE FOR THIS VIDEO", txt)
         self.assertIn("ticking_clock", txt)

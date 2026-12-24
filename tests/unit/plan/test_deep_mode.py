@@ -51,7 +51,7 @@ def _deep_storyboard():
         "topic": "Why one integer overflow blew up a rocket",
         "title": "Why One Integer Overflow Blew Up a Rocket",
         "language": "en",
-        "style": "clay3d-black",
+        "style": "toon3d-lab",
         "format_family": "cinema_3d_film",
         "archetype": "forensic_mystery",
         "length_profile": "deep",

@@ -45,7 +45,7 @@ class CinemaLintTest(unittest.TestCase):
 
     def test_old_style_only_warns(self):
         out = cinema_lint.lint(
-            sb_with({"set": "black", "props": [{"id": "s", "type": "sign", "text": "X"}]}, style="lowpoly3d-black")
+            sb_with({"set": "black", "props": [{"id": "s", "type": "sign", "text": "X"}]}, style="toon3d-lab")
         )
         self.assertEqual(msgs(out, "error"), [])
         self.assertTrue(any("[A5]" in m for m in msgs(out, "warn")))
@@ -202,5 +202,5 @@ class StyleVoPaceTest(unittest.TestCase):
         self.assertLess(vc["target_wps"], channel()["vo"]["target_wps"])
         self.assertTrue(vc["pad_all_lines"])
         self.assertLess(vc["edge_rate_delta"], 0)
-        self.assertEqual(voices.vo_cfg({"style": "lowpoly3d-black"})["target_wps"], channel()["vo"]["target_wps"])
+        self.assertEqual(voices.vo_cfg({"style": "toon3d-lab"})["target_wps"], channel()["vo"]["target_wps"])
         self.assertLess(voices.adaptive_speed(3.6, vc), voices.adaptive_speed(3.6))

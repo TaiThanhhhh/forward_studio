@@ -25,8 +25,8 @@ CASES = [
     ("html-flat", "html", "flat-vector-black"),
     ("html-hud", "html", "hud-black"),
     ("three-toon", "three", "toon3d-lab"),
-    ("three-atlas-neon", "three", "atlas-neon-sign"),
-    ("three-atlas-glass", "three", "atlas-glass-and-light"),
+    ("three-minimal", "three", "minimal-studio"),
+    ("three-cinema", "three", "cinema3d-night"),
 ]
 
 

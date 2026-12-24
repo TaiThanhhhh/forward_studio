@@ -36,7 +36,7 @@ class TestK3BriefBudget(unittest.TestCase):
         b_flow = brief.build(
             "Test flow",
             "demo-flow",
-            plan={"style": "chalk", "uses_flow": True},
+            plan={"style": "forward", "uses_flow": True},
         )
         self.assertIn("Flow Mode Reference", b_flow)
 

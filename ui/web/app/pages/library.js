@@ -1,4 +1,4 @@
-// 8 · Library — Style (lọc nhóm Atlas / tier / brand_fit / engine, style frame do tool render, prompt gốc ↔ preset),
+// 8 · Library — Style (lọc theo engine, style frame do tool render, preset JSON),
 // Giọng, Dạng kịch bản, SFX, Font, Quyền (sổ rights/ledger.json). Hành động chính: Dùng style này cho video mới.
 import { h, clear } from '../core/dom.js';
 import { api, fileUrl, thumbUrl } from '../core/api.js';
@@ -8,8 +8,6 @@ import { bytes } from '../core/format.js';
 import { Btn, St, Split, Empty, Table, Modal, Seg, toast, copyText } from '../ui/kit.js';
 
 const TABS = [['styles', 'Style'], ['round10', 'Kho Vòng 10'], ['voices', 'Giọng'], ['narratives', 'Dạng kịch bản'], ['sfx', 'SFX'], ['fonts', 'Font'], ['rights', 'Quyền'], ['keys', 'API Keys']];
-const CATS = [['', 'Mọi nhóm'], ['flat-physical', 'Phẳng → vật thật'], ['machines', 'Cỗ máy'], ['material', 'Chất liệu'], ['products', 'Sản phẩm'],
-  ['diagrams', 'Sơ đồ chiều sâu'], ['spaces', 'Không gian'], ['filters', 'Bộ lọc 3D'], ['tool', 'Style của tool']];
 
 export async function render(ctx) {
   const tab = ctx.sub || store.get('lib.tab', 'styles');
@@ -24,12 +22,11 @@ export async function render(ctx) {
 
 async function stylesTab(ctx) {
   const items = (await api.styles()).items;
-  const f = store.get('lib.styleFilter', { cat: '', tier: '', fit: '', eng: '', q: '' });
+  const f = store.get('lib.styleFilter', { eng: '', q: '' });
   let sel = store.get('lib.styleSel', items[0] && items[0].id);
   const grid = h('div.stylegrid', { role: 'listbox', 'aria-label': 'Style' });
   const insp = h('div');
-  const match = (s) => (!f.cat || (f.cat === 'tool' ? !s.atlas : s.category === f.cat)) && (!f.tier || String(s.tier) === f.tier)
-    && (!f.fit || (s.brand_fit || 'ok') === f.fit) && (!f.eng || s.engine === f.eng)
+  const match = (s) => (!f.eng || s.engine === f.eng)
     && (!f.q || `${s.id} ${s.name} ${(s.tags || []).join(' ')}`.toLowerCase().includes(f.q.toLowerCase()));
   const sel_ = (k, opts) => h('select.select', { style: { width: 'auto' }, 'aria-label': k, on: { change: (e) => { f[k] = e.target.value; store.set('lib.styleFilter', f); draw(); } } },
     opts.map(([v, l]) => h('option', { value: v, selected: f[k] === v }, l)));
@@ -42,9 +39,7 @@ async function stylesTab(ctx) {
     for (const s of list) {
       const card = h('div.stylecard', { role: 'option', tabindex: 0, 'aria-selected': String(s.id === sel), on: { click: () => pick(s.id), keydown: (e) => e.key === 'Enter' && pick(s.id) } },
         s.frame ? h('img', { src: thumbUrl('qa', s.frame, 200), alt: '', loading: 'lazy' }) : h('div', { style: { aspectRatio: '9/16', background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, h('span.dim', s.engine)),
-        h('div.meta', h('span.ellipsis', { title: s.name }, s.name), h('div.row.wrap', h(`span.chip.eng.${s.engine}`, s.engine),
-          s.atlas ? h('span.chip', `#${String(s.atlas).padStart(2, '0')} t${s.tier}`) : null,
-          s.brand_fit && s.brand_fit !== 'ok' ? St(s.brand_fit, s.brand_fit === 'off-brand' ? 'err' : 'warn') : null)));
+        h('div.meta', h('span.ellipsis', { title: s.name }, s.name), h('div.row.wrap', h(`span.chip.eng.${s.engine}`, s.engine))));
       grid.append(card);
     }
     if (!list.length) grid.append(Empty('Không có style khớp bộ lọc', 'Bỏ bớt bộ lọc ở trên.'));
@@ -59,35 +54,21 @@ async function stylesTab(ctx) {
       const txt = await (await fetch(fileUrl('styles', `${s.id}.json`))).text();
       Modal(`Preset đã chuyển · ${s.id}`, h('pre.prompt', { style: { maxHeight: '60vh' } }, txt), [Btn('Chép JSON', { onClick: async () => { await copyText(txt); toast('Đã chép', { kind: 'ok' }); } })]);
     };
-    const showRaw = async () => {
-      try {
-        const r = await api.atlas(s.atlas);
-        Modal(`Prompt gốc · #${String(s.atlas).padStart(2, '0')} ${r.name}`, h('div.col',
-          h('p.dim', `${r.category} · ${r.tag} · ${(r.prompt_full || '').length.toLocaleString('vi-VN')} ký tự · lấy ${String(r.captured_at || '').slice(0, 10)} · chỉ lưu trên máy này (điều khoản: cá nhân, phi thương mại)`),
-          h('dl.gridform', h('dt', 'Mô tả'), h('dd', r.description), h('dt', 'Shown here'), h('dd', r.shown_here), h('dt', 'Good for'), h('dd', r.good_for)),
-          h('pre.prompt', { style: { maxHeight: '44vh' } }, (r.prompt_full || '').slice(0, 20000) + ((r.prompt_full || '').length > 20000 ? '\n…(còn nữa — Chép để lấy đủ)' : ''))),
-        [Btn('Chép toàn văn', { onClick: async () => { await copyText(r.prompt_full || ''); toast('Đã chép prompt gốc', { kind: 'ok' }); } })]);
-      } catch (e) { toast(e.message, { kind: 'err' }); }
-    };
     insp.append(
       s.frame ? h('div', { style: { background: '#000', display: 'flex', justifyContent: 'center' } }, h('img', { src: thumbUrl('qa', s.frame, 360), alt: `Style frame ${s.name}`, style: { height: '320px' } })) : null,
       h('section.section', h('div.row', h('h2', s.name), h('span.grow'), s.auto === false ? St('chỉ chọn tay', 'warn') : St('vòng tự động', 'ok')),
         h('p.muted', { style: { marginTop: '6px' } }, s.description),
         h('dl.gridform', { style: { marginTop: '8px' } }, h('dt', 'Id'), h('dd.mono', s.id), h('dt', 'Engine'), h('dd', s.engine_label || s.engine),
           s.look3d ? [h('dt', 'Look 3D'), h('dd.mono', s.look3d)] : null,
-          s.atlas ? [h('dt', 'Atlas'), h('dd', `#${String(s.atlas).padStart(2, '0')} · ${s.category_name} · tier ${s.tier} · ${s.brand_fit}`)] : null,
-          s.duplicate_of ? [h('dt', 'Gần với'), h('dd.mono', s.duplicate_of)] : null,
           h('dt', 'Bảng màu'), h('dd', Object.entries(s.palette || {}).map(([k, v]) => h('span', { title: `${k} ${v}`, style: { marginRight: '4px' } }, h('span.swatch', { style: { background: v } })))),
           h('dt', 'Hợp chủ đề'), h('dd.muted', (s.tags || []).join(', ')), h('dt', 'Dùng gần nhất'), h('dd.mono', s.last_used || '—'))),
       h('section.section.row.wrap',
         Btn('Dùng cho video mới', { kind: 'primary', size: 'sm', onClick: () => { store.set('draft.new', { ...(store.get('draft.new') || {}), style: s.id, open: true }); ctx.go('projects'); } }),
-        Btn('Preset đã chuyển', { size: 'sm', ico: 'layers', onClick: showPreset }),
-        s.atlas ? Btn('Prompt gốc', { size: 'sm', ico: 'book', onClick: showRaw }) : null));
+        Btn('Preset đã chuyển', { size: 'sm', ico: 'layers', onClick: showPreset })));
   };
   keys.register('page', '/', () => { q.focus(); return true; }, 'Tìm style');
   draw();
   const toolbar = h('div.row.wrap', { style: { padding: '8px 12px', borderBottom: '1px solid var(--line)' } }, q,
-    sel_('cat', CATS), sel_('tier', [['', 'Mọi tier'], ['1', 'Tier 1'], ['2', 'Tier 2']]), sel_('fit', [['', 'Mọi brand_fit'], ['ok', 'ok'], ['adapted', 'adapted'], ['off-brand', 'off-brand']]),
     sel_('eng', [['', 'Mọi engine'], ['three', '3D three.js'], ['flow', 'Flow'], ['html', '2D html']]), count);
   return Split([h('div', { style: { display: 'flex', flexDirection: 'column' } }, toolbar, h('div', { style: { flex: 1, overflow: 'auto' } }, grid)), insp], { id: 'lib-styles', sizes: [null, 380] });
 }
@@ -148,10 +129,6 @@ async function round10Tab(ctx) {
     const ql = q.trim().toLowerCase();
     const filtered = mets.filter((m) => !ql || `${m.id} ${(m.keywords || []).join(' ')} ${m.mechanism || ''}`.toLowerCase().includes(ql));
     listHost.append(
-      h('section.section',
-        h('h2', `7 Style mới Vòng 10 (${(sc.round10_styles || []).length})`),
-        h('div.row.wrap', { style: { gap: '8px', marginTop: '8px' } }, (sc.round10_styles || []).map((s) =>
-          Btn(`${s.name} (${s.id})`, { size: 'sm', onClick: () => { store.set('draft.new', { ...(store.get('draft.new') || {}), style: s.id, open: true }); ctx.go('projects'); } })))),
       h('section.section',
         h('h2', `Nhân vật 3D (${(c3.species || []).length} loài) & Nhân vật 2D (${(r2.species || []).length} loài)`),
         h('p.muted', { style: { marginTop: '4px' } }, `3D creatures (stage): ${(c3.species || []).join(', ')}`),

@@ -58,8 +58,6 @@ def usage(proj, sb, style=None):
     for a in ledger()["assets"]:
         if a["id"].startswith("style:") and a["source"].split(" ")[0].split("/")[-1].lower() in src.lower():
             out.append((a["id"], f"nguồn style `{style}`"))
-    if st.get("atlas"):
-        out.append(("style:3d-style-atlas", f"style `{style}` chuyển từ 3D Style Atlas"))
     out.append(("sfx:builtin", "SFX tổng hợp"))
     user_sfx = [p for p in glob.glob(os.path.join(ROOT, "assets", "sfx", "*.wav"))]
     if user_sfx:

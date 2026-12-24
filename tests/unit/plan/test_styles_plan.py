@@ -4,8 +4,8 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from engines import adapter, html
-from vidlib import autocaptions, codeshot, fx, spine
+from engines import adapter
+from vidlib import autocaptions, fx
 
 
 def _sample_vo():
@@ -41,25 +41,12 @@ class Round11Tests(unittest.TestCase):
         self.assertTrue(np.array_equal(np.asarray(off.draw(base.copy(), 0.25)), np.asarray(base)))
 
     def test_autocaptions_resolve_priority(self):
-        self.assertEqual(autocaptions.resolve_preset({"captions": "capcut_pill"}, None, "vox-editorial-black"),
+        self.assertEqual(autocaptions.resolve_preset({"captions": "capcut_pill"}, None, "flat-vector-black"),
                          "capcut_pill")
-        self.assertEqual(autocaptions.resolve_preset({"captions": "capcut_pill"}, "capcut_box", "vox-editorial-black"),
+        self.assertEqual(autocaptions.resolve_preset({"captions": "capcut_pill"}, "capcut_box", "flat-vector-black"),
                          "capcut_box")
-        self.assertEqual(autocaptions.resolve_preset({}, None, "vox-editorial-black"), "vox_highlight")
-        self.assertEqual(autocaptions.resolve_preset({}, None, "cartoon-story-black"), "capcut_box")
-        self.assertEqual(autocaptions.resolve_preset({"captions": False}, None, "vox-editorial-black"), "off")
-
-    def test_vox_and_cartoon_story_styles_registered(self):
-        from vidlib import textstyle
-        self.assertTrue(textstyle.style_exists("vox-editorial-black"))
-        self.assertTrue(textstyle.style_exists("cartoon-story-black"))
-        self.assertIn("vox", html.LOOKS)
-        self.assertIn("story", html.LOOKS)
-        self.assertIn("vox", spine.LOOK_MOVES)
-        self.assertIn("story", spine.LOOK_MOVES)
-        for st in ("vox-editorial-black", "cartoon-story-black"):
-            w, cp = codeshot.world(st)
-            self.assertTrue(w.get("colors") and cp)
+        self.assertEqual(autocaptions.resolve_preset({}, None, "flat-vector-black"), "studio_clean")
+        self.assertEqual(autocaptions.resolve_preset({"captions": False}, None, "flat-vector-black"), "off")
 
     def test_stadium_and_diorama_sets_and_dip_transition(self):
         voc = adapter.creature_vocab()

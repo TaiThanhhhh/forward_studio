@@ -24,9 +24,9 @@ BASE = f"http://127.0.0.1:{PORT}"
 IDEA = "What happens if you drop a 1,000°C steel ball into ice water?"
 OUT = os.path.join(ROOT, "qa", "ui", "after")
 CASES = {  # key: (style, nhãn để phân biệt slug, loại)
-    "glass": ("atlas-glass-and-light", "atlas glass test", "hybrid"),
-    "xray": ("atlas-x-ray", "atlas xray test", "three"),
-    "swarm": ("atlas-particle-swarm", "atlas swarm test", "three"),
+    "glass": ("minimal-studio", "minimal test", "three"),
+    "xray": ("cinema3d-night", "cinema test", "three"),
+    "swarm": ("toon3d-lab", "toon test", "three"),
     "flat": ("flat-vector-black", "classic flat test", "html"),
 }
 VO = [("hook", "[excited] Drop a thousand-degree steel ball into ice water."),
