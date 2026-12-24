@@ -217,7 +217,7 @@ def hammer():
         ["Why a Hammer and Feather Fall Together", "Do Heavy Things Really Fall Faster?", "This Feather Kept Up With a Hammer"],
         ["search", "curiosity", "story"],
         "Names the famous experiment people search for, and the video answers why.",
-        "Drop a hammer and feather on the Moon, and they land together. Here on Earth, it doesn't. The difference isn't weight, it's air. Try the book and paper test at home.",
+        "Drop a hammer and feather on the Moon, and they land together. Here on Earth, they don't. The difference isn't weight, it's air. Try the book and paper test at home.",
         "NASA NSSDC, The Apollo 15 Hammer-Feather Drop; NASA Science; Simon Fraser University Physics, Book and Paper Drop.",
         ["hammer and feather", "hammer feather drop moon", "apollo 15 hammer feather", "do heavier objects fall faster", "free fall", "air resistance", "gravity", "everyday physics"],
         "Did you try the book and paper drop? Tell me what happened.",
