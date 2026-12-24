@@ -374,12 +374,26 @@ def run_remake(argv):
     return 0
 
 
+def _confirm_upload(what, yes):
+    """Hỏi trước khi ghi thật lên kênh; `--yes` = chủ kênh đã đồng ý ngay trên dòng lệnh."""
+    if yes:
+        return True
+    try:
+        ok = input(f"Xác nhận {what}? (y/N): ").strip().lower() == "y"
+    except EOFError:
+        ok = False
+    if not ok:
+        print("✖ Đã huỷ — xem trước bằng --dry-run, đăng thật thêm --yes.")
+    return ok
+
+
 def run_upload_yt(argv):
     """python studio.py upload-yt --auth                         đăng nhập 1 lần + in tên kênh (kiểm đúng kênh)
     python studio.py upload-yt <slug> [--schedule "DD/MM HH:MM"] [--privacy private|unlisted|public] [--title-idx 1-3]
-                                      [--no-srt] [--comment] [--force] [--no-playlist] [--cover] [--dry-run]
-    python studio.py upload-yt --week projects/WEEK_….md --time 07:00 [--tz +07:00] [--skip a,b] [--dry-run]
-    python studio.py upload-yt --comments [--dry-run]              đăng bình luận ghim cho video vừa công khai
+                                      [--no-srt] [--force] [--no-playlist] [--no-cover] [--dry-run] [--yes]
+    python studio.py upload-yt --week projects/WEEK_….md --time 07:00 [--tz +07:00] [--skip a,b] [--dry-run] [--yes]
+    python studio.py upload-yt <slug> --cover-only [--dry-run]     chỉ đặt bìa 9:16 cho video đã tải lên
+    python studio.py upload-yt --seed-comment [--dry-run] [--yes]  đăng bình luận mồi cho video vừa công khai
     — đăng YouTube Shorts kèm SEO + phụ đề + playlist series; hẹn giờ để YouTube tự đăng."""
     from vidlib import ytupload  # noqa: PLC0415
     ap = argparse.ArgumentParser(prog="studio.py upload-yt", description="Đăng / hẹn giờ video YouTube Shorts")
@@ -401,8 +415,9 @@ def run_upload_yt(argv):
     ap.add_argument("--comment", action="store_true", help="(cũ, dùng --seed-comment) đăng bình luận mồi")
     ap.add_argument("--force", action="store_true", help="đăng lại dù out/youtube_upload.json đã có")
     ap.add_argument("--no-playlist", action="store_true", help="không thêm vào playlist của series")
-    ap.add_argument("--cover", action="store_true",
-                    help="đặt bìa 9:16 riêng — CHỈ khi kênh đã vào YPP (chưa vào: YouTube làm mất bìa dọc của Shorts)")
+    ap.add_argument("--no-cover", action="store_true", help="không đặt bìa 9:16 (mặc định: đặt khi YouTube xử lý xong)")
+    ap.add_argument("--cover-only", action="store_true", help="chỉ đặt bìa 9:16 cho video đã tải lên")
+    ap.add_argument("--yes", action="store_true", help="bỏ qua bước hỏi xác nhận")
     ap.add_argument("--dry-run", action="store_true", help="xem trước payload SEO & lịch, không gọi API")
     ap.add_argument("--client-secret", help="file OAuth client_secret.json (mặc định config/yt_client_secret.json)")
     a = ap.parse_args(argv)
@@ -416,7 +431,7 @@ def run_upload_yt(argv):
         print("⚠ Cờ --comment / --comments đã gộp thành --seed-comment (sẽ bỏ sau một vòng).")
     seed_comment = bool(a.seed_comment or a.comment or a.comments)
     if a.comments or (a.seed_comment and not a.target and not a.week):
-        res = ytupload.post_due_comments(client_secret=a.client_secret, dry_run=a.dry_run)
+        res = ytupload.post_due_comments(client_secret=a.client_secret, dry_run=a.dry_run, yes=a.yes)
         n = sum(1 for _, s in res if s == "đã đăng")
         print(f"✔ Đã đăng {n} bình luận · {sum(1 for _, s in res if s == 'chờ')} video còn chờ công khai.")
         return 0
@@ -424,8 +439,11 @@ def run_upload_yt(argv):
         if not a.time:
             print("✖ --week cần --time (giờ đăng mỗi ngày, vd 07:00).")
             return 2
-        res = ytupload.schedule_week(a.week, a.time, tz, skip={s.strip() for s in a.skip.split(",") if s.strip()},
-                                     dry_run=a.dry_run, title_idx=a.title_idx - 1, client_secret=a.client_secret)
+        skip = {s.strip() for s in a.skip.split(",") if s.strip()}
+        if not a.dry_run and not _confirm_upload(f"hẹn giờ cả lịch {a.week} lúc {a.time}", a.yes):
+            return 1
+        res = ytupload.schedule_week(a.week, a.time, tz, skip=skip, set_cover=not a.no_cover, dry_run=a.dry_run,
+                                     title_idx=a.title_idx - 1, client_secret=a.client_secret)
         n = sum(1 for _, r in res if not r.get("skipped"))
         print(f"✔ {'(thử) ' if a.dry_run else ''}hẹn giờ {n}/{len(res)} video.")
         return 0
@@ -435,6 +453,13 @@ def run_upload_yt(argv):
     proj, _, new = pipeline.project_for(a.target)
     if new:
         print(f"✖ Không có dự án '{a.target}'.")
+        return 1
+    if a.cover_only:
+        if not a.dry_run and not _confirm_upload(f"đặt bìa cho {a.target}", a.yes):
+            return 1
+        ytupload.put_covers([proj], dry_run=a.dry_run, force=a.force, client_secret=a.client_secret)
+        return 0
+    if not a.dry_run and not _confirm_upload(f"tải {a.target} lên YouTube", a.yes):
         return 1
     ytupload.upload(
         proj,
@@ -446,7 +471,7 @@ def run_upload_yt(argv):
         client_secret=a.client_secret,
         publish_at=ytupload.parse_when(a.schedule, tz) if a.schedule else None,
         playlist=not a.no_playlist,
-        set_cover=a.cover,
+        set_cover=not a.no_cover,
         force=a.force,
     )
     return 0

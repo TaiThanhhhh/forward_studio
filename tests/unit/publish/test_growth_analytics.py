@@ -167,12 +167,19 @@ class YouTubeSchedule(unittest.TestCase):
                 return None, self.resp
 
         class Fake:
+            thumbs = {"shortsAspectRatio": {"url": "u"}}
+
             def videos(self):
                 return self
 
             def insert(self, **kw):
                 calls["videos"].append(kw)
                 return Req({"id": "vid1"})
+
+            def list(self, **kw):
+                if kw["part"] == "processingDetails":
+                    return Req({"items": [{"id": "vid1", "processingDetails": {"processingStatus": "succeeded"}}]})
+                return Req({"items": [{"id": "vid1", "snippet": {"thumbnails": self.thumbs}}]})
 
             def playlists(self):
                 outer = self
@@ -197,7 +204,9 @@ class YouTubeSchedule(unittest.TestCase):
                 class T:
                     def set(self, **kw):
                         calls["thumbs"].append(kw)
-                        raise RuntimeError("Shorts custom thumbnails need YPP")
+                        if not calls["items"][-1:] or calls.get("deny"):
+                            raise RuntimeError("thumbnail rejected")
+                        return Req({})
                 return T()
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -217,8 +226,10 @@ class YouTubeSchedule(unittest.TestCase):
                 self.assertEqual((st["privacyStatus"], st["publishAt"]), ("private", "2099-12-01T00:00:00Z"))
                 self.assertEqual(res["playlist"], "pl1")
                 self.assertEqual(calls["pl_insert"][0]["body"]["snippet"]["title"], "Body Myths: What Really Happens")
-                self.assertFalse(res["cover_set"])
-                self.assertTrue(any("YPP" in w or "Partner" in w for w in res["warnings"]))
+                self.assertTrue(res["cover_set"])                      # có ảnh dọc sau khi đặt
+                calls["deny"] = True
+                bad = dict(ytupload.put_covers([tmp], service=Fake(), force=True, log=lambda *_: None))
+                self.assertIn("thumbnail rejected", next(iter(bad.values())))      # lỗi bìa không ném ra ngoài
                 with self.assertRaises(StudioError):                    # đã đăng → không đăng lại
                     ytupload.upload(tmp, service=Fake(), log=lambda *_: None)
 
@@ -226,6 +237,7 @@ class YouTubeSchedule(unittest.TestCase):
 class DueComments(unittest.TestCase):
     def test_posts_only_for_public_videos_and_marks_done(self):
         import json
+        from datetime import datetime, timedelta, timezone
         from vidlib import ytupload
         posted = []
 
@@ -246,25 +258,31 @@ class DueComments(unittest.TestCase):
 
             def commentThreads(self):
                 class C:
+                    def list(self, **kw):
+                        return Req({"items": []})
+
                     def insert(self, **kw):
                         posted.append(kw["body"]["snippet"])
                         return Req({"id": "c1"})
                 return C()
 
         with tempfile.TemporaryDirectory() as tmp:
-            for slug, vid in (("a", "pub1"), ("b", "prv1")):
+            now = datetime.now(timezone.utc)
+            for slug, vid, at in (("a", "pub1", now - timedelta(hours=2)), ("b", "prv1", now + timedelta(days=1)),
+                                  ("old", "pub1", now - timedelta(days=20))):
                 os.makedirs(os.path.join(tmp, slug, "out"))
                 with open(os.path.join(tmp, slug, "storyboard.json"), "w", encoding="utf-8") as fh:
                     json.dump({"title": slug, "shots": [], "publish": {"youtube_shorts": {
                         "titles": [f"Title {slug}"], "pinned_comment": f"Question {slug}?"}}}, fh)
                 with open(os.path.join(tmp, slug, "out", "youtube_upload.json"), "w", encoding="utf-8") as fh:
-                    json.dump({"video_id": vid}, fh)
-            with mock.patch("vidlib.common.PROJECTS", tmp), mock.patch.object(ytupload, "_authorize", return_value=Fake()):
-                res = dict(ytupload.post_due_comments(log=lambda *_: None))
+                    json.dump({"video_id": vid, "publish_at": at.isoformat()}, fh)
+            with mock.patch("vidlib.common.PROJECTS", tmp), mock.patch.object(ytupload, "PROJECTS", tmp), \
+                    mock.patch.object(ytupload, "_authorize", return_value=Fake()):
+                res = dict(ytupload.post_due_comments(yes=True, log=lambda *_: None))
                 self.assertEqual(res, {"a": "đã đăng", "b": "chờ"})
                 self.assertEqual(posted[0]["videoId"], "pub1")
                 self.assertEqual(posted[0]["topLevelComment"]["snippet"]["textOriginal"], "Question a?")
-                again = dict(ytupload.post_due_comments(log=lambda *_: None))     # đã đăng → không đăng lại
+                again = dict(ytupload.post_due_comments(yes=True, log=lambda *_: None))     # đã đăng → không đăng lại
                 self.assertEqual(again, {"b": "chờ"})
 
 

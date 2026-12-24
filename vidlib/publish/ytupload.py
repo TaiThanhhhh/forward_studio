@@ -17,6 +17,7 @@ import glob
 import json
 import os
 import re
+import time
 
 from .. import qareport, storyboard
 from ..common import CONFIG_DIR, PROJECTS, StudioError, env, load_json, save_json
@@ -248,15 +249,14 @@ def upload(
     log=print,
     publish_at=None,
     playlist=True,
-    set_cover=False,
+    set_cover=True,
     force=False,
 ):
     """Tải video dự án lên YouTube Shorts kèm metadata SEO + captions.srt.
     Vòng 24: `publish_at` (datetime có múi giờ) = hẹn giờ (private + status.publishAt, YouTube tự đăng đúng giờ);
     đã có out/youtube_upload.json → từ chối đăng lại (trừ `force`); video có `series` → thêm vào playlist của series
-    (tự tạo nếu chưa có); `set_cover` (MẶC ĐỊNH TẮT) → đặt out/cover-9x16.jpg làm bìa: chỉ dùng khi kênh đã vào YPP.
-    Kênh chưa vào YPP: API vẫn nhận ảnh nhưng YouTube cất thành bìa NGANG 16:9 và bỏ ảnh bìa dọc tự động của Shorts
-    (`snippet.thumbnails.shortsAspectRatio`) → chỗ hiện Shorts không còn ảnh (đã gặp 30/11/2026)."""
+    (tự tạo nếu chưa có); `set_cover` (mặc định BẬT) → chờ YouTube xử lý xong rồi đặt out/cover-9x16.jpg làm bìa
+    (xem `put_covers`)."""
     sb = storyboard.load(proj)
     vid = find_video(proj, sb)
     srt = find_srt(proj) if upload_srt else None
@@ -300,8 +300,14 @@ def upload(
         for line in sn["description"].splitlines():
             log(f"      {line}")
         if payload["pinned_comment"]:
-            flag = "SẼ ĐĂNG" if post_comment else "tắt (thêm --comment để đăng tự động)"
+            flag = "SẼ ĐĂNG" if post_comment and publish_at is None else "đăng sau khi video công khai: --seed-comment"
             log(f"  · Comment ({flag}): {payload['pinned_comment']}")
+        for err in validate_seed_comment(payload["pinned_comment"], exclude_proj=proj):
+            log(f"  ⚠ Comment: {err}")
+        if set_cover:
+            log(f"  · Bìa     : {cover_file(proj) or 'THIẾU out/cover-9x16.jpg'}")
+        log("  · Quota   : 1 lượt videos.insert + "
+            f"{quota_units(srt=bool(srt), series=bool(series), cover=set_cover and bool(cover_file(proj)))} đơn vị")
         return {
             "dry_run": True,
             "video": vid,
@@ -359,23 +365,10 @@ def upload(
             warnings.append(msg)
             log(f"  ⚠ {msg}")
 
-    cover_set = False
-    cover = os.path.join(proj, "out", "cover-9x16.jpg")
-    if set_cover and os.path.isfile(cover):
-        try:
-            yt.thumbnails().set(videoId=video_id, media_body=_media_upload(cover, "image/jpeg")).execute()
-            cover_set = True
-            log("  ✔ Đã đặt bìa 9:16")
-        except Exception as ex:  # noqa: BLE001 — bìa riêng cho Shorts chỉ mở cho kênh trong YPP (07/2026)
-            msg = ("Chưa đặt được bìa riêng (Shorts: chỉ kênh đã vào YouTube Partner Program) — trên app YouTube chọn "
-                   f"khung hình giống bìa. Chi tiết: {str(ex)[:120]}")
-            warnings.append(msg)
-            log(f"  ⚠ {msg}")
-
-    comment_posted = False
+    comment_posted, comment_id = False, None
     if post_comment and payload["pinned_comment"] and publish_at is None:
         try:
-            yt.commentThreads().insert(
+            r = yt.commentThreads().insert(
                 part="snippet",
                 body={
                     "snippet": {
@@ -385,6 +378,7 @@ def upload(
                 },
             ).execute()
             comment_posted = True
+            comment_id = (r or {}).get("id") or "posted"
             log("  ✔ Đã đăng Seed Comment (vào YouTube Studio để bấm Pin).")
         except Exception as ex:  # noqa: BLE001
             msg = f"Không đăng được comment (video private có thể chưa mở bình luận): {ex}"
@@ -398,19 +392,23 @@ def upload(
         "privacy": privacy,
         "publish_at": body["status"].get("publishAt"),
         "playlist": in_playlist,
-        "cover_set": cover_set,
+        "cover_set": False,
         "title": sn["title"],
         "video_file": os.path.relpath(vid, proj).replace("\\", "/"),
         "captions_uploaded": captions_uploaded,
         "comment_posted": comment_posted,
+        "comment_id": comment_id,
         "warnings": warnings,
         "uploaded_at": datetime.now(timezone.utc).isoformat(),
     }
     save_json(os.path.join(proj, "out", "youtube_upload.json"), result)
     log(f"✔ Tải lên thành công! ID: {video_id}")
+    if set_cover:
+        put_covers([proj], service=yt, log=log)
+        result = uploaded(proj) or result
     if publish_at is not None:
         log(f"  · Hẹn đăng {publish_at.strftime('%d/%m %H:%M')} — YouTube tự chuyển Public đúng giờ. "
-            f"Bình luận ghim đăng tay sau khi video lên: {payload['pinned_comment'] or '—'}")
+            "Khi video đã lên: `studio.py upload-yt --seed-comment` đăng bình luận mồi.")
     else:
         log(f"  · Mở YouTube Studio để duyệt & bật Public/Lên lịch: {result['studio_url']}")
     return result
@@ -428,6 +426,95 @@ def uploaded(proj):
     except (OSError, ValueError):
         return None
     return d if d.get("video_id") else None
+
+
+QUOTA = {"captions": 400, "playlist": 50, "thumbnail": 50}      # đơn vị/lệnh; videos.insert tính lượt riêng
+
+
+def quota_units(srt=True, series=True, cover=True):
+    """Đơn vị quota ước tính cho một video, ngoài lượt videos.insert."""
+    return QUOTA["captions"] * bool(srt) + QUOTA["playlist"] * bool(series) + (QUOTA["thumbnail"] + 2) * bool(cover)
+
+
+def cover_file(proj):
+    """Bìa 9:16 của dự án (out/cover-9x16.jpg) hoặc None."""
+    p = os.path.join(proj, "out", "cover-9x16.jpg")
+    return p if os.path.isfile(p) else None
+
+
+def _wait_processed(yt, ids, timeout=1200, poll=20, log=print):
+    """Chờ YouTube xử lý xong từng video → tập id đã sẵn sàng nhận bìa. Đặt bìa sớm hơn: Shorts không nhận bìa dọc."""
+    ready, t0 = set(), time.monotonic()
+    while True:
+        left = [i for i in ids if i not in ready]
+        items = yt.videos().list(part="processingDetails", id=",".join(left)).execute().get("items") or []
+        ready |= {v["id"] for v in items if (v.get("processingDetails") or {}).get("processingStatus") == "succeeded"}
+        if len(ready) == len(ids) or time.monotonic() - t0 > timeout:
+            return ready
+        log(f"  · Chờ YouTube xử lý video: {len(ready)}/{len(ids)} xong…")
+        time.sleep(poll)
+
+
+def _has_vertical_cover(yt, video_id, tries=6, wait=5):
+    """Bìa đã thành ảnh dọc của Shorts chưa (`snippet.thumbnails.shortsAspectRatio`)."""
+    for k in range(tries):
+        items = yt.videos().list(part="snippet", id=video_id).execute().get("items") or []
+        if items and ((items[0].get("snippet") or {}).get("thumbnails") or {}).get("shortsAspectRatio"):
+            return True
+        if k + 1 < tries:
+            time.sleep(wait)
+    return False
+
+
+def put_covers(projs, service=None, dry_run=False, force=False, client_secret=None, log=print):
+    """Đặt bìa 9:16 cho các video tool đã tải lên. API nhận bìa Shorts từ 03/11/2026 nhưng chỉ sau khi video xử lý xong.
+    Kiểm lại ảnh dọc sau MỖI video; video nào không ra ảnh dọc thì dừng, không đụng các video còn lại.
+    Trả [(slug, trạng thái)]."""
+    todo, out = [], []
+    for proj in projs:
+        slug, rec = os.path.basename(os.path.abspath(proj)), uploaded(proj)
+        why = ("chưa tải lên YouTube" if not rec else "thiếu out/cover-9x16.jpg" if not cover_file(proj)
+               else "đã có bìa" if rec.get("cover_set") and not force else None)
+        if why:
+            log(f"· {slug}: {why}")
+            out.append((slug, why))
+        else:
+            todo.append((slug, proj, rec))
+    if not todo:
+        return out
+    log(f"▶ Đặt bìa 9:16 cho {len(todo)} video · quota dự kiến ~{len(todo) * (QUOTA['thumbnail'] + 2)} đơn vị")
+    if dry_run:
+        for slug, proj, _rec in todo:
+            log(f"  · {slug}: SẼ đặt {cover_file(proj)}")
+        return out + [(slug, "thử") for slug, _, _ in todo]
+    yt = service or _authorize(client_secret=client_secret, log=log)
+    stop = None
+    try:
+        ready = _wait_processed(yt, [r["video_id"] for _, _, r in todo], log=log)
+    except Exception as ex:  # noqa: BLE001 — video đã lên rồi, lỗi bìa không được làm hỏng cả lượt đăng
+        ready, stop = set(), f"không hỏi được trạng thái xử lý: {str(ex)[:120]}"
+    for slug, proj, rec in todo:
+        state = stop
+        if not state and rec["video_id"] not in ready:
+            state = "YouTube chưa xử lý xong — chạy lại: upload-yt <slug> --cover-only"
+        if not state:
+            try:
+                yt.thumbnails().set(videoId=rec["video_id"],
+                                    media_body=_media_upload(cover_file(proj), "image/jpeg")).execute()
+                if _has_vertical_cover(yt, rec["video_id"]):
+                    rec["cover_set"], state = True, "đã đặt bìa"
+                else:
+                    state = "đã gửi bìa nhưng chưa thấy ảnh dọc — kiểm trong YouTube Studio"
+                    stop = "bỏ qua vì video trước không ra ảnh dọc"
+            except Exception as ex:  # noqa: BLE001
+                state = f"chưa đặt được bìa: {str(ex)[:160]}"
+        ok = state == "đã đặt bìa"
+        if not ok:
+            rec.setdefault("warnings", []).append(state)
+        save_json(os.path.join(proj, "out", "youtube_upload.json"), rec)
+        log(f"  {'✔' if ok else '⚠'} {slug}: {state}")
+        out.append((slug, state))
+    return out
 
 
 def rfc3339(dt):
@@ -503,7 +590,6 @@ def add_to_playlist(yt, video_id, title, log=print):
             "snippet": {"title": title, "defaultLanguage": "en"}, "status": {"privacyStatus": "public"}}).execute()
         pid = r["id"]
         log(f"  ✔ Đã tạo playlist “{title}”")
-    import time  # noqa: PLC0415
     body = {"snippet": {"playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
     for k in range(4):                                     # playlist vừa tạo đôi khi trả 409/5xx tạm thời
         try:
@@ -518,46 +604,39 @@ def add_to_playlist(yt, video_id, title, log=print):
     return pid
 
 
-def post_due_comments(client_secret=None, dry_run=False, log=print):
-    """Đăng bình luận mồi (`pinned_comment` — đúng câu trong post.md) cho mọi video tool đã đăng mà nay đã CÔNG KHAI và
-    chưa có bình luận. API YouTube không có lệnh ghim → tool nhắc ghim tay (app: bình luận → ⋮ → Ghim). Video còn hẹn
-    giờ thì để lần chạy sau. Trả [(slug, trạng thái)]."""
+def post_due_comments(client_secret=None, dry_run=False, yes=False, max_age_days=3, log=print):
+    """Đăng bình luận mồi cho video tool đã đăng, công khai trong `max_age_days` ngày gần nhất và chưa có bình luận.
+    Video cũ hơn được bỏ qua để không dội bình luận hàng loạt lên cả kênh. Mỗi video đi qua đúng `comment_video`
+    (kiểm câu chữ, chống trùng). API YouTube không có lệnh ghim → ghim tay. Trả [(slug, trạng thái)]."""
     from ..common import PROJECTS  # noqa: PLC0415
-    pend = []
+    now = datetime.now(timezone.utc)
+    due, out = [], []
     for p in sorted(glob.glob(os.path.join(PROJECTS, "*", "out", "youtube_upload.json"))):
-        d = uploaded(os.path.dirname(os.path.dirname(p)))
-        if d and not d.get("comment_posted"):
-            pend.append((os.path.dirname(os.path.dirname(p)), d))
-    if not pend:
-        log("· Không còn video nào chờ bình luận.")
-        return []
-    yt = _authorize(client_secret=client_secret, log=log)
-    st = {}
-    ids = [d["video_id"] for _, d in pend]
-    for k in range(0, len(ids), 50):
-        for v in yt.videos().list(part="status", id=",".join(ids[k:k + 50])).execute().get("items") or []:
-            st[v["id"]] = v["status"].get("privacyStatus")
-    out = []
-    for proj, d in pend:
+        proj = os.path.dirname(os.path.dirname(p))
+        d = uploaded(proj)
+        if not d or d.get("comment_posted") or d.get("comment_id"):
+            continue
+        raw = d.get("publish_at") or d.get("uploaded_at")
+        when = datetime.fromisoformat(raw.replace("Z", "+00:00")) if raw else None
         slug = os.path.basename(proj)
-        if st.get(d["video_id"]) != "public":
-            log(f"· {slug}: chưa công khai ({(d.get('publish_at') or '')[:10] or st.get(d['video_id'])}) — để lần sau")
+        if when is None or now - when > timedelta(days=max_age_days):
+            continue
+        if when > now:
             out.append((slug, "chờ"))
+            log(f"· {slug}: đăng lúc {raw[:16]} UTC — để lần sau")
             continue
-        text = build_payload(storyboard.load(proj))["pinned_comment"]
-        if not text:
-            out.append((slug, "không có câu bình luận"))
-            continue
-        if dry_run:
-            log(f"· {slug}: SẼ đăng “{text}”")
-            out.append((slug, "thử"))
-            continue
-        r = yt.commentThreads().insert(part="snippet", body={"snippet": {
-            "videoId": d["video_id"], "topLevelComment": {"snippet": {"textOriginal": text}}}}).execute()
-        d.update({"comment_posted": True, "comment_id": r.get("id"), "comment_text": text})
-        save_json(os.path.join(proj, "out", "youtube_upload.json"), d)
-        log(f"✔ {slug}: đã đăng bình luận “{text}” — GHIM TAY: app YouTube → video → bình luận → ⋮ → Ghim")
-        out.append((slug, "đã đăng"))
+        due.append((slug, proj))
+    if not due:
+        log("· Không có video nào vừa công khai đang chờ bình luận.")
+        return out
+    yt = _authorize(client_secret=client_secret, log=log)
+    for slug, proj in due:
+        try:
+            r = comment_video(proj, dry_run=dry_run, yes=yes, service=yt, log=log)
+            out.append((slug, "thử" if r.get("dry_run") else "đã đăng"))
+        except StudioError as ex:
+            log(f"⚠ {slug}: {ex}")
+            out.append((slug, "bỏ qua"))
     return out
 
 
@@ -574,8 +653,10 @@ def whoami(client_secret=None, log=print):
             "videos": (c.get("statistics") or {}).get("videoCount")}
 
 
-def schedule_week(path, at="07:00", tz=None, skip=(), dry_run=False, title_idx=0, client_secret=None, log=print):
-    """Đăng + hẹn giờ cả lịch tuần: bỏ dòng đã qua giờ (+ 20 phút đệm), dự án đã đăng, `skip`. Trả [(slug, kết quả)]."""
+def schedule_week(path, at="07:00", tz=None, skip=(), dry_run=False, title_idx=0, client_secret=None, set_cover=True,
+                  log=print):
+    """Đăng + hẹn giờ cả lịch tuần, tải hết rồi mới đặt bìa một lượt (video đầu có thời gian xử lý).
+    Bỏ dòng đã qua giờ (+ 20 phút đệm), dự án đã đăng, `skip`. Trả [(slug, kết quả)]."""
     from ..common import PROJECTS  # noqa: PLC0415
     tz = tz or parse_tz("+07:00")
     rows = parse_week(path, at, tz)
@@ -597,8 +678,10 @@ def schedule_week(path, at="07:00", tz=None, skip=(), dry_run=False, title_idx=0
         if not dry_run and yt is None:
             yt = _authorize(client_secret=client_secret, log=log)
         res = upload(proj, title_idx=title_idx, publish_at=when, dry_run=dry_run, service=yt,
-                     client_secret=client_secret, log=lambda m: log("  " + m))
+                     client_secret=client_secret, set_cover=dry_run and set_cover, log=lambda m: log("  " + m))
         out.append((slug, res))
+    if set_cover and yt is not None:
+        put_covers([os.path.join(PROJECTS, s) for s, r in out if not r.get("skipped")], service=yt, log=log)
     return out
 
 
@@ -764,8 +847,8 @@ def comment_video(
     vid = rec.get("video_id")
     if not vid:
         raise StudioError("Dự án chưa có out/youtube_upload.json (video_id).")
-    if rec.get("comment_id"):
-        raise StudioError(f"Video {vid} đã đăng bình luận mồi ({rec['comment_id']}) — mỗi video chỉ 1 bình luận.")
+    if rec.get("comment_id") or rec.get("comment_posted"):
+        raise StudioError(f"Video {vid} đã đăng bình luận mồi ({rec.get('comment_id')}) — mỗi video chỉ 1 bình luận.")
 
     sb = load_json(os.path.join(proj, "storyboard.json"), {})
     text = (((sb.get("publish") or {}).get("youtube_shorts") or {}).get("pinned_comment") or "").strip()
@@ -800,7 +883,7 @@ def comment_video(
 
     res = yt.commentThreads().insert(part="snippet", body=body).execute()
     cid = res.get("id") or "posted"
-    rec["comment_id"] = cid
+    rec["comment_posted"], rec["comment_id"] = True, cid
     rec["comment_posted_at"] = datetime.now(timezone.utc).isoformat()
     save_json(rec_path, rec)
     log(f"✔ Đã đăng bình luận {cid}. Ghim thủ công trong Studio: {studio_url}")
