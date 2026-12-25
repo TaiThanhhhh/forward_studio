@@ -459,7 +459,7 @@ def _minimal_job_fields(world):
     if (look.get("kind") if isinstance(look, dict) else look) != "minimal_studio":
         return {}
     cfg = _load_config_json("minimal_studio.json")
-    out = {"minimal": {k: cfg[k] for k in ("halo", "floor", "floor_themes", "traffic") if k in cfg}}
+    out = {"minimal": {k: cfg[k] for k in ("halo", "floor", "floor_themes", "traffic", "cinema") if k in cfg}}
     return {**out, **({"label_zone": cfg["label_zone"]} if cfg.get("label_zone") else {})}
 
 

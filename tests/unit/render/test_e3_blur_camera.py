@@ -257,7 +257,7 @@ class TestShutterBlurWiring(unittest.TestCase):
         self.assertIn("f - 0.25 + (0.5 * (k + 0.5)) / n", m)        # góc trập 180°: khung con đều trong [f−¼, f+¼]
         self.assertIn("BLUR.n = 3; BLUR.degraded = true", m)        # vượt trần → 6 → 3
         self.assertIn("window.renderStats", m)
-        self.assertTrue(re.search(r"if \(!st\.blur\) \{ window\.outCanvas = baseOut; return renderOnce\(f, st\); \}", m))
+        self.assertTrue(re.search(r"if \(n < 2 && !wipe\) \{ window\.outCanvas = baseOut; return renderOnce\(f, CINE \? S\.frame\(f\) : st\); \}", m))
 
     def test_worker_stats_merge(self):
         st = coderender.merge_render_stats([

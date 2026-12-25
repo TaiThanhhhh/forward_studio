@@ -19,6 +19,12 @@ def scene_of(take, sid, order):
     return cuts[k]["scene"], order[a:b]
 
 
+def _wipe(take, sid):
+    """Chiều vật che lướt (1 = từ phải sang trái, -1 = ngược lại) của lần cắt vào cảnh `sid`; 0 = cắt thẳng."""
+    c = next((c for c in take.get("cuts") or [] if c.get("shot") == sid and c.get("via") == "wipe"), None)
+    return int(c.get("dir", 1)) if c else 0
+
+
 def in_scene(take, sid, order):
     """Bản cú máy của riêng nơi chứa cảnh `sid`: phông (`scenes.<tên>` ghi đè cấu hình chung), vật và chặng máy của nơi đó.
     Vật không khai `in` thì có mặt ở mọi nơi."""
@@ -30,6 +36,11 @@ def in_scene(take, sid, order):
     out.update((take.get("scenes") or {}).get(name) or {})
     out["props"] = [{k: v for k, v in p.items() if k != "in"} for p in take.get("props") or [] if here(p)]
     out["flight"] = [k for k in take.get("flight") or [] if k.get("shot") in run]
+    if sid == run[0] and (d := _wipe(take, sid)):          # D-043: cắt giấu — nửa sau của vật lướt qua ống kính
+        out["wipe_in"] = d
+    after = order.index(run[-1]) + 1
+    if sid == run[-1] and after < len(order) and (d := _wipe(take, order[after])):
+        out["wipe_out"] = d
     return out
 
 

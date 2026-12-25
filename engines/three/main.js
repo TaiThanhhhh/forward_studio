@@ -3,6 +3,7 @@
 // style (styles/*.json → world), palette lấy từ style. Cảnh (engines/three/scenes/*.js) là hàm thuần theo frame.
 // Hợp đồng với vidlib/coderender.py: ?job=<url job.json> → window.ready, window.renderFrame(f), window.meta.
 import { chipBoxes, screenColor } from './dataviz.js';
+import { drawWipe, subframes, wipeAt } from './cinematography.js';
 import { tightNDC } from './minimal_studio.js';
 import * as THREE from '../../vendor/three/three.module.js';
 import * as MO from '../../lib/motion/motion.js';
@@ -1013,29 +1014,30 @@ if (FF_STABLE.on && !FRAME_LOCK && typeof window.subjectBoxes === 'function') {
 }
 window.capSafe = CAP_SAFE;   // chẩn đoán: coderender.meta() ghi vào meta.json (k, lift) để soát phụ đề né vật
 window.renderStats = null;
+const SHOT = JOB.params || {}, CINE = !ANIMATIC && Array.isArray(SHOT.flight) && SHOT.cinema !== false && JOB.minimal && JOB.minimal.cinema;      // D-043
 window.renderFrame = (f) => {
-  const st = S.frame(f) || {};
-  if (!st.blur) { window.outCanvas = baseOut; return renderOnce(f, st); }
-  const t0 = performance.now();
-  const speed = window.screenSpeed(f);
+  const st = S.frame(f) || {}, wipe = CINE && wipeAt(f, Number(JOB.frames) || 1, SHOT, CINE.wipe);
+  const t0 = performance.now(), speed = st.blur || CINE ? window.screenSpeed(f) : 0, n = CINE ? subframes(speed * H, CINE.shutter) : st.blur ? BLUR.n : 1;
+  if (n < 2 && !wipe) { window.outCanvas = baseOut; return renderOnce(f, CINE ? S.frame(f) : st); }
   if (!blurCanvas) {
     blurCanvas = document.createElement('canvas'); blurCanvas.width = W; blurCanvas.height = H;
     blurCtx = blurCanvas.getContext('2d');
   }
-  const n = BLUR.n;
   blurCtx.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {
-    renderOnce(f - 0.25 + (0.5 * (k + 0.5)) / n);
+    renderOnce(n < 2 ? f : f - 0.25 + (0.5 * (k + 0.5)) / n);
     blurCtx.globalAlpha = 1 / (k + 1);                          // trung bình chạy: acc = acc·k/(k+1) + mới/(k+1)
     blurCtx.drawImage(baseOut, 0, 0, W, H);
   }
   blurCtx.globalAlpha = 1;
+  if (wipe) drawWipe(blurCtx, W, H, wipe, CINE.wipe);
   window.outCanvas = blurCanvas;
+  if (n < 2) return;
   const dt = (performance.now() - t0) / 1000;
   BLUR.frames += 1; BLUR.sub += n; BLUR.sec += dt;
   if (BLUR.frames === 1) BLUR.warm = dt;                         // frame đầu gồm biên dịch shader → không tính vào trần
   const avg = BLUR.frames > 1 ? (BLUR.sec - BLUR.warm) / (BLUR.frames - 1) : 0;
-  if (!BLUR.degraded && BLUR.frames >= 4 && avg > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
+  if (!CINE && !BLUR.degraded && BLUR.frames >= 4 && avg > BLUR.frameBudget * 1.5 && BLUR.n > 3) {
     BLUR.n = 3; BLUR.degraded = true;                           // vượt trần thời gian → hạ khung con 6 → 3
   }
   window.renderStats = { ...(window.renderStats || {}), motion_blur_frames: BLUR.frames, motion_blur_subframes: BLUR.n,

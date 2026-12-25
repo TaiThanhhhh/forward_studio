@@ -127,6 +127,7 @@ import * as HYBRID from '../hybrid.js';
 import * as CR from '../creatures.js';
 import * as MODELS from '../models.js';
 import * as CM from '../camera_moves.js';
+import { operator } from '../cinematography.js';
 import { flightAt } from '../flight_camera.js';
 import { makeRecipeProp } from '../recipe.js';
 import { makeBodyProp } from '../anatomy.js';
@@ -778,6 +779,7 @@ export function build(ctx, params) {
   };
   let haloF = OFF;
   const FLIGHT = Array.isArray(P.flight) && P.flight.length ? P.flight.map((k) => ({ ...k, f: realF(k), fov: fovOfKey(k, 34) })).sort((a, b) => a.f - b.f) : null;
+  const CINEMA = (P.cinema !== false && ctx.job && ctx.job.minimal && ctx.job.minimal.cinema) || {};
   const flightLook = (k, F) => {                             // vật có anchorAt (vd. một xe trong vòng) → bám đúng chiếc đó
     const it = k.of ? byIdItem[k.of] : null, o = k.look_offset || [0, 0, 0];
     if (k.of && !it) throw new Error(`stage: flight tham chiếu prop '${k.of}' không có`);
@@ -798,7 +800,7 @@ export function build(ctx, params) {
     return now && { ...now, before: subjectOf(next ? a : b, F) };
   };
   const camAt = (F) => {
-    if (FLIGHT) return MO.camFromKeys([flightAt(FLIGHT, F, flightLook)], F, { creep: 0, kicks });
+    if (FLIGHT) return MO.camFromKeys([operator(flightAt(FLIGHT, F, flightLook), F, NT, FPS, CINEMA.operator)], F, { creep: 0, kicks });
     if (!storyCam) return MO.camFromKeys(keys, F, { creep: 0.0015, kicks });
     let i = keys.findIndex((k) => k.f > F); if (i === -1) i = keys.length;
     const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)];
