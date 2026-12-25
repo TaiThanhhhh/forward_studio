@@ -88,7 +88,7 @@ def shift_key(key, m, s):
     return {**key, "dist": round(dist, 3), name: [round(v + d * u, 4) for v, u in zip(base, up)]}
 
 
-def boxes(sb, segs, sids):
+def boxes(sb, segs, sids, words=None):
     """{shot: subject_boxes} — dựng cảnh không phông rồi hỏi engine."""
     from engines import adapter  # noqa: PLC0415
     from vidlib.render import coderender, codeshot  # noqa: PLC0415
@@ -96,7 +96,7 @@ def boxes(sb, segs, sids):
     shots = {s["id"]: s for s in sb["shots"]}
 
     def one(sid):
-        p = {**codeshot.take_shot(sb, shots[sid], segs)["code"]["params"], "story_film": True}
+        p = {**codeshot.take_shot(sb, shots[sid], segs, locked=words)["code"]["params"], "story_film": True}
         p.pop("env", None)
         work = os.path.join("qa", "_fit", f"{sb['slug'][:24]}_{sid}")  # máy chủ của engine chỉ đọc file trong repo
         spec = adapter.ShotSpec(
@@ -116,6 +116,7 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     from vidlib import storyboard  # noqa: PLC0415
+    from vidlib.plan import wordsync  # noqa: PLC0415
     from vidlib.plan.takes import scene_of  # noqa: PLC0415
     from vidlib.render import hud  # noqa: PLC0415
 
@@ -123,6 +124,7 @@ def main(argv=None):
     path = os.path.join(proj, "storyboard.json")
     raw = load_json(path, None)
     tl = {s["sid"]: s for s in (load_json(os.path.join(proj, "work", "timeline.json"), {}) or {}).get("segments") or []}
+    words = wordsync.locked_marks(os.path.join(proj, "work"))
     zoom = [1.0] * len(raw["takes"]["T1"]["flight"])  # tổng đã lùi
     got, stale = {}, None  # chỉ đo lại cảnh thuộc nơi có mốc máy vừa đổi
     for it in range(a.rounds + 1):
@@ -133,7 +135,7 @@ def main(argv=None):
             segs[s["id"]] = {"start_f": f, "n": n}
             f += n
         sids = list(segs)
-        got.update(boxes(sb, segs, [s for s in sids if stale is None or s in stale]))
+        got.update(boxes(sb, segs, [s for s in sids if stale is None or s in stale], words))
         title = {}
         for sid in sids:
             text = hud.resolve_chapter_step(sb, sb["story_hud"], sid)["text"] or ""
@@ -155,6 +157,7 @@ def main(argv=None):
                     if u:
                         print(f"    {sid} {name}: u {min(u):.2f}–{max(u):.2f} ({len(u)}/{len(got[sid])} khung)")
             break
+        wordsync.place_take_words(raw["takes"], raw["shots"], segs, locked=words)  # mốc máy ghi theo từ → có `u` để căn
         flight = raw["takes"]["T1"]["flight"]
         out = []
         for i, k in enumerate(flight[:-1]):

@@ -36,6 +36,9 @@ def resolve_chapter_step(sb, hud, shot_id):
     ans_shot = str(((sb or {}).get("question_arc") or {}).get("answer_shot") or "").strip()
     ans_idx = idx_map.get(ans_shot, -1) if ans_shot else -1
     is_answer = bool(ans_idx != -1 and cur_idx >= ans_idx)
+    here = (sb or {}).get("shots") or []
+    if any(isinstance(s, dict) and s.get("id") == shot_id and s.get("story_hud") is False for s in here):
+        active_text = ""  # cảnh cận tắt tiêu đề: không vẽ nên cũng không tính là đè hình
     return {
         "text": active_text.upper(),
         "changed": changed_here,

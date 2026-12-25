@@ -143,6 +143,7 @@ import { buildLightRig } from '../lightrigs.js';
 import { isDataviz, makeSpotlight } from '../dataviz.js';
 import { buildMinimalStudio } from '../minimal_studio.js';
 import { buildEnv } from '../env/index.js';
+import { motes } from '../props/soul.js';
 import { buildInsideBackdrop, estimatePropSizeM, isInsideShotSpec } from './stage/inside.js';
 import { buildActors } from './stage/actors.js';
 import { buildSet } from './stage/set.js';
@@ -371,6 +372,7 @@ export function build(ctx, params) {
   // PHẦN M1: look tối giản → sàn tan dần + quầng sau lưng vật chính, thay cho mọi bối cảnh
   // D-041: `env` = phông cảnh thật quanh sa bàn (bảo tàng, phòng tập, công viên…) → thay sàn tan và quầng
   const ENV = P.env ? buildEnv(ctx, P, { dur: NT / FPS, base: BASE }) : null;
+  const MOTES = ENV && ENV.motes ? motes(ctx, ENV.motes) : null;                 // D-048: bụi/phấn hoa trong nắng
   const STUDIO = ctx.look3d && ctx.look3d.studio && !ENV ? buildMinimalStudio(ctx, P, BASE) : null;
   const SPOT = makeSpotlight(ctx, P, items, fOf);
 
@@ -918,6 +920,7 @@ export function build(ctx, params) {
         lightRig = LIGHT_RIG.update(cam, tPos, f / Math.max(1, N - 1), tRad);
       }
       if (ENV) { ENV.tick(F / FPS, cam, F); lightRig = ENV.light(lightRig, F / FPS); }
+      if (MOTES) MOTES(F / FPS, cam.look);
       let flash = 0;
       for (const k of flashes) { const d = f - k.f; if (d >= 0 && d < k.n) flash = 0.9; else if (d >= k.n && d < k.n + 3) flash = Math.max(flash, 0.6 * (1 - (d - k.n + 1) / 4)); }
       let dof = P.dof ? { ...P.dof } : ENV && ENV.cfg.dof ? { focus: Math.hypot(...cam.pos.map((v, i) => v - cam.look[i])), ...ENV.cfg.dof } : { focus: camDist, cinf: 0 };
@@ -1001,7 +1004,7 @@ export function build(ctx, params) {
       if (P.story_film && !ENV && dof && dof.cinf > 0) dof = { ...dof, cinf: Math.min(dof.cinf, Number(P.dof_cinf_max ?? 2.2)), near: Math.min(dof.near ?? 1, 1) };
       const sx = twinSeam(F);
       const twin = sx === null ? null : { x: sx, a: objsOf(P.twin.a), b: objsOf(P.twin.b), line: P.twin.line };
-      return { cam, actors, flash, dof, twin, lightRig, ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),
+      return { cam, actors, flash, dof, twin, lightRig, ...(ENV && ENV.sun ? ENV.sun : {}), ...(CAM_BLUR && F >= CAM_BLUR[0] && F <= CAM_BLUR[1] ? { blur: true } : {}),
         bgColor: brightBgColor, fogColor: brightFogColor, dayLight: brightDayLight,
         shadowAt: P.shadow_at ? [P.shadow_at[0], P.shadow_at[1] + BASE, P.shadow_at[2]] : cam.look,
         shadowExt: P.shadow_ext ?? Math.max(3, camDist) };

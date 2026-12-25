@@ -15,16 +15,16 @@ export function limb(ctx, r0, r1, L, mat, parent, mid = 1.04, at = 0.35) {
 }
 export const ball = (ctx, r, mat, parent, x = 0, y = 0, z = 0, sc = [1, 1, 1]) => { const m = ctx.add(new ctx.THREE.SphereGeometry(r, 36, 26), mat, x, y, z, parent); m.scale.set(...sc); return m; };
 
-const std = (ctx, color, o = {}) => new ctx.THREE.MeshStandardMaterial({ color: ctx.C(color), roughness: 0.86, metalness: 0, envMapIntensity: 0.45, ...o });
-const KIT = new WeakMap();
+const std = (ctx, color, o = {}) => new ctx.THREE.MeshStandardMaterial({ color: color.isColor ? color : ctx.C(color), roughness: 0.86, metalness: 0, envMapIntensity: 0.45, ...o });
+const KIT = new WeakMap(), look = (ctx, k, d) => (ctx.soul && ctx.soul[k]) || d;      // D-048: màu áo quần, tóc của nhân vật chính theo từng video
 /** Quần áo tập trung tính (không logo): áo, quần, giày, tóc — một bộ chất liệu cho mỗi cảnh. */
 function outfit(ctx) {
   if (KIT.has(ctx)) return KIT.get(ctx);
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');          // vải dệt: hạt nhỏ, lặp dày
   g.fillStyle = '#808080'; g.fillRect(0, 0, 64, 64); for (let y = 0; y < 64; y += 4) for (let x = 0; x < 64; x += 4) { g.fillStyle = (x + y) / 4 % 2 ? '#8f8f8f' : '#6f6f6f'; g.fillRect(x, y, 4, 4); }
   const weave = new ctx.THREE.CanvasTexture(c); weave.wrapS = weave.wrapT = ctx.THREE.RepeatWrapping; weave.repeat.set(26, 18);
-  const K = { shirt: std(ctx, '#4c5568', { bumpMap: weave, bumpScale: 0.5 }), hem: std(ctx, '#3a4252'), shorts: std(ctx, '#23262d', { bumpMap: weave, bumpScale: 0.5 }), sock: std(ctx, '#c9c5ba'),
-    shoe: std(ctx, '#33383f', { roughness: 0.6 }), sole: std(ctx, '#d8d4c9', { roughness: 0.7 }), hair: std(ctx, '#2b2724', { roughness: 0.78 }), lace: std(ctx, '#bdb9ae') };
+  const K = { shirt: std(ctx, look(ctx, 'shirt', '#4c5568'), { bumpMap: weave, bumpScale: 0.5 }), hem: std(ctx, ctx.soul ? new ctx.THREE.Color(ctx.C(ctx.soul.shirt)).multiplyScalar(0.62) : '#3a4252'), shorts: std(ctx, look(ctx, 'shorts', '#23262d'), { bumpMap: weave, bumpScale: 0.5 }), sock: std(ctx, '#c9c5ba'),
+    shoe: std(ctx, look(ctx, 'shoe', '#33383f'), { roughness: 0.6 }), sole: std(ctx, '#d8d4c9', { roughness: 0.7 }), hair: std(ctx, look(ctx, 'hair', '#2b2724'), { roughness: 0.78 }), lace: std(ctx, '#bdb9ae') };
   KIT.set(ctx, K); return K;
 }
 export const hoop = (ctx, r, t, mat, parent, y, sx = 1, sz = 1) => { const m = ctx.add(new ctx.THREE.TorusGeometry(r, t, 10, 56), mat, 0, y, 0, parent); m.rotation.x = Math.PI / 2; m.scale.set(sx, sz, 1); return m; };
@@ -34,6 +34,7 @@ function sculptHead(ctx, head, bodyM, hairM) {
   const { THREE } = ctx, V2 = THREE.Vector2, G = (d, w) => Math.exp(-(d / w) * (d / w)), step = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
   const prof = new THREE.SplineCurve([[0.002, 0.036], [0.044, 0.046], [0.068, 0.085], [0.086, 0.145], [0.091, 0.195], [0.078, 0.25], [0.045, 0.283], [0.002, 0.294]].map((q) => new V2(...q))).getPoints(110);
   prof.forEach((q) => { q.x = Math.max(0.0005, q.x); });
+  if (ctx.soul) prof.forEach((q) => { q.x *= 1 + 0.13 * step((q.y - 0.045) / 0.06); });       // mặt tròn, má đầy hơn
   const make = (fn, mat) => {
     const geo = new THREE.LatheGeometry(prof, 144), P = geo.attributes.position, N = geo.attributes.normal;
     for (let i = 0; i < P.count; i++) { const v = [P.getX(i), P.getY(i), P.getZ(i) * 1.14], n = [N.getX(i), N.getY(i), N.getZ(i)]; fn(v, n); P.setXYZ(i, ...v); }
@@ -49,10 +50,10 @@ function sculptHead(ctx, head, bodyM, hairM) {
       - 0.0085 * G(ax - 0.033, 0.017) * G(y - 0.168, 0.0125) + 0.006 * G(x, 0.024) * G(y - 0.07, 0.014) - 0.0035 * G(x, 0.03) * G(y - 0.092, 0.009) + 0.0025 * G(x, 0.02) * G(y - 0.108, 0.008));
   }, bodyM);
   make((v, n) => {
-    const line = 0.232 - 0.118 * step((0.075 - v[2]) / 0.13) + 0.012 * G(Math.abs(v[0]) - 0.06, 0.02), k = step((v[1] - line) / 0.012), o = -0.012 + 0.0205 * k;
+    const line = 0.232 - 0.118 * step((0.075 - v[2]) / 0.13) + 0.012 * G(Math.abs(v[0]) - 0.06, 0.02), k = step((v[1] - line) / 0.012), o = -0.012 + 0.0205 * k + (ctx.soul ? k * (0.005 * step((v[1] - 0.2) / 0.06) + 0.0022 * Math.sin(Math.atan2(v[0], v[2]) * 26 + v[1] * 90) + 0.0016 * Math.sin(v[0] * 210 + v[2] * 150)) : 0);
     for (let q = 0; q < 3; q++) v[q] += n[q] * o;
   }, hairM);
-  for (const s of [-1, 1]) ball(ctx, 0.021, bodyM, head, s * 0.0885, 0.155, -0.004, [0.42, 1.3, 0.82]);
+  for (const s of [-1, 1]) ball(ctx, 0.021, bodyM, head, s * (ctx.soul ? 0.0995 : 0.0885), 0.155, -0.004, [0.42, 1.3, 0.82]);
 }
 
 export function studioTrunk(ctx, { root, torso, head, bodyM }) {
@@ -62,7 +63,7 @@ export function studioTrunk(ctx, { root, torso, head, bodyM }) {
   lathe(ctx, [[0.128, -0.02], [0.141, -0.025], [0.136, 0.06], [0.131, 0.16], [0.145, 0.27], [0.152, 0.34], [0.127, 0.415], [0.082, 0.45], [0.058, 0.462]], K.shirt, torso, S);
   hoop(ctx, 0.1405, 0.0045, K.hem, torso, -0.023, S.sx, S.sz);                                                                                                       // gấu áo
   hoop(ctx, 0.061, 0.0075, K.hem, torso, 0.461, S.sx, S.sz * 1.18);                                                                                               // cổ áo
-  lathe(ctx, [[0.07, 0.43], [0.052, 0.47], [0.046, 0.51], [0.045, 0.57]], bodyM, torso, { sx: 1.05, sz: 0.98, seg: 40 });
+  lathe(ctx, ctx.soul ? [[0.082, 0.412], [0.06, 0.442], [0.05, 0.47], [0.049, 0.545]] : [[0.07, 0.43], [0.052, 0.47], [0.046, 0.51], [0.045, 0.57]], bodyM, torso, { sx: 1.05, sz: 0.98, seg: 40 });
   for (const s of [-1, 1]) ball(ctx, 0.072, K.shirt, torso, s * 0.135, 0.378, 0, [1.14, 0.78, 0.9]);
   sculptHead(ctx, head, bodyM, K.hair);
 }

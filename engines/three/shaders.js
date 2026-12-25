@@ -49,7 +49,7 @@ void main(){
   gl_FragColor = vec4(mix(b.rgb * vLit + sp + uEmissive, uFogCol, vFog), b.a);
 }`;
 
-export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, lodB; uniform vec3 inkCol, rimCol; uniform float aoK, aoR, tanV; varying vec2 vUv;
+export const INK_FS = `uniform sampler2D col, nd; uniform vec4 soulK; uniform vec3 sunUV, rayCol, shTint, hiTint; uniform vec2 res, grainRes; uniform float px, sat, vig, temp, flash, rimPx, creaseK, tm, expo, bloom, bloomTh, grain, seed, grainQ, seamX, lodB; uniform vec3 inkCol, rimCol; uniform float aoK, aoR, tanV; varying vec2 vUv;
   vec3 aces(vec3 x){ x *= expo; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
   vec3 glowAt(vec2 uv){ vec3 b = vec3(0.); float w = 0.;
     for (int i=3;i<7;i++){ float l = float(i); vec3 s = textureLod(col, uv, l + lodB).rgb; float k = 1./(l-1.5);
@@ -90,6 +90,14 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
     vec3 c = texture2D(col, vUv).rgb;
     if (aoK > 0.) c *= aoAt(vUv);
     if (bloom > 0.) c += glowAt(vUv)*bloom*2.5;
+    if (soulK.x > 0. && sunUV.z > 0.) {                // D-048: tia nắng — chỗ sáng ở xa toả về phía máy, vật gần che thì có bóng
+      vec2 p = vUv, d = (sunUV.xy - vUv)/30.; float w = 1.; vec3 s = vec3(0.); p += d*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
+      for (int i=0;i<30;i++){ p += d; w *= .955; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) continue; float z = texture2D(nd, p).a; if (z > 0. && z < 7.) continue;
+        s += min(max(texture2D(col, p).rgb - vec3(.88), 0.), vec3(1.4))*w; }
+      c += s/30.*soulK.x*sunUV.z*rayCol; }
+    if (soulK.y > 0. && sunUV.z > 0.) {                // hơi sáng quanh nguồn nắng: xa mờ nhiều, gần mờ ít
+      vec2 q = (vUv - sunUV.xy)*vec2(res.x/res.y, 1.); float z = texture2D(nd, vUv).a, far = z <= 0. ? 1. : smoothstep(1.5, 16., z);
+      c += rayCol*soulK.y*sunUV.z*exp(-dot(q,q)*2.6)*mix(.1, 1., far); }
     if (tm > .5) c = aces(c);
     float e = px > .05 ? edgeAt(vUv, px) : 0.;
     float depthNow = texture2D(nd, vUv).a;
@@ -99,6 +107,8 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec2 res, grainRes; un
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
     if (abs(temp) > .001) c *= vec3(1. + temp * .14, 1., 1. - temp * .14);
+    if (soulK.z > 0.) { c = clamp(c, 0., 1.); c = mix(c, c*c*(3.-2.*c), soulK.z); }                                        // đường cong phim: tối sâu, sáng mềm
+    if (soulK.w > 0.) { float t = smoothstep(.08, .72, dot(c, vec3(.299,.587,.114))); c = mix(c, c*mix(shTint, hiTint, t), soulK.w); }   // tối ngả lạnh, sáng ngả ấm
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), max(flash, 0.));
     if (seamX >= 0.) { float dx = abs(vUv.x - seamX) * res.x; c = mix(c, vec3(.93,.95,1.), clamp(1.6 - dx, 0., 1.) * .95); c += vec3(.35,.4,.55) * exp(-dx * .18) * .25; }

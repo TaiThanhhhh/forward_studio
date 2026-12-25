@@ -1,0 +1,29 @@
+{
+  "_doc": "D-048 — tiếng hiện trường (vidlib/audio/ambience.py), chỉ chạy khi takes.<id>.soul bật. places.<env.kind>.bed = lớp nền: dB so với nhau; step = tiếng bước chân ở nơi đó. gaits.<type sa bàn>: stride = quãng hai bước (m, khớp WALK.S / JOG.S trong motion_laws.js), gain dB, breath = dB tiếng thở (bỏ = không thở).",
+  "fade": 0.12,
+  "hit_over_bed": 9,
+  "places": {
+    "default": { "bed": { "room": -4 }, "step": "step_road" },
+    "street_rain": { "bed": { "rain": 0, "cars": -14 }, "step": "step_wet" },
+    "street_snow": { "bed": { "wind": -1, "cars": -12, "murmur": -16 }, "step": "step_snow" },
+    "park": { "bed": { "wind": -10, "leaves": -12, "birds": -6 }, "step": "step_road" },
+    "trail": { "bed": { "wind": -9, "leaves": -9, "birds": -6 }, "step": "step_road" },
+    "golf": { "bed": { "wind": -8, "leaves": -12, "birds": -6, "murmur": -18 }, "step": "step_track" },
+    "riverside": { "bed": { "cars": -8, "water": -9, "wind": -10 }, "step": "step_road" },
+    "stadium": { "bed": { "roar": -2, "murmur": -9 }, "step": "step_track" },
+    "gym": { "bed": { "room": -6, "murmur": -9, "clanks": -10, "hum": -20 }, "step": "step_belt" },
+    "atrium": { "bed": { "room": -6, "murmur": -10, "hum": -20 }, "step": "step_road" },
+    "tunnel": { "bed": { "fan": -2, "hum": -20 }, "step": "step_road" },
+    "sportlab": { "bed": { "room": -6, "hum": -15 }, "step": "step_belt" },
+    "rain_rig": { "bed": { "rain": -1, "room": -9 }, "step": "step_wet" },
+    "lift_car": { "bed": { "room": -5, "hum": -13 }, "step": "step_road" },
+    "lift_shaft": { "bed": { "fan": 0, "wind": -3 }, "step": "step_road" },
+    "body": { "bed": { "room": -7, "hum": -18 }, "step": "step_belt" },
+    "circuit": { "bed": { "hum": -10, "room": -8 }, "step": "step_road" }
+  },
+  "gaits": {
+    "rain_lane": { "stride": 1.32, "gain": -11, "run": { "stride": 1.7, "gain": -7, "breath": -14 } },
+    "snow_phone": { "stride": 1.32, "gain": -7 },
+    "belt_runner": { "stride": 1.7, "gain": -8, "breath": -13 }
+  }
+}

@@ -14,8 +14,8 @@ export function loopPath(THREE, pts, tension = 0.5) {
 }
 
 /** Khung xương dùng chung (không vẽ): đặt tư thế lên đây rồi chép ma trận sang từng người. */
-function skeleton(THREE) {
-  const N = (par, x = 0, y = 0, z = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); if (par) par.add(o); return o; }, g = N(null), root = N(g, 0, 0.88, 0), torso = N(root, 0, 0.06, 0), head = N(torso, 0, 0.5, 0);
+function skeleton(THREE, neck = 0.5) {
+  const N = (par, x = 0, y = 0, z = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); if (par) par.add(o); return o; }, g = N(null), root = N(g, 0, 0.88, 0), torso = N(root, 0, 0.06, 0), head = N(torso, 0, neck, 0);
   const arm = (side) => { const sh = N(torso, side * 0.185, 0.375, 0), el = N(sh, 0, -0.26, 0); return { sh, el, side }; }, leg = (side) => { const hip = N(root, side * 0.085, -0.04, 0), knee = N(hip, 0, -0.4, 0), foot = N(knee, 0, -0.39, 0.04); return { hip, knee, foot, side }; };
   return { g, root, torso, head, armL: arm(-1), armR: arm(1), legL: leg(-1), legR: leg(1) };
 }
@@ -27,7 +27,7 @@ const plant = (J, { z = [0.04, 0.04], w = 0.085 } = {}) => [J.legL, J.legR].forE
 });
 const ARMS = {                                   // [vai x, vai y (+ = xoay vào trong), vai z (+ = dang ra), khuỷu]
   down: [0.04, 0, 0.09, -0.16], cross: [-0.52, 0.95, 0.06, -1.62], hips: [0.42, 1.15, 0.62, -1.42], phone: [-0.62, 0.42, 0.06, -1.62], photo: [-1.12, 0.52, 0.1, -1.12], chin: [-0.72, 0.5, 0.02, -2.05],
-  point: [-1.4, 0.1, 0.1, -0.12], clip: [-0.4, 0.75, 0.05, -1.4], behind: [0.52, -0.5, 0.04, -0.62], up: [-2.75, 0, 0.3, -0.35], pocket: [0.12, 0.2, 0.2, -0.52], rail: [-0.62, 0.1, 0.12, -0.5], cup: [-0.3, 0.55, 0.05, -1.72], front: [-0.72, 0.12, 0.1, -0.32], bar: [-1.32, 0, 0.55, -2.1],
+  point: [-1.4, 0.1, 0.1, -0.12], clip: [-0.4, 0.75, 0.05, -1.4], behind: [0.52, -0.5, 0.04, -0.62], up: [-2.75, 0, 0.3, -0.35], pocket: [0.12, 0.2, 0.2, -0.52], rail: [-0.62, 0.1, 0.12, -0.5], cup: [-0.3, 0.55, 0.05, -1.72], front: [-0.72, 0.12, 0.1, -0.32], bar: [-1.32, 0, 0.55, -2.1], umbrella: [-0.3, 0.12, 0.05, -1.72],
 };
 const arm = (A, name, k = 1) => { const a = ARMS[name] || ARMS.down, d = ARMS.down, m = (i) => mix(d[i], a[i], k); A.sh.rotation.set(m(0), -A.side * m(1), A.side * m(2)); A.el.rotation.set(m(3), 0, 0); };
 
@@ -80,6 +80,7 @@ const real = (M) => {
 };
 
 const HOLD = (E) => ({                             // đồ cầm trên tay phải (gốc = khuỷu); hai tay = 'bar'
+  umbrella: () => { const u = [0, -0.435, 0.9], at = (k) => [0, -0.31 + u[1] * k, 0.02 + u[2] * k], dome = new E.THREE.SphereGeometry(0.62, 16, 6, 0, TAU, 0, Math.PI * 0.38), P = at(0.36); return E.merge([[E.beam(at(-0.08), at(0.98), 0.009, 8), '#2b2e34'], [E.at(dome, P[0], P[1], P[2], 2.02), '#ffffff'], [E.at(E.cyl(0.012, 0.004, 0.1, 8), ...at(1.0), 2.02), '#2b2e34']]); },
   phone: () => E.merge([[E.at(E.box(0.012, 0.15, 0.075), 0, -0.36, 0.045), '#14161a'], [E.at(E.box(0.002, 0.135, 0.066), -0.008, -0.36, 0.045), '#c8d4ff']]),
   clip: () => E.merge([[E.at(E.box(0.012, 0.3, 0.22), 0.03, -0.32, 0.1), '#8a6a45'], [E.at(E.box(0.004, 0.27, 0.19), 0.02, -0.32, 0.1), '#e8e4d8']]),
   cup: () => E.merge([[E.at(E.cyl(0.034, 0.042, 0.11, 16), 0, -0.3, 0.06, Math.PI / 2), '#e9e4d6'], [E.at(E.cyl(0.04, 0.043, 0.04, 16), 0, -0.3, 0.05, Math.PI / 2), '#8a5a34']]),
@@ -91,12 +92,12 @@ const HOLD = (E) => ({                             // đồ cầm trên tay ph�
 
 /** people = [{at:[x,z], y, face, s, act, path, lap, v, arms, hold, shirt, pants, hair, style:'short'|'long'|'cap'|'bun', skirt, coat, pack, skin}] ; o.dur = số giây của cả cú máy (vòng đi khép kín đúng một số nguyên vòng để video lặp không giật). */
 export function crowd(E, people, { dur = 30, ground = null, shadow = {}, par = E.root } = {}) {
-  const { THREE, lathe, ball, at, merge, C, cfg } = E, clips = cfg.mocap && E.ctx.job.mocap, DO = clips ? { ...ACTS, ...real(clips) } : ACTS, J = skeleton(THREE), n = people.length, W = cfg.wardrobe || {}, limb = (r0, r1, L, m = 1.05) => lathe([[0.002, -L - r1], [r1 * 0.8, -L - r1 * 0.55], [r1, -L], [(r0 * 0.6 + r1 * 0.4) * m, -L * 0.45], [r0, 0], [r0 * 0.75, r0 * 0.62], [0.002, r0]], 14);
+  const { THREE, lathe, ball, at, merge, C, cfg } = E, clips = cfg.mocap && E.ctx.job.mocap, DO = clips ? { ...ACTS, ...real(clips) } : ACTS, soul = E.ctx.soul, J = skeleton(THREE, soul ? 0.468 : 0.5), _ = soul && J.head.scale.setScalar(1.1), n = people.length, W = cfg.wardrobe || {}, limb = (r0, r1, L, m = 1.05) => lathe([[0.002, -L - r1], [r1 * 0.8, -L - r1 * 0.55], [r1, -L], [(r0 * 0.6 + r1 * 0.4) * m, -L * 0.45], [r0, 0], [r0 * 0.75, r0 * 0.62], [0.002, r0]], 14);
   const pick = (list, i, k) => list[Math.floor(E.hsh(i, k) * list.length) % list.length], w = '#ffffff', hairCap = (s = 1) => at(new THREE.SphereGeometry(0.1, 22, 12, 0, TAU, 0, Math.PI * 0.56), 0, 0.19, -0.012, -0.34, 0, 0, [0.99 * s, 1.16 * s, 1.18 * s]);
   const P = {
     pelvis: [lathe([[0.01, -0.12], [0.085, -0.104], [0.137, -0.05], [0.136, 0.015], [0.12, 0.055], [0.01, 0.09]], 22, 1.16, 0.8), 'root', 'pants'],
     torso: [merge([[lathe([[0.02, -0.03], [0.142, -0.025], [0.138, 0.06], [0.134, 0.16], [0.147, 0.27], [0.154, 0.34], [0.127, 0.415], [0.075, 0.455], [0.02, 0.47]], 24, 1.16, 0.79), w], [at(ball(0.07, 14), -0.14, 0.378, 0, 0, 0, 0, [1.1, 0.8, 0.9]), w], [at(ball(0.07, 14), 0.14, 0.378, 0, 0, 0, 0, [1.1, 0.8, 0.9]), w]]), 'torso', 'shirt'],
-    head: [merge([[at(lathe([[0.002, 0.036], [0.044, 0.046], [0.068, 0.085], [0.086, 0.145], [0.091, 0.195], [0.078, 0.25], [0.045, 0.283], [0.002, 0.294]], 26), 0, 0, 0, 0, 0, 0, [1, 1, 1.14]), w], [at(ball(0.013, 10), 0, 0.15, 0.1, 0.3, 0, 0, [0.9, 1.9, 1.1]), w], [at(lathe([[0.055, -0.05], [0.047, 0.0], [0.045, 0.07]], 16), 0, 0, 0), w]]), 'head', 'skin'],
+    head: [merge([[at(lathe([[0.002, 0.036], [0.044, 0.046], [0.068, 0.085], [0.086, 0.145], [0.091, 0.195], [0.078, 0.25], [0.045, 0.283], [0.002, 0.294]], 26), 0, 0, 0, 0, 0, 0, [1, 1, 1.14]), w], [at(ball(0.013, 10), 0, 0.15, 0.1, 0.3, 0, 0, [0.9, 1.9, 1.1]), w], [at(lathe([[0.055, -0.05], [0.047, 0.0], [0.045, 0.07]], 16), 0, 0, 0), w], ...(soul ? [-1, 1].flatMap((s) => [[at(ball(0.0125, 10), s * 0.034, 0.168, 0.089, 0, 0, 0, [1, 0.78, 0.6]), '#2a201c'], [at(ball(0.012, 8), s * 0.035, 0.193, 0.09, 0, 0, s * -0.12, [1.5, 0.3, 0.5]), '#4a3a30'], [at(ball(0.02, 10), s * 0.0885, 0.155, -0.004, 0, 0, 0, [0.45, 1.3, 0.8]), w]]).concat([[at(ball(0.011, 8), 0, 0.093, 0.0835, 0, 0, 0, [1.9, 0.26, 0.5]), '#8a5a50']]) : [])]), 'head', 'skin'],
     hairS: [hairCap(1.03), 'head', 'hair'], hairL: [merge([[hairCap(1.05), w], [at(ball(0.1, 16), 0, 0.105, -0.052, 0.1, 0, 0, [0.98, 1.55, 0.62]), w]]), 'head', 'hair'], hairB: [merge([[hairCap(1.03), w], [at(ball(0.045, 12), 0, 0.27, -0.09), w]]), 'head', 'hair'],
     cap: [merge([[at(new THREE.SphereGeometry(0.104, 20, 10, 0, TAU, 0, Math.PI * 0.46), 0, 0.2, 0, -0.08, 0, 0, [1, 1.05, 1.16]), w], [at(E.cyl(0.075, 0.075, 0.01, 20), 0, 0.212, 0.115, 0.12, 0, 0, [1, 1, 0.9]), w]]), 'head', 'hat'],
     upper: [limb(0.058, 0.046, 0.25), 'arm', 'sleeve'], fore: [merge([[limb(0.041, 0.028, 0.22), w]]), 'fore', 'cuff'], hand: [at(ball(0.036, 12), 0, -0.29, 0.004, 0, 0, 0, [0.62, 1.55, 1]), 'fore', 'skin'],
@@ -105,7 +106,7 @@ export function crowd(E, people, { dur = 30, ground = null, shadow = {}, par = E
     pack: [merge([[at(E.box(0.27, 0.36, 0.13), 0, 0.21, -0.18), w], [at(E.box(0.19, 0.14, 0.035), 0, 0.14, -0.255), '#b9b4a8']]), 'torso', 'pack'],
   };
   const PAIR = { arm: ['armL', 'armR', 'sh'], fore: ['armL', 'armR', 'el'], thigh: ['legL', 'legR', 'hip'], shin: ['legL', 'legR', 'knee'], foot: ['legL', 'legR', 'foot'] };
-  const cols = people.map((q, i) => { const shirt = q.shirt || pick(W.shirt, i, 11), pants = q.pants || pick(W.pants, i, 12), skin = q.skin || W.skin, style = q.style || pick(['short', 'short', 'long', 'bun', 'cap'], i, 14); q.style = style; q.bare = q.bare ?? false;
+  const cols = people.map((q, i) => { const shirt = q.shirt || pick(W.shirt, i, 11), pants = q.pants || pick(W.pants, i, 12), skin = q.skin || (soul ? pick(soul.crowd_skin, i, 19) : W.skin), style = q.style || pick(['short', 'short', 'long', 'bun', 'cap'], i, 14); q.style = style; q.bare = q.bare ?? false;
     return { shirt, pants, skin, hair: q.hair || pick(W.hair, i, 13), hat: q.hat || pick(W.hat, i, 15), sleeve: shirt, cuff: q.tee ? skin : shirt, leg: q.shorts ? skin : pants, shoe: q.shoe || pick(W.shoe, i, 16), skirt: q.skirtColor || pick(W.pants, i, 17), coat: shirt, pack: pick(W.hat, i, 18) }; });
   const show = { hairS: (q) => q.style === 'short', hairL: (q) => q.style === 'long', hairB: (q) => q.style === 'bun', cap: (q) => q.style === 'cap', skirt: (q) => q.skirt, coat: (q) => q.coat, pack: (q) => q.pack };
   const meshes = Object.entries(P).map(([k, [geo, node, role]]) => {
@@ -138,9 +139,9 @@ export function crowd(E, people, { dur = 30, ground = null, shadow = {}, par = E
 }
 
 /** Khán đài đông người: thân + đầu, mỗi người nhấp nhô theo nhịp riêng; `wave` = làn sóng nhảy (vẫn theo trọng lực). */
-export function stands(E, seats, { shirts, skin = '#e6e1d6', excite = 0.35 } = {}) {
+export function stands(E, seats, { shirts, skin = null, excite = 0.35 } = {}) {
   const { THREE, lathe, at, merge, ball, C } = E, w = '#ffffff', body = merge([[lathe([[0.02, 0], [0.17, 0.02], [0.19, 0.2], [0.2, 0.42], [0.12, 0.54], [0.05, 0.58]], 10, 1.1, 0.75), w]]), head = merge([[at(ball(0.1, 10), 0, 0.72, 0, 0, 0, 0, [0.95, 1.2, 1.05]), w]]), hair = at(new THREE.SphereGeometry(0.106, 10, 6, 0, TAU, 0, Math.PI * 0.55), 0, 0.745, -0.012, -0.3, 0, 0, [1, 1.15, 1.1]), armG = merge([[at(E.cyl(0.035, 0.03, 0.52, 6), 0, 0.26, 0), w]]);
-  const list = seats.map((q) => ({ at: [q.x, q.y, q.z], rot: [0, q.a, 0] })), A = E.many(body, list.map((q, i) => ({ ...q, tint: C(shirts[Math.floor(E.hsh(i, 2) * shirts.length)]) }))), B = E.many(head, list.map((q) => ({ ...q, tint: C(skin) }))), H = E.many(hair, list.map((q, i) => ({ ...q, tint: C(['#2b2724', '#4a3626', '#6b4a2c', '#23262d', '#8a7a64'][Math.floor(E.hsh(i, 4) * 5)]) })), { mat: new THREE.MeshStandardMaterial({ roughness: 0.85 }) });
+  const list = seats.map((q) => ({ at: [q.x, q.y, q.z], rot: [0, q.a, 0] })), A = E.many(body, list.map((q, i) => ({ ...q, tint: C(shirts[Math.floor(E.hsh(i, 2) * shirts.length)]) }))), B = E.many(head, list.map((q, i) => ({ ...q, tint: C(skin || (E.ctx.soul ? E.ctx.soul.crowd_skin[Math.floor(E.hsh(i, 9) * E.ctx.soul.crowd_skin.length)] : '#e6e1d6')) }))), H = E.many(hair, list.map((q, i) => ({ ...q, tint: C(['#2b2724', '#4a3626', '#6b4a2c', '#23262d', '#8a7a64'][Math.floor(E.hsh(i, 4) * 5)]) })), { mat: new THREE.MeshStandardMaterial({ roughness: 0.85 }) });
   const up = seats.map((_, i) => i).filter((i) => E.hsh(i, 6) < excite), R = E.many(armG, up.flatMap((i) => [list[i], list[i]]).map((q, k) => ({ ...q, tint: C(shirts[Math.floor(E.hsh(up[k >> 1], 2) * shirts.length)]) })));
   const hop = (i, t) => { if (E.hsh(i, 6) >= excite) return 0.006 * Math.sin(t * 1.6 + i); const T = 1.1 + 0.9 * E.hsh(i, 7), p = ((t / T + E.hsh(i, 8)) % 1) * T, air = 0.26; return p < air ? G * air / 2 * p - G * p * p / 2 : 0; };
   return (t) => { for (let i = 0; i < seats.length; i++) { const q = seats[i], y = q.y + hop(i, t), r = [0, q.a + 0.18 * Math.sin(t * 0.6 + i), 0]; A.set(i, [q.x, y, q.z], [0, q.a, 0]); B.set(i, [q.x, y, q.z], r); H.set(i, [q.x, y, q.z], r); } up.forEach((i, k) => { const q = seats[i], y = q.y + hop(i, t); for (const s of [-1, 1]) R.set(k * 2 + (s > 0 ? 1 : 0), [q.x + Math.cos(q.a) * 0.19 * s, y + 0.44, q.z - Math.sin(q.a) * 0.19 * s], [0.12 * Math.sin(t * 7 + i), q.a, -s * (0.28 + 0.14 * Math.sin(t * 6 + i))]); }); for (const m of [A, B, H, R]) m.done(); };

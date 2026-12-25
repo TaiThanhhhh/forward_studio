@@ -7,6 +7,8 @@
 //   label_chip{at|of,text,side,offset} · name_chip{of,text} · focus_ring{of|at,r} · run_trail{of,sec}
 // Khoá động chung: reveal 0..1, opacity 0..1, value (tuỳ loại).
 
+import { track } from './props/motion_laws.js';
+
 const DEG = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const DATAVIZ_TYPES = ['trajectory', 'aperture_ring', 'dimension', 'angle_arc', 'arrow_thin', 'label_chip', 'name_chip', 'focus_ring', 'run_trail'];
@@ -74,7 +76,7 @@ class Ribbon {
 class Chip {
   constructor(ctx, parent, text, o = {}) {
     const { THREE } = ctx, H = 160, padX = 46;
-    this.ctx = ctx; this.o = o; this.k = o.size ?? 0.034;
+    this.ctx = ctx; this.o = o; this.k = o.size ?? 0.034; text = o.roll ? o.roll.widest : text;
     const cv = document.createElement('canvas'); let g = cv.getContext('2d');
     const font = `${o.weight || 700} 92px "${(ctx.job && ctx.job.font_family) || 'sans-serif'}"`;
     g.font = font; const tw = Math.ceil(g.measureText(String(text)).width);
@@ -84,12 +86,23 @@ class Chip {
       g.fillStyle = o.fill || (ctx.job && ctx.job.environments ? 'rgba(18,20,24,0.96)' : 'rgba(18,20,24,0.82)'); g.fill();
       g.lineWidth = 5; g.strokeStyle = ctx.C(o.color || 'grey'); g.stroke();
     }
-    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ctx.C(o.text_color || 'white'); g.fillText(String(text), cv.width / 2, H / 2 + 5);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ctx.C(o.text_color || 'white');
+    if (o.roll) { this.pen = { g, w: cv.width, h: H, tw, back: g.getImageData(0, 0, cv.width, H), ink: ctx.C(o.text_color || 'white') }; } else g.fillText(String(text), cv.width / 2, H / 2 + 5);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     this.mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, fog: false });
     this.asp = cv.width / H;
     this.me = mark(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat), 9);
     this.me.userData.billboard = true; this.me.userData.text = String(text); parent.add(this.me);
+  }
+
+  /** D-047: chữ có số chạy — chữ số nằm trong ô rộng bằng nhau nên không rung khi số đổi; `hot` 0..1 đổi màu chữ dần. */
+  write(text, hot = 0) {
+    const P = this.pen, key = `${text}|${hot.toFixed(2)}`; if (!P || P.key === key) return; P.key = key;
+    const { g } = P, cell = Math.max(...'0123456789'.split('').map((d) => g.measureText(d).width)), wide = (c) => (/\d/.test(c) ? cell : g.measureText(c).width), chars = [...text];
+    g.putImageData(P.back, 0, 0); let x = P.w / 2 - chars.reduce((s, c) => s + wide(c), 0) / 2;
+    g.fillStyle = hot > 0 && this.o.hot_color ? `#${new this.ctx.THREE.Color(P.ink).lerp(new this.ctx.THREE.Color(this.ctx.C(this.o.hot_color)), hot).getHexString()}` : P.ink;
+    for (const c of chars) { const w = wide(c); g.fillText(c, x + w / 2, P.h / 2 + 5); x += w; }
+    this.mat.map.needsUpdate = true; this.me.userData.text = text;
   }
 
   /** đặt tại điểm thế giới + dời theo trục màn hình (đơn vị: chiều cao chip); kẹp trong khung, tránh dải phụ đề */
@@ -243,10 +256,17 @@ function aperture_ring(ctx, p) {
   });
 }
 
+/** Số chạy trong nhãn: `text` là câu ở mốc cuối ("167 BPM"), `values: [{shot, u|word, v}]` là số ở từng mốc; kiểu số theo `text`. */
+const rollText = (text, v) => { if (/\d:\d\d/.test(text)) { const s = Math.round(v); return String(text).replace(/\d+:\d\d/, `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); }      // đồng hồ phút:giây, `v` tính bằng giây
+  const m = String(text).match(/\d[\d,]*(\.\d+)?/); if (!m) return String(text);
+  const s = v.toFixed(m[1] ? m[1].length - 1 : 0); return String(text).replace(m[0], m[0].includes(',') ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s); };
+
 function label_chip(ctx, p) {
-  const root = newRoot(ctx), S = base(p), small = p.type === 'name_chip';
-  const chip = new Chip(ctx, root, p.text || '', { size: p.size ?? (small ? 0.026 : 0.034), color: p.color || (small ? 'grey' : 'accent'), text_color: p.text_color });
+  const root = newRoot(ctx), S = base(p), small = p.type === 'name_chip', nums = (p.values || []).map((k) => k.v), v0 = nums[0], v1 = nums[nums.length - 1];
+  const roll = nums.length ? { widest: [p.text || '', ...nums.map((v) => rollText(p.text, v))].sort((a, b) => b.length - a.length)[0] } : null; let value = null;
+  const chip = new Chip(ctx, root, p.text || '', { size: p.size ?? (small ? 0.026 : 0.034), color: p.color || (small ? 'grey' : 'accent'), text_color: p.text_color, roll, hot_color: p.hot_color });
   return wrap(root, S, (f, env) => {
+    if (roll) { value = value || track(p.values.map((k) => ({ ...k, f: env.fOf(k) })), nums[0]); const v = value(f); chip.write(rollText(p.text, v), v1 !== v0 ? clamp((v - v0) / (v1 - v0)) : 0); }
     const o = p.anchor_offset || [0, 0, 0], an = anchor(p, env, f), it = an.it;
     let a = an.p;
     if (it && !p.anchor_offset) { const b = env.boxOf(it); if (b) a = [a[0], (p.side === 'down' ? b.min.y : b.max.y), a[2]]; }

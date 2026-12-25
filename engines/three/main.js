@@ -12,6 +12,7 @@ import * as CAST from './cast.js';
 import * as PROPS from './props.js';
 import { getMaterial } from './materials.js';
 import { needsPhysics, loadRapier } from './physics.js';
+import { soulOf } from './props/soul.js';
 import { makeOverlay2D, make3DPost2D } from './hybrid.js';
 import { makePlatePass } from './looks/plate.js';
 import { DOF_FS, GOURAUD_FS, GOURAUD_VS, INK_FS } from './shaders.js';
@@ -421,6 +422,10 @@ if (GRADE_CFG) {
   inkU.vig.value = Number(GRADE_CFG.vig ?? 0.22);
   inkU.temp.value = Number(GRADE_CFG.temp ?? 0.04);
 }
+const SOUL = JOB.animatic ? null : soulOf(JOB), GR = (SOUL && SOUL.grade) || {};      // D-048: chỉnh màu phim, tia nắng, hạt — chỉ khi video bật `soul`
+Object.assign(inkU, { soulK: { value: new THREE.Vector4(GR.rays ?? 0, GR.haze ?? 0, GR.contrast ?? 0, GR.split ?? 0) }, sunUV: { value: new THREE.Vector3(0, 0, 0) },
+  rayCol: { value: new THREE.Color(C(GR.ray_color || '#ffe0b0')) }, shTint: { value: new THREE.Vector3(...(GR.shadows || [1, 1, 1])) }, hiTint: { value: new THREE.Vector3(...(GR.highlights || [1, 1, 1])) } });
+if (SOUL) { inkU.sat.value = GR.sat ?? inkU.sat.value; inkU.vig.value = GR.vig ?? inkU.vig.value; inkU.grain.value = GR.grain ?? inkU.grain.value; }
 if (inkU.bloom.value > 0) {             // bloom = trung bình các mức mip của ảnh màu → cần mipmap của rtColor
   rtColor.texture.generateMipmaps = true; rtColor.texture.minFilter = THREE.LinearMipmapLinearFilter;
 }
@@ -486,7 +491,7 @@ const textHdPass = () => {
 // Mọi hiệu ứng ở đây tất định (không nhiễu theo thời gian).
 // Mặc định {smaa: true} cho MỌI look (mép nét ink mượt hơn, nền không đổi); style tắt bằng "post": false.
 const ANIMATIC = Boolean(JOB.animatic);
-const POST = (ANIMATIC || LK.post === false) ? null : { smaa: true, ...(typeof LK.post === 'object' ? LK.post : {}) };
+const POST = (ANIMATIC || LK.post === false) ? null : { smaa: true, ...(typeof LK.post === 'object' ? LK.post : {}), ...(SOUL && SOUL.bloom ? { bloom: SOUL.bloom } : {}) };
 let PPC = null;
 if (POST) {
   window.stage = 'post';
@@ -524,7 +529,7 @@ const swapForNd = (on) => {
 // ---------- cảnh ----------
 const ctx = { THREE: T3, MO, P, CAST, PROPS, scene, world, camera, add, group, tbox, mat, toon, flat, C, glow, textPlane, textTexture,
   job: JOB, params: JOB.params || {}, N: JOB.frames, fps: JOB.fps || 30, rx, key, rim, hemi, look3d: LK, RAPIER: null,
-  lookTex, texPx: LK.tex_px ?? 256, labelFont: 'LabelMono', renderer };
+  lookTex, texPx: LK.tex_px ?? 256, labelFont: 'LabelMono', renderer, soul: SOUL };
 ctx.pbr = (name, o = {}) => getMaterial(ctx, name, o);
 if (needsPhysics(JOB.params)) { window.stage = 'physics'; ctx.RAPIER = await loadRapier(); }   // Rapier chỉ nạp khi cảnh cần
 window.stage = 'scene';
@@ -836,6 +841,14 @@ const renderOnce = (f, st0 = null) => {
   } else {
     renderer.setRenderTarget(rtColor); renderer.setClearColor(bgCol, 1); renderer.clear(); renderer.render(scene, camera);
   }
+  if (SOUL) {                                    // mặt trời của nơi quay rơi vào đâu trên khung (sau lưng máy thì tắt)
+    const s = st.sunDir, k = inkU.sunUV.value; k.z = 0;
+    if (s) {
+      const v = new THREE.Vector3(...s).multiplyScalar(80).add(camera.position), z = v.clone().applyMatrix4(camera.matrixWorldInverse).z; v.project(camera);
+      const off = Math.max(Math.abs(v.x), Math.abs(v.y)); if (z < 0) k.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5, (st.sunK ?? 1) * Math.max(0, 1 - Math.max(0, off - 1) / 1.6));
+    }
+    if (st.sunCol) inkU.rayCol.value.set(C(st.sunCol));
+  }
   inkU.seamX.value = st.twin && st.twin.x > 0 && st.twin.x < 1 && st.twin.line !== false ? st.twin.x : -1;
   const D = ANIMATIC ? { focus: 5, cinf: 0 } : (st.dof || { focus: 5, cinf: 0 });
   // pass normal/depth chỉ khi có người đọc (nét ink, viền rim, DOF, plate) — look không viền (retro, chrome…) bỏ qua, ảnh y hệt
@@ -1025,7 +1038,8 @@ window.renderFrame = (f) => {
   }
   blurCtx.globalCompositeOperation = 'source-over';
   for (let k = 0; k < n; k++) {
-    renderOnce(n < 2 ? f : f - 0.25 + (0.5 * (k + 0.5)) / n);
+    const t = f - 0.25 + (0.5 * (k + 0.5)) / n;                  // máy liền: khung con không lấn sang cảnh bên cạnh, nếu không chỗ cắt bị chồng hai hình
+    renderOnce(n < 2 ? f : CINE ? Math.min(Math.max(t, 0), Math.max(0, (Number(JOB.frames) || 1) - 1)) : t);
     blurCtx.globalAlpha = 1 / (k + 1);                          // trung bình chạy: acc = acc·k/(k+1) + mới/(k+1)
     blurCtx.drawImage(baseOut, 0, 0, W, H);
   }

@@ -37,12 +37,19 @@ export function iceSpin(ctx, p) {
   return { g: K.g, noBlob: true, tick: update, anchorAt: (k, f) => { if (k === 'hand') { pose(f ?? 0); const R = Math.hypot(hand.x, hand.z); return { at: [R, hand.y + UP, 0], forward: [0, 0, 1] }; } return { at: k === 'head' ? [0, seat ? 1.32 : 1.72, 0] : k === 'skate' ? [0, 0.1, 0] : [0, seat ? 0.8 : 1.0, 0], forward: [0, 0, 1] }; } };
 }
 
+/** Máy chạy bộ (mặt băng cao 0,17 m): trả về hàm đặt vạch băng theo quãng đã chạy. */
+export function treadmill(K, par = K.g) {
+  const { THREE } = K, dark = K.std('#24262c', { roughness: 0.5 }), steel = K.std('#9aa0a8', { roughness: 0.3, metalness: 0.75, envMapIntensity: 1 });
+  K.put(K.box(0.86, 0.13, 2.1, 0.03), dark, par, 0, 0.075, 0); K.put(K.box(0.56, 0.02, 1.98, 0.004), K.std('#121317', { roughness: 0.75 }), par, 0, 0.155, 0); for (const s of [-1, 1]) { K.put(K.box(0.09, 0.03, 1.9, 0.01), K.std('#5a616e', { roughness: 0.4, metalness: 0.4 }), par, s * 0.355, 0.15, 0); K.rod([s * 0.38, 0.12, 0.84], [s * 0.38, 1.12, 1.0], 0.025, steel, par); K.rod([s * 0.38, 1.0, 0.98], [s * 0.38, 0.94, 0.56], 0.02, dark, par); } K.rod([-0.38, 1.12, 1.0], [0.38, 1.12, 1.0], 0.022, steel, par);
+  const c = K.put(K.box(0.46, 0.2, 0.04, 0.02), dark, par, 0, 1.2, 1.02); c.rotation.x = 0.5; const bars = K.swarm(new THREE.BoxGeometry(0.54, 0.003, 0.035), K.std('#4a4f5a'), 8, par);
+  return (x) => { for (let i = 0; i < 8; i++) { const z = ((((i * 0.25 - x) % 2) + 2) % 2) - 1; bars.set(i, [0, 0.167, z * 0.97]); } bars.done(); };
+}
+
 export function armWalk(ctx, p) {
-  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, hold: 0, ring: 0, arms: 0 }), belt = !!p.belt, UP = belt ? 0.17 : 0, h = K.group(K.g, 0, UP, 0), { man, J } = actor(ctx, h), dark = K.std('#24262c', { roughness: 0.5 }), steel = K.std('#9aa0a8', { roughness: 0.3, metalness: 0.75, envMapIntensity: 1 });
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, hold: 0, ring: 0, arms: 0 }), belt = !!p.belt, UP = belt ? 0.17 : 0, h = K.group(K.g, 0, UP, 0), { man, J } = actor(ctx, h);
   let bars = null;
   if (belt) {
-    K.put(K.box(0.86, 0.13, 2.1, 0.03), dark, K.g, 0, 0.075, 0); K.put(K.box(0.56, 0.02, 1.98, 0.004), K.std('#121317', { roughness: 0.75 }), K.g, 0, 0.155, 0); for (const s of [-1, 1]) { K.put(K.box(0.09, 0.03, 1.9, 0.01), K.std('#5a616e', { roughness: 0.4, metalness: 0.4 }), K.g, s * 0.355, 0.15, 0); K.rod([s * 0.38, 0.12, 0.84], [s * 0.38, 1.12, 1.0], 0.025, steel); K.rod([s * 0.38, 1.0, 0.98], [s * 0.38, 0.94, 0.56], 0.02, dark); } K.rod([-0.38, 1.12, 1.0], [0.38, 1.12, 1.0], 0.022, steel);
-    const c = K.put(K.box(0.46, 0.2, 0.04, 0.02), dark, K.g, 0, 1.2, 1.02); c.rotation.x = 0.5; bars = K.swarm(new THREE.BoxGeometry(0.54, 0.003, 0.035), K.std('#4a4f5a'), 8);
+    bars = treadmill(K);
   }
   // hai vành khuyên cho thấy hông xoay một đằng, vai và tay xoay ngược lại
   const arc = (r, col) => { const m = new THREE.MeshBasicMaterial({ color: ctx.C(col), transparent: true, opacity: 0, fog: false }), g = K.group(h), t = K.put(new THREE.TorusGeometry(r, 0.0125, 12, 96, Math.PI * 1.25), m, g, 0, 0, 0, false); t.rotation.set(Math.PI / 2, 0, -Math.PI * 0.125); for (const [e, s] of [[-Math.PI * 0.125, -1], [Math.PI * 1.125, 1]]) { const c = K.put(new THREE.ConeGeometry(0.036, 0.085, 20), m, g, Math.cos(e) * r, 0, Math.sin(e) * r, false); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(e) * s, 0, Math.cos(e) * s)); } g.traverse((o) => { o.userData.noFrame = true; }); return { g, m }; }, hip = arc(0.33, 'accent'), sho = arc(0.4, 'mean_a'), clips = (ctx.job || {}).mocap, was = new THREE.Quaternion(), still = new THREE.Quaternion(), eu = new THREE.Euler(), base = p.ph ?? 0, wide = p.swing ?? 0;
@@ -50,7 +57,7 @@ export function armWalk(ctx, p) {
     const x = T.x(f), d = x + base, H = clamp01(T.hold(f)), q = gait(d, WALK, {}); man.update(0); applyGait(J, q); swingArms(J, clips, d, WALK.S, 1); [[J.armL, J.legL], [J.armR, J.legR]].forEach(([A, L]) => { A.sh.rotation.x -= wide * (L.hip.rotation.x + 0.12); A.el.rotation.x -= wide * 0.35 * Math.max(0, L.hip.rotation.x + 0.12); });  // swing: tay vung thêm, luôn ngược chân cùng bên
     for (const A of [J.armL, J.armR]) for (const [o, e] of [[A.sh, [0.03, 0, A.side * 0.045]], [A.el, [-0.05, 0, 0]]]) { was.copy(o.quaternion); still.setFromEuler(eu.set(...e)); o.quaternion.copy(was).slerp(still, soft(H)); }
     J.root.rotation.y = -q.sw * mix(0.045, 0.13, H); J.torso.rotation.y = mix(J.torso.rotation.y, 0.02 * q.sw, H); J.head.rotation.y = -J.root.rotation.y - J.torso.rotation.y;
-    if (belt) { for (let i = 0; i < 8; i++) { const z = ((((i * 0.25 - x) % 2) + 2) % 2) - 1; bars.set(i, [0, 0.167, z * 0.97]); } bars.done(); } else h.position.set(x, UP, 0); h.rotation.y = belt ? 0 : Math.PI / 2;
+    if (belt) bars(x); else h.position.set(x, UP, 0); h.rotation.y = belt ? 0 : Math.PI / 2;
     const o = clamp01(T.ring(f)); hip.g.position.y = J.root.position.y + 0.02; sho.g.position.y = J.root.position.y + 0.36; hip.g.rotation.y = -q.sw * mix(0.42, 0.75, H); sho.g.rotation.y = q.sw * mix(0.5, 0.06, H); hip.m.opacity = o; sho.m.opacity = clamp01(T.arms(f)) * mix(1, 0.22, H); hip.g.visible = o > 0.01; sho.g.visible = sho.m.opacity > 0.01;
   };
   update(0);

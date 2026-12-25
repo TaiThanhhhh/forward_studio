@@ -225,7 +225,7 @@ export function buildLightRig(ctx, spec, sweepSpec) {
       const fMult = cfgObj.fill_mult ?? 1.0;
       const rMult = cfgObj.rim_mult ?? 1.0;
 
-      keyLight.position.copy(placeRel(t, preset.key.pos, dist * 1.15, 0));
+      keyLight.position.copy(placeRel(t, cfgObj.key_pos || preset.key.pos, dist * 1.15, 0));
       keyLight.target.position.set(t[0], t[1], t[2]);
       keyLight.intensity = preset.key.intensity * d2 * 1.32 * kMult;
 

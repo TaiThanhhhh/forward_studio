@@ -11,6 +11,7 @@ Quy ước:
 - Không tìm thấy từ → ném `WordSyncError` (lỗi lint / exit 3), KHÔNG âm thầm rơi về `u`.
 """
 import copy
+import os
 import re
 import unicodedata
 
@@ -249,6 +250,82 @@ def has_word_at(obj):
     return False
 
 
+# ------------------------------------------------------------------ Mốc theo từ trong một cú máy liền (D-047)
+# Khoá nằm ở `storyboard.takes` ghi {"shot": "C05", "word": "faster", "nth"?, "offset"?, "edge"?, ...giá trị}.
+# `u` do tool điền: lúc viết là ước lượng theo độ dài từ, lúc dựng là đúng mốc giọng đọc.
+# Nhờ vậy tim, tốc độ, nét mặt đổi ngay ở chữ đang đọc.
+def word_keys(node):
+    """Mọi khoá {shot, word} nằm trong `node` (vật, nhãn, máy quay, phản ứng nhân vật)."""
+    if isinstance(node, list):
+        for x in node:
+            yield from word_keys(x)
+    elif isinstance(node, dict):
+        if isinstance(node.get("shot"), str) and isinstance(node.get("word"), str):
+            yield node
+        for v in node.values():
+            yield from word_keys(v)
+
+
+def guess_marks(text, dur):
+    """Mốc từ ước lượng khi chưa có giọng: chia thời lượng theo số chữ cái, dấu câu nghỉ thêm một nhịp."""
+    words = tts.strip_tags(text or "").split()
+    weight = [len(_fold(w)) + 1.5 + (3 if w[-1:] in ",.:;?!" else 0) for w in words]
+    unit, at, out = max(0.3, float(dur) - 0.2) / max(1.0, sum(weight)), 0.08, []
+    for w, k in zip(words, weight):
+        out.append({"w": w, "start": round(at, 3), "end": round(at + k * unit * 0.85, 3)})
+        at += k * unit
+    return out
+
+
+def locked_marks(work):
+    """{cảnh: mốc từ thật} đã khoá sau khi có giọng (`work/timeline_lock.json`); chưa có thì rỗng."""
+    from ..common import load_json  # noqa: PLC0415
+    shots = (load_json(os.path.join(work, "timeline_lock.json"), {}) or {}).get("shots") or {}
+    return {sid: [{"w": w, "start": a, "end": b} for w, a, b in v.get("words") or []] for sid, v in shots.items()}
+
+
+def place_take_words(node, shots, segs=None, *, vo=None, locked=None, only_missing=False, fps=FPS):
+    """Điền `u` cho mọi khoá {shot, word} trong `node` (sửa tại chỗ) → danh sách mốc [{shot, word, frame, u}].
+
+    Nguồn theo thứ tự: `vo` (lúc dựng) → `locked` (đã có giọng) → ước lượng. Sai từ thì ném `WordSyncError`."""
+    by_id = {s.get("id"): (i, s) for i, s in enumerate(shots or [])}
+    events = []
+    for k in word_keys(node):
+        if only_missing and isinstance(k.get("u"), (int, float)):
+            continue
+        sid = k["shot"]
+        if sid not in by_id:
+            raise WordSyncError(f"Mốc từ '{k['word']}' trỏ tới cảnh không có: {sid}.")
+        idx, shot = by_id[sid]
+        seg = (segs or {}).get(sid) or {}
+        n = int(seg.get("n") or max(2, round(float(shot.get("target_sec") or 2) * fps)))
+        if vo and seg:
+            ctx, marks = {"id": sid, "shot_idx": idx, "seg": {"start_f": int(seg.get("start_f") or 0), "n": n}}, vo
+        else:
+            ctx, marks = {"id": sid, "seg": {"n": n}}, (locked or {}).get(sid) or guess_marks(shot.get("vo"), n / fps)
+        f = resolve({a: k[a] for a in ("word", "nth", "offset", "edge", "lead") if a in k}, ctx, marks, fps=fps)
+        k["u"] = round(f / max(1, n - 1), 5)
+        events.append({"shot": sid, "word": k["word"], "frame": f, "u": k["u"]})
+    return events
+
+
+def _lint_take_words(sb, texts):
+    """Từ phải có trong câu đọc của cảnh; phim đã dùng mốc từ thì cảnh nào cũng nên có ít nhất một thay đổi bám vào lời."""
+    issues, used = [], set()
+    for k in word_keys(sb.get("takes") or {}):
+        sid, toks = k["shot"], _tokens_of(texts.get(k["shot"], ""))
+        used.add(sid)
+        if _find_word_mark(k["word"], [{"w": t, "start": 0, "end": 0} for t in toks], int(k.get("nth") or 1)) is None:
+            issues.append({"level": "error", "where": sid,
+                           "msg": f"[nhịp từ] từ '{k['word']}' không có trong câu đọc (\"{texts.get(sid, '')[:90]}\")."})
+    if used:
+        for sid, text in texts.items():
+            if text and sid not in used:
+                issues.append({"level": "warn", "where": sid,
+                               "msg": "[nhịp từ] chưa có vật hay nhân vật nào đổi theo một từ của câu đọc."})
+    return issues
+
+
 # ------------------------------------------------------------------ Linter tĩnh (chạy ở stage prompts → exit 3)
 _WORD_AT_KEYS = ("at", "u", "start_at", "end_at", "release", "from_at", "to_at", "hold_at", "t_in", "frame")
 
@@ -283,6 +360,7 @@ def lint_storyboard(sb):
             cur_text = tts.strip_tags(s.get("vo") or "")
         line_text_by_shot[s.get("id", "?")] = cur_text
 
+    issues += _lint_take_words(sb, line_text_by_shot)
     for s in shots:
         sid = s.get("id", "?")
         vo_txt = line_text_by_shot.get(sid, "")

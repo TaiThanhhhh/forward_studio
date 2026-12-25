@@ -166,6 +166,7 @@ _SHOWN_TEXT_KEYS = _PARAM_TEXT_KEYS | {"text", "tag", "stamp", "cite", "source",
                                       "callout_num", "callout_label", "highlight", "header"}
 SPOKEN_YEAR = re.compile(r"\b(eighteen|nineteen|twenty)[ -]((?:\w+ty)(?:[ -]\w+)?|\w+teen|ten|eleven|twelve)\b")
 SHOWN_NUM = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?![A-Za-z]*\d)")   # bỏ mã dạng "V02", "CO2"
+CLOCK = re.compile(r"\b(\d+):00\b")                                     # đồng hồ "2:00" = 2 phút
 _NUM_BEATS = {"hero_stat", "counter", "compare", "units", "graph", "timeline", "scale", "meter", "split", "dossier"}
 
 
@@ -220,6 +221,9 @@ def shown_numbers(shot):
 
     def walk(node):
         if isinstance(node, dict):
+            roll = node.get("values")          # D-047: nhãn số chạy — số dừng lại ở mốc cuối cũng phải có trong claim
+            if isinstance(roll, list) and roll and isinstance(roll[-1], dict) and "v" in roll[-1]:
+                texts.append(f"{roll[-1]['v'] / (60 if CLOCK.search(str(node.get('text'))) else 1):g}")
             for k, v in node.items():
                 if k in _SHOWN_TEXT_KEYS and isinstance(v, str):
                     texts.append(v)
@@ -235,7 +239,7 @@ def shown_numbers(shot):
     walk(params)
     out = []
     for t in [str(x) for x in texts if x] + [str(x) for x in raw]:
-        for m in SHOWN_NUM.finditer(t):
+        for m in SHOWN_NUM.finditer(CLOCK.sub(r"\1", t)):
             out.append((float(m.group(1).replace(",", "")), t))
     return out
 

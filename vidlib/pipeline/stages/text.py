@@ -140,8 +140,9 @@ class TextStages:
         for s in self.code_shots():
             seg = segs.get(s["id"])
             if seg:
-                s_job = codeshot.take_shot(self.csb, s, segs)          # vòng 25: shot thuộc một take → params chung + clock
                 try:
+                    # vòng 25: shot thuộc một take → params chung + clock; D-047: khoá theo từ lấy mốc giọng thật
+                    s_job = codeshot.take_shot(self.csb, s, segs, vo=self.vo, word_events=word_events)
                     self.code_jobs[s["id"]] = codeshot.job_for(
                         self.proj, self.csb, s_job, seg["n"], style,
                         self.html_spine.get(s["id"]), vo=self.vo, seg=seg, word_events=word_events,

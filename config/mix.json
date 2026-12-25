@@ -16,6 +16,14 @@
     "attack_ms": 40,
     "release_ms": 300
   },
+  "ambience": {
+    "_doc": "D-048: stem tiếng hiện trường (mưa, gió, bước chân…) so với giọng; duck nhẹ khi có lời, đỉnh bị ghìm mềm.",
+    "db_vs_voice": -13,
+    "duck_db": 4,
+    "attack_ms": 60,
+    "release_ms": 260,
+    "peak_max_vs_voice_peak": 0.55
+  },
   "no_voice_ref_dbfs": -20,
   "music": {
     "synth_if_missing": true,

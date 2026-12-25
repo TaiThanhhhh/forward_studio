@@ -534,7 +534,8 @@ def shot_job(proj, sid, no_text=False):
             nf = max(2, round(float(s0.get("target_sec") or 2) * FPS))
             segs[s0["id"]] = {"sid": s0["id"], "start_f": cur_f, "n": nf}
             cur_f += nf
-    shot = codeshot.take_shot(sb, shot, segs)
+    from . import wordsync  # noqa: PLC0415
+    shot = codeshot.take_shot(sb, shot, segs, locked=wordsync.locked_marks(os.path.join(proj, "work")))
     if no_text and (shot.get("code") or {}).get("params") is not None:
         shot = {**shot, "code": {**shot["code"], "params": strip_text(shot["code"]["params"])}}
     seg = segs.get(shot["id"])

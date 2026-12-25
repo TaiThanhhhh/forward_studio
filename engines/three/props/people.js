@@ -1,14 +1,16 @@
 // Người mẫu và bộ phận cơ thể — tách từ engines/three/props.js (PHẦN F2); props.js vẫn là cửa vào và re-export.
 import { ARM_3D } from './kit.js';
 import { applyClip, phaseAt } from './mocap.js';
+import { skin } from './soul.js';
 import * as SB from './studio_body.js';
 
 /** Nhân vật 3D khớp nối thật (đứng trên mặt y=0, cao ~1.7m khi s=1), hỗ trợ pose động (idle/run/walk/squat/lift/curl/press/point/cheer/fall) + armL/armR + heat 0..1. */
-export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color = 'white', accent = 'accent', pose = 'idle', heat = 0 } = {}) {
+export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color = 'white', accent = 'accent', pose = 'idle', heat = 0, tone = null } = {}) {
   const { THREE } = ctx, g = ctx.group(parent, x, y, z);
   const studio = Boolean(ctx.look3d && ctx.look3d.studio_body);   // PHẦN M2: thân mịn không mặt, cùng khung xương
   const root = ctx.group(g, 0, 0.88, 0); // hông tại y=0.88m
   const bodyM = ctx.toon(color), torsoM = ctx.toon(color), accM = ctx.toon(accent), darkM = ctx.toon('iron');
+  if (studio && ctx.soul && color === 'white') skin(ctx, bodyM, tone);
 
   // Hông + thân trên + đầu
   if (!studio) ctx.add(new THREE.CylinderGeometry(0.14, 0.13, 0.14, 20), darkM, 0, 0, 0, root);
@@ -17,7 +19,8 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
   if (!studio) ctx.add(new THREE.BoxGeometry(0.24, 0.09, 0.22), accM, 0, 0.3, 0.02, torso); // đai/sọc ngực accent
   const heatHex = (ctx.job && ctx.job.world && ctx.job.world.colors && ctx.job.world.colors.heat_glow) || '#E8523A';
   let heatGlow = null;
-  const head = ctx.group(torso, 0, 0.5, 0);
+  const head = ctx.group(torso, 0, studio && ctx.soul ? 0.468 : 0.5, 0);       // có hồn: cổ ngắn lại, đầu to hơn chút cho đọc được nét mặt
+  if (studio && ctx.soul) head.scale.setScalar(1.12);
   if (studio) SB.studioTrunk(ctx, { root, torso, head, bodyM, torsoM });
   else {
   ctx.add(new THREE.CylinderGeometry(0.055, 0.065, 0.09, 16), bodyM, 0, 0.03, 0, head);
@@ -62,7 +65,7 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
   };
   const legL = makeLeg(-1), legR = makeLeg(1);
 
-  const coldC = new THREE.Color(ctx.C(color)), hotC = new THREE.Color(ctx.C('danger')), heatC = new THREE.Color(heatHex);
+  const coldC = bodyM.color ? bodyM.color.clone() : new THREE.Color(ctx.C(color)), hotC = new THREE.Color(ctx.C('danger')), heatC = new THREE.Color(heatHex);
   const baseEm = torsoM.emissive ? torsoM.emissive.clone() : new THREE.Color(0x000000);
   let curPose = pose, curVal = 0, curHot = 0, curHeat = Math.max(0, Math.min(1, Number(heat) || 0)), curArmL = null, curArmR = null;
 
@@ -174,6 +177,7 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
     }
   };
   update(0);
+  if (ctx.cast) ctx.cast.push({ J });                                 // D-047: người của sa bàn đang dựng → react.js phủ cảm xúc
   return {
     g,
     update,

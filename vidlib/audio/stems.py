@@ -351,6 +351,13 @@ def build_stems(proj, sb, tl, vo, events, music_path, stem_dir, cue_gains=None):
     if np.abs(s).max() > 0:
         paths["sfx"] = os.path.join(stem_dir, "sfx.wav")
         write_wav(paths["sfx"], s, sr)
+    from . import ambience  # noqa: PLC0415
+    pl = ambience.plan(sb, tl, vo)
+    if pl:                                             # D-048: phim "có hồn" có thêm tiếng hiện trường
+        paths["ambience"] = os.path.join(stem_dir, "ambience.wav")
+        amb = ambience.render(pl, n, sr)
+        write_wav(paths["ambience"], amb / max(1e-9, float(np.abs(amb).max())) * 0.9, sr)
+        info["ambience"] = {"places": [b[2] for b in pl["beds"]], "hits": len(pl["hits"])}
     return paths, info
 
 
@@ -367,5 +374,6 @@ def mix(proj, sb, tl, vo, text_sfx, music_path, out_wav, code_cues=(), cue_gains
     rep = mixlib.lock_files(paths, out_wav, channel()["audio"]["sample_rate"])
     return {"sfx": [{"t": t, "name": nm, "db": sfxlib.level_db(nm)} for t, nm in events], "music": info["music"],
             "music_mood": info.get("music_mood"), "music_stop": info["music_stop"], "levels": rep,
+            **({"ambience": info["ambience"]} if info.get("ambience") else {}),
             "vo": vo is not None, "ducking_db": rep.get("ducking_db", 0),
             "stems": {k: v for k, v in paths.items() if v}}

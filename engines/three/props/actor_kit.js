@@ -10,6 +10,7 @@ export const SOLE = 0.05, soft = (x) => { const t = clamp01(x); return t * t * (
 export const joints = (J) => [J.root, J.torso, J.head, J.armL.sh, J.armL.el, J.armR.sh, J.armR.el, J.legL.hip, J.legL.knee, J.legL.foot, J.legR.hip, J.legR.knee, J.legR.foot];
 
 export function actor(ctx, parent, o = {}) { const man = mannequin(ctx, { parent, color: 'white', pose: 'stand', ...o }); parent.traverse((c) => { if (c.isMesh) c.castShadow = true; });
+  if (o.lead && ctx.cast) ctx.cast.unshift(ctx.cast.pop());                                      // nhân vật chính dựng sau người nền: vẫn là `who` 0 của react
   if (o.shirt) { const own = man.joints.torso.children.find((c) => c.isMesh && c.material.bumpMap).material, dye = own.clone(); dye.color.set(o.shirt); parent.traverse((c) => { if (c.isMesh && c.material === own) c.material = dye; }); }      // áo màu riêng: phân biệt đội, vận động viên
   return { man, J: man.joints }; }
 
@@ -56,4 +57,6 @@ export function chair(K, par, { y = 0.45, z = -0.42, wood = '#7a5638', seat = '#
 }
 /** Dáng ngồi → đứng dậy quay thật (`stand_up`), ghế có tâm mặt ngồi ở z = −0,42 so với người. */
 export const standUp = (ctx, J, r) => { const c = ((ctx.job || {}).mocap || {}).stand_up; if (!c) throw new Error('sa bàn này cần clips: ["stand_up"]'); applyClip(J, c, clamp01(r)); };
+/** Đội mũ: giấu mảng tóc (tóc sẫm lòi dưới vành trông như kính che mắt); đầu trơn dưới mũ giống đám đông đội mũ. keep = người có hồn (D-048): giữ tóc gáy và tóc mai, chỉ ép phần nằm trong mũ xuống. */
+export function hatHair(J, keep = false) { const skin = J.head.children[0].material, hair = J.head.children.find((c) => c.isMesh && c.material !== skin); if (!hair) return; if (!keep) { hair.visible = false; return; } const P = hair.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 0.18) { const k = 1 - 0.16 * clamp01((y - 0.18) / 0.02); P.setXYZ(i, P.getX(i) * k, 0.18 + (y - 0.18) * 0.7, P.getZ(i) * k); } } P.needsUpdate = true; }
 export { clamp01, mix };

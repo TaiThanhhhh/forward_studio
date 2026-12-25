@@ -18,7 +18,7 @@ BOLD = {"weight": 2.4}  # mũi tên lực trên nền trời sáng: nét dày h�
 
 def track(*keys):
     """Mốc của một bộ đếm trong sa bàn: (cảnh, u, giá trị[, easing lib/motion]); không ghi easing = chạy đều."""
-    return [{"shot": k[0], "u": k[1], "v": k[2], **({"ease": k[3]} if len(k) > 3 else {})} for k in keys]
+    return [k if isinstance(k, dict) else {"shot": k[0], "u": k[1], "v": k[2], **({"ease": k[3]} if len(k) > 3 else {})} for k in keys]
 
 
 def reset(sid, u, old, new):

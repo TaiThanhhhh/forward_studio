@@ -62,12 +62,12 @@ def envelope(mono, sr, attack_ms, release_ms):
     return np.repeat(env, w)[: len(mono)]
 
 
-def lock(voice, music, sfx, sr, mode=None, extra_db=None):
+def lock(voice, music, sfx, sr, mode=None, extra_db=None, ambience=None):
     """Khoá mức 3 stem (float32 (N,2), có thể None) → (mix, báo cáo). extra_db: {'music': x} chỉnh thêm thủ công."""
     c = cfg()
     L = c["level_lock"]
     mode = mode or c.get("mode", "ducking")
-    n = max(len(x) for x in (voice, music, sfx) if x is not None)
+    n = max(len(x) for x in (voice, music, sfx, ambience) if x is not None)
 
     def fit(x):
         if x is None:
@@ -106,6 +106,17 @@ def lock(voice, music, sfx, sr, mode=None, extra_db=None):
         rep["sfx_peak_vs_voice_peak"] = round(float(np.abs(sfx).max()) / max(v_peak, 1e-9), 3)
         rep["sfx_peak_capped"] = cap < 1.0
         mix += sfx
+    if ambience is not None and np.abs(ambience).max() > 0:      # D-048: tiếng hiện trường, lùi xuống khi có lời
+        amb, a = fit(ambience), c["ambience"]
+        a_rms = gated_rms(amb, sr, **g) or float(np.sqrt(np.mean(amb ** 2)))
+        amb = amb * (ref * db2amp(a["db_vs_voice"]) / a_rms)
+        if voice is not None:
+            env = envelope(voice[:, 0], sr, a["attack_ms"], a["release_ms"])
+            amb = amb * (1 - (1 - db2amp(-a["duck_db"])) * env)[:, None]
+        cap = a["peak_max_vs_voice_peak"] * v_peak
+        amb = cap * np.tanh(amb / cap)
+        rep["ambience_db_vs_voice"] = round(_db(gated_rms(amb, sr, **g) or 1e-9) - _db(ref), 2)
+        mix += amb
     peak = float(np.abs(mix).max())
     rep["pre_master_peak_dbfs"] = round(_db(peak), 2)
     return mix, rep
@@ -115,7 +126,7 @@ def lock_files(stems, out_wav, sr=48000):
     """stems = {'voice': path|None, 'music': path|None, 'sfx': path|None} → out_wav. Trả về báo cáo."""
     from .. import sfx as sfxlib  # noqa: PLC0415
     arr = {k: (sfxlib.decode(p, sr) if p and os.path.exists(p) else None) for k, p in stems.items()}
-    mix, rep = lock(arr.get("voice"), arr.get("music"), arr.get("sfx"), sr)
+    mix, rep = lock(arr.get("voice"), arr.get("music"), arr.get("sfx"), sr, ambience=arr.get("ambience"))
     write_wav(out_wav, mix, sr)
     return rep
 

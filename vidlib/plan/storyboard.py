@@ -5,6 +5,7 @@ Trường do tool SINH (ghi đè mỗi lần chạy stage `prompts`): shots[].mo
 end_frame.prompt, video_prompt, ingredients[].image_prompt, thumbnail.variants[].bg_prompt, outro.bg_prompt.
 Muốn tự sửa một prompt: đặt shots[].override.video_prompt (hoặc override.start_prompt / override.end_prompt).
 """
+import contextlib
 import copy
 import os
 import re
@@ -258,6 +259,11 @@ def normalize(sb, model_override=None):
         # Vòng 2 tuần 27: phim liền mạch — chuyển cảnh êm, không phồng/xoay giả, nhân vật 30 khung/giây
         from .story_film import apply_story_film  # noqa: PLC0415
         sb = apply_story_film(sb)
+    if isinstance(sb.get("takes"), dict):
+        # D-047: khoá theo từ chưa có mốc thì ước lượng, lúc dựng thay bằng giọng thật
+        from . import wordsync  # noqa: PLC0415
+        with contextlib.suppress(wordsync.WordSyncError):    # sai từ: linter báo rõ ở bước prompts
+            wordsync.place_take_words(sb["takes"], sb.get("shots"), only_missing=True)
     if flag("line_illustration"):
         # PHẦN V1: phân tích từng câu thành visual_intents[] theo config/visual_grammar.json
         from .visual_intent import analyze_storyboard  # noqa: PLC0415

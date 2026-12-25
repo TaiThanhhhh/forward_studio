@@ -35,7 +35,7 @@ class EnvironmentsTest(unittest.TestCase):
 
     def test_builders_use_known_places(self):
         used = set()
-        for name in ("week_2026_12_29.py", "week_2027_01_05.py", "sample_minimal_studio.py"):
+        for name in ("week_2026_12_29.py", "week_2027_01_05.py", "week_2027_01_12.py", "sample_minimal_studio.py"):
             used |= set(re.findall(r'"env": ?\{"kind": "(\w+)"|env=\{"kind": "(\w+)"', read("scripts", name)))
         used = {a or b for a, b in used}
         self.assertGreaterEqual(len(used), 7)
@@ -61,7 +61,8 @@ class EnvironmentsTest(unittest.TestCase):
             self.assertIn(f"{t}:", reg)
 
     def test_no_readable_text_in_backgrounds(self):
-        for f in ("kit.js", "crowd.js", "places_in.js", "places_out.js", "places_home.js", "places_far.js", "places_ice.js"):
+        for f in ("kit.js", "crowd.js", "places_in.js", "places_out.js", "places_home.js", "places_far.js", "places_ice.js",
+                  "places_street.js"):
             self.assertNotIn("fillText", read("engines", "three", "env", f), f)
 
     def test_qa_skips_empty_backdrop_rules_for_staged_shots(self):
@@ -74,7 +75,7 @@ class EnvironmentsTest(unittest.TestCase):
         self.assertLessEqual({"subject_separation", "label_over_subject"}, ids[1])
 
     def test_builders_name_known_spots(self):
-        for name in ("week_2026_12_29.py", "week_2027_01_05.py", "sample_minimal_studio.py"):
+        for name in ("week_2026_12_29.py", "week_2027_01_05.py", "week_2027_01_12.py", "sample_minimal_studio.py"):
             for kind, spot in re.findall(r'"kind": "(\w+)", "spot": "(\w+)"', read("scripts", name)):
                 self.assertIn(spot, CFG[kind]["spots"], f"{name}: {kind}")
 

@@ -503,3 +503,39 @@ Chủ kênh yêu cầu: dọn tool, học kênh viral và kỹ thuật điện �
 4. **Canh máy cho vật cao** (dây thần kinh, chân): giữ cả nguyên nhân và kết quả trong một khung, vật chính nằm giữa tiêu đề và phụ đề;
    đừng dời ngang để tránh chữ vì dễ đẩy vật ra khỏi khung.
 5. **Đi bộ:** `arm_walk` có `swing` (0–1) để tay vung rõ, luôn ngược chân cùng bên.
+
+## D-046 · Nơi chốn và mô hình tuần 12/01, luật dựng rút ra (2026-12-25)
+1. **Sáu nơi mới** trong `engines/three/env/places_street.js` (chỉ thêm, không đổi nơi cũ): phố mưa, phố tuyết, sân golf, sảnh kính nhiều tầng,
+   bảng mạch trong điện thoại, đường nhựa ven sông. Cột đèn luôn đứng phía cửa hàng, không đứng giữa máy quay và nhân vật.
+2. **Chín mô hình mới** (`elevator_model`, `vein_model`, `rain_model`, `battery_model`, `golf_model`, `run_model`). Số trong hình lấy từ công thức
+   và khớp lời đọc; kiểm ở `tests/unit/render/test_everyday_models.py`.
+3. **Góc máy `azim` là góc tuyệt đối** (0 = nhìn từ +z, 90 = từ +x). Người chạy về +x: 0–20 là nhìn ngang, 40–60 là chéo trước mặt.
+4. **Đổi vật chính trong cùng một nơi thì cắt thẳng** (khai lại nơi đó trong `cut`); lia máy giữa hai vật chỉ ra khung nhoè.
+5. **Khoá chuyển động nội suy thẳng tới khoá kế tiếp:** giữ nguyên giá trị thì phải thêm một khoá giữ ở cuối cảnh.
+6. **Quần áo dài không kèm đồ nhảy dù:** `dress(..., 'jump', { gear: false })`. Nhân vật đội mũ gọi `hatHair` để tóc không lòi dưới vành.
+
+## D-047 · Nhịp theo từ trong một cú máy: vật, số chạy và cảm xúc đổi theo lời (2026-12-25)
+Chủ kênh yêu cầu: trong một cảnh lớn, mỗi ý của lời đọc phải kéo theo một thay đổi nhỏ trên hình (tim 132 → 167 thì hình phải thấy tăng; có nhận định thì
+nét mặt, dáng, động tác đổi theo). Trước đó mốc từ chỉ dùng được cho cảnh rời, nhãn số đứng im, người 3D không có nét mặt.
+1. **Khoá theo từ** `{shot, word, nth?, offset?, edge?}` dùng ở mọi chỗ trong `takes` (vật, nhãn, máy quay, `react`). Tool điền `u`: ước lượng khi chưa có
+   giọng, đúng mốc giọng khi dựng (`wordsync.place_take_words`). Mốc luôn thuộc cảnh ghi trong khoá, không phải cảnh đang dựng. Sai từ thì dừng ở exit 3.
+2. **Số chạy:** `label_chip.values`; chữ số nằm trong ô rộng bằng nhau nên không rung. Số dừng lại phải có trong claim (`facts.shown_numbers`).
+3. **Cảm xúc:** `react` trên mọi sa bàn có người (`engines/three/props/react.js`): 10 tâm trạng, 7 động tác, 4 dáng tay, phủ lên chuyển động sẵn có.
+   Chỉ nhân vật có `react` mới có mắt, mày, miệng; đám đông và video cũ giữ nguyên hình.
+4. **Nhắc khi thiếu:** phim đã dùng mốc từ mà cảnh nào không có mốc nào thì linter báo vàng.
+5. **Cảnh cận tràn dải tiêu đề:** đặt `story_hud: false` ở cảnh đó; tiêu đề không vẽ thì cũng không tính là đè hình.
+
+## D-048 · Phim "có hồn": người thật hơn, ánh sáng điện ảnh, cận mặt và tiếng hiện trường (2026-12-25)
+Chủ kênh nhận xét hình ổn nhưng vô hồn, không giống phim ngoài đời. Nguyên nhân đo trên khung: người trắng như thạch cao, mắt là hai chấm đen, ánh sáng
+phẳng, cảnh nào cũng toàn thân, video mưa không có tiếng mưa. Bật từng phim bằng `takes.T1.soul` (true hoặc ghi đè); không bật thì mọi video cũ giữ nguyên hình.
+1. **Người** (`engines/three/props/soul.js`): da có sắc đỏ bên trong, tóc có thớ, mắt có lòng trắng, tròng, mí và ánh mắt đảo, cổ ngắn lại, lồng ngực thở.
+   Đám đông có nhiều màu da và có nét mặt đơn giản. Màu da, tóc, áo của nhân vật chính khai theo từng phim.
+2. **Ánh sáng và chất phim:** `cinema.soul` ở config/minimal_studio.json (đèn chính thấp, đèn ven mang màu mặt trời, tia nắng, hơi sáng, tối ngả lạnh và sáng
+   ngả ấm, hạt, tối góc, bụi trong nắng). Mỗi nơi có khối `soul` ở config/environments.json: giờ vàng, chạng vạng, hướng nắng ngược vào ống kính.
+3. **Mưa đúng vật lý:** vệt mưa nghiêng theo vận tốc tương đối với máy và đứng yên trong lúc màn trập mở, vì vệt đã là nhoè chuyển động.
+4. **Cận mặt:** mỗi phim ít nhất một cảnh cận mặt ở câu có cảm xúc, `fit=0` để máy tự căn không lùi ra.
+5. **Tiếng hiện trường** (`vidlib/audio/ambience.py`, config/ambience.json): nền theo nơi, bước chân đúng lúc chân chạm đất, `foley` rơi đúng từ. Tất cả
+   tổng hợp bằng code nên không vướng bản quyền và không tốn API. Stem riêng, thấp hơn giọng 13 dB và lùi thêm khi có lời (config/mix.json → `ambience`).
+6. **Sửa lỗi kèm theo:** mái nhà ở công viên và sân golf bị úp ngược.
+7. **Chống giật và khung đen:** cử chỉ bị nhịp sau cắt ngang thì tan dần trong 0,3 giây (trước đây đầu nhân vật nhảy trong một khung); khung đen tuyền do
+   GPU chưa kịp vẽ lúc máy bận được vẽ lại tự động (`vidlib/render/coderender.py → all_black`). Nhún, đứng lên dùng easing `smooth`, không chạy đều.

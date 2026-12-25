@@ -336,10 +336,11 @@ def job_for(proj, sb, shot, n_frames, style, spine=None, vo=None, seg=None, word
     return adapter.get(spec.engine).job(spec)
 
 
-def take_shot(sb, shot, segs):
+def take_shot(sb, shot, segs, vo=None, locked=None, word_events=None):
     """Vòng 25 — "một cú máy": shot có code.params.take = "<id>" lấy params chung ở storyboard.takes[id] (cùng thế giới,
     cùng đường máy; khoá có thể ghi {shot: "C03", u}) + `clock` {offset, total, shots} theo timeline → các shot render
-    riêng nhưng nối khít frame. Trả về bản sao shot (không sửa storyboard)."""
+    riêng nhưng nối khít frame. Khoá {shot, word} được đặt đúng lúc từ đó được đọc (`vo` lúc dựng, `locked` khi xem trước).
+    Trả về bản sao shot (không sửa storyboard)."""
     import copy  # noqa: PLC0415
 
     p = ((shot.get("code") or {}).get("params")) or {}
@@ -360,6 +361,12 @@ def take_shot(sb, shot, segs):
 
     merged = copy.deepcopy(in_scene(takes[tid], shot["id"], [m["id"] for m in members]))   # chỉ lấy nơi của cảnh này
     merged.update({k: v for k, v in p.items() if k != "take"})
+    from ..plan import wordsync  # noqa: PLC0415
+    evs = wordsync.place_take_words(merged, sb["shots"], segs, vo=vo, locked=locked, fps=FPS)
+    if word_events is not None:
+        word_events += [{**e, "where": f"takes.{tid}",
+                         "t_abs": round((int(segs[e["shot"]]["start_f"]) + e["frame"]) / FPS, 3)}
+                        for e in evs if e["shot"] == shot["id"]]
     merged["clock"] = {"offset": shots[shot["id"]][0], "total": total, "shots": shots}
     if merged.get("flight"):                          # D-039: quầng sáng đổi dần theo cả cú máy, không nhảy ở ranh giới cảnh
         merged.pop("camera_carry", None)

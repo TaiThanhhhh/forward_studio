@@ -46,8 +46,8 @@ export function armReach(THREE, arm, target, pole, l1 = 0.26, l2 = 0.31) {
 }
 
 const hideAll = (o) => o.children.forEach((c) => { if (c.isMesh) c.visible = false; });
-/** Mặc đồ cho người mẫu có sẵn: giữ nguyên khung xương, thay phần vải. kind: 'space' (bộ đồ phi hành gia) | 'jump' (đồ nhảy dù, `color`). */
-export function dress(ctx, man, kind, { color = '#5d6b94', trim = '#d8d4c9' } = {}) {
+/** Mặc đồ cho người mẫu có sẵn: giữ nguyên khung xương, thay phần vải. kind: 'space' (bộ đồ phi hành gia) | 'jump' (đồ nhảy dù, `color`; `gear: false` = bỏ mũ, dù). */
+export function dress(ctx, man, kind, { color = '#5d6b94', trim = '#d8d4c9', gear = true } = {}) {
   const { THREE } = ctx, J = man.joints, K = kit(ctx), cloth = K.std(kind === 'space' ? '#d9d6cc' : color, { roughness: 0.92, bumpMap: K.grain(6, 256, 9), bumpScale: 0.8 });
   const grey = K.std('#8a8d92', { roughness: 0.6, metalness: 0.35 }), dark = K.std('#2b2e34', { roughness: 0.55 }), light = K.std(trim), put = (geo, m, par, x, y, z) => K.put(geo, m, par, x, y, z);
   ctx.world.remove(K.g);
@@ -64,7 +64,7 @@ export function dress(ctx, man, kind, { color = '#5d6b94', trim = '#d8d4c9' } = 
       hoop(ctx, 0.052, 0.008, K.std('#5d6b94'), A.el, -0.205); hoop(ctx, 0.05, 0.007, grey, A.el, -0.226);
       ball(ctx, 0.043, light, A.el, 0, -0.268, 0.004, [0.72, 1.2, 1]); for (let i = 0; i < 4; i++) { const m = put(new THREE.CapsuleGeometry(0.0125, 0.035, 6, 12), light, A.el, -A.side * 0.006, -0.32, 0.032 - i * 0.0215); m.rotation.z = A.side * 0.24; }
       const th = put(new THREE.CapsuleGeometry(0.013, 0.032, 6, 12), light, A.el, -A.side * 0.02, -0.282, 0.046); th.rotation.x = -0.7;
-    } else { hoop(ctx, 0.037, 0.005, light, A.el, -0.222); put(K.box(0.012, 0.2, 0.05, 0.005), light, A.sh, A.side * 0.052, -0.13, 0); }
+    } else { hoop(ctx, 0.037, 0.005, light, A.el, -0.222); if (gear) put(K.box(0.012, 0.2, 0.05, 0.005), light, A.sh, A.side * 0.052, -0.13, 0); }
   }
   for (const L of [J.legL, J.legR]) {
     limb(ctx, sp ? 0.112 : 0.092, sp ? 0.086 : 0.064, 0.4, cloth, L.hip, 1.03, 0.35); limb(ctx, sp ? 0.086 : 0.063, sp ? 0.075 : 0.05, sp ? 0.33 : 0.355, cloth, L.knee, 1.06, 0.3);
@@ -72,7 +72,7 @@ export function dress(ctx, man, kind, { color = '#5d6b94', trim = '#d8d4c9' } = 
       for (const y of [-0.355, -0.38, -0.405]) hoop(ctx, 0.087, 0.01, cloth, L.hip, y);
       hoop(ctx, 0.079, 0.012, grey, L.knee, -0.325); ball(ctx, 0.074, light, L.foot, 0, -0.02, 0.03, [0.86, 0.72, 2]); put(K.box(0.125, 0.035, 0.3, 0.014), dark, L.foot, 0, -0.052, 0.03);
       for (let i = 0; i < 5; i++) put(K.box(0.13, 0.012, 0.022, 0.004), dark, L.foot, 0, -0.064, -0.09 + i * 0.056);
-    } else { hoop(ctx, 0.051, 0.006, light, L.knee, -0.35); L.foot.children.forEach((c) => { c.visible = true; }); const sh = K.std('#7a7f8a', { roughness: 0.6 }); ball(ctx, 0.0525, sh, L.foot, 0, -0.026, 0.035, [0.92, 0.8, 2.44]); ball(ctx, 0.047, sh, L.foot, 0, -0.01, -0.036, [0.94, 1.06, 1.14]); put(K.box(0.012, 0.34, 0.06, 0.005), light, L.hip, L.side * 0.08, -0.2, 0); }
+    } else { hoop(ctx, 0.051, 0.006, light, L.knee, -0.35); L.foot.children.forEach((c) => { c.visible = true; }); const sh = K.std('#7a7f8a', { roughness: 0.6 }); ball(ctx, 0.0525, sh, L.foot, 0, -0.026, 0.035, [0.92, 0.8, 2.44]); ball(ctx, 0.047, sh, L.foot, 0, -0.01, -0.036, [0.94, 1.06, 1.14]); if (gear) put(K.box(0.012, 0.34, 0.06, 0.005), light, L.hip, L.side * 0.08, -0.2, 0); }
   }
   const dome = (r, a, m, par, y, z, sq = 1) => { const me = put(new THREE.SphereGeometry(r, 56, 40, 0, TAU, 0, a), m, par, 0, y, z); me.scale.set(1, sq, 1); return me; };
   if (sp) {
@@ -84,7 +84,8 @@ export function dress(ctx, man, kind, { color = '#5d6b94', trim = '#d8d4c9' } = 
     put(K.box(0.2, 0.13, 0.07, 0.014), shell, J.torso, 0, 0.21, 0.175); for (let i = 0; i < 4; i++) put(new THREE.CylinderGeometry(0.0085, 0.0085, 0.016, 16), i ? grey : K.std('#9fb4ff'), J.torso, -0.066 + i * 0.044, 0.282, 0.17);
     put(K.box(0.075, 0.045, 0.008, 0.004), dark, J.torso, -0.035, 0.215, 0.213);
     for (const [x, col] of [[-0.09, '#5d6b94'], [0.09, '#8a8d92']]) { const h = K.std(col, { roughness: 0.6 }); for (const e of [0, 0.045]) { const m = put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x + Math.sign(x) * e, 0.33, 0.13], [x * 1.9 + Math.sign(x) * e, 0.24, 0.17], [x * 2.35, 0.1, 0.05], [x * 2.1, 0.12, -0.13]].map((q) => new THREE.Vector3(...q))), 40, 0.0115, 10), h, J.torso); m.castShadow = true; } put(new THREE.CylinderGeometry(0.017, 0.017, 0.022, 18), grey, J.torso, x, 0.33, 0.135).rotation.x = Math.PI / 2; }
-  } else {
+  } else if (!gear) { const skin = J.head.children[0].material; J.head.children.forEach((c) => { c.visible = true; }); J.torso.children.forEach((c) => { if (c.material === skin) c.visible = true; }); }      // chỉ quần áo dài: đồ nỉ, áo khoác (thấy đầu và cổ; không mũ, không dù)
+  else {
     const shell = K.std(trim, { roughness: 0.35, envMapIntensity: 0.8 }), glass = K.std('#1a1d24', { roughness: 0.1, metalness: 0.6, envMapIntensity: 1.6 });
     ball(ctx, 0.064, dark, J.head, 0, 0, 0); lathe(ctx, [[0.066, -0.05], [0.06, 0], [0.066, 0.05], [0.088, 0.085]], dark, J.head, { seg: 40 });       // khăn ống cổ: nối thân với mũ ở mọi góc ngửa đầu
     dome(0.132, Math.PI * 0.8, shell, J.head, 0.165, -0.004, 1.14); const v = put(new THREE.SphereGeometry(0.1355, 48, 32, Math.PI * 0.5 - 1.1, 2.2, 1.08, 0.72), glass, J.head, 0, 0.165, -0.002); v.scale.set(1, 1.14, 1);

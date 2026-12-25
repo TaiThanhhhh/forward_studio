@@ -164,6 +164,20 @@ def parse_frames(spec):
     return out
 
 
+BLACK_BYTES = 60_000   # khung 1080×1920 đen tuyền nén còn ~13 KB; khung có hình luôn trên mức này nhiều lần
+BLACK_RETRY = 6
+
+
+def all_black(jpg):
+    """Khung đen tuyền (GPU chưa kịp vẽ lúc trang vừa mở) → True. Chỉ giải nén khi tệp nhỏ bất thường."""
+    if len(jpg) > BLACK_BYTES:
+        return False
+    import io  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+    return Image.open(io.BytesIO(jpg)).convert("L").getextrema()[1] <= 4
+
+
 def _draw(b, task, quality, gpu):
     """Vẽ một phần việc {url, out, frames} → out/fNNNN.jpg. In 'F n' sau mỗi frame, 'DONE n giây' khi xong."""
     import base64  # noqa: PLC0415
@@ -172,11 +186,16 @@ def _draw(b, task, quality, gpu):
     print(f"GL {gl}", flush=True)
     for f in task["frames"]:
         dst = os.path.join(out_dir, f"f{f:04d}.jpg")
-        d = pg.evaluate("([f, q]) => { window.renderFrame(f); "
-                        "return (window.outCanvas || document.getElementById('c')).toDataURL('image/jpeg', q); }",
-                        [f, quality])
+        for k in range(BLACK_RETRY):
+            d = pg.evaluate("([f, q]) => { window.renderFrame(f); "
+                            "return (window.outCanvas || document.getElementById('c')).toDataURL('image/jpeg', q); }",
+                            [f, quality])
+            jpg = base64.b64decode(d.split(",", 1)[1])
+            if not all_black(jpg) or k == BLACK_RETRY - 1:      # vẫn đen sau mấy lần vẽ lại = cảnh đen thật
+                break
+            pg.wait_for_timeout(150)
         with open(dst + ".tmp", "wb") as fh:
-            fh.write(base64.b64decode(d.split(",", 1)[1]))
+            fh.write(jpg)
         os.replace(dst + ".tmp", dst)
         n += 1
         print(f"F {f}", flush=True)

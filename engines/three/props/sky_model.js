@@ -10,7 +10,7 @@ import { mannequin } from './people.js';
 
 const wrap = (x, a, L) => a + (((x - a) % L) + L) % L;
 /** Vạch gió rẽ quanh một vật ở gốc toạ độ, chảy theo +y. R = bán kính choán chỗ. */
-function flow(K, n, color, opacity = 0.7) {
+export function flow(K, n, color, opacity = 0.7) {
   const { THREE } = K, sw = K.swarm(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(color), transparent: true, opacity, depthWrite: false, fog: false }), n);
   sw.im.userData.ndSkip = true; const bump = (y) => { const q = (y + 0.12) / (y < -0.12 ? 0.42 : 1.15); return Math.exp(-q * q); };
   return (c, s, R, v, { lo = -1.7, hi = 2.1, r1 = 1.15, w = 0.0042, on = 1, axis = null } = {}) => {

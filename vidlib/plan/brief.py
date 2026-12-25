@@ -585,8 +585,10 @@ MINIMAL_TAKE = (
     "(`props`, `flight`, `halo_of`, `floor`) and give every shot `params: {\"take\": \"T1\"}`. The camera glides from "
     "idea to idea with `flight` keys `{shot, u, look|of+index, dist, elev, azim, subject}`: arrive near u 0.4, drift, "
     "travel in the next shot's first third; mix close, wide and top views; finish on the opening frame. Replay events "
-    "by rewinding, never by cutting. Fill the world with real detail (worn ground, edges, fences, trees, lamps, people "
-    "for scale). Captions `minimal_key`; title `story_hud: {kind: \"chapter\", style: \"title\"}`. Full field list: "
+    "by rewinding, never by cutting. Inside each place, change the picture on the words: keys accept `{shot, word}` instead "
+    "of `u` (objects, counting `label_chip` `values`, and `react` moods for people), at least one per shot. "
+    "Fill the world with real detail (worn ground, edges, fences, trees, lamps, people for scale). "
+    "Captions `minimal_key`; title `story_hud: {kind: \"chapter\", style: \"title\"}`. Full field list: "
     "`prompts/reference/three_stage.md`, section `minimal-studio`."
 )
 
