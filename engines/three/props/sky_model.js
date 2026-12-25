@@ -64,17 +64,17 @@ export function freefallPair(ctx, p) {
 }
 
 /** Xe đua có nan hoa, líp, xích, tay cong; mũi xe hướng +z, bánh chạm y = 0. */
-function bicycle(K, par) {
-  const { THREE } = K, q = K.group(par), fr = K.std('#5d6b94', { roughness: 0.35, metalness: 0.3, envMapIntensity: 0.9 }), blk = K.std('#23262d', { roughness: 0.55 }), al = K.std('#a9aeb7', { roughness: 0.3, metalness: 0.8, envMapIntensity: 1.1 }), W = 0.335;
-  const wheels = [[-0.41], [0.58]].map(([z]) => { const w = K.group(q, 0, W, z), tr = K.put(new THREE.TorusGeometry(W - 0.013, 0.0135, 14, 96), blk, w); tr.rotation.y = Math.PI / 2; const rm = K.put(new THREE.TorusGeometry(W - 0.036, 0.009, 10, 96), al, w); rm.rotation.y = Math.PI / 2; rm.scale.z = 1.6; const hub = K.put(new THREE.CylinderGeometry(0.02, 0.02, 0.09, 24), al, w); hub.rotation.z = Math.PI / 2; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; K.rod([i % 2 ? 0.03 : -0.03, Math.cos(a) * 0.018, Math.sin(a) * 0.018], [0, Math.cos(a + 0.32) * (W - 0.04), Math.sin(a + 0.32) * (W - 0.04)], 0.0011, al, w); } return w; });
-  const bb = [0, 0.27, 0], st = [0, 0.8, -0.17], hd = [0, 0.83, 0.38], hb = [0, 0.69, 0.42], t = (a, b, r, m = fr) => K.rod(a, b, r, m, q);
-  t(bb, st, 0.016); t(st, hd, 0.015); t(bb, hb, 0.02); t(hd, hb, 0.019); t(st, [0, 0.94, -0.215], 0.0135, al); t([0, 0.83, 0.38], [0, 0.9, 0.36], 0.015, blk); t([0, 0.9, 0.36], [0, 0.915, 0.47], 0.014, blk);
-  for (const s of [-1, 1]) { t([s * 0.012, 0.27, 0], [s * 0.06, W, -0.41], 0.0095); t([s * 0.012, 0.79, -0.165], [s * 0.06, W, -0.41], 0.008); t([s * 0.022, 0.69, 0.42], [s * 0.05, W, 0.58], 0.0115, blk); K.tube([[0, 0.918, 0.47], [s * 0.12, 0.918, 0.47], [s * 0.19, 0.915, 0.485], [s * 0.2, 0.9, 0.56], [s * 0.2, 0.83, 0.575], [s * 0.2, 0.785, 0.52], [s * 0.2, 0.78, 0.46]], 0.0135, blk, q, 60); }
-  const sd = K.put(K.box(0.13, 0.035, 0.24, 0.016), blk, q, 0, 0.96, -0.23); sd.scale.set(1, 1, 1); K.put(K.box(0.05, 0.03, 0.12, 0.012), blk, q, 0, 0.955, -0.08);
+export function bicycle(K, par) {
+  const { THREE } = K, q = K.group(par), fr = K.std('#5d6b94', { roughness: 0.35, metalness: 0.3, envMapIntensity: 0.9 }), blk = K.std('#23262d', { roughness: 0.55 }), al = K.std('#a9aeb7', { roughness: 0.3, metalness: 0.8, envMapIntensity: 1.1 }), W = 0.335, HD = [0, 0.83, 0.38], turn = K.group(q, ...HD), fk = K.group(turn, ...HD.map((e) => -e)), axis = new THREE.Vector3(0, 0.83 - 0.69, 0.38 - 0.42).normalize();     // fk = cụm lái, xoay quanh trục cổ phuộc
+  const wheels = [[-0.41], [0.58]].map(([z]) => { const w = K.group(z > 0 ? fk : q, 0, W, z), tr = K.put(new THREE.TorusGeometry(W - 0.013, 0.0135, 14, 96), blk, w); tr.rotation.y = Math.PI / 2; const rm = K.put(new THREE.TorusGeometry(W - 0.036, 0.009, 10, 96), al, w); rm.rotation.y = Math.PI / 2; rm.scale.z = 1.6; const hub = K.put(new THREE.CylinderGeometry(0.02, 0.02, 0.09, 24), al, w); hub.rotation.z = Math.PI / 2; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; K.rod([i % 2 ? 0.03 : -0.03, Math.cos(a) * 0.018, Math.sin(a) * 0.018], [0, Math.cos(a + 0.32) * (W - 0.04), Math.sin(a + 0.32) * (W - 0.04)], 0.0011, al, w); } return w; });
+  const bb = [0, 0.27, 0], st = [0, 0.8, -0.17], hd = [0, 0.83, 0.38], hb = [0, 0.69, 0.42], t = (a, b, r, m = fr, on = q) => K.rod(a, b, r, m, on);
+  t(bb, st, 0.016); t(st, hd, 0.015); t(bb, hb, 0.02); t(hd, hb, 0.019); t(st, [0, 0.94, -0.215], 0.0135, al); t([0, 0.83, 0.38], [0, 0.9, 0.36], 0.015, blk, fk); t([0, 0.9, 0.36], [0, 0.915, 0.47], 0.014, blk, fk);
+  for (const s of [-1, 1]) { t([s * 0.012, 0.27, 0], [s * 0.06, W, -0.41], 0.0095); t([s * 0.012, 0.79, -0.165], [s * 0.06, W, -0.41], 0.008); t([s * 0.022, 0.69, 0.42], [s * 0.05, W, 0.58], 0.0115, blk, fk); K.tube([[0, 0.918, 0.47], [s * 0.12, 0.918, 0.47], [s * 0.19, 0.915, 0.485], [s * 0.2, 0.9, 0.56], [s * 0.2, 0.83, 0.575], [s * 0.2, 0.785, 0.52], [s * 0.2, 0.78, 0.46]], 0.0135, blk, fk, 60); }
+  for (const [w, h, l, z] of [[0.068, 0.026, 0.085, -0.27], [0.044, 0.022, 0.1, -0.2], [0.021, 0.019, 0.115, -0.12]]) K.put(new THREE.SphereGeometry(1, 36, 22), blk, q, 0, 0.962, z).scale.set(w, h, l);      // yên: đuôi rộng, mũi thon
   const crank = K.group(q, ...bb); const ring = K.put(new THREE.TorusGeometry(0.085, 0.006, 8, 64), al, crank, 0.045, 0, 0); ring.rotation.y = Math.PI / 2; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; K.rod([0.045, 0, 0], [0.045, Math.cos(a) * 0.083, Math.sin(a) * 0.083], 0.005, al, crank); }
   for (const s of [-1, 1]) { K.rod([s * 0.06, 0, 0], [s * 0.068, s * -0.165, 0], 0.0085, al, crank); } const cass = K.put(new THREE.CylinderGeometry(0.04, 0.05, 0.03, 32), al, wheels[0], 0.045, 0, 0); cass.rotation.z = Math.PI / 2;
   t([0.045, 0.352, 0], [0.045, W + 0.045, -0.41], 0.0032, blk); t([0.045, 0.188, 0], [0.045, W - 0.045, -0.41], 0.0032, blk);
-  return { q, wheels, crank, pedal: (a, s) => [0.27 - s * 0.165 * Math.cos(a), -s * 0.165 * Math.sin(a)] };
+  return { q, wheels, crank, steer: (a) => turn.quaternion.setFromAxisAngle(axis, a), pedal: (a, s) => [0.27 - s * 0.165 * Math.cos(a), -s * 0.165 * Math.sin(a)] };
 }
 
 export function windRider(ctx, p) {

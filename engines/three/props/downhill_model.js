@@ -41,7 +41,7 @@ export function hillRun(ctx, p) {
 }
 
 /** Bó sợi thoi trong khoảng y 0 → −1 (gốc ở trên), để kéo giãn bằng scale. */
-function bundle(K, n, R, w, stripe) {
+export function bundle(K, n, R, w, stripe) {
   const { THREE } = K, g = K.group(), bulge = (t) => Math.pow(Math.sin(Math.PI * clamp01(0.03 + t * 0.94)), 0.6);
   const mats = Array.from({ length: n }, (_, i) => { const a = i * 2.39996, r = R * Math.sqrt((i + 0.4) / n), P = [], U = [], I = [], seg = 40, ring = 10; for (let j = 0; j <= seg; j++) { const t = j / seg, b = bulge(t), q = Math.max(0.005, w * Math.pow(b, 0.8)); for (let m = 0; m <= ring; m++) { const e = m / ring * TAU; P.push(Math.cos(a) * r * b + Math.cos(e) * q, -t, Math.sin(a) * r * b * 0.8 + Math.sin(e) * q); U.push(m / ring, t); } } for (let j = 0; j < seg; j++) for (let m = 0; m < ring; m++) { const x = j * (ring + 1) + m, y = x + ring + 1; I.push(x, x + 1, y, x + 1, y + 1, y); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals(); const mat = K.std('#8a4a42', { map: stripe, roughness: 0.55, envMapIntensity: 0.6, side: THREE.DoubleSide }); K.put(geo, mat, g); return { mat, a, r }; });
   return { g, mats, bulge };

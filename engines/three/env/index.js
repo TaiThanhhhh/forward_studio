@@ -4,10 +4,11 @@
 import { envKit } from './kit.js';
 import { home, sportlab } from './places_home.js';
 import { fort, highway, moon } from './places_far.js';
+import { rink } from './places_ice.js';
 import { gym, museum, tunnel } from './places_in.js';
 import { park, skyfall, stadium, testTrack, trail } from './places_out.js';
 
-export const PLACES = { museum, gym, tunnel, home, sportlab, moon, fort, highway, test_track: testTrack, park, trail, stadium, skyfall };
+export const PLACES = { museum, gym, tunnel, home, sportlab, moon, fort, highway, test_track: testTrack, park, trail, stadium, skyfall, rink };
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v), merge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b || {})) o[k] = isObj(v) && isObj(a && a[k]) ? merge(a[k], v) : v; return o; };
 
 /** → {cfg, rig, light(lightRig), tick(giây, cam)}; dur = số giây của cả cú máy (đám đông đi đúng số nguyên vòng để video lặp mượt). */

@@ -52,7 +52,7 @@ export function home(E, { dur, cfg }) {
   const at = (x, z, face, o = {}) => ({ at: [x, z], face, ...o }), list = [
     at(tx - 0.12, tz - 0.83, 0.1, { act: 'sit', seat: 0.47, arms: 'front', style: 'long', shirt: '#A06A3C', nod: 0.35 }),
     at(3.05, Z + 0.92, Math.PI, { arms: ['down', 'front'], style: 'short', shirt: '#4C6378', act: 'stand' }), at(0.7, Z + 1.0, 2.6, { arms: 'clip', act: 'talk', style: 'bun', shirt: '#8A7A5C' }),
-    at(-4.75, Z + 0.72, 0.15, { act: 'sit', seat: 0.5, arms: 'phone', hold: 'phone', style: 'short', shirt: '#5B6B52' }), at(-3.55, Z + 0.95, 0.7, { s: 0.68, arms: 'up', act: 'cheer', style: 'long', shirt: '#C27A22' }), at(-1.5, Z + 0.85, 0.35, { s: 0.98, arms: 'chin', style: 'bun', shirt: '#7A4A3C', skirt: true }),
+    at(-4.75, Z + 0.72, 0.15, { act: 'sit', seat: 0.5, arms: 'phone', hold: 'phone', style: 'short', shirt: '#5B6B52' }), at(-3.6, Z + 0.72, 0.4, { act: 'sit', seat: 0.5, arms: 'cup', hold: 'cup', style: 'long', shirt: '#C27A22' }), at(-1.5, Z + 0.85, 0.35, { s: 0.98, arms: 'chin', style: 'bun', shirt: '#7A4A3C', skirt: true }),
     at(-9.75, Z + 1.0, 1.1, { arms: ['down', 'hips'], hold: 'bag', style: 'cap', shirt: '#3F4A5C' }), at(-9.2, Z + 1.45, 1.25, { s: 0.66, arms: 'behind', style: 'short', shirt: '#A3553C' }),
   ].filter((q) => !(cfg.without || []).some(([x, z, r]) => Math.hypot(q.at[0] - x, q.at[1] - z) < r));
   const C = crowd(E, list, { dur, shadow: { opacity: 0.5 } }), dust = E.motes(90, [[-6, 0.3, Z + 0.4], [5, 2.5, 0.6]], K.sunbeam, 0.45, 0.007); return [C.tick, dust];

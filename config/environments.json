@@ -882,6 +882,87 @@
    "coat2": "#8A3F34"
   }
  },
+ "rink": {
+   "fog": {
+     "color": "#8FA3C0",
+     "density": 0.012
+   },
+   "hemi": {
+     "sky": "#C9D8F2",
+     "ground": "#8FA6C4",
+     "intensity": 0.95
+   },
+   "sun": {
+     "color": "#EAF1FF",
+     "intensity": 0.7,
+     "az": 170,
+     "el": 62
+   },
+   "rig": {
+     "key_mult": 0.9,
+     "fill_mult": 0.9,
+     "rim_mult": 1.25
+   },
+   "lamps": [
+     {
+       "at": [
+         -3,
+         6.5,
+         -3
+       ],
+       "color": "#E9F0FF",
+       "intensity": 30,
+       "distance": 16
+     },
+     {
+       "at": [
+         4,
+         6.5,
+         -3
+       ],
+       "color": "#E9F0FF",
+       "intensity": 30,
+       "distance": 16
+     }
+   ],
+   "rows": 9,
+   "count": 9,
+   "dof": {
+     "cinf": 6.5,
+     "near": 0.7
+   },
+   "colors": {
+     "ice": "#B9CBDD",
+     "blue": "#5B78B8",
+     "red": "#A8473C",
+     "board": "#E4E6E6",
+     "kick": "#C98F2E",
+     "rail": "#5B78B8",
+     "stand": [
+       "#3A4152",
+       "#465063"
+     ],
+     "wall": "#4A566C",
+     "roof": "#2C3444",
+     "truss": "#6A7690",
+     "lamp": "#F2F6FF",
+     "panels": [
+       "#4D618C",
+       "#C27A22",
+       "#7A4A5C",
+       "#3F5B66"
+     ],
+     "fans": [
+       "#A3553C",
+       "#D2CDBF",
+       "#4D618C",
+       "#C27A22",
+       "#6B7280",
+       "#7A4A5C",
+       "#3F5B66"
+     ]
+   }
+ },
  "highway": {
   "scale": 0.15,
   "fog": {

@@ -19,3 +19,4 @@ ignore = ["B905", "E731", "UP015"]
 "scripts/week_*.py" = ["E501"]
 "tests/unit/plan/test_script_craft.py" = ["E501"]  # JS nhúng chạy bằng node
 "tests/unit/render/test_motion_laws.py" = ["E501"]  # JS nhúng chạy bằng node
+"tests/unit/render/test_body_models.py" = ["E501"]  # JS nhúng chạy bằng node

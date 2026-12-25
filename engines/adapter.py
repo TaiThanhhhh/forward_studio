@@ -444,7 +444,7 @@ def _mocap_job_fields(params):
         names |= CROWD_CLIPS if on else set()
     for q in p.get("props") or []:
         poses = [q.get("pose"), *(k.get("pose") for k in q.get("keys") or [])]
-        names |= {str(v)[5:] for v in poses if str(v or "").startswith("clip:")}
+        names |= {str(v)[5:] for v in poses if str(v or "").startswith("clip:")} | set(q.get("clips") or [])
     if not names:
         return {}
     clips = _load_config_json("mocap_clips.json")["clips"]

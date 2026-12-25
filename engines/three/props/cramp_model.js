@@ -1,0 +1,48 @@
+// Sa bàn "chuột rút" (tuần 05/01/2027): người chạy khựng lại, và bắp chân bị dây thần kinh gọi liên tục.
+//   {type:'cramp_runner', tracks:{x (m), go 1 = chạy → 0 = đứng, grab 0..1 (cúi ôm bắp chân), stretch 0..1 (bước tấn kéo bắp chân), sweat 0..1}, ph (lệch nhịp chân)}   Neo: 'man'|'calf'|'head'
+//   {type:'calf_rig', tracks:{rate (xung/giây), lock 0..1 (cơ co cứng), foot −1 = duỗi mũi → 1 = kéo mũi lên, strap 0..1}}              Neo: 'calf'|'nerve'|'foot'
+// Cơ co thì ngắn lại và phình ra (thể tích giữ nguyên), kéo gót lên nên mũi chân tự chúc xuống; muốn cơ dài ra phải kéo mũi chân lên.
+import { actor, blendFrom, clamp01, handTo, legTo, linker, mix, snap, soft } from './actor_kit.js';
+import { TAU, hsh, integral, kit, limb, tracksOf } from './diorama.js';
+import { bundle } from './downhill_model.js';
+import { JOG, applyGait, gait } from './motion_laws.js';
+import { cv, texOf } from '../cinema/kit.js';
+
+export function crampRunner(ctx, p) {
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, go: 1, grab: 0, stretch: 0, sweat: 0 }), ph = p.ph ?? 0, h = K.group(), { man, J } = actor(ctx, h, { shirt: p.shirt }), glow = new THREE.MeshStandardMaterial({ color: ctx.C('accent'), emissive: ctx.C('accent'), emissiveIntensity: 0.35, transparent: true, opacity: 0, roughness: 0.6 }), fps = ctx.fps || 30;
+  h.rotation.y = Math.PI / 2; const calf = limb(ctx, 0.07, 0.05, 0.26, glow, J.legR.knee, 1.12, 0.3);
+  const nD = 14, drops = K.swarm(new THREE.SphereGeometry(1, 12, 10), K.std('#dfeaff', { roughness: 0.08, metalness: 0.1, envMapIntensity: 1.8 }), nD), at = new THREE.Vector3();
+  const update = (f) => {
+    const x = T.x(f), go = clamp01(T.go(f)), g = soft(T.grab(f)), s = soft(T.stretch(f)), t = f / fps, j = 0.5 + 0.5 * Math.sin(t * 27); man.update(0); h.position.x = x; applyGait(J, gait(x + ph, JOG, { go }));
+    if (g > 0) { const was = snap(J), lift = 0.06 * Math.sin(Math.PI * clamp01(g)); J.root.position.set(0, 0.7, -0.1); J.torso.rotation.set(1.0 + 0.01 * j, -0.3, 0); J.head.rotation.set(-0.25, 0.1, 0); legTo(J, J.legL, 0.05, 0.13, { roll: -0.07 }); legTo(J, J.legR, 0.13 + lift, -0.17, { a: 0.75, roll: 0.09 }); handTo(ctx, J, J.armR, [0.12, 0.33, -0.12], h, [1, 0.3, -0.4]); handTo(ctx, J, J.armL, [-0.09, 0.5, 0.2], h, [-1, 0.2, -0.2]); blendFrom(J, was, g); }
+    if (s > 0) { const was = snap(J); J.root.position.set(0, 0.69, 0.02); J.torso.rotation.set(0.42 + 0.012 * Math.sin(t * 1.8), 0, 0); J.head.rotation.set(-0.3, 0, 0); legTo(J, J.legL, 0.05, 0.38, { roll: -0.06 }); legTo(J, J.legR, 0.05, -0.47, { roll: 0.06 }); handTo(ctx, J, J.armL, [-0.12, 0.62, 0.34], h, [-1, 0.1, -0.6]); handTo(ctx, J, J.armR, [-0.03, 0.63, 0.34], h, [1, 0.1, -0.6]); blendFrom(J, was, s); }
+    K.g.updateMatrixWorld(true); const w = T.sweat(f); for (let i = 0; i < nD; i++) { const per = 0.9 + 0.5 * hsh(i, 1), u = ((t / per + hsh(i, 2)) % 1) * per, a = hsh(i, 3) * TAU; at.set(Math.cos(a) * 0.085, 0.09 + 0.1 * hsh(i, 4), Math.abs(Math.sin(a)) * 0.1).applyMatrix4(J.head.matrixWorld); K.g.worldToLocal(at); const hang = 0.45, y = at.y - 0.5 * 9.81 * Math.max(0, u - hang) ** 2; drops.set(i, [at.x, y, at.z], [0, 0, 0], y > 0.01 && hsh(i, 6) < w ? 0.0085 * Math.min(1, u / hang + 0.15) : 1e-5); } drops.done();                       // mồ hôi: đọng lại rồi rơi tự do
+    glow.opacity = clamp01(Math.max(g, s * 0.55)) * (0.62 + 0.18 * j * (1 - s)); if (calf) calf.visible = glow.opacity > 0.01;
+  };
+  update(0);
+  return { g: K.g, noBlob: true, tick: update, anchorAt: (k, f) => { const x = T.x(f ?? 0), g = soft(T.grab(f ?? 0)), s = soft(T.stretch(f ?? 0)); return { at: k === 'calf' ? [x + mix(mix(0, -0.14, g), -0.3, s), mix(0.34, 0.3, g), -0.09] : k === 'head' ? [x + 0.4 * g, mix(1.6, 1.15, g), 0] : [x, mix(0.92, 0.72, Math.max(g, s)), 0], forward: [1, 0, 0] }; } };
+}
+
+export function calfRig(ctx, p) {
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { rate: 2, lock: 0, foot: 0, strap: 0 }), fps = ctx.fps || 30, link = linker(THREE), V = (a) => new THREE.Vector3(...a), KNEE = [0, 1.75, 0], ANK = [0, 0.62, 0];
+  K.plate(1.3, (g, S, k) => { g.fillStyle = '#2a2c32'; g.fillRect(0, 0, S, S); g.strokeStyle = 'rgba(217,214,204,0.2)'; g.lineWidth = 0.006 * k; for (let r = 0.3; r < 1.3; r += 0.3) { g.beginPath(); g.arc(S / 2, S / 2, r * k, 0, TAU); g.stroke(); } });
+  const bone = K.std('#d9d2bf', { roughness: 0.62 }), cart = K.std('#aeb8d2', { roughness: 0.4 }), ten = K.std('#d8d0be', { roughness: 0.5 }), steel = K.std('#8d929b', { roughness: 0.3, metalness: 0.8, envMapIntensity: 1.1 }), dark = K.std('#30333a', { roughness: 0.5, metalness: 0.4 }), nerveM = K.std('#9fb4ff', { roughness: 0.5, emissive: ctx.C('#2a3558') }), prof = (a) => new THREE.LatheGeometry(a.map((q) => new THREE.Vector2(...q)), 40);
+  K.put(new THREE.CylinderGeometry(0.026, 0.03, 2.3, 28), steel, K.g, 0, 1.15, -0.72); K.put(new THREE.CylinderGeometry(0.13, 0.15, 0.05, 48), dark, K.g, 0, 0.025, -0.72); K.rod([0, 2.02, -0.72], [0, 2.02, 0], 0.02, steel); K.put(K.box(0.1, 0.09, 0.12, 0.012), dark, K.g, 0, 2.02, -0.72);
+  K.put(prof([[0.001, 0.34], [0.045, 0.33], [0.044, 0.2], [0.06, 0.1], [0.085, 0.05], [0.08, 0], [0.001, -0.015]]), bone, K.g, ...KNEE); K.put(new THREE.CylinderGeometry(0.078, 0.08, 0.022, 40), cart, K.g, 0, KNEE[1] - 0.028, 0); K.put(prof([[0.001, -1.08], [0.042, -1.07], [0.05, -1.02], [0.03, -0.85], [0.033, -0.4], [0.048, -0.18], [0.086, -0.08], [0.09, -0.045], [0.001, -0.04]]), bone, K.g, ...KNEE); K.rod([0.085, KNEE[1] - 0.14, -0.03], [0.055, ANK[1] + 0.03, -0.015], 0.0155, bone);
+  const ft = K.group(K.g, ...ANK); K.put(new THREE.SphereGeometry(0.056, 28, 20), bone, ft, 0, -0.01, 0.01); const hl = K.put(new THREE.SphereGeometry(0.06, 28, 20), bone, ft, 0, -0.06, -0.1); hl.scale.set(0.85, 0.85, 1.4); for (let i = 0; i < 5; i++) { const x = -0.06 + i * 0.03; K.rod([x * 0.5, -0.03, 0.04], [x, -0.1, 0.27], 0.017, bone, ft, 0.013); K.rod([x, -0.1, 0.277], [x * 1.08, -0.113, 0.37 - Math.abs(i - 1) * 0.012], 0.0145, bone, ft, 0.01); }
+  const [sc, sg] = cv(32, 512); sg.fillStyle = '#ffffff'; sg.fillRect(0, 0, 32, 512); for (let i = 0; i < 128; i++) { sg.fillStyle = i % 2 ? 'rgba(52,20,18,0.42)' : 'rgba(255,225,215,0.18)'; sg.fillRect(0, i * 4, 32, 2); }
+  const mus = bundle(K, 40, 0.112, 0.0205, texOf(ctx, sc)), t0 = K.put(new THREE.CylinderGeometry(0.03, 0.024, 1, 20), ten), t1 = K.put(new THREE.CylinderGeometry(0.03, 0.02, 1, 20), ten), base = new THREE.Color(ctx.C('#8a4a42')), hot = new THREE.Color(ctx.C('#f2a33a')), TOP = V([0, KNEE[1] - 0.0, -0.085]), up = new THREE.Vector3(0, 1, 0);
+  const strapM = new THREE.MeshStandardMaterial({ color: ctx.C('#52618c'), roughness: 0.9, transparent: true, opacity: 0 }), straps = [0, 1, 2].map(() => K.put(new THREE.CylinderGeometry(0.02, 0.02, 1, 12), strapM)), grip = K.put(new THREE.CylinderGeometry(0.024, 0.024, 0.3, 20), strapM); grip.rotation.z = Math.PI / 2;
+  const heel = (a) => V([0, -0.045, -0.165]).applyAxisAngle(new THREE.Vector3(1, 0, 0), a).add(V(ANK)), toe = (a, x) => V([x, -0.125, 0.25]).applyAxisAngle(new THREE.Vector3(1, 0, 0), a).add(V(ANK)), angle = (f) => { const b = T.foot(f); return b < 0 ? -b * 0.72 : -b * 0.36; }, rest = TOP.distanceTo(heel(0));
+  const trunk = new THREE.CatmullRomCurve3([[-0.62, 2.2, -0.2], [-0.42, 1.98, -0.22], [-0.26, 1.74, -0.2], [-0.1, 1.5, -0.17]].map(V)); K.put(new THREE.TubeGeometry(trunk, 60, 0.017, 14), nerveM); for (let i = 0; i < 6; i++) K.tube([[-0.1, 1.5, -0.17], [-0.09 + 0.02 * i, 1.42 - 0.03 * i, -0.2], [-0.09 + 0.036 * i, 1.36 - 0.045 * i, -0.19]], 0.007, nerveM, K.g, 20);
+  const pts = trunk.getPoints(60), NB = 26, beads = K.swarm(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshBasicMaterial({ color: ctx.C('#ffd9a0'), fog: false }), NB), R = integral((f) => T.rate(f), fps), FLY = 0.8, tmp = new THREE.Vector3();
+  const update = (f) => {
+    const a = angle(f), lk = clamp01(T.lock(f)), t = f / fps, H = heel(a), dir = TOP.clone().sub(H), d = dir.length(); dir.normalize(); ft.rotation.x = a; const ml = d * 0.62, fat = Math.sqrt(rest / d) * (1 + 0.1 * lk), m0 = TOP.clone().addScaledVector(dir, -0.045), end = m0.clone().addScaledVector(dir, -ml); mus.g.position.copy(m0); mus.g.quaternion.setFromUnitVectors(up, dir); const tr = 0.006 * lk * Math.sin(t * 41); mus.g.scale.set(fat + tr, ml, fat - tr);
+    link(t0, TOP.clone().addScaledVector(dir, 0.03), m0.clone().addScaledVector(dir, -0.02)); link(t1, end.clone().addScaledVector(dir, 0.03), H, 1); mus.mats.forEach(({ mat }, i) => { const w = 0.5 + 0.5 * Math.sin(t * 13 + i * 1.9), k = clamp01(lk * 0.75 + 0.12); mat.color.copy(base).lerp(hot, k * (0.35 + 0.35 * w)); mat.emissive.copy(hot).multiplyScalar(0.16 * k * w); });
+    const q = R(f), rt = Math.max(0.05, T.rate(f)); for (let m = 0; m < NB; m++) { const u = (q - Math.floor(q) + m) / rt / FLY, x = Math.min(0.9999, u) * 60, i = Math.floor(x); if (u < 1) tmp.copy(pts[i]).lerp(pts[Math.min(60, i + 1)], x - i); beads.set(m, u < 1 ? tmp.toArray() : [0, -9, 0], [0, 0, 0], u < 1 ? 0.0245 : 1e-5); } beads.done();
+    const o = clamp01(T.strap(f)); strapM.opacity = o; const L = toe(a, -0.1), Q = toe(a, 0.1), hy = mix(1.0, 1.24, clamp01(T.foot(f))), hz = 0.78, hl2 = [V([-0.1, hy, hz]), V([0.1, hy, hz])]; link(straps[0], L, Q); link(straps[1], L, hl2[0], 0.7); link(straps[2], Q, hl2[1], 0.7); grip.position.set(0, hy, hz); for (const m of [...straps, grip]) m.visible = o > 0.01;
+  };
+  mus.g.updateMatrix(); update(0);
+  return { g: K.g, noBlob: true, tick: update, anchorAt: (k) => ({ at: k === 'nerve' ? [-0.36, 1.86, -0.2] : k === 'foot' ? [0, 0.58, 0.12] : [0, 1.36, -0.16], forward: [0, 0, 1] }) };
+}
+export { hsh };
