@@ -20,9 +20,12 @@ export function turnAt(c, u, n) {
   return v.map((x) => x / len);
 }
 
-/** Đặt tư thế ở pha `u`: cả người (gồm vị trí hông), thân trên nếu động tác là `upper`, hoặc chỉ các khớp `only`. */
-export function applyClip(J, c, u, only = null) {
+/** Đặt tư thế ở pha `u`: cả người (gồm vị trí hông), thân trên nếu động tác là `upper`, hoặc chỉ các khớp `only`; k < 1 = trộn với dáng đang có. */
+export function applyClip(J, c, u, only = null, k = 1) {
   const P = PARTS(J), first = c.upper ? 1 : 0;
-  if (!only && !c.upper) { const [i, j, k] = frameAt(c, u); J.root.position.set(...[0, 1, 2].map((q) => c.pos[i * 3 + q] * (1 - k) + c.pos[j * 3 + q] * k)); }
-  for (const n of only || Array.from({ length: c.upper ? 6 : 13 }, (_, q) => q + first)) P[n].quaternion.set(...turnAt(c, u, n - first));
+  if (!only && !c.upper) { const [i, j, m] = frameAt(c, u); J.root.position.set(...[0, 1, 2].map((q) => c.pos[i * 3 + q] * (1 - m) + c.pos[j * 3 + q] * m)); }
+  for (const n of only || Array.from({ length: c.upper ? 6 : 13 }, (_, q) => q + first)) { const q = P[n].quaternion, was = k < 1 ? q.clone() : null; q.set(...turnAt(c, u, n - first)); if (was) q.copy(was.slerp(q, k)); }
 }
+
+/** Tay của người đang đi (thay tay của `gait`): theo quãng đường `dist` nên luôn ngược chân; vòng gốc bắt đầu lúc chân phải chạm gót, vòng của kênh lúc chân trái. */
+export const swingArms = (J, clips, dist, S, k = 1) => { if (clips && clips.walk_arms) applyClip(J, clips.walk_arms, dist / S - 0.5, ARMS_AT, k); };

@@ -5,6 +5,7 @@
 //   {type:'morning_desk', tracks:{check (số ô đã đánh dấu)}}  cốc cà phê + sổ theo dõi. Neo: 'mug' | 'book'
 import { cv, hsh, speckle, texOf } from '../cinema/kit.js';
 import { TAU, WALK, applyGait, clamp01, gait, kit, mix, tracksOf } from './diorama.js';
+import { swingArms } from './mocap.js';
 import { mannequin } from './people.js';
 
 const SC = 0.42, DAYS = 254, AVG = 66, PITCH = 0.165, R0 = 1.18, GROW = 0.5 / TAU, TAUD = 19;
@@ -35,7 +36,7 @@ export function habitPath(ctx, p) {
   const stand = (d) => { const [x, z, a] = spot(d); return { at: [x, base(d), z], a }; };
   const place = (q, d, f, tr) => {
     q.h.visible = d > 0; if (d <= 0) return; const { at, a } = stand(d), v = Math.abs(tr(f + 1.5) - tr(f - 1.5)) / 3 * 30 / M2D, go = clamp01(v / 0.3); q.h.position.set(...at); q.h.rotation.y = a + Math.PI; q.man.update(0);
-    applyGait(q.man.joints, gait(d / M2D + PH, WALK, { go: go * go * (3 - 2 * go), ground: (dz) => (tile(d + dz * M2D) - at[1]) / SC }));
+    applyGait(q.man.joints, gait(d / M2D + PH, WALK, { go: go * go * (3 - 2 * go), ground: (dz) => (tile(d + dz * M2D) - at[1]) / SC })); swingArms(q.man.joints, ctx.job && ctx.job.mocap, d / M2D + PH, WALK.S, go * go * (3 - 2 * go));
   };
   const update = (f) => {
     const day = T.day(f), lit = Math.max(day, T.lit(f)), m = T.miss(f);

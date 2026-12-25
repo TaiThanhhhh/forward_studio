@@ -51,8 +51,9 @@ class MocapDataTest(unittest.TestCase):
 
     def test_job_carries_only_the_clips_a_shot_uses(self):
         pick = lambda p: set(adapter._mocap_job_fields(p).get("mocap", {}))  # noqa: E731
-        self.assertEqual(pick({"env": {"kind": "park"}, "props": [{"type": "mannequin", "pose": "walk"}]}), set())
-        self.assertEqual(pick({"env": {"kind": "park", "mocap": True}}), adapter.CROWD_CLIPS)
+        self.assertEqual(pick({"props": [{"type": "mannequin", "pose": "walk"}]}), set())
+        self.assertEqual(pick({"env": "park"}), adapter.CROWD_CLIPS)  # mặc định bật cho mọi nơi
+        self.assertEqual(pick({"env": {"kind": "park", "mocap": False}}), set())
         man = {"type": "mannequin", "pose": "clip:sit", "keys": [{"u": 0.5, "pose": "clip:stand_up"}]}
         self.assertEqual(pick({"props": [man]}), {"sit", "stand_up"})
         with self.assertRaises(ValueError):

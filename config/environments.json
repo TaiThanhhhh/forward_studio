@@ -1,6 +1,7 @@
 {
  "_doc": "Phông cảnh điện ảnh quanh sa bàn (D-041). Bật bằng takes.T1.env = {kind}. fog = sương (màu + độ dày), hemi = ánh sáng trời/đất, sun = nắng xiên (az/el độ), rig = nhân cường độ đèn bám vật chính, dof.cinf = độ nhoè nền xa (điểm ảnh trên khung 1080). Màu: mã hex trước khi lên phim.",
  "defaults": {
+  "mocap": true,
   "scale": 1,
   "exposure": 1.0,
   "dof": {

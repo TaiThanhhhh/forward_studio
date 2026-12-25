@@ -462,12 +462,12 @@ Chủ kênh yêu cầu: vật phải chuyển động đúng vật lý và đún
 12. **Kiểm mới, có quyền chặn:** `empty_frame` (nền trống ≥ 0,5 giây ở bất cứ đâu) và nhãn chồng lên tiêu đề chương (gộp trong
    `label_over_subject`). Nhãn nay luôn đứng dưới dải tiêu đề (`label_zone.top`).
 
-## D-042 · Động tác quay thật (Quaternius, CC0) — tuỳ chọn, mặc định tắt (2026-12-25)
+## D-042 · Động tác quay thật (Quaternius, CC0) — mặc định bật cho đám đông (2026-12-25)
 1. **Nguồn:** Universal Animation Library bản miễn phí, CC0 1.0. Gói gốc không commit; `scripts/import_mocap.py` chuyển sang khung xương
    của kênh và lưu 11 động tác vào `config/mocap_clips.json` (89 KB). Adapter chỉ nhúng động tác mà shot dùng.
 2. **Người mẫu chính:** `pose: "clip:<tên>"`. Cả người: `sit`, `sit_talk`, `sit_down`, `stand_up`, `kneel_fix`, `drive`, `dance`. Thân trên, chân
    đứng thẳng: `talk`, `interact`, `pick_up`. Mỗi động tác chạy đúng tốc độ quay từ mốc `keys` đặt nó, xong thì giữ khung cuối. Khi ngồi,
    hông cao 0,54 m, tức mặt ghế khoảng 0,45 m.
-3. **Đám đông:** `env: {"kind": "museum", "mocap": true}` thay tay và thân khi đi, nói chuyện, ngồi. Chân vẫn theo `motion_laws.js`.
+3. **Đám đông:** mặc định bật (`config/environments.json → defaults.mocap`), thay tay và thân khi đi, nói chuyện, ngồi; tắt ở một nơi bằng `"mocap": false`. Chân vẫn theo `motion_laws.js`.
 4. **Không lấy** chạy, nước rút, nhảy (hai chân lơ lửng 0,33 giây mỗi bước, hông nhún 22 cm), đẩy vật (chân trụ trượt 0,22 m/s) và chân của
    dáng đi (gối gập tới 90°, người thật khoảng 60°). Những động tác này giữ công thức vật lý ở D-041.
