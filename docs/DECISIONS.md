@@ -485,3 +485,12 @@ Chủ kênh yêu cầu: dọn tool, học kênh viral và kỹ thuật điện �
 6. **Gỡ:** `docs/archive`, `STYLE_AUDIT`, `RULES_REVIEW`, `ROADMAP_V2`, `RESEARCH_VIRAL_SHORTS` (gộp vào PLAYBOOK), ảnh `qa/round12`, `qa/round13`,
    bốn cờ không nối với code. Xem lại bằng lịch sử git trước commit của D-043.
 7. **Giữ dù chưa dùng:** mô phỏng (`sim_fx`), nhìn xuyên tại chỗ (`in_place_reveals`), theme mùa, tìm chủ đề niche.
+
+## D-044 · Mô hình cơ thể và cơ học chạy bằng phương trình thật (2026-12-25)
+1. **Mô hình mới** (`engines/three/props/*_model.js`): người đứng dậy/bắt chéo chân, cơ thể trong suốt có máu, dây thần kinh bị kẹp, xoay trên băng
+   và ghế xoay, đi bộ trên máy, kéo co, xe đạp, chuột rút. Phần chung về tay, chân, giày nằm ở `actor_kit.js`.
+2. **Chuyển động tính ra, không vẽ tay:** xe đạp giải phương trình chuẩn Meijaard 2007 (4,6–5,8 m/s tự đứng, 1 m/s đổ); tốc độ xoay tính từ bảo toàn mô men
+   động lượng; bàn chân trụ không trượt. Có kiểm thử ở `tests/unit/render/test_body_models.py`.
+3. **Nơi mới:** `rink` (sân băng có khán đài, người trượt ở nửa sân xa máy quay).
+4. **Giọng dự phòng** (`config/voice.json → edge_stand_in`): dịch vụ Edge không trả âm thanh cho một giọng thì cả video đổi sang giọng thay thế, không dừng.
+5. **Script tuần** (`scripts/week_2027_01_05.py`): một hàm `film(...)` nhận dữ liệu; tuần sau chép tệp này và thay nội dung.
