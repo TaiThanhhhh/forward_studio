@@ -32,6 +32,9 @@ PRESETS = (
 )
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
 _SUPPRESS_LAYOUTS = frozenset({"flip", "quote", "kinetic", "left", "center", "stamp", "reveal", ""})
+# từ phụ: không bao giờ tô màu
+PLAIN = frozenset((
+    "a an and as at but by for if in into is it its of on or so than that the then this to up with you your").split())
 _FONT_CACHE = {}
 
 
@@ -197,7 +200,7 @@ class Layer:
         kws = set()
         for kw in qa_arc.get("answer_keywords") or []:
             for tok in re.findall(r"[a-z0-9]+", str(kw).lower()):
-                if len(tok) > 1:
+                if len(tok) > 1 and tok not in PLAIN:
                     kws.add(tok)
         clue = qa_arc.get("clue")
         if isinstance(clue, dict) and clue.get("prop"):
