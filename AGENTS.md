@@ -54,6 +54,7 @@ Exit code: `0` done · `2` need_storyboard · `3` storyboard_invalid/lint_failed
 - Kiến trúc & bản đồ thư mục: `docs/ARCHITECTURE.md`
 - Các quyết định kỹ thuật & phân giải mâu thuẫn: `docs/DECISIONS.md`
 - Chuẩn hình ảnh & nhân vật: `docs/VISUAL_BIBLE.md`
+- Kịch bản, máy quay, đóng gói (có số đo): `docs/PLAYBOOK.md`
 - Rủi ro chính sách YouTube: `docs/YOUTUBE_RISK.md`
 - Hướng dẫn cho người vận hành: `HUONG_DAN.md`
 - Spec viết storyboard: `prompts/storyboard_brief.md`

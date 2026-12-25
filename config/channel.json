@@ -342,6 +342,15 @@
       14
     ],
     "sentence_words_hard_max": 20,
+    "craft": {
+      "_doc": "D-043 — nghề viết lời (vidlib/plan/script_craft.py); căn cứ docs/PLAYBOOK.md. Chỉ nhắc, không chặn.",
+      "grade_max": 5.0,
+      "sentence_mean_max": 10.5,
+      "hook_words_max": 10,
+      "links": ["but", "so", "because", "until", "instead", "yet", "that's why"],
+      "links_min": 2,
+      "title_avoid": "(this|these)\\b"
+    },
     "structure": [
       "hook",
       "setup",

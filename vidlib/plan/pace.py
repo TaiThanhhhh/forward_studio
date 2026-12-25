@@ -1,4 +1,4 @@
-"""Hợp đồng nhịp MỘT NGUỒN cho mỗi video (story_film) — thay các ngưỡng chồng chéo ở docs/RULES_REVIEW.md mục 10.
+"""Hợp đồng nhịp MỘT NGUỒN cho mỗi video (story_film) — thay các ngưỡng chồng chéo trước đây (D-032).
 
 Một video = một hợp đồng, tính từ chính kịch bản của nó (không phải một bộ số chung cho cả kênh):
 - `wps`    từ đọc trên mỗi giây video thành phẩm (đã gồm khoảng nghỉ; channel.json → pace.program_wps).

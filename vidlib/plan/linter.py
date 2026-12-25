@@ -221,9 +221,6 @@ def lint_script(sb):
                                              f"(20s ≈ 75 từ, 30s ≈ 110, 45s ≈ 165)."))
         elif est > d["max_sec"] + 2:
             out.append(_issue("warn", "nhịp", f"Lời {total_words} từ ≈ {est:.0f}s — dài hơn {d['max_sec']}s."))
-    first = next((tts.strip_tags(s.get("vo", "")) for s in shots if tts.strip_tags(s.get("vo", ""))), "")
-    if first.rstrip().endswith("?"):
-        out.append(_issue("info", shots[0]["id"], "Hook nên là một nghịch lý NÓI NHƯ SỰ THẬT, không phải câu hỏi."))
     beats = [s.get("beat") for s in shots]
     if "twist" not in beats:
         out.append(_issue("warn", "kịch bản", "Thiếu beat 'twist' — video phải kết bằng twist."))

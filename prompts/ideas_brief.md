@@ -1,7 +1,7 @@
 # BRIEF — 10 video ideas for {channel_name}
 
-Channel: {format_label}. Audience: native {language_name} speakers ({locale}). Black-background 2D science shorts,
-{min_sec}–{max_sec}s. Theme / seed from the creator: **{theme}**
+Channel: {format_label}. Audience: native {language_name} speakers ({locale}). Cinematic 3D science shorts: real places,
+people doing things, one gliding camera, {min_sec}–{max_sec}s. Theme / seed from the creator: **{theme}**
 Channel universes:
 {universes}
 
@@ -16,8 +16,8 @@ Give exactly **10** ideas. What makes an idea great for this format:
   Start from a belief most viewers hold, then let the picture break it. If the surprise only exists in words,
   drop the idea. The cover word is the topic noun the viewer would type (RAIN, CATS, GPS) plus ≤ 3 more words.
 - **Every idea MUST include `question` (the specific visual question), `answer` (the real mechanism/reveal), and `wrong_guess` (the intuitive belief most viewers hold that the video overturns).** Drop any idea that has no natural `wrong_guess`.
-- Can be drawn as flat 2D on black (code engine: realistic people, detailed props, night backdrops) — glasses, balls,
-  scales, gauges, organs, muscle fibers, blood cells, chips, screens.
+- Can be STAGED in 3D code: a person in a real place (home, gym, park, stadium, lab, rink, road) doing the thing, then
+  one move inside the body or the object, or one key moment in slow motion.
 - Follow the topic mix in the identity block across the 10 ideas, and aim each idea at about 30 seconds: one belief,
   one visible test, one reveal.
 - Vary the narrative shape across the 10 ideas (at least 5 different shapes) and name it in `narrative`:
@@ -38,13 +38,13 @@ Give exactly **10** ideas. What makes an idea great for this format:
 
 Return ONLY valid JSON (no prose, no ```):
 {{"theme": "{theme}", "ideas": [
-  {{"title": "5–8 word curiosity title",
+  {{"title": "5–8 words: a plain Why… people search, or a belief turned over (Isn't/Doesn't/Not); never This…/These…",
     "question": "Specific visual question (<= 12 words)",
     "noticed_detail": "One sentence naming the everyday visible detail on a body/object people overlook",
     "date_peg": "YYYY-MM-DD event peg if timely, or empty string",
     "wrong_guess": "Intuitive belief most viewers guess first",
     "answer": "Real mechanism/answer revealed at 65-85%",
-    "hook": "First spoken sentence: a paradox stated as fact (no question)",
+    "hook": "First spoken sentence, <= 9 words, no number: the question itself or the belief being broken",
     "twist": "The ironic payoff that ends the video, one line",
     "visual": ["2–3 big visual moments (a collapse, a reveal, a chase)"],
     "truth": "True | Disputed | Hypothetical",

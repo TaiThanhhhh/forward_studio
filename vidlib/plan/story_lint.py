@@ -756,8 +756,8 @@ def lint_flat_effects(sb):
 def lint(sb):
     if not isinstance(sb, dict):
         return []
-    from . import niche  # noqa: PLC0415
+    from . import niche, script_craft  # noqa: PLC0415
     return (lint_hook_clean(sb) + lint_takeaway(sb) + lint_shots(sb) + lint_continuity(sb) + lint_jargon(sb)
             + lint_one_line(sb) + lint_variety(sb) + lint_idle_extra(sb) + lint_illustration_match(sb)
             + lint_single_icon_on_void(sb) + lint_manifest_strict(sb) + lint_morph_cut(sb) + lint_flat_effects(sb)
-            + niche.lint_niche_facts(sb))
+            + niche.lint_niche_facts(sb) + script_craft.lint(sb))
