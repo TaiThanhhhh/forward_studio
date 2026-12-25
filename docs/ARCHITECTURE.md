@@ -42,7 +42,7 @@ studio/
 │   │                      materials.js, hero.js, lightrigs.js, creatures.js (H4 spring/eyes), physics.js, scenes/{stage.js,stage_env.js}
 │   ├── html/              motion graphics 2D Canvas: 25 look × 24 beat (gồm ui_mock, checklist, invisible_fx)
 ├── .agents/skills/        Skill dùng chung Gemini + Claude Code (black-lab-toon, 6 skill theo vùng, story-film, season-theme,
-│                          niche-research, ponytail MIT, 6 skill Remotion chính thức)
+│                          niche-research, ponytail MIT)
 ├── .gemini/               Cấu hình riêng Gemini CLI: settings.json (hooks), commands/*.toml (7 lệnh), agents/{director,harsh-viewer,fact-checker}.md
 ├── lib/motion/            thư viện chuyển động dùng chung JS + Python (cùng API, test đối chiếu)
 │
