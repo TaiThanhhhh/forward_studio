@@ -494,3 +494,12 @@ Chủ kênh yêu cầu: dọn tool, học kênh viral và kỹ thuật điện �
 3. **Nơi mới:** `rink` (sân băng có khán đài, người trượt ở nửa sân xa máy quay).
 4. **Giọng dự phòng** (`config/voice.json → edge_stand_in`): dịch vụ Edge không trả âm thanh cho một giọng thì cả video đổi sang giọng thay thế, không dừng.
 5. **Script tuần** (`scripts/week_2027_01_05.py`): một hàm `film(...)` nhận dữ liệu; tuần sau chép tệp này và thay nội dung.
+
+## D-045 · Bìa thấy mặt, phụ đề đo theo khung, đáp án đúng chỗ (2026-12-25)
+1. **Bìa cảnh 3D** (`thumbs._box_geom`): lấy hộp vật chính đo lúc render để hạ hình xuống dưới chữ; chữ không che mặt nữa. Phóng tối đa 1,12 lần
+   để còn thấy tay chân. Có kiểm thử ở `tests/unit/render/test_cover_subject.py`.
+2. **`caption_over_subject`** đếm theo khung hình bị đè, không tính trọn cụm phụ đề khi vật chỉ lướt qua. Ngưỡng 4 % giữ nguyên.
+3. **Đáp án rơi ở 65–85 % thời lượng:** bộ kiểm kịch bản báo ngay lúc viết, không đợi dựng xong.
+4. **Canh máy cho vật cao** (dây thần kinh, chân): giữ cả nguyên nhân và kết quả trong một khung, vật chính nằm giữa tiêu đề và phụ đề;
+   đừng dời ngang để tránh chữ vì dễ đẩy vật ra khỏi khung.
+5. **Đi bộ:** `arm_walk` có `swing` (0–1) để tay vung rõ, luôn ngược chân cùng bên.
