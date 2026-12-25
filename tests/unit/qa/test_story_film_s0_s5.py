@@ -140,6 +140,15 @@ class TestSubjectMap(unittest.TestCase):
         self.assertFalse(sm)
         self.assertEqual(sm.band(0, 1), "bottom")
 
+    def test_covered_share_counts_frames_not_whole_captions(self):
+        from vidlib.render.subject_map import SubjectMap
+        far, near = [300, 200, 800, 900], [300, 900, 800, 1700]
+        boxes = [{"f": f, "box": near if f < 3 else far} for f in range(0, 30, 3)]
+        sm = SubjectMap([{"sid": "C01", "start_f": 0, "n": 30}], {"C01": boxes})
+        self.assertAlmostEqual(sm.covered_share(0, 0.9, "bottom", 0.12), 0.1)
+        self.assertGreater(sm.overlap_share(0, 0.9, "bottom"), 0.12)
+        self.assertEqual(sm.covered_share(5, 6, "bottom", 0.12), 0.0)
+
     def test_caption_layer_uses_top_band_and_reports(self):
         from PIL import Image
 

@@ -35,6 +35,7 @@ _SUPPRESS_LAYOUTS = frozenset({"flip", "quote", "kinetic", "left", "center", "st
 # từ phụ: không bao giờ tô màu
 PLAIN = frozenset((
     "a an and as at but by for if in into is it its of on or so than that the then this to up with you your").split())
+OVER_LIMIT = 0.12  # vật chính che quá mức này của dải chữ = phụ đề đè vật
 _FONT_CACHE = {}
 
 
@@ -295,7 +296,7 @@ class Layer:
     def subject_overlap_report(self):
         """{chunk_idx: {band, overlap, dur}} → tỉ lệ thời lượng phụ đề đè vật chính (cho QA caption_over_subject)."""
         tot = sum(v["dur"] for v in self.subject_report.values()) or 0.0
-        bad = sum(v["dur"] for v in self.subject_report.values() if v["overlap"] > 0.12)
+        bad = sum(v["dur"] * v["covered"] for v in self.subject_report.values())
         top = sum(v["dur"] for v in self.subject_report.values() if v["band"] == "top")
         return {"caption_sec": round(tot, 2), "over_subject_sec": round(bad, 2),
                 "over_subject_share": round(bad / tot, 4) if tot else 0.0, "top_band_sec": round(top, 2),
@@ -320,6 +321,7 @@ class Layer:
             if chunk_idx not in self.subject_report:
                 self.subject_report[chunk_idx] = {
                     "band": band, "overlap": round(self.subject_map.overlap_share(ch["start"], ch["end"], band), 4),
+                    "covered": round(self.subject_map.covered_share(ch["start"], ch["end"], band, OVER_LIMIT), 4),
                     "dur": round(float(ch["end"]) - float(ch["start"]), 3)}
             if band != "bottom":
                 return self.subject_map.bands[band]["cap"], 0.0

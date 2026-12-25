@@ -79,6 +79,12 @@ class SubjectMap:
         sc = self.scores(t0, t1)
         return sc.get(band, 0.0)
 
+    def covered_share(self, t0, t1, band, limit):
+        """Tỉ lệ khung trong [t0, t1] mà vật chính che dải quá `limit` (vật lướt qua vài khung không tính cả cụm)."""
+        bxs = self.boxes_between(t0, t1)
+        span = self.bands[band]["span"]
+        return sum(_overlap_share(b, span) > limit for b in bxs) / len(bxs) if bxs else 0.0
+
 
 def title_on_top(sb):
     """Storyboard có tiêu đề chương chữ trần ở mép trên (story_hud chapter/title, hoặc cờ chapter_title của look)."""
