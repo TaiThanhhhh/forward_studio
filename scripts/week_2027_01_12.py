@@ -173,7 +173,7 @@ def veins():
         "rep": track(("C01", 0, 0), ("C01", 1, 1.25), ("C08", 0, 0.1), ("C08", 1, 1.6), ("C09", 0, -1.0), ("C09", 1, 0)),
         "load": track(("C01", 0, 2)), "veins": track(w("C01", "veins", 0.35), w("C01", "out", 1, "smooth", edge="end"), ("C08", 0, 0.6), ("C08", 0.25, 0.6), ("C08", 0.75, 1, "smooth"), ("C09", 0.3, 1), ("C09", 1, 0.35, "smooth")),
     }, "react": feel(("C01", 0, "strain"), ("C01", "pop", "surprise", {"act": "look_down"}), ("C08", 0, "strain"), ("C08", "set", "tired"), ("C08", "normal", "relief", {"act": "nod"}), ("C09", "didn't", "doubt", {"act": "shake"}), ("C09", "pushed", "joy"))}  # fmt: skip
-    arm = {"id": "arm", "type": "arm_vein", "in": "lab", "at": [0, 0, 0], "tracks": {
+    arm = {"id": "arm", "type": "arm_vein", "in": "lab", "skin": "#B9784F", "at": [0, 0, 0], "tracks": {
         "press": track(w("C02", "push", 0), w("C02", "hundred", 1, edge="end"), ("C05", 0, 0.85), ("C07", 1, 0.6)),
         "leak": track(w("C03", "squeezes", 0), w("C03", "out", 1, "smooth"), ("C04", 1, 1), ("C06", 0.5, 0.6)),
         "swell": track(w("C04", "soaks", 0), w("C04", "swells", 0.5, "smooth", edge="end"), w("C07", "swollen", 0.5), w("C07", "shoves", 0.62), w("C07", "up", 1, "smooth", edge="end")),
@@ -283,7 +283,7 @@ def rain():
         "front": track(w("C03", "two", 0), w("C03", "ways", 1), ("C04", 0, 1), ("C04", 0.12, 0), w("C05", "front", 0), w("C05", "works", 1), ("C07", 0, 0), w("C07", "save", 0), w("C07", "front", 1), w("C07", "but", 1), w("C07", "saves", 0)),
     }, "react": feel(("C02", 0, "calm"), ("C02", "runner", "doubt", {"act": "glance_l"}), ("C02", "forty", "tired"), ("C03", "rain", "cold", {"act": "look_up"}), ("C03", "two", "doubt"), ("C04", 0, "worry"), ("C04", "catch", "cold", {"act": "flinch"}), ("C04", "every", "tired"),
         ("C05", "front", "surprise", {"act": "look_down"}), ("C05", "differently", "doubt"), ("C07", "can't", "worry"), ("C07", "front", "cold", {"act": "look_down"}), ("C07", "head", "surprise", {"act": "look_up"}))}  # fmt: skip
-    runner = {"id": "runner", "type": "rain_lane", "in": "lab", "run": True, "at": [0, 0, 0.62], **lane, "cut": -5, "suit": "#6f86b8", "tracks": {
+    runner = {"id": "runner", "type": "rain_lane", "in": "lab", "run": True, "at": [0, 0, 0.62], **lane, "n": 560, "cut": -5, "suit": "#6f86b8", "tracks": {
         "x": track(("C02", 0, -5.2), ("C02", 1, -5.2 + v * sec(11)), ("C03", 0, -14), ("C05", 1, -14), ("C06", 0, -3.2), ("C06", 1, -3.2 + 0.55 * v * sec(9)), ("C07", 0, -4.4), ("C07", 1, -4.4 + v * sec(11))),
         "rain": wet_rain, "wet": track(("C02", 0, 0), ("C02", 1, 0.4), ("C07", 1, 0.5)),
         "front": track(("C05", 1, 0), ("C06", 0, 0), w("C06", "sweeps", 1), ("C06", 1, 1), ("C07", 0, 0), w("C07", "save", 0), w("C07", "front", 1), w("C07", "but", 1), w("C07", "saves", 0)), "top": track(w("C07", "saves", 0), w("C07", "head", 1)),
@@ -302,8 +302,8 @@ def rain():
         r("C02", 0.95, "man", dist=5.8, elev=8, azim=34, look_offset=[-0.3, 0.25, 0]),
         k("C03", 0, "man", dist=4.8, elev=10, azim=58, look_offset=[0.1, 0.2, 0]),
         k("C03", 0.95, "man", dist=4.2, elev=9, azim=66, look_offset=[0.12, 0.2, 0]),
-        k("C04", 0.2, "head", dist=2.8, elev=10, azim=40, look_offset=[0, -0.1, 0], fit=0),
-        k("C04", 0.95, "head", dist=2.5, elev=14, azim=26, look_offset=[0, -0.06, 0], fit=0),
+        k("C04", 0.45, "head", dist=3.0, elev=10, azim=40, look_offset=[0, -0.1, 0], fit=0),
+        k("C04", 0.95, "head", dist=2.7, elev=14, azim=26, look_offset=[0, -0.06, 0], fit=0),
         k("C05", 0, "front", dist=4.8, elev=6, azim=26, look_offset=[0.1, -0.1, 0]),
         k("C05", 0.95, "front", dist=4.6, elev=4, azim=8, look_offset=[0.1, -0.1, 0]),
         r("C06", 0, "man", dist=3.7, elev=5, azim=14, look_offset=[0.1, 0.12, 0]),
@@ -321,7 +321,7 @@ def rain():
         "An argument everyone has had on a wet street, settled by two weathermen in sweatsuits.",
         [
             ("hook", "hook", "Why should you run in the rain?", 0, (), "rain"),
-            ("setup", "setup", "Two scientists tried it: the runner soaked up forty percent less.", 0, ("CL1",), "forty percent"),
+            ("setup", "setup", "Two scientists tried it once: the runner soaked up forty percent less.", 0, ("CL1",), "forty percent"),
             ("setup", "escalate", "Because rain hits you two ways.", 0, ("CL2",), "two ways"),
             ("escalate", "evidence", "Your head and shoulders catch drops every second.", 0, ("CL2",), "second"),
             ("escalate", "rehook", "But your front works differently.", 0, ("CL3",), "front"),
@@ -374,12 +374,12 @@ def rain():
 
 def phone():
     walk = 1.15
-    man = {"id": "man", "type": "snow_phone", "in": "street", "at": [0, 0, 0], "tracks": {
+    man = {"id": "man", "type": "snow_phone", "in": "street", "coat": "#2F6484", "at": [0, 0, 0], "tracks": {
         "x": track(("C01", 0, 0), ("C01", 1, walk * sec(8)), ("C08", 0, -3.0), ("C08", 1, -3.0 + walk * sec(9)), ("C09", 0, -walk * sec(5)), ("C09", 1, 0)),
-        "on": track(w("C01", "die", 1, offset=0.05), w("C01", "die", 0, offset=0.3), ("C08", 0, 0), ("C09", 0, 0), w("C09", "dead", 0), w("C09", "dead", 1, offset=0.07), ("C09", 1, 1)),
+        "on": track(w("C01", "shut", 1, offset=0.05), w("C01", "shut", 0, offset=0.3), ("C08", 0, 0), ("C09", 0, 0), w("C09", "dead", 0), w("C09", "dead", 1, offset=0.07), ("C09", 1, 1)),
         "tap": track(("C01", 0, 1), ("C08", 0, 0), w("C09", "dead", 0), w("C09", "just", 1), ("C09", 1, 1)),
         "pocket": track(w("C08", "in", 0), w("C08", "pocket", 1, edge="end"), ("C08", 1, 1), ("C09", 0, 0)),
-    }, "react": feel(("C01", 0, "calm"), ("C01", "die", "surprise", {"act": "flinch"}), ("C01", "cold", "cold"), ("C08", 0, "cold"), ("C08", "pocket", "focus"), ("C08", "comes", "relief", {"act": "look_down"}), ("C08", "back", "joy"), ("C09", 0, "worry"), ("C09", "dead", "surprise"), ("C09", "just", "joy", {"act": "nod"}))}  # fmt: skip
+    }, "react": feel(("C01", 0, "calm"), ("C01", "shut", "surprise", {"act": "flinch"}), ("C01", "cold", "cold"), ("C08", 0, "cold"), ("C08", "pocket", "focus"), ("C08", "comes", "relief", {"act": "look_down"}), ("C08", "back", "joy"), ("C09", 0, "worry"), ("C09", "dead", "surprise"), ("C09", "just", "joy", {"act": "nod"}))}  # fmt: skip
     cell = {"id": "cell", "type": "battery_cell", "in": "chip", "at": [0, 0, 0], "tracks": {
         "cold": track(("C02", 0, 0.05), w("C02", "degrees", 0.85, edge="end"), ("C03", 1, 0.85), ("C04", 0, 0), ("C04", 1, 0), w("C05", "cold", 0), w("C05", "thick", 0.9, edge="end"), w("C06", "crawl", 1)),
         "use": track(("C02", 0, 1), w("C02", "off", 1), w("C02", "off", 0.12, offset=0.15), ("C03", 1, 0.12), ("C04", 0, 1), w("C07", "shuts", 1), w("C07", "off", 0.1)),
@@ -415,10 +415,10 @@ def phone():
     ]  # fmt: skip
     return alive(untitled(film(
         "why-your-phone-dies-in-the-cold", "Why a phone with charge left shuts off outside in winter",
-        ["Why Does Your Phone Die in the Cold?", "Your Dead Phone Isn't Empty. It's Cold.", "What Cold Does Inside a Phone Battery"],
+        ["Why Does Your Phone Shut Off in the Cold?", "Your Dead Phone Isn't Empty. It's Cold.", "What Cold Does Inside a Phone Battery"],
         "January is when it happens, and warming the phone in a pocket really does bring it back.",
         [
-            ("hook", "hook", "Why does your phone die in the cold?", 0, (), "die"),
+            ("hook", "hook", "Why does your phone shut off in the cold?", 0, (), "shut off"),
             ("setup", "setup", "Below thirty-two degrees, your phone may just switch off.", 0, ("CL1",), "thirty-two"),
             ("setup", "escalate", "But the charge is still in there.", 0, ("CL2",), "still"),
             ("escalate", "evidence", "Inside, tiny charged particles swim through a liquid.", 0, ("CL3",), "swim"),
@@ -443,23 +443,23 @@ def phone():
             ("Freezing temperatures thicken the liquid electrolyte in a lithium-ion battery, so the ions move slower.", "S3"),
             ("In the cold a battery's resistance rises and it might not supply the peak power, which can cause an unexpected shutdown.", "S2"),
         ],
-        ("The battery ran out.", "C07", ["shuts", "burst"],
-         [("C02", "Why does your phone die in the cold", "Below 32 degrees it may switch off"), ("C04", "The charge is still in there", "Charged particles swim through a liquid"), ("C06", "Cold makes the liquid thick", "They crawl, and power drops")],
+        ("The battery ran out.", "C07", ["burst"],
+         [("C02", "Why does your phone shut off in the cold", "Below 32 degrees it may switch off"), ("C04", "The charge is still in there", "Charged particles swim through a liquid"), ("C06", "Cold makes the liquid thick", "They crawl, and power drops")],
          ("C08", "Warm the phone in a pocket and its battery recovers.", "S1")),
         [
-            ("before_disaster", "PHONE DIES?", "C01", 0.5, "recognition", "A bundled-up walker staring at a phone in the snow.", {"zoom": 1.0}),
+            ("before_disaster", "PHONE SHUTS OFF?", "C01", 0.5, "recognition", "A bundled-up walker staring at a phone in the snow.", {"zoom": 1.0}),
             ("before_disaster", "NOT EMPTY", "C06", 0.6, "surprise", "Particles crawling through a frosted battery."),
             ("big_number", "PHONE LIMIT", "C02", 0.7, "curiosity", "Where a phone's comfort zone ends.", {"number": "32\u00b0F"}),
         ],
-        ("phone die in the cold",
-         "Why does your phone die in the cold? The charge is still there. Freezing air thickens the liquid inside the battery, the charged particles crawl, and the battery can't deliver a burst of power, so the phone switches off. Apple's lower limit for an iPhone is 32 degrees Fahrenheit. Warm it in an inside pocket, not on a heater, and the battery comes back.",
+        ("phone shut off in the cold",
+         "Why does your phone shut off in the cold? A phone that dies outside in winter usually still has charge. Freezing air thickens the liquid inside the battery, the charged particles crawl, and the battery can't deliver a burst of power, so the phone switches off. Apple's lower limit for an iPhone is 32 degrees Fahrenheit. Warm it in an inside pocket, not on a heater, and the battery comes back.",
          "Apple Support (2026); IEEE Spectrum (2023).",
          ["why does my phone die in the cold", "phone battery cold", "phone shuts off in cold weather", "lithium ion battery cold", "winter phone tips", "phone battery", "tech explained"],
          "What's the coldest place your phone ever quit on you?",
          "Your phone isn't dead. It's cold.", ["tech", "phonetips", "winter", "learnontiktok"], "Has yours ever quit?", ["Phone", "Tech", "Winter"]),
         universe="E", series="behind-the-screen", narrative="mystery", lead="snow_phone", angles=("search", "contrast", "curiosity"),
     ), "C03", "C04", "C05"), foley=[
-        ("C01", "die", "power_down", {"gain": 0}),
+        ("C01", "shut", "power_down", {"gain": 0}),
         ("C01", "cold", "shiver", {"gain": -4}),
         ("C02", "off", "power_down", {"gain": 0}),
         ("C04", "swim", "squeeze", {"gain": -8, "dur": 1.0}),
@@ -469,7 +469,7 @@ def phone():
         ("C08", "pocket", "clothes", {"gain": -2}),
         ("C08", "comes", "breath_out", {"gain": -7}),
         ("C09", "dead", "power_up", {"gain": 1}),
-    ], skin="#E3B090", hair="#5A3420", shirt="#B8432F")  # fmt: skip
+    ], skin="#E3B090", hair="#5A3420", shirt="#2F6484")  # fmt: skip
 
 
 def golf():
@@ -576,7 +576,7 @@ def golf():
         ("C08", 0, "golf_hit", {"gain": 0}),
         ("C08", "rough", "cheer", {"gain": -9, "dur": 1.8}),
         ("C09", "twice", "cheer", {"gain": -7, "dur": 1.6}),
-    ], skin="#D79A72", hair="#6B4526", shirt="#EFE8DA", shorts="#B59668")  # fmt: skip
+    ], skin="#D79A72", hair="#6B4526", shirt="#D24A3A", shorts="#B59668")  # fmt: skip
 
 
 def mile():
@@ -675,7 +675,7 @@ def mile():
         ("C07", "catches", "breath_in", {"gain": -2, "dur": 0.8}),
         ("C07", "easier", "breath_out", {"gain": -2, "dur": 0.9}),
         ("C09", "start", "breath_out", {"gain": -5}),
-    ], skin="#8E5A3E", hair="#14100E", shirt="#EE7A38")  # fmt: skip
+    ], skin="#8E5A3E", hair="#14100E", shirt="#2F6FD0")  # fmt: skip
 
 
 def treadmill():
@@ -726,7 +726,7 @@ def treadmill():
         "Everyone who runs in winter wonders about it, and most people blame the belt.",
         [
             ("hook", "hook", "Why is running on a treadmill easier?", 0, (), "easier"),
-            ("setup", "setup", "A flat road costs you as much as a one percent climb.", 0, ("CL1",), "one percent"),
+            ("setup", "setup", "At a fast pace, a flat road costs as much as a one percent climb.", 0, ("CL1",), "one percent"),
             ("setup", "escalate", "And it's not because the belt pulls your legs.", 0, ("CL2",), "belt"),
             ("escalate", "evidence", "The missing piece is something you can't see.", 0, ("CL2",), "can't see"),
             ("escalate", "rehook", "On the road, you shove air aside with every stride.", 0, ("CL2",), "air"),
