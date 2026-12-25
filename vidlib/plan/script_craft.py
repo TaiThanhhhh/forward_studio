@@ -8,7 +8,8 @@ from ..common import channel
 
 NUMBER = re.compile(
     r"\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|"
-    r"forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|percent|half|twice|double)\b",
+    r"forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|percent|half|twice|double)\b|"
+    r"\bone (pint|mile|second|minute|step|gram|pound|foot|inch)",
     re.I,
 )
 

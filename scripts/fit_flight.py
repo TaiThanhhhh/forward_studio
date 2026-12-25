@@ -116,6 +116,7 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     from vidlib import storyboard  # noqa: PLC0415
+    from vidlib.plan.takes import scene_of  # noqa: PLC0415
     from vidlib.render import hud  # noqa: PLC0415
 
     proj = os.path.join(ROOT, "projects", a.slug)
@@ -123,6 +124,7 @@ def main(argv=None):
     raw = load_json(path, None)
     tl = {s["sid"]: s for s in (load_json(os.path.join(proj, "work", "timeline.json"), {}) or {}).get("segments") or []}
     zoom = [1.0] * len(raw["takes"]["T1"]["flight"])  # tổng đã lùi
+    got, stale = {}, None  # chỉ đo lại cảnh thuộc nơi có mốc máy vừa đổi
     for it in range(a.rounds + 1):
         sb = storyboard.normalize({**raw, "style_resolved": raw["style"]})
         segs, f = {}, 0
@@ -131,7 +133,7 @@ def main(argv=None):
             segs[s["id"]] = {"start_f": f, "n": n}
             f += n
         sids = list(segs)
-        got = boxes(sb, segs, sids)
+        got.update(boxes(sb, segs, [s for s in sids if stale is None or s in stale]))
         title = {}
         for sid in sids:
             text = hud.resolve_chapter_step(sb, sb["story_hud"], sid)["text"] or ""
@@ -141,7 +143,8 @@ def main(argv=None):
         caps = [r for sid in sids for r in got[sid] if cover(CAPTION, r["box"]) > 0.12]
         total = max(1, sum(len(v) for v in got.values()))
         print(f"  vòng {it}: tiêu đề đè hình {len(over) / total:.0%} · phụ đề đè vật bám {len(caps) / total:.0%} số khung")
-        if a.check or it == a.rounds:
+        clear = stale == set() or (it > 0 and len(over) + len(caps) < 0.02 * total)
+        if a.check or it == a.rounds or clear:
             for sid in sids:  # còn đè ở đâu: khoảng u của cảnh
                 n = max(1, segs[sid]["n"] - 1)
                 hit = {
@@ -167,7 +170,10 @@ def main(argv=None):
             m = 1 + (m - 1) * step
             zoom[i] *= m
             out.append(shift_key(k, m, s * step) if (m, s) != (1, 0) else k)
-        raw["takes"]["T1"]["flight"] = [*out, {**out[0], "shot": flight[-1]["shot"], "u": flight[-1]["u"]}]
+        same = {k["shot"] for k, new in zip(flight, out) if new is not k}
+        stale = {s for m in same for s in scene_of(sb["takes"]["T1"], m, sids)[1]}
+        close = {k: flight[-1][k] for k in ("shot", "u", "of", "subject") if k in flight[-1]}  # khung cuối = khung đầu
+        raw["takes"]["T1"]["flight"] = [*out, {**out[0], **close}]
     if not a.check:
         save_json(path, raw)
         print(f"✔ {path}")
