@@ -54,4 +54,9 @@ def lint(sb):
         (m["links"] < c["links_min"], f"Mới {m['links']} chỗ nối nhân quả (but/so/because…), nên ≥ {c['links_min']}."),
         (re.match(c["title_avoid"], str(sb.get("title") or ""), re.I), "Tiêu đề mở bằng This/These kém hơn — dùng Why."),
     ]  # fmt: skip
+    from ..qa.checks.question_arc import check_question_arc  # noqa: PLC0415
+
+    arc = sb.get("question_arc") and check_question_arc(sb)  # cổng QA hỏi đúng điều này sau khi dựng
+    if arc and arc.ok is False:
+        said.append((True, f"Vòng câu hỏi (ước theo target_sec): {arc.value}."))
     return [{"level": "warn", "where": "lời kể", "msg": msg} for bad, msg in said if bad]

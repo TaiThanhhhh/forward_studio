@@ -173,7 +173,7 @@ def check_question_arc(csb, vo=None, tl=None):
     if ans_shot not in timings:
         violations.append(f"answer_shot '{ans_shot}' không có trong timeline")
     else:
-        ans_pct = timings[ans_shot][0] / max(total_sec, 0.1)
+        ans_pct = round(timings[ans_shot][0] / max(total_sec, 0.1), 2)  # đúng con số in ra cho người đọc
         if not (0.65 - 1e-6 <= ans_pct <= 0.85 + 1e-6):
             violations.append(f"answer_shot {ans_shot} ở {ans_pct * 100:.0f}% (cần 65–85%)")
 
