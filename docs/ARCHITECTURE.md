@@ -61,8 +61,7 @@ studio/
 ├── tests/                 unittest (python -m unittest discover -s tests -t .)
 ├── scripts/               công cụ: smoke.py, props3d_sheet.py, icon_sheet.py, html_sheet.py, style_compare.py,
 │                          vendor_fetch.py
-├── docs/                  ARCHITECTURE (file này), CHANGELOG, PERF, STYLE_AUDIT, CREDITS, BLENDER_MCP, CLEANUP_PLAN
-│                          · archive/ = tài liệu lịch sử không còn bảo trì (chỉ mục: docs/archive/README.md)
+├── docs/                  ARCHITECTURE (file này), CHANGELOG, PERF, CREDITS, PLAYBOOK (căn cứ kịch bản, máy quay, bìa)
 └── vendor/                mã bên thứ ba: three/ (r160), claude-animated-shorts (+ repo tham khảo
                            chỉ-đọc, dựng lại bằng scripts/vendor_fetch.py)
 ```

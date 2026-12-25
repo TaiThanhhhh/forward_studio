@@ -4,7 +4,7 @@ Chuỗi bước:
   1. Ý tưởng → lời đọc (hoặc đọc storyboard/vo có sẵn trong dự án).
   2. Manifest (B2): lập `projects/<slug>/manifest.json` từ lời đọc.
   3. Resolver (B6): chọn cách dựng 7 bước cố định, ghi vào `manifest.build`.
-  4. Sheet (B9): dựng `qa/manifest/<slug>.jpg`. Nếu `--review` hoặc `manifest_review: true` → dừng cho chủ kênh sửa.
+  4. Sheet (B9): dựng `qa/manifest/<slug>.jpg`. Nếu `--review` → dừng cho chủ kênh sửa.
   5. Storyboard + Render: biên dịch ref từ manifest (B9) rồi chạy pipeline video (hoặc chuẩn bị xong nếu chưa render).
 Cuối mỗi bước in đúng 1 dòng tiếng Việt tóm tắt số lượng nhân vật/vật/nơi chốn, dùng lại kho, dựng mới, giấy cắt dự phòng.
 """
@@ -234,7 +234,7 @@ def run_make(prompt=None, slug=None, review=False, resume=None, style="cinema3d-
         fl.update(flags)
     if preview_first is not None:
         fl["preview_first"] = bool(preview_first)
-    need_review = bool(review or fl.get("manifest_review", False))
+    need_review = bool(review)
 
     if resume:
         slug_val = str(resume)

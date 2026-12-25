@@ -32,6 +32,7 @@ LABEL_PREFIX_TO_ID = (
     ("nền tảng", "platform_metadata"),
     ("quyền thương mại BỊ CẤM", "rights_forbidden"),
     ("quyền:", "rights_note"),
+    ("định dạng tệp", "file_spec"),
     ("khung lặp giữa các video", "duplicate_frame"),
     ("chữ không đè hình", "text_on_object"),
     ("chữ không bị cắt mép", "text_clip"),
@@ -298,6 +299,7 @@ def run_all(run_obj):
         checks[sc.label_vi] = (sc.value, sc.ok)
         checks[sl.label_vi] = (sl.value, sl.ok)
 
+    checks = qagate.fold(checks, resolve_id)
     check_objs = to_checks(checks, qagate.level)
     rows = [c.to_row() for c in check_objs]
     run_obj.gate = qagate.summary(rows)

@@ -44,8 +44,6 @@ vendor/_hf_run/
 qa/*
 !qa/visreg/
 !qa/baseline/
-!qa/round12/
-!qa/round13/
 qa/**/_work/
 qa/**/*.log
 

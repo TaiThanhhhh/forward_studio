@@ -48,6 +48,29 @@ def verdict(rows):
     return "red" if "red" in lv else "yellow" if "yellow" in lv else "green"
 
 
+FILE_IDS = frozenset(("dimensions", "fps", "audio_tracks", "codec", "loudness", "true_peak", "lra", "color_bt709",
+                      "color_range", "pix_fmt", "faststart", "bitrate", "h264_profile", "audio_48khz"))
+
+
+def fold(checks, resolve):
+    """D-043: gom dòng ĐẠT về định dạng tệp và nguồn đã có trong sổ quyền thành hai dòng; dòng không đạt vẫn đứng riêng."""
+    out, spec, known = {}, 0, []
+    for label, (val, ok) in checks.items():
+        if ok is True and resolve(label) in FILE_IDS:
+            spec += 1
+        elif resolve(label) == "rights_note" and ok is not False and "chưa có trong" not in str(val):
+            known.append((label.partition(": ")[2], ok))
+        else:
+            out[label] = (val, ok)
+    if spec:
+        out["định dạng tệp (hình, màu, tiếng)"] = (f"{spec} mục đạt", True)
+    if known:
+        note = [a for a, ok in known if ok is None]
+        out["quyền: nguồn dùng trong video"] = (f"{len(known)} nguồn đều có trong sổ quyền"
+                                                + (f" · có ghi chú: {', '.join(note)}" if note else ""), True)
+    return out
+
+
 def summary(rows):
     v = verdict(rows)
     reds = [r for r in rows if r["level"] == "red"]

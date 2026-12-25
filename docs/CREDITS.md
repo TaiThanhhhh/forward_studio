@@ -34,7 +34,7 @@ grain/vignette/flicker (`engines/board/`); máy vẽ phim câm — twos, nét ru
 
 Các repo dưới đây được clone shallow vào `vendor/<repo>/` (không nằm trong git của tool; dựng lại bằng
 `python scripts/vendor_fetch.py`). Không có tệp nào của chúng được chép nguyên vào tool; không dùng phim demo, ảnh, nhạc, giọng,
-font hay nhân vật của bất kỳ nguồn nào. Rà soát license + bảo mật: `docs/STYLE_AUDIT.md`.
+font hay nhân vật của bất kỳ nguồn nào.
 
 | Nguồn | Commit | Giấy phép | Dùng vào đâu | Cách dùng |
 |---|---|---|---|---|

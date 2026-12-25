@@ -54,7 +54,7 @@ Mỗi mục: bối cảnh → các lựa chọn → đã chọn → vì sao.
 
 ## D-008 · Look 3D: dùng 9 preset có sẵn, không thêm look mới vòng này
 - Mỗi style atlas map vào `toon/clay/plastic/glass/chrome/lowpoly/paper/holo/xray` + ghi đè tham số (vd White Model = clay
-  rough 0.95). Look riêng còn thiếu (dither 1-bit, hatching bút chì, sơn dầu, LED/pin instancing) ghi ở ROADMAP_V2.
+  rough 0.95). Look riêng còn thiếu (dither 1-bit, hatching bút chì, sơn dầu, LED/pin instancing) chưa làm.
 
 ## D-004b · Lấy đủ 37 prompt khi anh có mặt
 - Bối cảnh: anh hỏi vì sao chỉ có 1/37 prompt. Nguyên nhân thật: extension Claude in Chrome của phiên này đang nối với một
@@ -340,7 +340,7 @@ nội tạng chi tiết hơn. Yêu cầu: "videos nào cũng vậy" → sửa �
 
 ## D-032 · Gom luật mâu thuẫn thành một hợp đồng nhịp cho mỗi video (2026-12-19)
 
-Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn trong `docs/RULES_REVIEW.md`: "gom tối ưu 1 rule mỗi section, dynamic cho mỗi video".
+Chủ kênh yêu cầu xử lý 10 điểm mâu thuẫn của bản rà luật (nay đã gỡ): "gom tối ưu 1 rule mỗi section, dynamic cho mỗi video".
 
 1. **`channel.json → pace`** là nguồn duy nhất: `hook_sec` 2,5 · `program_wps` 2,3 · shot TB 2,2–5,0 s, trần 6,5 s (code 7,0 s).
 2. **`vidlib/plan/pace.py`** tính hợp đồng cho từng video từ số từ của chính kịch bản; hồ sơ độ dài tự chọn khi storyboard không ghi.
@@ -471,3 +471,17 @@ Chủ kênh yêu cầu: vật phải chuyển động đúng vật lý và đún
 3. **Đám đông:** mặc định bật (`config/environments.json → defaults.mocap`), thay tay và thân khi đi, nói chuyện, ngồi; tắt ở một nơi bằng `"mocap": false`. Chân vẫn theo `motion_laws.js`.
 4. **Không lấy** chạy, nước rút, nhảy (hai chân lơ lửng 0,33 giây mỗi bước, hông nhún 22 cm), đẩy vật (chân trụ trượt 0,22 m/s) và chân của
    dáng đi (gối gập tới 90°, người thật khoảng 60°). Những động tác này giữ công thức vật lý ở D-041.
+
+## D-043 · Kịch bản theo số đo, máy quay như phim, dọn vòng 3 (2026-12-25)
+Chủ kênh yêu cầu: dọn tool, học kênh viral và kỹ thuật điện ảnh, nâng kịch bản. Căn cứ và số đo: `docs/PLAYBOOK.md`.
+
+1. **Một brief duy nhất** (`prompts/blocks/story_film.md`): 25–31 giây, 8–10 cảnh. Bỏ hai bản cũ chỏi nhau (v2 đòi 40 giây, v3 đòi giải thích bằng 2D).
+2. **Kiểm nghề viết** (`vidlib/plan/script_craft.py`, ngưỡng `config/channel.json → script.craft`): độ khó đọc, độ dài câu, câu mở, con số ở
+   cảnh 2–4, nối nhân quả, tiêu đề. Chỉ nhắc. Bỏ lời nhắc "câu mở không được là câu hỏi" vì trái với số đo.
+3. **Máy quay** (`engines/three/cinematography.js`, `config/minimal_studio.json → cinema`): tay máy trôi nhẹ, màn trập 180° chỉ ở khung lướt
+   nhanh, cắt giấu `cuts[].via = "wipe"`. Chỉ áp cho cú máy liền; tắt bằng `takes.T1.cinema: false`.
+4. **Đo kênh cùng thể loại:** `python scripts/peers.py` (chỉ đọc).
+5. **QA gọn:** dòng định dạng tệp và bản quyền đã đạt gộp làm hai; dòng hỏng vẫn đứng riêng và vẫn chặn.
+6. **Gỡ:** `docs/archive`, `STYLE_AUDIT`, `RULES_REVIEW`, `ROADMAP_V2`, `RESEARCH_VIRAL_SHORTS` (gộp vào PLAYBOOK), ảnh `qa/round12`, `qa/round13`,
+   bốn cờ không nối với code. Xem lại bằng lịch sử git trước commit của D-043.
+7. **Giữ dù chưa dùng:** mô phỏng (`sim_fx`), nhìn xuyên tại chỗ (`in_place_reveals`), theme mùa, tìm chủ đề niche.

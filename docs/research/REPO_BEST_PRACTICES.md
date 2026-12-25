@@ -1,6 +1,6 @@
 # Giữ repo + pipeline gọn — các công ty lớn làm gì (tra 22/11/2026)
 
-Ngắn gọn: mỗi nguyên tắc → nguồn → việc cụ thể ở repo này (mã việc trỏ tới bảng trong `docs/CLEANUP_PLAN.md`).
+Ngắn gọn: mỗi nguyên tắc → nguồn → việc cụ thể ở repo này.
 
 ## 1. Mã/tài liệu là khoản nợ, không phải tài sản — xoá có chủ đích, có hạn
 - **Nguồn**: *Software Engineering at Google*, chương 15 "Deprecation" — "code is a liability, not an asset"; cảnh báo
