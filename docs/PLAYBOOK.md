@@ -23,9 +23,11 @@ Khoảng tin 90 %; chưa khử tuổi video nên đọc như xu hướng.
 | Mở bằng "Why" | ×1,24 (1,06–1,43) |
 | Mở bằng "How" · có emoji · dưới 5 chữ | ×1,00 · ×1,02 · ×0,88, chưa rõ khác biệt |
 | Mở bằng "This / These" | ×0,73 (0,53–0,89) |
+| Mở bằng "What if" | ×1,31 (0,88–1,65), mới 23 bài: hứa hẹn, chưa chắc |
 
-Độ dài 18–62 giây không quyết định lượt xem. Bài vượt trội thường là **cơ thể người, tình huống cực đoan có thật, niềm tin bị lật**;
-bài yếu là quy trình xa đời sống ("cách họ làm X").
+Độ dài 18–62 giây không quyết định lượt xem. So trong cùng kênh, bài ≥ 45 giây vượt gấp ba mức giữa ở 19 %
+số bài, bài ≤ 40 giây 13 % (chênh −1…+11 điểm): chưa đủ chắc để kéo dài video. Bài vượt trội thường là **cơ thể người, tình huống cực đoan có thật, niềm tin bị lật**;
+bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề nêu tên hiệu ứng hay thuật ngữ, và bài quảng bá.
 
 ## 3. Kịch bản
 - Viết **câu cuối trước**, rồi câu mở, rồi thân bài; nối bằng *but / therefore*, không *and then*; kết ngay khi trả xong lời hứa;

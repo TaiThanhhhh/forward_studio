@@ -38,6 +38,8 @@ TRAITS = {
     "câu hỏi": has(r"\?"),
     "mở bằng Why": has(r"^why\b"),
     "mở bằng How": has(r"^how\b"),
+    "mở bằng What if": has(r"^what (if|would|happens if)\b"),
+    "tự thử (I, my, we)": has(r"\b(i|i'm|my|we)\b"),
     "mở bằng This/These": has(r"^th(is|ese)\b"),
     "phá niềm tin": has(r"\b(not|never|don't|doesn't|isn't|myth|wrong|actually|can't|won't)\b"),
     "you/your": has(r"\byou"),
