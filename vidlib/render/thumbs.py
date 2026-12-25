@@ -25,7 +25,7 @@ import subprocess
 from PIL import Image, ImageDraw, ImageFilter
 
 from .. import lang
-from ..common import StudioError, channel, color, ffbin, font, glyph_safe, rgba
+from ..common import StudioError, channel, color, ffbin, font, glyph_safe, rgba, load_json
 
 YT = (1280, 720)
 VT = (1080, 1920)
@@ -356,6 +356,23 @@ def _stills(proj, sid, pos, spread=True):
     return out
 
 
+def _box_geom(proj, sid, frame, size):
+    """Hình học vật chính của cảnh 3D (engine không báo điểm neo) lấy từ `subject_boxes` đã đo khi render, để chữ bìa
+    nằm trên đầu nhân vật thay vì che mặt. None nếu shot chưa render."""
+    rows = (load_json(os.path.join(proj, "work", "code", sid, "meta.json"), {}) or {}).get("subject_boxes") or []
+    if not rows:
+        return None
+    row = min(rows, key=lambda r: abs(r["f"] - frame))
+    kx, ky = size[0] / 1080, size[1] / 1920
+    seen = [p for p in row.get("parts") or [row["box"]] if p[2] > 0 and p[3] > 0 and p[0] < 1080 and p[1] < 1920]
+    if not seen:
+        return None
+    x0, y0 = max(0, min(p[0] for p in seen)) * kx, max(0, min(p[1] for p in seen)) * ky
+    x1, y1 = min(1080, max(p[2] for p in seen)) * kx, min(1920, max(p[3] for p in seen)) * ky
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return {"box": [x0, y0, x1, y1], "head": [cx, y0], "zmax": 1.12, "target": [cx, cy, (x1 - x0) / 2, (y1 - y0) / 2]}
+
+
 def _code_frame(proj, shot, v, pos, spread=True):
     """(ảnh, hình học vật chính | None) của shot code: frame sạch tốt nhất quanh pos → frame đã render
     (work/code/<sid>/frames, còn chữ) → None."""
@@ -363,7 +380,7 @@ def _code_frame(proj, shot, v, pos, spread=True):
     if st:
         mid = st[len(st) // 2][0]                          # hoà điểm → frame gần vị trí ưu tiên
         best = max(st, key=lambda t: (round(_still_score(_geom(t[2], shot, v), t[1].size), 3), -abs(t[0] - mid)))
-        return best[1], _geom(best[2], shot, v)
+        return best[1], _geom(best[2], shot, v) or _box_geom(proj, shot["id"], best[0], best[1].size)
     d = os.path.join(proj, "work", "code", shot["id"], "frames")
     if not os.path.isdir(d):
         return None
@@ -527,11 +544,12 @@ def _vertical_place(bg, v, size, geom, text_bottom):
         x1, y1 = fmap(*geom["box"][2:])
         top = fmap(0, geom["head"][1])[1] if geom.get("head") else y0
         avail_top, avail_bot = text_bottom + 44, h * 0.84
-        z = max(1.0, min(ZMAX, (avail_bot - avail_top) / max(1.0, y1 - top)))
+        zmax = geom.get("zmax", ZMAX)                           # cảnh 3D: giữ cả người, thiếu chỗ thì nối thêm phía trên
+        z = max(1.0, min(zmax, (avail_bot - avail_top) / max(1.0, y1 - top)))
         zw = max(1.0, w * 0.94 / max(1.0, x1 - x0))
         z = min(z, zw)                                          # nhóm vật rộng (hàng giày, người + kính) không bị cắt mép
         if top * z < avail_top and geom.get("head"):            # người: phóng thêm để mặt xuống dưới chữ — nhưng không
-            z = max(z, min(ZMAX, zw, avail_top / max(1.0, top)))   # quá bề ngang hộp (vòng 26: kính lúp bị cắt); thiếu → pad
+            z = max(z, min(zmax, zw, avail_top / max(1.0, top)))   # quá bề ngang hộp (vòng 26: kính lúp bị cắt); thiếu → pad
         ox = min(w * z - w, max(0.0, (x0 + x1) / 2 * z - w / 2))
         oy = top * z - avail_top
         if oy < 0:
@@ -547,7 +565,8 @@ def _vertical_place(bg, v, size, geom, text_bottom):
     out = Image.new("RGB", size, color("bg"))
     if pad > 0:                                              # vòng 26: kéo dài mép trên nền (mờ + tối) thay vì dải đen cứng
         edge = crop.crop((0, 0, w, min(crop.height, 6))).resize((w, pad + 24), Image.BILINEAR)
-        edge = Image.blend(edge.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", edge.size, color("bg")), 0.35)
+        fade = Image.linear_gradient("L").rotate(180).point(lambda a: int(a * 0.55)).resize(edge.size)  # tối dần lên trên
+        edge = Image.composite(Image.new("RGB", edge.size, color("bg")), edge.filter(ImageFilter.GaussianBlur(14)), fade)
         out.paste(edge, (0, 0))
     out.paste(crop, (0, pad))
 
