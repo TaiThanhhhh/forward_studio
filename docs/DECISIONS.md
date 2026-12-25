@@ -541,3 +541,15 @@ phẳng, cảnh nào cũng toàn thân, video mưa không có tiếng mưa. Bậ
    GPU chưa kịp vẽ lúc máy bận được vẽ lại tự động (`vidlib/render/coderender.py → all_black`). Nhún, đứng lên dùng easing `smooth`, không chạy đều.
 8. **Màu không lem:** tia nắng chỉ lấy độ sáng của chỗ chói, màu do nắng quyết định (cửa tiệm cam từng hắt vệt đỏ lên áo). Vật cắt lớp cơ thể nhận `skin` để
    cùng màu da với nhân vật. Áo nhân vật chính chọn màu đối với nền: xanh trên phố đèn vàng và công viên hoàng hôn, đỏ trên cỏ.
+
+## D-049 · Phông nền bậc cao, theo "8 kỹ thuật" cảnh 3D (2026-12-25)
+Chủ kênh gửi một reel liệt kê 8 kỹ thuật three.js (dựng hình bằng code, vật liệu PBR, nhân bản, đổ bóng, shader trời, phát sáng, hạt, bloom và chỉnh màu;
+nguồn: instagram.com/reel/DhVzVD7PjP_). Soi lại thì engine đã dùng tốt nhân bản, shader trời, phát sáng, bloom và chỉnh màu; bốn mục còn yếu ở phông nền được nâng:
+1. **Nhà cửa** (`env/kit.js → tower, facadeFx`): khối giật cấp, gờ tầng, gờ mái, bồn nước, ăng ten; cửa sổ lõm có khung, rèm, bậu.
+2. **Vật liệu** (`env/index.js → skyMirror`, `ripple`): kính, nước, kim loại soi đúng bầu trời nơi quay thay cho softbox studio; tường nhám, kính nhẵn; mặt sông có gợn.
+3. **Đổ bóng** (`sunShadow`, `actor_kit.js → contact`): nắng từ cường độ 1 trở lên đổ bóng thật cho người, cây, nhà, đèn chính thôi đổ bóng để mỗi vật chỉ có một bóng;
+   mọi nơi đều có bóng tiếp đất dưới bàn chân, vì trời mưa và tuyết từng làm người như lơ lửng.
+4. **Hạt** (`leaves`, `steam`): lá bay theo gió ở nơi có cây, hơi nước ở phố; số liệu theo nơi ở config/environments.json → `soul`.
+
+Bật từng phim bằng `takes.T1.soul.place` (true hoặc ghi đè), số chung ở config/minimal_studio.json → `cinema.place_fx`. Không bật thì hình không đổi. Đo trên ba cảnh:
+0 % rung, 0 lần giật, thời gian dựng gần như cũ.

@@ -34,6 +34,11 @@ Style `minimal-studio`: a finely detailed tabletop model on a charcoal stage wit
   Dress the lead in one strong colour that separates from the place. Give every film at least one face close-up on an emotional line (`subject_index:"head"`, dist 2.1–2.8, `fit:0`).
   `takes.T1.foley: [{shot, word|u, name, gain?, pan?, dur?}]` puts a sound on a word (names in `vidlib/audio/ambience.py` SOUNDS); ambience beds and footsteps are automatic.
   A scene can name its own bed with `env.sound` (for example a test tunnel that is raining: `rain_rig`).
+- **Rich places (D-049, use in new films):** add `"place": true` inside `takes.T1.soul`. Outdoor places then get real sun shadows, glass and water that mirror
+  their own sky, stepped buildings with recessed windows, drifting leaves, street steam and a contact shadow under each foot. Switch one item off with `"place": {"leaves": false}`.
+- **Eight checks for any new place or model:** (1) built from real parts, never a bare box; (2) PBR material per surface: rough wall, smooth glass, metal;
+  (3) repeats use instancing (`E.many`, `E.forest`, `crowd`); (4) everything touches the ground with a shadow; (5) a sky shader, not a flat colour;
+  (6) windows, lamps and screens emit light; (7) one kind of particle that fits the place (dust, leaves, steam, snow); (8) bloom and film grade from `soul`.
 - **Word beats (D-047, required):** inside every place the picture must change on the words, not only at cuts. Any key in the take can use a word of its own shot instead of `u`: `{"shot": "C05", "word": "climbs", "v": 1}` (`nth`, `offset` seconds, `edge: "end"`); it lands on the spoken word. Give each shot at least one:
   - *Things:* model `tracks` move from the word that starts the change to the word that ends it.
   - *Numbers:* `label_chip {text: "167 BPM", values: [{"shot": "C03", "word": "heart", "v": 132}, {"shot": "C03", "word": "climbs", "v": 167}], hot_color}` counts up or down while the matching track (heart, needle, speed) moves with the same keys. `text` holds the final number, which needs a claim; `"2:00"` counts as a clock (seconds).

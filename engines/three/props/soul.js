@@ -10,6 +10,7 @@ export function soulOf(job) {
   const want = job && job.params && job.params.soul, base = job && job.minimal && job.minimal.cinema && job.minimal.cinema.soul;
   if (!want || !base) return null;
   const out = { ...base }; if (isObj(want)) for (const [k, v] of Object.entries(want)) out[k] = isObj(v) && isObj(base[k]) ? { ...base[k], ...v } : v;
+  out.place = out.place ? { ...(job.minimal.cinema.place_fx || {}), ...(isObj(out.place) ? out.place : {}) } : null;      // D-049: phông nền bậc cao, tắt sẵn
   return out;
 }
 

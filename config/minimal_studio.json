@@ -26,6 +26,10 @@
     "operator": {"deg": 0.55, "roll": 0.12, "hz": [0.12, 0.23, 0.41]},
     "shutter": {"angle": 180, "min_px": 14, "step_px": 4, "max_n": 14},
     "wipe": {"frames": 5, "width": 1.8, "soft": 0.34, "rgb": [22, 22, 27], "rim": [92, 78, 66]},
+    "place_fx": {
+      "_doc": "D-049 — phông nền bậc cao, bật từng phim bằng takes.T1.soul.place (true hoặc ghi đè từng mục). shadows: nắng đổ bóng thật (ext = nửa bề rộng vùng có bóng, shadow_k = độ đậm, blob = phần bóng tròn còn giữ); reflect: kính, nước soi trời; towers: nhà giật cấp, gờ mái, cửa sổ lõm; leaves/steam: số liệu theo nơi ở config/environments.json → soul.",
+      "shadows": true, "ext": 14, "res": 4096, "soft": 3, "shadow_k": 0.85, "blob": 0.45, "contact": 0.9, "reflect": 1.0, "towers": true, "leaves": true, "steam": true
+    },
     "soul": {
       "_doc": "D-048 — 'có hồn', bật từng video bằng takes.T1.soul (true hoặc ghi đè từng mục). skin/flush: da và sắc đỏ bên trong; light: nhân vào rig và nền trời của nơi quay; grade: tia nắng (rays), hơi sáng (haze), đường cong phim (contrast), tách màu tối lạnh – sáng ấm (split, shadows, highlights), hạt và tối góc; motes: bụi trong nắng.",
       "skin": "#C98F6B",

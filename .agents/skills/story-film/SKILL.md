@@ -12,6 +12,7 @@ Kích hoạt khi `storyboard.story_film = true` hoặc `brand/motion_system.json
 2. **Đổi hình thật sự (`shot_variety`):** hai shot liền nhau phải khác nơi chốn, vật chính, cỡ cảnh hoặc bố cục (không đứng nguyên chỗ chỉ đổi nhẹ camera).
 3. **Không người thừa (`idle_extra`):** nhân vật trên hình phải đang làm đúng hành động câu nói hoặc được nhắc trực tiếp trong VO; cấm nhân vật phụ đứng nói/vẫy tay "cho có chuyển động".
    - **Có hồn (D-048):** phim mới luôn bật `takes.T1.soul` (da, tóc, áo của nhân vật chính), có ít nhất một cảnh cận mặt ở câu cảm xúc, và `foley` rơi đúng từ; nền tiếng và bước chân tool tự thêm.
+   - **Phông bậc cao (D-049):** phim mới bật thêm `takes.T1.soul.place: true` (bóng nắng thật, kính và nước soi trời, nhà có khối, lá bay, hơi nước, bóng tiếp đất). Dựng nơi mới thì soát đủ 8 mục ở `prompts/reference/three_stage.md`.
    - **Nhịp theo từ (D-047):** trong cùng một nơi, mỗi câu phải có ít nhất một thay đổi bám đúng chữ đang đọc: vật (`{shot, word, v}`), số chạy (`label_chip.values`) hoặc cảm xúc nhân vật (`react`).
 4. **Hook sạch (`hook_clean`):** câu đầu hành động đúng tiêu đề ≤ 2.5 s (theo `vidlib/plan/pace.py`), không nhãn rời đè chủ thể.
 5. **Giải pháp cuối video (`question_arc.takeaway`):** bắt buộc có `{shot, text, source}` ≤ 18 từ có nguồn; chủ đề sức khoẻ chỉ cung cấp thông tin, không kê toa.

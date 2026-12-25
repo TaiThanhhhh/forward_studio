@@ -1,5 +1,6 @@
 // Đồ nghề đặt dáng người mẫu trong sa bàn (tuần 05/01/2027): chân tới đúng dấu chân, tay tới đúng vật, trộn hai tư thế, ống mạch nối
 // các khớp và vài đồ vật dùng lại (não, ghế). Hàm thuần theo frame như mọi sa bàn khác.
+import { radialCanvas, texOf } from '../cinema/kit.js';
 import { armReach, clamp01, mix } from './diorama.js';
 import { applyClip } from './mocap.js';
 import { reach } from './motion_laws.js';
@@ -9,7 +10,16 @@ const L1 = 0.4, L2 = Math.hypot(0.39, 0.04), ANK = Math.atan2(0.04, 0.39);
 export const SOLE = 0.05, soft = (x) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
 export const joints = (J) => [J.root, J.torso, J.head, J.armL.sh, J.armL.el, J.armR.sh, J.armR.el, J.legL.hip, J.legL.knee, J.legL.foot, J.legR.hip, J.legR.knee, J.legR.foot];
 
-export function actor(ctx, parent, o = {}) { const man = mannequin(ctx, { parent, color: 'white', pose: 'stand', ...o }); parent.traverse((c) => { if (c.isMesh) c.castShadow = true; });
+/** D-049: bóng tiếp đất mềm dưới từng bàn chân, nhạt dần khi chân nhấc lên. Trời mưa, trời âm u không có bóng nắng nên thiếu nó là người như lơ lửng. */
+function contact(ctx, parent, J, k) {
+  const { THREE } = ctx, tex = texOf(ctx, radialCanvas('0,0,0', 2)), v = new THREE.Vector3();
+  for (const L of [J.legL, J.legR]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })), base = m.updateMatrixWorld; m.userData.noFrame = m.userData.ndSkip = true; m.renderOrder = 1; Object.defineProperty(m, 'castShadow', { get: () => false, set() {} }); parent.add(m);
+    m.updateMatrixWorld = function () { parent.worldToLocal(L.foot.getWorldPosition(v)); const up = soft((v.y - SOLE) / 0.2); m.position.set(v.x, 0.018, v.z + 0.045); m.scale.set(0.34 + 0.18 * up, 1, 0.54 + 0.18 * up); m.material.opacity = k * (1 - up); base.call(m, true); };
+  }
+}
+
+export function actor(ctx, parent, o = {}) { const man = mannequin(ctx, { parent, color: 'white', pose: 'stand', ...o }); parent.traverse((c) => { if (c.isMesh) c.castShadow = true; }); if (ctx.soul && ctx.soul.place && ctx.soul.place.contact) contact(ctx, parent, man.joints, ctx.soul.place.contact);
   if (o.lead && ctx.cast) ctx.cast.unshift(ctx.cast.pop());                                      // nhân vật chính dựng sau người nền: vẫn là `who` 0 của react
   if (o.shirt) { const own = man.joints.torso.children.find((c) => c.isMesh && c.material.bumpMap).material, dye = own.clone(); dye.color.set(o.shirt); parent.traverse((c) => { if (c.isMesh && c.material === own) c.material = dye; }); }      // áo màu riêng: phân biệt đội, vận động viên
   return { man, J: man.joints }; }
