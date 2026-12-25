@@ -38,7 +38,7 @@ class _Sim(Run):
 
     real_work = ""
 
-    def _code_meta(self, sid, job):
+    def _code_meta(self, sid, job, browser=None):
         return load_json(os.path.join(self.real_work, "code", sid, "meta.json"), {}) or {}
 
 
