@@ -47,7 +47,7 @@ def lint(sb):
     said = [
         (m["grade"] > c["grade_max"], f"Lời khó đọc: lớp {m['grade']:.1f} (nên ≤ {c['grade_max']}) — dùng từ đơn giản."),
         (m["mean"] > c["sentence_mean_max"], f"Câu trung bình {m['mean']:.1f} từ (nên ≤ {c['sentence_mean_max']})."),
-        (m["first_words"] > c["hook_words_max"], f"Câu mở {m['first_words']} từ (≤{c['hook_words_max']}): {m['first'][:30]}"),
+        (m["first_words"] > c["hook_words_max"], f"Câu mở {m['first_words']} từ (≤{c['hook_words_max']}): {m['first']}"),
         (NUMBER.search(m["first"]), "Câu mở có con số — để số cho cảnh 2, câu mở chỉ gieo câu hỏi."),
         (not any(NUMBER.search(s["vo"]) for s in shots[1:4]), "Cảnh 2–4 chưa có con số nào — chỗ người xem hay bỏ đi."),
         (m["links"] < c["links_min"], f"Mới {m['links']} chỗ nối nhân quả (but/so/because…), nên ≥ {c['links_min']}."),
