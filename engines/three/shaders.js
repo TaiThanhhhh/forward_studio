@@ -93,7 +93,7 @@ export const INK_FS = `uniform sampler2D col, nd; uniform vec4 soulK; uniform ve
     if (soulK.x > 0. && sunUV.z > 0.) {                // D-048: tia nắng — chỗ sáng ở xa toả về phía máy, vật gần che thì có bóng
       vec2 p = vUv, d = (sunUV.xy - vUv)/30.; float w = 1.; vec3 s = vec3(0.); p += d*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
       for (int i=0;i<30;i++){ p += d; w *= .955; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1.) continue; float z = texture2D(nd, p).a; if (z > 0. && z < 7.) continue;
-        s += min(max(texture2D(col, p).rgb - vec3(.88), 0.), vec3(1.4))*w; }
+        s += vec3(clamp(dot(texture2D(col, p).rgb, vec3(.299,.587,.114)) - .88, 0., 1.4))*w; }      // chỉ lấy độ sáng: cửa tiệm cam từng hắt vệt đỏ lên áo
       c += s/30.*soulK.x*sunUV.z*rayCol; }
     if (soulK.y > 0. && sunUV.z > 0.) {                // hơi sáng quanh nguồn nắng: xa mờ nhiều, gần mờ ít
       vec2 q = (vUv - sunUV.xy)*vec2(res.x/res.y, 1.); float z = texture2D(nd, vUv).a, far = z <= 0. ? 1. : smoothstep(1.5, 16., z);

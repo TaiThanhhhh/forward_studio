@@ -539,3 +539,5 @@ phẳng, cảnh nào cũng toàn thân, video mưa không có tiếng mưa. Bậ
 6. **Sửa lỗi kèm theo:** mái nhà ở công viên và sân golf bị úp ngược.
 7. **Chống giật và khung đen:** cử chỉ bị nhịp sau cắt ngang thì tan dần trong 0,3 giây (trước đây đầu nhân vật nhảy trong một khung); khung đen tuyền do
    GPU chưa kịp vẽ lúc máy bận được vẽ lại tự động (`vidlib/render/coderender.py → all_black`). Nhún, đứng lên dùng easing `smooth`, không chạy đều.
+8. **Màu không lem:** tia nắng chỉ lấy độ sáng của chỗ chói, màu do nắng quyết định (cửa tiệm cam từng hắt vệt đỏ lên áo). Vật cắt lớp cơ thể nhận `skin` để
+   cùng màu da với nhân vật. Áo nhân vật chính chọn màu đối với nền: xanh trên phố đèn vàng và công viên hoàng hôn, đỏ trên cỏ.

@@ -44,6 +44,18 @@ class TestSoul(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertNotEqual(a, c)
 
+    def _src(self, *path):
+        with open(os.path.join(ROOT, "engines", "three", *path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_sun_rays_take_brightness_not_colour(self):
+        """Cửa tiệm cam từng hắt vệt đỏ lên áo nhân vật: tia chỉ lấy độ sáng, màu do `rayCol` quyết định."""
+        ray = next(x for x in self._src("shaders.js").splitlines() if "texture2D(col, p)" in x)
+        self.assertIn("dot(texture2D(col, p).rgb", ray)
+
+    def test_arm_cutaway_takes_the_lifters_skin(self):
+        self.assertEqual(self._src("props", "vein_model.js").count("p.skin ??"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
