@@ -423,10 +423,34 @@ class ThreeEngine(BrowserEngine):
             **(_minimal_job_fields(style_tokens(spec.style, "world")) if spec.scene == "stage" else {}),
             **({"environments": _load_config_json("environments.json")}
                if spec.scene == "stage" and (spec.params or {}).get("env") else {}),
+            **(_mocap_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_sim_job_fields(spec.params) if spec.scene == "stage" else {}),
             **(_reveal_job_fields(spec.params) if spec.scene == "stage" else {}),
         }
         return save_job(spec, job)
+
+
+CROWD_CLIPS = {"walk_arms", "talk", "sit", "sit_talk"}      # đám đông trong phông (env/crowd.js: real)
+
+
+def _mocap_job_fields(params):
+    """D-042: động tác quay thật mà shot dùng: `pose: "clip:<tên>"` của người mẫu, hoặc đám đông khi phông bật `mocap`."""
+    p = params or {}
+    names, env = set(), p.get("env")
+    kind = env if isinstance(env, str) else (env or {}).get("kind")
+    if env:
+        cfg = _load_config_json("environments.json")
+        on = {**cfg.get("defaults", {}), **cfg.get(kind, {}), **(env if isinstance(env, dict) else {})}.get("mocap")
+        names |= CROWD_CLIPS if on else set()
+    for q in p.get("props") or []:
+        poses = [q.get("pose"), *(k.get("pose") for k in q.get("keys") or [])]
+        names |= {str(v)[5:] for v in poses if str(v or "").startswith("clip:")}
+    if not names:
+        return {}
+    clips = _load_config_json("mocap_clips.json")["clips"]
+    if lost := sorted(names - set(clips)):
+        raise ValueError(f"Động tác không có: {', '.join(lost)} (có: {', '.join(clips)})")
+    return {"mocap": {k: clips[k] for k in sorted(names)}}
 
 
 def _minimal_job_fields(world):

@@ -1,5 +1,6 @@
 // Người mẫu và bộ phận cơ thể — tách từ engines/three/props.js (PHẦN F2); props.js vẫn là cửa vào và re-export.
 import { ARM_3D } from './kit.js';
+import { applyClip, phaseAt } from './mocap.js';
 import * as SB from './studio_body.js';
 
 /** Nhân vật 3D khớp nối thật (đứng trên mặt y=0, cao ~1.7m khi s=1), hỗ trợ pose động (idle/run/walk/squat/lift/curl/press/point/cheer/fall) + armL/armR + heat 0..1. */
@@ -77,7 +78,14 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
 
   const J = { root, torso, head, armL, armR, legL, legR };
   let poseKeys = null;                                    // M2: khoá đổi tư thế (bind) → chuyển mượt
-  const poseInto = (p, f, u) => {
+  let clipped = false;                                    // động tác quay thật xoay cả cổ chân và dời hông; tư thế khác không đặt lại hai chỗ này
+  const playClip = (name, f) => {                         // pose 'clip:<tên>': chạy đúng tốc độ quay, tính từ mốc đặt tư thế; động tác một lần thì giữ khung cuối
+    const c = ((ctx.job && ctx.job.mocap) || {})[name];
+    if (!c) throw new Error(`mannequin: động tác 'clip:${name}' không có trong config/mocap_clips.json`);
+    applyClip(J, c, phaseAt(c, f / (ctx.fps || 30))); clipped = !c.upper;
+  };
+  const poseInto = (p, f, u, from = 0) => {
+    if (clipped) { legL.foot.rotation.set(0, 0, 0); legR.foot.rotation.set(0, 0, 0); clipped = false; }
     root.position.set(0, 0.88, 0); root.rotation.set(0, 0, 0);
     torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
     legL.hip.rotation.set(0, 0, 0); legL.knee.rotation.set(0, 0, 0);
@@ -85,7 +93,9 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
     armL.sh.rotation.set(0.06, 0, -0.08); armL.el.rotation.set(-0.15, 0, 0);
     armR.sh.rotation.set(0.06, 0, 0.08); armR.el.rotation.set(-0.15, 0, 0);
 
-    if (studio && SB.STUDIO_POSES[p]) {
+    if (String(p).startsWith('clip:')) {
+      playClip(p.slice(5), f - from);
+    } else if (studio && SB.STUDIO_POSES[p]) {
       SB.STUDIO_POSES[p](J, u);
     } else if (p === 'run' || p === 'sprint') {
       const ph = f * (p === 'sprint' ? 0.38 : 0.26) + u * Math.PI * 2;
@@ -144,7 +154,7 @@ export function mannequin(ctx, { parent = ctx.world, x = 0, y = 0, z = 0, color 
 
   const update = (f = 0) => {
     const u = curVal || 0;
-    if (poseKeys) SB.blendPoses(J, (p) => poseInto(p, f, u), poseKeys, f, 10);
+    if (poseKeys) SB.blendPoses(J, (p, from) => poseInto(p, f, u, from), poseKeys, f, 10);
     else poseInto(curPose || 'idle', f, u);
     if (curArmL) applyArmPreset(armL, curArmL, f);
     if (curArmR) applyArmPreset(armR, curArmR, f);

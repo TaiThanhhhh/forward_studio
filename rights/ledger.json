@@ -207,6 +207,13 @@
       "commercial": "yes"
     },
     {
+      "id": "mocap:quaternius-ual1",
+      "path": "config/mocap_clips.json",
+      "source": "Universal Animation Library (Quaternius), rút gọn bằng scripts/import_mocap.py — https://quaternius.com/packs/universalanimationlibrary.html",
+      "license": "CC0-1.0",
+      "commercial": "yes"
+    },
+    {
       "id": "lib3d:kenney",
       "path": "assets/lib/3d/kenney-*/",
       "source": "KenneyNL Starter Kits (GitHub chính chủ)",

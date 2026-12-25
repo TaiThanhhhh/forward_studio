@@ -1,6 +1,7 @@
 // Đám đông của phông cảnh (D-041): mỗi người một bộ xương giống hệt người mẫu chính (people.js), vẽ bằng lưới instanced nên
 // vài chục người vẫn nhẹ. Đi/chạy dùng `gait` của motion_laws (chân trụ đứng yên trên đất), gập gối dùng khớp hai đoạn `reach`,
 // nhảy theo trọng lực. Không ai trượt chân, không ai lặp động tác y hệt nhau (nhịp và biên độ theo số hạt của từng người).
+import { ARMS_AT, applyClip, phaseAt } from '../props/mocap.js';
 import { JOG, WALK, applyGait, gait, reach } from '../props/motion_laws.js';
 import { TAU, clamp01, mix, soft } from './kit.js';
 
@@ -63,6 +64,17 @@ const ACTS = {
   hang(J, t, q) { const w = 0.06 * Math.sin(t * 1.3 + q.seed); J.root.rotation.x = w; for (const A of [J.armL, J.armR]) { A.sh.rotation.set(-2.85, 0, A.side * 0.32); A.el.rotation.x = -0.25; } for (const L of [J.legL, J.legR]) { L.hip.rotation.x = -0.22 + w * L.side * 0.5; L.knee.rotation.x = 0.3; } },
 };
 
+/** Thân trên quay thật (bật bằng `env.mocap`), chân vẫn theo công thức nên chân trụ không trượt. Tay đang cầm đồ, khoanh lại hay
+ *  chống hông giữ như cũ. Chạy, nhảy không lấy bản quay: bộ này là kiểu game, hai chân lơ lửng quá lâu. */
+const real = (M) => {
+  const at = (c, t, q) => phaseAt(c, t * (0.92 + 0.16 * q.r(3))) + q.r(8), look = (J, t, q, k) => { J.head.rotation.y += (q.turn || 0) * 0.6 + k * Math.sin(t * (0.5 + 0.3 * q.r(2)) + q.seed * 3); };
+  return {
+    walk(J, t, q) { ACTS.walk(J, t, { ...q, glance: 0 }); if (!q.arms) applyClip(J, M.walk_arms, q.dist / (q.g || WALK).S - 0.5); look(J, t, q, 0.16); },      // vòng gốc bắt đầu lúc chân phải chạm gót, vòng của kênh lúc chân trái
+    talk(J, t, q) { ACTS.stand(J, t, q); applyClip(J, M.talk, at(M.talk, t, q)); look(J, t, q, 0.08); },
+    sit(J, t, q) { ACTS.sit(J, t, q); if ((q.arms || 'front') !== 'front' || q.hold || q.lean) return; const c = q.r(9) < 0.5 ? M.sit_talk : M.sit; applyClip(J, c, at(c, t, q), ARMS_AT); },
+  };
+};
+
 const HOLD = (E) => ({                             // đồ cầm trên tay phải (gốc = khuỷu); hai tay = 'bar'
   phone: () => E.merge([[E.at(E.box(0.012, 0.15, 0.075), 0, -0.36, 0.045), '#14161a'], [E.at(E.box(0.002, 0.135, 0.066), -0.008, -0.36, 0.045), '#c8d4ff']]),
   clip: () => E.merge([[E.at(E.box(0.012, 0.3, 0.22), 0.03, -0.32, 0.1), '#8a6a45'], [E.at(E.box(0.004, 0.27, 0.19), 0.02, -0.32, 0.1), '#e8e4d8']]),
@@ -75,7 +87,7 @@ const HOLD = (E) => ({                             // đồ cầm trên tay ph�
 
 /** people = [{at:[x,z], y, face, s, act, path, lap, v, arms, hold, shirt, pants, hair, style:'short'|'long'|'cap'|'bun', skirt, coat, pack, skin}] ; o.dur = số giây của cả cú máy (vòng đi khép kín đúng một số nguyên vòng để video lặp không giật). */
 export function crowd(E, people, { dur = 30, ground = null, shadow = {}, par = E.root } = {}) {
-  const { THREE, lathe, ball, at, merge, C, cfg } = E, J = skeleton(THREE), n = people.length, W = cfg.wardrobe || {}, limb = (r0, r1, L, m = 1.05) => lathe([[0.002, -L - r1], [r1 * 0.8, -L - r1 * 0.55], [r1, -L], [(r0 * 0.6 + r1 * 0.4) * m, -L * 0.45], [r0, 0], [r0 * 0.75, r0 * 0.62], [0.002, r0]], 14);
+  const { THREE, lathe, ball, at, merge, C, cfg } = E, clips = cfg.mocap && E.ctx.job.mocap, DO = clips ? { ...ACTS, ...real(clips) } : ACTS, J = skeleton(THREE), n = people.length, W = cfg.wardrobe || {}, limb = (r0, r1, L, m = 1.05) => lathe([[0.002, -L - r1], [r1 * 0.8, -L - r1 * 0.55], [r1, -L], [(r0 * 0.6 + r1 * 0.4) * m, -L * 0.45], [r0, 0], [r0 * 0.75, r0 * 0.62], [0.002, r0]], 14);
   const pick = (list, i, k) => list[Math.floor(E.hsh(i, k) * list.length) % list.length], w = '#ffffff', hairCap = (s = 1) => at(new THREE.SphereGeometry(0.1, 22, 12, 0, TAU, 0, Math.PI * 0.56), 0, 0.19, -0.012, -0.34, 0, 0, [0.99 * s, 1.16 * s, 1.18 * s]);
   const P = {
     pelvis: [lathe([[0.01, -0.12], [0.085, -0.104], [0.137, -0.05], [0.136, 0.015], [0.12, 0.055], [0.01, 0.09]], 22, 1.16, 0.8), 'root', 'pants'],
@@ -109,7 +121,7 @@ export function crowd(E, people, { dur = 30, ground = null, shadow = {}, par = E
     const q = people[i], s = q.s || 1; zero(J); let x, z, a = q.face || 0, dist = 0, y = q.y || 0;
     if (paths[i]) { dist = paths[i].v * t; const p = q.path.at((q.lap || 0) * q.path.L + dist); x = p.x; z = p.z; a = p.a + (paths[i].v < 0 ? Math.PI : 0); const d = q.lane || 0; x += Math.cos(p.a) * d; z -= Math.sin(p.a) * d; dist = Math.abs(dist); } else { [x, z] = q.at; if (q.belt) dist = q.belt * t; }
     if (ground && q.y === undefined) y = ground(x, z);
-    J.g.position.set(x, y, z); J.g.rotation.set(0, a, 0); J.g.scale.setScalar(s); (ACTS[q.act || 'stand'] || ACTS.stand)(J, t, { ...q, ...rnd[i], dist: dist / s + rnd[i].seed }); if (q.after) q.after(J, t); J.g.updateMatrixWorld(true); return { x, y, z, s, a };
+    J.g.position.set(x, y, z); J.g.rotation.set(0, a, 0); J.g.scale.setScalar(s); (DO[q.act || 'stand'] || DO.stand)(J, t, { ...q, ...rnd[i], dist: dist / s + rnd[i].seed }); if (q.after) q.after(J, t); J.g.updateMatrixWorld(true); return { x, y, z, s, a };
   };
   const tick = (t) => {
     for (let i = 0; i < n; i++) {

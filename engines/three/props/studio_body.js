@@ -131,8 +131,8 @@ export const STUDIO_POSES = {
 export function blendPoses(J, poseInto, keys, f, n) {
   let i = keys.length - 1; while (i > 0 && keys[i].f > f) i--;
   const cur = keys[i], prev = i > 0 ? keys[i - 1] : null, t = prev ? Math.min(1, (f - cur.f) / n) : 1;
-  if (!prev || t >= 1) { poseInto(cur.pose); return; }
-  const nodes = [J.root, J.torso, J.head, J.armL.sh, J.armL.el, J.armR.sh, J.armR.el, J.legL.hip, J.legL.knee, J.legR.hip, J.legR.knee], e = t * t * (3 - 2 * t);
-  poseInto(prev.pose); const q = nodes.map((o) => o.quaternion.clone()), y = J.root.position.y;
-  poseInto(cur.pose); nodes.forEach((o, k) => { const to = o.quaternion.clone(); o.quaternion.copy(q[k]).slerp(to, e); }); J.root.position.y = y + (J.root.position.y - y) * e;
+  if (!prev || t >= 1) { poseInto(cur.pose, cur.f); return; }
+  const nodes = [J.root, J.torso, J.head, J.armL.sh, J.armL.el, J.armR.sh, J.armR.el, J.legL.hip, J.legL.knee, J.legL.foot, J.legR.hip, J.legR.knee, J.legR.foot], e = t * t * (3 - 2 * t);
+  poseInto(prev.pose, prev.f); const q = nodes.map((o) => o.quaternion.clone()), at = J.root.position.clone();
+  poseInto(cur.pose, cur.f); nodes.forEach((o, k) => { const to = o.quaternion.clone(); o.quaternion.copy(q[k]).slerp(to, e); }); J.root.position.lerpVectors(at, J.root.position.clone(), e);
 }
