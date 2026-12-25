@@ -171,6 +171,21 @@ def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
                 bounds.append((str(ch.get("text") or ""), off / 1e7, (off + dur) / 1e7))
         return bytes(buf), bounds
 
+    def _say(text, rate, pitch, first):
+        """Đọc một đoạn. Giọng không trả âm thanh ngay từ đoạn đầu thì đổi sang giọng thay thế, cả video vẫn một giọng."""
+        table = cfg.get("edge_stand_in") or {}
+        for name in [spec["voice"], *(table.get(spec["voice"]) or table.get("*") or [] if first else [])]:
+            if name != spec["voice"]:
+                log(f"  ⚠ Edge không trả âm thanh cho {spec['voice']} → dùng {name}")
+                spec["voice"] = name
+            try:
+                audio, bounds = asyncio.run(_one(text, rate, pitch))
+            except edge_tts.exceptions.NoAudioReceived:
+                continue
+            if audio:
+                return audio, bounds
+        raise StudioError("Edge Neural TTS không trả về dữ liệu âm thanh.")
+
     tmp = tempfile.mkdtemp(prefix="edge_tts_")
     try:
         parts, wt_all, offset = [], [], 0.0
@@ -179,9 +194,7 @@ def _synth_edge(lines, cfg, log=print, voice=None, rate_delta=0):
             rate = max(-30, min(30, spec["rate"] + int(t.get("rate", 0))))
             pitch = max(-20, min(20, spec["pitch"] + int(t.get("pitch", 0))))
             text, words = build_text(sub, clean_cfg)
-            audio, bounds = asyncio.run(_one(text, rate, pitch))
-            if not audio:
-                raise StudioError("Edge Neural TTS không trả về dữ liệu âm thanh.")
+            audio, bounds = _say(text, rate, pitch, first=k == 0)
             gap = _edge_gap(cfg, segs, k)
             if gap > 0:                                     # vòng 27: lấy hơi trước câu twist / sau câu hỏi
                 sil = os.path.join(tmp, f"gap_{k:02d}.mp3")

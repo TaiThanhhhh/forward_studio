@@ -81,6 +81,13 @@
     },
     "unit": "từ/giây trên câu mẫu 21 từ, gồm cả khoảng ngừng"
   },
+  "_doc_edge_stand_in": "Giọng thay khi dịch vụ Edge không trả âm thanh cho một giọng (gặp 25/12/2026); * = mọi giọng khác.",
+  "edge_stand_in": {
+    "en-IE-EmilyNeural": ["en-GB-LibbyNeural", "en-US-AvaNeural"],
+    "en-AU-WilliamMultilingualNeural": ["en-NZ-MitchellNeural", "en-US-AndrewNeural"],
+    "en-US-AndrewMultilingualNeural": ["en-US-AndrewNeural", "en-US-GuyNeural"],
+    "*": ["en-US-AndrewNeural", "en-US-AvaNeural"]
+  },
   "_doc_pools": "Kho giọng xoay vòng (vòng 7b): mỗi video tự chọn MỘT giọng chưa dùng trong rotation.avoid_recent video gần nhất, hợp voice_tags của style (vidlib/voices.py). Lấy từ GET /v1/voices của tài khoản ngày 14/11/2026. Thêm giọng: thêm một dòng {id, name, gender, accent, tags}; 'auto': false = chỉ dùng khi chỉ định tay. `voice` ở trên chỉ còn là giọng dự phòng/video cũ. · Vòng 23: mỗi giọng có `edge` {voice, rate %, pitch Hz} = giọng Neural RIÊNG + tông riêng khi đọc bằng Edge (trước đây 22 tên dồn vào 5 giọng); id `edge:<ShortName>` + provider edge = giọng chỉ có trên Edge (ElevenLabs bỏ qua).",
   "rotation": {
     "_doc": "avoid_recent: số video gần nhất không lặp giọng. storyboard.voice = 'auto' | tên | id; cờ CLI --voice.",
