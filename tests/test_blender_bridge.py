@@ -13,7 +13,8 @@ from PIL import Image
 
 from scripts import blender_films
 from vidlib.common import save_json
-from vidlib.render import bridge, coderender
+from vidlib.core import assets3d
+from vidlib.render import bridge, closeups, coderender
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,6 +24,10 @@ class SpecTest(unittest.TestCase):
         self.assertFalse(bridge.wanted({"params": {"flight": []}}))
         self.assertFalse(bridge.wanted({}))
         self.assertTrue(bridge.wanted({"params": {"blender": {"set": "living_room"}}}))
+
+    def test_blender_films_credit_the_body_model(self):
+        self.assertIn("BodyParts3D", assets3d.cc_by_credits_block({"takes": {"T1": {"blender": {"set": "living_room"}}}}))
+        self.assertEqual(closeups.credits({"takes": {"T1": {}}}), [])
 
     def test_word_marks_become_local_frames(self):
         params = {
