@@ -199,7 +199,9 @@ def foot():
         "prick": chan(("C05", 1, 0), ("C06", "when", 0.25), ("C06", "feel", 1), ("C07", 0.6, 1), ("C08", 0, 0.6), ("C08", "two", 0)),
         "brain": chan(("C02", "about", 0), ("C02", "hundred", 0.9), ("C02", 1, 0.6), ("C09", 0, 0.1), ("C09", "asleep", 0.9), ("C09", "line", 0)),
     }  # fmt: skip
-    return one_take(upgrade(jan05.foot()), env={"kind": "home", "spot": "rug", "at": [0, 0, 0]}, props=props, flight=flight, blender=blender,
+    sb = upgrade(jan05.foot())
+    sb["publish"]["youtube_shorts"]["pinned_comment"] = "Be honest: do you wait it out, or try to walk on it anyway?"
+    return one_take(sb, env={"kind": "home", "spot": "rug", "at": [0, 0, 0]}, props=props, flight=flight, blender=blender,
                     covers=[("C04", 0.9, 1.0), ("C03", 0.95, 1.0), ("C02", 0.30, 1.0)])  # fmt: skip
 
 
