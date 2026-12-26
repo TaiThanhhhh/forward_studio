@@ -144,6 +144,27 @@ class RouteTest(unittest.TestCase):
             self.assertEqual(blend.call_args.args[0], [(job, out, [0, 1, 2])])
             self.assertEqual(stats[0]["gl"], "Blender Cycles")
 
+    def test_final_frames_are_film_size_and_drafts_stay_small(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            job, out = os.path.join(tmp, "C01", "job.json"), os.path.join(tmp, "C01", "frames")
+            os.makedirs(os.path.dirname(job))
+            save_json(job, {"params": {"blender": {"set": "living_room"}}, "frames": 1, "width": 108, "height": 192})
+
+            def blend(parts, scale, *_):
+                for s in (s for p in parts for s in p):
+                    Image.new("RGB", (108 * scale // 100, 192 * scale // 100)).save(os.path.join(s["out"], "f0000.jpg"))
+
+            for scale, want in ((None, (108, 192)), (50, (54, 96))):
+                with (
+                    mock.patch.object(coderender, "Browser"),
+                    mock.patch.object(bridge, "grab", return_value={"tags": {}, "pics": {}}),
+                    mock.patch.object(bridge, "spec_of", return_value={}),
+                    mock.patch.object(bridge, "_blend", side_effect=blend),
+                ):
+                    bridge.render([(job, out, [0])], lambda *_: None, scale=scale)
+                with Image.open(os.path.join(out, "f0000.jpg")) as im:
+                    self.assertEqual(im.size, want)
+
 
 @unittest.skipUnless(shutil.which("node"), "cần node")
 class GlideTest(unittest.TestCase):

@@ -210,7 +210,8 @@ def render(batch, log=print, *, scale=None, samples=None):
                 shutil.rmtree(home, ignore_errors=True)
             os.makedirs(home, exist_ok=True)
             save_json(os.path.join(home, "stamp.json"), {"stamp": stamp})
-            seen[sid] = (grab(job_path, frames, os.path.join(home, "grab.json"), b), home, out, frames, spec)
+            size = (job["width"], job["height"])
+            seen[sid] = (grab(job_path, frames, os.path.join(home, "grab.json"), b), home, out, frames, spec, size)
             todo = [f for f in frames if not os.path.exists(os.path.join(home, f"f{f:04d}.jpg"))]
             if todo:
                 shots.append(
@@ -225,7 +226,7 @@ def render(batch, log=print, *, scale=None, samples=None):
     log(f"    lấy {len(batch)} cảnh từ three.js · {time.time() - t0:.1f}s")
     if shots:
         _blend(split(shots, int(cfg.get("workers", 2))), scale, samples, log)
-    for meta, home, out, frames, spec in seen.values():
+    for meta, home, out, frames, spec, size in seen.values():
         pics = {
             k: Image.open(io.BytesIO(base64.b64decode(u.split(",", 1)[1]))).convert("RGBA")
             for k, u in meta["pics"].items()
@@ -233,8 +234,11 @@ def render(batch, log=print, *, scale=None, samples=None):
         }
         os.makedirs(out, exist_ok=True)
         for f in frames:
-            with Image.open(os.path.join(home, f"f{f:04d}.jpg")) as im:
-                label(im.convert("RGB"), meta["tags"].get(f) or [], pics, chip_at(spec, f)).save(
+            with Image.open(os.path.join(home, f"f{f:04d}.jpg")) as raw:
+                im = raw.convert("RGB")
+                if full and im.size != size:
+                    im = im.resize(size, Image.LANCZOS)
+                label(im, meta["tags"].get(f) or [], pics, chip_at(spec, f)).save(
                     os.path.join(out, f"f{f:04d}.jpg"), quality=95, subsampling=0
                 )
     return time.time() - t0
