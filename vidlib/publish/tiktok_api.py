@@ -195,7 +195,7 @@ def post_one(slug, dry_run=False, log=print):
     sb = load_json(os.path.join(PROJECTS, slug, "storyboard.json"), {})
     from . import seo  # noqa: PLC0415
     label = (k.get("ai_label") or "").lower()
-    aigc = (("bắt buộc" in label or "nên bật" in label) and "không" not in label) or seo.altered_content(sb) is True
+    aigc = (("bắt buộc" in label or "nên bật" in label) and "không" not in label) or seo.tiktok_aigc(sb)
     size = os.path.getsize(mp4)
     chunk, total = chunk_plan(size)
     log(f"{slug}: {size / 1e6:.1f} MB · {total} mảnh · caption {utf16_len(caption)} ký tự · AI={aigc} · riêng tư")

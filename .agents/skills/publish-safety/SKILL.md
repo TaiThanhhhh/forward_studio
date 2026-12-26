@@ -12,6 +12,6 @@ description: Luật an toàn kênh YouTube, TikTok và bản quyền khi đăng 
   - Mỗi video đổi tiêu đề tối đa **1 lần**, chỉ sau khi công khai ít nhất **3 ngày**; tiêu đề phải đúng sự thật nội dung.
   - Mỗi video tối đa **1 bình luận mồi** riêng, không lặp 20 bình luận gần nhất, không xin like/sub/comment spam, không chứa link.
   - Tiêu đề ghép hashtag duy nhất một chỗ ở `qareport.platform_seo` (D-026-1); không gắn tên kênh khác (`seo.brand_blocklist`).
-- **Nhãn AI & sức khoẻ (D-025-8 / D-032):** mặc định `altered_content = true` (đồng bộ cả YouTube lẫn TikTok `is_aigc`); video sức khoẻ kèm `"Educational content, not medical advice."`, không xưng chuyên gia hay kê liều.
+- **Nhãn AI & sức khoẻ (D-054):** YouTube mặc định `altered_content = false`, TikTok `tiktok_aigc = true` (quyết riêng); video có cảnh trông như quay thật thì hỏi chủ kênh và ghi `publish.youtube_shorts.altered_content = true`; video sức khoẻ kèm `"Educational content, not medical advice."`, không xưng chuyên gia hay kê liều.
 - **Bìa YouTube (D-041):** mặc định đặt bìa 9:16, nhưng chỉ SAU khi YouTube xử lý xong video và phải kiểm lại đã thành ảnh dọc; tắt bằng `--no-cover`, đặt lại bằng `--cover-only`.
 - **Bảo mật token:** không in API key/OAuth token ra log; không bao giờ sửa hoặc commit `config/yt_token.json`, `*client_secret*.json`, `.env*`.

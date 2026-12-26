@@ -693,7 +693,8 @@
   },
   "_doc_duration_30_11": "30/11/2026: số liệu kênh — hai video 30–33 giây dẫn đầu (≈ 780 và 250 view/ngày), video 40–54 giây chỉ 2–47 → video viral mặc định 24–36 giây; vai trò search dùng explainer 30–45 giây.",
   "publish_defaults": {
-    "_doc": "Chủ kênh chốt 02/12/2026: khai báo 'Altered or synthetic content' = Có cho mọi video (storyboard publish.youtube_shorts.altered_content ghi đè).",
-    "altered_content": true
+    "_doc": "Chủ kênh chốt 26/12/2026 (D-054): YouTube 'AI use' = Không (storyboard publish.youtube_shorts.altered_content ghi đè). TikTok có luật riêng nên giữ nhãn AI.",
+    "altered_content": false,
+    "tiktok_aigc": true
   }
 }

@@ -283,8 +283,12 @@ class TestSeo(unittest.TestCase):
         sb["sources"] = [{"id": "S1", "publisher": "NIH", "year": 2023, "url": "https://www.nih.gov/x"}]
         pl = ytupload.build_payload(sb)
         st, sn = pl["body"]["status"], pl["body"]["snippet"]
-        # 02/12/2026: chủ kênh chốt "Altered or synthetic content = Có" cho mọi video (channel.json → publish_defaults)
-        self.assertIs(st["containsSyntheticMedia"], True)
+        # 26/12/2026 (D-054): chủ kênh tắt nhãn AI trên YouTube; từng video vẫn bật lại được, TikTok không đổi theo
+        self.assertIs(st["containsSyntheticMedia"], False)
+        self.assertTrue(seo.tiktok_aigc(sb))
+        on = {**sb, "publish": {**sb["publish"], "youtube_shorts": {**sb["publish"]["youtube_shorts"],
+                                                                    "altered_content": True}}}
+        self.assertIs(ytupload.build_payload(on)["body"]["status"]["containsSyntheticMedia"], True)
         self.assertEqual(sn["categoryId"], "27")                         # chủ đề não/giấc mơ → Education
         self.assertIn("Sources: NIH (2023)", sn["description"])
         self.assertEqual(pl["body"]["localizations"]["es"]["title"], "¿Por qué soñamos?")

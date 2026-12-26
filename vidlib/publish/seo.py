@@ -181,6 +181,12 @@ def altered_content(sb):
     return None
 
 
+def tiktok_aigc(sb):
+    """Nhãn AI của TikTok: quyết riêng với YouTube (D-054); video khai Yes trên YouTube thì TikTok cũng bật."""
+    from ..common import channel  # noqa: PLC0415
+    return altered_content(sb) is True or (channel().get("publish_defaults") or {}).get("tiktok_aigc") is True
+
+
 TITLE_TAG = re.compile(r"[A-Za-z][A-Za-z0-9]{1,29}")       # hashtag được vào tiêu đề: chữ ASCII + số, bắt đầu bằng chữ
 TITLE_MAX = 100                                             # giới hạn tiêu đề của YouTube Data API
 

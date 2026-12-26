@@ -592,3 +592,9 @@ Chủ kênh nói rõ: điều muốn lấy từ reel mẫu là **chuyển độn
 2. Gọi qua cổng tương thích ElevenLabs của ứng dụng (`/with-timestamps`) nên có sẵn mốc từng từ; chỉ cho phép địa chỉ trên chính máy này và không gửi khoá ElevenLabs sang.
 3. **Giấy phép model tách khỏi giấy phép ứng dụng:** giọng mặc định OmniVoice là CC-BY-NC nên bị chặn trong code. Dùng VoxCPM2 (Apache-2.0); danh sách được phép ở `config/voice.json → voicestudio.commercial_engines`.
 4. Đổi giọng là đổi nhịp mọi cảnh: chốt giọng trước, dựng hình sau. Không nhái giọng người thật khi chưa được đồng ý.
+
+## D-054: Tắt nhãn AI trên YouTube (2026-12-26, thay D-025-8)
+1. Chủ kênh yêu cầu tắt. Mặc định `publish_defaults.altered_content = false`; từng video vẫn bật lại được trong storyboard.
+2. Cơ sở: [YouTube](https://support.google.com/youtube/answer/14328491?hl=en) chỉ bắt khai nội dung trông như thật; hoạt hình rõ ràng, trợ giúp kịch bản và phụ đề thì không. Trang này không nói về giọng máy thông thường hay người 3D gần giống thật.
+3. Rủi ro còn lại: YouTube có thể tự gắn nhãn; kênh thường xuyên không khai khi phải khai có thể bị gỡ video hoặc mất kiếm tiền. Phim Blender trọn vẹn (D-052) phải xem lại từng phim, cảnh nào trông như quay thật thì hỏi chủ kênh.
+4. TikTok có luật riêng nên tách thành `tiktok_aigc = true`, không đổi theo YouTube.

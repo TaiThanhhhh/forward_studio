@@ -186,8 +186,8 @@ def ai_label_text(proj, sb):
     disc = rights.ai_disclosure(use)
     need = (disc.get("need") or {}).get("tiktok") or "không bắt buộc"
     from . import seo  # noqa: PLC0415
-    if need == "không bắt buộc" and seo.altered_content(sb or {}) is True:
-        return "nên bật (đồng bộ YouTube: Altered or synthetic content = Yes)"      # một quyết định cho mọi nền tảng
+    if need == "không bắt buộc" and seo.tiktok_aigc(sb or {}):
+        return "nên bật (chủ kênh giữ nhãn AI trên TikTok)"
     return need
 
 
