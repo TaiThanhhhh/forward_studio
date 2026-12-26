@@ -302,24 +302,25 @@ def cache_key(text, cfg):
     return hashlib.sha1(blob.encode()).hexdigest()[:16]
 
 
-def _post(path, body, key, tries=3, backoff=4.0):
+def _post(path, body, key, tries=3, backoff=4.0, base=None, who="ElevenLabs"):
     """POST JSON; tự thử lại khi 429/5xx/lỗi mạng (AUD-205) — 4xx khác (sai key, hết quota) báo ngay."""
     import time  # noqa: PLC0415
 
     last = None
     for k in range(tries):
-        req = urllib.request.Request(API + path, data=json.dumps(body).encode(),
-                                     headers={"xi-api-key": key, "Content-Type": "application/json"})
+        req = urllib.request.Request((base or API) + path, data=json.dumps(body).encode(),
+                                     headers={**({"xi-api-key": key} if key else {}), "Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:400]
-            last = StudioError(f"ElevenLabs trả lỗi HTTP {e.code}: {detail}")
+            last = StudioError(f"{who} trả lỗi HTTP {e.code}: {detail}")
             if e.code != 429 and e.code < 500:
                 raise last from e
         except urllib.error.URLError as e:
-            last = StudioError(f"Không gọi được ElevenLabs ({e.reason}). Kiểm tra mạng.")
+            hint = "Mở ứng dụng VoiceStudio rồi chạy lại." if base else "Kiểm tra mạng."
+            last = StudioError(f"Không gọi được {who} ({e.reason}). {hint}")
         if k < tries - 1:
             time.sleep(backoff * (2 ** k))
     raise last
@@ -336,6 +337,39 @@ def word_times(words, align):
         idx = [i for i in range(a, b) if not align["characters"][i].isspace()] or list(range(a, b))
         out.append({"w": w["w"], "line": w["line"], "start": round(st[idx[0]], 3), "end": round(en[idx[-1]], 3)})
     return out
+
+
+def studio_spec(cfg):
+    """D-053: cấu hình VoiceStudio (ứng dụng mã nguồn mở chạy trên máy). Engine phải ghi rõ và nằm trong danh sách được
+    dùng thương mại — giọng mặc định của ứng dụng (OmniVoice) là phi thương mại nên không bao giờ được dùng ngầm."""
+    vs = cfg.get("voicestudio") or {}
+    engine, ok = str(vs.get("engine") or ""), vs.get("commercial_engines") or []
+    if engine not in ok:
+        raise StudioError(f"VoiceStudio: engine '{engine or 'chưa ghi'}' không nằm trong danh sách dùng thương mại {ok} "
+                          "(config/voice.json → voicestudio).")
+    base = str(vs.get("base_url") or "")
+    if not re.match(r"http://(127\.0\.0\.1|localhost)(:\d+)?/", base):
+        raise StudioError("VoiceStudio chỉ được gọi trên chính máy này (127.0.0.1).")
+    return {"base": base.rstrip("/"), "engine": engine, "voice": str(vs.get("voice") or "default"),
+            "speed": float(vs.get("speed") or 1.0), "seed": int(vs.get("seed") or 0)}
+
+
+def _synth_voicestudio(lines, cfg, log=print):
+    """Đọc bằng VoiceStudio qua cổng tương thích ElevenLabs: cả bài một lượt, kèm mốc từng ký tự."""
+    spec = studio_spec(cfg)
+    text, words = build_text(lines, {**cfg, "audio_tags": {"enabled": False}})
+    log(f"  · VoiceStudio ({spec['engine']}): {spec['voice']} · {len(text)} ký tự")
+    r = _post(f"/text-to-speech/{spec['voice']}/with-timestamps?output_format={cfg['output_format']}",
+              {"text": text, "model_id": spec["engine"], "seed": spec["seed"],
+               "voice_settings": {"speed": spec["speed"]}}, None,
+              base=spec["base"], who="VoiceStudio")
+    align = r.get("alignment") or r.get("normalized_alignment") or {}
+    if len(align.get("characters") or []) != len(text):
+        raise StudioError("VoiceStudio không trả mốc thời gian khớp lời đọc. Cài một model nhận giọng (WhisperX) "
+                          "trong ứng dụng rồi chạy lại.")
+    wt = word_times(words, align)
+    dur = round(wt[-1]["end"], 3) if wt else 0.0
+    return base64.b64decode(r["audio_base64"]), wt, dur, f"{spec['engine']}:{spec['voice']}"
 
 
 def _split_chunks(lines, cfg=None, max_chars=CHUNK_MAX_CHARS):
@@ -435,6 +469,8 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
         if rate_delta:
             kk["rate_delta"] = int(rate_delta)     # vòng 25: style đọc chậm hơn → khoá cache khác (video cũ giữ nguyên)
         key = hashlib.sha1(json.dumps(kk, sort_keys=True).encode()).hexdigest()[:16]
+    if provider_pref == "voicestudio":
+        key = hashlib.sha1(json.dumps({"k": key, "vs": studio_spec(cfg)}, sort_keys=True).encode()).hexdigest()[:16]
     adir = os.path.join(proj, "audio")
     os.makedirs(adir, exist_ok=True)
     mp3, ap = os.path.join(adir, "vo.mp3"), os.path.join(adir, "vo_alignment.json")
@@ -463,7 +499,10 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
         raw_dur = align["character_end_times_seconds"][-1] if align.get("character_end_times_seconds") else 0
         return raw_audio, raw_wt, raw_dur
 
-    if provider_pref == "edge":
+    if provider_pref == "voicestudio":
+        audio, wt, dur, ev = _synth_voicestudio(lines, cfg, log=log)
+        used_provider, used_model, used_voice_name = "voicestudio", ev, ev
+    elif provider_pref == "edge":
         audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice, rate_delta=rate_delta)
         used_provider, used_model, used_voice_name = "edge_tts", ev, ev
     elif not api_key:

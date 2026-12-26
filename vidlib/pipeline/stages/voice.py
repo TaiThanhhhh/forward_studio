@@ -25,7 +25,7 @@ class VoiceStages:
             return
         provider_pref = (env("TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or "elevenlabs").strip().lower()
         voice_id = str((self.csb.get("voice_resolved") or {}).get("id") or "")
-        use_edge = provider_pref == "edge" or voice_id.startswith("edge:")
+        use_edge = provider_pref in ("edge", "voicestudio") or voice_id.startswith("edge:")
         if not use_edge and not env(tts.voice_cfg().get("api_key_env", "ELEVENLABS_API_KEY")):
             if made_by_tts:
                 self.log("  ⚠ không có ELEVENLABS_API_KEY — giữ audio/vo.mp3 cũ (có thể lệch lời mới)")

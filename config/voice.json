@@ -659,6 +659,15 @@
     "before_twist": 0.3,
     "after_question": 0.25
   },
+  "voicestudio": {
+    "_doc": "D-053: giọng mã nguồn mở chạy trên máy (github.com/debpalash/VoiceStudio), bật bằng TTS_PROVIDER=voicestudio. engine phải nằm trong commercial_engines: OmniVoice (mặc định của ứng dụng) là CC-BY-NC, không dùng cho kênh bật kiếm tiền.",
+    "base_url": "http://127.0.0.1:3900/elevenlabs/v1",
+    "engine": "voxcpm2",
+    "voice": "default",
+    "speed": 1.0,
+    "seed": 7,
+    "commercial_engines": ["voxcpm2", "qwen3-tts", "cosyvoice3", "kittentts"]
+  },
   "edge_hook_question_tone": "hook",
   "_doc_edge_hook_question_tone": "Vòng 2 tuần 27: câu hỏi mở đầu (dòng 0, beat hook) đọc theo tông này thay vì 'question' (-15 %) để xong ≤ 2,5 s."
 }
