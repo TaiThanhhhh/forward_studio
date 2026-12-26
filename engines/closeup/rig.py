@@ -7,6 +7,7 @@ import random
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 FPS = 30
@@ -77,7 +78,10 @@ def _bump(nt, bsdf, chain, strength=0.5, distance=0.01):
 
 
 def _coords(nt, scale=(1, 1, 1), kind="Object"):
-    tc, mp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping")
+    """kind="rest": toạ độ lúc đứng yên (thuộc tính `rest`) nên vân da, thớ vải bám theo người, không trôi khi cử động."""
+    tc, mp = nt.nodes.new("ShaderNodeAttribute" if kind == "rest" else "ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping")
+    if kind == "rest":
+        tc.attribute_name, kind = "rest", "Vector"
     mp.inputs["Scale"].default_value = scale
     nt.links.new(tc.outputs[kind], mp.inputs[0])
     return mp.outputs[0]
@@ -102,12 +106,12 @@ def _ramp(nt, fac, stops):
 
 
 def flesh(name, dark, light, *, fiber=None, wet=0.6, rough=0.38, sss=0.6, radius=(1.0, 0.25, 0.12), sss_scale=0.02,
-          scale=14.0, bump=0.35, dist=0.004, glow=None):
+          scale=14.0, bump=0.35, dist=0.004, glow=None, coords="Object"):
     """Mô sống: màu loang theo nhiễu, dưới da ăn sáng (SSS), lớp ướt bên ngoài. `fiber` = hướng thớ (x, y, z) cho cơ, gân."""
     m, nt, p = _nodes(name)
     s = tuple(0.06 if f else 1.0 for f in fiber) if fiber else (1, 1, 1)
-    v = _coords(nt, s)
-    fine, broad = _noise(nt, v, scale * (4 if fiber else 1), 8, 0.6), _noise(nt, _coords(nt), scale * 0.35, 3, 0.5)
+    v = _coords(nt, s, coords)
+    fine, broad = _noise(nt, v, scale * (4 if fiber else 1), 8, 0.6), _noise(nt, _coords(nt, kind=coords), scale * 0.35, 3, 0.5)
     mix = nt.nodes.new("ShaderNodeMath")
     mix.operation = "MULTIPLY_ADD"
     nt.links.new(fine, mix.inputs[0])
@@ -211,6 +215,25 @@ def add_pulse(m, hot, *, axis="X", length=1.0, period=26, width=0.10, idle=0.05,
 
 
 # ---------------------------------------------------------------- khoá, ánh sáng, máy
+def bloom(sc):
+    sc.use_nodes = True
+    nt = sc.node_tree
+    nt.nodes.clear()
+    rl, gl, co = nt.nodes.new("CompositorNodeRLayers"), nt.nodes.new("CompositorNodeGlare"), nt.nodes.new("CompositorNodeComposite")
+    gl.glare_type, gl.quality = "BLOOM", "MEDIUM"
+    for name, v in (("Threshold", 1.2), ("Strength", 0.45), ("Size", 0.5)):
+        if name in gl.inputs:
+            gl.inputs[name].default_value = v
+    nt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    nt.links.new(gl.outputs["Image"], co.inputs["Image"])
+    sc.render.compositor_device = "GPU"
+
+
+def hexlin(h):
+    """Mã màu #RRGGBB → màu tuyến tính."""
+    return tuple((c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for c in (int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+
+
 def linear(owner):
     ad = owner.animation_data
     for fc in ad.action.fcurves if ad and ad.action else ():
@@ -230,6 +253,38 @@ def key(obj, path, pairs, index=-1, ease="BEZIER"):
         if fc.data_path == path and index in (-1, fc.array_index):
             for k in fc.keyframe_points:
                 k.interpolation = ease
+
+
+def curves(owner):
+    """Nơi ghi đường chuyển động của `owner` (vật hoặc cây node). Blender 4.4+ chỉ chạy action đã gắn khe, nên gắn ngay ở đây."""
+    ad = owner.animation_data or owner.animation_data_create()
+    if not ad.action:
+        ad.action = bpy.data.actions.new(owner.name)
+    if ad.action_slot is None:
+        kind = "NODETREE" if isinstance(owner, bpy.types.NodeTree) else "OBJECT"
+        ad.action_slot = ad.action.slots.new(kind, owner.name or "node")
+    return ad.action.fcurves
+
+
+def bake(owner, path, mats, frames, *, scale=True):
+    """Ghi thẳng cả dãy ma trận thành khoá vị trí, hướng (và cỡ) — nhanh hơn keyframe_insert hàng trăm lần."""
+    rows, last = [], None
+    for m in mats:
+        loc, q, sc = m.decompose()
+        if last and q.dot(last) < 0:
+            q.negate()
+        last = q
+        rows.append((*loc, *q, *sc))
+    rows, fcs = np.array(rows), curves(owner)
+    for name, at, n in (("location", 0, 3), ("rotation_quaternion", 3, 4), ("scale", 7, 3))[:3 if scale else 2]:
+        for i in range(n):
+            fc = fcs.new(path + name, index=i)
+            fc.keyframe_points.add(len(frames))
+            co = np.empty(2 * len(frames), np.float32)
+            co[0::2], co[1::2] = frames, rows[:, at + i]
+            fc.keyframe_points.foreach_set("co", co)
+            fc.keyframe_points.foreach_set("interpolation", [1] * len(frames))    # 1 = LINEAR
+            fc.update()
 
 
 def key_input(mat, socket, pairs):

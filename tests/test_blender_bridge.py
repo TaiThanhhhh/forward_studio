@@ -1,0 +1,172 @@
+"""D-055: cầu nối three.js → Blender. Kiểm phần thuần Python và phép tính máy lướt; không cần Blender."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+from PIL import Image
+
+from scripts import blender_films
+from vidlib.common import save_json
+from vidlib.render import bridge, coderender
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class SpecTest(unittest.TestCase):
+    def test_only_films_that_ask_for_blender(self):
+        self.assertFalse(bridge.wanted({"params": {"flight": []}}))
+        self.assertFalse(bridge.wanted({}))
+        self.assertTrue(bridge.wanted({"params": {"blender": {"set": "living_room"}}}))
+
+    def test_word_marks_become_local_frames(self):
+        params = {
+            "blender": {"side": "L", "wave": [{"shot": "C02", "u": 0.5, "v": 1}, {"shot": "C01", "u": 0, "v": 0}]},
+            "clock": {"offset": 60, "shots": {"C01": [0, 60], "C02": [60, 101]}},
+            "soul": {"skin": "#C98F6B", "shirt": "#C9902F"},
+        }
+        spec = bridge.spec_of(params)
+        self.assertEqual(spec["wave"], [(-60, 0.0), (50.0, 1.0)])
+        self.assertEqual((spec["start"], spec["total"]), (60, 161))
+        self.assertEqual(spec["hero"], {"skin": "#C98F6B", "shirt": "#C9902F"})
+        self.assertEqual(params["blender"]["wave"][0]["shot"], "C02")  # không sửa bản gốc
+
+    def test_acted_film_counts_in_film_frames(self):
+        params = {
+            "blender": {
+                "cams": [
+                    {"stage": "room", "keys": [{"shot": "C01", "u": 0, "pos": [0, 0, 0], "look": [0, 1, 0], "lens": 30}]},
+                    {
+                        "stage": "nerve",
+                        "keys": [{"shot": "C02", "u": 0.5, "pos": [0, 0, 0], "look": [1, 0, 0], "lens": 24}],
+                        "chip": [0.5, 0.3],
+                    },
+                ],
+                "act": {
+                    "keys": [{"shot": "C02", "u": 0, "pose": {"toeL": 1}, "dur": 9, "late": 4}],
+                    "dangle": [{"side": "L", "from": {"shot": "C01", "u": 0}, "to": {"shot": "C02", "u": 0}}],
+                },
+            },
+            "clock": {"offset": 60, "shots": {"C01": [0, 60], "C02": [60, 101]}},
+        }
+        spec = bridge.spec_of(params)
+        self.assertEqual([c["keys"][0]["f"] for c in spec["cams"]], [0, 110])
+        self.assertNotIn("u", spec["cams"][0]["keys"][0])
+        self.assertEqual(spec["act"]["keys"], [[64, {"toeL": 1}, 9]])
+        self.assertEqual(spec["act"]["dangle"], [["L", 0, 60]])
+        self.assertEqual(bridge.chip_at(spec, 49), [0.5, 0.18])  # khung 109 của phim: vẫn góc máy đầu
+        self.assertEqual(bridge.chip_at(spec, 50), [0.5, 0.3])
+        self.assertIsNone(bridge.chip_at({"start": 0}, 5))
+
+    def test_fixing_one_sentence_leaves_the_others_alone(self):
+        def spec(x):
+            cam = lambda f, x=0: {"stage": "room", "keys": [{"f": f, "pos": [x, 0, 0]}]}  # noqa: E731
+            return {
+                "start": 0,
+                "cams": [cam(0), cam(100, x)],
+                "act": {"keys": [[5, "A", 9], [150, "B", 9]]},
+                "wave": [(0, 0), (40, 1), (160, x)],
+            }
+
+        self.assertEqual(bridge.own_part(spec(0), 60)["cams"], bridge.own_part(spec(9), 60)["cams"])
+        self.assertEqual(bridge.own_part(spec(0), 60)["act"]["keys"], [[5, "A", 9]])
+        self.assertNotEqual(bridge.own_part({**spec(0), "start": 100}, 60), bridge.own_part({**spec(9), "start": 100}, 60))
+
+    def test_split_keeps_every_frame_once_and_in_runs(self):
+        shots = [
+            {"id": "A", "frames": list(range(50))},
+            {"id": "B", "frames": list(range(20))},
+            {"id": "C", "frames": list(range(31))},
+        ]
+        parts = bridge.split(shots, 2)
+        self.assertEqual([sum(len(s["frames"]) for s in p) for p in parts], [51, 50])
+        got = [(s["id"], f) for p in parts for s in p for f in s["frames"]]
+        self.assertEqual(got, [(s["id"], f) for s in shots for f in s["frames"]])
+        self.assertEqual(len(bridge.split([{"id": "A", "frames": [3]}], 2)), 1)
+
+    def test_label_lands_on_its_box_and_fades(self):
+        chip = Image.new("RGBA", (40, 20), (255, 0, 0, 255))
+        im = bridge.label(
+            Image.new("RGB", (540, 960)), [{"pic": "p", "a": 0.5, "box": [200, 400, 400, 500], "z": 1}], {"p": chip}
+        )
+        self.assertEqual(im.getpixel((150, 225))[0], 127)
+        self.assertEqual(im.getpixel((90, 225)), (0, 0, 0))
+
+
+class FootFilmTest(unittest.TestCase):
+    """Phim mẫu: mốc máy phải đi tới theo thời gian, cảnh nào cũng có góc máy, góc cuối trùng góc đầu để lặp liền."""
+
+    def setUp(self):
+        self.sb = blender_films.foot()
+        self.spec = self.sb["takes"]["T1"]["blender"]
+        self.words = {s["id"]: [re.sub(r"\W", "", w).lower() for w in s["vo"].split()] for s in self.sb["shots"]}
+
+    def when(self, k):
+        i = list(self.words).index(k["shot"])
+        if "word" not in k:
+            return i + k["u"]
+        w = self.words[k["shot"]]
+        self.assertIn(k["word"].lower(), w)
+        return i + (w.index(k["word"].lower()) + 0.5) / len(w)
+
+    def test_camera_marks_move_forward(self):
+        starts = []
+        for c in self.spec["cams"]:
+            at = [self.when(k) for k in c["keys"]]
+            self.assertEqual(at, sorted(set(at)), c)
+            self.assertIn(c["stage"], ("room", "nerve", "press", "axon"))
+            starts.append(at[0])
+        self.assertEqual(starts, sorted(starts))
+        self.assertEqual(starts[0], 0)
+        self.assertGreaterEqual(len({c["stage"] for c in self.spec["cams"]}), 4)
+
+    def test_last_view_meets_the_first(self):
+        a, b = self.spec["cams"][0]["keys"][0], self.spec["cams"][-1]["keys"][-1]
+        self.assertEqual([a[k] for k in ("pos", "look", "lens")], [b[k] for k in ("pos", "look", "lens")])
+
+
+class RouteTest(unittest.TestCase):
+    def test_render_many_sends_only_blender_shots_to_blender(self):
+        with tempfile.TemporaryDirectory() as d:
+            job, out = os.path.join(d, "job.json"), os.path.join(d, "frames")
+            save_json(job, {"frames": 3, "width": 1080, "height": 1920, "params": {"blender": {"side": "R"}}})
+            with (
+                mock.patch.object(coderender, "_pending", return_value=([0, 1, 2], [0, 1, 2])),
+                mock.patch.object(bridge, "render", return_value=6.0) as blend,
+            ):
+                stats = coderender.render_many([(job, out, None)], log=lambda *_a: None)
+            blend.assert_called_once()
+            self.assertEqual(blend.call_args.args[0], [(job, out, [0, 1, 2])])
+            self.assertEqual(stats[0]["gl"], "Blender Cycles")
+
+
+@unittest.skipUnless(shutil.which("node"), "cần node")
+class GlideTest(unittest.TestCase):
+    def run_js(self, body):
+        code = f"import {{ natural, flightAt }} from './engines/three/flight_camera.js';\n{body}"
+        r = subprocess.run(
+            ["node", "--input-type=module", "-e", code], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_glide_hits_every_mark_and_never_stalls(self):
+        got = self.run_js(
+            "const F=[0,30,55,100],V=[0,2,1,3];"
+            "const at=F.map((f)=>natural(F,V,f)[0]);"
+            "const v=[];for(let f=1;f<99.5;f+=0.5)v.push(natural(F,V,f)[1]);"
+            "let jump=0;for(let i=2;i<v.length;i++)jump=Math.max(jump,Math.abs(v[i]-2*v[i-1]+v[i-2]));"
+            "console.log(JSON.stringify({at,jump}))"
+        )
+        for a, b in zip(got["at"], [0, 2, 1, 3], strict=True):
+            self.assertAlmostEqual(a, b, places=6)
+        self.assertLess(got["jump"], 0.002)  # vận tốc không gãy ở mốc
+
+
+if __name__ == "__main__":
+    unittest.main()

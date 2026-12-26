@@ -50,6 +50,8 @@ export function stateAt(keys, f, fps = 30) {
   return out;
 }
 
+const blinkAt = (s) => { const b = (s + 1.7) % 3.4; return b < 0.16 ? Math.abs(b / 0.08 - 1) : 1; };
+
 /** Mặt: mắt, mày, miệng đặt trên khối đầu nặn sẵn của studio_body; chỉ nhân vật có `react` mới có (đám đông vẫn trơn). */
 function face(ctx, head, seed = 0) {
   const { THREE } = ctx, g = new THREE.Group(), S = ctx.soul; head.add(g); const live = S ? livingEyes(ctx, g, head.children.find((c) => c.isMesh && c.visible).material, S) : null;
@@ -59,7 +61,7 @@ function face(ctx, head, seed = 0) {
   const N = 25, line = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), lip, N), hole = put(new THREE.SphereGeometry(1, 22, 14), S ? new THREE.MeshStandardMaterial({ color: ctx.C('#4a1618'), roughness: 0.9, envMapIntensity: 0.1 }) : ink), d = new THREE.Object3D(); line.frustumCulled = false; g.add(line);
   const skin = (x, r) => Math.sqrt(Math.max(1e-6, r * r - x * x)) * 1.14;
   return (q, f, fps) => {
-    const T = 3.4, t = f / fps + 1.7, b = t % T, blink = b < 0.16 ? Math.abs(b / 0.08 - 1) : 1, open = clamp(q.eye, 0.12, 1.5) * mix(live ? 0 : 0.12, 1, blink);
+    const blink = blinkAt(f / fps), open = clamp(q.eye, 0.12, 1.5) * mix(live ? 0 : 0.12, 1, blink);
     if (live) { const [gx, gy] = gaze(f / fps, seed); live(open, clamp(gx * 0.6 + q.act[1] * 0.7 + q.head[1] * 0.5, -0.5, 0.5), clamp(gy * 0.6 + (q.head[0] + q.act[0]) * 0.55, -0.35, 0.35)); }
     eyes.forEach((o, i) => { const s = i * 2 - 1; o.position.set(s * 0.033, 0.1665, skin(0.033, 0.0895) - 0.0085); o.scale.set(0.0104, 0.0132 * open, 0.006); });
     brows.forEach((o, i) => { const s = i * 2 - 1, up = 0.0105 * q.brow + (i ? 0.006 : -0.003) * q.skew; o.position.set(s * (live ? 0.037 : 0.034), 0.194 + (live ? 0.0045 : 0) + up, (live ? 0.1105 : skin(0.034, 0.0905) + 0.0035)); o.rotation.z = -s * 0.42 * q.tilt; });
@@ -89,6 +91,7 @@ export function withReact(ctx, o, cast, p) {
       [J.armL.sh, J.armR.sh].forEach((s, i) => s.position.copy(m.base[i]).add(new V(0, body ? 0.016 * clamp(q.up + a[4], -1, 1.4) : 0, 0)));
       if (body) for (const { name, w } of q.arms) (ARMS[name] || []).forEach((r, i) => { if (!r) return; const A = i ? J.armR : J.armL; A.sh.quaternion.slerp(Q.setFromEuler(E.set(r[0], -A.side * r[1], A.side * r[2])), w); A.el.quaternion.slerp(Q.setFromEuler(E.set(r[3], 0, 0)), w); });
       if (m.face) m.face(q, f, fps);
+      const [gx, gy] = gaze(f / fps, men.indexOf(m) * 7); J.root.userData.mood = [q.brow, q.tilt, q.skew, clamp(q.eye, 0.12, 1.5) * blinkAt(f / fps), q.smile, clamp(q.open), clamp(gx * 0.6 + q.act[1] * 0.7, -0.5, 0.5), clamp(gy * 0.6 + q.act[0] * 0.4, -0.35, 0.35)];   // D-055: Blender vẽ mặt từ bộ số này
     }
   };
   o.tick(0, {}); return o;

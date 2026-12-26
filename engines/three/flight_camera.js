@@ -29,9 +29,25 @@ export function channel(F, V, f) {
     ((6 * t2 - 6 * t) * V[i] + (3 * t2 - 4 * t + 1) * m[i] * L + (6 * t - 6 * t2) * V[i + 1] + (3 * t2 - 2 * t) * m[i + 1] * L) / L];
 }
 
+/** Đường cong bậc ba tự nhiên: vị trí, vận tốc VÀ gia tốc đều liên tục, nên máy lướt qua mốc không khựng (D-055, `glide: true`).
+ *  Đổi lại nó có thể vọt nhẹ quá mốc ở chỗ đổi chiều. */
+export function natural(F, V, f) {
+  const n = F.length;
+  if (n < 3 || f <= F[0] || f >= F[n - 1]) return channel(F, V, f);
+  const h = F.slice(1).map((x, i) => Math.max(1e-6, x - F[i])), c = new Array(n).fill(0), d = new Array(n).fill(0), m = new Array(n).fill(0);
+  for (let i = 1; i < n - 1; i++) {
+    const r = 6 * ((V[i + 1] - V[i]) / h[i] - (V[i] - V[i - 1]) / h[i - 1]), w = 2 * (h[i - 1] + h[i]) - h[i - 1] * c[i - 1];
+    c[i] = h[i] / w; d[i] = (r - h[i - 1] * d[i - 1]) / w;
+  }
+  for (let i = n - 2; i > 0; i--) m[i] = d[i] - c[i] * m[i + 1];
+  let i = 0; while (f > F[i + 1]) i++;
+  const u = F[i + 1] - f, v = f - F[i], k = h[i], A = V[i] / k - m[i] * k / 6, B = V[i + 1] / k - m[i + 1] * k / 6;
+  return [(m[i] * u ** 3 + m[i + 1] * v ** 3) / (6 * k) + A * u + B * v, (m[i + 1] * v * v - m[i] * u * u) / (2 * k) - A + B];
+}
+
 /** keys đã có `f` (frame toàn take), `fov`; lookAt(key, f) → điểm nhìn lúc này (vật đang chạy vẫn bám được). */
-export function flightAt(keys, f, lookAt, { bank = 0.9, bank_max = 3 } = {}) {
-  const F = keys.map((k) => k.f), at = (V) => channel(F, V, f), P = keys.map((k) => lookAt(k, f));
+export function flightAt(keys, f, lookAt, { bank = 0.9, bank_max = 3, glide = false } = {}) {
+  const F = keys.map((k) => k.f), at = (V) => (glide ? natural : channel)(F, V, f), P = keys.map((k) => lookAt(k, f));
   const look = [0, 1, 2].map((q) => at(P.map((p) => p[q]))[0]);
   const d = Math.exp(at(keys.map((k) => Math.log(k.dist ?? 4)))[0]);            // log: từ toàn cảnh vào cận không lao vụt ở cuối
   const [az, vAz] = at(keys.map((k) => k.azim ?? 0)), el = at(keys.map((k) => k.elev ?? 14))[0];

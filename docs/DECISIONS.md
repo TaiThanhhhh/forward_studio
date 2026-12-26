@@ -583,7 +583,7 @@ Chủ kênh nói rõ: điều muốn lấy từ reel mẫu là **chuyển độn
 1. **Một không gian duy nhất:** người, phòng, xương, dây thần kinh, não nằm trong cùng một cảnh theo đúng tỉ lệ, nên máy đi từ gương mặt vào trong bàn chân rồi lên não mà không cắt.
 2. **`engines/closeup/figure.py`:** người BodyParts3D gắn khung xương, có áo quần, tóc, mắt; tạo dáng bằng hướng từng đoạn chi. Da mô hình là vỏ hai lớp, phải bỏ lớp trong (`anatomy.outer`).
    Dưới lớp vải không còn da; vải được giảm lưới rồi làm mượt để không in hình cơ thể.
-3. **Máy quay là đường cong bậc ba qua các mốc** (`oneshot_foot.CAM`): vị trí, vận tốc, gia tốc đều liên tục; mốc bám từ đang đọc. Không khoá hình nào đứng yên.
+3. **Máy quay là đường cong bậc ba qua các mốc** (`eye(...)` trong `scripts/blender_films.py`): vị trí, vận tốc, gia tốc đều liên tục; mốc bám từ đang đọc. Không khoá hình nào đứng yên.
 4. **Chuyển cảnh bằng sóng nhìn xuyên:** thuộc tính `s` (0 gan bàn chân … 1 đỉnh đầu) cho da, áo tan dần và xương hiện dần theo cùng một làn sóng. Hành động trong lời phải xảy ra trong hình (đọc "cross your legs" thì người đó vắt chân).
 5. **Mẫu:** 8,5 giây đầu của phim "Why does your foot fall asleep?". Chỉ đổi hàng loạt sau khi chủ kênh duyệt mẫu.
 
@@ -598,3 +598,15 @@ Chủ kênh nói rõ: điều muốn lấy từ reel mẫu là **chuyển độn
 2. Cơ sở: [YouTube](https://support.google.com/youtube/answer/14328491?hl=en) chỉ bắt khai nội dung trông như thật; hoạt hình rõ ràng, trợ giúp kịch bản và phụ đề thì không. Trang này không nói về giọng máy thông thường hay người 3D gần giống thật.
 3. Rủi ro còn lại: YouTube có thể tự gắn nhãn; kênh thường xuyên không khai khi phải khai có thể bị gỡ video hoặc mất kiếm tiền. Phim Blender trọn vẹn (D-052) phải xem lại từng phim, cảnh nào trông như quay thật thì hỏi chủ kênh.
 4. TikTok có luật riêng nên tách thành `tiktok_aigc = true`, không đổi theo YouTube.
+
+## D-055: Cầu nối dùng chung, mọi phim dựng được bằng Blender (2026-12-26)
+Chủ kênh duyệt mẫu D-052 và muốn mỗi phim sau tốn ít công nhất, nên làm phần nặng một lần.
+1. **three.js là khung xương, Blender vẽ hình.** Cảnh cũ vẫn chạy để tính dáng, vật lý, máy quay, mốc từ, hộp bao; `engines/three/bridge.js` ghi lại từng khung và `engines/closeup/film.py` dựng lại bằng Cycles. Khung ra vẫn là `frames/fNNNN.jpg` nên chữ, tiếng, QA, bìa, đăng bài giữ nguyên.
+2. **Bật bằng `takes.T1.blender`** (dict); không có thì phim chạy y như cũ. Khoá: `set` (nơi dựng sẵn), `side` (bên chân có dây thần kinh), `hero` (màu da, tóc, áo, `hands`), và các kênh theo từ `wave knee signal beat cut noise prick numb pinch brain open hold` (ý nghĩa ở đầu `engines/closeup/inside.py`).
+3. **Bên trong cơ thể chi tiết như reel mẫu** (`engines/closeup/inner.py`): từng bó cơ có thớ và gân riêng, động mạch, tĩnh mạch, tim đập, phổi thở, gan, dạ dày, ruột, lách, thận, xương. Nửa thân có dây thần kinh để trống cơ; lớp cơ mở cửa sổ dọc theo dây nên luôn thấy tín hiệu chạy.
+4. **Người có hồn:** nhướn mày, nhíu mày, cười, chớp mắt, hướng nhìn lấy thẳng từ `react` của kịch bản; tay biết chống ghế và ôm gối (`hold`: 1 = ôm, 2 = xoa).
+5. **Máy lướt không khựng:** `glide: true` dùng đường cong bậc ba tự nhiên (gia tốc liên tục). Không bật thì phim cũ không đổi một điểm ảnh.
+6. **Đúng giải phẫu:** chân bị tê khi bắt chéo là chân vắt LÊN TRÊN; dây thần kinh, vùng nhợt và kiến bò chỉ ở chân đó.
+7. **Nhiều góc máy, chui hẳn vào trong (sửa theo góp ý bản nháp 1).** Một máy lượn qua lượn lại thì chán, nhìn xuyên từ ngoài thì chưa phải "đi vào trong". Phim có `blender.cams` + `blender.act` dùng `engines/closeup/shoot.py`: khoảng 12–15 góc, mỗi góc tự lướt êm rồi cắt đúng từ đang đọc; góc `room` ở ngoài, góc `nerve`, `press`, `axon` (`tunnel.py`) ở hẳn trong cơ thể: máy chui qua da, mỡ, mạc, bay dọc dây thần kinh. Góc cuối trùng góc đầu để lặp liền.
+8. **Người diễn bằng vật lý thật (`act.py`):** bàn chân, bàn tay có đích và bám đúng chỗ (không trượt, không lún), gối và khuỷu tự suy ra; mọi cử động qua lò xo có đà, có vọt, có lắng; luôn thở, chớp mắt, mắt đi trước đầu theo sau. Vắt chéo chân = khoeo tì lên gối bên kia. Mặt dùng lưới thật (môi, răng, tai, tóc), mí xoay quanh nhãn cầu, có 11 nét (`act.FACE`).
+9. **Quy trình phim mới:** viết hàm trong `scripts/blender_films.py` → `python scripts/blender_film.py <slug> --stills 4` (xem ảnh) → `python scripts/blender_film.py <slug>` (nháp có tiếng) → `python studio.py video <slug>`.

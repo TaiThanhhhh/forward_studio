@@ -1,0 +1,189 @@
+"""D-055 — trường quay nhiều góc máy: người diễn bằng `act.Actor`, mỗi góc máy là một đường lướt riêng, có thể ở trong phòng hoặc ở hẳn bên trong cơ thể.
+
+spec["act"]  = {"base": "SIT", "keys": [[khung phim, tên tư thế | dict, số khung]], "dangle": [[bên, từ, tới]]}
+spec["cams"] = [{"stage": "room" | tunnel.STAGES, "keys": [{"f", "pos", "look", "lens", "focus", "fstop", "roll"}]}]
+  pos, look, focus = [x, y, z] mét (phòng) hoặc toạ độ hành lang; hoặc ["ankleL", dx, dy, dz] = khớp của người tại mốc đó cộng độ lệch.
+Mọi khung tính theo cả phim nên hành động, nhịp tim, xung thần kinh liền mạch qua ranh giới câu."""
+import math
+
+import act
+import bpy
+import clips_body as B
+import figure as F
+import inner
+import inside
+import numpy as np
+import rig as R
+import sets
+import tunnel
+from mathutils import Euler, Matrix, Vector
+
+AT = {"head": ("head", Vector((0, -0.12, 1.50))), "eyes": ("head", Vector((0, -0.16, 1.518))), "chest": ("chest", Vector((0, -0.10, 1.22))), "belly": ("spine", Vector((0, -0.12, 0.98)))}
+for _q in "RL":
+    AT |= {f"knee{_q}": (f"shin{_q}", act.J[f"knee{_q}"]), f"calf{_q}": (f"shin{_q}", act.J[f"knee{_q}"].lerp(act.J[f"ankle{_q}"], 0.4)), f"ankle{_q}": (f"foot{_q}", act.J[f"ankle{_q}"]),
+           f"ball{_q}": (f"foot{_q}", act.J[f"ball{_q}"]), f"hand{_q}": (f"hand{_q}", act.J[f"ha{_q}"]), f"thigh{_q}": (f"thigh{_q}", act.J[f"hip{_q}"].lerp(act.J[f"knee{_q}"], 0.6))}
+
+
+def spline(ts, vs, t):
+    """Đường cong tự nhiên qua các mốc: vận tốc và gia tốc liên tục nên máy lướt không giật. Hai mốc = lướt đều."""
+    ts, vs = np.asarray(ts, float), np.asarray(vs, float)
+    n = len(ts)
+    if n == 1:
+        return vs[0]
+    h = np.maximum(np.diff(ts), 1e-6)
+    a, b = np.eye(n), np.zeros_like(vs)
+    for i in range(1, n - 1):
+        a[i, i - 1:i + 2] = h[i - 1], 2 * (h[i - 1] + h[i]), h[i]
+        b[i] = 6 * ((vs[i + 1] - vs[i]) / h[i] - (vs[i] - vs[i - 1]) / h[i - 1])
+    m = np.linalg.solve(a, b)
+    i = int(np.clip(np.searchsorted(ts, t) - 1, 0, n - 2))
+    x, y = ts[i + 1] - t, t - ts[i]
+    if t > ts[-1] or t < ts[0]:                                                    # ngoài hai đầu: đi tiếp với đúng vận tốc cuối
+        e, i = (n - 1, n - 2) if t > ts[-1] else (0, 0)
+        v = (vs[i + 1] - vs[i]) / h[i] + (h[i] * (m[i] + 2 * m[i + 1]) / 6 if e else -h[i] * (2 * m[i] + m[i + 1]) / 6)
+        return vs[e] + v * (t - ts[e])
+    return (m[i] * x ** 3 + m[i + 1] * y ** 3) / (6 * h[i]) + (vs[i] / h[i] - m[i] * h[i] / 6) * x + (vs[i + 1] / h[i] - m[i + 1] * h[i] / 6) * y
+
+
+
+class Set:
+    def __init__(self, frames, spec, samples):
+        self.start = spec.get("start") or 0
+        self.spec, self.frames = spec, frames
+        self.sc = R.reset(max(frames) + 2, samples=samples)
+        self.cams = sorted(spec["cams"], key=lambda c: c["keys"][0]["f"])
+        self.kits = {}
+
+    def live(self, f):
+        """Góc máy đang quay ở khung f của cảnh."""
+        g = f + self.start
+        return max((i for i, c in enumerate(self.cams) if c["keys"][0]["f"] <= g + 0.01), default=0)
+
+    # ---------------------------------------------------------------- dựng
+    def build(self):
+        used = sorted({self.live(f) for f in self.frames})
+        self.span = {i: [f for f in self.frames if self.live(f) == i] for i in used}
+        a = self.spec["act"]
+        keys = [(k[0], getattr(act, k[1]) if isinstance(k[1], str) else k[1], k[2]) for k in a["keys"]]
+        total = int(self.spec.get("total") or self.frames[-1] + self.start + 1)
+        for stage in sorted({self.cams[i]["stage"] for i in used}, key=lambda s: s != "room"):   # người trước: tên vật liệu của người không bị trùng
+            had = set(bpy.data.objects)
+            if stage == "room":
+                self.room(act.Actor, a, keys, total)
+            else:
+                fr = [f for i in used if self.cams[i]["stage"] == stage for f in self.span[i]]
+                tunnel.STAGES[stage](self.spec, list(range(min(fr), max(fr) + 1)))
+            self.kits[stage] = self._own(set(bpy.data.objects) - had, stage)
+        for i in used:
+            self._camera(i)
+        sc = self.sc
+        sc.cycles.transparent_max_bounces = 48
+        sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, 0.45
+        sc.view_settings.exposure = float(self.spec.get("exposure", 0.0))
+        R.bloom(sc)
+        return sc
+
+    def _own(self, obs, name):
+        col = bpy.data.collections.new(name)
+        self.sc.collection.children.link(col)
+        for ob in obs:
+            for c in list(ob.users_collection):
+                c.objects.unlink(ob)
+            col.objects.link(ob)
+        return col
+
+    def cue(self, f):
+        """Ngay trước khi vẽ khung f: đúng máy, đúng sân khấu."""
+        i = self.live(f)
+        self.sc.camera = self.shot[i]
+        for name, col in self.kits.items():
+            col.hide_render = name != self.cams[i]["stage"]
+            for c in col.children:
+                c.hide_render = False
+        for k, col in self.lamps.items():
+            col.hide_render = k != i
+        dark = self.cams[i]["stage"] != "room"
+        self.sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.0015, 0.001, 1) if dark else (*R.DEEP, 1)
+
+    # ---------------------------------------------------------------- phòng có người
+    def room(self, actor, a, keys, total):
+        K, who = self.spec, self.spec.get("hero") or {}
+        tone = R.hexlin(who["skin"]) if who.get("skin") else (0.68, 0.390, 0.270)
+        end = max(self.frames)
+        xray = any(K.get(k) and max(inside.value(K[k], f) for f in self.frames) > lo for k, lo in (("wave", -0.01), ("knee", 0.005)))
+        arm = F.build(tone, B.bone_mat(), inside.nerve_mat(K, end + 1) if xray else None, inside.brain_mat(K), side=K.get("side", "R"))
+        for part in ("shirt", "shorts"):
+            if who.get(part):
+                F.dye(part, R.hexlin(who[part]))
+        if who.get("hair"):
+            F.dye("hairdo", R.hexlin(who["hair"]))
+        base = {**getattr(act, a.get("base", "SIT")), **{k: v for k, v in (a.get("start") or {}).items()}}
+        man = actor(arm, base, keys, total, dangle=[tuple(d) for d in a.get("dangle") or []])
+        lo, hi = min(self.frames) - 1, end + 1
+        man.bake(list(range(lo, hi + 1)), self.start)
+        self.man = man
+        deep = [ob for ob in bpy.data.objects if ob.name.startswith(("bone_", "flesh_", "organ_")) or ob.name == "brain"]
+        if xray:
+            inner.alive(self.frames, self.start)
+            seen = [f for f in self.frames if inside.value(inside.keys(K, "knee"), f) > 0.01] or [self.frames[0]]
+            D = man.solve(seen[len(seen) // 2] + self.start)
+            q = K.get("side", "R")
+            inside.apply(K, D[f"shin{q}"] @ (act.J[f"knee{q}"] + Vector((0, 0.045, 0))), end + 1)
+        else:
+            inside.numb(bpy.data.materials["skin"], K)
+            inside.prick(bpy.data.materials["skin"], K, end + 1)
+            for ob in deep:
+                bpy.data.objects.remove(ob)
+        had = set(bpy.data.objects)
+        room, lamps = sets.SETS[self.spec["set"]]
+        room(0.0, seat=0.407)
+        lamps(0.0, self.start, total)
+        self.props = set(bpy.data.objects) - had
+
+    # ---------------------------------------------------------------- máy quay
+    def spot(self, v, g, stage):
+        if isinstance(v[0], str):
+            bone, p = AT[v[0]]
+            if not hasattr(self, "man"):
+                raise ValueError("mốc theo khớp chỉ dùng trong phòng")
+            return self.man.solve(int(round(g)))[bone] @ p + Vector(v[1:])
+        if stage == "room":
+            return Vector(v)
+        c = tunnel.line(v[0]) if stage != "axon" else np.array([v[0], 0, 0])
+        return Vector((v[0], c[1] + v[1], c[2] + v[2]))
+
+    def _camera(self, i):
+        c, stage = self.cams[i], self.cams[i]["stage"]
+        ts = [k["f"] - self.start for k in c["keys"]]
+        if any(b <= a for a, b in zip(ts, ts[1:], strict=False)):
+            raise ValueError(f"góc máy {i}: các mốc phải đi tới theo thời gian, đang là {ts}")
+        pos = [self.spot(k["pos"], k["f"], stage) for k in c["keys"]]
+        look = [self.spot(k["look"], k["f"], stage) for k in c["keys"]]
+        focus = [self.spot(k["focus"], k["f"], stage) if k.get("focus") else q for k, q in zip(c["keys"], look, strict=True)]
+        num = lambda name, d: [[float(k.get(name, d))] for k in c["keys"]]  # noqa: E731
+        lens, stop, roll = num("lens", 35), num("fstop", 2.8), num("roll", 0)
+        cd = bpy.data.cameras.new(f"cam{i}")
+        cam = bpy.data.objects.new(f"cam{i}", cd)
+        self.sc.collection.objects.link(cam)
+        cam.rotation_mode, cd.sensor_fit, cd.sensor_height, cd.clip_start, cd.clip_end = "QUATERNION", "VERTICAL", 36, 0.004, 100
+        fr = list(range(self.span[i][0] - 1, self.span[i][-1] + 2))
+        ms, k = [], (1.0 if stage == "room" else 0.45) * float(c.get("hand", 1.0))
+        cd.dof.use_dof = True
+        for f in fr:
+            t = (f + self.start) / 30
+            sway = Vector((math.sin(t * 1.13) + 0.5 * math.sin(t * 2.31 + 1), math.sin(t * 0.97 + 2), math.sin(t * 1.41 + 4) + 0.4 * math.sin(t * 2.9))) * 0.0026 * k   # máy cầm tay rất nhẹ
+            p, q, w = (Vector(spline(ts, v, f)) for v in (pos, look, focus))
+            p += sway
+            r = math.radians(float(spline(ts, roll, f)[0]) + 0.25 * k * math.sin(t * 0.83))
+            ms.append(Matrix.Translation(p) @ (q - p).to_track_quat("-Z", "Y").to_matrix().to_4x4() @ Euler((0, 0, r)).to_matrix().to_4x4())
+            cd.lens = float(spline(ts, lens, f)[0])
+            cd.dof.focus_distance, cd.dof.aperture_fstop = max(0.01, (w - p).length), max(0.7, float(spline(ts, stop, f)[0]))
+            for path in ("lens", "dof.focus_distance", "dof.aperture_fstop"):
+                cd.keyframe_insert(path, frame=f)
+        R.bake(cam, "", ms, fr, scale=False)
+        self.shot = {**getattr(self, "shot", {}), i: cam}
+        self.lamps = getattr(self, "lamps", {})
+        if stage != "room":
+            had = set(bpy.data.objects)
+            tunnel.headlight(ms, fr, float(c.get("lamp", 1.0)))
+            self.lamps[i] = self._own(set(bpy.data.objects) - had, f"lamp{i}")

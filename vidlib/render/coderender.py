@@ -292,13 +292,20 @@ def render_many(jobs, workers=None, log=print, gpu=None):
     duyệt MỘT lần rồi nhận lần lượt từng job. Ít job hơn worker → chia khung của job. Trả thống kê theo thứ tự jobs."""
     c = cfg()
     want = workers or c["workers"]
-    stats, tasks = [], []
+    from . import bridge  # noqa: PLC0415
+    stats, tasks, blend = [], [], []
     for i, (job_path, out_dir, frames) in enumerate(jobs):
         frames, todo = _pending(job_path, out_dir, frames, c["resume"])
         stats.append({"frames": len(frames), "rendered": len(todo), "sec": 0.0, "sec_per_frame": None, "workers": 0,
                       "gl": "(resume)", "_left": 0, "_blur": []})
-        if todo:
+        if todo and bridge.wanted(load_json(job_path)):                   # D-055: phim dựng bằng Blender
+            blend.append((i, (job_path, out_dir, todo)))
+        elif todo:
             tasks.append((i, job_path, out_dir, todo))
+    if blend:
+        sec, n = bridge.render([b for _i, b in blend], log), sum(len(b[2]) for _i, b in blend)
+        for i, b in blend:
+            stats[i].update(sec=round(sec * len(b[2]) / n, 2), gl="Blender Cycles", workers=1)
     if len(tasks) < want:
         k = -(-want // max(1, len(tasks)))
         tasks = [(i, j, o, t[a * len(t) // k:(a + 1) * len(t) // k]) for i, j, o, t in tasks for a in range(k)]
@@ -449,6 +456,13 @@ def stills(job_path, frames):
                             "typeof window.anchorsNow === 'function' ? window.anchorsNow() : {}]; }", int(f))
             im = Image.open(io.BytesIO(base64.b64decode(d[0].split(",", 1)[1]))).convert("RGB")
             out.append((int(f), im, {k: [float(q) for q in v] for k, v in (d[1] or {}).items()}))
+    if ((load_json(job_path, {}) or {}).get("params") or {}).get("blender"):   # D-055: bìa lấy khung Blender đã dựng
+        home = os.path.join(os.path.dirname(os.path.abspath(job_path)), "frames")
+        shot = [os.path.join(home, f"f{f:04d}.jpg") for f, _im, _a in out]
+        out = [
+            (f, Image.open(p).convert("RGB") if os.path.exists(p) else im, a)
+            for p, (f, im, a) in zip(shot, out, strict=True)
+        ]
     return out
 
 

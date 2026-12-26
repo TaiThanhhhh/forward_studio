@@ -10,6 +10,7 @@ ignore = ["B905", "E731", "UP015"]
 "vidlib/render/page.py" = ["E501"]  # CSS/JS/HTML template nhúng
 "vidlib/qa/qareport.py" = ["E501"]  # bảng markdown/HTML của báo cáo
 "vidlib/core/enginebench.py" = ["E501"]  # bảng markdown của PERF.md + trang HTML benchmark
+"scripts/blender_films.py" = ["E501"]  # bảng mốc máy quay và kênh hiệu ứng
 "scripts/style_compare.py" = ["E501"]  # bảng markdown + filter ffmpeg
 "vidlib/plan/styles.py" = ["E501"]  # card_md: dòng markdown của thẻ style
 "ui/server/services/workspace.py" = ["E501"]  # dict JSON dài của API

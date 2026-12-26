@@ -83,5 +83,6 @@ payoff bằng 3D. Shot 2D liền nhau bay liền một cú máy (`vidlib/spine.p
 | Đạo cụ 3D | hàm trong `engines/three/props.js` + mục `mk` trong `scenes/stage.js` | `scripts/props3d_sheet.py` |
 | Beat 2D | hàm trong `engines/html/beats.js` + `PARAMS` trong `engines/html/__init__.py` | `scripts/html_sheet.py` |
 | Cận cảnh Blender | hàm trong `engines/closeup/clips_*.py` + tên trong `config/closeups.json` + dòng trong `scripts/closeup_cuts.py` (D-051) | `scripts/closeups.py <clip> --still 40 --scale 40 --out <thư mục>` |
+| Phim trọn vẹn bằng Blender | hàm trong `scripts/blender_films.py` (`takes.T1.blender`); góc máy `engines/closeup/shoot.py`, diễn xuất `act.py`, bên trong cơ thể `tunnel.py`, nơi chốn `sets.py`, cơ thể `inner.py`, hiệu ứng `inside.py` (D-055) | `scripts/blender_film.py <slug> --stills 4` |
 | Màn hình UI | `ui/web/app/features/<tên>/view.js` + `define()` trong `main.js` | `tests/test_ui.py` |
 | API UI | hàm `@route` trong `ui/server/app.py`, logic ở `ui/server/services/` | `tests/test_ui.py` |

@@ -1,0 +1,284 @@
+"""D-055 — phim dựng bằng Blender: three.js làm khung xương (dáng, vật lý, máy quay, mốc từ), Blender vẽ hình.
+
+Bật cho một phim bằng `takes.T1.blender` (dict). `coderender.render_many` gọi `render` cho các cảnh có cờ này; khung ra
+vẫn là `frames/fNNNN.jpg` nên phụ đề, tiêu đề, âm thanh, QA và đăng bài phía sau giữ nguyên."""
+
+import base64
+import copy
+import glob
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import threading
+import time
+
+from ..common import ROOT, StudioError, load_json, save_json
+
+ENGINE = os.path.join(ROOT, "engines", "closeup", "film.py")
+CHANNELS = (
+    "wave",
+    "knee",
+    "signal",
+    "beat",
+    "cut",
+    "noise",
+    "brain",
+    "numb",
+    "prick",
+    "pinch",
+    "open",
+    "hold",
+    "fstop",
+    "press",
+    "door",
+)
+
+
+def wanted(job):
+    return bool((job.get("params") or {}).get("blender"))
+
+
+def blender():
+    exe = os.environ.get("BLENDER") or shutil.which("blender")
+    found = sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender *\blender.exe"))
+    if not (exe or found):
+        raise StudioError("Chưa có Blender. Cài bằng: winget install --id BlenderFoundation.Blender.LTS.4.5 -e")
+    return exe or found[-1]
+
+
+def spec_of(params):
+    """`takes.T1.blender` với mỗi kênh đổi từ mốc {shot, word|u, v} sang (khung của cảnh đang dựng, giá trị)."""
+    spec, clock = copy.deepcopy(params["blender"]), params.get("clock") or {}
+    shots, base = clock.get("shots") or {}, int(clock.get("offset") or 0)
+    soul = params.get("soul") if isinstance(params.get("soul"), dict) else {}
+    spec["hero"] = {**{k: soul[k] for k in ("skin", "hair", "shirt") if soul.get(k)}, **(spec.get("hero") or {})}
+    # nhịp tim, xung thần kinh, ánh TV đếm theo cả phim nên không nhảy ở ranh giới câu
+    spec["start"], spec["total"] = base, max([a + n for a, n in shots.values()], default=0) or None
+    for name in CHANNELS:
+        rows = []
+        for k in spec.get(name) or []:
+            a, n = shots.get(k["shot"], (0, 1))
+            rows.append((round(a + float(k["u"]) * max(1, n - 1) - base, 2), float(k["v"])))
+        if rows:
+            spec[name] = sorted(rows)
+    if spec.get("cams"):  # người diễn và máy quay đếm theo khung của cả phim
+        whole = lambda k: round(
+            shots.get(k["shot"], (0, 1))[0] + float(k["u"]) * max(1, shots.get(k["shot"], (0, 1))[1] - 1), 2
+        )  # noqa: E731
+        spec["cams"] = [
+            {
+                **c,
+                "keys": [
+                    {"f": whole(k), **{q: v for q, v in k.items() if q not in ("shot", "word", "u")}} for k in c["keys"]
+                ],
+            }
+            for c in spec["cams"]
+        ]
+        act = spec["act"]
+        act["keys"] = [[int(whole(k)) + int(k.get("late", 0)), k["pose"], k["dur"]] for k in act["keys"]]
+        act["dangle"] = [[d["side"], whole(d["from"]), whole(d["to"])] for d in act.get("dangle") or []]
+    return spec
+
+
+def version():
+    """Đổi code dựng hình thì khung cũ hết hạn."""
+    h = hashlib.sha1()
+    for fn in (
+        "film.py",
+        "figure.py",
+        "anatomy.py",
+        "inside.py",
+        "inner.py",
+        "sets.py",
+        "rig.py",
+        "act.py",
+        "shoot.py",
+        "tunnel.py",
+    ):
+        with open(os.path.join(ROOT, "engines", "closeup", fn), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()[:12]
+
+
+def own_part(spec, n):
+    """Phần kịch bản hình thật sự ảnh hưởng tới câu này (dài n khung): sửa góc máy câu khác thì câu này giữ nguyên."""
+    a, b = spec["start"], spec["start"] + n
+    cams = spec["cams"]
+    first = max((i for i, c in enumerate(cams) if c["keys"][0]["f"] <= a + 0.01), default=0)
+    out = {**spec, "frames": n, "cams": [c for i, c in enumerate(cams) if i >= first and c["keys"][0]["f"] <= b + 1]}
+    for c in range(len(out["cams"])):
+        out["cams"][c] = {k: v for k, v in out["cams"][c].items() if k != "chip"}
+    out["act"] = {**spec["act"], "keys": [k for k in spec["act"]["keys"] if k[0] <= b + 2]}
+    for name in CHANNELS:
+        rows = spec.get(name)
+        if rows:
+            lo = sum(f <= -1 for f, _v in rows)
+            hi = sum(f < n + 1 for f, _v in rows)
+            out[name] = rows[max(0, lo - 2) : hi + 2]
+    return out
+
+
+def split(shots, n):
+    """Chia khung cho n tiến trình, giữ các khung liền nhau: ít phải dựng lại cảnh."""
+    total = sum(len(s["frames"]) for s in shots)
+    out, room = [[] for _ in range(n)], [total // n + (i < total % n) for i in range(n)]
+    i = 0
+    for s in shots:
+        left = s["frames"]
+        while left:
+            while i < n - 1 and room[i] <= 0:
+                i += 1
+            take = left if i == n - 1 else left[: room[i]]
+            out[i].append({**s, "frames": take})
+            room[i] -= len(take)
+            left = left[len(take) :]
+    return [q for q in out if q]
+
+
+def label(im, tags, pics, at=None):
+    """Dán nhãn số, chữ của cảnh lên khung Blender: đúng ảnh nhãn và đúng chỗ engine three.js đã tính.
+
+    at = (x, y) phần khung: phim có góc máy riêng thì nhãn đứng yên ở chỗ này, cỡ cố định."""
+    from PIL import Image  # noqa: PLC0415
+
+    k = im.width / 1080
+    for t in sorted(tags, key=lambda q: q["z"]):
+        x0, y0, x1, y1 = (v * k for v in t["box"])
+        w, h = round(x1 - x0), round(y1 - y0)
+        if at and t["pic"] in pics:
+            pic = pics[t["pic"]]
+            h = round(im.height * 0.062)
+            w = round(h * pic.width / pic.height)
+            if w > im.width * 0.62:
+                w, h = round(im.width * 0.62), round(im.width * 0.62 * pic.height / pic.width)
+            x0, y0 = im.width * at[0] - w / 2, im.height * at[1] - h / 2
+        if t["pic"] not in pics or w < 2 or h < 2:
+            continue
+        chip = pics[t["pic"]].resize((w, h), Image.LANCZOS)
+        if t["a"] < 0.999:
+            chip.putalpha(chip.getchannel("A").point(lambda v, a=t["a"]: int(v * a)))
+        im.paste(chip, (round(x0), round(y0)), chip)
+    return im
+
+
+def chip_at(spec, f):
+    """Chỗ đặt nhãn của góc máy đang quay; None = phim theo máy three.js, nhãn đứng đúng chỗ engine đã tính."""
+    if not spec.get("cams"):
+        return None
+    on = [c for c in spec["cams"] if c["keys"][0]["f"] <= f + spec["start"] + 0.01]
+    return (on[-1] if on else spec["cams"][0]).get("chip") or [0.5, 0.18]
+
+
+def grab(job_path, frames, dst, browser):
+    """Mở cảnh three.js, ghi hình khối và chuyển động của các khung cần (thêm một khung hai đầu cho nhoè chuyển động)."""
+    from .coderender import _page  # noqa: PLC0415
+
+    n = int(load_json(job_path)["frames"])
+    need = sorted({g for f in frames for g in (f - 1, f, f + 1) if 0 <= g < n})
+    with _page(job_path, browser) as pg:
+        d = pg.evaluate("(f) => window.bridgeGrab(f)", need)
+    with open(dst, "w", encoding="utf-8") as fh:
+        json.dump(d, fh)
+    return {"tags": dict(zip(d["frames"], d["tags"], strict=True)), "pics": {k: v["url"] for k, v in d["pics"].items()}}
+
+
+def render(batch, log=print, *, scale=None, samples=None):
+    """batch = [(job.json, thư mục khung, [khung cần])] → số giây.
+
+    Khung thô nằm ở `<cảnh>/blend`, dán nhãn xong mới sang `frames`. Bản thật dựng ở 75 % rồi phóng lên đúng cỡ:
+    ảnh đã khử nhiễu nên mắt không thấy khác, thời gian dựng chỉ còn quá nửa."""
+    from PIL import Image  # noqa: PLC0415
+
+    from .coderender import Browser  # noqa: PLC0415
+
+    cfg = (load_json(os.path.join(ROOT, "config", "closeups.json"), {}) or {}).get("film") or {}
+    full, t0 = scale is None, time.time()
+    scale, samples = scale or cfg.get("scale", 75), samples or cfg.get("samples", 10)
+    shots, seen = [], {}
+    with Browser() as b:
+        for job_path, out, frames in batch:
+            job, sid = load_json(job_path), os.path.basename(os.path.dirname(os.path.abspath(job_path)))
+            home = os.path.join(os.path.dirname(os.path.abspath(job_path)), "blend")
+            spec = spec_of(job["params"])
+            what = own_part(spec, int(job["frames"])) if spec.get("cams") else job
+            made = json.dumps(what, sort_keys=True) + f"{version()}|{scale}|{samples}"
+            stamp = hashlib.sha1(made.encode()).hexdigest()
+            if (load_json(os.path.join(home, "stamp.json"), {}) or {}).get("stamp") != stamp:
+                shutil.rmtree(home, ignore_errors=True)
+            os.makedirs(home, exist_ok=True)
+            save_json(os.path.join(home, "stamp.json"), {"stamp": stamp})
+            seen[sid] = (grab(job_path, frames, os.path.join(home, "grab.json"), b), home, out, frames, spec)
+            todo = [f for f in frames if not os.path.exists(os.path.join(home, f"f{f:04d}.jpg"))]
+            if todo:
+                shots.append(
+                    {
+                        "id": sid,
+                        "grab": os.path.join(home, "grab.json"),
+                        "out": home,
+                        "frames": todo,
+                        "spec": spec,
+                    }
+                )
+    log(f"    lấy {len(batch)} cảnh từ three.js · {time.time() - t0:.1f}s")
+    if shots:
+        _blend(split(shots, int(cfg.get("workers", 2))), scale, samples, log)
+    for meta, home, out, frames, spec in seen.values():
+        pics = {
+            k: Image.open(io.BytesIO(base64.b64decode(u.split(",", 1)[1]))).convert("RGBA")
+            for k, u in meta["pics"].items()
+            if any(t["pic"] == k for q in meta["tags"].values() for t in q)
+        }
+        os.makedirs(out, exist_ok=True)
+        for f in frames:
+            with Image.open(os.path.join(home, f"f{f:04d}.jpg")) as im:
+                label(im.convert("RGB"), meta["tags"].get(f) or [], pics, chip_at(spec, f)).save(
+                    os.path.join(out, f"f{f:04d}.jpg"), quality=95, subsampling=0
+                )
+    return time.time() - t0
+
+
+def _blend(parts, scale, samples, log):
+    total, done, tail, lock = sum(len(s["frames"]) for p in parts for s in p), [0], [], threading.Lock()
+    t0 = time.time()
+
+    def watch(pr):
+        for line in pr.stdout:
+            if line.startswith("KHUNG "):
+                with lock:
+                    done[0] += 1
+                    if done[0] % 50 == 0 or done[0] == total:
+                        log(f"    Blender {done[0]}/{total} khung · {(time.time() - t0) / done[0]:.1f}s mỗi khung")
+            elif "Error" in line or "error" in line or line.startswith("  File"):
+                tail.append(line.rstrip())
+
+    procs = []
+    for i, p in enumerate(parts):
+        man = os.path.join(p[0]["out"], f"manifest{i}.json")
+        save_json(man, {"scale": scale, "samples": samples, "shots": p})
+        procs.append(
+            subprocess.Popen(
+                [blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", ENGINE, "--", man],
+                cwd=ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+        )
+    ths = [threading.Thread(target=watch, args=(pr,), daemon=True) for pr in procs]
+    for th in ths:
+        th.start()
+    try:
+        bad = [pr.wait() for pr in procs]
+    finally:
+        for pr in procs:
+            if pr.poll() is None:
+                pr.kill()
+    for th in ths:
+        th.join(timeout=10)
+    if any(bad) or done[0] < total:
+        raise StudioError(f"Blender dừng ở {done[0]}/{total} khung (chạy lại để làm tiếp):\n" + "\n".join(tail[-8:]))

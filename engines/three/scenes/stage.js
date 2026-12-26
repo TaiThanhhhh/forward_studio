@@ -802,7 +802,7 @@ export function build(ctx, params) {
     return now && { ...now, before: subjectOf(next ? a : b, F) };
   };
   const camAt = (F) => {
-    if (FLIGHT) return MO.camFromKeys([operator(flightAt(FLIGHT, F, flightLook), F, NT, FPS, CINEMA.operator)], F, { creep: 0, kicks });
+    if (FLIGHT) return MO.camFromKeys([operator(flightAt(FLIGHT, F, flightLook, { glide: Boolean(P.glide) }), F, NT, FPS, CINEMA.operator)], F, { creep: 0, kicks });
     if (!storyCam) return MO.camFromKeys(keys, F, { creep: 0.0015, kicks });
     let i = keys.findIndex((k) => k.f > F); if (i === -1) i = keys.length;
     const a = keys[Math.max(0, i - 1)], b = keys[Math.min(keys.length - 1, i)];

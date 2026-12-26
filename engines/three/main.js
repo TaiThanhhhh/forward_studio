@@ -1113,4 +1113,5 @@ window.textBoxes = () => {
   return out;
 };
 window.glInfo = (() => { const gl = renderer.getContext(); const d = gl.getExtension('WEBGL_debug_renderer_info'); return d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); })();
+if (SHOT.blender) (await import('./bridge.js')).bridge({ THREE, scene, camera, state: (f) => S.frame(f) || {}, draw: renderOnce, W, H });   // D-055
 window.ready = true;
