@@ -53,7 +53,7 @@ def film(slug, topic, titles, why, vos, props, flight, scenes, where, steps, sou
 
 def on(prop):
     """Máy bám một điểm của sa bàn: on('man')('C01', 0, 'head', dist=…)."""
-    return lambda sid, u, ix, **k: at(sid, u, subject=prop, subject_index=ix, of=prop, index=ix, **{"look_offset": [0, 0, 0], **k})
+    return lambda sid, u, ix, **k: at(sid, u, **{"subject": prop, "subject_index": ix, "of": prop, "index": ix, "look_offset": [0, 0, 0], **k})
 
 
 # ── 05/01 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -255,8 +255,8 @@ def arms():
         b("C03", 0.95, "man", dist=3.9, elev=4, azim=62),
         b("C04", 0.55, "hips", dist=3.6, elev=30, azim=20, look_offset=[0, 0.1, 0]),
         b("C04", 0.95, "hips", dist=3.2, elev=34, azim=8, look_offset=[0, 0.1, 0]),
-        b("C05", 0.45, "feet", dist=3.2, elev=8, azim=-58, look_offset=[0, 0.4, 0]),
-        b("C05", 0.95, "feet", dist=3.0, elev=6, azim=-70, look_offset=[0, 0.36, 0]),
+        b("C05", 0, "man", dist=5.4, elev=12, azim=-20, look_offset=[0, 0.12, 0]),       # cả người và vòng xoắn; đi xa hơn −45° là máy chui vào tủ
+        b("C05", 0.95, "man", dist=4.9, elev=7, azim=-40, look_offset=[0, 0.1, 0]),
         w("C06", 0, "man", dist=6.0, elev=7, azim=24),
         w("C06", 0.95, "man", dist=5.0, elev=6, azim=8),
         w("C07", 0.5, "man", dist=4.9, elev=20, azim=38, look_offset=[0, 0.08, 0]),
@@ -413,8 +413,8 @@ def foot():
     flight = [
         m("C01", 0, "foot", dist=5.4, elev=6, azim=36, look_offset=[0.24, 0.68, 0]),
         m("C01", 0.9, "foot", dist=4.4, elev=8, azim=24, look_offset=[0, 0.54, 0]),
-        n("C02", 0, "mid", dist=6.6, elev=8, azim=28, look_offset=[0, 0.1, 0]),
-        n("C02", 0.95, "mid", dist=5.4, elev=5, azim=8, look_offset=[0, 0.14, 0]),
+        n("C02", 0, "mid", dist=6.9, elev=8, azim=28, look_offset=[0, 0.38, 0]),
+        n("C02", 0.95, "mid", dist=6.2, elev=5, azim=8, look_offset=[0, 0.42, 0]),
         n("C03", 0.5, "clamp", dist=4.4, elev=6, azim=-8, look_offset=[0, 0.33, 0]),
         n("C03", 0.95, "clamp", dist=4.0, elev=5, azim=-18, look_offset=[0, 0.31, 0]),
         n("C04", 0.5, "brain", dist=3.4, elev=6, azim=8, look_offset=[0, -0.3, 0]),
@@ -684,12 +684,14 @@ VIDEOS = {"dizzy": dizzy, "skater": skater, "arms": arms, "tug": tug, "foot": fo
 
 
 def main(argv=None):
+    from scripts.relive import upgrade  # noqa: PLC0415 — lớp nâng cấp dùng lại hàm của chính file này
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--only", choices=tuple(VIDEOS))
     a = ap.parse_args(argv)
     for name, fn in VIDEOS.items():
         if a.only in (None, name):
-            sb = fn()
+            sb = upgrade(fn())
             p = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)
             save_json(p, sb)

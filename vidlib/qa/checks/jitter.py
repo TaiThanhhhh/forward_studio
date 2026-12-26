@@ -14,6 +14,7 @@ import os
 
 import numpy as np
 
+from ...render import closeups
 from ..types import Check
 
 W, H = 108, 192
@@ -91,8 +92,15 @@ def measure(d, segments, skip_head=2):
         # vòng 3 tuần 27: shot html trong "một cú máy liền" (spine) bay sang ô kế ~L khung ở đầu và cuối — cú bay có chủ
         # đích như một điểm cắt, không phải rung → bỏ như khung điểm cắt (`spine_frames`, runner đọc từ job.json)
         sp = int(s.get("spine_frames") or 0)
-        span = d[a + max(skip_head, sp):a + n - 1 - sp]
-        r = analyze_span(span)
+        lo, hi = a + max(skip_head, sp), a + n - 1 - sp
+        # D-051: cận cảnh cắt vào giữa câu là điểm cắt có chủ đích → đo từng khúc giữa hai điểm cắt
+        marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + 1]
+        parts = [analyze_span(d[p + (i > 0):q - 1]) for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False))]
+        for x, p, q in zip(parts, marks, marks[1:], strict=False):  # tim đập, số tầng nhảy: nhịp là nội dung
+            if any(a + u <= (p + q) / 2 < a + v for u, v in s.get("pulse_spans") or []):
+                x["osc"] = x["twos"] = 0.0
+        r = {"n": sum(x["n"] for x in parts), "spikes": sum(x["spikes"] for x in parts)}
+        r.update({k: sum(x[k] * x["n"] for x in parts) / max(1, r["n"]) for k in ("osc", "twos")})
         shots[s["sid"]] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()}
         tot += r["n"]
         osc_f += r["osc"] * r["n"]
@@ -124,7 +132,12 @@ def with_spine_frames(segments, work_dir):
         s = dict(s)
         try:
             with open(os.path.join(work_dir, "code", str(s.get("sid")), "job.json"), encoding="utf-8") as fh:
-                sp = json.load(fh).get("spine") or {}
+                job = json.load(fh)
+            sp = job.get("spine") or {}
+            if wins := (job.get("params") or {}).get("closeups"):
+                s["cut_frames"] = sorted({f for w in wins for f in (w["a"], w["b"])})
+                lib = closeups.config()["clips"]
+                s["pulse_spans"] = [(w["a"], w["b"]) for w in wins if lib.get(w["clip"], {}).get("pulse")]
             if isinstance(sp, dict) and sp.get("L"):
                 s["spine_frames"] = int(sp["L"]) + 1
         except (OSError, ValueError):

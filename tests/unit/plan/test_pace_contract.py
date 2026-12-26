@@ -15,9 +15,9 @@ class TestPaceContract(unittest.TestCase):
         self.assertEqual(hook_sec(), pace_cfg()["hook_sec"])
 
     def test_profile_follows_script_length(self):
-        self.assertEqual(pace.contract(_sb(6, 10))["profile"], "short")      # 60 từ ≈ 26 s
-        self.assertEqual(pace.contract(_sb(8, 12))["profile"], "explainer")  # 96 từ ≈ 42 s
-        self.assertEqual(pace.contract(_sb(10, 14))["profile"], "long")      # 140 từ ≈ 61 s
+        self.assertEqual(pace.contract(_sb(6, 10))["profile"], "short")      # 60 từ ≈ 22 s
+        self.assertEqual(pace.contract(_sb(8, 14))["profile"], "explainer")  # 112 từ ≈ 41 s
+        self.assertEqual(pace.contract(_sb(10, 14))["profile"], "long")      # 140 từ ≈ 52 s
 
     def test_explicit_profile_wins(self):
         self.assertEqual(pace.contract(_sb(6, 10, length_profile="long"))["profile"], "long")

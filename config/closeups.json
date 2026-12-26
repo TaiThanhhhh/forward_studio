@@ -1,0 +1,216 @@
+{
+ "_doc": "D-051 — thư viện cận cảnh dựng bằng Blender (engines/closeup). words = regex trên cụm từ đang đọc (chữ thường); topic = chỉ dùng cho phim có chủ đề khớp; credit = dòng ghi công bắt buộc; pulse = clip có nhịp tim đập, phép đo rung bỏ qua. Khung ảnh nằm ở assets/lib/closeups/<tên>/, dựng bằng: python scripts/closeups.py <tên>",
+ "credits": {
+  "bodyparts3d": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"
+ },
+ "clips": {
+  "muscle_fibers": {
+   "words": "\\bmuscles? (only )?pulls?|same muscle|muscles? burn"
+  },
+  "fibers_weak": {
+   "words": "signal is weak|signal"
+  },
+  "fibers_strong": {
+   "words": "wakes fibers|fires faster|fibers sooner"
+  },
+  "fiber_tear": {
+   "words": "tiny damage|tears?\\b"
+  },
+  "thigh_quads": {
+   "words": "thighs?|quads?",
+   "credit": "bodyparts3d"
+  },
+  "knee_joint": {
+   "words": "joints?|knees?",
+   "credit": "bodyparts3d"
+  },
+  "calf_cramp": {
+   "words": "muscle locks|muscles? cramp|stuck on go|squeeze",
+   "topic": "cramp",
+   "credit": "bodyparts3d"
+  },
+  "leg_nerve": {
+   "words": "talks to your brain|line was down|nerve wakes",
+   "topic": "foot|asleep",
+   "credit": "bodyparts3d"
+  },
+  "leg_nerve_cut": {
+   "words": "squash that line|messages stop",
+   "topic": "foot|asleep",
+   "credit": "bodyparts3d"
+  },
+  "foot_tingle": {
+   "words": "pins and needles|poking you",
+   "credit": "bodyparts3d"
+  },
+  "heart_beat": {
+   "pulse": true,
+   "words": "back to your heart|your heart\\b",
+   "credit": "bodyparts3d"
+  },
+  "heart_fast": {
+   "pulse": true,
+   "words": "heart speeds up",
+   "credit": "bodyparts3d"
+  },
+  "brain_dim": {
+   "words": "brain notices",
+   "credit": "bodyparts3d"
+  },
+  "brain_on": {
+   "words": "your brain\\b",
+   "credit": "bodyparts3d"
+  },
+  "neck_sensor": {
+   "words": "sensors? in your neck|your neck",
+   "credit": "bodyparts3d"
+  },
+  "lungs_breathe": {
+   "words": "your lungs|catch your breath|short on oxygen",
+   "credit": "bodyparts3d"
+  },
+  "blood_flow": {
+   "words": "blood pressure|tiniest blood vessels|\\bblood\\b"
+  },
+  "blood_fast": {
+   "words": "more blood|oxygen catches up"
+  },
+  "vessel_squeeze": {
+   "words": "blood vessels squeeze|vessels squeeze"
+  },
+  "blood_pools": {
+   "words": "pint of blood|belly and legs",
+   "credit": "bodyparts3d"
+  },
+  "veins_rise": {
+   "words": "veins? (pop|didn't)|against your skin|and your skin",
+   "topic": "vein",
+   "credit": "bodyparts3d"
+  },
+  "skin_sweat": {
+   "words": "\\bsweat|cooling"
+  },
+  "neuron_fire": {
+   "words": "nerves? (learned|is firing|can keep)|tired nerve|firing at random"
+  },
+  "hammer_steel": {
+   "words": "\\bhammer\\b",
+   "topic": "hammer"
+  },
+  "feather_soft": {
+   "words": "\\bfeather\\b",
+   "topic": "hammer"
+  },
+  "moon_dust": {
+   "words": "hit the dust|on the moon",
+   "topic": "hammer"
+  },
+  "air_hammer": {
+   "words": "hammer shoves",
+   "topic": "hammer"
+  },
+  "air_feather": {
+   "words": "feather can't",
+   "topic": "hammer"
+  },
+  "book_paper": {
+   "words": "paper on a book",
+   "topic": "hammer"
+  },
+  "gauge_vacuum": {
+   "words": "air out|vacuum"
+  },
+  "weight_dial": {
+   "words": "\\bheav(y|ier) things|\\bweighs?\\b|\\bpounds\\b",
+   "topic": "hammer|skydiv"
+  },
+  "iron_ball": {
+   "words": "shot ?put|heavier thing",
+   "topic": "throw|hammer"
+  },
+  "speed_climb": {
+   "words": "speed(s|ing)? up|top speed|miles an hour",
+   "topic": "skydiv"
+  },
+  "air_wide": {
+   "words": "belly|spread",
+   "topic": "skydiv"
+  },
+  "air_slim": {
+   "words": "head[- ]?(first|down)|\\bdive\\b|tuck",
+   "topic": "skydiv"
+  },
+  "calendar_21": {
+   "words": "twenty-one days",
+   "topic": "habit"
+  },
+  "calendar_66": {
+   "words": "sixty-six",
+   "topic": "habit"
+  },
+  "coffee_pour": {
+   "words": "\\bcoffee\\b",
+   "topic": "habit"
+  },
+  "brake_light": {
+   "words": "\\bbrak(e|es|ing)\\b|taps",
+   "topic": "traffic"
+  },
+  "barbell_load": {
+   "words": "\\bbarbell\\b|heavier weight|\\blifts?\\b",
+   "topic": "stronger|lift|gym"
+  },
+  "speed_zero": {},
+  "speed_12": {},
+  "speed_72": {},
+  "rpm_342": {},
+  "cuff_400": {},
+  "incline_1": {},
+  "stopwatch_time": {},
+  "stopwatch_12": {},
+  "pedal_press": {},
+  "brake_disc": {},
+  "wheel_spin": {},
+  "fork_steer": {},
+  "tire_road": {},
+  "protractor_38": {},
+  "chalk_45": {},
+  "cannon_fire": {},
+  "blade_ice": {},
+  "spin_top": {},
+  "rope_tight": {},
+  "shoe_ice": {},
+  "shoe_rubber": {},
+  "belt_run": {},
+  "shoes_float": {},
+  "safety_brake": {},
+  "floor_drop": {"pulse": true},
+  "rain_drops": {},
+  "drop_splash": {},
+  "umbrella_drops": {},
+  "water_glass": {},
+  "golf_macro": {},
+  "golf_scuffed": {},
+  "dimple_deep": {},
+  "air_smooth": {},
+  "air_dimple": {},
+  "phone_frost": {},
+  "phone_off": {},
+  "phone_warm": {},
+  "ions_swim": {},
+  "ions_cold": {},
+  "battery_cell": {},
+  "arm_pull": {
+   "credit": "bodyparts3d"
+  },
+  "arm_grow": {
+   "credit": "bodyparts3d"
+  },
+  "hip_twist": {
+   "credit": "bodyparts3d"
+  },
+  "torso_twist": {
+   "credit": "bodyparts3d"
+  }
+ }
+}

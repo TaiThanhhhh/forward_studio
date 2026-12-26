@@ -8,7 +8,7 @@ import { airTube, bookDrop, moonDrop } from './drop_model.js';
 import { elevatorCar } from './elevator_model.js';
 import { golfBall, golfFlight, golfer } from './golf_model.js';
 import { stairWalk } from './home_model.js';
-import { habitPath, morningDesk } from './habit_model.js';
+import { habitPath, morningDesk, newFace } from './habit_model.js';
 import { rainLane } from './rain_model.js';
 import { beltRunner } from './run_model.js';
 import { freefallPair, windRider } from './sky_model.js';
@@ -22,7 +22,7 @@ export const DIORAMAS = {
   moon_drop: moonDrop, air_tube: airTube, book_drop: bookDrop,
   freefall_pair: freefallPair, wind_rider: windRider,
   gym_lift: gymLift, nerve_rig: nerveRig,
-  habit_path: habitPath, morning_desk: morningDesk,
+  habit_path: habitPath, morning_desk: morningDesk, new_face: newFace,
   hill_run: hillRun, thigh_rig: thighRig, column_row: columnRow,
   stair_walk: stairWalk, highway_jam: highwayJam,
   seat_person: seatPerson, blood_body: bloodBody, nerve_press: nervePress,

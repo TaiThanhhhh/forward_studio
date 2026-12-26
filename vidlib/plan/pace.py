@@ -36,9 +36,12 @@ def contract(sb):
     words = total_words(sb)
     est = words / wps if wps else 0.0
     name = _explicit_profile(sb)
-    if not name and c.get("auto_profile"):
+    auto = not name and bool(c.get("auto_profile"))
+    if auto:
         name = "short" if est <= 36 else "explainer" if est <= 45 else "long"
     prof = duration_profile(name or sb)
+    if auto and words:  # D-050: độ dài là kết quả của kịch bản, khoảng cho phép bám số giây kịch bản cần
+        prof = {**prof, "target_sec": round(est), "min_sec": round(est * 0.85), "max_sec": round(est * 1.15)}
     return {"profile": prof["name"], "wps": wps, "wps_tol": float(c["wps_tol"]), "words": words, "est_sec": round(est, 1),
             "min_sec": prof["min_sec"], "max_sec": prof["max_sec"], "hook_sec": hook_sec(),
             "hook_shot_max": hook_sec() + 1.5, "shot_avg": [c["shot_avg_min"], c["shot_avg_max"]],
@@ -51,6 +54,7 @@ def apply(sb, prof):
         return prof
     k = contract(sb)
     p = dict(duration_profile(k["profile"]))
+    p.update({"min_sec": k["min_sec"], "max_sec": k["max_sec"]})
     p.update({"shot_avg_min": k["shot_avg"][0], "shot_avg_max": k["shot_avg"][1], "shot_max_sec": k["shot_max"],
               "code_shot_max_sec": k["shot_max_code"], "hook_max_sec": k["hook_shot_max"]})
     return p

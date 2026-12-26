@@ -17,7 +17,7 @@ Kênh **@go-forwardd** ("forward.") dựng Shorts khoa học/vật lý cơ thể
    - Chọn engine theo ý nghĩa từng shot (`three` cho hành động 3D/vật lý/cơ thể; `html` cho sơ đồ, biểu đồ, giải thích 2D, `dossier`, `xray_cutaway`, `hero_stat`).
    - Dừng ở `look_check` (`qa/look/sheet.jpg`) để tự soát hình → `--look-ok` → render → QA (`qa/report.html`).
 4. **Độ dài & phong cách:**
-   - Mặc định `length_profile: "short"` (24–36 s). Chỉ dùng `long` (50–62 s) hoặc `deep` (65–90 s) khi có `--length`.
+   - Độ dài là kết quả của kịch bản (D-050): không ghi `length_profile`, không gán số câu; xoá câu nào mà người xem không mất gì thì bỏ. Thường ra 30–42 s; quá 45 s phải có `long_reason`. `long`/`deep` chỉ khi có `--length`.
    - Thống nhất phong cách chữ ký theo `brand/motion_system.json` và `config/channel.json → styles.default` (không xoay style ngẫu nhiên).
 
 ## Quy tắc viết kịch bản & dựng cốt lõi

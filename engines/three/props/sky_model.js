@@ -7,6 +7,7 @@
 import { cv, hsh, speckle, texOf } from '../cinema/kit.js';
 import { TAU, dress, integral, kit, mix, reach, tracksOf } from './diorama.js';
 import { mannequin } from './people.js';
+import { hatHair } from './actor_kit.js';
 
 const wrap = (x, a, L) => a + (((x - a) % L) + L) % L;
 /** Vạch gió rẽ quanh một vật ở gốc toạ độ, chảy theo +y. R = bán kính choán chỗ. */
@@ -85,6 +86,7 @@ export function windRider(ctx, p) {
   const drums = [[-0.51, 0.1], [-0.31, 0.1], [0.6, 0.02]].map(([z, dz]) => { const y = axY - Math.sqrt((RW + RD) ** 2 - dz * dz), d = K.group(K.g, 0, y, z), c = K.put(new THREE.CylinderGeometry(RD, RD, 0.42, 48), drum, d); c.rotation.z = Math.PI / 2; for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; K.put(K.box(0.4, 0.003, 0.007, 0.001), frame, d, 0, Math.cos(a) * RD, Math.sin(a) * RD).rotation.x = a; } for (const s of [-1, 1]) K.put(K.box(0.03, 0.06, 0.06, 0.008), frame, K.g, s * 0.232, y, z); return { d, y, z }; });
   for (const s of [-1, 1]) { K.put(K.box(0.035, 0.035, 1.36, 0.006), frame, K.g, s * 0.25, 0.034, 0.045); for (const z of [-0.6, 0.69]) K.put(K.box(0.07, 0.016, 0.07, 0.005), frame, K.g, s * 0.25, 0.008, z); } for (const z of [-0.62, 0.71]) K.put(K.box(0.53, 0.03, 0.035, 0.006), frame, K.g, 0, 0.034, z); for (const e of [-1, 1]) K.rod([0.195, drums[1].y + e * RD, drums[1].z], [0.195, drums[2].y + e * RD, drums[2].z], 0.0045, belt);
   const ride = K.group(K.g, 0, LIFT, 0), bk = bicycle(K, ride), h = K.group(ride), man = mannequin(ctx, { parent: h, color: 'white', pose: 'stand' }), J = man.joints, air = flow(K, 300, '#9fb4ff', 0.75), sp = integral((f) => T.v(f) * 0.05, fps);                                  // mét trên hình: vành bánh, con lăn và luồng khói cùng một tốc độ
+  if (ctx.soul) hatHair(J);      // có tóc thật thì giấu dưới mũ bảo hiểm
   const hp = [0.985, -0.225], shell = K.std('#98683a', { roughness: 0.38, envMapIntensity: 0.8 }), dk = K.std('#23262d'), hel = K.group(J.head, 0, 0.196, -0.012), helm = K.put(new THREE.SphereGeometry(0.116, 48, 32, 0, TAU, 0, Math.PI * 0.52), shell, hel); helm.scale.set(0.93, 1.02, 1.2); hel.rotation.x = -0.12;
   for (const x of [-0.05, 0, 0.05]) { const t = K.put(new THREE.TorusGeometry(0.1165, 0.0075, 10, 40, Math.PI * 0.62), dk, hel, x, 0, 0); t.rotation.set(0, Math.PI / 2, 0); t.rotation.order = 'YXZ'; t.rotation.z = Math.PI * 0.19; const c = Math.sqrt(1 - (x / 0.108) ** 2); t.scale.set(1.2 * c, 1.02 * c, 1); }
   for (const s of [-1, 1]) K.tube([[s * 0.1, 0.0, 0.02], [s * 0.088, -0.07, 0.03], [s * 0.03, -0.135, 0.05], [0, -0.142, 0.052]], 0.004, dk, hel, 24);

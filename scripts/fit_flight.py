@@ -98,6 +98,8 @@ def boxes(sb, segs, sids, words=None):
     def one(sid):
         p = {**codeshot.take_shot(sb, shots[sid], segs, locked=words)["code"]["params"], "story_film": True}
         p.pop("env", None)
+        if isinstance(p.get("soul"), dict):  # bóng nắng, phản chiếu, lá bay không đổi chỗ vật nào: bỏ khi đo cho nhanh
+            p["soul"] = {**p["soul"], "place": False}
         work = os.path.join("qa", "_fit", f"{sb['slug'][:24]}_{sid}")  # máy chủ của engine chỉ đọc file trong repo
         spec = adapter.ShotSpec(
             sid=sid, engine="three", scene="stage", params=p, frames=segs[sid]["n"], fps=30, width=W, height=H,

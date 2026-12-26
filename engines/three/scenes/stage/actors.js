@@ -23,7 +23,7 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
     if (p.heat !== undefined && m.setHeat) m.setHeat(p.heat);
     if (p.armL) m.setArmL(p.armL);
     if (p.armR) m.setArmR(p.armR);
-    return {
+    const out = {
       g: m.g,
       tick: (f) => m.update(f),
       ...(m.bind ? { bind: m.bind } : {}), ...(m.slots ? { slots: m.slots } : {}),
@@ -36,6 +36,7 @@ export function buildActors({ PROPS, ctx, THREE, FPS, BASE, P, IS_INSIDE_SHOT, f
         armR: (v) => m.setArmR(v),
       },
     };
+    return p.react && m.joints ? withReact(ctx, out, [{ J: m.joints }], onTime(p)) : out;      // D-050: người khai kiểu cũ cũng có mắt và nét mặt
   };
   const wrapVal = (fn) => (p) => {
     const o = fn(ctx, p);

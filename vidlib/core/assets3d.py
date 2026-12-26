@@ -245,7 +245,8 @@ def lookup(name, semantic=None, allowed_looks=None, group=None, threshold=None, 
 
 
 def cc_by_credits_for_storyboard(sb):
-    """Gom mọi dòng ghi công CC-BY-4.0 cho các model 3D xuất hiện trong storyboard (hoặc manifest.build)."""
+    """Gom mọi dòng ghi công CC-BY-4.0 cho các model 3D xuất hiện trong storyboard (hoặc manifest.build) và clip cận cảnh."""
+    from ..render.closeups import credits  # noqa: PLC0415
     m = models()
     pks = packs()
     names = []
@@ -279,7 +280,7 @@ def cc_by_credits_for_storyboard(sb):
         if attr not in seen:
             seen.add(attr)
             lines.append(attr)
-    return lines
+    return lines + [c for c in credits(sb) if c not in seen]
 
 
 def cc_by_credits_block(sb):

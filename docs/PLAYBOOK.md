@@ -25,7 +25,7 @@ Khoảng tin 90 %; chưa khử tuổi video nên đọc như xu hướng.
 | Mở bằng "This / These" | ×0,73 (0,53–0,89) |
 | Mở bằng "What if" | ×1,31 (0,88–1,65), mới 23 bài: hứa hẹn, chưa chắc |
 
-Độ dài 18–62 giây không quyết định lượt xem. So trong cùng kênh, bài ≥ 45 giây vượt gấp ba mức giữa ở 19 %
+Độ dài 18–62 giây không quyết định lượt xem, nên để nội dung quyết định (D-050); trên kênh mình phim 25–40 giây giữ chân tốt hơn phim từ 43 giây. So trong cùng kênh, bài ≥ 45 giây vượt gấp ba mức giữa ở 19 %
 số bài, bài ≤ 40 giây 13 % (chênh −1…+11 điểm): chưa đủ chắc để kéo dài video. Bài vượt trội thường là **cơ thể người, tình huống cực đoan có thật, niềm tin bị lật**;
 bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề nêu tên hiệu ứng hay thuật ngữ, và bài quảng bá.
 

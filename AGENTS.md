@@ -9,7 +9,7 @@
   `ý tưởng → storyboard → giọng (ElevenLabs / Edge) → dựng code (three + html) → chữ & âm thanh → QA → đăng`.
 - **Engine chính:** `engines/three` (cảnh 3D, vật lý, cơ thể, ánh sáng) và `engines/html` (số liệu, quy trình, chữ động, nhân vật 2D).
 - **Experimental (không tự chọn trong chế độ mặc định):** Google Flow (`flow_share = 0`).
-- **Độ dài mặc định:** profile `short` (24–36 giây). Chỉ dùng `long` (50–62 giây) hoặc `deep` (65–90 giây) khi chủ kênh ghi rõ bằng cờ `--length`.
+- **Độ dài theo nội dung (D-050):** không gán sẵn số câu hay số giây; câu nào xoá đi mà người xem không mất gì thì bỏ. Phần đông phim rơi vào 30–42 giây; quá 45 giây phải ghi `long_reason`. `--length short|long|deep` chỉ dùng khi chủ kênh yêu cầu.
 - **Phong cách:** thống nhất theo `brand/motion_system.json` và style chữ ký đặt ở `config/channel.json → styles.default` (không xoay style ngẫu nhiên mỗi video).
 
 ## 2. Lệnh thường dùng

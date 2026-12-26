@@ -553,3 +553,42 @@ nguồn: instagram.com/reel/DhVzVD7PjP_). Soi lại thì engine đã dùng tốt
 
 Bật từng phim bằng `takes.T1.soul.place` (true hoặc ghi đè), số chung ở config/minimal_studio.json → `cinema.place_fx`. Không bật thì hình không đổi. Đo trên ba cảnh:
 0 % rung, 0 lần giật, thời gian dựng gần như cũ.
+
+## D-050 · Độ dài là kết quả của kịch bản; kịch bản cũ nhận mọi nâng cấp bằng một lớp chung (2026-12-26)
+Trước đây mọi phim đều 9–10 câu, 27–31 giây vì mẫu viết sẵn, không phải vì nội dung. Chủ kênh chỉ ra: mỗi kịch bản dài ngắn khác nhau.
+1. **Không gán số câu, không gán số giây.** Phép thử cho từng câu: xoá nó đi, nếu người xem không mất gì thì bỏ; nếu họ còn hỏi "vì sao?", "khi nào?", "số đó ở đâu ra?" thì thêm đúng câu trả lời đó, có nguồn.
+2. **Giây suy ra từ số từ:** giọng Edge đo trên 21 phim là **2,7 từ mỗi giây** thành phẩm (`config/channel.json → pace.program_wps`, trước là 2,3 nên ước lượng dài hơn thật).
+   Bỏ `length_profile` ở storyboard thì `vidlib/plan/pace.py → contract` tự lấy khung giây quanh độ dài ước lượng (±15 %).
+3. **Mốc kiểm là giữ chân, không phải số giây.** Trên kênh: phim 25–40 giây được xem 40–108 % độ dài; ba phim từ 43 giây trở lên (đủ 100 lượt xem) chỉ 32–39 %. Phim quá 45 giây phải ghi `long_reason`
+   và có móc câu lại; phần đông nên nằm trong 30–42 giây.
+4. **Lớp nâng cấp `scripts/relive.py`** chạy sau mọi bộ sinh kịch bản cũ: da thật, phông bậc cao, nhãn và mũi tên hiện đúng từ đang đọc, nét mặt suy từ vai trò của câu, tiếng hiện trường. Phim nào cần khác thì
+   ghi một dòng trong `FILMS`; chèn câu mới thì mọi mốc máy quay, vật và nguồn tự đánh số lại. Sửa một chỗ, mọi phim chưa đăng cùng tốt lên.
+5. `scripts/fit_flight.py` bỏ bóng nắng và phản chiếu khi đo khung: hộp đo y hệt, nhanh hơn khoảng 40 %.
+
+## D-051 · Mỗi cụm từ một hình: cận cảnh dựng bằng Blender cắt vào giữa cảnh kể chuyện (2026-12-26)
+Chủ kênh thích các reel giải phẫu đổi hình theo từng cụm từ, vật thể chi tiết gần như ảnh thật. Three.js trong trình duyệt không đạt được mức da, kim loại, nước đó.
+1. **Hai lớp hình:** cảnh three kể chuyện (người, nơi chốn, nhân quả) giữ nguyên; đúng lúc đọc tới một vật hay một bộ phận thì cắt sang cận cảnh Cycles 0,5–2,5 giây rồi quay lại.
+   Cận cảnh không thay cảnh kể chuyện: phim 30–40 giây có 3–10 lần cắt.
+2. **Clip là mã, không phải video tải về:** `engines/closeup/` (`rig.py` ánh sáng và vật liệu, `anatomy.py` lưới người thật, `clips_*.py` mỗi hàm một clip). Chuyển động là hàm của số khung, chạy lại ra đúng khung cũ.
+3. **Bảng cắt `scripts/closeup_cuts.py`:** phim → cảnh → (cụm từ đang đọc, clip). Mốc bám giọng thật (D-047); cụm không có trong câu thì báo lỗi ngay khi sinh kịch bản.
+4. **Chỉ dựng khung cần dùng:** `python scripts/closeups.py --film <slug>` sau bước giọng, trước `fit_flight.py`. 20 mẫu kèm khử nhiễu (so với 40 mẫu: mắt không phân biệt được, độ rung giữa khung bằng nhau), khoảng 1–3 giây một khung trên RTX 4070 Laptop; khung nằm ở `assets/lib/closeups/` (gitignore) và dùng chung cho mọi phim.
+   Thêm `--window` để dựng ngay trong cửa sổ Blender cho người dùng xem.
+5. **QA hiểu cận cảnh:** nhát cắt theo cụm từ không bị tính là giật hình; lúc cận cảnh phủ khung thì hộp bao của vật 3D phía sau không tính vào luật phụ đề đè vật.
+6. **Bản quyền:** lưới cơ thể là BodyParts3D (CC BY 4.0), dòng ghi công tự vào mô tả video của phim có dùng. Lưới da là người không mặc đồ: chỉ dựng tay, chân, đầu; không bao giờ để lộ thân hay hông.
+7. **Số trên hình phải khớp số đang đọc:** kim đồng hồ chỉ được vọt quá 2,5 %; clip có nhịp là nội dung (tim đập, số tầng nhảy) ghi `"pulse": true` trong `config/closeups.json` để phép đo rung bỏ qua.
+8. **Khung đen khi nhiều phim dựng cùng lúc:** trang trình duyệt có thể mất ngữ cảnh đồ hoạ. `coderender._draw` vẽ lại, vẫn đen thì mở trang mới; mở lại rồi mà vẫn đen mới coi là cảnh đen thật.
+
+## D-052: Cả phim là một cú máy liền trong Blender (2026-12-26, đang làm mẫu)
+Chủ kênh nói rõ: điều muốn lấy từ reel mẫu là **chuyển động** — máy lướt êm, liền mạch qua cả câu chuyện, chứ không phải chèn cận cảnh Blender vào phim cũ. D-051 vẫn dùng được nhưng không phải đích.
+1. **Một không gian duy nhất:** người, phòng, xương, dây thần kinh, não nằm trong cùng một cảnh theo đúng tỉ lệ, nên máy đi từ gương mặt vào trong bàn chân rồi lên não mà không cắt.
+2. **`engines/closeup/figure.py`:** người BodyParts3D gắn khung xương, có áo quần, tóc, mắt; tạo dáng bằng hướng từng đoạn chi. Da mô hình là vỏ hai lớp, phải bỏ lớp trong (`anatomy.outer`).
+   Dưới lớp vải không còn da; vải được giảm lưới rồi làm mượt để không in hình cơ thể.
+3. **Máy quay là đường cong bậc ba qua các mốc** (`oneshot_foot.CAM`): vị trí, vận tốc, gia tốc đều liên tục; mốc bám từ đang đọc. Không khoá hình nào đứng yên.
+4. **Chuyển cảnh bằng sóng nhìn xuyên:** thuộc tính `s` (0 gan bàn chân … 1 đỉnh đầu) cho da, áo tan dần và xương hiện dần theo cùng một làn sóng. Hành động trong lời phải xảy ra trong hình (đọc "cross your legs" thì người đó vắt chân).
+5. **Mẫu:** 8,5 giây đầu của phim "Why does your foot fall asleep?". Chỉ đổi hàng loạt sau khi chủ kênh duyệt mẫu.
+
+## D-053: Giọng mã nguồn mở VoiceStudio thay Edge (2026-12-26, chờ cài)
+1. Chủ kênh chọn [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) (ứng dụng AGPL-3.0, chạy trên máy). Bật bằng `TTS_PROVIDER=voicestudio`; mặc định chưa đổi.
+2. Gọi qua cổng tương thích ElevenLabs của ứng dụng (`/with-timestamps`) nên có sẵn mốc từng từ; chỉ cho phép địa chỉ trên chính máy này và không gửi khoá ElevenLabs sang.
+3. **Giấy phép model tách khỏi giấy phép ứng dụng:** giọng mặc định OmniVoice là CC-BY-NC nên bị chặn trong code. Dùng VoxCPM2 (Apache-2.0); danh sách được phép ở `config/voice.json → voicestudio.commercial_engines`.
+4. Đổi giọng là đổi nhịp mọi cảnh: chốt giọng trước, dựng hình sau. Không nhái giọng người thật khi chưa được đồng ý.

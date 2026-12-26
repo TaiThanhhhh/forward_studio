@@ -1,6 +1,6 @@
 // Sa bàn "chạy hay đi bộ dưới mưa" (tuần 12/01/2027).
 //   {type:'rain_lane', run (true = chạy, false = đi), rig (true = đường thử có giàn phun), from, to (m), cut (m, chỗ đứng lúc mưa bị "dừng hình"), suit (màu đồ nỉ), ph,
-//     tracks:{x (m), go, rain (giây mưa đã rơi: dốc 1 = thật, 0 = dừng hình), wet 0..1, top 0..1 (tô giọt rơi trên đầu), front 0..1 (tô giọt trước mặt)}}   Neo: 'man'|'head'|'front'|'top'|'feet'
+//     tracks:{x (m), go, rain (giây mưa đã rơi: dốc 1 = thật, 0 = dừng hình), wet 0..1, wind (m/s, gió thổi cùng chiều chạy: giọt rơi xiên), top 0..1 (tô giọt rơi trên đầu), front 0..1 (tô giọt trước mặt)}}   Neo: 'man'|'head'|'front'|'top'|'feet'
 // Hai nguồn ướt: giọt rơi xuống đầu và vai (nhiều hay ít tuỳ số giây), và giọt treo sẵn trước mặt mà thân quét qua (nhiều hay ít chỉ tuỳ quãng đường).
 import { actor, clamp01, mix } from './actor_kit.js';
 import { TAU, dress, hsh, kit, tracksOf } from './diorama.js';
@@ -12,7 +12,7 @@ export const swept = (dx, y, z, x, cut) => dx > cut - BODY.x && dx < x + BODY.x 
 export const drop = (i, from, to, rain, w = 0.42) => [mix(from, to, hsh(i, 1)), wrap(hsh(i, 2) * TOP - V * rain, TOP), (hsh(i, 3) * 2 - 1) * w];
 
 export function rainLane(ctx, p) {
-  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, go: 1, rain: 0, wet: 0, top: 0, front: 0 }), fps = ctx.fps || 30, from = p.from ?? -3, to = p.to ?? 3, cut = p.cut ?? from, ph = p.ph ?? 0, h = K.group(), { man, J } = actor(ctx, h, { shirt: p.shirt }), law = p.run ? JOG : WALK; h.rotation.y = Math.PI / 2;
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, go: 1, rain: 0, wet: 0, top: 0, front: 0, wind: 0 }), fps = ctx.fps || 30, from = p.from ?? -3, to = p.to ?? 3, cut = p.cut ?? from, ph = p.ph ?? 0, h = K.group(), { man, J } = actor(ctx, h, { shirt: p.shirt }), law = p.run ? JOG : WALK; h.rotation.y = Math.PI / 2;
   if (p.suit) { dress(ctx, man, 'jump', { color: p.suit, trim: p.suit, gear: false }); h.traverse((c) => { if (c.isMesh) c.castShadow = true; }); }
   // vải thấm nước thì sẫm và bóng hơn
   const seen = new Set(), cloth = []; J.torso.children.concat(J.root.children, J.armL.sh.children, J.legL.hip.children).forEach((c) => { const m = c.isMesh && c.visible && c.material; if (m && m.bumpMap && !seen.has(m)) { seen.add(m); cloth.push({ m, c: m.color.clone(), r: m.roughness }); } });
@@ -25,15 +25,15 @@ export function rainLane(ctx, p) {
   const n = p.n ?? (p.rig ? 520 : 0), basic = (c, o) => new THREE.MeshBasicMaterial({ color: ctx.C(c), transparent: true, opacity: o, depthWrite: false, fog: false }), geo = new THREE.SphereGeometry(1, 10, 8), pale = n ? K.swarm(geo, basic('#cfe0f8', 0.62), n) : null, mark = n ? K.swarm(geo, basic('#ffb63e', 1), n) : null, cool = n ? K.swarm(geo, basic('#6fa8ff', 1), n) : null;
   const nS = 26, splash = K.swarm(geo, basic('#dbe8fb', 0.85), nS), nF = 36, spray = K.swarm(geo, basic('#dbe8fb', 0.75), nF);
   const update = (f) => {
-    const x = T.x(f), go = clamp01(T.go(f)), rain = T.rain(f), vr = Math.max(0, (T.rain(f + 0.5) - T.rain(f - 0.5)) * fps), v = Math.max(0.2, (T.x(f + 0.5) - T.x(f - 0.5)) * fps), d = x + ph, still = vr < 0.02, w = clamp01(T.wet(f)), mt = clamp01(T.top(f)), mf = clamp01(T.front(f));
+    const x = T.x(f), go = clamp01(T.go(f)), rain = T.rain(f), vr = Math.max(0, (T.rain(f + 0.5) - T.rain(f - 0.5)) * fps), v = Math.max(0.2, (T.x(f + 0.5) - T.x(f - 0.5)) * fps), d = x + ph, still = vr < 0.02, w = clamp01(T.wet(f)), mt = clamp01(T.top(f)), mf = clamp01(T.front(f)), wind = T.wind(f), slant = [0, 0, p.tracks && p.tracks.wind ? Math.atan((wind - v * go) / V) * clamp01(vr) : 0];
     man.update(0); h.position.x = x; applyGait(J, gait(d, law, { go })); if (p.run) J.torso.rotation.x += 0.08 * go; cloth.forEach((q) => { q.m.color.copy(q.c).multiplyScalar(1 - 0.5 * w); q.m.roughness = mix(q.r, 0.42, w); });
     if (n) {
       const long = mix(0.013, 0.085, clamp01(vr)), thin = mix(0.0125, 0.0052, clamp01(vr));
       for (let i = 0; i < n; i++) {
-        const [dx, y, z] = drop(i, from, to, rain), near = Math.abs(z) < BODY.z, over = near && Math.abs(dx - x) < 0.17, gone = still ? swept(dx, y, z, x, cut) && dx < x + 0.13 : over && y < 1.66; let k = 0;
+        const [x0, y, z] = drop(i, from, to, rain), dx = wind ? from + wrap(x0 - from + wind * (TOP - y) / V, to - from) : x0, near = Math.abs(z) < BODY.z, over = near && Math.abs(dx - x) < 0.17, gone = still ? swept(dx, y, z, x, cut) && dx < x + 0.13 : over && y < 1.66; let k = 0;
         if (!gone && over && y >= 1.66 && mt > 0.02) k = 2; else if (!gone && near && y < BODY.y && dx > x + 0.13 && dx < to - 0.1 && mf > 0.02) k = 1;
         const at = [dx, y, z]; let s = gone ? 1e-5 : 1; if (gone && still && y > 0.92 && y < 1.68 && dx > cut) { at[0] = x + (y > 1.45 ? 0.1 : 0.135) + 0.012 * hsh(i, 6); at[2] = z * (y > 1.45 ? 0.32 : 0.55); s = 0.72; k = mf > 0.02 ? 1 : 0; }      // giọt bị quét thì dính lại trước ngực
-        const sz = [thin * s, long * s, thin * s], big = sz.map((q) => q * 1.35); pale.set(i, at, [0, 0, 0], k ? 1e-5 : sz); mark.set(i, at, [0, 0, 0], k === 1 ? big : 1e-5); cool.set(i, at, [0, 0, 0], k === 2 ? big : 1e-5);
+        const sz = [thin * s, long * s, thin * s], big = sz.map((q) => q * 1.35); pale.set(i, at, slant, k ? 1e-5 : sz); mark.set(i, at, slant, k === 1 ? big : 1e-5); cool.set(i, at, slant, k === 2 ? big : 1e-5);
       } pale.done(); mark.done(); cool.done();
     }
     // giọt vỡ trên đầu và vai; nước bắn dưới gót mỗi lần đặt chân

@@ -3,7 +3,7 @@
 // đứng lại sau cú đẩy; chậm hơn thì nó đổ. Không đặt tay góc nào.
 //   {type:'ghost_bike', v (m/s), kick (rad/s, cú đẩy lúc t = 0) hoặc kicks [[giây, rad/s]…], belt:true (máy chạy), rider:true, trail:true, tracks:{t (giây vật lý: chạy chậm = quay chậm)}}  Neo: 'bike'|'front'|'bars'|'ground'
 //   {type:'skate_bike', v, kick, tracks:{t}}   xe thử "hai khối nặng": bánh phụ quay ngược để khử hiệu ứng con quay            Neo: 'bike'|'front'
-import { actor, clamp01, soft } from './actor_kit.js';
+import { actor, clamp01, hatHair, soft } from './actor_kit.js';
 import { TAU, kit, reach, tracksOf } from './diorama.js';
 import { bicycle } from './sky_model.js';
 
@@ -26,7 +26,7 @@ export function ghostBike(ctx, p) {
   const K = kit(ctx), { THREE } = K, T = tracksOf(p, { t: 0 }), at = player(p), v = p.v ?? 5, UP = p.belt ? 0.16 : 0.02, yaw = K.group(), lean = K.group(yaw), bk = bicycle(K, lean), dark = K.std('#24262c', { roughness: 0.5 }); let bars = null, who = null;
   if (p.belt) { K.put(K.box(1.7, 0.13, 3.3, 0.03), dark, K.g, 0, 0.07, 0); K.put(K.box(1.4, 0.02, 3.16, 0.004), K.std('#121317', { roughness: 0.8 }), K.g, 0, 0.148, 0); for (const s of [-1, 1]) { K.put(K.box(0.1, 0.035, 3.1, 0.01), K.std('#5a616e', { roughness: 0.4, metalness: 0.4 }), K.g, s * 0.77, 0.146, 0); for (const z of [-1.3, 1.3]) K.rod([s * 0.8, 0.12, z], [s * 0.8, 1.0, z], 0.022, K.std('#9aa0a8', { roughness: 0.3, metalness: 0.75 })); K.rod([s * 0.8, 1.0, -1.3], [s * 0.8, 1.0, 1.3], 0.02, K.std('#f2a33a', { roughness: 0.5 })); } bars = K.swarm(new THREE.BoxGeometry(1.38, 0.003, 0.05), K.std('#434955'), 12); }
   if (p.rider) {
-    const h = K.group(lean); who = actor(ctx, h); const { J } = who, shell = K.std('#98683a', { roughness: 0.38, envMapIntensity: 0.8 }), hm = K.put(new THREE.SphereGeometry(0.116, 48, 32, 0, TAU, 0, Math.PI * 0.52), shell, J.head, 0, 0.196, -0.012); hm.scale.set(0.93, 1.02, 1.2); hm.rotation.x = -0.12;
+    const h = K.group(lean); who = actor(ctx, h); if (ctx.soul) hatHair(who.J); const { J } = who, shell = K.std('#98683a', { roughness: 0.38, envMapIntensity: 0.8 }), hm = K.put(new THREE.SphereGeometry(0.116, 48, 32, 0, TAU, 0, Math.PI * 0.52), shell, J.head, 0, 0.196, -0.012); hm.scale.set(0.93, 1.02, 1.2); hm.rotation.x = -0.12;
     who.pose = (ang, d) => { const hp = [0.985, -0.225], tau = 0.95; who.man.update(0); J.root.position.set(0, ...hp); J.torso.rotation.set(tau, 0, 0); J.head.rotation.set(-0.72, 0, 0); for (const [L, s] of [[J.legL, 1], [J.legR, -1]]) { const [py, pz] = bk.pedal(ang, s), q = reach(pz - 0.045 - hp[1], py + 0.085 - (hp[0] - 0.04), 0.4, 0.39, 1); L.hip.rotation.set(q.up, 0, 0); L.knee.rotation.set(q.low, 0, 0); L.foot.rotation.set(-(q.up + q.low) + 0.12, 0, 0); } const sy = 0.375 * Math.cos(tau) + hp[0] + 0.06, sz = 0.375 * Math.sin(tau) + hp[1]; for (const A of [J.armL, J.armR]) { const q = reach(0.5 + A.side * 0.19 * d - sz, 0.925 - sy, 0.26, 0.31, -1); A.sh.rotation.set(q.up - tau, 0, A.side * 0.05); A.el.rotation.set(q.low, 0, 0); } };
   }
   // vệt bánh trước trên đất: nhìn thấy bánh lái về phía xe đang nghiêng

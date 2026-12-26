@@ -1,14 +1,18 @@
 """Cử chỉ bị nhịp sau cắt ngang phải tan dần (không giật đầu một khung); khung đen lúc GPU chưa kịp vẽ bị nhận ra."""
 
+import base64
 import io
 import json
 import os
 import subprocess
+import tempfile
 import unittest
+from unittest import mock
 
 from PIL import Image
 
 from vidlib.common import ROOT
+from vidlib.render import coderender
 from vidlib.render.coderender import all_black
 
 JS = """
@@ -39,6 +43,30 @@ class TestReactBlend(unittest.TestCase):
         self.assertTrue(all_black(jpg((0, 0, 0))))
         self.assertFalse(all_black(jpg((40, 60, 90))))
         self.assertFalse(all_black(jpg(None, noise=True)))
+
+    def test_lost_graphics_context_reopens_the_page(self):
+        class Page:
+            def __init__(self, color):
+                self.url = "data:image/jpeg;base64," + base64.b64encode(jpg(color)).decode()
+
+            def evaluate(self, js, args=None):
+                return self.url if args else None
+
+            def wait_for_timeout(self, ms):
+                pass
+
+            def close(self):
+                pass
+
+        def draw(*colors):
+            pages = [(Page(c), "gl") for c in colors]
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(coderender, "_load", side_effect=pages) as load:
+                coderender._draw(None, {"url": "x", "out": d, "frames": [0, 1, 2]}, 0.9, True)
+                with open(os.path.join(d, "f0002.jpg"), "rb") as fh:
+                    return load.call_count, all_black(fh.read())
+
+        self.assertEqual(draw((0, 0, 0), (40, 60, 90)), (2, False))               # mất card: trang mới vẽ được hình
+        self.assertEqual(draw((0, 0, 0), (0, 0, 0)), (2, True))                   # cảnh đen thật: chỉ mở lại một lần
 
 
 if __name__ == "__main__":

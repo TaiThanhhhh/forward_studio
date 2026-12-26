@@ -368,6 +368,11 @@ def take_shot(sb, shot, segs, vo=None, locked=None, word_events=None):
                          "t_abs": round((int(segs[e["shot"]]["start_f"]) + e["frame"]) / FPS, 3)}
                         for e in evs if e["shot"] == shot["id"]]
     merged["clock"] = {"offset": shots[shot["id"]][0], "total": total, "shots": shots}
+    if merged.get("closeups"):                        # D-051: cận cảnh dựng sẵn cắt vào đúng cụm từ
+        from .closeups import windows  # noqa: PLC0415
+        merged["closeups"] = windows(merged["closeups"], shot["id"], shots[shot["id"]][1])
+    if not merged.get("closeups"):
+        merged.pop("closeups", None)
     if merged.get("flight"):                          # D-039: quầng sáng đổi dần theo cả cú máy, không nhảy ở ranh giới cảnh
         merged.pop("camera_carry", None)
         plans = [(shots[m["id"]], m["code"]["params"].get("color_plan") or {}) for m in members]

@@ -32,6 +32,21 @@ class Round16LeanPipelineTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(d, "out/versions/v002/final.mp4")))
             self.assertTrue(os.path.exists(os.path.join(d, "out/final.mp4")))
 
+    def test_a_film_being_rebuilt_is_not_swept(self):
+        from vidlib.publish.lean import _packed
+        with tempfile.TemporaryDirectory() as d:
+            work, done = os.path.join(d, "work"), os.path.join(d, "out", "post.md")
+            frames = os.path.join(work, "code", "C01", "frames")
+            os.makedirs(frames)
+            self.assertFalse(_packed(work))                                       # chưa đóng gói lần nào
+            os.makedirs(os.path.dirname(done))
+            open(done, "w").close()
+            os.utime(frames, (1000, 1000))
+            os.utime(done, (2000, 2000))
+            self.assertTrue(_packed(work))
+            os.utime(frames, (3000, 3000))                                        # tiến trình khác đang vẽ lại
+            self.assertFalse(_packed(work))
+
     def test_deliver_writes_seo_slug_filename_and_caption_txt(self):
         with tempfile.TemporaryDirectory() as d:
             proj = os.path.join(d, "my-test-video")

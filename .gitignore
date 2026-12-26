@@ -53,6 +53,7 @@ qa/visreg/
 
 # vòng 10: kho mô hình 3D glTF & SVG thư viện (dựng lại bằng `studio.py assets fetch`)
 assets/lib/3d/
+assets/lib/closeups/
 assets/lib/mixamo/
 assets/lib/svg/phosphor/
 assets/cache/

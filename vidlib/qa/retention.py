@@ -18,6 +18,7 @@ import os
 import re
 
 from ..common import PROJECTS, load_json
+from ..plan import pace
 
 SLOW_OPENERS = ("in this video", "today we", "today i", "hey guys", "hi guys", "welcome", "let's talk", "lets talk",
                 "have you ever wondered", "so, ", "so today", "in today's")
@@ -456,7 +457,8 @@ def long_gate_check(sb, slug=None, duration=None):
     if total <= 45.0:
         return (f"không áp dụng ({total:.1f}s ≤ 45s)", True)
     probs = []
-    lp = str(sb.get("length_profile") or sb.get("duration_profile") or "").strip().lower()
+    free = "long" if pace.enabled(sb) else ""  # độ dài theo kịch bản (D-050): chỉ cần nêu lý do
+    lp = str(sb.get("length_profile") or sb.get("duration_profile") or free).strip().lower()
     if lp not in ("long", "deep"):
         probs.append("thời lượng > 45s nhưng chưa khai báo `length_profile: \"long\"`")
     reason = str(sb.get("long_reason") or sb.get("length_reason") or "").strip()

@@ -2,11 +2,13 @@
 //   {type:'habit_path', miss:30, tracks:{day (ngày người đi đang đứng), day2, day3 (hai người khác), lit (đèn sáng tới ngày nào),
 //     flag18, flag21, flag66, flag254 (0..1 = kéo cờ lên cột), miss}}   Neo: 'walker' | 'walker2' | 'walker3' | số ngày (mặt trên phiến)
 //     Bước chân tính từ quãng đường (motion_laws.gait): chân trụ đứng yên trên phiến; hai dấu chân nằm hai bên ngày bị lỡ.
+//   {type:'new_face', tracks:{mirror (0..1 = nâng gương lên soi)}}  bệnh nhân ngồi ghế và bác sĩ phẫu thuật (D-050). Neo: 'patient' | 'doctor' | 'mid'
 //   {type:'morning_desk', tracks:{check (số ô đã đánh dấu)}}  cốc cà phê + sổ theo dõi. Neo: 'mug' | 'book'
 import { cv, hsh, speckle, texOf } from '../cinema/kit.js';
-import { TAU, WALK, applyGait, clamp01, gait, kit, mix, tracksOf } from './diorama.js';
+import { TAU, WALK, applyGait, clamp01, dress, gait, kit, mix, tracksOf } from './diorama.js';
 import { swingArms } from './mocap.js';
 import { mannequin } from './people.js';
+import { actor, chair, handTo, hatHair, standUp } from './actor_kit.js';
 
 const SC = 0.42, DAYS = 254, AVG = 66, PITCH = 0.165, R0 = 1.18, GROW = 0.5 / TAU, TAUD = 19;
 const angles = (() => { const a = [0]; for (let d = 1; d <= DAYS + 1; d++) a.push(a[d - 1] + PITCH / (R0 + GROW * a[d - 1])); return a; })();
@@ -73,4 +75,23 @@ export function morningDesk(ctx, p) {
   const update = (f) => { draw(Math.floor(T.check(f) + 1e-6)); steam.forEach((s, i) => { const t = ((f * 0.011 + i / 16) % 1), a = i * 2.4; s.position.set(-0.36 + 0.05 * Math.cos(a) * (1 - t) + 0.05 * Math.sin(t * 5 + i), 0.3 + t * 0.5, 0.02 + 0.05 * Math.sin(a)); s.scale.setScalar(0.07 + 0.17 * t); s.material.opacity = 0.13 * Math.sin(Math.PI * t); }); };
   update(0);
   return { g: K.g, noBlob: true, tick: update, anchorAt: (k) => ({ at: k === 'book' ? [0.36, 0.06, 0.08] : [-0.36, 0.2, 0.02], forward: [0, 0, 1] }) };
+}
+
+/** Con số 21 ngày bắt đầu ở đây: bệnh nhân còn băng mũi, soi gương làm quen với khuôn mặt mới; bác sĩ đứng cạnh nhìn. */
+export function newFace(ctx, p) {
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { mirror: 0 }), dh = K.group(K.g, -0.66, 0, -0.34), h = K.group(), fps = ctx.fps || 30; dh.rotation.y = 0.72;
+  const D = actor(ctx, dh, { tone: '#e2b08c' }); dress(ctx, D.man, 'jump', { color: '#4c9693', trim: '#3a7c7a', gear: false }); dh.traverse((c) => { if (c.isMesh) c.castShadow = true; }); hatHair(D.J, !!ctx.soul); const teal = K.std('#3f8f8c', { roughness: 0.85 }), cap = K.put(new THREE.SphereGeometry(0.121, 32, 20, 0, TAU, 0, Math.PI * 0.5), teal, D.J.head, 0, 0.186, -0.008); cap.scale.set(0.98, 0.92, 1.12);
+  const band = K.put(new THREE.TorusGeometry(0.115, 0.01, 12, 48), teal, D.J.head, 0, 0.188, -0.008); band.rotation.x = Math.PI / 2; band.scale.set(1, 1.13, 1);
+  const board = K.group(), paper = K.std('#ece7da', { roughness: 0.95 }), brown = K.std('#7a5a3c', { roughness: 0.7 }); K.put(K.box(0.2, 0.28, 0.012, 0.004), brown, board); K.put(K.box(0.176, 0.235, 0.004, 0.001), paper, board, 0, -0.008, 0.008);
+  for (let i = 0; i < 6; i++) K.put(K.box(0.12 - 0.03 * (i % 2), 0.006, 0.002, 0.0005), K.std('#8b919c'), board, -0.015 * (i % 2), 0.075 - i * 0.03, 0.0115);
+  chair(K, K.g); const A = actor(ctx, h, { lead: true }), J = A.J, gauze = K.std('#f1eee6', { roughness: 0.95 });
+  const nose = K.put(K.box(0.046, 0.036, 0.026, 0.009), gauze, J.head, 0, 0.143, 0.116); nose.castShadow = false; for (const s of [-1, 1]) { const q = K.put(K.box(0.046, 0.022, 0.006, 0.0025), gauze, J.head, s * 0.0405, 0.138, 0.1035); q.rotation.y = s * 0.62; }
+  const mir = K.group(), rim = K.std('#c9a26a', { roughness: 0.35, metalness: 0.5 }), ring = K.put(new THREE.TorusGeometry(0.082, 0.009, 14, 56), rim, mir, 0, 0.17, 0); ring.scale.y = 1.2; const glass = K.put(new THREE.CircleGeometry(0.081, 56), K.std('#dfe9f2', { roughness: 0.05, metalness: 0.9, envMapIntensity: 1.6, side: THREE.DoubleSide }), mir, 0, 0.17, 0); glass.scale.y = 1.2; K.rod([0, -0.05, 0], [0, 0.075, 0], 0.0095, rim, mir);
+  const update = (f) => {
+    const k = T.mirror(f), e = k * k * (3 - 2 * k), s = f / fps; A.man.update(0); standUp(ctx, J, 0); D.man.update(0);
+    const at = [mix(0.17, 0.17, e), mix(0.62, 0.97, e), mix(0.3, 0.33, e)]; handTo(ctx, J, J.armR, at, K.g); mir.position.set(...at); mir.rotation.set(mix(-1.2, -0.12, e), mix(0.2, 0.42, e), 0);
+    const o = [-0.4 + 0.004 * Math.sin(s * 1.1), 1.05, 0.02]; handTo(ctx, D.J, D.J.armL, o, K.g); handTo(ctx, D.J, D.J.armR, [o[0] - 0.13, o[1] - 0.05, o[2] + 0.05], K.g); board.position.set(o[0] - 0.05, o[1] + 0.06, o[2] + 0.02); board.rotation.set(-0.85, 0.72, 0); D.J.head.rotation.x += 0.12; D.J.head.rotation.y += 0.1 * Math.sin(s * 0.8);
+  };
+  update(0); const P = { patient: [J.head, [0, 0.12, 0]], doctor: [D.J.head, [0, 0.16, 0]], mid: [J.torso, [-0.24, 0.2, 0]] };
+  return { g: K.g, noBlob: true, tick: update, anchorAt: (k, f) => { if (f !== undefined) update(f); const [o, q] = P[k] || P.mid; K.g.updateMatrixWorld(true); return { at: K.g.worldToLocal(o.localToWorld(new THREE.Vector3(...q))).toArray(), forward: [0, 0, 1] }; } };
 }

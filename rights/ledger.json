@@ -1,6 +1,6 @@
 {
   "_doc": "Sổ quyền mọi asset (AUD-601). commercial: yes | no | unknown. Kiểm theo từng video: vidlib/rights.py → cổng QA (no = đỏ, unknown = vàng). Cập nhật khi thêm font/SFX/nhạc/mã vendor/style. Nguồn kiểm kê: docs/audit/area-06-12.md (15/11/2026).",
-  "updated": "2026-11-22",
+  "updated": "2026-12-26",
   "decisions": {
     "_doc": "Chủ kênh điền. unknown/pending → cổng QA báo vàng cho mọi video dùng thứ đó.",
     "elevenlabs_plan": "unknown",
@@ -522,6 +522,14 @@
       "license": "Sonniss GDC Royalty-Free",
       "commercial": "yes",
       "attribution": false
+    },
+    {
+      "id": "mesh:bodyparts3d",
+      "path": "assets/lib/3d/bodyparts3d/",
+      "source": "BodyParts3D 4.0 — The Database Center for Life Science",
+      "license": "CC BY 4.0",
+      "commercial": "yes",
+      "attribution": true
     }
   ]
 }

@@ -12,12 +12,29 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.sample_minimal_studio import during  # noqa: E402
 from scripts.week_2026_12_29 import CHIP, track  # noqa: E402
 from scripts.week_2027_01_05 import MORNING, PACE, WIPE, cut, film, on, scene  # noqa: E402
-from vidlib.common import ROOT, save_json  # noqa: E402
+from vidlib.common import ROOT, pace_cfg, save_json  # noqa: E402
 
 
 def sec(words):
     """Số giây của một câu `words` từ (cùng công thức với `film`): để quãng đường và thời gian rơi khớp tốc độ thật."""
     return words / PACE + 0.15
+
+
+def clock(vos):
+    """Số giây của từng cảnh, suy ra từ chính câu đọc: t("C03"), t("C03", "C04") = tổng, t() = cả phim. Người chạy, người đi khớp tốc độ thật nhờ số này."""
+    d = {f"C{i + 1:02d}": len(v[2].split()) / pace_cfg()["program_wps"] + 0.1 for i, v in enumerate(vos)}
+    return lambda *ids: sum(d[i] for i in ids or d)
+
+
+def by_content(sb, why=""):
+    """Độ dài là kết quả của kịch bản (D-050): bỏ khung cố định, giây tính từ số từ thật. `why` = vì sao nội dung cần quá 45 giây."""
+    sb.pop("length_profile", None)
+    for s in sb["shots"]:
+        s["target_sec"] = round(len(s["vo"].split()) / pace_cfg()["program_wps"] + 0.1, 1)
+    sb["format"]["target_sec"] = round(sum(s["target_sec"] for s in sb["shots"]))
+    if why:
+        sb["long_reason"] = why
+    return sb
 
 
 def w(sid, word, v=None, ease=None, **k):
@@ -44,11 +61,11 @@ def chip(pid, a, b, where, of, index, offset, text, roll=None, **kw):
     return {**p, "values": track(*roll)} if roll else p
 
 
-def alive(sb, sounds=None, foley=(), **look):
-    """Bật "có hồn" (D-048) cho cả phim: `look` = da, tóc, áo của nhân vật chính; `sounds` = nền tiếng riêng của một cảnh;
+def alive(sb, sounds=None, foley=(), place=True, **look):
+    """Bật "có hồn" (D-048) và phông bậc cao (D-049, `place`) cho cả phim: `look` = da, tóc, áo của nhân vật chính; `sounds` = nền tiếng riêng của một cảnh;
     `foley` = tiếng động rơi đúng từ đang đọc: (cảnh, từ | u, tên, {gain, pan, dur}?)."""
     take = sb["takes"]["T1"]
-    take["soul"] = look or True
+    take["soul"] = {**look, **({"place": True} if place else {})} or True
     for k, v in (sounds or {}).items():
         take["scenes"][k]["env"]["sound"] = v
     take["foley"] = [{"shot": q[0], "word" if isinstance(q[1], str) else "u": q[1], "name": q[2], **(q[3] if len(q) > 3 else {})} for q in foley]
@@ -195,12 +212,12 @@ def veins():
         a("C03", 0.95, "muscle", dist=2.0, elev=4, azim=4, look_offset=[0.05, 0.16, 0]),
         a("C04", 0.4, "arm", dist=3.5, elev=16, azim=26, look_offset=[0, 0.05, 0]),
         a("C04", 0.95, "arm", dist=3.3, elev=18, azim=34, look_offset=[0, 0.05, 0]),
-        a("C05", 0.35, "skin", dist=3.0, elev=38, azim=28, look_offset=[0, -0.1, 0]),
-        a("C05", 0.95, "skin", dist=2.7, elev=42, azim=16, look_offset=[0, -0.1, 0]),
+        a("C05", 0.35, "vein", dist=2.5, elev=14, azim=32, look_offset=[0, -0.12, 0]),
+        a("C05", 0.95, "vein", dist=2.1, elev=12, azim=20, look_offset=[0, -0.1, 0]),
         a("C06", 0.35, "vein", dist=2.0, elev=10, azim=8, look_offset=[0, -0.14, 0]),
         a("C06", 0.95, "vein", dist=1.8, elev=10, azim=-2, look_offset=[0, -0.12, 0]),
-        a("C07", 0.3, "vein", dist=2.7, elev=22, azim=-24, look_offset=[0, -0.2, 0]),
-        a("C07", 0.95, "vein", dist=2.4, elev=26, azim=-34, look_offset=[0, -0.18, 0]),
+        a("C07", 0.3, "vein", dist=2.6, elev=12, azim=-14, look_offset=[0, -0.1, 0]),
+        a("C07", 0.95, "vein", dist=2.5, elev=10, azim=-24, look_offset=[0, -0.06, 0]),
         g("C08", 0, "lifter", dist=2.2, elev=2, azim=-14, look_offset=[0, 0.62, 0], fit=0),
         g("C08", 0.4, "lifter", dist=2.1, elev=3, azim=-10, look_offset=[0, 0.62, 0], fit=0),
         g("C08", 0.95, "arm", dist=2.5, elev=6, azim=-22, look_offset=[0, -0.05, 0]),
@@ -268,72 +285,98 @@ def veins():
 
 
 def rain():
-    v, walk = 2.36, 1.25
+    vos = [
+        ("hook", "hook", "Why should you run in the rain?", 0, (), "rain"),
+        ("setup", "setup", "It feels wrong, because you run straight into the drops.", 0, (), "straight into"),
+        ("setup", "escalate", "So two weathermen tried it in a downpour: one ran, one walked.", 0, ("CL1",), "downpour"),
+        ("escalate", "evidence", "In that one test, the runner soaked up forty percent less.", 0, ("CL1",), "forty percent"),
+        ("escalate", "rehook", "Here's why: rain gets you in two ways.", 0, ("CL2",), "two ways"),
+        ("escalate", "mechanism", "Your head and shoulders catch drops every second you're out there.", 0, ("CL2",), "every second"),
+        ("escalate", "rehook", "But your front works differently.", 0, ("CL3",), "front"),
+        ("payoff", "mechanism", "It sweeps up every drop between you and the door.", 0, ("CL3",), "every drop"),
+        ("payoff", "mechanism", "Walk or sprint, that number stays the same.", 0, ("CL3",), "the same"),
+        ("payoff", "answer", "So running can't save your front, but it saves your head.", 0, ("CL2", "CL3"), "head"),
+        ("twist", "evidence", "One exception: with the wind behind you, just match its speed.", 0, ("CL4",), "wind behind"),
+        ("twist", "takeaway", "Caught without an umbrella, a run beats a walk.", 0, ("CL1",), "run"),
+        ("twist", "loop", "You still get wet, just less.", 0, ("CL1",), "less"),
+    ]
+    t, v, walk = clock(vos), 2.7, 1.4
     man = {"id": "man", "type": "rain_lane", "in": "street", "run": True, "at": [0, 0, 0], "tracks": {
-        "x": track(("C01", 0, -2.0), ("C01", 1, -2.0 + v * sec(7)), ("C08", 0, -7.0), ("C08", 1, -7.0 + v * sec(9)), ("C09", 0, -2.0 - v * sec(6)), ("C09", 1, -2.0)),
-        "rain": track(("C01", 0, 0), ("C09", 1, 32)), "wet": track(("C01", 0.25, 0.3), ("C01", 0.75, 0.5), ("C08", 0, 0.5), ("C08", 0.3, 0.55), ("C08", 0.75, 0.75), ("C09", 0, 0.15), ("C09", 1, 0.3)),
-    }, "react": feel(("C01", 0, "cold"), ("C01", "run", "strain"), ("C01", "rain", "worry", {"act": "look_up"}), ("C08", 0, "surprise", {"act": "look_up"}), ("C08", "umbrella", "worry"), ("C08", "run", "focus"), ("C08", "beats", "joy"), ("C09", "wet", "tired"), ("C09", "just", "joy"))}  # fmt: skip
+        "x": track(("C01", 0, -2.0), ("C01", 1, -2.0 + v * t("C01")), ("C12", 0, -7.0), ("C12", 1, -7.0 + v * t("C12")), ("C13", 0, -2.0 - v * t("C13")), ("C13", 1, -2.0)),
+        "rain": track(("C01", 0, 0), ("C13", 1, t())), "wet": track(("C01", 0.25, 0.3), ("C01", 0.75, 0.5), ("C12", 0, 0.5), ("C12", 0.3, 0.55), ("C12", 0.75, 0.75), ("C13", 0, 0.15), ("C13", 1, 0.3)),
+    }, "react": feel(("C01", 0, "cold"), ("C01", "run", "strain"), ("C01", "rain", "worry", {"act": "look_up"}), ("C12", 0, "surprise", {"act": "look_up"}), ("C12", "umbrella", "worry"), ("C12", "run", "focus"), ("C12", "beats", "joy"), ("C13", "wet", "tired"), ("C13", "just", "joy"))}  # fmt: skip
+    face = {"id": "face", "type": "rain_lane", "in": "rush", "run": True, "at": [0, 0, 0], "from": -7, "to": 7, "n": 620, "tracks": {
+        "x": track(("C02", 0, -6.0), ("C02", 1, -6.0 + v * t("C02"))), "rain": track(("C02", 0, 0), ("C02", 1, t("C02"))),
+        "wet": track(("C02", 0, 0.5), ("C02", 1, 0.7)), "front": track(w("C02", "straight", 0), w("C02", "into", 1)),
+    }, "react": feel(("C02", 0, "strain"), ("C02", "wrong", "doubt", {"act": "shake"}), ("C02", "straight", "surprise"), ("C02", "drops", "cold", {"act": "flinch"}))}  # fmt: skip
     lane = {"rig": True, "from": -5, "to": 5, "cut": -0.3, "n": 900, "suit": "#a9adb6"}
-    wet_rain = track(("C02", 0, 0), ("C05", 0, sec(11) + sec(6) + sec(8)), ("C05", 0.3, sec(11) + sec(6) + sec(8) + 0.3 * sec(5)), ("C06", 1, sec(11) + sec(6) + sec(8) + 0.3 * sec(5)), ("C07", 1, sec(11) + sec(6) + sec(8) + 0.3 * sec(5) + sec(11)))
-    c5 = -0.3 - 0.3 * walk * sec(5)
+    dry, c8 = t("C03", "C04", "C05", "C06"), -0.3 - 0.3 * walk * t("C07")  # mưa rơi thật tới 1/3 câu 8 rồi dừng hình
+    still = dry + 0.3 * t("C07")
+    fall = track(("C03", 0, 0), ("C06", 1, dry), ("C07", 0.3, still), ("C09", 1, still), ("C11", 1, still + t("C10", "C11")))
     walker = {"id": "walker", "type": "rain_lane", "in": "lab", "at": [0, 0, -0.62], **lane, "tracks": {
-        "x": track(("C02", 0, -4.7), ("C02", 1, -4.7 + walk * sec(11)), ("C03", 0, -2.4), ("C04", 1, -2.4 + walk * (sec(6) + sec(8))), ("C05", 0, c5), ("C06", 1, c5 + walk * (sec(5) + sec(9))), ("C07", 0, -3.4), ("C07", 1, -3.4 + walk * sec(11))),
-        "rain": wet_rain, "wet": track(("C02", 0, 0), ("C02", 1, 0.75), ("C07", 1, 1)),
-        "top": track(w("C03", "hits", 0), w("C03", "you", 1), w("C05", "your", 1), w("C05", "front", 0), w("C07", "saves", 0), w("C07", "head", 1)),
-        "front": track(w("C03", "two", 0), w("C03", "ways", 1), ("C04", 0, 1), ("C04", 0.12, 0), w("C05", "front", 0), w("C05", "works", 1), ("C07", 0, 0), w("C07", "save", 0), w("C07", "front", 1), w("C07", "but", 1), w("C07", "saves", 0)),
-    }, "react": feel(("C02", 0, "calm"), ("C02", "runner", "doubt", {"act": "glance_l"}), ("C02", "forty", "tired"), ("C03", "rain", "cold", {"act": "look_up"}), ("C03", "two", "doubt"), ("C04", 0, "worry"), ("C04", "catch", "cold", {"act": "flinch"}), ("C04", "every", "tired"),
-        ("C05", "front", "surprise", {"act": "look_down"}), ("C05", "differently", "doubt"), ("C07", "can't", "worry"), ("C07", "front", "cold", {"act": "look_down"}), ("C07", "head", "surprise", {"act": "look_up"}))}  # fmt: skip
+        "x": track(("C03", 0, -3.6), w("C03", "walked", -3.6), ("C03", 1, -3.6 + 0.5 * walk), ("C04", 0, 3.4), ("C04", 1, 3.4), ("C05", 0, -4.4), ("C06", 1, -4.4 + walk * t("C05", "C06")),
+            ("C07", 0, c8), ("C07", 1, c8 + walk * t("C07")), ("C08", 0, 0.9), ("C08", 1, 1.6), ("C09", 0, 1.6), ("C09", 1, 1.6 + 0.6 * walk * t("C09")), ("C10", 0, -3.4), ("C10", 1, -3.4 + walk * t("C10")), ("C11", 0, 14), ("C11", 1, 14)),
+        "go": track(w("C03", "walked", 0), w("C03", "walked", 1, offset=0.25), ("C03", 1, 1), ("C04", 0, 0), ("C04", 1, 0), ("C05", 0, 1)),
+        "rain": fall, "wet": track(w("C03", "tried", 0), w("C03", "downpour", 0.2, edge="end"), ("C04", 0, 0.95), ("C04", 1, 0.95), ("C05", 0, 0.3), ("C06", 1, 0.9), ("C10", 1, 1)),
+        "top": track(w("C05", "gets", 0), w("C05", "you", 1), w("C07", "your", 1), w("C07", "front", 0), w("C10", "saves", 0), w("C10", "head", 1)),
+        "front": track(w("C05", "two", 0), w("C05", "ways", 1), ("C06", 0, 1), ("C06", 0.12, 0), w("C07", "front", 0), w("C07", "works", 1), ("C09", 1, 1), ("C10", 0, 0), w("C10", "save", 0), w("C10", "front", 1), w("C10", "but", 1), w("C10", "saves", 0)),
+    }, "react": feel(("C03", 0, "calm"), ("C03", "tried", "doubt", {"act": "look_up"}), ("C03", "downpour", "cold", {"act": "flinch"}), ("C03", "ran", "surprise", {"act": "glance_l"}), ("C03", "walked", "calm"), ("C04", 0, "tired", {"act": "look_down"}), ("C04", "forty", "surprise", {"act": "glance_l"}),
+        ("C05", "rain", "cold", {"act": "look_up"}), ("C05", "two", "doubt"), ("C06", 0, "worry"), ("C06", "catch", "cold", {"act": "flinch"}), ("C06", "every", "tired", {"act": "look_up"}),
+        ("C07", "front", "surprise", {"act": "look_down"}), ("C07", "differently", "doubt"), ("C09", 0, "calm"), ("C09", "same", "surprise"), ("C10", "can't", "worry"), ("C10", "front", "cold", {"act": "look_down"}), ("C10", "head", "surprise", {"act": "look_up"}))}  # fmt: skip
     runner = {"id": "runner", "type": "rain_lane", "in": "lab", "run": True, "at": [0, 0, 0.62], **lane, "n": 560, "cut": -5, "suit": "#6f86b8", "tracks": {
-        "x": track(("C02", 0, -5.2), ("C02", 1, -5.2 + v * sec(11)), ("C03", 0, -14), ("C05", 1, -14), ("C06", 0, -3.2), ("C06", 1, -3.2 + 0.55 * v * sec(9)), ("C07", 0, -4.4), ("C07", 1, -4.4 + v * sec(11))),
-        "rain": wet_rain, "wet": track(("C02", 0, 0), ("C02", 1, 0.4), ("C07", 1, 0.5)),
-        "front": track(("C05", 1, 0), ("C06", 0, 0), w("C06", "sweeps", 1), ("C06", 1, 1), ("C07", 0, 0), w("C07", "save", 0), w("C07", "front", 1), w("C07", "but", 1), w("C07", "saves", 0)), "top": track(w("C07", "saves", 0), w("C07", "head", 1)),
-    }, "react": feel(("C02", 0, "focus"), ("C02", "soaked", "strain"), ("C02", "less", "joy"), ("C06", 0, "focus"), ("C06", "same", "worry"), ("C06", "any", "strain"), ("C07", "front", "worry", {"act": "look_down"}), ("C07", "head", "joy", {"act": "nod"}))}  # fmt: skip
-    m, k, r = on("man"), on("walker"), on("runner")
+        "x": track(("C03", 0, -3.6), w("C03", "ran", -3.6), ("C03", 1, -3.6 + 1.2 * v), ("C04", 0, 3.4), ("C04", 1, 3.4), ("C05", 0, -14), ("C07", 1, -14), ("C08", 0, -3.4), ("C08", 1, -3.4 + 0.42 * v * t("C08")),
+            ("C09", 0, -3.4 + 0.42 * v * t("C08")), ("C09", 1, -3.4 + 0.42 * v * t("C08", "C09")), ("C10", 0, -4.4), ("C10", 1, -4.4 + v * t("C10")), ("C11", 0, -5.4), ("C11", 1, -5.4 + v * t("C11"))),
+        "go": track(w("C03", "ran", 0), w("C03", "ran", 1, offset=0.25), ("C03", 1, 1), ("C04", 0, 0), ("C04", 1, 0), ("C05", 0, 1)),
+        "rain": fall, "wind": track(w("C11", "exception", 0), w("C11", "wind", v, "smooth", edge="end")),
+        "wet": track(w("C03", "tried", 0), w("C03", "downpour", 0.15, edge="end"), ("C04", 0, 0.4), ("C11", 1, 0.5)),
+        "front": track(("C07", 1, 0), ("C08", 0, 0), w("C08", "sweeps", 1), ("C09", 1, 1), ("C10", 0, 0), w("C10", "save", 0), w("C10", "front", 1), w("C10", "but", 1), w("C10", "saves", 0)), "top": track(w("C10", "saves", 0), w("C10", "head", 1), ("C11", 0, 0)),
+    }, "react": feel(("C03", 0, "focus"), ("C03", "downpour", "cold", {"act": "look_up"}), ("C03", "ran", "strain"), ("C04", 0, "relief"), ("C04", "soaked", "doubt", {"act": "look_down"}), ("C04", "less", "joy"), ("C08", 0, "focus"), ("C08", "every", "worry"), ("C08", "door", "strain"), ("C09", "sprint", "strain"), ("C09", "same", "doubt"),
+        ("C10", "front", "worry", {"act": "look_down"}), ("C10", "head", "joy", {"act": "nod"}), ("C11", 0, "strain"), ("C11", "wind", "surprise", {"act": "glance_l"}), ("C11", "match", "relief"), ("C11", "speed", "joy"))}  # fmt: skip
+    m, k, r, f = on("man"), on("walker"), on("runner"), on("face")
     props = [
-        man, walker, runner,
-        chip("less", ("C02", "soaked"), ("C02", 0.99), "lab", "runner", "head", [0, 0.4, 0], "40% LESS WATER", [w("C02", "soaked", 0), w("C02", "forty", 40, edge="end")]),
-        chip("top", ("C04", "every"), ("C04", 0.99), "lab", "walker", "head", [0, 0.44, 0], "TIME MATTERS"),
-        chip("front", ("C06", "same"), ("C06", 0.99), "lab", "runner", "head", [0, 0.56, 0], "SAME DROPS"),
+        man, face, walker, runner,
+        chip("less", ("C04", "soaked"), ("C04", 0.99), "lab", "runner", "head", [0, 0.44, 0], "40% LESS WATER", [w("C04", "soaked", 0), w("C04", "forty", 40, edge="end")]),
+        chip("top", ("C06", "every"), ("C06", 0.99), "lab", "walker", "head", [0, 0.44, 0], "TIME MATTERS"),
+        chip("front", ("C09", "same"), ("C09", 0.99), "lab", "runner", "head", [0, 0.56, 0], "SAME DROPS"),
+        chip("tail", ("C11", "match"), ("C11", 0.99), "lab", "runner", "head", [0, 0.44, 0], "MATCH THE WIND"),
     ]  # fmt: skip
     flight = [
         m("C01", 0, "man", dist=5.8, elev=6, azim=38, look_offset=[0.1, 0.05, 0]),
         m("C01", 0.95, "man", dist=4.6, elev=4, azim=22, look_offset=[0.1, 0.1, 0]),
-        r("C02", 0, "man", dist=6.6, elev=9, azim=52, look_offset=[-0.3, 0.2, 0]),
-        r("C02", 0.95, "man", dist=5.8, elev=8, azim=34, look_offset=[-0.3, 0.25, 0]),
-        k("C03", 0, "man", dist=4.8, elev=10, azim=58, look_offset=[0.1, 0.2, 0]),
-        k("C03", 0.95, "man", dist=4.2, elev=9, azim=66, look_offset=[0.12, 0.2, 0]),
-        k("C04", 0.45, "head", dist=3.0, elev=10, azim=40, look_offset=[0, -0.1, 0], fit=0),
-        k("C04", 0.95, "head", dist=2.7, elev=14, azim=26, look_offset=[0, -0.06, 0], fit=0),
-        k("C05", 0, "front", dist=4.8, elev=6, azim=26, look_offset=[0.1, -0.1, 0]),
-        k("C05", 0.95, "front", dist=4.6, elev=4, azim=8, look_offset=[0.1, -0.1, 0]),
-        r("C06", 0, "man", dist=3.7, elev=5, azim=14, look_offset=[0.1, 0.12, 0]),
-        r("C06", 0.95, "man", dist=4.3, elev=5, azim=6, look_offset=[-0.1, 0.12, 0]),
-        k("C07", 0, "man", dist=5.0, elev=12, azim=30, look_offset=[0.1, 0.25, 0]),
-        k("C07", 0.95, "head", dist=3.4, elev=16, azim=16, look_offset=[0, -0.12, 0]),
-        m("C08", 0, "head", dist=2.3, elev=2, azim=58, look_offset=[0.05, -0.08, 0], fit=0),
-        m("C08", 0.35, "head", dist=2.5, elev=3, azim=50, look_offset=[0.05, -0.1, 0], fit=0),
-        m("C08", 0.95, "man", dist=5.0, elev=6, azim=26, look_offset=[0.1, 0.1, 0]),
-        m("C09", 0, "man", dist=6.6, elev=8, azim=56, look_offset=[0.1, 0.05, 0]),
+        f("C02", 0, "man", dist=3.7, elev=4, azim=74, look_offset=[0.1, 0.16, 0]),
+        f("C02", 0.95, "head", dist=2.5, elev=2, azim=60, look_offset=[0.06, -0.12, 0], fit=0),
+        k("C03", 0, "man", dist=4.8, elev=3, azim=62, look_offset=[0, 0.25, 0.62]),
+        k("C03", 0.95, "man", dist=5.4, elev=7, azim=48, look_offset=[0.1, 0.25, 0.62]),
+        r("C04", 0, "man", dist=5.6, elev=4, azim=66, look_offset=[0, 0.25, -0.62]),
+        r("C04", 0.95, "man", dist=5.0, elev=4, azim=58, look_offset=[0, 0.3, -0.62]),
+        k("C05", 0, "man", dist=4.8, elev=10, azim=58, look_offset=[0.1, 0.2, 0]),
+        k("C05", 0.95, "man", dist=4.2, elev=9, azim=66, look_offset=[0.12, 0.2, 0]),
+        k("C06", 0.4, "head", dist=3.0, elev=10, azim=40, look_offset=[0, -0.1, 0], fit=0),
+        k("C06", 0.95, "head", dist=2.7, elev=14, azim=26, look_offset=[0, -0.06, 0], fit=0),
+        k("C07", 0, "front", dist=4.8, elev=6, azim=26, look_offset=[0.1, -0.1, 0]),
+        k("C07", 0.95, "front", dist=4.6, elev=4, azim=8, look_offset=[0.1, -0.1, 0]),
+        r("C08", 0, "man", dist=3.7, elev=5, azim=14, look_offset=[0.1, 0.12, 0]),
+        r("C08", 0.95, "man", dist=4.3, elev=5, azim=6, look_offset=[-0.1, 0.12, 0]),
+        r("C09", 0, "man", dist=6.0, elev=16, azim=44, look_offset=[0, 0.1, -0.5]),
+        r("C09", 0.95, "man", dist=5.6, elev=18, azim=32, look_offset=[0, 0.1, -0.5]),
+        k("C10", 0, "man", dist=5.0, elev=12, azim=30, look_offset=[0.1, 0.25, 0]),
+        k("C10", 0.95, "head", dist=3.4, elev=16, azim=16, look_offset=[0, -0.12, 0]),
+        r("C11", 0, "man", dist=5.0, elev=5, azim=12, look_offset=[0.1, 0.12, 0]),
+        r("C11", 0.95, "man", dist=4.4, elev=4, azim=24, look_offset=[0.1, 0.15, 0]),
+        m("C12", 0, "head", dist=2.3, elev=2, azim=58, look_offset=[0.05, -0.08, 0], fit=0),
+        m("C12", 0.35, "head", dist=2.5, elev=3, azim=50, look_offset=[0.05, -0.1, 0], fit=0),
+        m("C12", 0.95, "man", dist=5.0, elev=6, azim=26, look_offset=[0.1, 0.1, 0]),
+        m("C13", 0, "man", dist=6.6, elev=8, azim=56, look_offset=[0.1, 0.05, 0]),
     ]  # fmt: skip
-    return alive(film(
+    return alive(by_content(film(
         "why-you-should-run-in-the-rain", "Does running in the rain keep you drier than walking",
         ["Why You Should Run in the Rain, Not Walk", "Walk or Run in the Rain? Two Scientists Tried It", "Rain Gets You Wet in Two Ways"],
         "An argument everyone has had on a wet street, settled by two weathermen in sweatsuits.",
-        [
-            ("hook", "hook", "Why should you run in the rain?", 0, (), "rain"),
-            ("setup", "setup", "Two scientists tried it once: the runner soaked up forty percent less.", 0, ("CL1",), "forty percent"),
-            ("setup", "escalate", "Because rain hits you two ways.", 0, ("CL2",), "two ways"),
-            ("escalate", "evidence", "Your head and shoulders catch drops every second.", 0, ("CL2",), "second"),
-            ("escalate", "rehook", "But your front works differently.", 0, ("CL3",), "front"),
-            ("payoff", "mechanism", "It sweeps up the same drops at any speed.", 0, ("CL3",), "same drops"),
-            ("payoff", "answer", "So running can't save your front, but it saves your head.", 0, ("CL2", "CL3"), "head"),
-            ("twist", "takeaway", "Caught without an umbrella, a run beats a walk.", 0, ("CL1",), "run"),
-            ("twist", "loop", "You still get wet, just less.", 0, ("CL1",), "less"),
-        ],
+        vos,
         props, flight,
-        {"street": scene("street_rain", "man", 4.6, at=[0, 0, 0]), "lab": scene("tunnel", "walker", 6.0, at=[-2.4, 0, 0], horn=False)},
-        cut(("C01", "street"), ("C02", "lab"), ("C03", "lab"), ("C05", "lab"), ("C06", "lab"), ("C07", "lab"), ("C08", "street", WIPE, 1)),
-        [("C01", "RUN OR WALK?"), ("C02", "THE TEST"), ("C03", "TWO WAYS"), ("C04", "FROM ABOVE"), ("C05", "FROM THE FRONT"), ("C07", "THE ANSWER"), ("C08", "JUST RUN")],
+        {"street": scene("street_rain", "man", 4.6, at=[0, 0, 0]), "rush": scene("street_rain", "face", 4.6, at=[0, 0, 0]), "lab": scene("tunnel", "walker", 6.0, at=[-2.4, 0, 0], horn=False)},
+        cut(("C01", "street"), ("C02", "rush"), *((f"C{i:02d}", "lab") for i in (3, 4, 5, 7, 8, 9, 10, 11)), ("C12", "street", WIPE, 1), ("C13", "street")),
+        [("C01", "RUN OR WALK?"), ("C02", "INTO THE DROPS"), ("C03", "THE TEST"), ("C04", "THE RESULT"), ("C05", "TWO WAYS"), ("C06", "FROM ABOVE"), ("C07", "FROM THE FRONT"), ("C10", "THE ANSWER"), ("C11", "WIND BEHIND YOU"), ("C12", "JUST RUN")],
         [
             ("Stand still or run? Which one will leave you better off in the rain? (reports the Peterson and Wallis experiment)", "ScienceABC (A. Kulkarni)", 2020, "https://www.scienceabc.com/eyeopeners/stand-still-or-run-in-rain.html", "org"),
             ("Mystery of the rain: run or walk? (reports F. Bocci, European Journal of Physics)", "NBC News / Life's Little Mysteries (N. Wolchover)", 2012, "https://www.nbcnews.com/id/wbna48289836", "org"),
@@ -342,14 +385,15 @@ def rain():
             ("Over about 100 meters in heavy rain, the walker's sweatsuit absorbed about 7.5 ounces of water and the runner's about 4.5, roughly 40 percent less.", "S1", 40, "%"),
             ("The water that lands on your head and shoulders depends on how long you are in the rain, so moving faster cuts it.", "S1"),
             ("The water that hits your front depends on the distance, not on your speed.", "S1"),
+            ("When the wind blows the way you are going, the best pace is the speed of the wind.", "S2"),
         ],
-        ("Running makes you hit more drops, so walking is just as good.", "C07", ["saves"],
-         [("C02", "Why should you run in the rain", "The runner soaked up 40 percent less"), ("C04", "Rain hits you two ways", "Your head catches drops every second"), ("C06", "Your front works differently", "It sweeps the same drops at any speed")],
-         ("C08", "Caught without an umbrella, a run beats a walk.", "S1")),
+        ("Running makes you hit more drops, so walking is just as good.", "C10", ["saves"],
+         [("C03", "Why should you run in the rain", "Two weathermen tested it in a downpour"), ("C04", "One ran, one walked", "The runner soaked up 40 percent less"), ("C05", "The runner soaked up 40 percent less", "Rain gets you in two ways"), ("C07", "Your head catches drops every second", "Your front works differently"), ("C08", "Your front works differently", "It sweeps up every drop on the way"), ("C10", "The number stays the same", "Running saves your head, not your front")],
+         ("C12", "Caught without an umbrella, a run beats a walk.", "S1")),
         [
             ("before_disaster", "RUN IN RAIN?", "C01", 0.6, "recognition", "A person sprinting past umbrellas in the rain.", {"zoom": 1.0}),
-            ("before_disaster", "FROZEN RAIN", "C06", 0.5, "curiosity", "A runner carving a tunnel through hanging drops."),
-            ("big_number", "LESS WET", "C02", 0.7, "surprise", "The result of the sweatsuit test.", {"number": "40%"}),
+            ("before_disaster", "FROZEN RAIN", "C08", 0.5, "curiosity", "A runner carving a tunnel through hanging drops."),
+            ("big_number", "LESS WET", "C04", 0.7, "surprise", "The result of the sweatsuit test.", {"number": "40%"}),
         ],
         ("running in the rain",
          "Why should you run in the rain? Two climate scientists put on cotton sweatsuits and covered about 100 meters in a downpour. The runner's suit took in about 40 percent less water. Rain on your head depends on time, so a run cuts it. Rain on your front depends on distance, so nothing cuts it. It was one test by two people, but the physics points the same way unless a strong wind is at your back.",
@@ -358,32 +402,50 @@ def rain():
          "Team run or team walk: which one are you when it pours?",
          "Two scientists got soaked so you don't have to.", ["physics", "rain", "running", "learnontiktok"], "Run or walk?", ["Physics", "Rain", "Science"]),
         universe="E", series="everyday-physics", narrative="versus", lead="rain_lane", angles=("search", "curiosity", "contrast"),
-    ), sounds={"lab": "rain_rig"}, foley=[
+    ), "Lời giải có hai cơ chế ngược nhau (trên đầu tính theo thời gian, phía trước tính theo quãng đường), một thí nghiệm và một ngoại lệ về gió."), sounds={"lab": "rain_rig"}, foley=[
         ("C01", "rain", "shiver", {"gain": -7}),
-        ("C02", "runner", "whoosh", {"gain": -7}),
-        ("C04", "catch", "drip", {"gain": -3}),
-        ("C04", "drops", "drip", {"gain": -3, "pan": 0.4}),
-        ("C04", "every", "drip", {"gain": -3, "pan": -0.4}),
-        ("C05", "front", "clothes", {"gain": -6}),
-        ("C06", "sweeps", "whoosh", {"gain": -5, "dur": 0.8}),
-        ("C08", 0, "gasp", {"gain": -5}),
-        ("C08", "run", "whoosh", {"gain": -5}),
-        ("C09", "just", "breath_out", {"gain": -7}),
+        ("C02", "straight", "whoosh", {"gain": -6}),
+        ("C03", "downpour", "rush", {"gain": -8, "dur": 1.2}),
+        ("C03", "ran", "whoosh", {"gain": -5}),
+        ("C04", "soaked", "drip", {"gain": -3}),
+        ("C06", "catch", "drip", {"gain": -3}),
+        ("C06", "drops", "drip", {"gain": -3, "pan": 0.4}),
+        ("C09", "sprint", "whoosh", {"gain": -6}),
+        ("C11", "wind", "rush", {"gain": -3, "dur": 1.6}),
+        ("C06", "every", "drip", {"gain": -3, "pan": -0.4}),
+        ("C07", "front", "clothes", {"gain": -6}),
+        ("C08", "sweeps", "whoosh", {"gain": -5, "dur": 0.8}),
+        ("C12", 0, "gasp", {"gain": -5}),
+        ("C12", "run", "whoosh", {"gain": -5}),
+        ("C13", "just", "breath_out", {"gain": -7}),
     ], skin="#D9A27E", hair="#17120F", shirt="#E3AC2C", shorts="#2C3A52")  # fmt: skip
 
 
 def phone():
-    walk = 1.15
+    vos = [
+        ("hook", "hook", "Why does your phone shut off in the cold?", 0, (), "shut off"),
+        ("setup", "setup", "Below thirty-two degrees, your phone may just switch off.", 0, ("CL1",), "thirty-two"),
+        ("setup", "rehook", "But the charge is still in there.", 0, ("CL2",), "still"),
+        ("escalate", "evidence", "Inside, tiny charged particles swim through a liquid.", 0, ("CL3",), "swim"),
+        ("escalate", "mechanism", "As long as they keep moving, your phone has power.", 0, ("CL5",), "keep moving"),
+        ("escalate", "rehook", "But cold thickens the liquid, and they slow to a crawl.", 0, ("CL3",), "crawl"),
+        ("payoff", "escalate", "Then your phone needs a quick burst of power.", 0, ("CL4",), "burst"),
+        ("payoff", "answer", "The battery can't deliver, so the phone shuts itself off.", 0, ("CL4",), "shuts itself off"),
+        ("payoff", "evidence", "It does that on purpose, to protect its parts.", 0, ("CL6",), "on purpose"),
+        ("twist", "takeaway", "Warm it in your pocket, and it comes back.", 0, ("CL2",), "pocket"),
+        ("twist", "loop", "It wasn't dead, just cold.", 0, ("CL2",), "cold"),
+    ]
+    t, walk = clock(vos), 1.3
     man = {"id": "man", "type": "snow_phone", "in": "street", "coat": "#2F6484", "at": [0, 0, 0], "tracks": {
-        "x": track(("C01", 0, 0), ("C01", 1, walk * sec(8)), ("C08", 0, -3.0), ("C08", 1, -3.0 + walk * sec(9)), ("C09", 0, -walk * sec(5)), ("C09", 1, 0)),
-        "on": track(w("C01", "shut", 1, offset=0.05), w("C01", "shut", 0, offset=0.3), ("C08", 0, 0), ("C09", 0, 0), w("C09", "dead", 0), w("C09", "dead", 1, offset=0.07), ("C09", 1, 1)),
-        "tap": track(("C01", 0, 1), ("C08", 0, 0), w("C09", "dead", 0), w("C09", "just", 1), ("C09", 1, 1)),
-        "pocket": track(w("C08", "in", 0), w("C08", "pocket", 1, edge="end"), ("C08", 1, 1), ("C09", 0, 0)),
-    }, "react": feel(("C01", 0, "calm"), ("C01", "shut", "surprise", {"act": "flinch"}), ("C01", "cold", "cold"), ("C08", 0, "cold"), ("C08", "pocket", "focus"), ("C08", "comes", "relief", {"act": "look_down"}), ("C08", "back", "joy"), ("C09", 0, "worry"), ("C09", "dead", "surprise"), ("C09", "just", "joy", {"act": "nod"}))}  # fmt: skip
+        "x": track(("C01", 0, 0), ("C01", 1, walk * t("C01")), ("C10", 0, -3.0), ("C10", 1, -3.0 + walk * t("C10")), ("C11", 0, -walk * t("C11")), ("C11", 1, 0)),
+        "on": track(w("C01", "shut", 1, offset=0.05), w("C01", "shut", 0, offset=0.3), ("C10", 0, 0), ("C11", 0, 0), w("C11", "dead", 0), w("C11", "dead", 1, offset=0.07), ("C11", 1, 1)),
+        "tap": track(("C01", 0, 1), ("C10", 0, 0), w("C11", "dead", 0), w("C11", "just", 1), ("C11", 1, 1)),
+        "pocket": track(w("C10", "in", 0), w("C10", "pocket", 1, edge="end"), ("C10", 1, 1), ("C11", 0, 0)),
+    }, "react": feel(("C01", 0, "calm"), ("C01", "shut", "surprise", {"act": "flinch"}), ("C01", "cold", "cold"), ("C10", 0, "cold"), ("C10", "pocket", "focus"), ("C10", "comes", "relief", {"act": "look_down"}), ("C10", "back", "joy"), ("C11", 0, "worry"), ("C11", "dead", "surprise"), ("C11", "just", "joy", {"act": "nod"}))}  # fmt: skip
     cell = {"id": "cell", "type": "battery_cell", "in": "chip", "at": [0, 0, 0], "tracks": {
-        "cold": track(("C02", 0, 0.05), w("C02", "degrees", 0.85, edge="end"), ("C03", 1, 0.85), ("C04", 0, 0), ("C04", 1, 0), w("C05", "cold", 0), w("C05", "thick", 0.9, edge="end"), w("C06", "crawl", 1)),
-        "use": track(("C02", 0, 1), w("C02", "off", 1), w("C02", "off", 0.12, offset=0.15), ("C03", 1, 0.12), ("C04", 0, 1), w("C07", "shuts", 1), w("C07", "off", 0.1)),
-        "on": track(w("C02", "off", 1), w("C02", "off", 0, offset=0.25), ("C03", 1, 0), ("C04", 0, 1), w("C06", "battery", 1), w("C06", "power", 0.5), w("C07", "burst", 0.5), w("C07", "burst", 1, offset=0.25), w("C07", "shuts", 1), w("C07", "off", 0)),
+        "cold": track(("C02", 0, 0.05), w("C02", "degrees", 0.85, edge="end"), ("C03", 1, 0.85), ("C04", 0, 0), ("C05", 1, 0), w("C06", "cold", 0), w("C06", "liquid", 0.85, edge="end"), w("C06", "crawl", 1), ("C09", 1, 1)),
+        "use": track(("C02", 0, 1), w("C02", "off", 1), w("C02", "off", 0.12, offset=0.15), ("C03", 1, 0.12), ("C04", 0, 1), w("C08", "shuts", 1), w("C08", "off", 0.1), ("C09", 1, 0.1)),
+        "on": track(w("C02", "off", 1), w("C02", "off", 0, offset=0.25), ("C03", 1, 0), ("C04", 0, 1), w("C06", "slow", 1), w("C06", "crawl", 0.5, edge="end"), w("C07", "burst", 0.5), w("C07", "burst", 1, offset=0.25), w("C08", "deliver", 1), w("C08", "phone", 0.7), w("C08", "shuts", 0.7), w("C08", "off", 0), ("C09", 1, 0)),
     }}  # fmt: skip
     m, c = on("man"), on("cell")
     props = [
@@ -391,7 +453,9 @@ def phone():
         chip("f32", ("C02", 0.02), ("C02", 0.99), "chip", "cell", "phone", [0, -0.47, 0.1], "32\u00b0F", [("C02", 0, 60), w("C02", "degrees", 32, edge="end")], hot_color="#9FB4FF", size=0.047),
         chip("full", ("C03", "still"), ("C03", 0.99), "chip", "cell", "left", [0, 0.72, 0.3], "STILL CHARGED"),
         chip("ion", ("C04", "charged"), ("C04", 0.99), "chip", "cell", "ions", [0, 0.72, 0.3], "CHARGED PARTICLES"),
-        chip("slow", ("C06", "crawl"), ("C06", 0.99), "chip", "cell", "phone", [0, -0.47, 0.1], "THEY CRAWL"),
+        chip("pow", ("C05", "power"), ("C05", 0.99), "chip", "cell", "phone", [0, -0.47, 0.1], "POWER ON"),
+        chip("slow", ("C06", "crawl"), ("C06", 0.99), "chip", "cell", "ions", [0, 0.72, 0.3], "THEY CRAWL"),
+        chip("safe", ("C09", "purpose"), ("C09", 0.99), "chip", "cell", "phone", [0, -0.47, 0.1], "SAFETY SHUTDOWN"),
     ]  # fmt: skip
     flight = [
         m("C01", 0, "man", dist=5.0, elev=5, azim=34, look_offset=[0.08, 0.1, 0]),
@@ -402,50 +466,47 @@ def phone():
         c("C03", 0.95, "left", dist=2.9, elev=6, azim=-24, look_offset=[0.22, 0.22, 0]),
         c("C04", 0, "ions", dist=3.9, elev=5, azim=16, look_offset=[0, 0.15, 0]),
         c("C04", 0.95, "ions", dist=3.4, elev=5, azim=6, look_offset=[0, 0.15, 0]),
-        c("C05", 0.4, "ions", dist=2.6, elev=8, azim=26, look_offset=[0.05, 0, 0]),
-        c("C05", 0.95, "ions", dist=2.4, elev=8, azim=20, look_offset=[0.05, 0, 0]),
-        c("C06", 0, "cell", dist=5.2, elev=6, azim=22, look_offset=[0, 0.08, 0]),
-        c("C06", 0.95, "cell", dist=4.8, elev=5, azim=12, look_offset=[0, 0.08, 0]),
-        c("C07", 0.35, "phone", dist=4.0, elev=2, azim=2, look_offset=[0, -0.35, 0]),
-        c("C07", 0.95, "phone", dist=3.2, elev=2, azim=-8, look_offset=[0, -0.25, 0]),
-        m("C08", 0, "man", dist=4.6, elev=5, azim=-22, look_offset=[0.05, 0.1, 0]),
-        m("C08", 0.95, "chest", dist=3.2, elev=4, azim=-8, look_offset=[0, 0.02, 0]),
-        m("C09", 0, "head", dist=2.1, elev=3, azim=52, look_offset=[0.06, -0.14, 0], fit=0),
-        m("C09", 0.4, "head", dist=2.2, elev=4, azim=48, look_offset=[0.06, -0.14, 0], fit=0),
+        c("C05", 0, "ions", dist=4.4, elev=4, azim=-18, look_offset=[0, 0.3, 0]),
+        c("C05", 0.95, "phone", dist=3.6, elev=3, azim=-8, look_offset=[0, -0.35, 0]),
+        c("C06", 0, "ions", dist=2.7, elev=8, azim=28, look_offset=[0.05, 0, 0]),
+        c("C06", 0.95, "ions", dist=3.7, elev=6, azim=14, look_offset=[0, 0.15, 0]),
+        c("C07", 0, "phone", dist=2.9, elev=2, azim=16, look_offset=[0, -0.12, 0]),
+        c("C07", 0.95, "phone", dist=2.5, elev=2, azim=6, look_offset=[0, -0.1, 0]),
+        c("C08", 0, "cell", dist=5.4, elev=6, azim=22, look_offset=[0, 0.08, 0]),
+        c("C08", 0.95, "phone", dist=3.8, elev=3, azim=2, look_offset=[0, -0.3, 0]),
+        c("C09", 0, "phone", dist=3.0, elev=10, azim=-34, look_offset=[0, -0.16, 0]),
+        c("C09", 0.95, "phone", dist=3.4, elev=7, azim=-22, look_offset=[0, -0.2, 0]),
+        m("C10", 0, "man", dist=4.6, elev=5, azim=-22, look_offset=[0.05, 0.1, 0]),
+        m("C10", 0.95, "chest", dist=3.2, elev=4, azim=-8, look_offset=[0, 0.02, 0]),
+        m("C11", 0, "head", dist=2.1, elev=3, azim=52, look_offset=[0.06, -0.14, 0], fit=0),
+        m("C11", 0.4, "head", dist=2.2, elev=4, azim=48, look_offset=[0.06, -0.14, 0], fit=0),
     ]  # fmt: skip
-    return alive(untitled(film(
+    return alive(untitled(by_content(film(
         "why-your-phone-dies-in-the-cold", "Why a phone with charge left shuts off outside in winter",
         ["Why Does Your Phone Shut Off in the Cold?", "Your Dead Phone Isn't Empty. It's Cold.", "What Cold Does Inside a Phone Battery"],
         "January is when it happens, and warming the phone in a pocket really does bring it back.",
-        [
-            ("hook", "hook", "Why does your phone shut off in the cold?", 0, (), "shut off"),
-            ("setup", "setup", "Below thirty-two degrees, your phone may just switch off.", 0, ("CL1",), "thirty-two"),
-            ("setup", "escalate", "But the charge is still in there.", 0, ("CL2",), "still"),
-            ("escalate", "evidence", "Inside, tiny charged particles swim through a liquid.", 0, ("CL3",), "swim"),
-            ("escalate", "rehook", "And cold makes that liquid thick.", 0, ("CL3",), "thick"),
-            ("payoff", "mechanism", "So they crawl, and the battery can't deliver enough power.", 0, ("CL3", "CL4"), "crawl"),
-            ("payoff", "answer", "When your phone needs a burst, it just shuts off.", 0, ("CL4",), "shuts off"),
-            ("twist", "takeaway", "Warm it in your pocket, and it comes back.", 0, ("CL2",), "pocket"),
-            ("twist", "loop", "It wasn't dead, just cold.", 0, ("CL2",), "cold"),
-        ],
+        vos,
         props, flight,
         {"street": scene("street_snow", "man", 4.2, at=[0, 0, 0]), "chip": scene("circuit", "cell", at=[0, 0, 0])},
-        cut(("C01", "street"), ("C02", "chip"), ("C04", "chip"), ("C06", "chip"), ("C08", "street", WIPE, 1)),
-        [("C01", "DEAD PHONE?"), ("C02", "TOO COLD"), ("C04", "THE SWIM"), ("C05", "THICK LIQUID"), ("C07", "NO POWER"), ("C08", "WARM IT UP")],
+        cut(("C01", "street"), *((f"C{i:02d}", "chip") for i in (2, 4, 5, 6, 7, 8, 9)), ("C10", "street"), ("C11", "street")),
+        [("C01", "DEAD PHONE?"), ("C02", "TOO COLD"), ("C04", "THE SWIM"), ("C06", "THICK LIQUID"), ("C08", "NO POWER"), ("C09", "ON PURPOSE"), ("C10", "WARM IT UP")],
         [
             ("If your iPhone or iPad gets too hot or too cold", "Apple Support", 2026, "https://support.apple.com/en-us/118431", "org"),
             ("iPhone battery and performance", "Apple Support", 2026, "https://support.apple.com/en-us/101575", "org"),
             ("New electrolyte can help EV batteries withstand the cold", "IEEE Spectrum (P. Patel)", 2023, "https://spectrum.ieee.org/electric-vehicle-range", "org"),
+            ("Science 101: Batteries", "Argonne National Laboratory", 2026, "https://www.anl.gov/science-101/batteries", "gov"),
         ],
         [
             ("Apple's lower limit for using an iPhone is 32 degrees Fahrenheit (0 Celsius); below that the device might turn off.", "S1", 32, "°F"),
             ("The loss of battery life in the cold is temporary and returns to normal once the battery warms up.", "S1"),
             ("Freezing temperatures thicken the liquid electrolyte in a lithium-ion battery, so the ions move slower.", "S3"),
             ("In the cold a battery's resistance rises and it might not supply the peak power, which can cause an unexpected shutdown.", "S2"),
+            ("As long as lithium ions move between the two sides of the battery, a steady flow of electrons powers the device.", "S4"),
+            ("When the battery cannot support the phone, the system shuts down on purpose to preserve its electronic components.", "S2"),
         ],
-        ("The battery ran out.", "C07", ["burst"],
-         [("C02", "Why does your phone shut off in the cold", "Below 32 degrees it may switch off"), ("C04", "The charge is still in there", "Charged particles swim through a liquid"), ("C06", "Cold makes the liquid thick", "They crawl, and power drops")],
-         ("C08", "Warm the phone in a pocket and its battery recovers.", "S1")),
+        ("The battery ran out.", "C08", ["deliver"],
+         [("C02", "Why does your phone shut off in the cold", "Below 32 degrees it may switch off"), ("C04", "The charge is still in there", "Charged particles swim through a liquid"), ("C06", "Moving particles give power", "Cold thickens the liquid"), ("C07", "They slow to a crawl", "The phone needs a burst of power")],
+         ("C10", "Warm the phone in a pocket and its battery recovers.", "S1")),
         [
             ("before_disaster", "PHONE SHUTS OFF?", "C01", 0.5, "recognition", "A bundled-up walker staring at a phone in the snow.", {"zoom": 1.0}),
             ("before_disaster", "NOT EMPTY", "C06", 0.6, "surprise", "Particles crawling through a frosted battery."),
@@ -458,44 +519,64 @@ def phone():
          "What's the coldest place your phone ever quit on you?",
          "Your phone isn't dead. It's cold.", ["tech", "phonetips", "winter", "learnontiktok"], "Has yours ever quit?", ["Phone", "Tech", "Winter"]),
         universe="E", series="behind-the-screen", narrative="mystery", lead="snow_phone", angles=("search", "contrast", "curiosity"),
-    ), "C03", "C04", "C05"), foley=[
+    )), "C03", "C04", "C05", "C06"), foley=[
         ("C01", "shut", "power_down", {"gain": 0}),
         ("C01", "cold", "shiver", {"gain": -4}),
         ("C02", "off", "power_down", {"gain": 0}),
         ("C04", "swim", "squeeze", {"gain": -8, "dur": 1.0}),
-        ("C05", "thick", "squeeze", {"gain": -5, "dur": 0.9}),
-        ("C06", "crawl", "squeeze", {"gain": -6, "dur": 1.2}),
-        ("C07", "shuts", "power_down", {"gain": 1}),
-        ("C08", "pocket", "clothes", {"gain": -2}),
-        ("C08", "comes", "breath_out", {"gain": -7}),
-        ("C09", "dead", "power_up", {"gain": 1}),
+        ("C06", "thickens", "squeeze", {"gain": -5, "dur": 0.9}),
+        ("C06", "crawl", "squeeze", {"gain": -6, "dur": 1.0}),
+        ("C07", "burst", "power_up", {"gain": -4}),
+        ("C08", "shuts", "power_down", {"gain": 1}),
+        ("C10", "pocket", "clothes", {"gain": -2}),
+        ("C10", "comes", "breath_out", {"gain": -7}),
+        ("C11", "dead", "power_up", {"gain": 1}),
     ], skin="#E3B090", hair="#5A3420", shirt="#2F6484")  # fmt: skip
 
 
 def golf():
+    vos = [
+        ("hook", "hook", "Why do golf balls have dimples?", 0, (), "dimples"),
+        ("setup", "setup", "Without them, your ball would fly only half as far.", 0, ("CL1",), "half"),
+        ("setup", "escalate", "Golfers found out by accident: their old, beat-up balls flew farther.", 0, ("CL2",), "beat-up"),
+        ("setup", "evidence", "So they started denting the new ones on purpose.", 0, ("CL5",), "on purpose"),
+        ("escalate", "evidence", "On a smooth ball, the air breaks away early.", 0, ("CL3",), "early"),
+        ("escalate", "mechanism", "That leaves a big wake that drags it back.", 0, ("CL3",), "wake"),
+        ("escalate", "rehook", "But dimples stir up the air, so it clings longer.", 0, ("CL3",), "stir"),
+        ("escalate", "evidence", "Each one is only a hundredth of an inch deep.", 0, ("CL7",), "hundredth"),
+        ("payoff", "answer", "Yet the wake shrinks, and the drag drops by half.", 0, ("CL4",), "half"),
+        ("payoff", "rehook", "They do a second job, too: they help lift the ball.", 0, ("CL6",), "lift"),
+        ("twist", "takeaway", "So smooth isn't always faster, sometimes rough wins.", 0, ("CL1",), "rough"),
+        ("twist", "loop", "Those tiny dents carry it twice as far.", 0, ("CL1",), "dents"),
+    ]
+    t = clock(vos)
     tee = {"id": "golfer", "type": "golfer", "in": "tee", "at": [0, 0, 0], "tracks": {
-        "swing": track(("C01", 0, -0.35), ("C01", 1, -0.35 + sec(6)), ("C09", 0, -0.5), ("C09", 1, -0.35)),
-        "waggle": track(("C09", 0, 1), ("C09", 0.8, 1), ("C09", 0.98, 0)),
-    }, "react_body": False, "react": feel(("C01", 0, "focus"), ("C01", "dimples", "surprise"), ("C09", 0, "calm"), ("C09", "dents", "doubt"), ("C09", "twice", "joy", {"act": "look_up"}))}  # fmt: skip
+        "swing": track(("C01", 0, -0.35), ("C01", 1, -0.35 + t("C01")), ("C12", 0, -0.5), ("C12", 1, -0.35)),
+        "waggle": track(("C12", 0, 1), ("C12", 0.8, 1), ("C12", 0.98, 0)),
+    }, "react_body": False, "react": feel(("C01", 0, "focus"), ("C01", "dimples", "surprise"), ("C12", 0, "calm"), ("C12", "dents", "doubt"), ("C12", "twice", "joy", {"act": "look_up"}))}  # fmt: skip
     vet = {"id": "vet", "type": "golfer", "in": "old", "ball": "old", "shirt": "#a85f2b", "at": [0, 0, 0], "tracks": {
-        "swing": track(("C03", 0, -1.1), ("C03", 2.36 / sec(9), 1.26), ("C03", 1, -1.1 + sec(9))), "waggle": track(("C03", 0, 1), ("C03", 0.22, 0)),
+        "swing": track(("C03", 0, -1.1), ("C03", 2.36 / t("C03"), 1.26), ("C03", 1, -1.1 + t("C03")), ("C04", 0, -1), ("C04", 1, -1)), "waggle": track(("C03", 0, 1), ("C03", 0.22, 0)),
     }, "react_body": False, "react": feel(("C03", 0, "focus"), ("C03", "flew", "surprise"), ("C03", "farther", "joy"))}  # fmt: skip
-    shots = {"id": "shots", "type": "golf_flight", "in": ["sky", "sky2"], "at": [0, 0, 0], "tracks": {
-        "a": track(("C02", 0.02, 0), ("C02", 0.94, 5.21), ("C02", 1, 5.21), ("C08", 0, 0), ("C08", 0.95, 5.21)),
-        "b": track(("C02", 0.02, 0), ("C02", 0.5, 2.73), ("C02", 1, 2.73), ("C08", 0, 0), ("C08", 0.5, 2.73)),
+    fresh = [{"id": f"new{i}", "type": "golf_ball", "bare": True, "in": "old", "at": q, "tracks": {"dimple": track(w("C04", a, 0), w("C04", b, 1, "smooth", edge="end")), "turn": track(("C04", 0, 0.4 * i), ("C04", 1, 0.4 * i + 0.5))}} for i, (q, a, b) in enumerate([([0.9, 0, 0.7], "started", "denting"), ([0.97, 0, 0.66], "new", "ones"), ([0.96, 0, 0.75], "on", "purpose")])]
+    shots = {"id": "shots", "type": "golf_flight", "in": ["sky", "sky2", "sky3"], "at": [0, 0, 0], "tracks": {
+        "a": track(("C02", 0.02, 0), ("C02", 0.94, 5.21), ("C02", 1, 5.21), ("C10", 0, 0.15), ("C10", 0.95, 5.21), ("C11", 0, 0), ("C11", 0.95, 5.21)),
+        "b": track(("C02", 0.02, 0), ("C02", 0.5, 2.73), ("C02", 1, 2.73), ("C10", 0, 0.15), ("C10", 0.5, 2.73), ("C11", 0, 0), ("C11", 0.5, 2.73)),
     }}  # fmt: skip
     ball = {"id": "ball", "type": "golf_ball", "in": "air", "at": [0, 0, 0], "tracks": {
-        "dimple": track(("C04", 0, 0), w("C06", "add", 0), w("C06", "dimples", 1, "smooth", edge="end")),
-        "drag": track(w("C05", "leaves", 0), w("C05", "drags", 1, "smooth"), ("C05", 1, 1), ("C06", 0, 0), w("C07", "clings", 0), w("C07", "longer", 1, "smooth", edge="end")),
-        "wind": track(("C04", 0, 1.6)),
+        "dimple": track(("C05", 0, 0), w("C07", "dimples", 0), w("C07", "stir", 1, "smooth", edge="end")),
+        "drag": track(w("C06", "leaves", 0), w("C06", "drags", 1, "smooth"), ("C06", 1, 1), ("C07", 0, 0), w("C09", "Yet", 0), w("C09", "shrinks", 1, "smooth", edge="end")),
+        "turn": track(("C08", 0, 0), ("C08", 1, 0.7), ("C09", 0, 0)), "air": track(("C05", 0, 1), ("C07", 1, 1), ("C08", 0, 0.3), ("C08", 1, 0.3), ("C09", 0, 1)),
+        "wind": track(("C05", 0, 1.6)),
     }}  # fmt: skip
-    g, v, s, b = on("golfer"), on("vet"), on("shots"), on("ball")
+    g, v, s, b, n = on("golfer"), on("vet"), on("shots"), on("ball"), on("new0")
     props = [
-        tee, vet, shots, ball,
+        tee, vet, *fresh, shots, ball,
         chip("half", ("C02", "half"), ("C02", 0.99), "sky", "shots", "smooth", [0, 7.5, 0], "SMOOTH: HALF AS FAR"),
-        chip("early", ("C04", "breaks"), ("C04", 0.99), "air", "ball", "skin", [0, 0.42, 0], "AIR BREAKS AWAY"),
-        chip("wake", ("C05", "big"), ("C05", 0.99), "air", "ball", "wake", [0, 0.62, 0], "BIG WAKE"),
-        chip("drag", ("C07", "drag"), ("C07", 0.99), "air", "ball", "wake", [0, 0.62, 0], "DRAG 50%", [w("C07", "drag", 100, edge="end"), w("C07", "half", 50)]),
+        chip("early", ("C05", "breaks"), ("C05", 0.99), "air", "ball", "skin", [0, 0.42, 0], "AIR BREAKS AWAY"),
+        chip("wake", ("C06", "big"), ("C06", 0.99), "air", "ball", "wake", [0, 0.62, 0], "BIG WAKE"),
+        chip("drag", ("C09", "drag"), ("C09", 0.99), "air", "ball", "wake", [0, 0.62, 0], "DRAG 50%", [w("C09", "drag", 100, edge="end"), w("C09", "half", 50)]),
+        chip("lift", ("C10", "lift"), ("C10", 0.99), "sky3", "shots", "mid", [0, 16, 0], "MORE LIFT"),
+        chip("deep", ("C08", "hundredth"), ("C08", 0.99), "air", "ball", "ball", [0, 0.42, 0], "0.010 INCH"),
     ]  # fmt: skip
     flight = [
         g("C01", 0, "man", dist=5.2, elev=6, azim=16, look_offset=[0.3, 0.1, 0]),
@@ -505,41 +586,37 @@ def golf():
         v("C03", 0, "ball", dist=1.15, elev=9, azim=44, look_offset=[-0.04, 0.05, 0]),
         v("C03", 0.36, "ball", dist=1.0, elev=8, azim=50, look_offset=[-0.04, 0.05, 0]),
         v("C03", 0.95, "head", dist=3.0, elev=2, azim=104, look_offset=[0.05, -0.06, 0], fit=0),
-        b("C04", 0, "ball", dist=5.4, elev=6, azim=66, look_offset=[0, 0, -0.25]),
-        b("C04", 0.95, "ball", dist=5.0, elev=5, azim=78, look_offset=[0, 0, -0.35]),
-        b("C05", 0.4, "ball", dist=5.2, elev=4, azim=90, look_offset=[0, 0, -0.38]),
-        b("C05", 0.95, "ball", dist=5.0, elev=4, azim=98, look_offset=[0, 0, -0.4]),
-        b("C06", 0.3, "ball", dist=2.6, elev=10, azim=48, look_offset=[0, 0.02, 0]),
-        b("C06", 0.95, "ball", dist=2.4, elev=12, azim=40, look_offset=[0, 0.02, 0]),
-        b("C07", 0.35, "ball", dist=5.2, elev=5, azim=84, look_offset=[0, 0, -0.38]),
-        b("C07", 0.95, "ball", dist=5.0, elev=5, azim=92, look_offset=[0, 0, -0.4]),
-        s("C08", 0, "mid", dist=70, elev=20, azim=-26, look_offset=[0, 0, 10]),
-        s("C08", 0.95, "mid", dist=80, elev=16, azim=-14, look_offset=[0, 0, 0]),
-        g("C09", 0, "ball", dist=0.8, elev=7, azim=40, look_offset=[-0.03, -0.05, 0], fit=0),
-        g("C09", 0.42, "ball", dist=0.7, elev=8, azim=34, look_offset=[-0.03, -0.05, 0], fit=0),
+        n("C04", 0, "ball", dist=0.62, elev=18, azim=62, look_offset=[0.045, -0.01, 0], fit=0, subject_r=0.045),
+        n("C04", 0.95, "ball", dist=0.44, elev=22, azim=46, look_offset=[0.045, -0.012, 0], fit=0, subject_r=0.045),
+        b("C05", 0, "ball", dist=5.4, elev=6, azim=66, look_offset=[0, 0, -0.25]),
+        b("C05", 0.95, "ball", dist=5.0, elev=5, azim=78, look_offset=[0, 0, -0.35]),
+        b("C06", 0.4, "ball", dist=5.2, elev=4, azim=90, look_offset=[0, 0, -0.38]),
+        b("C06", 0.95, "ball", dist=5.0, elev=4, azim=98, look_offset=[0, 0, -0.4]),
+        b("C07", 0.3, "ball", dist=3.9, elev=10, azim=48, look_offset=[0, -0.03, 0], fit=0),
+        b("C07", 0.95, "ball", dist=3.7, elev=12, azim=40, look_offset=[0, -0.03, 0], fit=0),
+        b("C08", 0, "ball", dist=3.8, elev=10, azim=36, look_offset=[0, -0.03, 0], fit=0),
+        b("C08", 0.95, "ball", dist=3.6, elev=14, azim=24, look_offset=[0, -0.04, 0], fit=0),
+        b("C09", 0.35, "ball", dist=5.2, elev=5, azim=84, look_offset=[0, 0, -0.38]),
+        b("C09", 0.95, "ball", dist=5.0, elev=5, azim=92, look_offset=[0, 0, -0.4]),
+        s("C10", 0, "mid", dist=120, elev=5, azim=26, look_offset=[0, 6, 20]),
+        s("C10", 0.95, "mid", dist=128, elev=6, azim=30, look_offset=[0, 6, 14]),
+        s("C11", 0, "mid", dist=70, elev=20, azim=-26, look_offset=[0, 0, 10]),
+        s("C11", 0.95, "mid", dist=80, elev=16, azim=-14, look_offset=[0, 0, 0]),
+        g("C12", 0, "ball", dist=0.8, elev=7, azim=40, look_offset=[-0.03, -0.05, 0], fit=0, subject_r=0.05),
+        g("C12", 0.42, "ball", dist=0.7, elev=8, azim=34, look_offset=[-0.03, -0.05, 0], fit=0, subject_r=0.05),
     ]  # fmt: skip
-    return alive(untitled(film(
+    return alive(untitled(by_content(film(
         "why-golf-balls-have-dimples", "How dents help a golf ball fly farther",
         ["Why Do Golf Balls Have Dimples?", "A Smooth Golf Ball Flies Only Half as Far", "Golfers Found This Secret in Old Balls"],
         "An object everyone knows with a secret on its skin, and a result that sounds backwards.",
-        [
-            ("hook", "hook", "Why do golf balls have dimples?", 0, (), "dimples"),
-            ("setup", "setup", "Without them, your ball would fly only half as far.", 0, ("CL1",), "half"),
-            ("setup", "escalate", "Golfers noticed it first: old, beat-up balls flew farther.", 0, ("CL2",), "beat-up"),
-            ("escalate", "evidence", "On a smooth ball, the air breaks away early.", 0, ("CL3",), "early"),
-            ("escalate", "rehook", "But that leaves a big wake that drags it back.", 0, ("CL3",), "wake"),
-            ("payoff", "mechanism", "Now add dimples, and they stir up the air.", 0, ("CL3",), "stir"),
-            ("payoff", "answer", "So it clings longer, and the drag drops by half.", 0, ("CL4",), "half"),
-            ("twist", "takeaway", "Smooth isn't always faster, sometimes rough wins.", 0, ("CL1",), "rough"),
-            ("twist", "loop", "Those tiny dents carry it twice as far.", 0, ("CL1",), "dents"),
-        ],
+        vos,
         props, flight,
         {
-            "tee": scene("golf", "golfer", 4.4, at=[0, 0, 0]), "sky": scene("golf", "shots", 30, at=[0, 0, 0]), "sky2": scene("golf", "shots", 30, at=[0, 0, 0]),
+            "tee": scene("golf", "golfer", 4.4, at=[0, 0, 0]), "sky": scene("golf", "shots", 30, at=[0, 0, 0]), "sky2": scene("golf", "shots", 30, at=[0, 0, 0]), "sky3": scene("golf", "shots", 30, at=[0, 0, 0]),
             "old": scene("golf", "vet", 4.4, at=[0, 0, 0]), "air": scene("tunnel", "ball", at=[0, 0, 0]),
         },
-        cut(("C01", "tee"), ("C02", "sky"), ("C03", "old"), ("C04", "air"), ("C08", "sky2", WIPE, 1), ("C09", "tee")),
-        [("C01", "THE DIMPLES"), ("C02", "HALF AS FAR"), ("C03", "THE CLUE"), ("C04", "SMOOTH BALL"), ("C06", "ADD DIMPLES"), ("C08", "ROUGH WINS")],
+        cut(("C01", "tee"), ("C02", "sky"), ("C03", "old"), ("C04", "old"), ("C05", "air"), ("C06", "air"), ("C07", "air"), ("C08", "air"), ("C09", "air"), ("C10", "sky3"), ("C11", "sky2"), ("C12", "tee")),
+        [("C01", "THE DIMPLES"), ("C02", "HALF AS FAR"), ("C03", "THE CLUE"), ("C05", "SMOOTH BALL"), ("C07", "ADD DIMPLES"), ("C09", "HALF THE DRAG"), ("C10", "SECOND JOB"), ("C11", "ROUGH WINS")],
         [
             ("How do dimples in golf balls affect their flight?", "Scientific American (T. Veilleux & V. Simonds)", 2005, "https://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/", "org"),
             ("Probing question: How do dimples make golf balls travel farther?", "Penn State University (M. Shelton)", 2007, "https://www.psu.edu/news/research/story/probing-question-how-do-dimples-make-golf-balls-travel-farther", "org"),
@@ -549,12 +626,15 @@ def golf():
             ("Early golfers noticed that old, beat-up balls flew farther than new smooth ones.", "S2"),
             ("Dimples create a thin turbulent layer of air that clings to the ball longer and leaves a smaller wake.", "S1"),
             ("A dimpled ball has about half (50 percent of) the drag of a smooth ball.", "S1", 50, "%"),
+            ("After noticing it, golfers began to pit new balls on purpose to improve their games.", "S2"),
+            ("Dimples also help with lift: about half of a golf ball's lift comes from its spin and the other half from the dimples.", "S1"),
+            ("A golf ball's dimples are about 0.010 inch deep on average.", "S1", 0.010, "inch"),
         ],
-        ("Dimples are there for grip or looks.", "C07", ["clings", "drag"],
-         [("C02", "Why do golf balls have dimples", "Without them it flies half as far"), ("C03", "It flies half as far", "Old, beat-up balls flew farther"), ("C04", "Beat-up balls flew farther", "On a smooth ball the air breaks away early"), ("C06", "The wake pulls the ball back", "Dimples stir up the air")],
-         ("C08", "Smooth isn't always faster: a rough skin can cut drag.", "S1")),
+        ("Dimples are there for grip or looks.", "C09", ["shrinks", "drag"],
+         [("C02", "Why do golf balls have dimples", "Without them it flies half as far"), ("C03", "It flies half as far", "Old, beat-up balls flew farther"), ("C04", "Beat-up balls flew farther", "So golfers dented new balls on purpose"), ("C05", "They dented new balls on purpose", "On a smooth ball the air breaks away early"), ("C07", "The wake drags the ball back", "Dimples stir up the air"), ("C09", "Dimples stir up the air", "The wake shrinks and the drag halves"), ("C10", "The drag drops by half", "Dimples also help lift the ball")],
+         ("C11", "Smooth isn't always faster: a rough skin can cut drag.", "S1")),
         [
-            ("before_disaster", "GOLF DIMPLES?", "C06", 0.95, "curiosity", "A giant golf ball covered in dimples in smoke streams.", {"zoom": 1.0}),
+            ("before_disaster", "GOLF DIMPLES?", "C07", 0.95, "curiosity", "A giant golf ball covered in dimples in smoke streams.", {"zoom": 1.0}),
             ("before_disaster", "ROUGH WINS", "C02", 0.95, "surprise", "Two shots, one lands at half the distance."),
             ("big_number", "AS FAR", "C02", 0.8, "surprise", "What a smooth ball loses.", {"number": "HALF"}),
         ],
@@ -565,80 +645,102 @@ def golf():
          "What everyday object should we take apart next?",
          "The dents aren't decoration.", ["golf", "physics", "golftok", "learnontiktok"], "Did you know this one?", ["Golf", "Physics", "Science"]),
         universe="E", series="everyday-physics", narrative="mystery", lead="golf_ball", angles=("search", "number", "curiosity"),
-    ), "C03", "C09"), foley=[
-        ("C01", 1.61 / sec(6), "golf_hit", {"gain": 1}),
+    )), "C03", "C04", "C08", "C12"), foley=[
+        ("C01", 1.61 / t("C01"), "golf_hit", {"gain": 1}),
         ("C02", 0.02, "rush", {"gain": -9, "dur": 1.8}),
-        ("C03", 2.36 / sec(9), "golf_hit", {"gain": 1}),
+        ("C03", 2.36 / t("C03"), "golf_hit", {"gain": 1}),
         ("C03", "farther", "whoosh", {"gain": -7}),
-        ("C04", "breaks", "whoosh", {"gain": -6}),
-        ("C05", "drags", "rush", {"gain": -7, "dur": 1.2}),
-        ("C06", "stir", "whoosh", {"gain": -6}),
-        ("C08", 0, "golf_hit", {"gain": 0}),
-        ("C08", "rough", "cheer", {"gain": -9, "dur": 1.8}),
-        ("C09", "twice", "cheer", {"gain": -7, "dur": 1.6}),
+        ("C04", "denting", "clank", {"gain": -10}),
+        ("C05", "breaks", "whoosh", {"gain": -6}),
+        ("C06", "drags", "rush", {"gain": -7, "dur": 1.2}),
+        ("C07", "stir", "whoosh", {"gain": -6}),
+        ("C10", 0.02, "golf_hit", {"gain": -4}),
+        ("C10", "lift", "whoosh", {"gain": -5, "dur": 0.9}),
+        ("C11", 0, "golf_hit", {"gain": 0}),
+        ("C11", "rough", "cheer", {"gain": -9, "dur": 1.8}),
+        ("C12", "twice", "cheer", {"gain": -7, "dur": 1.6}),
     ], skin="#D79A72", hair="#6B4526", shirt="#D24A3A", shorts="#B59668")  # fmt: skip
 
 
 def mile():
-    v = 2.35
-    man = {"id": "man", "type": "belt_runner", "in": "road", "at": [0, 0, 0], "wind": False, "tracks": {"x": track(("C01", 0, 0), ("C01", 1, v * sec(7)), ("C09", 0, -v * sec(6)), ("C09", 1, 0))}, "react": feel(("C01", 0, "focus"), ("C01", "mile", "strain"), ("C01", "hardest", "tired"), ("C09", 0, "tired"), ("C09", "not", "doubt", {"act": "shake"}), ("C09", "start", "joy"))}
-    slow = {"id": "slow", "type": "belt_runner", "in": "road2", "at": [0, 0, 0], "wind": False, "tracks": {"x": track(("C08", 0, -4.4), ("C08", 0.5, -4.4 + 0.84 * sec(10)), ("C08", 1, -4.4 + 1.92 * sec(10))), "go": track(w("C08", "slow", 0.62), w("C08", "time", 1, "smooth"))}, "react": feel(("C08", 0, "focus"), ("C08", "slow", "relief", {"act": "nod"}), ("C08", "catch", "joy"))}
-    pack = [{"id": f"p{i}", "type": "belt_runner", "in": "race", "at": [x, 0, z], "ph": ph, "shirt": c, "skin": ("#8E5A3E", "#D9A27E", "#5F3B28", "#B9784F", "#E0B08E")[i % 5], "wind": False, "tracks": {"x": track(("C06", 0, -5.0), ("C06", 0.35, -5.0 + (2.6 + dv) * 0.35 * sec(9)), ("C06", 0.7, -5.0 + (2.6 * 0.7 + dv * 0.1) * sec(9)), ("C06", 1, -5.0 + 2.6 * sec(9)))}, "react": feel(("C06", 0, "focus"), ("C06", "fall", "strain" if i else "worry"), ("C06", "behind", "tired" if dv < 0.3 else "worry"), ("C06", "not", "focus"), ("C06", "long", "joy" if i % 2 == 0 else "relief"))} for i, (x, z, ph, c, dv) in enumerate([(0, 0, 0, "#c9b04a", 0), (-1.0, -1.0, 0.5, "#a85f2b", 0.35), (0.7, -1.9, 0.2, "#3f7a5c", -0.3), (-2.0, -1.6, 1.1, "#8a4256", 0.4), (1.7, -1.1, 0.8, "#4c6a86", -0.25)])]
+    vos = [
+        ("hook", "hook", "Why is the first mile the hardest?", 0, (), "hardest"),
+        ("setup", "setup", "Your legs feel heavy, and you can't catch your breath.", 0, ("CL5",), "heavy"),
+        ("setup", "evidence", "For about two minutes, your legs run short on oxygen.", 0, ("CL1",), "two minutes"),
+        ("setup", "escalate", "Your legs start fast, but your lungs start slow.", 0, ("CL2",), "slow"),
+        ("escalate", "mechanism", "So your muscles burn their own stored fuel.", 0, ("CL2",), "stored fuel"),
+        ("escalate", "mechanism", "Meanwhile, your heart speeds up and sends them more blood.", 0, ("CL6",), "heart"),
+        ("escalate", "rehook", "And no, that doesn't mean you're unfit.", 0, ("CL3",), "unfit"),
+        ("payoff", "evidence", "Even trained runners fall behind at the start.", 0, ("CL3",), "trained"),
+        ("payoff", "evidence", "They just catch up as much as sixty percent faster.", 0, ("CL7",), "sixty percent"),
+        ("payoff", "answer", "Once the oxygen catches up, the same pace feels easier.", 0, ("CL2",), "easier"),
+        ("payoff", "evidence", "For many runners, that takes ten to fifteen minutes.", 0, ("CL8",), "ten to fifteen"),
+        ("twist", "takeaway", "So begin with a brisk walk or an easy jog.", 0, ("CL4",), "easy jog"),
+        ("twist", "loop", "It's not you, it's the start.", 0, ("CL2",), "start"),
+    ]
+    t, v = clock(vos), 2.7
+    man = {"id": "man", "type": "belt_runner", "in": "road", "at": [0, 0, 0], "wind": False, "tracks": {"x": track(("C01", 0, 0), ("C02", 1, v * t("C01", "C02")), ("C13", 0, -v * t("C13")), ("C13", 1, 0))},
+        "react": feel(("C01", 0, "focus"), ("C01", "mile", "strain"), ("C01", "hardest", "tired"), ("C02", "heavy", "tired", {"act": "look_down"}), ("C02", "breath", "strain"), ("C13", 0, "tired"), ("C13", "not", "doubt", {"act": "shake"}), ("C13", "start", "joy"))}  # fmt: skip
+    slow = {"id": "slow", "type": "belt_runner", "in": "road2", "at": [0, 0, 0], "wind": False, "tracks": {
+        "x": track(("C11", 0, -4.4), ("C11", 1, -4.4 + 2.4 * t("C11")), ("C12", 0, -4.4), ("C12", 0.55, -4.4 + 0.55 * 1.0 * t("C12")), ("C12", 1, -4.4 + (0.55 * 1.0 + 0.45 * 2.1) * t("C12"))), "go": track(("C11", 0, 1), ("C11", 1, 1), ("C12", 0, 0.62), w("C12", "or", 0.62), w("C12", "easy", 1, "smooth"))},
+        "react": feel(("C11", 0, "strain"), ("C11", "ten", "relief"), ("C11", "minutes", "joy", {"act": "nod"}), ("C12", 0, "calm"), ("C12", "walk", "relief", {"act": "nod"}), ("C12", "jog", "joy"))}  # fmt: skip
+    pack = [{"id": f"p{i}", "type": "belt_runner", "in": "race", "at": [x, 0, z], "ph": ph, "shirt": c, "skin": ("#8E5A3E", "#D9A27E", "#5F3B28", "#B9784F", "#E0B08E")[i % 5], "wind": False, "tracks": {"x": track(("C08", 0, -7.0), ("C08", 1, -7.0 + (v + dv * 0.5) * t("C08")), ("C09", 0, -7.0 + (v + dv * 0.5) * t("C08")), ("C09", 0.7, -7.0 + (v + dv * 0.1) * t("C08") + v * 0.7 * t("C09")), ("C09", 1, -7.0 + v * t("C08", "C09")))}, "react": feel(("C08", 0, "focus"), ("C08", "fall", "strain" if i else "worry"), ("C08", "behind", "tired" if dv < 0.3 else "worry"), ("C09", "catch", "focus"), ("C09", "sixty", "joy" if i % 2 == 0 else "relief"))} for i, (x, z, ph, c, dv) in enumerate([(0, 0, 0, "#c9b04a", 0), (-1.0, -1.0, 0.5, "#a85f2b", 0.35), (0.7, -1.9, 0.2, "#3f7a5c", -0.3), (-2.0, -1.6, 1.1, "#8a4256", 0.4), (1.7, -1.1, 0.8, "#4c6a86", -0.25)])]
     body = {"id": "body", "type": "belt_runner", "belt": True, "ghost": True, "in": "lab", "at": [0, 0, 0], "wind": False, "tracks": {
-        "x": track(("C02", 0, 0), ("C05", 1, 2.2 * (sec(10) + sec(9) + sec(8) + sec(7))), ("C07", 0, 40), ("C07", 1, 40 + 2.2 * sec(10))),
-        "o2": track(("C02", 0, 0.3), w("C02", "short", 0.3), w("C02", "oxygen", 0.05, "smooth", edge="end"), w("C03", "lungs", 0.05), w("C03", "slow", 0.14), ("C05", 1, 0.42), w("C07", "oxygen", 0.45), w("C07", "up", 1, "smooth", edge="end")),
-        "fuel": track(w("C04", "burn", 1), w("C04", "fuel", 0.35, edge="end"), ("C05", 1, 0.25), ("C07", 0, 0.2)),
+        "x": track(("C03", 0, 0), ("C07", 1, 2.4 * t("C03", "C04", "C05", "C06", "C07")), ("C10", 0, 60), ("C10", 1, 60 + 2.4 * t("C10"))),
+        "o2": track(("C03", 0, 0.3), w("C03", "short", 0.3), w("C03", "oxygen", 0.05, "smooth", edge="end"), w("C04", "lungs", 0.05), w("C04", "slow", 0.12), w("C06", "speeds", 0.12), w("C06", "more", 0.4), ("C07", 1, 0.45), w("C10", "oxygen", 0.45), w("C10", "up", 1, "smooth", edge="end")),
+        "fuel": track(w("C05", "burn", 1), w("C05", "fuel", 0.35, edge="end"), ("C07", 1, 0.25), ("C10", 0, 0.2)),
     }}  # fmt: skip
     m, q, k, p = on("man"), on("slow"), on("body"), on("p0")
     props = [
         man, slow, *pack, body,
-        chip("two", ("C02", 0.04), ("C02", 0.99), "lab", "body", "head", [0, 0.36, 0], "2:00", [("C02", 0.04, 0), w("C02", "minutes", 120, edge="end")]),
-        chip("slowair", ("C03", "slow"), ("C03", 0.99), "lab", "body", "head", [0, 0.42, 0], "LUNGS LAG"),
-        chip("fuel", ("C04", "stored"), ("C04", 0.99), "lab", "body", "legs", [0.42, 0.3, 0.2], "STORED FUEL"),
-        chip("o2", ("C07", "catches"), ("C07", 0.99), "lab", "body", "head", [0, 0.36, 0], "OXYGEN CATCHES UP"),
+        chip("two", ("C03", 0.04), ("C03", 0.99), "lab", "body", "head", [0, 0.36, 0], "2:00", [("C03", 0.04, 0), w("C03", "minutes", 120, edge="end")]),
+        chip("slowair", ("C04", "slow"), ("C04", 0.99), "lab", "body", "head", [0, 0.42, 0], "LUNGS LAG"),
+        chip("fuel", ("C05", "stored"), ("C05", 0.99), "lab", "body", "legs", [0.42, 0.3, 0.2], "STORED FUEL"),
+        chip("rate", ("C06", "heart"), ("C06", 0.99), "lab", "body", "head", [0, 0.42, 0], "HEART SPEEDS UP"),
+        chip("fit", ("C07", "doesn't"), ("C07", 0.99), "lab", "body", "head", [0, 0.42, 0], "NOT UNFIT"),
+        chip("fast", ("C09", "sixty"), ("C09", 0.99), "race", "p0", "head", [0, 0.4, 0], "60% FASTER", [w("C09", "catch", 0), w("C09", "sixty", 60, edge="end")]),
+        chip("o2", ("C10", "catches"), ("C10", 0.99), "lab", "body", "head", [0, 0.36, 0], "OXYGEN CATCHES UP"),
+        chip("settle", ("C11", "takes"), ("C11", 0.99), "road2", "slow", "head", [0, 0.36, 0], "15:00", [w("C11", "takes", 120), w("C11", "fifteen", 900, edge="end")]),
     ]  # fmt: skip
     flight = [
         m("C01", 0, "man", dist=5.6, elev=5, azim=40, look_offset=[0.1, 0.08, 0]),
-        m("C01", 0.95, "head", dist=2.7, elev=2, azim=48, look_offset=[0.08, -0.16, 0], fit=0),
-        k("C02", 0, "man", dist=5.4, elev=6, azim=-34, look_offset=[0, 0.05, 0]),
-        k("C02", 0.95, "man", dist=4.6, elev=5, azim=-46, look_offset=[0, 0.05, 0]),
-        k("C03", 0.3, "chest", dist=2.9, elev=6, azim=-56, look_offset=[0, 0.02, 0]),
-        k("C03", 0.87, "chest", dist=2.6, elev=5, azim=-48, look_offset=[0, 0.02, 0]),
-        k("C04", 0.14, "legs", dist=2.9, elev=5, azim=38, look_offset=[0, 0.05, 0]),
-        k("C04", 0.95, "legs", dist=2.6, elev=5, azim=52, look_offset=[0, 0.05, 0]),
-        k("C05", 0.35, "man", dist=4.6, elev=4, azim=66, look_offset=[0, 0.1, 0]),
-        k("C05", 0.95, "man", dist=4.3, elev=4, azim=76, look_offset=[0, 0.1, 0]),
-        p("C06", 0, "man", dist=6.8, elev=7, azim=44, look_offset=[0.1, 0.1, 0]),
-        p("C06", 0.95, "man", dist=5.8, elev=5, azim=30, look_offset=[0.1, 0.1, 0]),
-        k("C07", 0, "man", dist=5.2, elev=6, azim=44, look_offset=[0, 0.05, 0]),
-        k("C07", 0.95, "man", dist=4.4, elev=5, azim=30, look_offset=[0, 0.05, 0]),
-        q("C08", 0, "head", dist=2.4, elev=2, azim=56, look_offset=[0.08, -0.1, 0], fit=0),
-        q("C08", 0.3, "head", dist=2.5, elev=2, azim=50, look_offset=[0.08, -0.1, 0], fit=0),
-        q("C08", 0.95, "man", dist=5.2, elev=6, azim=30, look_offset=[0.1, 0.1, 0]),
-        m("C09", 0, "man", dist=6.6, elev=7, azim=58, look_offset=[0.1, 0.08, 0]),
+        m("C01", 0.95, "man", dist=4.6, elev=4, azim=48, look_offset=[0.08, 0.08, 0]),
+        m("C02", 0.35, "legs", dist=3.6, elev=5, azim=56, look_offset=[0.05, 0.05, 0]),
+        m("C02", 0.95, "head", dist=2.5, elev=2, azim=50, look_offset=[0.08, -0.14, 0], fit=0),
+        k("C03", 0, "man", dist=5.4, elev=6, azim=-34, look_offset=[0, 0.05, 0]),
+        k("C03", 0.95, "man", dist=4.6, elev=5, azim=-46, look_offset=[0, 0.05, 0]),
+        k("C04", 0.3, "chest", dist=2.9, elev=6, azim=-56, look_offset=[0, 0.02, 0]),
+        k("C04", 0.99, "chest", dist=2.6, elev=5, azim=-48, look_offset=[0, 0.02, 0]),
+        k("C05", 0.42, "legs", dist=2.9, elev=5, azim=38, look_offset=[0, 0.05, 0]),
+        k("C05", 0.95, "legs", dist=2.6, elev=5, azim=52, look_offset=[0, 0.05, 0]),
+        k("C06", 0.3, "chest", dist=3.1, elev=4, azim=-44, look_offset=[0, 0.12, 0], fit=0),
+        k("C06", 0.95, "chest", dist=2.7, elev=4, azim=-34, look_offset=[0, 0.1, 0], fit=0),
+        k("C07", 0.35, "man", dist=4.6, elev=4, azim=66, look_offset=[0, 0.1, 0]),
+        k("C07", 0.95, "man", dist=4.3, elev=4, azim=76, look_offset=[0, 0.1, 0]),
+        p("C08", 0, "man", dist=6.8, elev=7, azim=44, look_offset=[0.1, 0.1, 0]),
+        p("C08", 0.95, "man", dist=5.8, elev=5, azim=30, look_offset=[0.1, 0.1, 0]),
+        p("C09", 0, "man", dist=5.4, elev=4, azim=24, look_offset=[0.1, 0.12, 0]),
+        p("C09", 0.95, "man", dist=4.9, elev=5, azim=34, look_offset=[0.1, 0.1, 0]),
+        k("C10", 0, "man", dist=5.2, elev=6, azim=44, look_offset=[0, 0.05, 0]),
+        k("C10", 0.95, "man", dist=4.4, elev=5, azim=30, look_offset=[0, 0.05, 0]),
+        q("C11", 0, "head", dist=2.4, elev=2, azim=56, look_offset=[0.08, -0.1, 0], fit=0),
+        q("C11", 0.95, "man", dist=4.6, elev=4, azim=44, look_offset=[0.1, 0.12, 0]),
+        q("C12", 0, "man", dist=5.0, elev=5, azim=22, look_offset=[0.1, 0.1, 0]),
+        q("C12", 0.95, "man", dist=5.4, elev=6, azim=34, look_offset=[0.1, 0.1, 0]),
+        m("C13", 0, "man", dist=6.6, elev=7, azim=58, look_offset=[0.1, 0.08, 0]),
     ]  # fmt: skip
-    return alive(film(
+    return alive(by_content(film(
         "why-the-first-mile-is-the-hardest", "Why the start of a run feels so heavy",
         ["Why Is the First Mile the Hardest?", "Why the Start of Every Run Feels Awful", "Your Legs Start Before Your Lungs Do"],
         "Every runner has asked it, and the answer tells you to start slower.",
-        [
-            ("hook", "hook", "Why is the first mile the hardest?", 0, (), "hardest"),
-            ("setup", "setup", "For about two minutes, your legs run short on oxygen.", 0, ("CL1",), "two minutes"),
-            ("setup", "escalate", "Your legs start fast, but your lungs start slow.", 0, ("CL2",), "slow"),
-            ("escalate", "evidence", "So your muscles burn their own stored fuel.", 0, ("CL2",), "stored fuel"),
-            ("escalate", "rehook", "But that's not a sign you're unfit.", 0, ("CL3",), "unfit"),
-            ("payoff", "mechanism", "Even trained runners fall behind, just not for long.", 0, ("CL3",), "trained"),
-            ("payoff", "answer", "Once the oxygen catches up, the same pace feels easier.", 0, ("CL2",), "easier"),
-            ("twist", "takeaway", "So start slow, and give it time to catch up.", 0, ("CL4",), "slow"),
-            ("twist", "loop", "It's not you, it's the start.", 0, ("CL2",), "start"),
-        ],
+        vos,
         props, flight,
         {
             "road": scene("park", "man", 4.6, scale=1, at=[0, 0, 0], **MORNING), "road2": scene("park", "slow", 4.6, scale=1, at=[0, 0, 0], **MORNING),
-            "lab": scene("sportlab", "body", at=[0, 0, 0]), "race": scene("stadium", "p0", 6.5, scale=1, at=[-6, 0, -17.4]),
+            "lab": scene("sportlab", "body", at=[0, 0, 0]), "race": scene("stadium", "p0", 6.5, scale=1, at=[-6, 0, -17.4], joggers=0),
         },
-        cut(("C01", "road"), ("C02", "lab"), ("C06", "race"), ("C07", "lab"), ("C08", "road2", WIPE, -1), ("C09", "road")),
-        [("C01", "MILE ONE"), ("C02", "OXYGEN LAG"), ("C04", "BACKUP FUEL"), ("C05", "NOT JUST YOU"), ("C07", "CATCHING UP"), ("C08", "START SLOW")],
+        cut(("C01", "road"), ("C03", "lab"), ("C08", "race"), ("C09", "race"), ("C10", "lab"), ("C11", "road2"), ("C12", "road2"), ("C13", "road")),
+        [("C01", "MILE ONE"), ("C03", "OXYGEN LAG"), ("C05", "BACKUP FUEL"), ("C06", "HEART RATE UP"), ("C07", "NOT JUST YOU"), ("C10", "CATCHING UP"), ("C11", "HOW LONG?"), ("C12", "START SLOW")],
         [
             ("Why the start of your run feels so difficult", "The Conversation (R. Taylor, Coventry University)", 2026, "https://theconversation.com/why-the-start-of-your-run-feels-so-difficult-291307", "org"),
             ("Oxygen uptake kinetics: implications for endurance running success", "R. L. Hughson & A. Faisal, Journal of Applied Sports Science 1(1)", 2011, "https://journals.ekb.eg/article_84893.html", "journal"),
@@ -648,14 +750,18 @@ def mile():
             ("At the start of a run the oxygen system lags behind, so muscles rely on energy already stored inside them.", "S1"),
             ("Trained athletes still start with a lag, but their oxygen uptake rises faster.", "S1"),
             ("A gradual warm-up or a slightly slower start gives the oxygen system time to catch up.", "S1"),
+            ("At the start of a run the legs can feel heavy and breathing disproportionately difficult.", "S1"),
+            ("As you start running, heart rate rises and blood flow is redirected towards the working muscles.", "S1"),
+            ("Trained endurance athletes raise their oxygen uptake about 40 to 60 percent more rapidly than amateurs.", "S1", 60, "%"),
+            ("Many runners notice that things settle around 10 to 15 minutes into a run.", "S1", 15, "minutes"),
         ],
-        ("You're just out of shape.", "C07", ["easier"],
-         [("C02", "Why is the first mile the hardest", "Your legs run short on oxygen"), ("C04", "Your lungs start slow", "Your muscles burn stored fuel"), ("C06", "It's not a sign you're unfit", "Trained runners fall behind too")],
-         ("C08", "Start a little slower so your oxygen supply can catch up.", "S1")),
+        ("You're just out of shape.", "C10", ["easier"],
+         [("C03", "Why is the first mile the hardest", "Your legs run short on oxygen"), ("C05", "Your lungs start slow", "Your muscles burn stored fuel"), ("C06", "Your muscles burn stored fuel", "Your heart sends more blood"), ("C08", "It doesn't mean you're unfit", "Trained runners fall behind too"), ("C10", "Trained runners catch up faster", "Once the oxygen catches up, it feels easier"), ("C11", "The same pace feels easier", "It takes ten to fifteen minutes")],
+         ("C12", "Start a little slower so your oxygen supply can catch up.", "S1")),
         [
-            ("before_disaster", "FIRST MILE?", "C08", 0.36, "recognition", "A morning runner at the very start.", {"zoom": 1.0}),
-            ("before_disaster", "NOT JUST YOU", "C06", 0.6, "surprise", "A trained pack going through the same lag."),
-            ("big_number", "MINUTES", "C02", 0.7, "curiosity", "How long the oxygen lag lasts.", {"number": "2"}),
+            ("before_disaster", "FIRST MILE?", "C01", 0.5, "recognition", "A morning runner at the very start.", {"zoom": 1.0}),
+            ("before_disaster", "NOT JUST YOU", "C08", 0.6, "surprise", "A trained pack going through the same lag."),
+            ("big_number", "MINUTES", "C03", 0.7, "curiosity", "How long the oxygen lag lasts.", {"number": "2"}),
         ],
         ("first mile the hardest",
          "Why is the first mile the hardest? Your legs go to full speed right away, but your heart and lungs need a couple of minutes to deliver enough oxygen. Until then your muscles burn fuel stored inside them. Trained runners go through it too, they just catch up faster. Start a little slower and the same pace soon feels easier.",
@@ -664,41 +770,63 @@ def mile():
          "How long until your run starts to feel good: one mile, two, or never?",
          "Your legs start before your lungs do.", ["running", "runtok", "firstmile", "learnontiktok"], "One mile, two, or never?", ["Running", "Runners", "Science"]),
         universe="A", series="inside-your-run", narrative="mystery", lead="belt_runner", angles=("search", "story", "curiosity"),
-    ), sounds={"lab": "body"}, foley=[
+    )), sounds={"lab": "body"}, foley=[
         ("C01", "hardest", "breath_out", {"gain": -2, "dur": 0.8}),
-        ("C02", "two", "heart", {"gain": -1}),
-        ("C02", "legs", "heart", {"gain": 0}),
-        ("C02", "oxygen", "heart", {"gain": 1}),
-        ("C03", "lungs", "breath_in", {"gain": -2, "dur": 0.9}),
-        ("C04", "burn", "squeeze", {"gain": -6}),
-        ("C06", "trained", "cheer", {"gain": -5, "dur": 2.0}),
-        ("C07", "catches", "breath_in", {"gain": -2, "dur": 0.8}),
-        ("C07", "easier", "breath_out", {"gain": -2, "dur": 0.9}),
-        ("C09", "start", "breath_out", {"gain": -5}),
+        ("C03", "two", "heart", {"gain": -1}),
+        ("C03", "legs", "heart", {"gain": 0}),
+        ("C03", "oxygen", "heart", {"gain": 1}),
+        ("C04", "lungs", "breath_in", {"gain": -2, "dur": 0.9}),
+        ("C05", "burn", "squeeze", {"gain": -6}),
+        ("C02", "breath", "breath_in", {"gain": -1, "dur": 0.8}),
+        ("C06", "heart", "heart", {"gain": 0}),
+        ("C06", "speeds", "heart", {"gain": 1}),
+        ("C06", "sends", "heart", {"gain": 1}),
+        ("C06", "blood", "heart", {"gain": 2}),
+        ("C08", "trained", "cheer", {"gain": -5, "dur": 2.0}),
+        ("C10", "catches", "breath_in", {"gain": -2, "dur": 0.8}),
+        ("C10", "easier", "breath_out", {"gain": -2, "dur": 0.9}),
+        ("C13", "start", "breath_out", {"gain": -5}),
     ], skin="#8E5A3E", hair="#14100E", shirt="#2F6FD0")  # fmt: skip
 
 
 def treadmill():
-    v = 2.35
+    vos = [
+        ("hook", "hook", "Why is running on a treadmill easier?", 0, (), "easier"),
+        ("setup", "setup", "At a fast pace, a flat road costs as much as a one percent climb.", 0, ("CL1",), "one percent"),
+        ("setup", "escalate", "Most people blame the belt, but it doesn't pull your legs.", 0, ("CL3",), "belt"),
+        ("escalate", "rehook", "What's missing is something you can't see.", 0, ("CL2",), "can't see"),
+        ("escalate", "evidence", "On the road, you shove air aside with every stride.", 0, ("CL2",), "air"),
+        ("escalate", "evidence", "And the faster you run, the harder it pushes back.", 0, ("CL4",), "harder"),
+        ("payoff", "mechanism", "But in the gym, the air around you stands still.", 0, ("CL2",), "still"),
+        ("payoff", "answer", "So that extra work just disappears.", 0, ("CL2",), "disappears"),
+        ("payoff", "rehook", "There's a catch, though: no wind means less cooling, too.", 0, ("CL5",), "less cooling"),
+        ("twist", "takeaway", "Tilt it one percent, and a fast run matches the road.", 0, ("CL1",), "tilt"),
+        ("twist", "loop", "Same legs, same pace, no wind.", 0, ("CL2",), "no wind"),
+    ]
+    t, v = clock(vos), 2.7
+    x4 = -6.0 + v * t("C04", "C05")
     mill = {"id": "mill", "type": "belt_runner", "belt": True, "in": ["gym", "gym2"], "at": [0, 0, 0], "tracks": {
-        "x": track(("C01", 0, 0), ("C01", 1, v * sec(7)), ("C03", 0, 20), ("C03", 1, 20 + v * sec(9)), ("C06", 0, 40), ("C08", 1, 40 + v * (sec(9) + sec(6) + sec(11))), ("C09", 0, -v * sec(6)), ("C09", 1, 0)),
-        "air": track(w("C06", "gym", 0), w("C06", "around", 1), w("C07", "work", 1), w("C07", "disappears", 0, edge="end")),
-        "tilt": track(w("C08", "it", 0), w("C08", "fast", 1, "smooth"), ("C08", 1, 1), ("C09", 0, 0)),
-        "level": track(("C08", 0.04, 0), ("C08", 0.14, 1), ("C08", 1, 1), ("C09", 0, 0)),
-    }, "react": feel(("C01", 0, "focus"), ("C01", "treadmill", "doubt", {"act": "glance_r"}), ("C01", "easier", "joy"), ("C03", "not", "doubt", {"act": "shake"}), ("C03", "belt", "worry", {"act": "look_down"}), ("C06", 0, "focus"), ("C06", "air", "doubt", {"act": "look_up"}), ("C06", "still", "relief"),
-        ("C07", 0, "strain"), ("C07", "just", "surprise"), ("C07", "disappears", "joy"), ("C08", 0, "focus"), ("C09", 0, "focus"), ("C09", "no", "relief"), ("C09", "wind", "joy"))}  # fmt: skip
+        "x": track(("C01", 0, 0), ("C01", 1, v * t("C01")), ("C03", 0, 20), ("C03", 1, 20 + v * t("C03")), ("C07", 0, 40), ("C10", 1, 40 + v * t("C07", "C08", "C09", "C10")), ("C11", 0, -v * t("C11")), ("C11", 1, 0)),
+        "air": track(w("C07", "gym", 0), w("C07", "around", 1), w("C08", "work", 1), w("C08", "disappears", 0, edge="end")),
+        "sweat": track(("C08", 1, 0), ("C09", 0, 0.15), w("C09", "wind", 0.3), w("C09", "cooling", 1), ("C09", 1, 1), ("C10", 0, 0)),
+        "tilt": track(w("C10", "it", 0), w("C10", "fast", 1, "smooth"), ("C10", 1, 1), ("C11", 0, 0)),
+        "level": track(("C10", 0.04, 0), ("C10", 0.14, 1), ("C10", 1, 1), ("C11", 0, 0)),
+    }, "react": feel(("C01", 0, "focus"), ("C01", "treadmill", "doubt", {"act": "glance_r"}), ("C01", "easier", "joy"), ("C03", "belt", "worry", {"act": "look_down"}), ("C03", "doesn't", "doubt", {"act": "shake"}), ("C07", 0, "focus"), ("C07", "air", "doubt", {"act": "look_up"}), ("C07", "still", "relief"),
+        ("C08", 0, "strain"), ("C08", "just", "surprise"), ("C08", "disappears", "joy"), ("C09", 0, "doubt"), ("C09", "wind", "worry"), ("C09", "less", "tired"), ("C10", 0, "focus"), ("C11", 0, "focus"), ("C11", "no", "relief"), ("C11", "wind", "joy"))}  # fmt: skip
     road = {"id": "road", "type": "belt_runner", "in": "road", "at": [0, 0, 0], "tracks": {
-        "x": track(("C02", 0, -5.0), ("C02", 1, -5.0 + v * sec(12)), ("C04", 0, -6.0), ("C05", 1, -6.0 + v * (sec(8) + sec(10)))),
-        "air": track(w("C04", "can't", 0), w("C04", "see", 0.3), w("C05", "shove", 0.3), w("C05", "aside", 1)),
-    }, "react": feel(("C02", 0, "focus"), ("C02", "costs", "strain"), ("C02", "climb", "tired"), ("C04", 0, "focus"), ("C04", "missing", "doubt", {"act": "glance_l"}), ("C04", "can't", "worry", {"act": "glance_r"}), ("C05", 0, "focus"), ("C05", "shove", "strain"), ("C05", "stride", "tired"))}  # fmt: skip
+        "x": track(("C02", 0, -5.0), ("C02", 1, -5.0 + v * t("C02")), ("C04", 0, -6.0), ("C05", 1, x4), ("C06", 0, -6.0), ("C06", 0.3, -6.0 + 0.3 * v * t("C06")), ("C06", 0.65, -6.0 + (0.3 * v + 0.35 * 1.2 * v) * t("C06")), ("C06", 1, -6.0 + (0.3 * v + 0.35 * 1.2 * v + 0.35 * 1.45 * v) * t("C06"))),
+        "air": track(w("C04", "can't", 0), w("C04", "see", 0.3), w("C05", "shove", 0.3), w("C05", "aside", 0.8), ("C06", 0, 0.6), w("C06", "faster", 0.6), w("C06", "pushes", 1)),
+    }, "react": feel(("C02", 0, "focus"), ("C02", "costs", "strain"), ("C02", "climb", "tired"), ("C04", 0, "focus"), ("C04", "missing", "doubt", {"act": "glance_l"}), ("C04", "can't", "worry", {"act": "glance_r"}), ("C05", 0, "focus"), ("C05", "shove", "strain"), ("C05", "stride", "tired"), ("C06", 0, "focus"), ("C06", "faster", "focus"), ("C06", "harder", "strain"), ("C06", "back", "tired"))}  # fmt: skip
     g, r = on("mill"), on("road")
     props = [
         mill, road,
         chip("one", ("C02", "one"), ("C02", 0.99), "road", "road", "head", [0, 0.36, 0], "LIKE A 1% CLIMB"),
-        chip("belt", ("C03", "not"), ("C03", 0.99), "gym", "mill", "legs", [0, 0.02, -0.5], "NOT THE BELT", size=0.036),
+        chip("belt", ("C03", "doesn't"), ("C03", 0.99), "gym", "mill", "legs", [0, 0.02, -0.5], "NOT THE BELT", size=0.036),
         chip("air", ("C05", "shove"), ("C05", 0.99), "road", "road", "head", [0, 0.36, 0], "PUSHING AIR"),
-        chip("still", ("C06", "still"), ("C06", 0.99), "gym", "mill", "head", [0, 0.36, 0], "STILL AIR"),
-        chip("tilt", ("C08", "it"), ("C08", 0.99), "gym2", "mill", "deck", [0, 0.3, -0.16], "TILT 1.0%", [w("C08", "it", 0), w("C08", "fast", 1, "smooth")]),
+        chip("still", ("C07", "still"), ("C07", 0.99), "gym", "mill", "head", [0, 0.36, 0], "STILL AIR"),
+        chip("push", ("C06", "harder"), ("C06", 0.99), "road", "road", "head", [0, 0.36, 0], "MORE DRAG"),
+        chip("hot", ("C09", "less"), ("C09", 0.99), "gym", "mill", "head", [0, 0.36, 0], "LESS COOLING"),
+        chip("tilt", ("C10", "it"), ("C10", 0.99), "gym2", "mill", "deck", [0, 0.3, -0.16], "TILT 1.0%", [w("C10", "it", 0), w("C10", "fast", 1, "smooth")]),
     ]  # fmt: skip
     flight = [
         g("C01", 0, "man", dist=5.4, elev=5, azim=34, look_offset=[0, 0.08, 0]),
@@ -711,48 +839,47 @@ def treadmill():
         r("C04", 0.95, "head", dist=2.3, elev=2, azim=46, look_offset=[0.08, -0.08, 0], fit=0),
         r("C05", 0.3, "man", dist=5.0, elev=6, azim=4, look_offset=[0.05, 0.1, 0]),
         r("C05", 0.95, "man", dist=4.8, elev=6, azim=16, look_offset=[0.05, 0.1, 0]),
-        g("C06", 0, "man", dist=5.0, elev=5, azim=-50, look_offset=[0, 0.08, 0]),
-        g("C06", 0.95, "man", dist=4.6, elev=5, azim=-38, look_offset=[0, 0.08, 0]),
-        g("C07", 0.4, "man", dist=4.2, elev=4, azim=-16, look_offset=[0, 0.14, 0]),
-        g("C07", 0.95, "head", dist=2.4, elev=2, azim=-22, look_offset=[0, -0.08, 0], fit=0),
-        g("C08", 0, "deck", dist=2.2, elev=5, azim=70, look_offset=[-0.1, 0.12, 0.0], fit=0),
-        g("C08", 0.36, "deck", dist=1.9, elev=4, azim=74, look_offset=[-0.1, 0.12, 0.0], fit=0),
-        g("C08", 0.95, "man", dist=5.0, elev=5, azim=56, look_offset=[0, 0.08, 0]),
-        g("C09", 0, "man", dist=6.2, elev=7, azim=18, look_offset=[0, 0.08, 0]),
+        r("C06", 0, "man", dist=5.6, elev=5, azim=60, look_offset=[0.1, 0.1, 0]),
+        r("C06", 0.95, "man", dist=4.6, elev=4, azim=70, look_offset=[0.1, 0.12, 0]),
+        g("C07", 0, "man", dist=5.0, elev=5, azim=-50, look_offset=[0, 0.08, 0]),
+        g("C07", 0.95, "man", dist=4.6, elev=5, azim=-38, look_offset=[0, 0.08, 0]),
+        g("C08", 0.4, "man", dist=4.2, elev=4, azim=-16, look_offset=[0, 0.14, 0]),
+        g("C08", 0.95, "head", dist=2.4, elev=2, azim=-22, look_offset=[0, -0.08, 0], fit=0),
+        g("C09", 0, "head", dist=2.5, elev=2, azim=24, look_offset=[0, -0.06, 0], fit=0),
+        g("C09", 0.95, "head", dist=2.2, elev=2, azim=16, look_offset=[0, -0.04, 0], fit=0),
+        g("C10", 0, "deck", dist=2.2, elev=5, azim=70, look_offset=[-0.1, 0.12, 0.0], fit=0),
+        g("C10", 0.36, "deck", dist=1.9, elev=4, azim=74, look_offset=[-0.1, 0.12, 0.0], fit=0),
+        g("C10", 0.95, "man", dist=5.0, elev=5, azim=56, look_offset=[0, 0.08, 0]),
+        g("C11", 0, "man", dist=6.2, elev=7, azim=18, look_offset=[0, 0.08, 0]),
     ]  # fmt: skip
-    return alive(untitled(film(
+    return alive(untitled(by_content(film(
         "why-running-on-a-treadmill-is-easier", "Why the same pace costs less on a treadmill",
         ["Why Is Running on a Treadmill Easier?", "It's Not the Belt That Makes It Easier", "What the Treadmill Takes Away"],
         "Everyone who runs in winter wonders about it, and most people blame the belt.",
-        [
-            ("hook", "hook", "Why is running on a treadmill easier?", 0, (), "easier"),
-            ("setup", "setup", "At a fast pace, a flat road costs as much as a one percent climb.", 0, ("CL1",), "one percent"),
-            ("setup", "escalate", "And it's not because the belt pulls your legs.", 0, ("CL2",), "belt"),
-            ("escalate", "evidence", "The missing piece is something you can't see.", 0, ("CL2",), "can't see"),
-            ("escalate", "rehook", "On the road, you shove air aside with every stride.", 0, ("CL2",), "air"),
-            ("payoff", "mechanism", "But in the gym, the air around you stands still.", 0, ("CL2",), "still"),
-            ("payoff", "answer", "So that extra work just disappears.", 0, ("CL2",), "disappears"),
-            ("twist", "takeaway", "Tilt it one percent, and a fast run matches the road.", 0, ("CL1",), "tilt"),
-            ("twist", "loop", "Same legs, same pace, no wind.", 0, ("CL2",), "no wind"),
-        ],
+        vos,
         props, flight,
         {"gym": scene("gym", "mill", 3.6), "gym2": scene("gym", "mill", 3.6), "road": scene("riverside", "road", 4.6, at=[0, 0, 0])},
-        cut(("C01", "gym"), ("C02", "road"), ("C03", "gym"), ("C04", "road"), ("C06", "gym"), ("C08", "gym2"), ("C09", "gym")),
-        [("C01", "THE TREADMILL"), ("C02", "THE ROAD"), ("C03", "NOT THE BELT"), ("C04", "THE AIR"), ("C06", "IN THE GYM"), ("C08", "TILT IT")],
+        cut(("C01", "gym"), ("C02", "road"), ("C03", "gym"), ("C04", "road"), ("C06", "road"), ("C07", "gym"), ("C09", "gym"), ("C10", "gym2"), ("C11", "gym")),
+        [("C01", "THE TREADMILL"), ("C02", "THE ROAD"), ("C03", "NOT THE BELT"), ("C04", "THE AIR"), ("C07", "IN THE GYM"), ("C09", "THE CATCH"), ("C10", "TILT IT")],
         [
             ("A 1% treadmill grade most accurately reflects the energetic cost of outdoor running", "Journal of Sports Sciences 14:321 (A. M. Jones & J. H. Doust)", 1996, "https://pubmed.ncbi.nlm.nih.gov/8887211/", "journal"),
+            ("Is Motorized Treadmill Running Biomechanically Comparable to Overground Running?", "Sports Medicine 50:785 (B. Van Hooren et al.)", 2020, "https://pmc.ncbi.nlm.nih.gov/articles/PMC7069922/", "journal"),
+            ("The effects of a systematic increase in relative humidity on responses during prolonged running in the heat", "Temperature 3:455 (A. M. Che Muhamed et al.)", 2016, "https://pmc.ncbi.nlm.nih.gov/articles/PMC5079215/", "journal"),
         ],
         [
             ("Running on a treadmill set to a 1 percent grade costs the same energy as running outdoors on the flat at 2.92 to 5.0 meters per second.", "S1", 1, "%"),
             ("Indoors at the same speed, the lack of air resistance lowers the energy cost compared with running outside.", "S1"),
+            ("On a belt that moves at a constant speed, treadmill running is mechanically similar to running over ground; air drag is the difference.", "S2"),
+            ("Air resistance rises with running speed, and rises more when the body moves through the air over ground.", "S2"),
+            ("A runner moving outdoors gets substantial cooling from the airflow; without that airflow the cooling is lost.", "S3"),
         ],
-        ("The moving belt does part of the work.", "C07", ["extra", "disappears"],
-         [("C02", "Why is a treadmill easier", "The road costs like a 1 percent climb"), ("C04", "It's not the belt", "The missing piece is invisible"), ("C06", "On the road you shove air aside", "In the gym the air stands still")],
-         ("C08", "Set a treadmill to one percent for faster runs.", "S1")),
+        ("The moving belt does part of the work.", "C08", ["extra", "disappears"],
+         [("C02", "Why is a treadmill easier", "The road costs like a 1 percent climb"), ("C03", "The road costs like a 1 percent climb", "It's not the belt"), ("C04", "It's not the belt", "The missing piece is invisible"), ("C05", "Something you can't see", "You shove air aside with every stride"), ("C07", "Air pushes back harder the faster you go", "In the gym the air stands still"), ("C09", "The extra work disappears", "No wind also means less cooling")],
+         ("C10", "Set a treadmill to one percent for faster runs.", "S1")),
         [
             ("before_disaster", "TREADMILL RUNNING EASIER?", "C01", 0.5, "recognition", "A runner on a gym treadmill.", {"zoom": 1.0}),
             ("before_disaster", "NOT THE BELT", "C05", 0.7, "surprise", "Air streaming around a runner outside."),
-            ("big_number", "TILT", "C08", 0.8, "curiosity", "The tiny tilt that brings the road back.", {"number": "1%"}),
+            ("big_number", "TILT", "C10", 0.8, "curiosity", "The tiny tilt that brings the road back.", {"number": "1%"}),
         ],
         ("running on a treadmill easier",
          "Why is running on a treadmill easier? It isn't the belt. Outside, you spend energy pushing air out of the way. On a treadmill you stay in place, so that work disappears. In a study of trained runners, a one percent tilt made the treadmill cost the same as a flat road. At an easy jog the difference is small.",
@@ -761,17 +888,20 @@ def treadmill():
          "Winter choice: treadmill or freezing road?",
          "It's not the belt. It's something you can't see.", ["running", "treadmill", "runtok", "learnontiktok"], "Treadmill or road?", ["Running", "Treadmill", "Science"]),
         universe="A", series="inside-your-run", narrative="mystery", lead="belt_runner", angles=("search", "contrast", "curiosity"),
-    ), "C03", "C08"), foley=[
+    )), "C03", "C09", "C10"), foley=[
         ("C01", "easier", "breath_out", {"gain": -7}),
         ("C02", "climb", "breath_out", {"gain": -4}),
         ("C03", "belt", "whoosh", {"gain": -6}),
         ("C04", "missing", "rush", {"gain": -7, "dur": 1.6}),
         ("C05", "shove", "whoosh", {"gain": -2, "dur": 0.7}),
         ("C05", "aside", "rush", {"gain": -4, "dur": 1.4}),
-        ("C07", "disappears", "breath_out", {"gain": -3, "dur": 0.9}),
-        ("C08", "it", "ding", {"gain": -12}),
-        ("C08", "fast", "whoosh", {"gain": -6}),
-        ("C09", "wind", "breath_out", {"gain": -5}),
+        ("C06", "faster", "whoosh", {"gain": -4}),
+        ("C06", "pushes", "rush", {"gain": -2, "dur": 1.2}),
+        ("C09", "less", "breath_out", {"gain": -1, "dur": 0.9}),
+        ("C08", "disappears", "breath_out", {"gain": -3, "dur": 0.9}),
+        ("C10", "it", "ding", {"gain": -12}),
+        ("C10", "fast", "whoosh", {"gain": -6}),
+        ("C11", "wind", "breath_out", {"gain": -5}),
     ], skin="#C98A64", hair="#2B1D15", shirt="#2F8F8B")  # fmt: skip
 
 
@@ -782,9 +912,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--only", choices=tuple(VIDEOS))
     a = ap.parse_args(argv)
+    from scripts import closeup_cuts  # noqa: PLC0415 — bảng cắt cận cảnh D-051 dùng chung cho cả ba tuần
+
     for name, fn in VIDEOS.items():
         if a.only in (None, name):
-            sb = fn()
+            sb = closeup_cuts.apply(fn())
             p = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)
             save_json(p, sb)

@@ -54,6 +54,7 @@
   }
  },
  "museum": {
+    "soul": {"rim_color": "#FFC58A", "beam": {"az": 165, "el": 24, "color": "#FFC890", "k": 0.7}, "motes": {"color": "#FFE0B4", "opacity": 0.5, "n": 90}},
   "fog": {
    "color": "#24232B",
    "density": 0.03
@@ -177,6 +178,7 @@
   }
  },
  "test_track": {
+    "soul": {"rim_color": "#FFB070", "motes": {"color": "#FFD9A6", "opacity": 0.35, "n": 40}},
   "scale": 0.15,
   "fog": {
    "color": "#6B5F70",
@@ -457,6 +459,7 @@
   }
  },
  "skyfall": {
+    "soul": {"rim_color": "#FFC08A"},
   "scale": 1,
   "fog": {
    "color": "#B9A0A4",
@@ -586,6 +589,7 @@
   }
  },
  "home": {
+    "soul": {"rim_color": "#FFD9A6", "key": 1.05, "beam": {"az": 165, "el": 26, "color": "#FFDCA8", "k": 0.6}, "motes": {"color": "#FFE9C4", "opacity": 0.45, "n": 70}},
   "spots": {
    "table": [
     2.2,
@@ -746,6 +750,7 @@
   }
  },
  "moon": {
+    "soul": {"rim_color": "#FFF6E8", "rim": 1.15},
   "flat": 2.0,
   "fog": {
    "color": "#0A0A0C",
@@ -824,6 +829,7 @@
   }
  },
  "fort": {
+    "soul": {"rim_color": "#FFCB92", "motes": {"color": "#FFE6B4", "opacity": 0.45, "n": 60}},
   "scale": 0.215,
   "fog": {
    "color": "#B9A79A",
@@ -889,6 +895,7 @@
   }
  },
  "rink": {
+    "soul": {"rim_color": "#E4EEFF", "beam": {"az": 176, "el": 40, "color": "#DCE8FF", "k": 0.5}, "motes": {"color": "#F2F7FF", "opacity": 0.35, "n": 60}},
    "fog": {
      "color": "#8FA3C0",
      "density": 0.012
@@ -970,6 +977,7 @@
    }
  },
  "highway": {
+    "soul": {"rim_color": "#FFB070"},
   "scale": 0.15,
   "fog": {
    "color": "#7A6878",

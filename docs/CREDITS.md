@@ -68,3 +68,9 @@ File nhị phân đặt trong `assets/lib/3d/` và `assets/lib/svg/` (gitignore;
 | RobotExpressive (`threejs-robot`) | Tomás Laulhé (Quaternius), sửa bởi Don McCurdy — github.com/mrdoob/three.js (`r160/examples/models/gltf/RobotExpressive`) | CC0 1.0 (`assets/lib/licenses/threejs-robot__*`) | 1 mô hình robot có 14 animation clip trong `assets/lib/3d/threejs-robot/` |
 | Poly Haven Models (`polyhaven`) | Poly Haven (nhiều tác giả, ghi nhận trong `config/assets3d.json → models.*.authors`) — https://polyhaven.com/models | CC0 1.0 (`assets/lib/licenses/polyhaven__*`) | 37 mô hình 3D glTF chọn lọc (đồ ăn, công nghệ, đạo cụ) trong `assets/lib/3d/polyhaven/` |
 | Phosphor Icons (`phosphor`, kiểu fill) | Phosphor Icons (Helena Zhang, Tobias Fried) — github.com/phosphor-icons/core (`2b75f3ad12b4`) | MIT (`assets/lib/licenses/phosphor__LICENSE`) | 926 icon SVG đã chuyển thành `parts` trong `assets/lib/svg/phosphor/` (`svg:<tên>` ở engine html & three) |
+
+## Vòng 11 — Lưới giải phẫu cho cận cảnh (D-051)
+
+| Gói / Nguồn | Tác giả | Giấy phép | Dùng vào đâu |
+|---|---|---|---|
+| BodyParts3D 4.0 (`isa_BP3D_4.0_obj_99.zip`, sha256 `ac7d9ab0b3d75b4c75445f0f39e3782f309bbb321d2191f449773107ae504793`) — https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html | The Database Center for Life Science | CC BY 4.0, bắt buộc ghi: "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International" | 2.234 lưới xương, cơ, mạch, thần kinh, da trong `assets/lib/3d/bodyparts3d/` (gitignore); clip nào dùng thì `config/closeups.json` ghi `credit: bodyparts3d` |

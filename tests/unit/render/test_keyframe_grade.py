@@ -442,7 +442,7 @@ class TestWP3LensCameraAndSpine(unittest.TestCase):
 
         profs = channel().get("duration_profiles") or {}
         self.assertIn("long", profs)
-        self.assertEqual(profs["long"]["min_sec"], 50)
+        self.assertEqual(profs["long"]["min_sec"], 45)
         self.assertEqual(profs["long"]["max_sec"], 62)
 
         # > 45 s thiếu length_profile + long_reason + re-hook → đỏ

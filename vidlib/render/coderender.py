@@ -184,6 +184,7 @@ def _draw(b, task, quality, gpu):
     t0, n, out_dir = time.time(), 0, task["out"]
     pg, gl = _load(b, task["url"], gpu)
     print(f"GL {gl}", flush=True)
+    reopened = False
     for f in task["frames"]:
         dst = os.path.join(out_dir, f"f{f:04d}.jpg")
         for k in range(BLACK_RETRY):
@@ -191,8 +192,13 @@ def _draw(b, task, quality, gpu):
                             "return (window.outCanvas || document.getElementById('c')).toDataURL('image/jpeg', q); }",
                             [f, quality])
             jpg = base64.b64decode(d.split(",", 1)[1])
-            if not all_black(jpg) or k == BLACK_RETRY - 1:      # vẫn đen sau mấy lần vẽ lại = cảnh đen thật
+            if not (dark := all_black(jpg)) or k == BLACK_RETRY - 1:   # mở lại trang rồi mà vẫn đen = cảnh đen thật
+                reopened = reopened and dark
                 break
+            if k == BLACK_RETRY // 2 and not reopened:          # trang mất ngữ cảnh đồ hoạ: phải mở trang mới
+                pg.close()
+                pg, gl = _load(b, task["url"], gpu)
+                reopened = True
             pg.wait_for_timeout(150)
         with open(dst + ".tmp", "wb") as fh:
             fh.write(jpg)
@@ -270,6 +276,9 @@ def _pending(job_path, out_dir, frames, resume):
         with open(stamp, "w") as fh:
             fh.write(h)
         save_json(os.path.join(out_dir, "_job.json"), job)            # U3: `dirty` nói được params nào đã đổi
+    if (job.get("params") or {}).get("closeups"):
+        from .closeups import fill  # noqa: PLC0415
+        fill(job, out_dir, frames)
     return frames, [f for f in frames if not (resume and os.path.exists(os.path.join(out_dir, f"f{f:04d}.jpg")))]
 
 
@@ -450,7 +459,9 @@ def meta(job_path, browser=None):
         # story_film (S5): hộp bao vật chính theo khung để phụ đề né vật — chỉ engine three khi cờ bật
         boxes = pg.evaluate("typeof window.subjectBoxes === 'function' ? window.subjectBoxes(3) : null")
         if boxes:
-            m["subject_boxes"] = boxes
+            # D-051: lúc cận cảnh phủ khung thì vật 3D không lên hình
+            wins = ((load_json(job_path, {}) or {}).get("params") or {}).get("closeups") or []
+            m["subject_boxes"] = [b for b in boxes if not any(w["a"] <= b["f"] < w["b"] for w in wins)]
             m["cap_safe"] = pg.evaluate("window.capSafe || null")
     return m
 

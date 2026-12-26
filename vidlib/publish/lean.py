@@ -117,6 +117,13 @@ def post_md(proj, sb, verdict=None):
 SHOT_CACHE = ("code", "shots")           # khung đã vẽ + clip từng shot: giữ để sửa một shot không phải dựng lại cả video
 
 
+def _packed(work):
+    """Dự án đã đóng gói xong bản mới nhất? Khung hay job mới hơn `post.md` = đang dựng lại ở tiến trình khác → chưa xong."""
+    done = os.path.join(os.path.dirname(work), "out", "post.md")
+    busy = glob.glob(os.path.join(work, "code", "*", "job.json")) + glob.glob(os.path.join(work, "code", "*", "frames"))
+    return os.path.exists(done) and all(os.path.getmtime(p) <= os.path.getmtime(done) for p in busy)
+
+
 def _keep_shots(proj):
     """PHẦN U: chỉ `keep_projects` dự án dựng gần nhất giữ khung + clip shot; dự án cũ hơn được dọn. Trả (giữ?, byte dọn)."""
     from ..render import shotcomp, shotstore  # noqa: PLC0415
@@ -133,7 +140,7 @@ def _keep_shots(proj):
     old.sort(key=os.path.getmtime, reverse=True)
     for p in old[max(0, int(c.get("keep_projects", 4)) - 1):]:
         work = os.path.dirname(os.path.dirname(p))
-        if os.path.exists(os.path.join(os.path.dirname(work), "out", "post.md")):      # chỉ dự án đã đóng gói xong
+        if _packed(work):
             freed += sum(_rm(os.path.join(work, d)) for d in SHOT_CACHE if os.path.isdir(os.path.join(work, d)))
     return True, freed
 

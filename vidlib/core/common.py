@@ -56,7 +56,7 @@ def save_json(path, data):
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
-    os.replace(tmp, path)
+    replace_retry(tmp, path)  # Windows hay khoá file đích trong tích tắc (trình quét virus)
 
 
 def replace_retry(src, dst, tries=40, wait=0.25):
@@ -143,7 +143,7 @@ def duration_profile(sb_or_name=None):
 
 def pace_cfg():
     """Khối `pace` của channel.json — hợp đồng nhịp một nguồn (hook_sec, program_wps, dải shot)."""
-    d = {"hook_sec": 2.5, "program_wps": 2.3, "wps_tol": 0.25, "shot_avg_min": 2.2, "shot_avg_max": 5.0,
+    d = {"hook_sec": 2.5, "program_wps": 2.7, "wps_tol": 0.25, "shot_avg_min": 2.2, "shot_avg_max": 5.0,
          "shot_max": 6.5, "shot_max_code": 7.0, "auto_profile": True}
     d.update({k: v for k, v in (channel().get("pace") or {}).items() if not k.startswith("_")})
     return d

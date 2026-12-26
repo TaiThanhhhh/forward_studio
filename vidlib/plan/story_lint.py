@@ -67,6 +67,13 @@ def is_character(pr):
         and (t != "card2d" or bool(_rig(pr)))
 
 
+# sa bàn dựng sẵn có người thật trong cảnh: đủ làm dẫn chứng (không phải nhân vật rời, nên không xét luật đứng thừa)
+WITH_PERSON = {
+    "arm_walk", "belt_runner", "book_drop", "cramp_runner", "elevator_car", "golfer", "gym_lift", "habit_path", "hill_run",
+    "ice_spin", "moon_drop", "new_face", "rain_lane", "seat_person", "snow_phone", "stair_walk", "tug_line", "wind_rider",
+}  # fmt: skip
+
+
 def is_human(pr):
     t = str(pr.get("type") or "").lower()
     if t in ("mannequin", "human3d", "runner3d", "adult", "kid"):
@@ -173,7 +180,7 @@ def lint_shots(sb):
         sid, vo, props = sh.get("id", "?"), str(sh.get("vo") or ""), _props(sh)
         if not props:
             continue
-        if EVIDENCE_RE.search(vo) and not any(is_human(p) for p in props):
+        if EVIDENCE_RE.search(vo) and not any(is_human(p) or p.get("type") in WITH_PERSON for p in props):
             m = EVIDENCE_RE.search(vo).group(1)
             out.append(_issue("error", f"{sid}/evidence_visual",
                               f"Lời nhắc '{m}' nhưng hình không có người làm thí nghiệm đó — dẫn chứng phải là một cảnh."))

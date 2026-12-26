@@ -14,12 +14,13 @@ Kích hoạt khi `storyboard.story_film = true` hoặc `brand/motion_system.json
    - **Có hồn (D-048):** phim mới luôn bật `takes.T1.soul` (da, tóc, áo của nhân vật chính), có ít nhất một cảnh cận mặt ở câu cảm xúc, và `foley` rơi đúng từ; nền tiếng và bước chân tool tự thêm.
    - **Phông bậc cao (D-049):** phim mới bật thêm `takes.T1.soul.place: true` (bóng nắng thật, kính và nước soi trời, nhà có khối, lá bay, hơi nước, bóng tiếp đất). Dựng nơi mới thì soát đủ 8 mục ở `prompts/reference/three_stage.md`.
    - **Nhịp theo từ (D-047):** trong cùng một nơi, mỗi câu phải có ít nhất một thay đổi bám đúng chữ đang đọc: vật (`{shot, word, v}`), số chạy (`label_chip.values`) hoặc cảm xúc nhân vật (`react`).
+   - **Mỗi cụm từ một hình (D-051):** phim mới khai 3–10 cận cảnh trong `scripts/closeup_cuts.py`: câu nhắc vật hay bộ phận nào thì cắt sang đúng vật đó. Thứ tự: giọng → `scripts/closeups.py --film <slug>` → `fit_flight.py` → dựng. Nhãn chữ của cảnh không được hiện trong lúc cận cảnh che khung.
 4. **Hook sạch (`hook_clean`):** câu đầu hành động đúng tiêu đề ≤ 2.5 s (theo `vidlib/plan/pace.py`), không nhãn rời đè chủ thể.
 5. **Giải pháp cuối video (`question_arc.takeaway`):** bắt buộc có `{shot, text, source}` ≤ 18 từ có nguồn; chủ đề sức khoẻ chỉ cung cấp thông tin, không kê toa.
 6. **Liền mạch thế giới (`story`):** khai `{"lead", "world", "places": [≤ 3 sets]}`; chuyển cảnh chỉ `cut`, `match`, `fade`; không `handheld`, không `orbit > 20°`, không thanh tiền cảnh giả, không nhịp phồng-xẹp giả.
 
 ## Kỹ thuật hình & nhịp
-- **Hợp đồng nhịp một nguồn (`vidlib/plan/pace.py`):** đọc `config/channel.json → pace` (`hook_sec: 2.5`, `program_wps: 2.3`, `shot_max: 6.5/7.0`).
+- **Hợp đồng nhịp một nguồn (`vidlib/plan/pace.py`):** đọc `config/channel.json → pace` (`hook_sec: 2.5`, `program_wps: 2.7`, `shot_max: 6.5/7.0`).
 - **Không mờ & né phụ đề:** kẹp `dof.cinf ≤ 2.2`, `CAP_SAFE` cố định cả shot (không giựt zoom), góc quanh `card2d ≤ ±30°`, nhân vật giấy vẽ 30 fps (`anim_step: 1`) và không đứng xuyên đồ nội thất.
 - **Giải thích bằng 2D, hành động bằng 3D:** cơ chế vi mô/biểu đồ dùng `html` `scene` + icon chi tiết; hành động không gian/cơ thể dùng `three` `stage` có `set_dressing` ≥ 12 món/nơi (`python studio.py dressing list`).
 - **Di chuyển thật:** động từ di chuyển tự gắn tốc độ từ `config/locomotion.json` + máy `follow_lock` (dùng `stationary: true` chỉ khi ở máy chạy/xe đạp tại chỗ).

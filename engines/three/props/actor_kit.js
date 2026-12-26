@@ -14,8 +14,8 @@ export const joints = (J) => [J.root, J.torso, J.head, J.armL.sh, J.armL.el, J.a
 function contact(ctx, parent, J, k) {
   const { THREE } = ctx, tex = texOf(ctx, radialCanvas('0,0,0', 2)), v = new THREE.Vector3();
   for (const L of [J.legL, J.legR]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false })), base = m.updateMatrixWorld; m.userData.noFrame = m.userData.ndSkip = true; m.renderOrder = 1; Object.defineProperty(m, 'castShadow', { get: () => false, set() {} }); parent.add(m);
-    m.updateMatrixWorld = function () { parent.worldToLocal(L.foot.getWorldPosition(v)); const up = soft((v.y - SOLE) / 0.2); m.position.set(v.x, 0.018, v.z + 0.045); m.scale.set(0.34 + 0.18 * up, 1, 0.54 + 0.18 * up); m.material.opacity = k * (1 - up); base.call(m, true); };
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }), m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat), base = m.updateMatrixWorld; m.userData.noFrame = m.userData.ndSkip = true; m.renderOrder = 1; Object.defineProperty(m, 'castShadow', { get: () => false, set() {} }); parent.add(m);
+    m.updateMatrixWorld = function () { parent.worldToLocal(L.foot.getWorldPosition(v)); const up = soft((v.y - SOLE) / 0.2); m.position.set(v.x, 0.018, v.z + 0.045); m.scale.set(0.34 + 0.18 * up, 1, 0.54 + 0.18 * up); m.material = mat; mat.opacity = k * (1 - up); base.call(m, true); };
   }
 }
 

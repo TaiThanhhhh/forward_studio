@@ -207,7 +207,7 @@ def hammer():
     }  # fmt: skip
     sb["thumbnail"] = {
         "variants": [
-            thumb("T1", "before_disaster", "FEATHER VS HAMMER", "C10", 0.12, "curiosity", "Two objects, one obvious but wrong answer.", zoom=1.45, focus=[0.55, 0.33]),
+            thumb("T1", "before_disaster", "FEATHER VS HAMMER", "C03", 0.27, "curiosity", "Two objects, one obvious but wrong answer.", zoom=1.35, focus=[0.5, 0.45]),
             thumb("T2", "before_disaster", "SAME SPEED", "C01", 0.3, "disbelief", "A feather keeping up with a hammer looks wrong.", zoom=1.0),
             thumb("T3", "big_number", "ON THE MOON", "C02", 0.7, "surprise", "A real test from 1971.", number="1971", zoom=1.0),
         ]
@@ -290,6 +290,7 @@ def skydive():
             at("C07", 0.55, fit=0, subject="pair", subject_index="b", **bb, look_offset=[0, -0.05, 0], dist=6.4, elev=-8, azim=46),
             at("C08", 0.06, fit=0, subject="pair", subject_index="b", **bb, look_offset=[0, -0.05, 0], dist=6.6, elev=-2, azim=56),
             at("C08", 0.55, fit=0, subject="pair", subject_index="b", look=[-0.06, -0.24, -0.03], dist=11, elev=20, azim=64),
+            at("C08", 1, fit=0, subject="pair", subject_index="b", look=[-0.06, 0.08, -0.03], dist=11.8, elev=20, azim=68),  # người nằm sấp trôi lên: máy lên theo, chừa tiêu đề
             at("C09", 0, subject="rider", look=[0, 1.05, 0], dist=7.2, elev=12, azim=80),
             at("C09", 0.95, subject="rider", look=[0, 1.0, 0], dist=5.9, elev=8, azim=54),
             at("C10", 0, subject="pair", look=[0, -0.1, 0], dist=10.5, elev=34, azim=78),
@@ -801,12 +802,14 @@ VIDEOS = {"hammer": hammer, "skydive": skydive, "gains": gains, "habit": habit, 
 
 
 def main(argv=None):
+    from scripts.relive import upgrade  # noqa: PLC0415 — lớp nâng cấp dùng lại hàm của chính file này
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--only", choices=tuple(VIDEOS))
     a = ap.parse_args(argv)
     for name, fn in VIDEOS.items():
         if a.only in (None, name):
-            sb = fn()
+            sb = upgrade(fn())
             p = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)
             save_json(p, sb)

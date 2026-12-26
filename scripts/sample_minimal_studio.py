@@ -951,12 +951,14 @@ def traffic():
 
 
 def main(argv=None):
+    from scripts.relive import upgrade  # noqa: PLC0415 — lớp nâng cấp dùng lại hàm của chính file này
+
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--only", choices=("throwing", "traffic"))
     a = ap.parse_args(argv)
     for name, fn in (("throwing", throwing), ("traffic", traffic)):
         if a.only in (None, name):
-            sb = fn()
+            sb = upgrade(fn())
             p = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
             os.makedirs(os.path.dirname(p), exist_ok=True)
             save_json(p, sb)

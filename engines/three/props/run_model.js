@@ -1,6 +1,6 @@
 // Sa bàn "người chạy" (tuần 12/01/2027): trên máy chạy bộ hoặc ngoài đường; thân kính để thấy oxy đi từ phổi xuống đùi.
 //   {type:'belt_runner', belt (true = máy chạy), ghost (true = thân kính), ph, shirt, tracks:{x (m đã chạy), go 0..1, o2 0..1 (oxy tới cơ), fuel 0..1 (năng lượng để dành trong cơ),
-//     air 0..1 (hiện luồng khí), tilt (% dốc của máy), level 0..1 (hiện vạch thăng bằng)}}      Neo: 'man'|'head'|'legs'|'chest'|'front'|'deck'
+//     air 0..1 (hiện luồng khí), tilt (% dốc của máy), level 0..1 (hiện vạch thăng bằng), sweat 0..1 (giọt mồ hôi trên mặt)}}      Neo: 'man'|'head'|'legs'|'chest'|'front'|'deck'
 // Ngoài đường: vạch khí đứng yên theo mặt đất và rẽ ra khi thân đi qua. Trên máy: thân không tiến lên nên khí quanh người đứng yên.
 import { actor, clamp01, jointPath, linker, mix, soft } from './actor_kit.js';
 import { TAU, hsh, integral, kit, limb, tracksOf } from './diorama.js';
@@ -9,7 +9,7 @@ import { flow } from './sky_model.js';
 import { treadmill } from './spin_model.js';
 
 export function beltRunner(ctx, p) {
-  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, go: 1, o2: 0, fuel: 1, air: 0, tilt: 0, level: 0 }), fps = ctx.fps || 30, belt = !!p.belt, UP = belt ? 0.17 : 0, REAR = -1.0, tip = K.group(K.g, 0, 0, REAR), base = K.group(tip, 0, 0, -REAR), h = K.group(base, 0, UP, 0), { man, J } = actor(ctx, h, { shirt: p.shirt, tone: p.skin }), mill = belt ? treadmill(K, base) : null, ph = p.ph ?? 0;
+  const K = kit(ctx), { THREE } = K, T = tracksOf(p, { x: 0, go: 1, o2: 0, fuel: 1, air: 0, tilt: 0, level: 0, sweat: 0 }), fps = ctx.fps || 30, belt = !!p.belt, UP = belt ? 0.17 : 0, REAR = -1.0, tip = K.group(K.g, 0, 0, REAR), base = K.group(tip, 0, 0, -REAR), h = K.group(base, 0, UP, 0), { man, J } = actor(ctx, h, { shirt: p.shirt, tone: p.skin }), mill = belt ? treadmill(K, base) : null, ph = p.ph ?? 0;
   let inside = null, shown = true; const link = linker(THREE);
   if (p.ghost) {
     const glass = new THREE.MeshStandardMaterial({ color: ctx.C('#c4cee6'), roughness: 0.25, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.2 }); man.update(0); h.traverse((o) => { if (o.isMesh) { o.material = glass; o.castShadow = false; o.renderOrder = 5; } });
@@ -25,9 +25,12 @@ export function beltRunner(ctx, p) {
   }
   const air = p.wind === false ? null : flow({ ...K, swarm: (g, m, n) => K.swarm(g, m, n, h) }, 340, '#cfe0ff', 0.8), lineM = new THREE.MeshBasicMaterial({ color: ctx.C('accent'), fog: false, transparent: true, opacity: 0 }), line = belt ? K.put(new THREE.BoxGeometry(0.012, 0.008, 2.35), lineM, K.g, 0.47, 0.152, 0.1, false) : null, strut = belt ? [-1, 1].map((s) => K.put(new THREE.CylinderGeometry(0.022, 0.022, 0.1, 16), K.std('#9aa0a8', { roughness: 0.3, metalness: 0.75 }), K.g, s * 0.36, 0.05, 0.98)) : [];
   if (line) line.userData.noFrame = true;
+  // mồ hôi: giọt đọng trên trán và thái dương, lớn dần rồi lăn xuống cằm
+  const nM = 30, sweat = p.tracks && p.tracks.sweat ? K.swarm(new THREE.SphereGeometry(1, 12, 9), K.std('#e6f3ff', { roughness: 0.04, transparent: true, opacity: 0.8, envMapIntensity: 2 }), nM, J.head) : null;
+  const drip = (f) => { const k = clamp01(T.sweat(f)), t = f / fps; for (let i = 0; i < nM; i++) { const u = (t / (2.2 + 1.8 * hsh(i, 1)) + hsh(i, 2)) % 1, roll = soft((u - 0.55) / 0.45), y = mix(0.2 - 0.07 * hsh(i, 3), 0.045, roll), a = (hsh(i, 4) * 2 - 1) * 1.25, q = (y - 0.13) / 0.135, r = Math.sqrt(Math.max(0.05, 1 - q * q)); sweat.set(i, [Math.sin(a) * r * 0.1, y, Math.cos(a) * r * 0.113], [0, 0, 0], hsh(i, 5) < k ? 0.0052 * soft(u * 3) * (1 - 0.5 * roll) + 1e-5 : 1e-5); } sweat.done(); };
   const update = (f) => {
     const x = T.x(f), d = x + ph, go = clamp01(T.go(f)), a = Math.atan(T.tilt(f) / 100); man.update(0); applyGait(J, gait(d, JOG, { go })); if (belt) { mill(d); tip.rotation.x = -a; const y = 2 * Math.sin(a); strut.forEach((s) => { s.scale.y = (0.02 + y) / 0.1; s.position.y = (0.02 + y) / 2; }); lineM.opacity = clamp01(T.level(f)); line.visible = lineM.opacity > 0.01; } else { h.position.set(x, 0, 0); h.rotation.y = Math.PI / 2; }
-    if (inside) inside(f); const on = clamp01(T.air(f)); if (air) { if (on > 0.01 || shown) air([0, 1.0, 0], belt ? 0 : d, belt ? 0.12 : 0.34, belt ? 0 : 150, { lo: -1.5, hi: 1.9, r1: 0.85, w: belt ? 0.0046 : 0.0056, on, axis: 'z' }); shown = on > 0.01; }
+    if (sweat) drip(f); if (inside) inside(f); const on = clamp01(T.air(f)); if (air) { if (on > 0.01 || shown) air([0, 1.0, 0], belt ? 0 : d, belt ? 0.12 : 0.34, belt ? 0 : 150, { lo: -1.5, hi: 1.9, r1: 0.85, w: belt ? 0.0046 : 0.0056, on, axis: 'z' }); shown = on > 0.01; }
   };
   update(0); const Y = { man: 0.95, head: 1.62, legs: 0.62, chest: 1.2, front: 1.05, deck: 0.12 };
   return { g: K.g, noBlob: true, tick: update, anchorAt: (k, f) => ({ at: belt ? [k === 'deck' ? 0.4 : 0, (Y[k] ?? 0.95) + (k === 'deck' ? 0 : UP), k === 'deck' ? 0.85 : k === 'front' ? 0.45 : 0] : [T.x(f ?? 0) + (k === 'front' ? 0.5 : 0), Y[k] ?? 0.95, 0], forward: belt ? [0, 0, 1] : [1, 0, 0] }) };
