@@ -18,6 +18,7 @@ import time
 from ..common import ROOT, StudioError, load_json, save_json
 
 ENGINE = os.path.join(ROOT, "engines", "closeup", "film.py")
+CHIP_H, CHIP_W = 0.062, 0.62  # nhãn của phim nhiều góc máy: cao, rộng nhất theo phần khung
 CHANNELS = (
     "wave",
     "knee",
@@ -150,10 +151,10 @@ def label(im, tags, pics, at=None):
         w, h = round(x1 - x0), round(y1 - y0)
         if at and t["pic"] in pics:
             pic = pics[t["pic"]]
-            h = round(im.height * 0.062)
+            h = round(im.height * CHIP_H)
             w = round(h * pic.width / pic.height)
-            if w > im.width * 0.62:
-                w, h = round(im.width * 0.62), round(im.width * 0.62 * pic.height / pic.width)
+            if w > im.width * CHIP_W:
+                w, h = round(im.width * CHIP_W), round(im.width * CHIP_W * pic.height / pic.width)
             x0, y0 = im.width * at[0] - w / 2, im.height * at[1] - h / 2
         if t["pic"] not in pics or w < 2 or h < 2:
             continue
@@ -183,6 +184,57 @@ def grab(job_path, frames, dst, browser):
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(d, fh)
     return {"tags": dict(zip(d["frames"], d["tags"], strict=True)), "pics": {k: v["url"] for k, v in d["pics"].items()}}
+
+
+def cuts(params, n):
+    """Khung (trong cảnh dài n) mà phim nhiều góc máy cắt sang góc khác; cắt là chủ đích, không phải giật."""
+    spec = spec_of(params)
+    at = [round(c["keys"][0]["f"] - spec["start"]) for c in spec.get("cams") or []]
+    return sorted({f for f in at if 0 < f < n})
+
+
+def faces(job_path, rows):
+    """`subject_boxes` của phim nhiều góc máy: mặt người đúng như Blender thấy, nhãn đúng chỗ `label` sẽ dán.
+
+    Hộp three.js đo theo máy quay không còn dùng nên chỉ mượn chữ và tỉ lệ của nhãn. Cảnh trong cơ thể không có mặt."""
+    job = load_json(job_path)
+    spec, n = spec_of(job["params"]), int(job["frames"])
+    if not spec.get("cams"):
+        return rows
+    film = {k: spec.get(k) for k in ("cams", "act", "total")}
+    key = hashlib.sha1((json.dumps(film, sort_keys=True) + version()).encode()).hexdigest()
+    store = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(job_path))), "faces.json")
+    got = load_json(store, {}) or {}
+    if got.get("key") != key:
+        src, out = store + ".spec.json", store + ".out.json"
+        save_json(src, film)
+        script = os.path.join(ROOT, "engines", "closeup", "faces.py")
+        r = subprocess.run(
+            [blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--", src, out],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
+        )  # fmt: skip
+        if r.returncode:
+            raise StudioError("Không tính được chỗ của mặt người:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-12:]))
+        got = {"key": key, "faces": load_json(out)}
+        save_json(store, got)
+        for f in (src, out):
+            os.remove(f)
+    tags = {int(r["f"]): r.get("labels") or [] for r in rows}
+    out = []
+    for g, box in sorted(got["faces"].items(), key=lambda q: int(q[0])):
+        f = int(g) - spec["start"]
+        if not 0 <= f < n:
+            continue
+        near = tags[min(tags, key=lambda q: abs(q - f))] if tags else []
+        at, labels = chip_at(spec, f), []
+        for t in near:
+            x0, y0, x1, y1 = t["box"]
+            h = 1920 * CHIP_H
+            w = min(1080 * CHIP_W, h * (x1 - x0) / max(1, y1 - y0))
+            cx, cy = 1080 * at[0], 1920 * at[1]
+            labels.append({"text": t["text"], "box": [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]})
+        out.append({"f": f, "box": box, "parts": [box], "labels": labels})
+    return out
 
 
 def render(batch, log=print, *, scale=None, samples=None):

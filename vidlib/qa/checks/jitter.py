@@ -14,7 +14,7 @@ import os
 
 import numpy as np
 
-from ...render import closeups
+from ...render import bridge, closeups
 from ..types import Check
 
 W, H = 108, 192
@@ -138,6 +138,8 @@ def with_spine_frames(segments, work_dir):
                 s["cut_frames"] = sorted({f for w in wins for f in (w["a"], w["b"])})
                 lib = closeups.config()["clips"]
                 s["pulse_spans"] = [(w["a"], w["b"]) for w in wins if lib.get(w["clip"], {}).get("pulse")]
+            if ((job.get("params") or {}).get("blender") or {}).get("cams"):   # D-055: phim nhiều góc máy cắt giữa câu
+                s["cut_frames"] = bridge.cuts(job["params"], int(job["frames"]))
             if isinstance(sp, dict) and sp.get("L"):
                 s["spine_frames"] = int(sp["L"]) + 1
         except (OSError, ValueError):

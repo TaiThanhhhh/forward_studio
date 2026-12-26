@@ -477,6 +477,10 @@ def meta(job_path, browser=None):
             wins = ((load_json(job_path, {}) or {}).get("params") or {}).get("closeups") or []
             m["subject_boxes"] = [b for b in boxes if not any(w["a"] <= b["f"] < w["b"] for w in wins)]
             m["cap_safe"] = pg.evaluate("window.capSafe || null")
+    params = (load_json(job_path, {}) or {}).get("params") or {}
+    if (params.get("blender") or {}).get("cams"):                          # D-055: máy quay riêng của Blender
+        from . import bridge  # noqa: PLC0415
+        m["subject_boxes"] = bridge.faces(job_path, m.get("subject_boxes") or [])
     return m
 
 

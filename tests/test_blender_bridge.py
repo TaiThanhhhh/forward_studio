@@ -14,6 +14,7 @@ from PIL import Image
 from scripts import blender_films
 from vidlib.common import save_json
 from vidlib.core import assets3d
+from vidlib.qa.checks import jitter
 from vidlib.render import bridge, closeups, coderender
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +82,42 @@ class SpecTest(unittest.TestCase):
         self.assertEqual(bridge.own_part(spec(0), 60)["cams"], bridge.own_part(spec(9), 60)["cams"])
         self.assertEqual(bridge.own_part(spec(0), 60)["act"]["keys"], [[5, "A", 9]])
         self.assertNotEqual(bridge.own_part({**spec(0), "start": 100}, 60), bridge.own_part({**spec(9), "start": 100}, 60))
+
+    def test_quality_checks_know_the_cuts_and_the_face(self):
+        def cam(u):
+            key = {"shot": "C01", "u": u, "pos": [0, 0, 0], "look": [0, 1, 0]}
+            return {"stage": "room", "chip": [0.5, 0.1], "keys": [key]}
+
+        params = {
+            "blender": {"set": "living_room", "cams": [cam(0), cam(0.5)], "act": {"base": "SIT", "keys": []}},
+            "clock": {"offset": 0, "shots": {"C01": [0, 40]}, "total": 40},
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            job = os.path.join(tmp, "C01", "job.json")
+            os.makedirs(os.path.dirname(job))
+            save_json(job, {"params": params, "frames": 40})
+            (cut,) = bridge.cuts(params, 40)
+            self.assertAlmostEqual(cut, 20, delta=1)
+            seg = jitter.with_spine_frames([{"sid": "C01"}], tmp)
+            self.assertNotIn("cut_frames", seg[0])
+            os.makedirs(os.path.join(tmp, "code", "C01"))
+            shutil.copy(job, os.path.join(tmp, "code", "C01", "job.json"))
+            self.assertEqual(jitter.with_spine_frames([{"sid": "C01"}], tmp)[0]["cut_frames"], [cut])
+
+            def blend(cmd, **_):
+                save_json(cmd[-1], {"0": [10, 20, 30, 40], "99": [0, 0, 1, 1]})
+                return mock.Mock(returncode=0)
+
+            three = [{"f": 0, "box": [0, 0, 1080, 1920], "labels": [{"text": "2 MIN", "box": [0, 0, 200, 100]}]}]
+            with mock.patch.object(bridge.subprocess, "run", side_effect=blend) as run, mock.patch.object(bridge, "blender"):
+                rows = bridge.faces(job, three)
+                self.assertEqual(rows, bridge.faces(job, three))
+            run.assert_called_once()
+        self.assertEqual([(r["f"], r["box"]) for r in rows], [(0, [10, 20, 30, 40])])
+        x0, y0, x1, y1 = rows[0]["labels"][0]["box"]
+        self.assertAlmostEqual((x0 + x1) / 2, 540)
+        self.assertAlmostEqual((y0 + y1) / 2, 192)
+        self.assertAlmostEqual((x1 - x0) / (y1 - y0), 2)
 
     def test_split_keeps_every_frame_once_and_in_runs(self):
         shots = [
