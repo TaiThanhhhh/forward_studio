@@ -193,6 +193,20 @@ def cuts(params, n):
     return sorted({f for f in at if 0 < f < n})
 
 
+def clean(home, stills):
+    """[(khung, ảnh, điểm neo)] của three.js → cùng khung do Blender vẽ, chưa dán nhãn (dùng làm bìa)."""
+    from PIL import Image  # noqa: PLC0415
+
+    out = []
+    for f, im, anchors in stills:
+        p = os.path.join(home, "blend", f"f{f:04d}.jpg")
+        if os.path.exists(p):
+            with Image.open(p) as raw:
+                im = raw.convert("RGB").resize(im.size, Image.LANCZOS)
+        out.append((f, im, anchors))
+    return out
+
+
 def faces(job_path, rows):
     """`subject_boxes` của phim nhiều góc máy: mặt người đúng như Blender thấy, nhãn đúng chỗ `label` sẽ dán.
 

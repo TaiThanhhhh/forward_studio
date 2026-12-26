@@ -32,8 +32,10 @@ def chan(*rows):
     return [{"shot": s, **({"word": w} if isinstance(w, str) else {"u": w}), "v": v, **({"ease": e[0]} if e else {})} for s, w, v, *e in rows]
 
 
-def one_take(sb, *, env, props, flight, blender, **take):
-    """Đổi phim nhiều nơi, nhiều nhát cắt thành một không gian, một cú máy."""
+def one_take(sb, *, env, props, flight, blender, covers=(), **take):
+    """Đổi phim nhiều nơi, nhiều nhát cắt thành một không gian, một cú máy. covers = [(câu, u, độ phóng)] cho bìa T1, T2, T3."""
+    for v, (sid, u, zoom) in zip(sb["thumbnail"]["variants"], covers, strict=False):
+        v.update(frame={"shot": sid, "u": u}, zoom=zoom)
     t = sb["takes"]["T1"]
     react = {p["id"]: p["react"] for p in t["props"] if p.get("react")}
     for k in ("scenes", "cuts", "closeups"):
@@ -197,7 +199,8 @@ def foot():
         "prick": chan(("C05", 1, 0), ("C06", "when", 0.25), ("C06", "feel", 1), ("C07", 0.6, 1), ("C08", 0, 0.6), ("C08", "two", 0)),
         "brain": chan(("C02", "about", 0), ("C02", "hundred", 0.9), ("C02", 1, 0.6), ("C09", 0, 0.1), ("C09", "asleep", 0.9), ("C09", "line", 0)),
     }  # fmt: skip
-    return one_take(upgrade(jan05.foot()), env={"kind": "home", "spot": "rug", "at": [0, 0, 0]}, props=props, flight=flight, blender=blender)
+    return one_take(upgrade(jan05.foot()), env={"kind": "home", "spot": "rug", "at": [0, 0, 0]}, props=props, flight=flight, blender=blender,
+                    covers=[("C04", 0.9, 1.0), ("C03", 0.95, 1.0), ("C02", 0.30, 1.0)])  # fmt: skip
 
 
 FILMS = {"foot": foot}

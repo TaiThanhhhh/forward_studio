@@ -119,6 +119,16 @@ class SpecTest(unittest.TestCase):
         self.assertAlmostEqual((y0 + y1) / 2, 192)
         self.assertAlmostEqual((x1 - x0) / (y1 - y0), 2)
 
+    def test_cover_uses_the_clean_blender_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "blend"))
+            Image.new("RGB", (54, 96), (200, 0, 0)).save(os.path.join(tmp, "blend", "f0003.jpg"))
+            three = Image.new("RGB", (108, 192), (0, 0, 200))
+            (_, drawn, _), (_, kept, _) = bridge.clean(tmp, [(3, three, {}), (9, three, {})])
+        self.assertEqual(drawn.size, (108, 192))
+        self.assertGreater(drawn.getpixel((50, 90))[0], 150)
+        self.assertIs(kept, three)
+
     def test_split_keeps_every_frame_once_and_in_runs(self):
         shots = [
             {"id": "A", "frames": list(range(50))},

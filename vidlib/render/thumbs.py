@@ -339,6 +339,7 @@ def _stills(proj, sid, pos, spread=True):
     out = []
     try:
         from .. import coderender, sbedit  # noqa: PLC0415
+        from . import bridge  # noqa: PLC0415
         sj = sbedit.shot_job(proj, sid, no_text=True)
         try:
             n = sj["n"]
@@ -348,6 +349,8 @@ def _stills(proj, sid, pos, spread=True):
             else:
                 fs = [max(0, min(n - 1, round(pos * (n - 1))))]
             out = coderender.stills(sj["job"], fs)
+            if ((load_json(sj["job"], {}) or {}).get("params") or {}).get("blender"):      # D-055: bìa lấy khung Blender
+                out = bridge.clean(os.path.join(proj, "work", "code", sid), out)
         finally:
             shutil.rmtree(sj["work"], ignore_errors=True)
     except Exception:  # noqa: BLE001 — shot không phải code / engine lỗi → nguồn nền khác

@@ -456,13 +456,6 @@ def stills(job_path, frames):
                             "typeof window.anchorsNow === 'function' ? window.anchorsNow() : {}]; }", int(f))
             im = Image.open(io.BytesIO(base64.b64decode(d[0].split(",", 1)[1]))).convert("RGB")
             out.append((int(f), im, {k: [float(q) for q in v] for k, v in (d[1] or {}).items()}))
-    if ((load_json(job_path, {}) or {}).get("params") or {}).get("blender"):   # D-055: bìa lấy khung Blender đã dựng
-        home = os.path.join(os.path.dirname(os.path.abspath(job_path)), "frames")
-        shot = [os.path.join(home, f"f{f:04d}.jpg") for f, _im, _a in out]
-        out = [
-            (f, Image.open(p).convert("RGB") if os.path.exists(p) else im, a)
-            for p, (f, im, a) in zip(shot, out, strict=True)
-        ]
     return out
 
 
