@@ -16,6 +16,7 @@ import numpy as np
 import rig as R
 import sets
 import tunnel
+import world
 from mathutils import Euler, Matrix, Vector
 
 AT = {"head": ("head", Vector((0, -0.12, 1.50))), "eyes": ("head", Vector((0, -0.16, 1.518))), "chest": ("chest", Vector((0, -0.10, 1.22))), "belly": ("spine", Vector((0, -0.12, 0.98)))}
@@ -51,8 +52,10 @@ class Set:
         self.start = spec.get("start") or 0
         self.spec, self.frames = spec, frames
         self.sc = R.reset(max(frames) + 2, samples=samples)
+        self.night = self.sc.world
         self.cams = sorted(spec["cams"], key=lambda c: c["keys"][0]["f"])
-        self.kits = {}
+        self.kits, self.stages = {}, {}
+        self.film = world.film(spec["film"]).STAGES if spec.get("film") else {}
 
     def live(self, f):
         """Góc máy đang quay ở khung f của cảnh."""
@@ -63,12 +66,15 @@ class Set:
     def build(self):
         used = sorted({self.live(f) for f in self.frames})
         self.span = {i: [f for f in self.frames if self.live(f) == i] for i in used}
-        a = self.spec["act"]
-        keys = [(k[0], getattr(act, k[1]) if isinstance(k[1], str) else k[1], k[2]) for k in a["keys"]]
+        a = self.spec.get("act") or {}
+        keys = [(k[0], getattr(act, k[1]) if isinstance(k[1], str) else k[1], k[2]) for k in a.get("keys") or []]
         total = int(self.spec.get("total") or self.frames[-1] + self.start + 1)
         for stage in sorted({self.cams[i]["stage"] for i in used}, key=lambda s: s != "room"):   # người trước: tên vật liệu của người không bị trùng
             had = set(bpy.data.objects)
-            if stage == "room":
+            if stage in self.film:
+                s = self.stages[stage] = world.Stage(self.spec, stage, [f for i in used if self.cams[i]["stage"] == stage for f in self.span[i]])
+                self.film[stage](s)
+            elif stage == "room":
                 self.room(act.Actor, a, keys, total)
             else:
                 fr = [f for i in used if self.cams[i]["stage"] == stage for f in self.span[i]]
@@ -102,7 +108,12 @@ class Set:
                 c.hide_render = False
         for k, col in self.lamps.items():
             col.hide_render = k != i
+        own = self.stages.get(self.cams[i]["stage"])
+        self.sc.world = own.world if own and own.world else self.night
+        self.sc.view_settings.exposure = float(self.spec.get("exposure", 0.0)) + (own.exposure if own else 0.0)
         dark = self.cams[i]["stage"] != "room"
+        if own:
+            return
         self.sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.004, 0.0015, 0.001, 1) if dark else (*R.DEEP, 1)
 
     # ---------------------------------------------------------------- phòng có người
@@ -142,6 +153,8 @@ class Set:
 
     # ---------------------------------------------------------------- máy quay
     def spot(self, v, g, stage):
+        if stage in self.stages:
+            return self.stages[stage].spot(v, g)
         if isinstance(v[0], str):
             bone, p = AT[v[0]]
             if not hasattr(self, "man"):
@@ -151,6 +164,16 @@ class Set:
             return Vector(v)
         c = tunnel.line(v[0]) if stage != "axon" else np.array([v[0], 0, 0])
         return Vector((v[0], c[1] + v[1], c[2] + v[2]))
+
+    @staticmethod
+    def _rel(k, name):
+        v = k.get(name) or k["look"]
+        return (v[0], [float(q) for q in v[1:]] or [0.0, 0.0, 0.0]) if isinstance(v[0], str) else (None, [float(q) for q in v])
+
+    def _ride(self, own, rows, ts, f):
+        """Các mốc bám vật chuyển động: tại mỗi khung, gốc = vị trí thật của vật lúc đó; giữa hai mốc bám hai vật khác nhau thì hoà dần."""
+        at = [own.spot([a, 0, 0, 0], f + self.start) + Vector(d) if a else Vector(d) for a, d in rows]
+        return Vector(spline(ts, at, f))
 
     def _camera(self, i):
         c, stage = self.cams[i], self.cams[i]["stage"]
@@ -167,12 +190,18 @@ class Set:
         self.sc.collection.objects.link(cam)
         cam.rotation_mode, cd.sensor_fit, cd.sensor_height, cd.clip_start, cd.clip_end = "QUATERNION", "VERTICAL", 36, 0.004, 100
         fr = list(range(self.span[i][0] - 1, self.span[i][-1] + 2))
-        ms, k = [], (1.0 if stage == "room" else 0.45) * float(c.get("hand", 1.0))
+        own = self.stages.get(stage)
+        if own:
+            cd.clip_start, cd.clip_end = own.near, own.far
+        ms, k = [], (own.hand if own else 1.0 if stage == "room" else 0.45) * float(c.get("hand", 1.0))
+        glue = own and any(isinstance(q[n][0], str) for q in c["keys"] for n in ("pos", "look", "focus") if q.get(n))
+        if glue:                                                                   # máy đi theo vật đang chạy: độ lệch lướt êm, còn gốc bám đúng từng khung
+            raw = {n: [self._rel(k_, n) for k_ in c["keys"]] for n in ("pos", "look", "focus")}
         cd.dof.use_dof = True
         for f in fr:
             t = (f + self.start) / 30
             sway = Vector((math.sin(t * 1.13) + 0.5 * math.sin(t * 2.31 + 1), math.sin(t * 0.97 + 2), math.sin(t * 1.41 + 4) + 0.4 * math.sin(t * 2.9))) * 0.0026 * k   # máy cầm tay rất nhẹ
-            p, q, w = (Vector(spline(ts, v, f)) for v in (pos, look, focus))
+            p, q, w = (Vector(spline(ts, v, f)) for v in (pos, look, focus)) if not glue else (self._ride(own, raw[n], ts, f) for n in ("pos", "look", "focus"))
             p += sway
             r = math.radians(float(spline(ts, roll, f)[0]) + 0.25 * k * math.sin(t * 0.83))
             ms.append(Matrix.Translation(p) @ (q - p).to_track_quat("-Z", "Y").to_matrix().to_4x4() @ Euler((0, 0, r)).to_matrix().to_4x4())
@@ -183,7 +212,7 @@ class Set:
         R.bake(cam, "", ms, fr, scale=False)
         self.shot = {**getattr(self, "shot", {}), i: cam}
         self.lamps = getattr(self, "lamps", {})
-        if stage != "room":
+        if stage != "room" and (not own or own.inside):
             had = set(bpy.data.objects)
             tunnel.headlight(ms, fr, float(c.get("lamp", 1.0)))
             self.lamps[i] = self._own(set(bpy.data.objects) - had, f"lamp{i}")

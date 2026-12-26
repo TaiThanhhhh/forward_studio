@@ -53,22 +53,31 @@ def main():
                 work=os.path.join(home, sid),
             )
         )
-        todo = sorted({round((k + 0.5) * n / a.stills) for k in range(a.stills)}) if a.stills else list(range(n))
+        todo = pick(p, n, a.stills) if a.stills else list(range(n))
         batch.append((job, os.path.join(home, sid, "frames"), [f for f in todo if f < n]))
-    sec = bridge.render(batch, scale=a.scale, samples=a.samples)
+    sec = bridge.render(batch, scale=a.scale, samples=a.samples, fresh=True)
     print(f"{sum(len(b[2]) for b in batch)} khung · {sec:.0f}s")
     out = sheet(batch, home) if a.stills else film(batch, home, proj, tl)
     print(os.path.abspath(out))
 
 
+def pick(params, n, k):
+    """k khung cho mỗi góc máy trong cảnh (phim nhiều góc máy) hoặc k khung cho cả cảnh."""
+    ends = [0, *(bridge.cuts(params, n) if (params["blender"] or {}).get("cams") else []), n]
+    spans = [(a, b) for a, b in zip(ends, ends[1:], strict=False) if b > a]
+    return sorted({min(b - 1, round(a + (j + 0.5) * (b - a) / k)) for a, b in spans for j in range(k)})
+
+
 def sheet(batch, home):
-    from PIL import Image  # noqa: PLC0415
+    from PIL import Image, ImageDraw  # noqa: PLC0415
 
     ims = [Image.open(os.path.join(d, f"f{f:04d}.jpg")) for _j, d, fs in batch for f in fs]
+    names = [f"{os.path.basename(os.path.dirname(d))} f{f}" for _j, d, fs in batch for f in fs]
     cols, w, h = max(len(batch[0][2]), min(8, len(ims))), 270, 480
     im = Image.new("RGB", (cols * w, -(-len(ims) // cols) * h))
     for i, q in enumerate(ims):
         im.paste(q.resize((w, h), Image.LANCZOS), (i % cols * w, i // cols * h))
+        ImageDraw.Draw(im).text((i % cols * w + 6, i // cols * h + 4), names[i], fill=(255, 230, 0))
     out = os.path.join(home, "tam.jpg")
     im.save(out, quality=88)
     return out

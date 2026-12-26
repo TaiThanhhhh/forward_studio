@@ -55,9 +55,13 @@ def flat(v):
 
 
 class Actor:
-    def __init__(self, arm, base, keys, total, seed=7, dangle=()):
-        """base = tư thế đầy đủ lúc bắt đầu; keys = [(khung, {đổi}, số khung)]. dangle = [(bên, khung đầu, khung cuối)] chân đang treo."""
+    def __init__(self, arm, base, keys, total, seed=7, dangle=(), drive=None, root=None):
+        """base = tư thế đầy đủ lúc bắt đầu; keys = [(khung, {đổi}, số khung)]. dangle = [(bên, khung đầu, khung cuối)] chân đang treo.
+
+        drive = {kênh: hàm(khung phim) → (trọng số 0..1, giá trị)}: chuyển động tính bằng công thức (bước chạy, đạp xe, tay bám vật),
+        đè lên tư thế theo trọng số. root = hàm(khung phim) → Matrix 4×4: người đi trong thế giới; mọi kênh vẫn tính trong hệ của người."""
         self.arm, self.total, self.dangle = arm, total, dangle
+        self.drive, self.root = dict(drive or {}), root or (lambda _f: Matrix())
         self.base = {k: flat(v) for k, v in {**dict.fromkeys(FACE, 0.0), **base}.items()}
         self.tracks = {k: [(0, v, 1)] for k, v in self.base.items()}
         for f, pose, dur in sorted(keys, key=lambda q: (int(q[0]), q[2] > 0)):
@@ -95,7 +99,20 @@ class Actor:
         return {k: np.array(v) for k, v in out.items()}
 
     def at(self, k, f):
-        return self.sim[k][min(max(int(f), 0), len(self.sim[k]) - 1)]
+        v = self.sim[k][min(max(int(f), 0), len(self.sim[k]) - 1)]
+        if k not in self.drive:
+            return v
+        w, x = self.drive[k](f)
+        return v if w <= 0 else v * (1 - w) + np.array(flat(x)) * w
+
+    def opt(self, k, f):
+        """Kênh không bắt buộc (moves.py dùng): `mtpR/L` = độ gập ngón chân lên khi nhón gót, `polR/L` = hướng khuỷu tay trong hệ của ngực. Không có thì None."""
+        if k in self.sim:
+            return 1.0, self.at(k, f)
+        if k not in self.drive:
+            return 0.0, None
+        w, x = self.drive[k](f)
+        return w, np.array(flat(x))
 
     # ------------------------------------------------------------ giải tư thế một khung
     def solve(self, f):
@@ -147,7 +164,8 @@ class Actor:
         l1, l2 = (J[f"knee{q}"] - J[f"hip{q}"]).length, (J[f"ankle{q}"] - J[f"knee{q}"]).length
         x = -1 if q == "R" else 1
         splay = math.radians(float(self.at(f"splay{q}", f)[0]))
-        pole = D["pelvis"].to_3x3() @ Vector((x * math.sin(splay), -math.cos(splay), 0.0)) + UP * 0.9
+        tall = F._st((D["pelvis"].to_3x3() @ UP).z / 0.5)                          # nằm sấp, lộn đầu: gối chỉ theo phía trước của hông
+        pole = D["pelvis"].to_3x3() @ Vector((x * math.sin(splay), -math.cos(splay), 0.0)) + UP * (0.9 * tall)
         knee = two_bone(hip, ank, l1, l2, pole)
         d, s = (knee - hip).normalized(), (ank - knee).normalized()
         front = -(s - d * s.dot(d))
@@ -157,8 +175,9 @@ class Actor:
         D[f"shin{q}"] = Matrix.Translation(knee) @ (F._frame(s, d - s * d.dot(s) if front is not pole else pole) @ F._frame(c - b, F.FRONT).transposed()).to_4x4() @ Matrix.Translation(-b)
         m = Euler((math.radians(p), math.radians(r), math.radians(y)), "XYZ").to_matrix()
         D[f"foot{q}"] = Matrix.Translation(ank) @ m.to_4x4() @ Matrix.Translation(-c)
-        curl = float(self.at(f"toe{q}", f)[0])
-        self._digits(D, "t", q, f"foot{q}", lambda k, i: (curl * (26 if k else 34) + 2.0 * math.sin(t * 1.3 + k), Vector((1, 0, 0))))
+        curl, (on, up) = float(self.at(f"toe{q}", f)[0]), self.opt(f"mtp{q}", f)
+        roll = float(up[0]) * on if on else 0.0                                    # nhón gót: cả năm ngón ở lại mặt đất, chỉ gập ở khớp gốc
+        self._digits(D, "t", q, f"foot{q}", lambda k, i: (curl * (26 if k else 34) + 2.0 * math.sin(t * 1.3 + k), Vector((1, 0, 0))), roll)
 
     def _arm(self, D, q, f, t):
         x = -1 if q == "R" else 1
@@ -172,7 +191,8 @@ class Actor:
             wrist = wrist.lerp(bone @ (a + (b - a) * along + F.FRONT * out + Vector((lat, 0, 0))), min(1.0, on))
         l1, l2 = (J[f"el{q}"] - J[f"sh{q}"]).length, (J[f"wr{q}"] - J[f"el{q}"]).length
         e = math.radians(float(self.at(f"elb{q}", f)[0]))
-        pole = D["chest"].to_3x3() @ Vector((x * math.sin(e), 0.55, -math.cos(e)))
+        pole, (k, own) = Vector((x * math.sin(e), 0.55, -math.cos(e))), self.opt(f"pol{q}", f)
+        pole = D["chest"].to_3x3() @ (pole.normalized().lerp(Vector(own), k) if k else pole)
         elbow = two_bone(s, wrist, l1, l2, pole)
         reach_ = wrist - s
         if reach_.length > 0.995 * (l1 + l2):
@@ -191,7 +211,7 @@ class Actor:
         bend = (62, 72, 44)
         self._digits(D, "f", q, f"hand{q}", lambda k, i: ((c * bend[i] * (0.80 + 0.09 * k) + 1.5 * math.sin(t * 0.9 + k), None) if k else (c * (16, 26, 26)[i], Vector((0.25, 0, thumb * -0.9)))))
 
-    def _digits(self, D, kind, q, parent, bend):
+    def _digits(self, D, kind, q, parent, bend, roll=0.0):
         """Gập từng đốt quanh trục riêng của ngón (vuông góc với ngón và lòng bàn tay)."""
         bones = self.arm.data.bones
         for k in range(5):
@@ -203,6 +223,7 @@ class Actor:
                 deg, axis = bend(k, i)
                 if kind == "t" and i:
                     deg *= -0.35 if deg < 0 else 0.55
+                deg -= 0 if i else roll
                 a, d = b.head_local, (b.tail_local - b.head_local).normalized()
                 axis = axis or d.cross(F.FRONT).normalized()
                 turn = Quaternion(axis, math.radians(deg)).to_matrix().to_4x4()
@@ -215,7 +236,8 @@ class Actor:
             for k in FACE:
                 out[k].append(float(self.at(k, f)[0]))
             D = self.solve(f)
-            v = D["head"].to_3x3().inverted() @ (Vector(self.want("look", max(0, f))) - D["head"] @ Vector((0, -0.14, 1.518)))   # mắt tới trước, đầu theo sau
+            aim = self.at("look", f) if "look" in self.drive else self.want("look", max(0, f))
+            v = D["head"].to_3x3().inverted() @ (Vector(aim) - D["head"] @ Vector((0, -0.14, 1.518)))   # mắt tới trước, đầu theo sau
             i = f // 11
             dart = (math.sin(i * 12.9898) * 43758.5453 % 1 - 0.5, math.sin(i * 78.233) * 43758.5453 % 1 - 0.5)
             out["gx"].append(max(-0.8, min(0.8, math.atan2(v.x, -v.y) / 0.62 + 0.10 * dart[0])))
@@ -247,6 +269,8 @@ class Actor:
         for n, ms in chans.items():
             self.arm.pose.bones[n].rotation_mode = "QUATERNION"
             R.bake(self.arm, f'pose.bones["{n}"].', ms, frames, scale=False)
+        self.arm.rotation_mode = "QUATERNION"
+        R.bake(self.arm, "", [self.root(f + start) for f in frames], frames)
         F.feel(self.face([f + start for f in frames]), frames)
         return solved
 

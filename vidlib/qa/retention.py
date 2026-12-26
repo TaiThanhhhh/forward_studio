@@ -484,6 +484,7 @@ def long_gate_check(sb, slug=None, duration=None):
     if total >= 52.0:
         windows.append((40.0, 54.0))
     miss_win = []
+    asks = {m.get("shot") for m in (sb.get("question_arc") or {}).get("micro") or []}  # mở câu hỏi mới = re-hook
     for w0, w1 in windows:
         if w0 >= total - 4.0:
             continue
@@ -494,7 +495,8 @@ def long_gate_check(sb, slug=None, duration=None):
                 continue
             t0, d = secs[sid]
             mid = t0 + d * 0.5
-            if w0 <= mid <= w1 and (REHOOK.search(_vo(s)) or s.get("beat") in ("twist", "rehook")):
+            if w0 <= mid <= w1 and (REHOOK.search(_vo(s)) or sid in asks or "rehook" in (s.get("beat"), s.get("story_beat"))
+                                    or s.get("beat") == "twist"):
                 has_rh = True
                 break
         if not has_rh:

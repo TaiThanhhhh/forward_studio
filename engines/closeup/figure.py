@@ -3,6 +3,7 @@
 Toạ độ như anatomy.py (mét, −y = phía trước, bên phải cơ thể x âm). Phần thân dưới lớp vải bị xoá hẳn, không bao giờ có da ở đó.
 Mọi lưới giữ ở tư thế đứng và mang thuộc tính `s` (0 = gan bàn chân … 1 = đỉnh đầu) để hiệu ứng nhìn xuyên và xung thần kinh
 chạy dọc cơ thể, dù người đang ngồi hay đứng."""
+import contextlib
 import hashlib
 import math
 import os
@@ -467,10 +468,11 @@ def eyes(arm):
         at.x *= s
         back = R.ball((0, 0, 0), 1.0, pink, seg=24)                               # khoé mắt ướt màu hồng thay cho kẽ hở đen
         back.data.transform(Matrix.Translation(at + Vector((s * 0.0004, 0.0040, 0))) @ Matrix.Diagonal((0.0158, 0.0118, 0.0112, 1)))
-        back.name = "socket"
+        back.name = f"socket{'R' if s < 0 else 'L'}"
         bind(tag(back), arm, lambda _c: {"head": 1.0})
         for r, dy, sc, m in ((0.0119, 0, 1.0, white), (0.0060, -0.0099, 0.42, iris), (0.0028, -0.0114, 0.42, pupil)):
             ob = R.ball((0, 0, 0), r, m, seg=32)
+            ob.name = f"{m.name}{'R' if s < 0 else 'L'}"
             ob.data.transform(Matrix.Translation(at + Vector((0, dy, 0))) @ Matrix.Diagonal((1, sc, 1, 1)))
             bind(tag(ob), arm, lambda _c: {"head": 1.0})
             if m is not white:
@@ -699,45 +701,88 @@ class Nerve:
         self.ob.data.update()
 
 
-def build(tone, bone_mat, nerve_mat, brain_mat, side="R"):
-    """Nhân vật hoàn chỉnh. Phần nặng (lưới, trọng số, áo quần, tóc) lưu ở assets/lib/closeups/_figure theo mã băm của code nên lần sau chỉ nạp."""
-    key = hashlib.sha1(b"".join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read() for f in ("figure.py", "anatomy.py", "inner.py"))).hexdigest()[:12]
-    path = os.path.abspath(os.path.join(A.BASE, "..", "..", "closeups", "_figure", f"{key}.blend"))
-    if not os.path.exists(path):
-        made = _make()
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        mine = f"{path[:-6]}-{os.getpid()}.blend"                                  # hai tiến trình có thể cùng dựng: ghi riêng rồi đổi tên
-        bpy.data.libraries.write(mine, set(made), fake_user=True)
-        try:
-            os.replace(mine, path)
-        except OSError:                                                            # bên kia xong trước và đang mở bản của nó
-            os.remove(mine)
-        for old in os.scandir(os.path.dirname(path)):                              # bản lưu của code cũ, quá một ngày
-            if old.name.endswith((".blend", ".blend1")) and time.time() - old.stat().st_mtime > 86400:
+INNER = ("bone_", "flesh_", "organ_", "brain")
+
+
+def lib(tag_, make, *files):
+    """Bản lưu trong assets/lib/closeups/_figure theo mã băm của code: thiếu thì gọi make() dựng, ghi lại rồi dọn khỏi cảnh. Trả về đường dẫn."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    code = b"".join(open(os.path.join(here, f), "rb").read() for f in files)
+    path = os.path.abspath(os.path.join(A.BASE, "..", "..", "closeups", "_figure", f"{tag_[:2]}{hashlib.sha1(code + tag_.encode()).hexdigest()[:12]}.blend"))
+    if os.path.exists(path):
+        with contextlib.suppress(OSError):                                         # còn dùng thì không bị dọn
+            os.utime(path)
+        return path
+    cols = (bpy.data.meshes, bpy.data.hair_curves, bpy.data.armatures, bpy.data.materials)
+    had, was = set(bpy.data.objects), [set(c) for c in cols]
+    made = make()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    mine = f"{path[:-6]}-{os.getpid()}.blend"                                      # hai tiến trình có thể cùng dựng: ghi riêng rồi đổi tên
+    bpy.data.libraries.write(mine, set(made), fake_user=True)
+    try:
+        os.replace(mine, path)
+    except OSError:                                                                # bên kia xong trước và đang mở bản của nó
+        os.remove(mine)
+    for old in os.scandir(os.path.dirname(path)):                                  # bản lưu của code cũ, hơn hai ngày không ai nạp
+        with contextlib.suppress(OSError):
+            if old.name.endswith((".blend", ".blend1")) and time.time() - old.stat().st_mtime > 2 * 86400:
                 os.remove(old.path)
-    else:
-        with bpy.data.libraries.load(path) as (src, dst):
-            dst.objects = list(src.objects)
-        for ob in dst.objects:
-            bpy.context.collection.objects.link(ob)
-    arm, skin, lid = bpy.data.objects["rig"], skin_mat(tone), lid_mat(tone)
-    for ob in bpy.data.objects:
-        new = lid if ob.name in ("upperlid", "lowerlid", "blinkR", "blinkL") else skin if ob.name in ("skin", "ear") else brain_mat if ob.name == "brain" else bone_mat if ob.name.startswith("bone_") and ob.name not in ("bone_ribs", "bone_front") else None
+    for ob in [ob for ob in bpy.data.objects if ob not in had]:                    # dọn cả lưới, vật liệu để lần nạp sau giữ đúng tên
+        bpy.data.objects.remove(ob)
+    for col, old in zip(cols, was, strict=True):
+        for q in [q for q in col if q not in old]:
+            col.remove(q)
+    return path
+
+
+def take(path, want=lambda _n: True):
+    """Nạp những vật thoả want(tên) từ một bản lưu → {tên trong bản lưu: vật}. Chỉ đụng vào vật vừa nạp, người khác trong cảnh giữ nguyên."""
+    with bpy.data.libraries.load(path) as (src, dst):
+        names = [n for n in src.objects if want(n)]
+        dst.objects = list(names)
+    for ob in dst.objects:
+        bpy.context.collection.objects.link(ob)
+    return dict(zip(names, dst.objects, strict=True))
+
+
+def body():
+    """Bản lưu của phần nặng: khung xương, da, đầu, tóc, phần bên trong."""
+    return lib("fg", _make, "figure.py", "anatomy.py", "inner.py")
+
+
+def wear(ob, mat):
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+
+
+def build(tone, bone_mat, nerve_mat, brain_mat, side="R"):
+    """Nhân vật hoàn chỉnh (áo thun, quần short). Phần nặng lưu ở assets/lib/closeups/_figure nên lần sau chỉ nạp. Chỉ sờ tới vật vừa nạp: người trong cảnh từ trước giữ nguyên."""
+    got = take(body(), lambda n: n != "skin_w")
+    arm, skin, lid = got["rig"], skin_mat(tone), lid_mat(tone)
+    for n, ob in got.items():
+        new = lid if n in ("upperlid", "lowerlid", "blinkR", "blinkL") else skin if n in ("skin", "ear") else brain_mat if n == "brain" else bone_mat if n.startswith("bone_") and n not in ("bone_ribs", "bone_front") else None
         if new:
-            ob.data.materials.clear()
-            ob.data.materials.append(new)
+            wear(ob, new)
     if nerve_mat:
         Nerve(arm, nerve_mat, side=side).ob.parent = arm
-    for ob in bpy.data.objects:                                                   # tóc và mắt không có xương riêng: đi theo đầu
-        if ob.type == "CURVES" and ob.name == "hair" and ob.parent is None:
+    hang(got, arm)
+    return arm
+
+
+def hang(got, arm):
+    """Tóc và mắt không có xương riêng: đi theo đầu. Phần cứng (tóc, tai, răng, xương) chỉ dời theo xương, lưới không phải tính lại."""
+    for n, ob in got.items():
+        if ob.type == "CURVES" and n.startswith("hair") and ob.parent is None:
             stick(ob, arm, "head")
         elif ob.type == "MESH" and len(ob.vertex_groups) == 1 and not ob.data.shape_keys and any(m.type == "ARMATURE" for m in ob.modifiers):
-            for m in [m for m in ob.modifiers if m.type == "ARMATURE"]:             # phần cứng (tóc, tai, răng, xương): chỉ dời theo xương, lưới không phải tính lại
+            for m in [m for m in ob.modifiers if m.type == "ARMATURE"]:
                 ob.modifiers.remove(m)
             stick(ob, arm, ob.vertex_groups[0].name)
-        elif ob.type == "MESH" and ob.parent is None and any(m.type == "ARMATURE" for m in ob.modifiers):
+        elif ob.type == "MESH" and any(m.type == "ARMATURE" for m in ob.modifiers):
             ob.parent = arm
-    return arm
+            for m in ob.modifiers:
+                if m.type == "ARMATURE":
+                    m.object = arm
 
 
 def stick(ob, arm, bone):
@@ -775,6 +820,25 @@ def _make(shirt=(0.030, 0.150, 0.210), shorts=(0.040, 0.042, 0.050)):
     _cloth(skin, "shorts", garment("shorts"), lambda c: 0.003 + 0.010 * _st((0.88 - c.z) / 0.09) + 0.006 * _st((0.72 - c.z) / 0.22), cloth_mat("shorts", shorts))
     leg_ = lambda c, q: leg_split(c, q, dig)  # noqa: E731
     inner.build(skin, bind, tag, leg_, lambda c: trunk(c.z), Nerve.MAIN)
+    wide = skin.copy()                                                             # da cho wardrobe.py: thêm bắp tay trên và gối; thân, hông vẫn bị bỏ hẳn
+    wide.data, wide.name = skin.data.copy(), "skin_w"
+    bpy.context.collection.objects.link(wide)
+    bm = bmesh.new()
+    bm.from_mesh(wide.data)
+    lay = bm.verts.layers.float["arm"]
+    keep_neck = garment("shirt", 0.034)[0]
+    up = {q: (J[f"sh{q}"], (J[f"el{q}"] - J[f"sh{q}"]).normalized()) for q in "RL"}
+
+    def visible(f):
+        c = f.calc_center_median()
+        if min(v[lay] for v in f.verts) > 0.5:
+            at, d = up["R" if c.x < 0 else "L"]
+            return (c - at).dot(d) > 0.055
+        return c.z < 0.56 or (c.z > 1.33 and not keep_neck(c, 0.0))
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not visible(f)], context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(wide.data)
+    bm.free()
     bm = bmesh.new()
     bm.from_mesh(skin.data)
     for kind in ("shirt", "shorts"):
@@ -783,8 +847,9 @@ def _make(shirt=(0.030, 0.150, 0.210), shorts=(0.040, 0.042, 0.050)):
     cut(bm, lambda c, w: w > 0.5 or c.z > 1.30 or c.z < 0.56, [])          # dưới vải tuyệt đối không còn da
     bm.to_mesh(skin.data)
     bm.free()
-    blush(skin)
-    expression(skin)
+    for ob in (skin, wide):
+        blush(ob)
+        expression(ob)
     eyes(arm)
     head_parts(arm)
     parts = {"trunk": (["vertebral column", "sacrum", "right hip bone", "left hip bone"], lambda c: trunk(c.z))}
@@ -859,8 +924,8 @@ def expression(ob):
         return w[:, None] * np.c_[nil, eye[:, 1] * (math.cos(a) - 1) - eye[:, 2] * math.sin(a), eye[:, 1] * math.sin(a) + eye[:, 2] * (math.cos(a) - 1)]
     lid = _st_((1.5345 - z) / 0.012) if ob.name == "upperlid" else nil
     lowlid = _st_((z - 1.5065) / 0.006) if ob.name == "lowerlid" else nil
-    socket = front * _hill((x - EYE.x) ** 2 + (z - 1.5325) ** 2, 0.009) if ob.name == "skin" else nil
-    bag = front * _hill((x - EYE.x) ** 2 + (z - 1.503) ** 2, 0.009) if ob.name == "skin" else nil
+    socket = front * _hill((x - EYE.x) ** 2 + (z - 1.5325) ** 2, 0.009) if ob.name.startswith("skin") else nil
+    bag = front * _hill((x - EYE.x) ** 2 + (z - 1.503) ** 2, 0.009) if ob.name.startswith("skin") else nil
     t = _st_((x - 0.018) / 0.014)
     down = ((1 - t) * low + t * _st_((1.472 - z) / 0.036)) * _st_((z - 1.375) / 0.045) * _st_((-0.040 - y) / 0.055)
     if ob.name in ("tooth", "gum", "tongue"):
@@ -894,14 +959,16 @@ def _shape(ob, c, moves):
         kb.data.foreach_set("co", (c + d).ravel())
 
 
-def feel(track, frames):
+def feel(track, frames, arm=None):
     """track = {tên khoá mặt: [giá trị từng khung]}."""
-    for ob in bpy.data.objects:
-        for kb in ob.data.shape_keys.key_blocks if ob.type == "MESH" and ob.data.shape_keys else ():
+    arm = arm or bpy.data.objects.get("rig")
+    for ob in bpy.data.objects:                                                    # chỉ mặt của người vừa dựng: "tên:" = người khác trong cảnh
+        if ":" in ob.name or ob.type != "MESH" or not ob.data.shape_keys or (arm and ob.parent != arm):
+            continue
+        for kb in ob.data.shape_keys.key_blocks:
             for f, v in zip(frames, track.get(kb.name) or (), strict=False):
                 kb.value = float(v)
                 kb.keyframe_insert("value", frame=f)
-    arm = bpy.data.objects.get("rig")
     if arm and "shut" in track:
         for q in "RL":
             rest, ms = arm.data.bones[f"lid{q}"].matrix_local, []

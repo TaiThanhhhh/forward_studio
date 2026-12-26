@@ -3,6 +3,7 @@
 Mỗi clip = một cảnh nhỏ: nền tối, một nguồn sáng ấm từ bên, viền lạnh mỏng, một vật chính, máy trôi chậm, nét nông.
 Tất định: mọi chuyển động là hàm của khung hình (keyframe / driver), nhiễu dùng seed cố định."""
 import math
+import os
 import random
 
 import bmesh
@@ -35,7 +36,9 @@ def reset(frames, size=(1080, 1920), samples=64, live=False):
     sc.render.engine = "CYCLES"
     cy = sc.cycles
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA"):
+    if os.environ.get("CLOSEUP_DEVICE") == "CPU":                                  # xem thử khi card đang bận dựng bản thật
+        sc.render.threads_mode, sc.render.threads = "FIXED", int(os.environ.get("CLOSEUP_THREADS", 6))
+    for kind in () if os.environ.get("CLOSEUP_DEVICE") == "CPU" else ("OPTIX", "CUDA"):
         try:
             prefs.compute_device_type = kind
             prefs.get_devices()

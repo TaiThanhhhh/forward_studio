@@ -615,10 +615,22 @@ Chủ kênh duyệt mẫu D-052 và muốn mỗi phim sau tốn ít công nhất
 9. **Quy trình phim mới:** viết hàm trong `scripts/blender_films.py` → `python scripts/blender_film.py <slug> --stills 4` (xem ảnh) → `python scripts/blender_film.py <slug>` (nháp có tiếng) → `python studio.py video <slug>`.
 10. **QA đo đúng máy quay của Blender:** phim có `cams` lấy hộp mặt người từ `engines/closeup/faces.py` (chữ và nhãn không được che mặt) và khai báo điểm cắt giữa câu (`bridge.cuts`) cho bộ đo rung; hộp three.js không còn đúng vì máy đã khác. Phim dạng này bỏ tiêu đề chương ở đỉnh khung: máy đi khắp nơi nên tiêu đề đứng yên sẽ đè mặt và đè nhãn. Bản thật dựng ở 75 % rồi phóng lên 1080×1920.
 
-## D-056: Mỗi tuần 2 phim dài 60–70 giây (2026-12-26, bổ sung D-050)
+## D-056: Phim dài và ngắn xen kẽ, phim nào cũng sâu hơn (2026-12-26, bổ sung D-050)
 Chủ kênh thấy phim tê chân 25 giây hơi ngắn và chốt thử phim dài.
+
+**Cập nhật cùng ngày (thay mục 1):** chủ kênh muốn phim dài hơn một chút, truyền tải sâu nhất có thể, nhiều cảnh, có hồn. Phim ngắn 45–55 giây, phim dài 70–85 giây, xếp xen kẽ, áp dụng cho cả 20 phim chưa đăng. Độ dài vẫn phải do nội dung lấp đầy.
+
 1. Mỗi tuần **2 phim dài 60–70 giây** (`length_profile: "deep"` + `long_reason`), không xếp hai ngày liền nhau; 5 phim còn lại dài theo nội dung như D-050. Bắt đầu từ tuần 05/01/2027; tuần 29/12 đã xong nên giữ nguyên.
 2. **Vì sao chỉ 2:** trên kênh mình phim 25–40 giây đang giữ chân tốt hơn phim từ 43 giây; so trong cùng kênh, bài từ 45 giây vượt trội 19 % so với 13 %, khoảng tin còn chứa 0. Đây là thử nghiệm, chưa phải kết luận.
 3. **Đo sau 2 tuần** (từ 19/01/2027, `studio.py analytics`): so tỉ lệ xem hết, số giây xem trung bình và lượt lướt qua giữa hai nhóm. Phim dài thắng thì tăng số phim, thua thì về D-050.
 4. TikTok Creator Rewards chỉ trả cho video dài hơn 1 phút (kênh từ 10.000 người theo dõi, một số nước), nên phim dài dùng được cho cả hai nơi. Điều kiện hay đổi: xem lại trong ứng dụng trước khi đăng ký.
 5. Phim Blender 60 giây dựng khoảng 1 giờ 40 phút (2,2 giây mỗi khung ở máy này); xếp dựng ban đêm.
+
+## D-057: Mỗi phim một sân khấu Blender riêng, làm song song (2026-12-26)
+Chủ kênh muốn làm lại cả 20 phim chưa đăng bằng Blender, nhiều cảnh, có chiều sâu, có hồn, đồ vật hiện đại và chi tiết.
+1. **Một phim ba file:** lời `scripts/films/text/<key>.json`, góc máy `scripts/films/<key>.py`, người và đồ `engines/closeup/films/<key>.py`. Hướng dẫn và luật hình: `scripts/films/README.md`. Nhiều người (hoặc nhiều luồng AI) làm cùng lúc không đụng file nhau.
+2. **Đồ nghề chung:** `world.py` (sân khấu, mốc từ, máy bám vật), `moves.py`, `wardrobe.py`, `places.py`, `props.py`. three.js chỉ còn tính mốc từ và vẽ nhãn.
+3. **Chia card:** `vidlib/render/gpuslot.py`. Đọc giọng giữ cả card, bản thật hai chỗ, ảnh thử một chỗ rồi tới CPU.
+4. **Hàng chờ:** `scripts/films/render_queue.py` dựng lần lượt theo thứ tự đăng và xin Windows đừng ngủ trong lúc chạy (không đổi cài đặt nguồn điện).
+5. **Khung cũ:** dấu của một cảnh chỉ tính mã của chính phim đó, nên sửa đồ nghề chung không làm phim đã xong phải dựng lại; sửa vài cảnh dùng `make.py redo <key> C05`.
+6. Phim mới nằm ở `projects/<slug>-3d/`; bản three.js cũ giữ nguyên làm dự phòng.
