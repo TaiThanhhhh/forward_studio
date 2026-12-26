@@ -30,6 +30,9 @@ số bài, bài ≤ 40 giây 13 % (chênh −1…+11 điểm): chưa đủ chắ
 bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề nêu tên hiệu ứng hay thuật ngữ, và bài quảng bá.
 
 ## 3. Kịch bản
+- **Phim dài 60–70 giây, 2 phim mỗi tuần (D-056).** Chỉ chọn đề tài có đủ chất liệu, rồi dựng theo năm chặng: câu hỏi (0–3 s) → cơ chế (tới ~20 s) → **câu "vì sao" thứ hai**
+  (~20–35 s) → **cú lật** hoặc trường hợp cực đoan (~35–50 s) → việc làm được ngay, rồi câu kết nối về câu đầu. Móc giữ người xem ở ~20 s và ~48 s; mỗi chặng một nơi chốn khác.
+  Phép thử: bỏ một chặng mà phim vẫn đủ nghĩa thì đề tài đó chỉ đáng 30–40 giây.
 - Viết **câu cuối trước**, rồi câu mở, rồi thân bài; nối bằng *but / therefore*, không *and then*; kết ngay khi trả xong lời hứa;
   viết ở mức lớp 5 trở xuống. [kinh nghiệm: Jenny Hoyos, kênh chuyên Shorts](https://creatorscience.com/podcast/jenny-hoyos/)
 - Để người xem **đoán trước** khi thấy đáp án làm họ tò mò hơn, và tò mò cao thì nhớ tốt hơn.

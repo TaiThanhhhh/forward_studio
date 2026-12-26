@@ -587,10 +587,13 @@ Chủ kênh nói rõ: điều muốn lấy từ reel mẫu là **chuyển độn
 4. **Chuyển cảnh bằng sóng nhìn xuyên:** thuộc tính `s` (0 gan bàn chân … 1 đỉnh đầu) cho da, áo tan dần và xương hiện dần theo cùng một làn sóng. Hành động trong lời phải xảy ra trong hình (đọc "cross your legs" thì người đó vắt chân).
 5. **Mẫu:** 8,5 giây đầu của phim "Why does your foot fall asleep?". Chỉ đổi hàng loạt sau khi chủ kênh duyệt mẫu.
 
-## D-053: Giọng mã nguồn mở VoiceStudio thay Edge (2026-12-26, chờ cài)
+## D-053: Giọng mã nguồn mở VoiceStudio thay Edge (2026-12-26, đang dùng)
 1. Chủ kênh chọn [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) (ứng dụng AGPL-3.0, chạy trên máy). Bật bằng `TTS_PROVIDER=voicestudio`; mặc định chưa đổi.
 2. Gọi qua cổng tương thích ElevenLabs của ứng dụng (`/with-timestamps`) nên có sẵn mốc từng từ; chỉ cho phép địa chỉ trên chính máy này và không gửi khoá ElevenLabs sang.
 3. **Giấy phép model tách khỏi giấy phép ứng dụng:** giọng mặc định OmniVoice là CC-BY-NC nên bị chặn trong code. Dùng VoxCPM2 (Apache-2.0); danh sách được phép ở `config/voice.json → voicestudio.commercial_engines`.
+5. **Đã bật mặc định** (`config/voice.json → provider: voicestudio`): VoxCPM2 với giọng riêng "forward narrator", do mô hình tạo từ mô tả, không nhái ai. Máy khác hoặc cài lại ứng dụng: tạo hồ sơ giọng từ `assets/voice/forward_narrator.flac` rồi ghi mã mới vào `voicestudio.voice`.
+6. Đo trên máy này (RTX 4070 Laptop 8 GB): cao nhất 7,9 GB nên không đọc giọng cùng lúc với dựng Blender; 25 giây tiếng mất khoảng 3,6 phút. Phải mở ứng dụng VoiceStudio trước khi chạy. Biến `TTS_PROVIDER` vẫn thắng cấu hình.
+7. Phim đã lên YouTube giữ nguyên giọng cũ khi chạy lại, trừ khi thêm `--tts-force`.
 4. Đổi giọng là đổi nhịp mọi cảnh: chốt giọng trước, dựng hình sau. Không nhái giọng người thật khi chưa được đồng ý.
 
 ## D-054: Tắt nhãn AI trên YouTube (2026-12-26, thay D-025-8)
@@ -611,3 +614,11 @@ Chủ kênh duyệt mẫu D-052 và muốn mỗi phim sau tốn ít công nhất
 8. **Người diễn bằng vật lý thật (`act.py`):** bàn chân, bàn tay có đích và bám đúng chỗ (không trượt, không lún), gối và khuỷu tự suy ra; mọi cử động qua lò xo có đà, có vọt, có lắng; luôn thở, chớp mắt, mắt đi trước đầu theo sau. Vắt chéo chân = khoeo tì lên gối bên kia. Mặt dùng lưới thật (môi, răng, tai, tóc), mí xoay quanh nhãn cầu, có 11 nét (`act.FACE`).
 9. **Quy trình phim mới:** viết hàm trong `scripts/blender_films.py` → `python scripts/blender_film.py <slug> --stills 4` (xem ảnh) → `python scripts/blender_film.py <slug>` (nháp có tiếng) → `python studio.py video <slug>`.
 10. **QA đo đúng máy quay của Blender:** phim có `cams` lấy hộp mặt người từ `engines/closeup/faces.py` (chữ và nhãn không được che mặt) và khai báo điểm cắt giữa câu (`bridge.cuts`) cho bộ đo rung; hộp three.js không còn đúng vì máy đã khác. Phim dạng này bỏ tiêu đề chương ở đỉnh khung: máy đi khắp nơi nên tiêu đề đứng yên sẽ đè mặt và đè nhãn. Bản thật dựng ở 75 % rồi phóng lên 1080×1920.
+
+## D-056: Mỗi tuần 2 phim dài 60–70 giây (2026-12-26, bổ sung D-050)
+Chủ kênh thấy phim tê chân 25 giây hơi ngắn và chốt thử phim dài.
+1. Mỗi tuần **2 phim dài 60–70 giây** (`length_profile: "deep"` + `long_reason`), không xếp hai ngày liền nhau; 5 phim còn lại dài theo nội dung như D-050. Bắt đầu từ tuần 05/01/2027; tuần 29/12 đã xong nên giữ nguyên.
+2. **Vì sao chỉ 2:** trên kênh mình phim 25–40 giây đang giữ chân tốt hơn phim từ 43 giây; so trong cùng kênh, bài từ 45 giây vượt trội 19 % so với 13 %, khoảng tin còn chứa 0. Đây là thử nghiệm, chưa phải kết luận.
+3. **Đo sau 2 tuần** (từ 19/01/2027, `studio.py analytics`): so tỉ lệ xem hết, số giây xem trung bình và lượt lướt qua giữa hai nhóm. Phim dài thắng thì tăng số phim, thua thì về D-050.
+4. TikTok Creator Rewards chỉ trả cho video dài hơn 1 phút (kênh từ 10.000 người theo dõi, một số nước), nên phim dài dùng được cho cả hai nơi. Điều kiện hay đổi: xem lại trong ứng dụng trước khi đăng ký.
+5. Phim Blender 60 giây dựng khoảng 1 giờ 40 phút (2,2 giây mỗi khung ở máy này); xếp dựng ban đêm.

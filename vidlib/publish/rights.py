@@ -72,6 +72,8 @@ def usage(proj, sb, style=None):
             prov = None
         if prov == "edge_tts":                       # vòng 21: ghi đúng nhà cung cấp giọng thật sự đã dùng
             out.append(("voice:edge-tts", "lời đọc Edge Neural TTS (dự phòng khi ElevenLabs hết quota)"))
+        elif prov == "voicestudio":                  # D-053: engine nào được dùng thì tts.studio_spec đã chặn từ trước
+            out.append(("voice:voxcpm2", "lời đọc VoiceStudio chạy trên máy"))
         else:
             out.append(("voice:elevenlabs", "lời đọc ElevenLabs"))
     clips = [p for p in glob.glob(os.path.join(proj, "clips", "*")) if os.path.isfile(p)]
