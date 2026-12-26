@@ -162,6 +162,7 @@ def voices(names):
         try:
             for k in names:
                 board(k)
+                free_card()   # mô hình nghe mốc từ của phim trước còn trên card thì mô hình đọc phải tràn sang RAM
                 if studio(slug(k), "--only", "voice"):
                     bad.append(k)
         finally:

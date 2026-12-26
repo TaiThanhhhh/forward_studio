@@ -1,0 +1,192 @@
+{
+  "key": "skydive",
+  "old_slug": "how-fast-do-skydivers-fall",
+  "length": "long",
+  "long_reason": "Một câu hỏi đơn giản nhưng có năm nấc tốc độ thật (193, 290, 389, 530, 1.350 km/h) và mỗi nấc dạy một ý mới: nhanh gấp đôi thì gió đẩy gấp bốn, đổi dáng, chim cắt kéo dài thân, không khí loãng, rồi chiếc dù. Thiếu một nấc là người xem không hiểu vì sao có người rơi nhanh hơn âm thanh.",
+  "topic": "How fast skydivers fall and why shape and air decide it",
+  "titles": [
+    "How Fast Do Skydivers Fall? It's Up to the Air",
+    "Can You Catch a Friend in Free Fall?",
+    "This Man Fell Faster Than Sound"
+  ],
+  "description": "How fast do skydivers fall? About 120 mph on your belly and up to 180 mph head down, because the air decides. Fall twice as fast and the air pushes four times harder. Meet a falcon that dived at 242 mph, racers who pass 330, and the man who fell faster than sound from 24 miles up.\n\nSources: Wikipedia (Speed skydiving; Terminal velocity; Drag equation); NASA (Falling Object with Air Resistance; Earth Atmosphere Model); IEEE Spectrum (peregrine falcon dives); Guinness World Records (first human to break the sound barrier in freefall); University of Illinois, Ask the Van; EBSCO Research Starters (Mathematics of skydiving); Debraux et al. (2011), Sports Biomechanics (cycling drag).",
+  "pinned_comment": "Belly down or head first: which one would you dare to try?",
+  "question_arc": {
+    "question": "How fast can a skydiver fall?",
+    "wrong_guess": "Everybody falls at about one hundred twenty.",
+    "answer_shot": "C15",
+    "answer_keywords": ["eight hundred forty"],
+    "takeaway": {"shot": "C19", "text": "On a bike, tuck in and the wind pushes less on you.", "source": "S8"},
+    "micro": [
+      {"shot": "C02", "question": "How fast is a normal fall?"},
+      {"shot": "C03", "question": "Does it keep getting faster?"},
+      {"shot": "C04", "question": "What does the air do when you speed up?"},
+      {"shot": "C06", "question": "When does it stop?"},
+      {"shot": "C07", "question": "How do you catch someone who falls just as fast?"},
+      {"shot": "C09", "question": "What does a new shape change?"},
+      {"shot": "C10", "question": "How fast is a head-down dive?"},
+      {"shot": "C11", "question": "Who falls even faster?"},
+      {"shot": "C12", "question": "Can people beat a falcon?"},
+      {"shot": "C13", "question": "How do you fall faster than sound?"},
+      {"shot": "C15", "question": "So how fast did he go?"},
+      {"shot": "C16", "question": "What slowed him down?"},
+      {"shot": "C17", "question": "How do you land softly?"},
+      {"shot": "C18", "question": "What really changed?"},
+      {"shot": "C19", "question": "Where can you feel this yourself?"}
+    ]
+  },
+  "thumbnails": [
+    {"text": "SKYDIVER VS SOUND", "shot": "C13", "why": "Khoảnh khắc khó tin nhất phim, đọc trong một nhịp."},
+    {"text": "CATCH ME?", "shot": "C07", "why": "Câu đố thật của dân nhảy dù: cùng tốc độ thì đuổi kiểu gì?"},
+    {"text": "SAME WEIGHT, FASTER", "shot": "C09", "why": "Không nặng hơn mà rơi nhanh hơn: trái với điều ai cũng nghĩ."}
+  ],
+  "sources": [
+    {"id": "S2", "title": "Speed skydiving", "publisher": "Wikipedia", "year": 2025, "url": "https://en.wikipedia.org/wiki/Speed_skydiving", "kind": "encyclopedia"},
+    {"id": "S4", "title": "Mathematics of skydiving", "publisher": "EBSCO Research Starters", "year": 2022, "url": "https://www.ebsco.com/research-starters/sports-and-leisure/mathematics-skydiving", "kind": "encyclopedia"},
+    {"id": "S5", "title": "Falling Object with Air Resistance", "publisher": "NASA Glenn Research Center", "year": 2020, "url": "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/falling-object-with-air-resistance/", "kind": "gov"},
+    {"id": "S6", "title": "First human to break the sound barrier in freefall", "publisher": "Guinness World Records", "year": 2012, "url": "https://www.guinnessworldrecords.com/world-records/107930-first-human-to-break-the-sound-barrier-in-freefall", "kind": "org"},
+    {"id": "S7", "title": "Baumgartner's Freefall (Ask the Van)", "publisher": "University of Illinois Physics", "year": 2012, "url": "https://van.physics.illinois.edu/ask/listing/22303", "kind": "org"},
+    {"id": "S8", "title": "Aerodynamic drag in cycling: methods of assessment", "publisher": "Sports Biomechanics 10:197 (Debraux et al.)", "year": 2011, "url": "https://pubmed.ncbi.nlm.nih.gov/21936289/", "kind": "journal"},
+    {"id": "S9", "title": "Terminal velocity", "publisher": "Wikipedia", "year": 2025, "url": "https://en.wikipedia.org/wiki/Terminal_velocity", "kind": "encyclopedia"},
+    {"id": "S10", "title": "Drag equation", "publisher": "Wikipedia", "year": 2026, "url": "https://en.wikipedia.org/wiki/Drag_equation", "kind": "encyclopedia"},
+    {"id": "S11", "title": "Fastest Natural Flier: Peregrine Falcon", "publisher": "IEEE Spectrum", "year": 2012, "url": "https://spectrum.ieee.org/fastest-natural-flier-peregrine-falcon", "kind": "org"},
+    {"id": "S12", "title": "Earth Atmosphere Model (metric units)", "publisher": "NASA Glenn Research Center", "year": 2021, "url": "https://www.grc.nasa.gov/WWW/K-12/airplane/atmosmet.html", "kind": "gov"}
+  ],
+  "claims": [
+    {"id": "CL1", "text": "In a stable belly-to-earth position, terminal velocity is about 120 mph (200 km/h).", "value": 120, "unit": "mph", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL2", "text": "In a stable head-down position, skydivers reach about 150 to 180 mph (240 to 290 km/h).", "value": 180, "unit": "mph", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL3", "text": "Speed skydivers streamline the body and wear slick suits; the men's GPS record in August 2025 was 539.51 km/h (335.24 mph).", "value": 335, "unit": "mph", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL4", "text": "Drag grows with the square of falling speed; when it equals the weight, the object stops accelerating.", "source": "S5", "status": "established", "tier": "A"},
+    {"id": "CL5", "text": "A belly-down skydiver reaches about 99 percent of terminal velocity in about 15 seconds.", "value": 15, "unit": "seconds", "source": "S9", "status": "established", "tier": "A"},
+    {"id": "CL6", "text": "On 14 October 2012 Felix Baumgartner jumped from 38,969 m (about 24 miles) and reached 843.6 mph (Mach 1.25), the first person to break the sound barrier in freefall.", "value": 843.6, "unit": "mph", "source": "S6", "status": "established", "tier": "A"},
+    {"id": "CL7", "text": "The thin atmosphere at great height makes less drag; as he fell into denser air, drag became bigger than gravity and his speed went back down before he opened the parachute.", "source": "S7", "status": "established", "tier": "A"},
+    {"id": "CL8", "text": "Under an open canopy, descent speeds usually run from 5.5 to 9.5 mph.", "value": 9.5, "unit": "mph", "source": "S4", "status": "established", "tier": "A"},
+    {"id": "CL9", "text": "On a bicycle, air drag depends mainly on the effective frontal area, which is set by the rider's position.", "source": "S8", "status": "established", "tier": "A"},
+    {"id": "CL10", "text": "An object with a large projected area relative to its mass, such as a parachute, has a lower terminal velocity.", "source": "S9", "status": "established", "tier": "A"},
+    {"id": "CL11", "text": "At 2 times the speed, air meets the body twice as fast and twice as much of it arrives each second, so drag is 4 times bigger.", "value": 4, "unit": "times", "source": "S10", "status": "established", "tier": "A"},
+    {"id": "CL12", "text": "In a dive test the trained peregrine falcon Frightful reached 242 mph by making her body longer and thinner.", "value": 242, "unit": "mph", "source": "S11", "status": "established", "tier": "A"},
+    {"id": "CL13", "text": "With NASA's standard atmosphere formulas, the air at 38,969 m is about 270 times less dense than at sea level.", "value": 270, "unit": "times", "source": "S12", "status": "established", "tier": "A"}
+  ],
+  "shots": [
+    {
+      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "vo": "How fast can a skydiver fall?",
+      "claims": [], "anchor_word": "fall", "chip": null, "place": "plane door",
+      "picture": "Roar and light: the open side door of a small jump plane, two and a half miles of air below. Ava, 30s, teal jumpsuit, full parachute rig, helmet and goggles, crouches at the edge, ponytail whipping, one last breath. Her friend Leo in an orange suit already dropped out and is a dot against the fields. On 'fall' she tips out toward the lens. Setup 1: inside, behind her shoulder looking down. Setup 2: outside under the door, she comes straight at us."
+    },
+    {
+      "id": "C02", "beat": "setup", "story_beat": "setup",
+      "vo": "Belly down, about one hundred twenty miles an hour.",
+      "claims": ["CL1"], "anchor_word": "twenty", "chip": {"text": "120 MPH", "word": "twenty"}, "place": "open sky",
+      "picture": "Ava falls flat, belly to earth, arms and legs spread and slightly bent, back arched; cheeks ripple, sleeves flutter hard. On 'belly down' we float right in front of her face, eye level. On 'one hundred twenty' the camera slides below her and looks up: small clouds shoot upward past her like posts beside a highway. Leo is a small orange star far below."
+    },
+    {
+      "id": "C03", "beat": "setup", "story_beat": "evidence",
+      "vo": "You get there in about fifteen seconds, then stop speeding up.",
+      "claims": ["CL5"], "anchor_word": "stop", "chip": null, "place": "open sky",
+      "picture": "Macro on the dial strapped to her wrist, the glove trembling in the wind: the speed needle sweeps up, slower and slower. On 'stop speeding up' it leans on one mark and stays there although the ground is still coming. Her eyes behind the goggles go from the dial to Leo: the distance to him does not change at all, she reaches out a hand and it does not help."
+    },
+    {
+      "id": "C04", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Fall twice as fast, and you hit twice the air, twice as hard.",
+      "claims": ["CL11"], "anchor_word": "twice", "chip": null, "place": "open sky",
+      "picture": "The air becomes visible: a cloud of tiny floating beads, each one a clump of air. Macro on Ava's open glove. Slow fall first: a few beads bump the palm and bounce off softly. On 'twice as fast' the beads rush. On 'twice the air' twice as many meet the glove in the same blink. On 'twice as hard' each one now hits with a snap and pushes a dent into the leather, the fingers bend back. Setup 1: macro at the palm. Setup 2: from below, beads streaming up at us and around her chest."
+    },
+    {
+      "id": "C05", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "So the push is four times bigger.",
+      "claims": ["CL11", "CL4"], "anchor_word": "four", "chip": null, "place": "open sky",
+      "picture": "On 'the push' the beads pile up under her chest to a bright cushion, her sleeves crack like flags. On 'four times' the cushion jumps to four times its thickness in four quick steps, one on each beat, and her whole body is shoved up a little, helmet nodding, mouth open. Side view, camera sinks with her and tilts up from the ground far below to the glowing cushion."
+    },
+    {
+      "id": "C06", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Soon it pushes up as hard as gravity pulls down.",
+      "claims": ["CL4"], "anchor_word": "gravity", "chip": null, "place": "open sky",
+      "picture": "Clean side view of Ava against a big calm cloud. One thick arrow of streaks pushes up under her belly and grows; one steady arrow of weight points down from her hips. On 'as hard as' they reach the same length and lock, and her shaking body becomes still, like lying on an invisible bed. She even folds her chin on her hands for a second. The camera holds still for the only time in this scene."
+    },
+    {
+      "id": "C07", "beat": "escalate", "story_beat": "rehook",
+      "vo": "So how do you catch a friend below you?",
+      "claims": [], "anchor_word": "catch", "chip": null, "place": "open sky",
+      "picture": "From Leo's side: he falls on his belly, looks up and waves with both hands, 'come on'. Far above him Ava is a small teal cross at exactly the same speed. On 'catch' cut to her, she swims with her arms, gets nowhere, frowns, and looks at her own spread-out arms: an idea. Setup 1: over Leo's shoulder looking up. Setup 2: close on her eyes."
+    },
+    {
+      "id": "C08", "beat": "escalate", "story_beat": "rehook",
+      "vo": "More weight would help, but there's a quicker trick: change your shape.",
+      "claims": ["CL2", "CL10"], "anchor_word": "shape", "chip": null, "place": "open sky",
+      "picture": "On 'more weight' a blink of a thought: she imagines herself with sandbags hanging from the suit, sinking away, and shakes her head with a grin. On 'a quicker trick' she looks down at Leo and narrows her eyes behind the goggles. On 'change your shape' she pulls in her arms along the body, closes her legs and her upper body begins to tip over; the horizon turns with her."
+    },
+    {
+      "id": "C09", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Tip head down, and the air hits a smaller target, so it pushes less.",
+      "claims": ["CL2", "CL10"], "anchor_word": "smaller", "chip": null, "place": "open sky",
+      "picture": "Seen from straight below, as the air sees her. On 'tip head down' the big spread star of her body shrinks to a small shape: helmet and shoulders. A soft light outline marks both sizes for a moment. On 'pushes less' the streaks that piled up under her now slip along her sides and close behind her shoes; the cloth on her chest lies calm again. Setup 1: from below. Setup 2: side view gliding along her body from helmet to feet with the air."
+    },
+    {
+      "id": "C10", "beat": "escalate", "story_beat": "evidence",
+      "vo": "Now you speed up again, to as much as one eighty.",
+      "claims": ["CL2"], "anchor_word": "eighty", "chip": {"text": "UP TO 180 MPH", "word": "eighty"}, "place": "open sky",
+      "picture": "She drops past the camera like a dart and the camera chases her. She punches through a small cloud and leaves a round hole. On 'one eighty' the needle on her wrist jumps loose from its old mark and climbs. Leo grows quickly; she opens up flat again just above him, brakes on the air, and their gloves lock. Two huge grins, goggles to goggles."
+    },
+    {
+      "id": "C11", "beat": "escalate", "story_beat": "rehook",
+      "vo": "A falcon named Frightful hit two hundred forty-two, by stretching long and thin.",
+      "claims": ["CL12"], "anchor_word": "falcon", "chip": {"text": "242 MPH", "word": "forty-two"}, "place": "open sky",
+      "picture": "A peregrine falcon drops into the frame next to us, slate-grey back, yellow feet, black eye wide open, the wind combing her feathers flat. On 'Frightful' she tips over a cloud edge, wings folded. On 'two hundred forty-two' the ground turns into streaks, the camera can hardly keep up beside her beak. On 'long and thin' she pulls her shoulders in and her whole body stretches like a drop of water, and she slides away from us. Far below a falconer, seen from behind, holds up a gloved arm."
+    },
+    {
+      "id": "C12", "beat": "escalate", "story_beat": "escalate",
+      "vo": "But racers in slick suits pass three hundred thirty.",
+      "claims": ["CL3"], "anchor_word": "thirty", "chip": {"text": "330+ MPH", "word": "thirty"}, "place": "open sky",
+      "picture": "On 'slick suits' macro glide over smooth, wrinkle-free fabric and a pointed teardrop helmet, light running over it like over a car body. On 'pass' the racer, arms pressed tight, straight as an arrow and head down, shoots through between Ava and Leo's level from top to bottom; both turn their heads too late. A thin line of torn mist hangs where the racer was."
+    },
+    {
+      "id": "C13", "beat": "twist", "story_beat": "rehook",
+      "vo": "And one man fell faster than sound.",
+      "claims": ["CL6"], "anchor_word": "sound", "chip": null, "place": "edge of space",
+      "picture": "Sudden silence. Black sky at midday, the Earth curved and blue below. A small white capsule hangs under a huge clear balloon. On 'one man' the hatch is open and a figure in a white pressure suit stands on a tiny step, visor full of Earth, boots half over the edge. On 'sound' we only hear his breath. Very slow push-in from far away."
+    },
+    {
+      "id": "C14", "beat": "twist", "story_beat": "evidence",
+      "vo": "He jumped from twenty-four miles up, where air is over two hundred times thinner.",
+      "claims": ["CL6", "CL13"], "anchor_word": "thinner", "chip": null, "place": "edge of space",
+      "picture": "An anonymous figure in a white pressure suit, visor closed and mirroring the black sky. He leans forward off the step. On 'twenty-four miles up' the camera looks past his boots straight down: weather systems look like a map, Ava's little jump plane would be far below in the blue layer. On 'two hundred times thinner' the same floating beads as before, but almost all are gone: one lonely bead drifts past the visor, then nothing, only black."
+    },
+    {
+      "id": "C15", "beat": "payoff", "story_beat": "answer",
+      "vo": "With so little pushing back, he passed eight hundred forty miles an hour.",
+      "claims": ["CL6", "CL7"], "anchor_word": "forty", "chip": {"text": "843.6 MPH", "word": "forty"}, "place": "edge of space",
+      "picture": "Falling next to the white suit, head low, arms close to the body, visor closed, black sky behind. On 'so little' one single bead slides off his shoulder. On 'passed' the capsule above shrinks to a point in a second, sunlight runs across the mirrored visor. On 'eight hundred forty' a thin cone of mist flickers around the suit and the Earth's curve swings through the picture as he starts to turn. No sound but breathing."
+    },
+    {
+      "id": "C16", "beat": "twist", "story_beat": "mechanism",
+      "vo": "Then thicker air slowed him down, and a parachute did the rest.",
+      "claims": ["CL7", "CL10"], "anchor_word": "thicker", "chip": null, "place": "edge of space",
+      "picture": "The sky turns from black to deep blue around the white suit. On 'thicker air' the lonely beads become a dense white rush that slams into the chest, the suit flaps and rattles, the ground stops growing so fast. On 'a parachute' a glove pulls the handle. On 'did the rest' the canopy cracks open above, the straps go tight, and match cut: Ava's teal and yellow canopy snaps open in exactly the same place in the frame."
+    },
+    {
+      "id": "C17", "beat": "twist", "story_beat": "evidence",
+      "vo": "It makes you huge, so you land at under ten miles an hour.",
+      "claims": ["CL8", "CL10"], "anchor_word": "ten", "chip": null, "place": "landing field",
+      "picture": "Looking up from Ava's boots: the canopy fills the whole frame, beads of air stream into its cells and press against the cloth. On 'huge' she hangs small as a doll under it. Then sudden calm, only wind in the lines, and the camera glides with her over trees toward a grass field; a family at the fence points up, a dog barks. On 'under ten' her shoes touch, three running steps, the canopy folds down behind her like a sheet, and Leo comes running with both arms up."
+    },
+    {
+      "id": "C18", "beat": "twist", "story_beat": "mechanism",
+      "vo": "Same you, same gravity, just more air in the way.",
+      "claims": ["CL4", "CL10"], "anchor_word": "gravity", "chip": null, "place": "landing field",
+      "picture": "Leo slaps her helmet, both laugh out of breath, knees still weak. On 'same you' behind her a quick memory hangs in the sky one above the other: Ava flat as a star, Ava as a dart, Ava under the canopy, the same teal suit three times. On 'same gravity' an equal arrow points down from each. On 'more air' the light patch under each figure is small, bigger, huge. Slow half circle around the two friends in the grass, no text."
+    },
+    {
+      "id": "C19", "beat": "twist", "story_beat": "takeaway",
+      "vo": "On a bike, tuck in small, and the wind pushes less too.",
+      "claims": ["CL9"], "anchor_word": "tuck", "chip": null, "place": "country road",
+      "picture": "Evening, country road beside the same field, wheat bending in a headwind. Ava, helmet on, rides home sitting upright, jacket ballooning, face scrunched, hardly moving. On 'tuck in' she bends her elbows and brings her back down low, eyes on the road. On 'pushes less' the air streaks lift off her chest and flow over her back, the jacket goes flat, the bike rolls ahead of the camera and she laughs. A tractor driver behind the hedge raises a hand."
+    },
+    {
+      "id": "C20", "beat": "twist", "story_beat": "loop",
+      "vo": "How fast you fall is up to the air.",
+      "claims": ["CL4"], "anchor_word": "air", "chip": null, "place": "country road",
+      "picture": "She rolls to a stop, one foot on the ground, and looks up. On 'how fast' a jump plane draws across the pink sky and two dots drop out of it. On 'the air' she opens her hand flat in the wind and the palm is pushed back gently. The camera follows her look up to the plane, flies toward its open door, and ends on the crouching figure of the first shot, so the film loops."
+    }
+  ]
+}

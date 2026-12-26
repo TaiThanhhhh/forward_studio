@@ -1,0 +1,203 @@
+{
+  "key": "hammer",
+  "old_slug": "why-a-hammer-and-feather-fall-together",
+  "length": "long",
+  "long_reason": "Đề tài có bốn lớp thật, mỗi lớp một bằng chứng: (1) vì sao kéo mạnh hơn nhưng không rơi nhanh hơn, nhìn từ từng nguyên tử; (2) vệ tinh thử hai kim loại khớp tới một phần nghìn tỉ của một phần trăm; (3) vì sao không khí hãm lông vũ mà không hãm búa; (4) ý nghĩ hạnh phúc nhất của Einstein nối tới phi hành gia trôi lơ lửng. Bỏ lớp nào phim cũng hụt nghĩa.",
+  "topic": "Why a hammer and a feather fall together without air",
+  "titles": [
+    "Hammer and Feather: Why Do They Fall Together?",
+    "Do Heavy Things Really Fall Faster?",
+    "This Feather Tied With a Hammer"
+  ],
+  "description": "On the Moon, a hammer and a feather landed together. In your backyard, they don't. The difference isn't weight, it's air. Zoom into the hammer, ride along with two metals falling inside a satellite, meet Einstein's happiest thought, then try it yourself with a book and a sheet of paper.\n\nSources: NASA NSSDC, The Apollo 15 Hammer-Feather Drop; NASA Glenn, Free Falling Objects and Falling Object with Air Resistance; Touboul et al. (2022), Phys. Rev. Lett. 129:121102 (MICROSCOPE); UC San Diego, Feathers: Better than Velcro?; The Physics Classroom, Elephant and Feather; Discover Magazine on NASA's Space Power Facility test; Scientific American, How Einstein Reinvented Reality; NASA, What Is Microgravity?; Simon Fraser University Physics, Book and Paper Drop.",
+  "pinned_comment": "If you could drop any two things on the Moon, which two would you pick?",
+  "question_arc": {
+    "question": "Can a feather fall like a hammer?",
+    "wrong_guess": "No way, heavy things just fall faster.",
+    "answer_shot": "C17",
+    "answer_keywords": ["right beside a bowling ball"],
+    "takeaway": {"shot": "C20", "text": "Put a sheet of paper on a book and drop both: they land together.", "source": "S3"},
+    "micro": [
+      {"shot": "C02", "question": "Where did this happen?"},
+      {"shot": "C04", "question": "Why does the feather lose at home if it tied on the Moon?"},
+      {"shot": "C05", "question": "Do heavy things just fall faster?"},
+      {"shot": "C07", "question": "What do you see when you zoom into the hammer?"},
+      {"shot": "C08", "question": "What does a single atom do?"},
+      {"shot": "C09", "question": "If it pulls harder, why doesn't the hammer win?"},
+      {"shot": "C10", "question": "How well did anyone test this?"},
+      {"shot": "C12", "question": "So why does the feather lose at home?"},
+      {"shot": "C14", "question": "What does the air do as you speed up?"},
+      {"shot": "C15", "question": "Why does that stop a feather first?"},
+      {"shot": "C16", "question": "What does the feather do that the hammer doesn't?"},
+      {"shot": "C17", "question": "What happens if you take the air away?"},
+      {"shot": "C18", "question": "What was Einstein's happiest thought?"},
+      {"shot": "C19", "question": "So why do astronauts float?"},
+      {"shot": "C20", "question": "Can you see it at home tonight?"}
+    ]
+  },
+  "thumbnails": [
+    {"text": "WHO WINS?", "shot": "C01", "why": "Hai vật ai cũng biết, một kết quả ngược với trực giác."},
+    {"text": "THEY TIED", "shot": "C17", "why": "Bóng bowling và lông vũ ngang nhau giữa khoảng không: nhìn là thấy sai sai."},
+    {"text": "STILL FALLING", "shot": "C19", "why": "Phi hành gia trôi lơ lửng nhưng chữ nói đang rơi, gây tò mò và đúng sự thật."}
+  ],
+  "sources": [
+    {"id": "S1", "title": "The Apollo 15 Hammer-Feather Drop", "publisher": "NASA NSSDC", "year": 1971, "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html", "kind": "gov"},
+    {"id": "S2", "title": "Apollo 15 Hammer-Feather Drop", "publisher": "NASA Science", "year": 1971, "url": "https://science.nasa.gov/resource/the-apollo-15-hammer-feather-drop/", "kind": "gov"},
+    {"id": "S3", "title": "Book and Paper Drop (1C20.11)", "publisher": "Simon Fraser University Physics", "year": 2020, "url": "https://www.sfu.ca/physics/demos/demos-experiments/book-paper-surrey.html", "kind": "org"},
+    {"id": "S4", "title": "Falling Object with Air Resistance", "publisher": "NASA Glenn Research Center", "year": 2020, "url": "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/falling-object-with-air-resistance/", "kind": "gov"},
+    {"id": "S5", "title": "Elephant and Feather: Air Resistance", "publisher": "The Physics Classroom", "year": 2024, "url": "https://www.physicsclassroom.com/mmedia/newtlaws/efar", "kind": "org"},
+    {"id": "S6", "title": "Watch a Feather and Bowling Ball Fall at the Same Speed", "publisher": "Discover Magazine", "year": 2014, "url": "https://www.discovermagazine.com/watch-a-feather-and-bowling-ball-fall-at-the-same-speed-1199", "kind": "news"},
+    {"id": "S7", "title": "What Is Microgravity? (Grades 5-8)", "publisher": "NASA", "year": 2012, "url": "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-microgravity-grades-5-8/", "kind": "gov"},
+    {"id": "S9", "title": "Free Falling Objects", "publisher": "NASA Glenn Research Center", "year": 2024, "url": "https://www.nasa.gov/aeronautics/aeronautics-stem/bga/free-falling-objects", "kind": "gov"},
+    {"id": "S8", "title": "How Einstein Reinvented Reality", "publisher": "Scientific American", "year": 2015, "url": "https://www.scientificamerican.com/article/how-einstein-reinvented-reality/", "kind": "news"},
+    {"id": "S10", "title": "MICROSCOPE Mission: Final Results of the Test of the Equivalence Principle", "publisher": "Physical Review Letters 129:121102 (Touboul et al.)", "year": 2022, "url": "https://arxiv.org/abs/2209.15487", "kind": "journal"},
+    {"id": "S11", "title": "Feathers: Better than Velcro?", "publisher": "UC San Diego Today", "year": 2019, "url": "https://today.ucsd.edu/story/feathers_better_than_velcro", "kind": "org"}
+  ],
+  "claims": [
+    {"id": "CL1", "text": "In 1971, Apollo 15 commander David Scott dropped a 1.32 kg hammer and a falcon feather from about 1.6 m on the Moon and they hit the ground together.", "value": 1971, "unit": "year", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL2", "text": "With almost no atmosphere, both objects fell at the same rate; mass did not matter.", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL3", "text": "A sheet of paper lying on top of a book falls at the rate of the book, because the book pushes the air out of the way.", "source": "S3", "status": "established", "tier": "A"},
+    {"id": "CL4", "text": "Air drag grows with the square of falling speed; when drag equals weight, the object stops accelerating and falls at a constant terminal velocity.", "source": "S4", "status": "established", "tier": "A"},
+    {"id": "CL5", "text": "A feather weighs so little that it reaches the balance of drag and weight at an early stage of the fall, while a heavy object keeps accelerating.", "source": "S5", "status": "established", "tier": "A"},
+    {"id": "CL6", "text": "In NASA's Space Power Facility vacuum chamber in Ohio, with the air pumped out, a bowling ball and feathers fell together.", "source": "S6", "status": "established", "tier": "A"},
+    {"id": "CL7", "text": "Astronauts float because the spacecraft, crew and objects aboard are all falling together around Earth; gravity at the station is still about 90 percent of its strength on the ground.", "source": "S7", "status": "established", "tier": "A"},
+    {"id": "CL9", "text": "Weight is mass times gravity and acceleration is weight divided by mass, so the mass cancels: every object, and every piece of it, free falls with the same acceleration without air.", "source": "S9", "status": "established", "tier": "A"},
+    {"id": "CL10", "text": "In the MICROSCOPE satellite, titanium and platinum test masses gave five months of free-fall data and showed no difference in how they fall, to a few parts in 10^15 (well within a trillionth of a percent).", "value": 1e-12, "unit": "percent", "source": "S10", "status": "established", "tier": "A"},
+    {"id": "CL11", "text": "A feather's vane is made of barbs whose smaller branches (barbules) carry hooks that lock together, so the underside can capture air.", "source": "S11", "status": "established", "tier": "A"},
+    {"id": "CL12", "text": "In 1907, while an examiner at the Swiss patent office, Einstein had what he called the happiest thought of his life: a person falling freely would not feel their own weight.", "source": "S8", "status": "established", "tier": "A"}
+  ],
+  "shots": [
+    {
+      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "vo": "Can a feather fall like a hammer?",
+      "claims": ["CL2"], "anchor_word": "feather", "chip": null, "place": "moon",
+      "picture": "Black sky, blinding low sun, grey dust. Two thick white spacesuit gloves let go at the same instant: a geology hammer from the right hand, a falcon feather from the left; only the gloves and sleeves are in frame. On 'feather' the macro camera falls beside the feather, which stays perfectly stiff and does not flutter (no air). On 'like a hammer' the frame widens to show the hammer level with it, both sharp shadows rushing up the dust to meet them. Setup 1: macro drop beside the feather. Setup 2: dust-level lens looking up, both objects coming at us side by side."
+    },
+    {
+      "id": "C02", "beat": "setup", "story_beat": "setup",
+      "vo": "In nineteen seventy-one, an astronaut dropped both on the Moon.",
+      "claims": ["CL1"], "anchor_word": "astronaut", "chip": {"text": "1971", "word": "nineteen"}, "place": "moon",
+      "picture": "Rewind to a moment earlier. Wide glide past the gold-foil legs of the lunar module: an anonymous astronaut stands in a full 1971 suit, gold visor closed and reflecting the horizon, elbows out, holding hammer and feather at chest height (about 1.6 m above the ground). A second suited figure, small and far behind, works at the rover. On 'dropped both' the fingers open. On 'Moon' the camera has risen enough to show the small blue Earth over the hills."
+    },
+    {
+      "id": "C03", "beat": "setup", "story_beat": "evidence",
+      "vo": "They hit the dust at the same moment.",
+      "claims": ["CL1"], "anchor_word": "same", "chip": null, "place": "moon",
+      "picture": "Lens lying on the ground. Both objects come down slowly (the whole fall takes about 1.4 seconds in Moon gravity) and touch together: the hammer kicks a small ring of dust that flies out in clean arcs and drops straight back with no cloud, the feather lands flat beside it. On 'same moment' the picture turns grainy and becomes a 1971 television set in a dark living room: a boy in pajamas, Walt, sits much too close to the screen with his mouth open."
+    },
+    {
+      "id": "C04", "beat": "escalate", "story_beat": "rehook",
+      "vo": "But try it at home, and the feather loses badly.",
+      "claims": ["CL4"], "anchor_word": "loses", "chip": null, "place": "backyard",
+      "picture": "Late afternoon backyard, today. Nora, 30s, denim shirt, tool belt, sawdust on her sleeves, stands on the half-built porch steps. Her father Walt, the boy from the TV, now in his 60s with a grey beard and a plaid shirt, sits on a crate with two mugs and nods 'go on'. On 'try it at home' she lets go of his old hammer and a feather. The hammer thuds into the grass. On 'loses badly' the feather swings left and right past her knee and her grin fades. A neighbor hangs laundry behind the fence. Setup 1: medium from the lawn, push in. Setup 2: feather height, the camera sways down with it, both faces soft behind."
+    },
+    {
+      "id": "C05", "beat": "escalate", "story_beat": "escalate",
+      "vo": "So you'd guess heavy things just fall faster.",
+      "claims": [], "anchor_word": "heavy", "chip": null, "place": "backyard",
+      "picture": "Close on Nora: she picks the hammer out of its dent in the lawn, bounces it in her palm on 'heavy', looks from the hammer to the feather still settling on a grass blade, and gives a small 'well, obviously' shrug. Camera glides low through the grass from the feather to the dent the hammer left, then up to her raised eyebrow."
+    },
+    {
+      "id": "C06", "beat": "escalate", "story_beat": "evidence",
+      "vo": "And gravity does pull the hammer harder.",
+      "claims": ["CL9"], "anchor_word": "harder", "chip": null, "place": "backyard",
+      "picture": "Nora stretches both arms out, hammer in the right palm, feather in the left. On 'pull' soft glowing threads run from each object down into the ground: a thick bundle under the hammer, a single hair-thin thread under the feather. On 'harder' the right arm visibly sinks, the shoulder dips, the forearm tenses, while the left hand stays light. Camera slides along her arms from the feather hand to the hammer hand."
+    },
+    {
+      "id": "C07", "beat": "escalate", "story_beat": "rehook",
+      "vo": "But zoom in: a hammer is a crowd of atoms.",
+      "claims": ["CL9"], "anchor_word": "crowd", "chip": null, "place": "inside the hammer",
+      "picture": "Macro on the scratched steel head in her palm. On 'zoom in' the camera dives at a scratch, the scratch becomes a canyon, the canyon wall dissolves into neat endless rows of small glowing balls, packed like oranges in a market and trembling a little. On 'a crowd' we glide between the rows and they go on in every direction, like people in a stadium. A picture of the idea, not to scale."
+    },
+    {
+      "id": "C08", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Each one gets its own pull, and only has itself to move.",
+      "claims": ["CL9"], "anchor_word": "itself", "chip": null, "place": "inside the hammer",
+      "picture": "Close on one single atom in the rows: on 'its own pull' one thin glowing thread runs from it straight down. On 'only has itself to move' it starts to sink, no faster and no slower than its neighbors, each on its own thread, all in step like a marching band. Cut in on the same beat: one single atom of the feather, one thread, sinking at exactly the same pace beside them. Camera sinks with them so they seem to float."
+    },
+    {
+      "id": "C09", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "So more weight means more pull, but also more to move, and it cancels out.",
+      "claims": ["CL9"], "anchor_word": "cancels", "chip": null, "place": "backyard",
+      "picture": "Two wheelbarrows on the garden path: one loaded with bricks, one empty. On 'more pull' the loaded one sinks its wheel deep into the gravel. On 'more to move' Nora leans her whole body into it, boots slipping, jaw set, and it only creeps; Walt taps the empty one with one hand and it rolls at the same slow pace. On 'cancels out' the two wheels roll side by side at exactly the same speed past the camera, and her frown turns into a thoughtful look at her father. Setup 1: side track with the straining push. Setup 2: ground-level lens between the two wheels turning in step."
+    },
+    {
+      "id": "C10", "beat": "escalate", "story_beat": "evidence",
+      "vo": "Physicists even let two metals fall inside a satellite for months.",
+      "claims": ["CL10"], "anchor_word": "satellite", "chip": null, "place": "orbit",
+      "picture": "Fast pull-up from Nora's yard through clouds into orbit. A box-shaped satellite the size of a washing machine glides over the night side of the Earth, city lights below. On 'two metals' the wall turns to glass: two nested hollow cylinders, one grey titanium, one bright platinum, hover without touching anything inside a gold-coated chamber. On 'for months' the Earth turns from night to day to night under them while they hover on. Camera slides through the wall between the two cylinders."
+    },
+    {
+      "id": "C11", "beat": "escalate", "story_beat": "evidence",
+      "vo": "They matched to within a trillionth of a percent.",
+      "claims": ["CL10"], "anchor_word": "trillionth", "chip": {"text": "TRILLIONTH OF A %", "word": "trillionth"}, "place": "orbit",
+      "picture": "Macro in the gap between the two cylinders, no wider than a hair, with a thin blade of light through it. On 'matched' both sink around the Earth side by side and the blade of light does not change at all. On 'trillionth' cut to the control room: three tired scientists lean toward one flat line on a screen, then one throws her pen in the air and hugs her neighbor."
+    },
+    {
+      "id": "C12", "beat": "escalate", "story_beat": "rehook",
+      "vo": "So why does the feather lose at home?",
+      "claims": [], "anchor_word": "home", "chip": null, "place": "backyard",
+      "picture": "Back in the grass, chin height. Nora lies on her stomach in front of the feather, chin on her fists, hammer beside it. On 'why' she blows at it: it leaps up and drifts sideways, the hammer does not care. Walt behind her raises one eyebrow and points at his own puffed cheeks: the air. Slow push-in from the feather to her eyes as the idea lands."
+    },
+    {
+      "id": "C13", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Up close, it's tiny hooks zipped into a sail.",
+      "claims": ["CL11"], "anchor_word": "hooks", "chip": null, "place": "backyard",
+      "picture": "Extreme macro on the feather in the grass. On 'tiny hooks' the smooth vane becomes a fence of parallel branches, and between them rows of little curved hooks that hold on to the next branch like a zipper; Nora's huge fingertip strokes along and a split closes hook by hook. On 'a sail' the camera pulls back and the whole vane bulges softly in a breath of wind."
+    },
+    {
+      "id": "C14", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "And the faster you fall, the harder the air pushes.",
+      "claims": ["CL4"], "anchor_word": "harder", "chip": null, "place": "backyard",
+      "picture": "She drops both again and time slows down. The camera dives from her open hands and falls with the pair; fine pale dust motes make the air visible. Macro on the hammer's flat steel face: on 'faster' the grass below grows quickly and the motes turn into streaks. On 'the air pushes' the cushion of squeezed motes under the steel gets thicker and streams around the edges, but the hammer drives through it. Camera rides under the hammer face, looking up."
+    },
+    {
+      "id": "C15", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "A feather is so light that this push soon matches its weight.",
+      "claims": ["CL4", "CL5"], "anchor_word": "matches", "chip": null, "place": "backyard",
+      "picture": "Glide across the gap to the feather, extreme macro: every barb and tiny hook visible, the thin shaft bending into a curve. Motes gather softly under its wide face. One short thread of weight points down, one arrow of air points up and grows; on 'matches' the two become exactly the same length and lock. Nora's hand is still only a few inches above, showing how early it happens."
+    },
+    {
+      "id": "C16", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "So it stops speeding up and drifts, while the hammer keeps going.",
+      "claims": ["CL4", "CL5"], "anchor_word": "drifts", "chip": null, "place": "backyard",
+      "picture": "Side view of the whole fall against the wooden fence. On 'stops speeding up' faint ghost images of the feather are evenly spaced; on 'drifts' it rocks sideways like a tiny boat. On 'keeps going' the hammer's ghost images get wider and wider apart until it thumps into the lawn and blades of grass jump. Nora kneels, chin on her fist, nose to nose with the feather, now curious instead of disappointed."
+    },
+    {
+      "id": "C17", "beat": "payoff", "story_beat": "answer",
+      "vo": "Pump out the air, and feathers land right beside a bowling ball.",
+      "claims": ["CL6"], "anchor_word": "beside", "chip": null, "place": "chamber",
+      "picture": "Hard cut to scale: NASA's giant vacuum chamber, an aluminum hall as tall as a ten-storey building, a bowling ball and a bunch of big feathers hanging high above a crate of foam. On 'pump out the air' the heavy door seals and the dust motes in the light beams thin out and vanish. The clamps open. The camera falls with them: not one barb trembles while the hall streaks upward. On 'right beside' both sink into the foam at the same instant. Behind thick glass an engineer covers her mouth, laughing in disbelief. Setup 1: door and motes. Setup 2: falling camera. Setup 3: low view from the crate, then the face."
+    },
+    {
+      "id": "C18", "beat": "twist", "story_beat": "rehook",
+      "vo": "Einstein called one idea his happiest thought: while you fall, you feel no weight.",
+      "claims": ["CL12"], "anchor_word": "happiest", "chip": null, "place": "patent office",
+      "picture": "Bern, 1907: a small patent office, stacks of papers, a wall clock ticking. An unnamed clerk in a dark suit sits at a desk by the window, seen only from behind: shoulders, collar, one hand turning a pen; his face is never shown. Outside a worker repairs a steep roof. On 'happiest thought' the pen stops in the air. On 'while you fall' his daydream: chair, pen, inkwell, papers and the clerk himself, still from behind, lift off the floor together and hang in the air, coat tails floating, all falling at the same pace so nothing presses on anything. Camera glides through the floating papers, past his hand, to the window with the roof worker."
+    },
+    {
+      "id": "C19", "beat": "twist", "story_beat": "evidence",
+      "vo": "That's why astronauts float: they and their ship are falling together.",
+      "claims": ["CL7"], "anchor_word": "falling", "chip": {"text": "STILL FALLING", "word": "falling"}, "place": "orbit",
+      "picture": "Inside the station: an astronaut in a polo shirt and socks floats between white racks, hair spread out, a pen and a wrench turning slowly beside her, a crewmate typing behind. On 'they and their ship' the camera backs out through the round window and the hull turns to glass: we see station, astronaut, pen and wrench all moving along the same curved path. On 'falling together' the path bends down around the Earth and never touches it; equal small arrows point to Earth from each of them."
+    },
+    {
+      "id": "C20", "beat": "twist", "story_beat": "takeaway",
+      "vo": "Try it tonight: put paper on a book, then drop both.",
+      "claims": ["CL3"], "anchor_word": "paper", "chip": null, "place": "living room",
+      "picture": "Warm lamp light, rug, sofa, that evening. Nora lays a sheet of paper, smaller than the cover, flat on a hardcover book; Walt kneels on the rug with one eye shut like a referee. On 'drop both' she lets go from chest height with both hands. Cut to the side: book and paper go down as one, the sheet glued to the cover, and slap the rug together. Setup 1: over her shoulder onto the book. Setup 2: rug level, book coming at the lens, both faces behind it."
+    },
+    {
+      "id": "C21", "beat": "twist", "story_beat": "takeaway",
+      "vo": "The book shoves the air aside, so the paper keeps up.",
+      "claims": ["CL3"], "anchor_word": "shoves", "chip": null, "place": "living room",
+      "picture": "The same drop in slow motion with the pale motes back. Macro under the book: on 'shoves the air aside' the motes burst out sideways from under the cover and curl up around the edges. The camera slips up past the edge to the top: calm, almost no motes, the paper lies quiet and level on 'keeps up'. Out of focus behind, Walt has the same open mouth he had as a boy in front of the TV."
+    },
+    {
+      "id": "C22", "beat": "twist", "story_beat": "loop",
+      "vo": "That feather was never slow, just stuck in the air.",
+      "claims": ["CL2", "CL4"], "anchor_word": "stuck", "chip": null, "place": "living room",
+      "picture": "Nora hands her father the feather. Walt lets it go by the lamp; it hangs and rocks on the warm air between their two faces, both smiling. On 'stuck in the air' the camera glides in close until the feather fills the frame, the room behind goes dark, and its last position matches the first frame of the film: the feather next to the hammer, falling on the Moon, so the film loops."
+    }
+  ]
+}

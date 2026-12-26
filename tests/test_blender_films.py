@@ -61,10 +61,18 @@ class Films(unittest.TestCase):
 
     def test_only_one_job_holds_a_card_place(self):
         home = os.path.join(make.ROOT, "qa", "_fit", "_slots_test")
-        with mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
+        plenty = mock.patch.object(gpuslot, "free_ram", return_value=20.0)
+        with plenty, mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
             self.assertEqual(env, {})
             with gpuslot.slot("still") as other:
                 self.assertEqual(other.get("CLOSEUP_DEVICE"), "CPU")
+
+    def test_jobs_wait_until_there_is_enough_memory(self):
+        with mock.patch.object(gpuslot, "free_ram", side_effect=[1.0, 2.0, 9.0]) as ram:
+            gpuslot._room("still", every=0)
+        self.assertEqual(ram.call_count, 3)
+        with mock.patch.object(gpuslot, "free_ram", return_value=0.5):
+            gpuslot._room("still", limit=0)   # không kẹt mãi
 
 
 if __name__ == "__main__":

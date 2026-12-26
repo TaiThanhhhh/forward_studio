@@ -52,6 +52,7 @@ STAGES = {"moon": moon}
 4. **Có hồn:** một nhân vật xuyên suốt, muốn gì đó, bất ngờ, hiểu ra. Mặt đổi theo từ (ít nhất 5 nét mặt khác nhau trong phim), có cận mặt ở câu cảm xúc. Phía sau luôn có người và vật sống động.
 5. **Vật và phông đúng câu đang đọc.** Nhìn nửa giây là biết đang ở đâu, vật gì. Không nền đen trống, không chữ trong cảnh, không logo.
    **Đồ vật hiện đại, đời thường, chi tiết** (chủ kênh, 26/12/2026): kiểu dáng thập niên 2020 mà người xem đang dùng (xe điện đèn LED mảnh, điện thoại viền mỏng, giày chạy đế xốp dày, căn hộ hiện đại), có mép vát, đường may, ốc vít, vết dùng, đúng kích thước thật; không vật nào trông như khối hộp. Cảnh lịch sử (1854, 1945, 1971) thì đúng thời của nó.
+   **Người thật** (Einstein, phi hành gia, Otis, vận động viên, người giữ kỷ lục) không bao giờ có gương mặt: chỉ quay từ sau lưng, bàn tay, bóng người, mũ kín kính hoặc rất xa. Tai nạn có thật: không dựng xác xe, thương tích.
    Chi tiết ở cả **chuyển động** (chỉnh lại tay cầm, lau mồ hôi, nhìn quanh, vải lay theo), **bối cảnh** (ba lớp xa gần, người và xe thật sự làm việc của mình) và **góc máy** (ống kính, độ cao và lý do rõ ràng: theo mắt nhân vật, theo vật, soi chi tiết).
 6. **Chiều sâu:** tiền cảnh, giữa, hậu cảnh; ánh chính ấm, viền lạnh; nét nông vừa phải (`fstop` 2–5.6); máy ở 0,3–1,6 m là chính.
 7. **Khung dọc 9:16:** chủ thể ở giữa, mặt nằm trong 15–62 % chiều cao; phụ đề nằm quanh 70–80 % nên đừng để điều quan trọng ở đó. Nhãn (`chip=[x, y]`, mặc định [0.5, 0.18]) không được đè mặt.
@@ -64,3 +65,14 @@ STAGES = {"moon": moon}
 - Một sân khấu được dựng lại cho từng câu; câu nào cũng phải tự dựng ra đúng trạng thái ở khung đó.
 - Mốc máy trong một góc phải đi tới theo thời gian; góc sau bắt đầu ở mốc đầu tiên của nó. Mỗi câu phải có một góc bắt đầu ở `u = 0` của câu đó hoặc nối tiếp từ câu trước.
 - Người dựng trước, rồi `if S.ghost: return`, rồi mới dựng đồ.
+
+## Việc của đạo diễn một phim (đọc hết trước khi bắt đầu)
+1. Đọc file này, `text/<key>.json` (nhất là `picture`), docstring đầu của `world.py`, `moves.py`, `wardrobe.py`, `places.py`, `props.py`. Không đọc cả file đồ nghề; tra hàm bằng grep.
+2. `make.py words <key>` để lấy mốc từ thật. Viết danh sách góc máy trước, rồi mới dựng từng sân khấu.
+3. Làm từng sân khấu: viết, `stills` đúng các câu của sân khấu đó với `--n 1` rồi `--n 2`, **mở ảnh ra xem**, sửa. Khoảng 3 vòng một sân khấu; không chụp lại câu đã đạt.
+4. Tự hỏi với từng góc: nhìn nửa giây có hiểu câu đang đọc không? Người có thật sự cầm, đứng, đẩy không? Vật có đúng cỡ, hiện đại, chi tiết không? Góc này khác góc trước về cỡ cảnh không? Có gì đang sống ở phía sau không?
+5. Kiểm chuyển động: `draft` 2–3 câu có hành động khó nhất, lấy 8–12 khung liên tiếp ra xem (không trượt chân, không xuyên vật, không giật).
+6. Đủ `CAMS` (câu nào cũng có góc), `COVERS`, `FOLEY`, `SOUNDS`. `ruff check` sạch hai file của mình. Xong thì `python scripts/films/render_queue.py add <key>`.
+- Chỉ sửa hai file của phim mình và lỗi nhỏ ở `text/<key>.json` (không đổi `vo`: giọng đã thu). Lỗi ở đồ nghề chung thì nhắn "main" một câu, tạm vá trong file của mình.
+- Không commit, không tải, không cài, không gọi mạng, không chạy `final`, không đụng phim khác, `HANDOFF_*.md`, `ideas/`, `out/`. Dừng tiến trình thì chỉ dừng tiến trình mình mở, theo số.
+- Đổi đồ nghề giữa chừng là bình thường (người khác đang viết tiếp): lỗi lạ thì chạy lại một lần rồi mới sửa.

@@ -1,0 +1,424 @@
+{
+  "key": "skater",
+  "old_slug": "how-figure-skaters-spin-so-fast",
+  "length": "short",
+  "long_reason": "Trả lời trọn câu hỏi cần ba tầng: vì sao không ngã vì chóng mặt (phản xạ tai trong yếu đi khoảng 30%), vì sao vòng quay không mất trên băng, và công kéo tay đi đâu; thêm ngôi sao co lại quay 30 vòng mỗi giây theo cùng một luật và một phép thử ở nhà. Dưới 45 giây chỉ đủ nói thu tay thì quay nhanh.",
+  "topic": "How figure skaters speed up a spin without a push",
+  "titles": [
+    "How Do Figure Skaters Spin So Fast?",
+    "Nobody Pushes a Spinning Skater. So Why Speed Up?",
+    "How a Skater Hits 342 Spins a Minute"
+  ],
+  "description": "How do figure skaters spin faster without a single push? The ice takes almost nothing away, and pulling the arms in is real work. That work goes into the spin, so the whole body turns faster. Collapsing stars follow the same rule. You can feel it in a swivel chair with two books (clear some space first).\n\nSources: Guinness World Records (342 rpm, 2015); University of Nebraska–Lincoln; OpenStax University Physics and Astronomy; Tanguy et al. (2008), Eur J Appl Physiol 104:1031; NASA Hubble; Scientific American, Swiveling Science.",
+  "pinned_comment": "Would you try the swivel chair test, or do you get dizzy just watching?",
+  "question_arc": {
+    "question": "How do skaters spin so fast?",
+    "wrong_guess": "They keep pushing off the ice.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "faster",
+      "whole body"
+    ],
+    "takeaway": {
+      "shot": "C15",
+      "text": "Sit in a swivel chair, hold two books out, then pull them in.",
+      "source": "S3"
+    },
+    "micro": [
+      {
+        "shot": "C03",
+        "question": "Why don't they get dizzy?"
+      },
+      {
+        "shot": "C05",
+        "question": "Where does the speed come from?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why doesn't the ice stop them?"
+      },
+      {
+        "shot": "C09",
+        "question": "What do the arms change?"
+      },
+      {
+        "shot": "C10",
+        "question": "Why is pulling in so hard?"
+      },
+      {
+        "shot": "C11",
+        "question": "Where does that work go?"
+      },
+      {
+        "shot": "C13",
+        "question": "What else in the universe does this?"
+      },
+      {
+        "shot": "C15",
+        "question": "Can you feel it at home?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "NO PUSH",
+      "shot": "C06",
+      "why": "A lone skater turning on empty ice with nobody touching her."
+    },
+    {
+      "text": "SMALLER CIRCLE",
+      "shot": "C09",
+      "why": "The wide and the small glowing circle seen from above."
+    },
+    {
+      "text": "STARS DO IT TOO",
+      "shot": "C14",
+      "why": "A skater and a tiny spinning star in the same pose."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Fastest spin ice skating",
+      "publisher": "Guinness World Records",
+      "year": 2015,
+      "url": "https://guinnessworldrecords.com/world-records/fastest-spin-ice-skating",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Physics of Olympian feats: spinning figure skater",
+      "publisher": "University of Nebraska–Lincoln",
+      "year": 2022,
+      "url": "https://news.unl.edu/article/physics-of-olympian-feats-spinning-figure-skater",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Swiveling Science: Conserving Momentum in a Spinning Chair",
+      "publisher": "Scientific American",
+      "year": 2013,
+      "url": "https://www.scientificamerican.com/article/bring-science-home-spinning-chair/",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "University Physics Volume 1, section 11.3: Conservation of Angular Momentum",
+      "publisher": "OpenStax",
+      "year": 2016,
+      "url": "https://openstax.org/books/university-physics-volume-1/pages/11-3-conservation-of-angular-momentum",
+      "kind": "book"
+    },
+    {
+      "id": "S5",
+      "title": "Vestibulo-ocular reflex and motion sickness in figure skaters",
+      "publisher": "European Journal of Applied Physiology 104:1031 (Tanguy et al.)",
+      "year": 2008,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/18758803/",
+      "kind": "journal"
+    },
+    {
+      "id": "S6",
+      "title": "Astronomy 2e, section 23.4: Pulsars and the Discovery of Neutron Stars",
+      "publisher": "OpenStax",
+      "year": 2022,
+      "url": "https://openstax.org/books/astronomy-2e/pages/23-4-pulsars-and-the-discovery-of-neutron-stars",
+      "kind": "book"
+    },
+    {
+      "id": "S7",
+      "title": "Hubble science: Pulsars",
+      "publisher": "NASA Science",
+      "year": 2025,
+      "url": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/",
+      "kind": "gov"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "The fastest spin on ice skates is 342 revolutions per minute (Olivia Oliver, Warsaw, 19 January 2015), which is 5.7 turns per second.",
+      "value": 342,
+      "unit": "per minute",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Pulling the arms in moves mass closer to the axis; angular momentum is conserved, so the skater turns faster without a push.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Holding weights on a swivel chair and pulling them in makes you spin faster; stretching the arms out again slows you down.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "The twisting force from the ice on a spinning skater is close to zero, because friction is small and acts very close to the axis.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "The work a skater does to pull her arms inward becomes extra rotational energy.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Without the inward pull of the arms, held weights would fly off in a straight line; the arms have to pull to keep them on the circle.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "In a study of 11 skaters and 11 controls, the skaters' vestibulo-ocular reflex was 27 to 32 percent weaker, probably from habituation, and they felt far less motion sickness.",
+      "value": 30,
+      "unit": "percent",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "The Crab Nebula pulsar, a collapsed star core about 10 to 20 km across, turns 30 times each second; its spin sped up as the star collapsed.",
+      "value": 30,
+      "unit": "per second",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "A pulsar's fast spin comes from conservation of angular momentum, the same principle that makes figure skaters spin faster when they pull their limbs in.",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "How do skaters spin so fast?",
+      "claims": [],
+      "anchor_word": "spin",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "A busy indoor neighborhood rink on a Saturday: families circling, a hot chocolate stand, a resurfacing machine parked by the gate. In the middle a teenage skater in a long-sleeved wine-red dress and tights spins on one foot, arms tight across her chest, hair bun a blur. In front of the lens stands Nina, ten, purple sweater, wobbly on rental skates, mouth open. On 'spin so fast' the camera glides from Nina's eyes, where the red blur is reflected, to the skater. Setup 1: over Nina's shoulder. Setup 2: ice-level view of the blade turning on one tiny spot, throwing a ring of fine snow."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "The record is three hundred forty-two spins a minute, more than five every second.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "record",
+      "chip": {
+        "text": "342 / MINUTE",
+        "word": "three"
+      },
+      "place": "stadium_ice",
+      "picture": "A small sheet of ice inside a huge stadium, stands dark with a few hundred people, one bright pool of light. The record holder is a real person, so we only see a tall thin silhouette against the beam, never a face. On 'spins a minute' the figure is a blurred column, ice dust circling her blade. On 'five every second' time slows for one second: the outline of the hair bun passes the light five times, five quick flickers across the ice. Setup 1: slow crane down through the light beam. Setup 2: ice level, her long shadow sweeping round over the lens five times."
+    },
+    {
+      "id": "C03",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "You'd get dizzy, but their inner ears seem to adapt.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "dizzy",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Nina tries: arms out, she shuffles round and round on the spot, three slow turns, stops, and on 'dizzy' the whole rink keeps sliding past her; her eyes jerk sideways again and again, knees bend, she sits down on the ice. On 'inner ears' the teenage skater glides past with steady eyes and we push in behind her ear, through the bone, to three tiny curved tubes filled with clear fluid. On 'adapt' the fluid swirls and bends a small jelly gate with fine hairs, but the signal leaving it is faint. Setup 1: Nina's view, world sliding. Setup 2: dive behind the ear into the loops."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In one study, skaters' inner-ear reflex was about thirty percent weaker.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "weaker",
+      "chip": {
+        "text": "30% WEAKER",
+        "word": "thirty"
+      },
+      "place": "balance_lab",
+      "picture": "A dim sports lab. The teenage skater, in a hoodie, sits strapped in a motor chair that turns slowly, light goggles tracking her eyes; another girl of the same age has just stepped off and holds the wall, pale, while a researcher gives her water. Two glowing eye traces run side by side on the wall screen (lines only): the other girl's swings are tall, on 'thirty percent weaker' the skater's are clearly lower. She steps down and walks a straight line without a wobble. Setup 1: turning with the chair, her calm eyes in macro. Setup 2: over the researcher's shoulder, two lines and two girls."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But where does the speed come from?",
+      "claims": [],
+      "anchor_word": "speed",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Nina, sitting on the ice, elbows on knees, watches. The red-dress skater starts another spin, slow then a blur, and Nina leans to look underneath, on the left, on the right, searching for the trick. On 'come from' she looks at her own toe pick and scratches the ice with it, thinking: push harder? A little boy pushing a plastic seal circles her, staring. Setup 1: ice-level behind Nina, the skater small and bright in the middle. Setup 2: tight on Nina's narrowed eyes."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Once the spin starts, nobody pushes.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "nobody",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Nina watches the red-dress skater up close. One long curved step into the spin, then on 'nobody' the free foot lifts off the ice and stays up: only one blade touches. The camera circles down to show empty, clean ice all around her, no hand, no toe, no partner. Setup 1: full figure, the entry curve and the lifted foot. Setup 2: from just above the ice, the single blade drawing small neat loops."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "And the blade barely rubs the ice, so almost nothing slows them.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "blade",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Right down at the contact: the curved steel blade touches the ice on a spot no longer than a fingertip. On 'barely rubs' a thin wet gleam under the steel, tiny loops drawn over each other, a few crystals of snow drifting out. On 'almost nothing slows them' a small glowing arrow of friction appears right beside the turning axis, far too short and too close to the middle to brake anything; it slips off and the spin goes on. Setup 1: macro at the blade, reflections of rink lights circling in the steel. Setup 2: straight up along the leg to the turning figure."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It starts slow, with arms stretched out wide.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "arms",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "On 'slow' she turns calmly, about one turn a second, face clearly visible each time round. On 'arms stretched out wide' both arms reach to the sides at shoulder height, sleeves rippling; her fingertips leave two soft glowing trails that draw one large circle in the air. Nina at the barrier copies the pose without noticing. Setup 1: eye-level, her hand sweeping close past the lens. Setup 2: rise to a high angle where the big circle is complete."
+    },
+    {
+      "id": "C09",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "Then they pull their arms in, so their hands travel a smaller circle.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "circle",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Straight down from above, her body the centre of the frame. On 'pull their arms in' elbows bend and the hands come to the chest. On 'smaller circle' the glowing trail shrinks from a wide ring to one barely wider than her shoulders; the old wide ring stays faintly for comparison. Direction of turning never changes. Setup 1: top view, slow descent. Setup 2: close on the hands crossing at the chest."
+    },
+    {
+      "id": "C10",
+      "beat": "payoff",
+      "story_beat": "rehook",
+      "vo": "That's hard work, because spinning arms want to fly outward.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "outward",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "On 'hard work' close on her upper body: jaw set, the sleeves pulled tight; under the dress fabric the chest, shoulder and arm muscles glow as they shorten, long fibres sliding into each other. On 'fly outward' a loose ribbon on her wrist stands straight out, and for a blink a ghost copy of her arm lets go and shoots off sideways in a straight line. Setup 1: camera turning with her, face sharp, rink a band of light. Setup 2: inside the shoulder muscle, fibres hauling the arm bone in."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "And that work can't just disappear.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "disappear",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "On 'that work' the warm glow in the arm muscles does not fade: it runs from the shoulders down into the spine like honey, gathers round the middle of the body and waits there, bright. On 'disappear' Nina, at the barrier, copies the move in her sweater, squeezing her arms to her chest until she shakes, and puffs out her cheeks: it really is hard. Setup 1: follow the glow from arm to waist. Setup 2: Nina's red face."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "It goes into the spin, so the whole body turns faster.",
+      "claims": [
+        "CL2",
+        "CL5"
+      ],
+      "anchor_word": "faster",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "On 'into the spin' the glow at her middle bursts into the ring of light round her body and the ring speeds up. On 'whole body' she draws up tall and thin, ankles crossed; on 'faster' slow turns melt into a red column within one second, fine snow spraying from the blade, a small wind moving Nina's hair. Skaters nearby stop to look, one drops a glove. Setup 1: push-in from full figure to waist as the speed climbs. Setup 2: Nina's face, eyes flicking left-right-left until she gives up and laughs."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Dying stars do the same thing.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "stars",
+      "chip": null,
+      "place": "deep_space",
+      "picture": "The red blur stays in the centre of frame while the rink lights around it turn into stars. On 'dying stars' a giant orange star, slowly turning, fills the sky; its surface shivers, then the middle falls inward all at once and the outer layers blow away in a silent ring of light. Setup: one continuous pull-back from the spinning figure to the star in the same place on screen."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "One core shrank to city size, and now spins thirty times a second.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "core",
+      "chip": {
+        "text": "30 / SECOND",
+        "word": "thirty"
+      },
+      "place": "deep_space",
+      "picture": "Inside the glowing threads of the Crab Nebula. On 'shrank to city size' a small white ball comes to rest over the night lights of a coastal city for scale, covering it like a lid, then lifts away into space. On 'thirty times a second' it is a trembling pearl throwing two thin beams that sweep past the lens so fast they flicker. For one beat the skater's silhouette, arms in, stands inside the ball in the same pose. Setup 1: over the city. Setup 2: flying toward the ball through the coloured threads, light flickering on the dust."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "Try it in a swivel chair: hold two books out, then pull them in.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "books",
+      "chip": null,
+      "place": "living_room",
+      "picture": "Home, skates drying by the radiator, rug rolled aside, clear floor all around. Nina sits in a swivel office chair, feet lifted, one thick book in each hand, arms straight out; her big brother gives the chair one gentle turn and steps back. On 'pull them in' she hugs the books to her chest and the chair suddenly whips round; she shrieks and laughs, ponytail flying, the cat leaves fast. Setup 1: top view, books drawing a wide then a small circle (the same picture as on the ice). Setup 2: close-up mounted on the chair, the room streaking behind her face."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "No extra push, just a smaller circle.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "circle",
+      "chip": null,
+      "place": "neighborhood_rink",
+      "picture": "Next Saturday, same rink. Nina does one long curved step, arms wide, the older skater watching with her hands behind her back. On 'no extra push' her toe stays off the ice. On 'smaller circle' she pulls her arms in and for the first time turns three clean, quick turns, purple sweater blurring, shocked smile. The camera ends on her tight spin framed exactly like the skater in the first shot, a smaller kid now staring at her."
+    }
+  ]
+}

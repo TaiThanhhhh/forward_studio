@@ -1,0 +1,601 @@
+{
+  "key": "tug",
+  "old_slug": "can-the-stronger-team-lose-at-tug-of-war",
+  "length": "long",
+  "long_reason": "Câu hỏi được mở bằng vụ cãi nhau về đôi giày ở Olympic 1908, rồi đi ba lớp: dây kéo hai bên như nhau, bề mặt tiếp xúc nhỏ xíu của đế giày với băng và cao su, cân nặng làm tăng chỗ tiếp xúc; thêm mẹo nới dây từ mô hình toán của Oxford và tai nạn đứt dây có thật ở Đài Loan để người xem biết điều không nên làm. Rút dưới 45 giây thì chỉ còn đáp án, mất lý do.",
+  "topic": "Why feet, not arms, win a tug of war",
+  "titles": [
+    "Can the Stronger Team Lose at Tug of War?",
+    "Tug of War Isn't Won With Your Arms",
+    "How 3 Kids Can Beat 3 Adults at Tug of War"
+  ],
+  "description": "Can the stronger team lose at tug of war? Yes. The rope pulls both teams equally hard, so strong arms can't decide it. We go from the boot fight at the 1908 Olympics down to the tiny bumps under your soles, then to an Oxford math trick that can help a slightly lighter puller. One safety note: never wrap a rope around your hands.\n\nSources: How Everything Works (Univ. of Virginia); Colorado State University; Olympedia; Penn Engineering; Persson (2025), Rubber Friction; Moulton & Oliveri (2024), Univ. of Oxford; Tug of War International Federation rules.",
+  "pinned_comment": "Three kids on rubber against three adults on ice: which side of the rope would you pick?",
+  "question_arc": {
+    "question": "Can the stronger team lose at tug of war?",
+    "wrong_guess": "The stronger arms always win.",
+    "answer_shot": "C18",
+    "answer_keywords": [
+      "ground",
+      "pushing"
+    ],
+    "takeaway": {
+      "shot": "C22",
+      "text": "Check your soles, lean back, and push with your legs.",
+      "source": "S3"
+    },
+    "micro": [
+      {
+        "shot": "C03",
+        "question": "What does the rope itself decide?"
+      },
+      {
+        "shot": "C04",
+        "question": "If it isn't arms, what is it?"
+      },
+      {
+        "shot": "C05",
+        "question": "How did one team win almost at once?"
+      },
+      {
+        "shot": "C06",
+        "question": "What did the losers blame?"
+      },
+      {
+        "shot": "C07",
+        "question": "Did the Americans have a point?"
+      },
+      {
+        "shot": "C08",
+        "question": "Why can't a shoe hold on ice?"
+      },
+      {
+        "shot": "C09",
+        "question": "What does rubber do that leather can't?"
+      },
+      {
+        "shot": "C10",
+        "question": "So who wins, muscle or rubber?"
+      },
+      {
+        "shot": "C11",
+        "question": "Then why do adults win on grass?"
+      },
+      {
+        "shot": "C13",
+        "question": "Does weight alone settle it?"
+      },
+      {
+        "shot": "C14",
+        "question": "Can the lighter side win on fair terms?"
+      },
+      {
+        "shot": "C15",
+        "question": "What is the trick?"
+      },
+      {
+        "shot": "C16",
+        "question": "How can pulling less win?"
+      },
+      {
+        "shot": "C17",
+        "question": "What if you mistime it?"
+      },
+      {
+        "shot": "C19",
+        "question": "How big can that push get?"
+      },
+      {
+        "shot": "C21",
+        "question": "What should you never do with a rope?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "STRONGER TEAM LOSES?",
+      "shot": "C01",
+      "why": "Three big adults sliding toward three small kids: the result nobody expects."
+    },
+    {
+      "text": "BLAME THE BOOTS",
+      "shot": "C06",
+      "why": "A 1908 athlete's hand pointing at a policeman's heavy boots: a true and odd story."
+    },
+    {
+      "text": "LET GO, WIN",
+      "shot": "C16",
+      "why": "A lighter puller easing off while the bigger one tips backward: the trick from the Oxford model."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Please explain the forces that allow one team to win a Tug-O-War contest",
+      "publisher": "How Everything Works (Louis A. Bloomfield, University of Virginia)",
+      "year": 1999,
+      "url": "https://howeverythingworks.org/?p=1683",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Tug O' War Kit demonstration",
+      "publisher": "Colorado State University, Department of Physics",
+      "year": 2015,
+      "url": "https://www.physics.colostate.edu/?p=9122",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "The mathematics and mechanics of tug of war",
+      "publisher": "Mathematics and Mechanics of Solids 29(6):1254 (Moulton & Oliveri, University of Oxford)",
+      "year": 2024,
+      "url": "https://ora.ox.ac.uk/objects/uuid:151b9836-dfb6-4ce0-a1ab-294af6462b33/files/rhq37vq042",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "TWIF Rules Manual, sections 3 and 4: weight classes, weighing and stamping",
+      "publisher": "Tug of War International Federation",
+      "year": 2021,
+      "url": "https://cdn.shopify.com/s/files/1/0838/8677/files/2021-TWIF-Rules-Manual_Tug_of_War_International_Federation.pdf",
+      "kind": "org"
+    },
+    {
+      "id": "S6",
+      "title": "Numerical Analysis and Position Strategies of Tug-of-war",
+      "publisher": "ICEMCT 2015 proceedings, Atlantis Press (Tang & Lin, Tongji University)",
+      "year": 2015,
+      "url": "https://www.atlantis-press.com/article/24345.pdf",
+      "kind": "other"
+    },
+    {
+      "id": "S7",
+      "title": "Tug-of-War, Men, 1908 Summer Olympics (results page 21122)",
+      "publisher": "Olympedia (OlyMADMen)",
+      "year": 2020,
+      "url": "https://www.olympedia.org/results/21122",
+      "kind": "encyclopedia"
+    },
+    {
+      "id": "S8",
+      "title": "Why Are Icy Surfaces Slippery?",
+      "publisher": "University of Pennsylvania, Penn Engineering",
+      "year": 2026,
+      "url": "https://www.engineering.upenn.edu/stories/why-are-icy-surfaces-slippery/",
+      "kind": "org"
+    },
+    {
+      "id": "S9",
+      "title": "Rubber Friction: Theory, Mechanisms, and Challenges",
+      "publisher": "B.N.J. Persson, arXiv:2507.18782",
+      "year": 2025,
+      "url": "https://arxiv.org/abs/2507.18782",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Ignoring the rope's own mass, the two teams always exert equal forces on one another.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The winning team is the one that gets more friction from the ground than it needs, so 3 strong adults can lose to 3 kids with better grip.",
+      "value": 3,
+      "unit": "people",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "With less grip on the floor, the previous winners lose their advantage.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "On the same surface with the same shoes, the heavier player has a strong advantage, because friction depends on how hard the feet press on the ground.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "International championships have team weight classes and pullers are weighed before the event.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "In the Oxford model, a slightly lighter player who suddenly eases off can make the heavier player slip, but only if the timing is right; otherwise the lighter player slips first.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Pullers lean backward because leaning lets body weight balance the turning effect of the rope.",
+      "source": "S6",
+      "status": "established",
+      "tier": "B"
+    },
+    {
+      "id": "CL9",
+      "text": "At the 1908 London Olympics the Liverpool Police pulled the American team over the line almost as soon as the pull began; the Americans protested about the policemen's boots and the protest was not upheld.",
+      "value": 1908,
+      "unit": "year",
+      "source": "S7",
+      "status": "established",
+      "tier": "B"
+    },
+    {
+      "id": "CL10",
+      "text": "When something touches ice, water molecules at the surface rearrange from an ordered crystal into a disordered, slippery layer, according to recent simulations.",
+      "source": "S8",
+      "status": "established",
+      "tier": "B"
+    },
+    {
+      "id": "CL11",
+      "text": "Rubber deforms around the small bumps of a rough surface, and that deformation is a large part of its grip.",
+      "source": "S9",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL12",
+      "text": "When two rough surfaces are pressed together, the area in real contact grows in proportion to the force pressing them.",
+      "source": "S9",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL13",
+      "text": "In 1997 a rope pull in Taiwan with 1,600 people snapped a 2-inch-thick nylon rope and injured 42 people.",
+      "value": 1600,
+      "unit": "people",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL14",
+      "text": "In the Oxford model, pulling harder with the arms makes the lighter player's situation worse, while pushing up with the legs improves it.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Can the stronger tug-of-war team lose?",
+      "claims": [],
+      "anchor_word": "lose",
+      "chip": null,
+      "place": "winter_rink",
+      "picture": "Town winter fair, late afternoon, string lights, food stalls, families skating behind. A thick rope with a red ribbon in the middle is stretched tight. On one end three big dads in coats and street shoes stand on the open-air rink; on the other end three kids stand on the black rubber matting beside it. In front is Priya, nine, yellow coat, wool hat, teeth clenched. On 'lose' the dads' shoes start to slide toward the kids and one dad's confident grin turns into wide eyes. Setup 1: low glide along the rope from the kids' small gloves to the big hands. Setup 2: ice-level view of leather soles beginning to skid."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Three strong adults can lose to three kids.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "kids",
+      "chip": {
+        "text": "3 VS 3",
+        "word": "Three"
+      },
+      "place": "winter_rink",
+      "picture": "Rewind ten seconds, before the pull. On 'three strong adults' we pass the dads one by one: one rolls his shoulders, one blows on his hands, the biggest (Priya's own dad) winks at her. On 'three kids' the camera swings across the ribbon to three small faces, hats, a missing tooth, Priya not smiling at all: she wants this. A crowd with paper cups gathers along the fence, a small brother on someone's shoulders. Setup: one lateral tracking move at chest height along the rope, big bodies on the left, small ones on the right."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
+      "vo": "The rope can't decide it, because it pulls both teams equally hard.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "equally",
+      "chip": null,
+      "place": "winter_rink",
+      "picture": "Macro on the rope's middle: the slack snaps out, fibres twist and tighten, frost jumps off. On 'pulls both teams' two soft glowing arrows of exactly the same length grow from the ribbon toward the two sides. On 'equally' the camera pulls back enough to see both front hands, Priya's knitted gloves and her dad's big leather gloves, stretched by the same amount. Nobody has the rope wrapped round a hand or waist. Setup 1: macro on the fibres. Setup 2: symmetric side view, ribbon dead centre."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So if it isn't arms, what is it?",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "arms",
+      "chip": null,
+      "place": "winter_rink",
+      "picture": "On 'arms' push in on Priya's dad: coat sleeves tight over the biceps, forearms shaking, face red with effort, and still he creeps forward. On 'what is it' Priya, holding on with everything she has, follows the rope with her eyes, down his arms, past his belt, toward the snow at his feet, but a stamping skater blocks the view before we see. She frowns: something down there. Setup: one continuous move from his arm to her curious eyes, skaters gliding past behind."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "At the nineteen oh-eight Olympics, Liverpool policemen pulled the Americans over almost at once.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "policemen",
+      "chip": {
+        "text": "1908 OLYMPICS",
+        "word": "nineteen"
+      },
+      "place": "olympic_1908",
+      "picture": "Whip pan and we are in a huge open London stadium in 1908, real daylight, cinder dust, thousands in flat caps and long dresses. Eight big policemen in long white trousers, plain jerseys and heavy black boots face eight huge American throwers in light shoes. The judge drops his arm. On 'pulled' the policemen lean as one, one step, two steps; on 'at once' the Americans fly forward and land in a pile, a straw hat rolling past. Setup 1: low along the rope between both teams as it snaps tight. Setup 2: wide side view from far away with the full stand behind. The athletes are real history: show them only from behind, far off, or as hands and boots; no flags or readable signs."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "The Americans didn't blame their arms, they blamed the policemen's boots.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "boots",
+      "chip": null,
+      "place": "olympic_1908",
+      "picture": "Seen from behind, a dusty American athlete gets up and squeezes his own thick upper arm on 'their arms', shakes his head, then on 'boots' his hand points straight down. The camera follows his finger to a pair of heavy polished police boots with a thin metal rim round the heel, planted in the cinders. The policeman, framed from the knees down, lifts one boot politely so everyone can see the sole. Crowd murmuring, reporters scribbling. Setup 1: over the athlete's shoulder, faces kept out of frame. Setup 2: macro on the metal rim, cinder crumbs falling off."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Officials allowed the boots, but the Americans had a point.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "point",
+      "chip": null,
+      "place": "olympic_1908",
+      "picture": "An official's hands in white cuffs turn a boot over, tap the sole with a pencil, look for spikes, find none, and on 'allowed' wave the policemen on; two big hands shake, another starts unlacing to offer a barefoot pull. On 'had a point' we push down past the laces, along the leather, to the thin dark line where sole meets cinder, and dive into that line as it grows into a landscape of bumps. Setup 1: the official's hands at boot height. Setup 2: the dive under the sole."
+    },
+    {
+      "id": "C08",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "On ice, the top layer of molecules is loose, so shoes have nothing to grab.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "ice",
+      "chip": null,
+      "place": "sole_micro",
+      "picture": "Out of the dive we are under a dad's smooth leather sole at the rink, world now the size of molecules. Deep down the ice is a perfect grid of small linked balls. On 'top layer' the uppermost rows are out of line, jiggling and rolling over each other like marbles. On 'nothing to grab' the leather presses down and just skates across them. Setup 1: rising through the neat grid to the messy surface. Setup 2: pull back out to the real shoe skidding, wet scratches behind it."
+    },
+    {
+      "id": "C09",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "But rubber squashes into every tiny bump and holds on.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "rubber",
+      "chip": null,
+      "place": "sole_micro",
+      "picture": "Match cut to the same view under Priya's boot on the rubber matting: a rough mountain range of tiny bumps. On 'squashes' the soft black sole sinks down and wraps round each peak like dough; when the pull comes, on 'holds on' every small bulge leans, stretches and stays. Setup 1: lens between two peaks as the rubber flows in. Setup 2: pull out along the lug to three small pairs of boots, heels dug in and trembling."
+    },
+    {
+      "id": "C10",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "So the adults on ice slide straight toward the kids on rubber.",
+      "claims": [
+        "CL2",
+        "CL3"
+      ],
+      "anchor_word": "slide",
+      "chip": null,
+      "place": "winter_rink",
+      "picture": "On 'slide' all three dads skate forward stiff-legged, arms still pulling hard, knees knocking, a scarf flying, one windmilling an arm. On 'kids on rubber' small boots step backward one after the other on the black mat, each step holding, Priya in front with a grin that gets bigger every step, until the dads reach the edge and sit down in a laughing heap. The crowd lifts paper cups and cheers. Setup 1: front view from the kids' side, three big men gliding toward the lens. Setup 2: tracking back in front of Priya's face, the heap of dads soft behind."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Then why do adults win on grass?",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "grass",
+      "chip": null,
+      "place": "village_green",
+      "picture": "Her dad points past the stalls: rematch. Next to the rink, a village green with short winter grass, everybody on the same ground now. The signal, and in two seconds the three kids fly forward onto their knees and tummies, hats rolling away; the dads hardly move their feet. Priya sits up with grass on her face, furious and curious. Dogs, a carousel turning and families on benches behind. Setup 1: side tracking as the ribbon shoots toward the dads. Setup 2: close-up of Priya blowing grass off her lip."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "They're heavier, and weight presses more of the shoe into real contact.",
+      "claims": [
+        "CL4",
+        "CL12"
+      ],
+      "anchor_word": "weight",
+      "chip": null,
+      "place": "village_green",
+      "picture": "On 'heavier' dad and Priya stand side by side on the grass, seen from ground level. On 'presses' we sink just below the sole: under her small boot only a few bumps touch, each a bright spot; under his big one the spots spread and join, dozens of them, grass blades folded and locked between. On 'real contact' the two glowing patterns lie side by side like two footprints made of lights, his far fuller. Setup 1: low two-shot, his shadow over hers. Setup 2: looking up from inside the turf at both soles."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That's why championship teams get weighed before they pull.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "weighed",
+      "chip": {
+        "text": "WEIGH-IN",
+        "word": "weighed"
+      },
+      "place": "championship_hall",
+      "picture": "A big indoor sports hall with long rubber mats, stands filling with people. On 'championship teams' eight pullers in matching long-sleeved jerseys and shorts, flat rubber shoes, stand in line. On 'weighed' each steps on a floor scale, an official writes on a clipboard; the platform dips under each one. On 'before they pull' both teams drop back at the same moment, bodies almost parallel, rope like a steel bar. Setup 1: glide along the line of athletes to the scale. Setup 2: high side view of the start, sixteen bodies leaning as one. Plain jerseys, no real badges or flags."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But can the lighter side win on the same grass?",
+      "claims": [],
+      "anchor_word": "lighter",
+      "chip": null,
+      "place": "village_green",
+      "picture": "Evening on the green, stall lights on. Priya now faces only her brother, eleven, a little taller and heavier, same boots, same grass, rope between them. She pulls with all she has; her heels plough two short lines forward. On 'the same grass' close-up: she looks at the rope, then at his smug face, and her eyes narrow: an idea. Setup 1: over his shoulder to her small figure. Setup 2: slow push-in to her eyes, fair lights as soft discs behind."
+    },
+    {
+      "id": "C15",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Oxford mathematicians built a model, and found one trick.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "model",
+      "chip": null,
+      "place": "math_room",
+      "picture": "A warm old university room: tall windows, bikes going by outside, shelves, a chalkboard with only sketches of two leaning stick people and a rope. Two mathematicians, seen from behind, sleeves rolled up, stand at a table where two wooden puppet pullers made of straight rods (legs, body, arms) lean away from each other on a tiny lawn, joined by a string. On 'model' one of them tilts a puppet with a fingertip and the string goes tight. A student watches with a mug. On 'one trick' the second one's hand stops in the air: got it. Both are real researchers, so show only hands, sleeves and backs, never a face. Setup 1: push through the window to the table. Setup 2: macro at puppet height, looking along the string."
+    },
+    {
+      "id": "C16",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "The lighter puller suddenly eases off, and the heavier one lurches back and slips.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "eases",
+      "chip": null,
+      "place": "village_green",
+      "picture": "The two puppets, then a match cut to Priya and her brother in the same pose. On 'suddenly eases off' she straightens and lets the pull go light for a blink, still holding the rope with both hands; the rope sags. On 'lurches back' his body, pulling against nothing, shoots backward. On 'slips' his boots, asked to hold much more than before, tear loose and slide forward toward her, wet grass spraying; he lands on his bottom, mouth open. Setup 1: side view, puppets then children, string and rope sagging the same way. Setup 2: slow motion at his boots as they break loose, her jumping behind."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Get the timing wrong, though, and you slip first.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "timing",
+      "chip": null,
+      "place": "village_green",
+      "picture": "She tries the trick again, too pleased with herself. On 'timing wrong' she eases off a moment too slowly and jerks back too hard; on 'you slip first' her own boots skate out from under her and she sits down in the wet grass with a thump. Her brother, still standing, looks at the rope, then at her, and both burst out laughing. Setup: one wide side view that lets the joke play, carousel and people with cups behind."
+    },
+    {
+      "id": "C18",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So tug of war isn't really pulling, it's pushing on the ground.",
+      "claims": [
+        "CL2",
+        "CL14"
+      ],
+      "anchor_word": "pushing",
+      "chip": null,
+      "place": "village_green",
+      "picture": "Priya sits in the grass and looks at the two deep heel marks in front of her: it clicks. On 'isn't really pulling' everything we saw flashes past at boot height, police boots, ice, rubber, puppets. On 'pushing on the ground' she stands, digs in, straightens her legs and we see it through her: the push runs from her hips down through both legs into the turf, and the turf pushes back with an equal, glowing arrow; the rope is only a line between two pairs of feet. Setup 1: slow push-in on her face as she gets it. Setup 2: low side view, arrows at her soles, her arms simply straight and quiet."
+    },
+    {
+      "id": "C19",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "And that push can be huge.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "huge",
+      "chip": null,
+      "place": "taiwan_riverside",
+      "picture": "A wide riverside road in Taipei in 1997, morning haze, banners without text, food carts, families on balconies. A nylon rope as thick as a wrist runs down the middle of the road farther than we can see, hundreds of people in white caps on each side bending down to pick it up together. On 'huge' the whole road leans. Setup: a long low flight along the rope between two endless rows of sneakers pressing into the asphalt."
+    },
+    {
+      "id": "C20",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In nineteen ninety-seven, sixteen hundred people in Taiwan snapped a rope two inches thick.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "snapped",
+      "chip": {
+        "text": "1,600 PEOPLE",
+        "word": "sixteen"
+      },
+      "place": "taiwan_riverside",
+      "picture": "Macro on the rope: strands creak, single white fibres pop and curl. On 'snapped' it parts with a crack and both ends whip away out of frame like snakes; the two crowds fall backward in one long wave, caps in the air. Then quiet, people sitting up, helping each other, a pair of empty shaking hands. No injuries shown, crowd only from behind or far away. Setup 1: macro on the breaking strands. Setup 2: high wide view, the wave of falling people running down the road."
+    },
+    {
+      "id": "C21",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "So never wrap a rope around your hands.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "wrap",
+      "chip": null,
+      "place": "village_green",
+      "picture": "Back on the green, last light. Priya's small friend has looped the rope twice round his palm to hold it better. On 'never wrap' her dad stops the game, kneels, unwinds it gently and shows the boy how to hold it with two open fists, thumbs on top. On 'your hands' close on the small red mark on the glove and the big hand folding his fingers the right way. The boy nods, serious. Setup: close, warm two-shot, then macro of the hands."
+    },
+    {
+      "id": "C22",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "Check your soles, lean back, and push with your legs.",
+      "claims": [
+        "CL14",
+        "CL8"
+      ],
+      "anchor_word": "soles",
+      "chip": {
+        "text": "SOLES FIRST",
+        "word": "soles"
+      },
+      "place": "village_green",
+      "picture": "Final rematch on grass, kids against dads. On 'check your soles' Priya knocks the packed mud out of her boot lugs, her friends copy her; the dads in smooth street shoes on wet grass do not notice. On 'lean back' three kids tip together, bodies straight like one plank. On 'push with your legs' knees straighten slowly, heels punch into the turf, and the red ribbon starts to move their way. Setup 1: macro of mud falling from the lugs. Setup 2: side view, three leaning bodies at the same angle, dads' eyebrows going up."
+    },
+    {
+      "id": "C23",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "You don't win it with your arms, but with your shoes.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "shoes",
+      "chip": null,
+      "place": "winter_rink",
+      "picture": "On 'your arms' the biggest dad flexes for a photo with friends at the rink edge under the string lights, then steps on the ice to get his hat. On 'your shoes' his feet go, he grabs the rope lying there; Priya, on the rubber mat, already has the other end and starts to pull with a grin. The rope goes tight, his shoes start to slide: the first frame again. Setup: glide from his arm, down the rope, to her boots on the mat, ending on the opening composition for the loop."
+    }
+  ],
+  "tags": [
+    "tug of war",
+    "how to win tug of war",
+    "tug of war physics",
+    "friction",
+    "1908 olympics tug of war",
+    "everyday physics",
+    "physics myths"
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "key": "traffic",
+  "old_slug": "why-do-phantom-traffic-jams-happen",
+  "length": "short",
+  "long_reason": "Phim đi theo một cú chạm phanh tới tận nơi: thời gian phản xạ trong mắt và não, độ trễ cộng dồn, rồi vệt kẹt lăn ngược; thêm ba bằng chứng đo thật (vòng 22 xe, đường cao tốc thật, một tài xế giữ đều) và chuyện đàn kiến không bao giờ kẹt. Bỏ phần nào người xem cũng mất một ý.",
+  "topic": "Why phantom traffic jams form without any cause on the road",
+  "titles": [
+    "Why Do Phantom Traffic Jams Happen?",
+    "Why Does Traffic Stop for No Reason?",
+    "This Traffic Jam Drives Backward"
+  ],
+  "description": "Phantom traffic jams happen with no crash and no roadwork. In a real test, 22 cars on a circle made their own jam. Follow one tap of the brakes through a driver's eye, down the lane, and backward along the road, and see how one steady driver, and even ants, keep things moving.\n\nSources: Sugiyama et al. (2008), New J. Phys. 10:033001; Tadaki et al. (2013), New J. Phys. 15:103034; Treiber et al. (2000), Phys. Rev. E 62:1805; Green (2000), Transportation Human Factors 2:195; Poissonnier et al. (2019), eLife 8:e48945; Stern et al. (2018), arXiv:1705.01693.",
+  "pinned_comment": "Where's the worst phantom jam you've ever sat in?",
+  "question_arc": {
+    "question": "Why does traffic stop for no reason?",
+    "wrong_guess": "There must be a crash up ahead.",
+    "answer_shot": "C13",
+    "answer_keywords": ["wave of braking"],
+    "takeaway": {"shot": "C16", "text": "Leave more space, so the brake tap ahead of you can fade before it spreads.", "source": "S3"},
+    "micro": [
+      {"shot": "C02", "question": "If there's no crash, what stopped everyone?"},
+      {"shot": "C04", "question": "Where did the jam come from on an empty circle?"},
+      {"shot": "C06", "question": "What happens in the car behind?"},
+      {"shot": "C08", "question": "Where does it end?"},
+      {"shot": "C10", "question": "If the front cars leave, why does the jam stay?"},
+      {"shot": "C11", "question": "Which way does the jam move?"},
+      {"shot": "C13", "question": "So what is the reason?"},
+      {"shot": "C14", "question": "Who never gets stuck like this?"},
+      {"shot": "C15", "question": "Can one driver calm it down?"},
+      {"shot": "C16", "question": "What can you do on the way home?"}
+    ]
+  },
+  "thumbnails": [
+    {"text": "TRAFFIC, NO CRASH", "shot": "C02", "why": "Ai cũng từng kẹt xe rồi không thấy tai nạn nào."},
+    {"text": "ONE TAP", "shot": "C05", "why": "Nguyên nhân bé xíu, hậu quả cả con đường."},
+    {"text": "ROLLING BACKWARD", "shot": "C11", "why": "Vệt đèn phanh chạy ngược chiều xe: điều ít người biết."}
+  ],
+  "sources": [
+    {"id": "S1", "title": "Traffic jams without bottlenecks: experimental evidence for the physical mechanism of the formation of a jam", "publisher": "New Journal of Physics 10:033001 (Sugiyama et al.), via ScienceDaily", "year": 2008, "url": "https://sciencedaily.com/releases/2008/03/080304075707.htm", "kind": "journal"},
+    {"id": "S2", "title": "Phase transition in traffic jam experiment on a circuit", "publisher": "New Journal of Physics 15:103034 (Tadaki et al.)", "year": 2013, "url": "https://ir.library.osaka-u.ac.jp/repo/ouka/all/93261/NewJPhys_15_103034.pdf", "kind": "journal"},
+    {"id": "S3", "title": "Dissipation of stop-and-go waves via control of autonomous vehicles: field experiments", "publisher": "Transportation Research Part C (Stern et al.)", "year": 2018, "url": "https://arxiv.org/abs/1705.01693", "kind": "journal"},
+    {"id": "S4", "title": "Driver reaction time (after Green 2000, How long does it take to stop?)", "publisher": "Visual Expert (Marc Green)", "year": 2000, "url": "https://visualexpert.com/Resources/reactiontime.html", "kind": "org"},
+    {"id": "S5", "title": "Congested traffic states in empirical observations and microscopic simulations", "publisher": "Physical Review E 62:1805 (Treiber, Hennecke & Helbing)", "year": 2000, "url": "https://arxiv.org/abs/cond-mat/0002177", "kind": "journal"},
+    {"id": "S6", "title": "Experimental investigation of ant traffic under crowded conditions", "publisher": "eLife 8:e48945 (Poissonnier et al.)", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/31635695/", "kind": "journal"}
+  ],
+  "claims": [
+    {"id": "CL1", "text": "22 cars drove a 230 m circular track, asked to hold a steady 30 km/h; a jam formed with no bottleneck.", "value": 22, "unit": "cars", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL2", "text": "Small speed changes and gentle braking add up from car to car like a wave, until cars come to a standstill.", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL3", "text": "The cluster of stopped cars moves backward at about 20 km/h (12 mph), about the same as on real expressways, while cars leave its front and join its back.", "value": 12, "unit": "mph", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL4", "text": "With fewer cars on the circuit, speed changes still happened but did not grow into a jam.", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL5", "text": "On a ring road with 21 cars, one trained human driver holding a steady target speed cut hard-braking events by 76.2 percent.", "value": 76.2, "unit": "percent", "source": "S3", "status": "established", "tier": "A"},
+    {"id": "CL6", "text": "When the car ahead brakes unexpectedly, a driver needs about 1.25 seconds to react.", "value": 1.25, "unit": "seconds", "source": "S4", "status": "established", "tier": "A"},
+    {"id": "CL7", "text": "On German highways, stop-and-go waves travel backward at a remarkably constant speed of about 15 km/h.", "value": 15, "unit": "km/h", "source": "S5", "status": "established", "tier": "A"},
+    {"id": "CL8", "text": "Ants avoid traffic jams even at high density: they adjust their speed and avoid time-consuming interactions, so the flow stays constant.", "source": "S6", "status": "established", "tier": "A"}
+  ],
+  "shots": [
+    {
+      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "vo": "Why does traffic stop for no reason?",
+      "claims": [], "anchor_word": "stop", "chip": null, "place": "highway",
+      "picture": "Golden hour on a three-lane highway. Daniel, 40, office shirt, sleeves rolled up, drives home with a white birthday cake box belted into the passenger seat, one candle taped on top. On 'stop' red brake lights bloom one after another toward us, he brakes, the box slides forward and his right hand shoots out to hold it. Setup 1: camera skims low over the road toward the wall of red lights. Setup 2: inside the car, close on the hand catching the cake."
+    },
+    {
+      "id": "C02", "beat": "setup", "story_beat": "escalate",
+      "vo": "You look for a crash, but there's none.",
+      "claims": [], "anchor_word": "crash", "chip": null, "place": "highway",
+      "picture": "Standing still. Daniel leans out of the window and stretches his neck; the driver next to him shrugs, a kid in the back seat of another car presses her nose to the glass. On 'a crash' the camera lifts off his roof and flies forward over the lanes past the last stopped car. On 'there's none' the road ahead is simply empty and clean, sun on the asphalt, and the front car just drives off."
+    },
+    {
+      "id": "C03", "beat": "setup", "story_beat": "setup",
+      "vo": "So scientists put twenty-two cars on an empty circle.",
+      "claims": ["CL1"], "anchor_word": "twenty-two", "chip": {"text": "22 CARS", "word": "twenty-two"}, "place": "test circle",
+      "picture": "A flat paved field with one painted ring, 230 metres around. High view, then the camera spirals down. On 'twenty-two cars' real small cars roll in one by one and settle at even gaps; two researchers in sun hats stand in the middle with a clipboard and a 360-degree camera on a tripod. On 'circle' we land at bumper height and join the ring, no lights, no crossing, nothing in the way."
+    },
+    {
+      "id": "C04", "beat": "escalate", "story_beat": "rehook",
+      "vo": "They tried to hold one speed, but a jam appeared.",
+      "claims": ["CL1"], "anchor_word": "jam", "chip": null, "place": "test circle",
+      "picture": "On 'one speed' top view: the ring turns evenly like a clock, speedometer needle steady in one dashboard, a woman driver relaxed with both hands on the wheel. On 'a jam' one side of the ring thickens: gaps shrink, four or five cars bunch up bumper to bumper with red lights while the far side stays loose. On 'appeared' a researcher in the middle lowers his clipboard and scratches his head under the sun hat."
+    },
+    {
+      "id": "C05", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "It can start with one tap of the brakes.",
+      "claims": ["CL2"], "anchor_word": "tap", "chip": null, "place": "highway",
+      "picture": "Back on the highway, a few minutes earlier and well ahead of Daniel. Footwell macro: a sneaker leaves the gas and touches the brake pedal for a blink on 'tap', the pedal goes down only a finger's width. Cut outside: that car's brake lights flash once, its nose dips a little. The driver has already forgotten it and hums along. Camera glides from the pedal, out through the door, to the red light."
+    },
+    {
+      "id": "C06", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "The driver behind needs about a second to react.",
+      "claims": ["CL6"], "anchor_word": "second", "chip": {"text": "1.25 SECONDS", "word": "second"}, "place": "inside the eye",
+      "picture": "Second car. Close on a woman's eye with two tiny red brake lights mirrored in it. On 'behind' the camera slips through the pupil: a red flash hits the back of the eye and a spark runs along the nerve into the brain, hops from cell to cell, then down the spine and the leg. On 'a second' everything outside goes on in slow motion: the car ahead gets bigger and bigger in the windshield. On 'to react' the spark arrives in the calf and the shoe finally starts to leave the gas."
+    },
+    {
+      "id": "C07", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "By then the gap has shrunk, so she brakes harder.",
+      "claims": ["CL2", "CL6"], "anchor_word": "harder", "chip": null, "place": "highway",
+      "picture": "Side view between the two cars. On 'the gap has shrunk' only half of the space is left, the road stripes between the bumpers disappear one after another. On 'brakes harder' her foot goes down deep, the nose dips, the coffee in her cup holder climbs up one side and she gasps. Setup 1: tracking shot in the shrinking gap at bumper height. Setup 2: close on the coffee and her face."
+    },
+    {
+      "id": "C08", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "The next one brakes harder still, until someone stops.",
+      "claims": ["CL2"], "anchor_word": "stops", "chip": null, "place": "highway",
+      "picture": "The camera runs backward along the lane through the row of cars, one per beat. On 'harder still' each brake light is brighter, each nose dips deeper, each gap is shorter. On 'someone stops' it arrives at Daniel: his wheels come to a standstill, the cake box hits his palm, he puffs out his cheeks. This is the moment of the first shot, now we know where it came from."
+    },
+    {
+      "id": "C09", "beat": "escalate", "story_beat": "rehook",
+      "vo": "And nobody did anything wrong.",
+      "claims": ["CL2"], "anchor_word": "nobody", "chip": null, "place": "highway",
+      "picture": "Slow glide past the side windows of the standing cars, face after face: a tired nurse, a father singing with his twins, an old couple sharing a sandwich, the driver who tapped the brake, still humming. On 'nobody' Daniel looks at the woman in the next lane, both lift their hands: 'what can you do'. On 'wrong' his phone lights up with a photo of a small girl in a paper crown, waiting; he swallows."
+    },
+    {
+      "id": "C10", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "Front cars escape, but new ones get stuck behind.",
+      "claims": ["CL3"], "anchor_word": "escape", "chip": null, "place": "test circle",
+      "picture": "Top view of the ring again, one car painted yellow so we can follow it. On 'escape' the yellow car at the front of the red clump pulls away into free space, driver smiling. On 'new ones' two cars run into the back of the clump and their lights go red. The clump keeps its size while its cars keep changing, like a queue at a bakery. Slow turning crane shot."
+    },
+    {
+      "id": "C11", "beat": "escalate", "story_beat": "evidence",
+      "vo": "So the jam itself rolls backward, about twelve miles an hour.",
+      "claims": ["CL3"], "anchor_word": "backward", "chip": {"text": "12 MPH BACKWARD", "word": "twelve"}, "place": "highway",
+      "picture": "Drone height at dusk, long view down the highway. The cars creep away from us, but the glowing red band of brake lights slides toward us the other way. On 'rolls backward' the band passes under the camera and keeps going against the traffic. On 'twelve miles' a cyclist on the side path rides right along with it at an easy pace, looks over at the red lights and shakes his head."
+    },
+    {
+      "id": "C12", "beat": "escalate", "story_beat": "evidence",
+      "vo": "Real highway jams roll back at nearly the same speed.",
+      "claims": ["CL3", "CL7"], "anchor_word": "real", "chip": null, "place": "highway",
+      "picture": "Three highways in one move, the camera flying from one into the next: a snowy one between fir trees, one along a sunny coast, one between city towers at night. On 'roll back' the same red band slides backward through each of them. On 'the same speed' the three bands run side by side in one frame, level with each other like swimmers in lanes, in front of a traffic control room where two operators point at the same slanted stripe."
+    },
+    {
+      "id": "C13", "beat": "payoff", "story_beat": "answer",
+      "vo": "So there is a reason: it's a wave of braking.",
+      "claims": ["CL2", "CL3"], "anchor_word": "wave", "chip": null, "place": "highway",
+      "picture": "Behind the tired drivers, evening haze. On 'a reason' the camera rises straight up from Daniel's roof until the lane looks like a long rope. On 'a wave' the road gently swells under the red band, like a flick running through a rope a child is shaking, car after car lifts, brakes, sinks and is let go again. The wave rolls on toward the horizon behind Daniel, his lane opens, and his face clears."
+    },
+    {
+      "id": "C14", "beat": "twist", "story_beat": "rehook",
+      "vo": "Ants on packed trails avoid this by pacing themselves.",
+      "claims": ["CL8"], "anchor_word": "ants", "chip": null, "place": "ant bridge",
+      "picture": "Macro on a narrow wooden bridge in a lab between a nest and a dish of sugar: a dense stream of small brown ants running both ways, touching antennae. On 'packed trails' the bridge is so full that hardly any wood can be seen, yet everybody moves. On 'pacing themselves' one ant slows a little, keeps her distance, slips past the oncoming one, and the stream behind her never stops. Camera glides at ant height in the middle of the stream."
+    },
+    {
+      "id": "C15", "beat": "twist", "story_beat": "evidence",
+      "vo": "One steady driver cut hard braking by three quarters in a test.",
+      "claims": ["CL5"], "anchor_word": "steady", "chip": {"text": "76% LESS", "word": "three"}, "place": "test circle",
+      "picture": "The ring once more, another day, a dark blue car joins. Inside, a calm driver keeps one speed, eyes far ahead, and lets the gap in front open and close like a spring. On 'one steady driver' the camera sits on the hood. On 'cut hard braking' we rise: behind the blue car the red lights go out one after another around the ring until the cars roll evenly again. The researcher in the middle claps once."
+    },
+    {
+      "id": "C16", "beat": "twist", "story_beat": "takeaway",
+      "vo": "So leave more space, and let that tap fade away.",
+      "claims": ["CL4", "CL5"], "anchor_word": "space", "chip": null, "place": "highway",
+      "picture": "Blue hour, traffic moves again. Daniel eases off early and leaves about three car lengths. On 'space' the camera glides sideways through that open gap. On 'that tap' the car ahead flashes its brake lights; he only lifts his foot from the gas and the gap shrinks and opens again. On 'fade away' the car behind him never lights up. The cake box does not move an inch, he pats the lid."
+    },
+    {
+      "id": "C17", "beat": "twist", "story_beat": "loop",
+      "vo": "No crash, just one tap of the brakes.",
+      "claims": ["CL2"], "anchor_word": "tap", "chip": null, "place": "highway",
+      "picture": "Night, his street: through the windshield a lit window with balloons and a small girl jumping on the sofa, waving. On 'just one tap' macro on Daniel's shoe as it touches the brake gently to pull in. His brake light fills the frame red, and that red becomes the wall of brake lights of the very first shot, so the film loops."
+    }
+  ]
+}

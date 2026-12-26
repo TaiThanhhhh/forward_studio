@@ -1,0 +1,587 @@
+{
+  "key": "dizzy",
+  "old_slug": "why-you-get-dizzy-when-you-stand-up",
+  "length": "long",
+  "long_reason": "Phim đi theo cả chuỗi nguyên nhân: máu dồn xuống, van và cơ chân bơm lên, đầu dây thần kinh ở cổ báo động, tim và mạch ứng cứu mất khoảng 10 giây; thêm hai trường hợp cực đoan có thật (hươu cao cổ, phi hành gia mất khoảng 15% dịch trong máu) và một mẹo đã được đo trong nghiên cứu. Rút dưới 45 giây thì mất chuỗi nguyên nhân.",
+  "topic": "Why standing up fast makes you dizzy",
+  "titles": [
+    "Why Do You Get Dizzy When You Stand Up?",
+    "Your Blood Can't Keep Up When You Stand",
+    "Why Giraffes Don't Faint, but You Might"
+  ],
+  "description": "Why do you get dizzy when you stand up? Gravity pulls over a pint of blood toward your belly and legs. Nerve endings in your neck notice and call your heart for help, but that rescue needs about ten seconds to reach full power. That gap is the dizziness. Giraffes have a clever fix, and astronauts coming home get it even worse. If it happens often, or you faint, talk to a doctor.\n\nSources: American Family Physician 105(1):39 (2022); StatPearls NBK448192; Harms et al. (2021), Autonomic Neuroscience 231:102756; MSD Manual; Hargens et al. (1987), Nature 329:59; University of Washington, Autonomic Nervous System Physiology; NASA OCHMO-TB-019 (2022); Sheikh et al. (2022), Heart Rhythm 19:604.",
+  "pinned_comment": "Where does the head rush usually catch you: the couch, the bed, or the bathtub?",
+  "question_arc": {
+    "question": "Why does standing make you dizzy?",
+    "wrong_guess": "You stood up too fast for your legs.",
+    "answer_shot": "C16",
+    "answer_keywords": [
+      "gap",
+      "catches up"
+    ],
+    "takeaway": {
+      "shot": "C21",
+      "text": "Sit up first, lift your knees a few times, then stand.",
+      "source": "S5"
+    },
+    "micro": [
+      {
+        "shot": "C03",
+        "question": "Doesn't your body have a way to push blood back up?"
+      },
+      {
+        "shot": "C04",
+        "question": "What happens when that pump is off?"
+      },
+      {
+        "shot": "C06",
+        "question": "Which part of you runs short first?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why doesn't a giraffe faint?"
+      },
+      {
+        "shot": "C09",
+        "question": "What keeps blood out of such long legs?"
+      },
+      {
+        "shot": "C10",
+        "question": "What do you have instead?"
+      },
+      {
+        "shot": "C12",
+        "question": "How does your body know that blood is missing?"
+      },
+      {
+        "shot": "C13",
+        "question": "What can your brain do about it?"
+      },
+      {
+        "shot": "C14",
+        "question": "What makes the drop worse?"
+      },
+      {
+        "shot": "C15",
+        "question": "If help is coming, why does the room still tilt?"
+      },
+      {
+        "shot": "C17",
+        "question": "Who gets it even worse than you?"
+      },
+      {
+        "shot": "C19",
+        "question": "Can you make the dip smaller?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "DIZZY STANDING UP?",
+      "shot": "C01",
+      "why": "The hand on the head and the tilting room that everyone recognises."
+    },
+    {
+      "text": "GIRAFFES DON'T FAINT",
+      "shot": "C07",
+      "why": "A giraffe whipping its head up from the water: why is it fine and you are not?"
+    },
+    {
+      "text": "BLOOD DROPS",
+      "shot": "C02",
+      "why": "Glowing blood sliding down through a standing man, the cause in one picture."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Orthostatic hypotension: a practical approach",
+      "publisher": "American Family Physician 105(1):39",
+      "year": 2022,
+      "url": "https://www.aafp.org/pubs/afp/issues/2022/0100/p39.html",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Orthostatic hypotension",
+      "publisher": "StatPearls, NCBI Bookshelf NBK448192",
+      "year": 2023,
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK448192/",
+      "kind": "book"
+    },
+    {
+      "id": "S3",
+      "title": "Systemic and cerebral circulatory adjustment within the first 60 s after active standing: an integrative physiological view",
+      "publisher": "Autonomic Neuroscience 231:102756 (Harms et al.)",
+      "year": 2021,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8103784/",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "Orthostatic Intolerance, NASA-STD-3001 Technical Brief OCHMO-TB-019 Rev A",
+      "publisher": "NASA Office of the Chief Health & Medical Officer",
+      "year": 2022,
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/03/orthostatic-intolerance-technical-brief-ochmo.pdf",
+      "kind": "gov"
+    },
+    {
+      "id": "S5",
+      "title": "Lower body muscle preactivation and tensing mitigate symptoms of initial orthostatic hypotension in young females",
+      "publisher": "Heart Rhythm 19(4):604 (Sheikh et al.)",
+      "year": 2022,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35365286/",
+      "kind": "journal"
+    },
+    {
+      "id": "S6",
+      "title": "Simple muscle techniques for lightheadedness upon standing (Elsevier release on the Heart Rhythm study)",
+      "publisher": "ScienceDaily",
+      "year": 2022,
+      "url": "https://www.sciencedaily.com/releases/2022/02/220209093301.htm",
+      "kind": "news"
+    },
+    {
+      "id": "S7",
+      "title": "Overview of the Venous System",
+      "publisher": "MSD Manual Consumer Version",
+      "year": 2023,
+      "url": "https://www.msdmanuals.com/en-pt/home/heart-and-blood-vessel-disorders/venous-disorders/overview-of-the-venous-system",
+      "kind": "org"
+    },
+    {
+      "id": "S8",
+      "title": "Gravitational haemodynamics and oedema prevention in the giraffe",
+      "publisher": "Nature 329:59 (Hargens, Millard, Pettersson, Johansen)",
+      "year": 1987,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/3627240/",
+      "kind": "journal"
+    },
+    {
+      "id": "S9",
+      "title": "Autonomic Nervous System Physiology, chapter 5: Baroreceptor reflex",
+      "publisher": "University of Washington Pressbooks",
+      "year": 2021,
+      "url": "https://uw.pressbooks.pub/autonomic/?p=33",
+      "kind": "book"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "When a person stands, about 500 to 1,000 mL of blood (over 1 US pint) pools in the belly and legs, so less returns to the heart.",
+      "value": 1,
+      "unit": "pint",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "A brief fall in blood pressure on standing lowers blood flow to the brain and can cause dizziness.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Pressure sensors (baroreceptors) in the neck arteries and aorta trigger a faster heart rate and tighter blood vessels.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "The pressure reflex needs 2 to 3 seconds to start and has its greatest effect about 10 seconds after standing.",
+      "value": 10,
+      "unit": "seconds",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Rapid widening of blood vessels in the contracting leg muscles is the most likely reason for the quick early fall in pressure.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Within about two days in microgravity the body reduces the fluid circulating in its blood vessels by around 15 percent.",
+      "value": 15,
+      "unit": "percent",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "After landing, lower blood fluid and blood pooling in the legs can lead to near fainting or fainting in astronauts when upright.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "In a study of 24 women with frequent initial orthostatic hypotension, raising the knees repeatedly before standing made the pressure drop smaller and eased symptoms.",
+      "value": 24,
+      "unit": "people",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "The most common recommendations have been to stand up slowly or sit up first before standing.",
+      "source": "S6",
+      "status": "established",
+      "tier": "B"
+    },
+    {
+      "id": "CL11",
+      "text": "Leg veins have one-way valves, and the calf muscles squeeze the deep veins with every step, pushing blood toward the heart.",
+      "source": "S7",
+      "status": "established",
+      "tier": "B"
+    },
+    {
+      "id": "CL12",
+      "text": "When a person goes from lying to upright, the brain at eye level ends up 25 to 30 cm above the heart, almost a foot.",
+      "value": 25,
+      "unit": "cm",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL13",
+      "text": "Blood pressure near a giraffe's heart is about twice that of humans, which gives its brain a more normal pressure.",
+      "value": 2,
+      "unit": "times",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL14",
+      "text": "In giraffe legs, pressure changes during movement combined with a tight skin layer move fluid upward against gravity.",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL15",
+      "text": "Baroreceptors in the carotid sinus are stretch sensitive; a drop in pressure reduces wall tension and quiets them, which triggers the correction.",
+      "source": [
+        "S9",
+        "S2"
+      ],
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why does standing make you dizzy?",
+      "claims": [],
+      "anchor_word": "dizzy",
+      "chip": null,
+      "place": "living_room",
+      "picture": "Movie night. Ben, late twenties, grey hoodie and jeans, lies flat on a long sofa between two friends sharing popcorn; the TV glows with a wildlife film (a giraffe walking to a waterhole). The doorbell lights a small lamp by the door and he springs up for the pizza. On 'dizzy' he freezes, blinks hard, one hand goes to his forehead, the other reaches for the sofa back. Setup 1: low glide beside the sofa, rising with him. Setup 2: tight close-up of his face, eyes losing focus, the warm lamps behind him smearing sideways a little. Friends and a dog on the rug stay sharp and relaxed: only his world tips."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Gravity pulls over one pint of blood toward your belly and legs.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "blood",
+      "chip": {
+        "text": "1+ PINT",
+        "word": "pint"
+      },
+      "place": "living_room",
+      "picture": "Same second, slowed down. Ben stands fully clothed, his blood vessels glowing red through the hoodie and jeans. On 'pulls' the glow drains from head and chest and slides down the big veins, filling the belly and swelling the veins of thighs and calves like water settling in a long soft tube. On 'pint' a plain glass pint of the same red stands on the coffee table in the foreground for scale, level rising. Camera: one smooth crane down from his face to his calves, ending low on the rug with a friend's hand still moving in the popcorn bowl behind."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "mechanism",
+      "vo": "Your leg veins have one-way doors, and every step pumps blood back up.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "doors",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "We dive through the denim into Ben's calf and stand inside a deep vein looking up. On 'one-way doors' two thin pale flaps, like a pair of swinging doors, open upward as blood pushes through and snap shut when it tries to fall back. On 'every step' memory flash: Ben walking home from work, and with each footfall the calf muscle bulges, presses the vein flat from the sides like a hand on a toothpaste tube and a full gulp of blood shoots up through the next pair of doors. Setup 1: inside the vein, flaps opening past the lens. Setup 2: calf from the side, muscle, vein and blood column in one frame, street and shoppers blurred behind."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But on the couch, that pump is off.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "couch",
+      "chip": null,
+      "place": "living_room",
+      "picture": "Twenty minutes earlier: Ben sunk in the sofa, feet on the coffee table, socks crossed, calves flat and soft like bags of sand. On 'pump is off' his see-through calf muscle hangs slack, the little doors half open, the blood between them hardly moving. The dog sleeps across his shins; a friend tosses popcorn at him, he does not even lift his head. Setup: slow slide from the lazy feet to his half-closed eyes, giraffe light from the TV flickering on the wall."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "So less blood gets back to your heart.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "heart",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "Inside the chest. We glide up the great vein with the returning blood: the river of red cells is thin and leaves empty space along the wall. We come out into the heart; its lower chamber opens to fill but fills only partway, then squeezes out a small, weak spurt. Wet muscle fibres, soft light coming through the ribs, lungs breathing at the edges of frame. Setup 1: travel up the vein. Setup 2: half-cut heart from the side, the short fill clearly visible in one beat."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your brain is almost a foot above your heart, so it notices first.",
+      "claims": [
+        "CL12",
+        "CL2"
+      ],
+      "anchor_word": "brain",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "Ben upright and see-through from belt to hair, in profile. On 'almost a foot' a plain wooden ruler of light stands between the glowing heart and the brain. The camera climbs the neck artery with a pulse that gets weaker and flatter the higher it goes. On 'notices first' the folded surface of the brain: its fine red branches fade from bright to dull, starting at the back where sight is handled. Quick macro of his eye: the pupil drifts, the TV reflected in it smears. Setup 1: climb along the artery from heart to head. Setup 2: macro of the eye."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So why doesn't a giraffe faint?",
+      "claims": [],
+      "anchor_word": "giraffe",
+      "chip": null,
+      "place": "savanna",
+      "picture": "Ben's blurred eyes land on the TV, and we push through the screen into a wide golden savanna. A giraffe stands at a waterhole, front legs spread wide, head down at the water, zebras and birds around it. On 'giraffe' it swings its head all the way up in one smooth arc, water drops flying from its lips in the sun, and simply chews, perfectly calm. Setup 1: fly from the living room through the screen. Setup 2: water-level view, the head rising past the lens up into the sky."
+    },
+    {
+      "id": "C08",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Its head is higher, so its heart pumps with about twice our pressure.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "twice",
+      "chip": {
+        "text": "2X PRESSURE",
+        "word": "twice"
+      },
+      "place": "savanna",
+      "picture": "We track up the long neck and on 'its heart' look through the patterned hide into the chest: a big thick-walled heart squeezes hard, and a tall, strong pulse climbs the neck artery all the way to the head without fading. On 'twice our pressure' Ben, tiny and in socks, stands beside the front leg for scale with his own small heart glowing; two jets of red rise side by side, the giraffe's twice as high. Setup 1: crane up the neck with the pulse. Setup 2: wide side view, man and giraffe, both hearts beating."
+    },
+    {
+      "id": "C09",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "And its tight leg skin works like a sock, pushing fluid up.",
+      "claims": [
+        "CL14"
+      ],
+      "anchor_word": "skin",
+      "chip": null,
+      "place": "savanna",
+      "picture": "Low beside the thin, long legs as the giraffe walks off through dry grass. On 'tight leg skin' the hide is stretched drum-tight over the shin, no bulge anywhere. On 'like a sock' a see-through view: the firm skin squeezes in evenly like a compression sock and pale fluid and blood are pressed upward with each stride. On 'up' Ben looks down at his own droopy, slipped-down sock. Setup 1: hoof-level tracking, legs passing like tree trunks. Setup 2: close on the shin in section, then tilt to Ben's sad sock."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "You have an alarm instead.",
+      "claims": [
+        "CL15"
+      ],
+      "anchor_word": "alarm",
+      "chip": null,
+      "place": "living_room",
+      "picture": "Back beside the sofa, frozen half second: Ben swaying, one hand on the sofa back. The camera glides up to the side of his neck above the hoodie collar, and on 'alarm' a small warm light starts to blink under the skin just below the jaw. Friends and dog in soft focus behind. One slow push-in."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "In your neck, nerve endings feel every heartbeat stretch the artery wall.",
+      "claims": [
+        "CL15"
+      ],
+      "anchor_word": "stretch",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "Through the skin to the place where the neck artery forks in two. Fine nerve endings wrap the wall of the fork like roots around a stone. On 'every heartbeat' a pulse arrives, the wall swells a little; on 'stretch' the roots are pulled and each one flashes, swell and flash, swell and flash, in a steady rhythm. Setup 1: outside the artery at root level, the wall breathing toward the lens. Setup 2: ride one bright signal up the nerve toward the brain stem."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "When the stretch fades, they quiet down, and the quiet is the alarm.",
+      "claims": [
+        "CL15",
+        "CL3"
+      ],
+      "anchor_word": "quiet",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "Same fork. On 'fades' the next pulses are weak, the wall hardly moves. On 'quiet down' the flashes come slower, dimmer, farther apart, one root after another goes dark. On 'the alarm' the brain stem, seen glowing above, stops receiving the steady rhythm and lights up red in answer, like someone who wakes because the clock stopped ticking. Setup 1: macro on one root missing its flash. Setup 2: looking up along the dark nerve to the red glow."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Your brain tells your heart to race, and your blood vessels to squeeze.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "race",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "Two bright signals race down from the brain stem. On 'race' one reaches the heart: it goes from slow beats to quick, firm ones, spurts closer together. On 'blood vessels to squeeze' we are inside a small artery looking along it: the ring of smooth muscle around the wall tightens and the round tunnel gets narrower, pushing the blood column faster upward. Setup 1: heart from the front, rhythm clearly quicker, roughly three beats in the time of two. Setup 2: inside the artery, the ring closing evenly around the camera while red cells stream past."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Meanwhile, working leg muscles open their vessels wide, so pressure falls faster.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "muscles",
+      "chip": null,
+      "place": "inside_body",
+      "picture": "The same moment, lower down: Ben is pushing himself upright. We dive into his thigh through the jeans: on 'working leg muscles' long red bundles bunch up to lift him. On 'open' the small arteries between them widen from threads to wide tunnels and blood pours in. On 'pressure falls faster' the pulse climbing his neck, shown in the same tall frame, shrinks again just as the heart sped up. One body, two teams pulling against each other. Setup 1: dive into the thigh. Setup 2: full see-through figure, heart racing above, thighs drinking below."
+    },
+    {
+      "id": "C15",
+      "beat": "payoff",
+      "story_beat": "rehook",
+      "vo": "But that rescue needs about ten seconds to reach full power.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "ten",
+      "chip": {
+        "text": "10 SECONDS",
+        "word": "ten"
+      },
+      "place": "hallway",
+      "picture": "Back outside. Ben is halfway to the front door, one palm flat on the wall, knees slightly bent, breathing out, eyes half shut. On 'ten' a wall clock above him: the thin second hand sweeps and the camera follows it. Through the glass of the front door the pizza courier waits under the porch light, shifting the box from one arm to the other and checking the street, where cars pass. Setup 1: glide along the wall at shoulder height to Ben's hand. Setup 2: macro of the second hand, his blurred face behind it."
+    },
+    {
+      "id": "C16",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "That dizzy moment is the gap before help catches up.",
+      "claims": [
+        "CL2",
+        "CL4"
+      ],
+      "anchor_word": "gap",
+      "chip": null,
+      "place": "hallway",
+      "picture": "Close on Ben against the wall, see-through from neck to head: on 'gap' the red glow stands still at his collar, his head pale. On 'catches up' the level climbs into his face in three firm heartbeats. His eyes open and find focus, his shoulders drop, he lets out a surprised half-laugh and pushes off the wall. Setup: slow push-in from waist to face, the tilted horizon easing back to level exactly as the glow reaches his eyes. Behind him a friend looks over the sofa back, eyebrows up, asking if he is all right."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "In space, astronauts shed about fifteen percent of their blood's fluid.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "Astronauts",
+      "chip": {
+        "text": "15% LESS FLUID",
+        "word": "fifteen"
+      },
+      "place": "space_station",
+      "picture": "Lena on the sofa clicks the remote, the giraffe is gone and a space film fills the screen; we push in and it becomes real. The astronaut, forties, hair floating, long-sleeved blue flight suit, drifts through a white module past laptops, cables and a round window with Earth turning; a crewmate exercises on a strapped-in bike behind her. Her face is a little puffy: blood glows evenly from head to feet instead of sinking. On 'shed' we slip inside a vein in her arm: the pale fluid between the red cells drains away and the whole stream gets thinner. Setup 1: weightless drift with her toward the window. Setup 2: inside the vein, wall closing in on a smaller stream."
+    },
+    {
+      "id": "C18",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "So back on Earth, standing up can make them faint.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "faint",
+      "chip": null,
+      "place": "landing_site",
+      "picture": "Dry grassland at sunrise, a scorched capsule on its side, a striped parachute sagging in the wind. Two crew members help the same astronaut, in a white suit with the helmet off, out of the hatch. She smiles, wants to do it herself, plants both boots in the grass and rises. On 'standing up' her glowing blood falls fast into her legs. On 'faint' her smile goes blank, eyes roll up, knees fold; both helpers catch her under the arms and lower her into a reclining chair, a medic kneels with a hand on her wrist. Setup 1: boots pressing into grass, tilt up to her face. Setup 2: medium shot as she sinks, helicopter blades slowing behind."
+    },
+    {
+      "id": "C19",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "In one small study, women with this problem raised their knees first.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "knees",
+      "chip": null,
+      "place": "study_lab",
+      "picture": "A bright university lab, late afternoon light. A woman of about thirty in leggings and a loose sweater sits on a chair with a finger cuff on. On 'raised their knees' she lifts one knee, then the other, like marching while seated, hands on the chair edges, looking a bit silly and enjoying it. Two more volunteers wait on chairs by the window, chatting; the same researcher counts with her fingers. Setup 1: front view at knee height, each knee coming up toward the lens. Setup 2: side view, thigh muscles glowing through the cloth and squeezing blood up toward her chest."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Their pressure dropped less, and they felt better.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "less",
+      "chip": null,
+      "place": "study_lab",
+      "picture": "She stands up in one movement. On 'dropped less' two pressure lines glow on the screen behind her: the old faint one falls deep, the new bright one only dips a little (lines only, no text). On 'felt better' close-up: she waits for the head rush, it does not come, her eyebrows go up and she grins at the researcher. Setup: glide from the screen to her face without a cut."
+    },
+    {
+      "id": "C21",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So sit up, lift your knees a few times, then stand.",
+      "claims": [
+        "CL9",
+        "CL10"
+      ],
+      "anchor_word": "knees",
+      "chip": {
+        "text": "KNEES FIRST",
+        "word": "knees"
+      },
+      "place": "living_room",
+      "picture": "Movie night again, the doorbell lamp blinks a second time (dessert). On 'sit up' Ben, lying down, swings his feet to the rug and sits. On 'lift your knees' he marches in place on the sofa, left, right, left, right, socks leaving the rug; his friends stare, then copy him, popcorn jumping in the bowl. On 'then stand' he rises smoothly, calves firm. Setup 1: low front view of three pairs of knees going up and down. Setup 2: rising with him, horizon perfectly level this time."
+    },
+    {
+      "id": "C22",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "Your legs are ready right away, but your blood needs a head start.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "blood",
+      "chip": null,
+      "place": "living_room",
+      "picture": "On 'legs' his feet step off the rug, quick and sure. On 'blood' the warm glow rises through him ahead of his steps and reaches his face before he gets to the door. He opens it, takes the box, clear-eyed, and grins; steam curls up in the porch light, the courier waves, a neighbour walks a dog on the street. He turns, flops back on the sofa and lies down: the exact position of the first frame. Setup: one long glide from feet to face to the doorway, then settling at the opening angle for the loop."
+    }
+  ]
+}

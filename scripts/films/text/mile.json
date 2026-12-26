@@ -1,0 +1,495 @@
+{
+  "key": "mile",
+  "old_slug": "why-the-first-mile-is-the-hardest",
+  "length": "short",
+  "long_reason": "Đề tài có bốn lớp thật: (1) năng lượng sẵn trong cơ chỉ đủ vài giây, nguồn dự phòng thêm khoảng 15 giây; (2) oxy tới trễ khoảng hai phút nên cơ đốt đường không cần oxy và mắc nợ, đó là lý do dừng rồi vẫn thở dốc; (3) vận động viên cũng trễ, chỉ đuổi kịp nhanh hơn; (4) mạch máu ở chân mở ra, cơ có thể nhận gấp mười lần máu, nên khởi động là mở đường trước khi cần.",
+  "topic": "Why the start of a run feels so heavy",
+  "titles": [
+    "Why Is the First Mile the Hardest?",
+    "Why the Start of Every Run Feels Awful",
+    "Why Do Even Fit Runners Struggle at the Start?"
+  ],
+  "description": "Why is the first mile the hardest? Your muscles keep only a few seconds of ready energy, and a backup fuel adds about fifteen more. After that they need oxygen, and it takes about two minutes to catch up. Until then they burn stored sugar and run up an oxygen debt, which is why you keep puffing after you stop. Trained runners go through it too, they just catch up faster. Start with a brisk walk or an easy jog, and the same pace soon feels easier.\n\nSources: Taylor (2026), The Conversation; Hughson & Faisal (2011), Journal of Applied Sports Science; OpenStax Anatomy and Physiology 2e; OpenStax Biology 2e.",
+  "pinned_comment": "How long until your run starts to feel good: one mile, two, or never?",
+  "question_arc": {
+    "question": "Why is mile one the hardest?",
+    "wrong_guess": "You're just out of shape.",
+    "answer_shot": "C13",
+    "answer_keywords": [
+      "catches up",
+      "easier"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "What is going wrong in there?"
+      },
+      {
+        "shot": "C03",
+        "question": "What happens when that runs out?"
+      },
+      {
+        "shot": "C04",
+        "question": "And after fifteen seconds?"
+      },
+      {
+        "shot": "C05",
+        "question": "How late is it?"
+      },
+      {
+        "shot": "C06",
+        "question": "What do they burn instead?"
+      },
+      {
+        "shot": "C07",
+        "question": "When do you pay it back?"
+      },
+      {
+        "shot": "C08",
+        "question": "So is it because you are unfit?"
+      },
+      {
+        "shot": "C09",
+        "question": "Do trained runners feel it, too?"
+      },
+      {
+        "shot": "C10",
+        "question": "What fills the gap?"
+      },
+      {
+        "shot": "C11",
+        "question": "How much more blood gets through?"
+      },
+      {
+        "shot": "C12",
+        "question": "What does that feel like?"
+      },
+      {
+        "shot": "C13",
+        "question": "When does that moment come?"
+      },
+      {
+        "shot": "C14",
+        "question": "Can you make it come sooner?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "FIRST MILE?",
+      "shot": "C02",
+      "why": "Cô gái chống tay lên gối, thở dốc khi vừa rời nhà vài trăm mét: ai chạy cũng thấy mình."
+    },
+    {
+      "text": "NOT JUST YOU",
+      "shot": "C10",
+      "why": "Cả nhóm vận động viên cũng thở gấp lúc xuất phát, đúng thông điệp của phim."
+    },
+    {
+      "text": "MINUTES",
+      "shot": "C06",
+      "why": "Khoảng thời gian oxy tới trễ, con số có nguồn và được đọc trong phim."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Why the start of your run feels so difficult",
+      "publisher": "The Conversation (R. Taylor, Coventry University)",
+      "year": 2026,
+      "url": "https://theconversation.com/why-the-start-of-your-run-feels-so-difficult-291307",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Oxygen uptake kinetics: implications for endurance running success",
+      "publisher": "R. L. Hughson & A. Faisal, Journal of Applied Sports Science 1(1)",
+      "year": 2011,
+      "url": "https://journals.ekb.eg/article_84893.html",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Anatomy and Physiology 2e, 10.3 Muscle Fiber Contraction and Relaxation",
+      "publisher": "OpenStax, Rice University",
+      "year": 2022,
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/10-3-muscle-fiber-contraction-and-relaxation",
+      "kind": "book"
+    },
+    {
+      "id": "S4",
+      "title": "Anatomy and Physiology 2e, 20.4 Homeostatic Regulation of the Vascular System",
+      "publisher": "OpenStax, Rice University",
+      "year": 2022,
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system",
+      "kind": "book"
+    },
+    {
+      "id": "S5",
+      "title": "Biology 2e, 40.4 Blood Flow and Blood Pressure Regulation",
+      "publisher": "OpenStax, Rice University",
+      "year": 2018,
+      "url": "https://openstax.org/books/biology-2e/pages/40-4-blood-flow-and-blood-pressure-regulation",
+      "kind": "book"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "At the start of moderate exercise a fit athlete's oxygen uptake takes up to about 2 minutes to reach a steady level.",
+      "value": 2,
+      "unit": "minutes",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "At the start of a run the oxygen system lags behind, so muscles rely on energy already stored inside them.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Trained athletes still start with a lag, but their oxygen uptake rises faster.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "A gradual warm-up, such as brisk walking or easy jogging, or a slightly slower start gives the oxygen system time to catch up.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "At the start of a run the legs can feel heavy and breathing disproportionately difficult.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "As you start running, heart rate rises and blood flow is redirected towards the working muscles.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Trained endurance athletes raise their oxygen uptake about 40 to 60 percent more rapidly than amateurs.",
+      "value": 60,
+      "unit": "%",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Many runners notice that things settle around 10 to 15 minutes into a run.",
+      "value": 15,
+      "unit": "minutes",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "The ATP stored in muscle is only enough to power a few seconds of contractions.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Creatine phosphate quickly rebuilds ATP and provides approximately 15 seconds worth of energy.",
+      "value": 15,
+      "unit": "seconds",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL11",
+      "text": "About 95 percent of the ATP needed by resting or moderately active muscle comes from aerobic respiration, which uses oxygen in the mitochondria.",
+      "value": 95,
+      "unit": "%",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL12",
+      "text": "Muscle can break down sugar for ATP without oxygen; intense activity results in an oxygen debt, and breathing stays elevated after exercise until the debt has been met.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL13",
+      "text": "During exercise blood is diverted to the skeletal muscles through vasodilation; small muscle rings control the entrance to capillary beds.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL14",
+      "text": "Blood flow to skeletal muscle rises from about 1,200 mL per minute at rest to about 12,500 mL per minute at maximal exercise, roughly ten times.",
+      "value": 10,
+      "unit": "times",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why is mile one the hardest?",
+      "claims": [],
+      "anchor_word": "mile",
+      "chip": null,
+      "place": "home_street",
+      "picture": "Six in the morning, a row-house street, cool blue light, a baker unloading trays, a man walking a sleepy bulldog. Nina, thirty, new running shoes, T-shirt and shorts, has a photo of a finish line taped to her door; she taps it, jumps off her front step full of energy and sprints off. On 'mile one' the camera runs low beside her bright shoes over wet leaves. On 'hardest' only half a block on, her smile slips and her mouth opens for air. Setup 1: shoe-level tracking. Setup 2: glide up her body to the changing face."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Your legs feel heavy, and you can't catch your breath.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "heavy",
+      "chip": null,
+      "place": "home_street",
+      "picture": "On 'legs feel heavy' her strides get short and flat, soles slapping, as if the pavement held on to them. On 'catch your breath' she stops at a corner, hands on knees, cheeks red, shoulders pumping, white breath in the cold air. The bulldog trots past her easily and looks back. Setup 1: low rear view of slowing feet. Setup 2: slow push into her face, hair stuck to her forehead, the dog passing behind."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "Your muscles keep only a few seconds of ready energy.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "seconds",
+      "chip": null,
+      "place": "inside_leg",
+      "picture": "Rewind to her first step off the stair; the camera goes in through the skin of her thigh as it pushes. Inside one muscle fiber, long strands slide past each other, pulled by thousands of tiny hooked arms like rowers. On 'ready energy' each arm grabs a small glowing bead, flashes, pulls, and drops it dark. On 'a few seconds' the cloud of bright beads thins out almost at once, while outside she has only passed the baker's window. Setup 1: dive through the skin into the fiber. Setup 2: level with the rowing arms as the beads run out."
+    },
+    {
+      "id": "C04",
+      "beat": "setup",
+      "story_beat": "mechanism",
+      "vo": "A backup fuel adds about fifteen seconds more.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "fifteen",
+      "chip": {
+        "text": "+15 SECONDS",
+        "word": "fifteen"
+      },
+      "place": "inside_leg",
+      "picture": "On 'backup fuel' a second set of particles, small green capsules parked along the strands, swings into action: each one touches a dark bead, passes it its glow, and the bead lights up again and goes straight back to the rowing arms. For a moment it looks endless. On 'fifteen seconds' the green capsules go pale row by row, from the front of the tunnel to the back. Cut out: Nina is just passing the bulldog at the corner, still smiling. Setup 1: macro of one capsule relighting one bead. Setup 2: travel down the tunnel as the rows go pale, then her face."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "After that they need oxygen, and oxygen shows up late.",
+      "claims": [
+        "CL2",
+        "CL11"
+      ],
+      "anchor_word": "oxygen",
+      "chip": null,
+      "place": "inside_leg",
+      "picture": "A see-through view of Nina running down the street, baker and parked cars around her. On 'need oxygen' the bean-shaped power plants in her thigh fibers sit dark with open doors. On 'oxygen shows up' a slow trail of bright beads starts in her lungs, passes through the heart and is still only at her hip while her legs have been working since the front step. On 'late' the first beads finally roll into the thigh. Setup 1: side tracking of the see-through runner. Setup 2: ride with the beads down the big artery, always behind the moving legs."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "For about two minutes, your legs run short.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "two",
+      "chip": {
+        "text": "ABOUT 2 MINUTES",
+        "word": "two"
+      },
+      "place": "inside_leg",
+      "picture": "She pushes on; the camera goes through the skin of her thigh as she runs. Long red muscle fibers pull and release with each step. On 'two minutes' the sun on her watch glass flashes just before we go in. On 'run short' red cells arrive one by one with wide empty gaps between them, each letting go of a few bright blue-white beads that the fibers grab at once; most fibers get none. Setup 1: dive from watch to thigh through the skin. Setup 2: glide between hungry fibers along a nearly empty capillary."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "So they burn stored sugar without it, and run up a debt.",
+      "claims": [
+        "CL2",
+        "CL12"
+      ],
+      "anchor_word": "debt",
+      "chip": null,
+      "place": "inside_leg",
+      "picture": "Inside the fiber: golden sugar grains sit packed along the walls like a pantry. On 'burn stored sugar' they split and flash, group after group, and the strands keep pulling. On 'without it' the big power plants next to them are still dark and idle. On 'debt' for each flash a small dark bead rolls down and joins a growing pile at the bottom of the tunnel, like unpaid bills. Cut out: at the river steps Nina's mouth is wide open, one hand on her side. Setup 1: travel through the pantry as grains go out left and right. Setup 2: low view over the growing pile, then up to her face."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "That's why you're still puffing after you stop.",
+      "claims": [
+        "CL12"
+      ],
+      "anchor_word": "puffing",
+      "chip": null,
+      "place": "river_path",
+      "picture": "Nina gives up and drops onto a bench on the river path, legs stretched out, completely still. On 'still puffing' only her shoulders and ribs under the T-shirt keep pumping, although nothing else moves; a rower glides past, a child on a scooter stares at her. The camera goes into her thigh: now bright oxygen beads arrive in crowds, and one by one they pick up the dark beads from the pile and carry them away. Setup 1: slow push toward the still body with heaving shoulders. Setup 2: inside, the pile getting smaller breath by breath."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "It doesn't mean you're unfit.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "unfit",
+      "chip": null,
+      "place": "river_path",
+      "picture": "She looks down at her new shoes, pulls at one lace and seems ready to go home and take the photo off her door. On 'doesn't mean' an older woman runner, silver hair, faded race shirt, slows down, jogs on the spot, shakes her head kindly and holds out a hand. On 'unfit' she points along the path with her chin. Nina looks up, surprised, then takes the hand. Setup 1: macro on the lace and her sad hands. Setup 2: glide with the outstretched hand up to both faces, river light behind."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Trained runners start behind, too, but close the gap up to sixty percent faster.",
+      "claims": [
+        "CL3",
+        "CL7"
+      ],
+      "anchor_word": "sixty",
+      "chip": {
+        "text": "UP TO 60% FASTER",
+        "word": "sixty"
+      },
+      "place": "river_path",
+      "picture": "A club team in matching singlets starts an interval on the path, coach with a stopwatch. On 'start behind, too' eight lean athletes explode off a chalk line, chests heaving just like Nina's; through the skin of the leader's thigh the red cells are still sparse. Nina and the older woman tag on to the back. On 'close the gap' two see-through thighs run side by side: bright beads flood into both, but the leader's fibers fill up clearly sooner while hers are about half full. He already chats, she still puffs. Setup 1: low frontal of the start. Setup 2: side tracking of the two thighs, then his easy face and hers."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Slowly, the vessels in your legs open wide.",
+      "claims": [
+        "CL6",
+        "CL13"
+      ],
+      "anchor_word": "vessels",
+      "chip": null,
+      "place": "inside_leg",
+      "picture": "Inside her thigh at a fork of small arteries. Each branch has a ring of smooth muscle around its entrance, squeezed nearly shut, red cells waiting in front. On 'slowly' the rings let go one after another, like fists opening. On 'open wide' narrow side roads turn into broad tunnels, and the whole net of tiny vessels around the fibers, empty and dark a minute ago, fills with red from one end to the other. Outside, a healthy pink comes up on her cheeks. Setup 1: in front of one ring as it opens. Setup 2: ride through it and out into the filling net."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "At full effort, your muscles get ten times more blood.",
+      "claims": [
+        "CL14"
+      ],
+      "anchor_word": "ten",
+      "chip": {
+        "text": "10× MORE BLOOD",
+        "word": "ten"
+      },
+      "place": "inside_leg",
+      "picture": "On 'full effort' the older woman nods at a small hill and both of them push up it, arms driving. We ride the big artery next to Nina's beating heart, which squeezes from the bottom upward, stronger and faster; on 'ten times more blood' the flow splits, a thin stream turns off to the stomach, and a roaring wide river of red cells goes down to the legs, so full that the walls bulge with every beat. Where single cells dripped through before, crowds now pour between the fibers. Setup 1: slow slide past the beating heart. Setup 2: ride the river down into the thigh."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "Once the oxygen catches up, the same pace feels easier.",
+      "claims": [
+        "CL2",
+        "CL8"
+      ],
+      "anchor_word": "easier",
+      "chip": null,
+      "place": "river_path",
+      "picture": "The turning point. On 'oxygen catches up' inside Nina's thigh bright beads pour into the bean-shaped power plants, and they light up one after another down the whole fiber; the dark pile is gone. On 'same pace' we come out to her feet: exactly the same step rhythm as on the first street. On 'easier' her shoulders drop, her hands open, her breath goes long and quiet, sunlight breaks over the river and she looks around for the first time. Setup 1: inside the full, glowing muscle. Setup 2: rise from the feet to her relaxed face against the water."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Many runners feel it click around ten to fifteen minutes in.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "click",
+      "chip": {
+        "text": "10-15 MINUTES",
+        "word": "ten"
+      },
+      "place": "river_path",
+      "picture": "Along the path other runners get their moment one after another: a dad with a stroller, two students, a grey-haired man. On 'click' each one's frown smooths out and their stride goes light, like lamps switching on down a street. On 'ten to fifteen minutes' Nina glances at her watch and laughs. Setup: long flowing side glide passing from runner to runner, river and bridge behind, landing on Nina's wrist."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So start with a brisk walk or an easy jog.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "walk",
+      "chip": null,
+      "place": "home_street",
+      "picture": "Next morning, same front step, same baker, same bulldog. Nina wants to leap off, stops herself, and steps down calmly. On 'brisk walk' she strides with swinging arms beside the dog walker, who nods. On 'easy jog' her walk turns into a small light jog without a break. Setup 1: same shoe-level tracking as the first shot, slower feet. Setup 2: frontal glide, her mouth closed, breathing easily."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "It opens those pipes before you need them.",
+      "claims": [
+        "CL4",
+        "CL13"
+      ],
+      "anchor_word": "pipes",
+      "chip": null,
+      "place": "inside_leg",
+      "picture": "See-through Nina jogging gently past the baker, who raises a hand. On 'opens those pipes' the rings around the small arteries in her legs loosen early, while the muscles are only lightly at work. On 'before you need them' she turns the corner and speeds up: this time the bright beads are already there, waiting at every fiber, the power plants are lit, the golden pantry is still full and the floor of the tunnel is clean. Setup 1: side tracking of the see-through runner. Setup 2: inside, the first fast stride meeting a full supply."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "It's not you, it's the start.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "start",
+      "chip": null,
+      "place": "home_street",
+      "picture": "At the corner where she had stood bent over the day before, a new runner is now bent over, hands on knees. On 'not you' Nina slows down, jogs on the spot, shakes her head kindly and waves him along, just as the older woman did for her. On 'the start' both jog off together into the light toward the river. Setup: camera glides from his tired shoes up to the two faces, then lets them run away down the street, ending on wet leaves like the first frame."
+    }
+  ],
+  "takeaway": {
+    "shot": "C15",
+    "text": "Start with a brisk walk or easy jog so your oxygen supply can catch up.",
+    "source": "S1"
+  }
+}

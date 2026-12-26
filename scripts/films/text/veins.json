@@ -1,0 +1,470 @@
+{
+  "key": "veins",
+  "old_slug": "why-your-veins-pop-out-when-you-work-out",
+  "length": "short",
+  "long_reason": "Đề tài có bốn lớp thật: (1) cơ siết bóp mạch máu nên áp lực vọt lên, có số đo trong phòng thí nghiệm; (2) áp lực ép dịch qua thành mao mạch, nghiên cứu đo được 22% dịch của máu chuyển vào cơ và cơ to thêm tới 10% trên ảnh chụp; (3) tĩnh mạch không to ra, người xem tự kiểm được bằng phép thử của Harvey năm 1628; (4) nghỉ thì dịch quay lại máu.",
+  "topic": "Why arm veins bulge during a hard set",
+  "titles": [
+    "Why Do Your Veins Pop Out When You Work Out?",
+    "Your Veins Don't Grow When You Lift",
+    "What Really Pushes Your Veins Out"
+  ],
+  "description": "Why do veins pop out when you work out? Hard lifting sends blood pressure way up, and that squeezes fluid out of your smallest vessels and into the muscle. In one study, squats moved about 22 percent of the blood's fluid out, and the working thigh muscles measured up to 10 percent bigger. The swollen muscle pushes the veins up against your skin. The veins aren't growing. If a vein stays swollen, hurts or feels hot, ask a doctor.\n\nSources: Andrews (2006), Scientific American; MacDougall et al. (1985), J. Appl. Physiol.; Ploutz-Snyder et al. (1995), Am. J. Physiol.; Ploutz et al. (1993), Clin. Physiol.; OpenStax Anatomy and Physiology 2e; Harvey (1628), Stanford University.",
+  "pinned_comment": "Where do yours show up first: forearms, biceps or hands?",
+  "question_arc": {
+    "question": "Why do your veins pop out?",
+    "wrong_guess": "Your veins get bigger from more blood.",
+    "answer_shot": "C14",
+    "answer_keywords": [
+      "swollen",
+      "shoves"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How high can the pressure go?"
+      },
+      {
+        "shot": "C03",
+        "question": "What is it at rest?"
+      },
+      {
+        "shot": "C04",
+        "question": "Why does it climb so high?"
+      },
+      {
+        "shot": "C05",
+        "question": "What happens down in the smallest ones?"
+      },
+      {
+        "shot": "C06",
+        "question": "How much fluid really moves?"
+      },
+      {
+        "shot": "C07",
+        "question": "Where did it go?"
+      },
+      {
+        "shot": "C08",
+        "question": "So did the veins grow, too?"
+      },
+      {
+        "shot": "C09",
+        "question": "How can you tell?"
+      },
+      {
+        "shot": "C10",
+        "question": "What keeps it empty?"
+      },
+      {
+        "shot": "C11",
+        "question": "Who found that out?"
+      },
+      {
+        "shot": "C12",
+        "question": "So where do your veins sit?"
+      },
+      {
+        "shot": "C13",
+        "question": "What pushes them out?"
+      },
+      {
+        "shot": "C15",
+        "question": "Is any of this bad?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "VEINS POP OUT?",
+      "shot": "C01",
+      "why": "Cận cảnh cẳng tay nổi gân ngay lúc nâng tạ, ai tập cũng nhận ra mình."
+    },
+    {
+      "text": "NOT GROWING",
+      "shot": "C09",
+      "why": "Nói ngược điều mọi người tin, hình là tĩnh mạch dưới da vẫn cỡ cũ."
+    },
+    {
+      "text": "MMHG",
+      "shot": "C02",
+      "why": "Áp lực đo thật trong động mạch của một người đang đạp tạ."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Why do veins pop out when exercising, and is that good or bad?",
+      "publisher": "Scientific American (M. A. W. Andrews)",
+      "year": 2006,
+      "url": "https://www.scientificamerican.com/article/why-do-veins-pop-out-when/",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Arterial blood pressure response to heavy resistance exercise",
+      "publisher": "Journal of Applied Physiology 58:785 (J. D. MacDougall et al.)",
+      "year": 1985,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/3980383/",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "Resistance exercise-induced fluid shifts: change in active muscle size and plasma volume",
+      "publisher": "American Journal of Physiology (L. L. Ploutz-Snyder et al.)",
+      "year": 1995,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7573553/",
+      "kind": "journal"
+    },
+    {
+      "id": "S5",
+      "title": "Changes in plasma volume and baroreflex function following resistance exercise",
+      "publisher": "Clinical Physiology (L. L. Ploutz et al.)",
+      "year": 1993,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8370241/",
+      "kind": "journal"
+    },
+    {
+      "id": "S6",
+      "title": "Anatomy and Physiology 2e, 20.1 Structure and Function of Blood Vessels",
+      "publisher": "OpenStax, Rice University",
+      "year": 2022,
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels",
+      "kind": "book"
+    },
+    {
+      "id": "S7",
+      "title": "William Harvey, On the Motion of the Heart and Blood (1628), course reading",
+      "publisher": "Stanford University, History 13",
+      "year": 1628,
+      "url": "https://web.stanford.edu/class/history13/Readings/harvey.html",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Systolic blood pressure can exceed 400 mmHg during heavy weight lifting, against about 120 at rest.",
+      "value": 400,
+      "unit": "mmHg",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Higher pressure forces plasma fluid out of the capillaries into the tissue around the muscle, which swells and hardens.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "The swollen muscle pushes the veins near the skin toward the surface, where they flatten and seem to bulge.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Bulging veins during a workout are a normal response, neither good nor bad.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Blood pressure measured inside the arm artery of five experienced bodybuilders averaged 320/250 mmHg at its peak in the double-leg press, and exceeded 480/350 mmHg in one of them.",
+      "value": 480,
+      "unit": "mmHg",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "During heavy lifts the mechanical compression of blood vessels combines with a strong pressor response and breath-holding to produce extreme rises in blood pressure.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "The smallest capillaries are just barely wide enough for a red blood cell to squeeze through; veins carry blood toward the heart, and limb veins have valves that keep the flow one-way.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "Right after barbell squats plasma volume was down 22 percent, and MRI showed working thigh muscle groups 10 and 5 percent larger, while muscles that did not work had not changed.",
+      "value": 22,
+      "unit": "%",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Harvey published in 1628 how pressing a finger on the forearm veins shows that their valves let blood pass only toward the heart.",
+      "value": 1628,
+      "unit": "year",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL11",
+      "text": "After six sets of bench and leg press plasma volume fell 20 percent, and it had fully recovered within 3 hours.",
+      "value": 3,
+      "unit": "hours",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why do your veins pop out?",
+      "claims": [],
+      "anchor_word": "veins",
+      "chip": null,
+      "place": "gym_floor",
+      "picture": "A busy evening gym. Leo, twenty-five, T-shirt and shorts, first month of training, curls a heavy dumbbell, teeth clenched, a drop of sweat on his temple. On 'veins' macro on his inner forearm: two blue-green cords rise under the skin as the weight goes up. On 'pop out' his eyes drop to his own arm and grow wide. Behind him people row, spot each other and wipe benches. Setup 1: macro glide along the forearm from wrist to elbow. Setup 2: push-in from the dumbbell to his surprised face."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "In one lab, a lifter's blood pressure shot past four hundred.",
+      "claims": [
+        "CL1",
+        "CL6"
+      ],
+      "anchor_word": "pressure",
+      "chip": {
+        "text": "PAST 400",
+        "word": "four"
+      },
+      "place": "sports_lab",
+      "picture": "A 1980s sports lab: wood-panelled wall, chart recorder with a scratching pen, two researchers in white coats. A strong lifter in T-shirt and belt, face turned away from us, drives a loaded double leg press, sled creeping up, a thin sensor line taped at the elbow. On 'blood pressure' the camera dives into the arm and rides inside the artery: smooth red walls straining outward, red cells packed and racing. On 'four hundred' the recorder pen slams to the top edge of the paper and a researcher leans in with raised eyebrows. Setup 1: low glide along the sled. Setup 2: inside the artery with the surge. Setup 3: macro on the jumping pen."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "Sitting still, it's around one twenty.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "still",
+      "chip": {
+        "text": "120 AT REST",
+        "word": "one"
+      },
+      "place": "gym_floor",
+      "picture": "Contrast and calm. Leo sits on a bench by the window with his arm on his knee, breathing slowly, a towel around his neck. On 'still' the camera slips into the same kind of artery: the wall hardly moves, the red cells drift by with space between them. Outside the window evening traffic crawls. Setup 1: slow slide past his resting arm. Setup 2: inside the artery again, same framing as before but quiet, so the two pictures compare themselves."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Clenched muscles crush the vessels, so the pressure climbs.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "crush",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "Leo curls again. The camera goes through the skin of his upper arm. On 'clenched' thick red muscle bundles shorten and bulge toward each other like a closing fist. On 'crush the vessels' the arteries and small vessels running between them are pinched from round to narrow, and red cells pile up behind the squeeze. On 'climbs' the wall in front of the pinch stretches wider with every heartbeat. Cut out to his face: cheeks full, breath held, a vein at his temple. Setup 1: glide between two closing muscle bundles. Setup 2: push-in on the held breath, then he lets it go."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "That pressure reaches vessels barely wider than a blood cell.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "barely",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "We ride with the red cells down a branching tree: artery, smaller artery, tiny branch. On 'barely wider' the tube is suddenly so narrow that the disc-shaped cells have to line up one by one and fold a little to get through, brushing the wall on both sides. The wall is only one thin, almost see-through cell thick; the shadows of muscle fibers show behind it. Setup 1: fast ride down the branches, slowing at each fork. Setup 2: the camera squeezed in line between two folding cells."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It forces clear fluid out through their walls, and the muscle swells.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "swells",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "On 'forces' clear pale-yellow droplets push out through hair-thin gaps between the wall cells, while the red cells stay inside. We slip out through one gap with a droplet. On 'walls' look back: the whole capillary is beading like a cold bottle. On 'swells' the fluid runs in between the long red fiber bundles, they spread and press together, and the muscle belly rounds up; cut outside, the sleeve of Leo's T-shirt goes tight. Setup 1: macro through the gap with the droplet. Setup 2: glide between bundles as they fatten, then the sleeve."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In one study, squats moved twenty-two percent of the blood's fluid out.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "squats",
+      "chip": {
+        "text": "22% OF THE FLUID",
+        "word": "twenty-two"
+      },
+      "place": "sports_lab",
+      "picture": "A brighter 1990s university lab. A line of volunteers in T-shirts and shorts squats under loaded barbells, spotters behind them, knees and hips bending deep and pushing up. On 'twenty-two percent' a technician holds up two spun glass tubes against the window, before and after: dark red cells at the bottom, clear straw-yellow fluid on top, and in the second tube the yellow part is clearly shorter, a little over a fifth less. Setup 1: low glide past the squatting row, bars bending. Setup 2: macro on the two tubes with daylight through the yellow fluid, the technician's surprised eyes behind."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Scans showed thigh muscles up to ten percent bigger.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "scans",
+      "chip": {
+        "text": "UP TO 10% BIGGER",
+        "word": "ten"
+      },
+      "place": "sports_lab",
+      "picture": "On 'scans' a volunteer in T-shirt and shorts slides legs-first into a round MRI scanner; the camera travels with the knees into the humming ring. On 'thigh muscles' the ring lights up a clean slice of the thigh, muscle groups in soft grey around the bone. On 'ten percent bigger' the slice from before and the slice from after lie over each other: the working muscles at the front reach past their old outline, the ones at the back that did not work stay exactly the same. Setup 1: ride into the scanner. Setup 2: the two slices sliding over each other."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But your veins aren't growing, they're just carrying blood home.",
+      "claims": [
+        "CL3",
+        "CL8"
+      ],
+      "anchor_word": "home",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "The camera rises through the muscle to its surface and finds one vein, a soft blue tube lying on top. On 'aren't growing' the lifted arm and the resting arm are shown next to each other as two cross-sections: the muscle is clearly fatter in one, but the blue tube is the same tube in both. On 'carrying blood home' slow dark red cells drift through the tube toward the shoulder. Cut to Leo tilting his head at his arm, confused; Ana, a trainer in her fifties with chalk on her hands, sits down beside him. Setup 1: orbit-free slide along the vein. Setup 2: the two arm slices side by side on a clean dark background."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Press one gently, wipe toward your elbow, and it stays flat.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "flat",
+      "chip": null,
+      "place": "gym_floor",
+      "picture": "Ana takes Leo's forearm on the bench between them. On 'press one gently' her fingertip rests on a raised vein near his wrist. On 'wipe' her other thumb strokes slowly along it toward the elbow and lifts off. On 'stays flat' the raised cord behind the thumb is gone: the skin is smooth between her two fingers, while the vein further up is still full. Leo leans in, mouth open, and tries it himself. People row and chat behind them. Setup 1: macro skim along the forearm behind the wiping thumb. Setup 2: their two faces close together over the arm."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Tiny valves won't let the blood slide back.",
+      "claims": [
+        "CL8",
+        "CL10"
+      ],
+      "anchor_word": "valves",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "Inside the same vein, looking toward the shoulder: two thin, pale, half-moon flaps meet in the middle of the tube like a soft double door. On 'valves' the flaps swing open as a last wave of blood goes through toward the heart. On 'won't let' the blood on the far side tries to slide back, fills the pockets behind the flaps, and the door presses shut without a drop getting past. Behind us the tube is empty and folded flat under the fingertip. Setup 1: travel through the open flaps. Setup 2: turn round and see them close."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "William Harvey showed that in sixteen twenty-eight.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "showed",
+      "chip": {
+        "text": "1628",
+        "word": "sixteen"
+      },
+      "place": "harvey_study",
+      "picture": "London, 1628: candlelight, a heavy oak table, an open book with a drawing of an arm, rain on small window panes. We see only hands and dark sleeves: a man grips a wooden staff so his forearm veins stand out, a cloth band above the elbow. On 'showed' a doctor's finger in a white lace cuff presses one vein and strokes along it, just as Ana did; the cord goes flat between the fingers. Three students, faces in shadow, lean into the light. No face of the doctor. Setup 1: slow glide over the book drawing to the real arm. Setup 2: macro on the finger, match cut back to Leo's arm."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "And those pipes lie between the muscle and your skin.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "between",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "Cutaway of the forearm from the side, layers clear: red muscle below, thin yellow fat, skin with tiny hairs on top, and the blue vein sandwiched between. On 'muscle' light sweeps the red layer, on 'skin' the top layer. At the end of the line the muscle starts to rise and the space around the vein closes from both sides. Setup: camera travels inside the thin gap next to the vein, ceiling of skin above, floor of muscle rising below."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So the swollen muscle shoves them up against your skin.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "shoves",
+      "chip": null,
+      "place": "inside_arm",
+      "picture": "The key picture. On 'swollen muscle' the red floor bulges up under the vein. On 'shoves' the vein is lifted, presses flat against the underside of the skin and the skin bends upward around it. The camera follows it out through the skin, and we are looking at the raised cord on Leo's real forearm in gym light, tiny hairs tilting over the ridge. Leo's face: oh, that's it. Setup 1: from inside, looking up as the vein meets the skin. Setup 2: skim across the outside of the forearm at hair height."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Rest, and the fluid slips back into your blood.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "rest",
+      "chip": null,
+      "place": "gym_floor",
+      "picture": "Leo sits against the wall with a towel round his neck, legs stretched out; evening light, the gym is emptying, someone mops, Ana stacks plates. On 'rest' his shoulders drop. On 'slips back' the camera goes in: the clear fluid between the fibers seeps back through the capillary gaps, the bundles slim down, and the raised cord on his forearm sinks slowly until only a faint blue line is left. The sleeve hangs loose again. He watches it happen, a little sorry to see it go. Setup 1: macro of fluid returning through the gap. Setup 2: time passing on his arm as light moves across it."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "After a hard set, that's completely normal.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "normal",
+      "chip": null,
+      "place": "gym_floor",
+      "picture": "Ana drops down next to him and holds out her own forearm beside his: older skin, same quiet blue lines. On 'hard set' she grips a dumbbell and lifts once, and her veins rise as well; on 'normal' she shrugs, bumps his shoulder and hands him a water bottle. Leo laughs, relieved. Behind them a cleaner and the last rowers wave goodnight. Setup: slow push from the two forearms on their knees up to the two smiling faces."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "Your veins didn't pop, the muscle pushed.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "pushed",
+      "chip": null,
+      "place": "gym_floor",
+      "picture": "He picks the dumbbell up again. On 'pop' the same macro of the inner forearm as the first shot, veins still quiet. On 'pushed' the muscle rounds first, then the vein rides up on top of it, now that we know how to look. He winks at himself in the mirror and starts the next curl, which lands on the opening frame. Setup: same macro glide as shot one, wrist to elbow."
+    }
+  ],
+  "takeaway": {
+    "shot": "C16",
+    "text": "Bulging veins after a hard set are a normal response.",
+    "source": "S1"
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "key": "arms",
+  "old_slug": "why-we-swing-our-arms-when-we-walk",
+  "length": "short",
+  "long_reason": "Phim đi từ em bé mới biết đi, qua ba phép đo thật (giữ yên tay 12%, vung ngược 26%, chạy đặt tay lên đầu 13%), xuống lực xoắn dưới đế giày tăng 63%, rồi mới trả lời vì sao; thêm mô hình không động cơ vẫn tự vung tay. Dưới 45 giây phải bỏ phần lớn bằng chứng.",
+  "topic": "Why your arms swing when you walk",
+  "titles": [
+    "Why Do We Swing Our Arms When We Walk?",
+    "Your Arms Aren't Just Along for the Walk",
+    "Walk Without Your Arms: 12% More Energy"
+  ],
+  "description": "Why do we swing our arms when we walk? Babies don't at first; they grow into it. Each step twists your hips one way, and your arms swing the other way to cancel part of it. In one study, holding the arms still made walking cost 12% more energy, and swinging them the wrong way cost 26% more. And it's almost free: a walking model with no motors swings its arms by itself.\n\nSources: Collins, Adamczyk & Kuo (2009), Proc. R. Soc. B 276:3679; Meyns, Bruijn & Duysens (2013), Gait & Posture 38:555; Sala & Cohen (2013), Indian J Pediatr 80:397; Arellano & Kram (2014), J Exp Biol 217:2456.",
+  "pinned_comment": "Try left arm with left leg for ten steps. How long did it take you to feel ridiculous?",
+  "question_arc": {
+    "question": "Why do we swing our arms?",
+    "wrong_guess": "It's just a habit.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "cancel",
+      "the other way"
+    ],
+    "takeaway": {
+      "shot": "C14",
+      "text": "Take your hands out of your pockets and let your arms swing.",
+      "source": "S1"
+    },
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Were we born swinging them?"
+      },
+      {
+        "shot": "C03",
+        "question": "When does the swing arrive?"
+      },
+      {
+        "shot": "C04",
+        "question": "What happens if you stop?"
+      },
+      {
+        "shot": "C05",
+        "question": "What if you swing them the wrong way?"
+      },
+      {
+        "shot": "C07",
+        "question": "Does it matter when you run?"
+      },
+      {
+        "shot": "C08",
+        "question": "Why does the swing matter?"
+      },
+      {
+        "shot": "C10",
+        "question": "Who fights the twist if the arms don't?"
+      },
+      {
+        "shot": "C11",
+        "question": "How big is that twist?"
+      },
+      {
+        "shot": "C13",
+        "question": "Isn't swinging them extra work?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "BABIES DON'T",
+      "shot": "C02",
+      "why": "A baby's first steps, both hands in the air: the odd first clue."
+    },
+    {
+      "text": "HIDDEN TWIST",
+      "shot": "C09",
+      "why": "Hips turning like a steering wheel through the coat."
+    },
+    {
+      "text": "WRONG ARM",
+      "shot": "C05",
+      "why": "Same arm and same leg together: the pose looks wrong at once."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Dynamic arm swinging in human walking",
+      "publisher": "Proc. R. Soc. B 276:3679 (Collins, Adamczyk, Kuo)",
+      "year": 2009,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2817299/",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "The how and why of arm swing during human walking",
+      "publisher": "Gait & Posture 38(4):555 (Meyns, Bruijn, Duysens)",
+      "year": 2013,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23489950/",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Gait component changes observed during independent ambulation in young children",
+      "publisher": "Indian Journal of Pediatrics 80(5):397 (Sala & Cohen)",
+      "year": 2013,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23271309/",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "The metabolic cost of human running: is swinging the arms worth it?",
+      "publisher": "Journal of Experimental Biology 217:2456 (Arellano & Kram)",
+      "year": 2014,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25031455/",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Walking with the arms held still used 12 percent more metabolic energy than normal arm swing.",
+      "value": 12,
+      "unit": "percent",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Without arm swing, the twisting moment on the ground rose by 63 percent; arms swinging opposite to the legs reduce it.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Normal arm swing needs very little shoulder effort; a large part of it is passive, steadied by some muscle activity.",
+      "source": [
+        "S1",
+        "S2"
+      ],
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "A walking model with no motors driving its arms or legs still swung its arms like a person.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Walking with each arm swinging together with the leg on the same side raised energy use by 26 percent.",
+      "value": 26,
+      "unit": "percent",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "New walkers hold their arms in a raised high guard position; alternating arm swing appears about 11 months after they start walking alone, or by age three and a half.",
+      "value": 11,
+      "unit": "months",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Running with the hands on top of the head demanded 13 percent more metabolic power than running with normal arm swing.",
+      "value": 13,
+      "unit": "percent",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Without arm swing, the twisting moment between foot and ground rose by 63 percent.",
+      "value": 63,
+      "unit": "percent",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why do we swing our arms?",
+      "claims": [],
+      "anchor_word": "arms",
+      "chip": null,
+      "place": "city_street",
+      "picture": "Cold bright morning, a busy avenue: shop shutters going up, a bus pulling in, steam from a coffee cart. A stream of commuters walks toward us and every arm swings, left, right, in time with the opposite leg. In the middle is Theo, thirty, green parka, late for his bus, hands jammed deep in his pockets: the only one with no swing. On 'arms' he notices everybody else's hands going past his elbows. Setup 1: hip-height glide against the crowd, gloves and sleeves swinging past the lens. Setup 2: Theo's face looking down left and right."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Babies don't: when they first walk, they hold their hands up high.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "Babies",
+      "chip": null,
+      "place": "living_room",
+      "picture": "Theo's phone buzzes: a video call from home, and we fall into it. Living room rug, toys, a laundry rack, his partner kneeling with open arms. Mila, one year old, striped onesie, lets go of the sofa. On 'first walk' three wobbly steps, feet wide apart, tummy forward. On 'hands up high' both little fists are up beside her ears like someone being told to freeze, not swinging at all. She drops on her padded bottom and claps. Setup 1: floor level, baby feet slapping toward the lens. Setup 2: her proud face between two raised fists, partner laughing behind."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
+      "vo": "It takes them almost a year to learn the swing.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "year",
+      "chip": null,
+      "place": "living_room",
+      "picture": "One continuous walk through time along the hallway: with every doorway she passes Mila is a little older. Fists by the ears; then hands at the chest; then arms hanging; on 'almost a year' a sturdy toddler in rain boots, and on 'the swing' her arms swing for the first time, left, right, and she looks at them in surprise. Light in the windows goes from summer to snow to spring. Setup: one long low tracking move beside her, height marks on a door frame passing behind (no readable text)."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In one study, holding the arms still burned twelve percent more energy.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "still",
+      "chip": {
+        "text": "+12% ENERGY",
+        "word": "twelve"
+      },
+      "place": "walking_lab",
+      "picture": "Match cut on the steps: Theo, a volunteer, now in T-shirt, long track pants and sneakers, walks on a lab treadmill holding both arms stiff against his sides, fists closed, a breathing mask on his face with a hose to a machine. On 'twelve percent' two glowing columns beside him, one for swinging, one for still, the second about one eighth taller. A researcher watches a screen, another volunteer ties her shoes on a bench. Setup 1: side tracking on the stiff arms. Setup 2: close on the mask fogging faster, his forehead damp."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Then people swung them the wrong way, left arm with left leg.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "wrong",
+      "chip": null,
+      "place": "walking_lab",
+      "picture": "The researcher shows him with her own arms, grinning. On 'the wrong way' Theo tries it on the belt; on 'left arm with left leg' both go forward together, then right with right: he lurches from side to side like a wind-up toy, nearly loses the belt and grabs the rail. The next volunteer on the bench hides her mouth behind her hand. Setup 1: full-length front view so the pose reads at once. Setup 2: side view, his shoulders and hips turning together as one stiff block."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That cost twenty-six percent more.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "twenty-six",
+      "chip": {
+        "text": "+26% ENERGY",
+        "word": "twenty-six"
+      },
+      "place": "walking_lab",
+      "picture": "The same silly walk, minutes later: he is concentrating hard, breath hissing in the hose, sweat at the hairline. On 'twenty-six' the third glowing column rises well above the other two. The red arrow under his shoe is bigger than ever. The researcher hides a smile behind her clipboard. Setup 1: side view of the lurching steps with the columns behind. Setup 2: macro on the shoe grinding on the belt."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Even running with your hands on your head costs thirteen percent more.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "running",
+      "chip": {
+        "text": "+13% ENERGY",
+        "word": "thirteen"
+      },
+      "place": "city_park",
+      "picture": "Lunch break in a park, runners, a pond, a dog walker. Theo in a hoodie runs with both hands folded on top of his head like a man who just missed a goal; a woman runner with a normal swing glides past him chatting on her headset. On 'thirteen percent' he is puffing, elbows wobbling, his whole upper body twisting left and right with every stride. A boy on a scooter copies him. Setup 1: tracking in front, elbows and twisting chest. Setup 2: from behind, his shoulders swinging like a gate while hers stay calm."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So the swing matters, but why?",
+      "claims": [],
+      "anchor_word": "why",
+      "chip": null,
+      "place": "city_street",
+      "picture": "Theo at a crossing, hands back in the parka pockets, waiting for the light. On 'matters' the light turns and a dozen people start at once, all arms swinging. On 'why' he does not move, looks at one passing pair of hands after another, then down at his own hips, and takes one slow, suspicious step. Setup 1: long lens, still Theo in a moving crowd. Setup 2: tilt down from his eyes to his belt."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Each step twists your hips one way.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "twists",
+      "chip": null,
+      "place": "city_street",
+      "picture": "We follow close behind Theo. The parka and jeans turn see-through at the waist: on 'each step' the right leg swings forward and on 'twists' the whole pelvis turns with it like a steering wheel, the lower spine winding slightly; next step, it turns back the other way. Setup 1: from behind at waist height, following. Setup 2: straight down from above, the pelvis turning left and right over the two footprints. Commuters overtake him on both sides."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "With your arms still, your feet have to fight that twist.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "feet",
+      "chip": null,
+      "place": "city_street",
+      "picture": "Follow the twist down the leg to the shoe. On 'feet' macro of Theo's sole on the damp pavement: the rubber wrinkles and drags a few millimetres round its own centre, grit grinding under it. On 'fight' his calf and shin muscles show through the jeans, tightening to stop the turn. A curved glowing arrow at the shoe grows strong and red. Setup 1: slide down the leg from hip to ground. Setup 2: lens almost on the pavement, shoe pressing and twisting right beside it, other shoes passing."
+    },
+    {
+      "id": "C11",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Under people's shoes, the twist grew by sixty-three percent.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "sixty-three",
+      "chip": {
+        "text": "+63% TWIST",
+        "word": "sixty-three"
+      },
+      "place": "city_street",
+      "picture": "We go through the sole: seen from below as if the pavement were glass, his shoe lands, rubber lugs flatten, and on 'twist' the whole print turns a little round its centre, each lug bending sideways and scraping. On 'grew' a curved arrow under the shoe swells until it is well over half as big again as the thin arrow under a passing walker whose arms swing. Grit rolls, a coin on the ground spins from the drag. Setup 1: straight up through glass, two shoes side by side. Setup 2: macro on three lugs shearing in time."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "But free arms swing the other way, and cancel part of it.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "cancel",
+      "chip": null,
+      "place": "city_street",
+      "picture": "He pulls his hands out of the pockets. On 'the other way' the left arm swings forward exactly as the right leg does: shoulders turn one way while hips turn the other, two rings of light through the parka moving in opposite directions. On 'cancel' the red arrow at his shoe shrinks by more than a third and the sole rolls cleanly without grinding. Setup 1: from above, shoulders against hips. Setup 2: front view, Theo walking tall and easy toward the lens, a cyclist and the coffee cart behind."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "rehook",
+      "vo": "And it's almost free: in a walking model with no motors, the arms swung by themselves.",
+      "claims": [
+        "CL3",
+        "CL4"
+      ],
+      "anchor_word": "free",
+      "chip": null,
+      "place": "walking_lab",
+      "picture": "On 'almost free' a quick look into Theo's shoulder: the ball of the arm bone rolls loosely, the big muscle soft, only faint flickers of light. In the lab a knee-high walking figure made of plain metal rods with curved feet and two loose arms stands at the top of a long gentle ramp (a physical picture of the computer model). A finger gives it a tiny nudge and it walks down by itself, click, click, click. On 'the arms swung by themselves' its loose arms fall into rhythm, each one opposite to its leg. Theo squats beside the ramp with his chin on his hands, grinning. Setup 1: tracking beside the little walker at its own height. Setup 2: front view, Theo's big face behind it."
+    },
+    {
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So take your hands out of your pockets, and let them swing.",
+      "claims": [
+        "CL1",
+        "CL3"
+      ],
+      "anchor_word": "pockets",
+      "chip": null,
+      "place": "city_street",
+      "picture": "Evening on the same avenue, shop windows lit. Close on Theo's hands leaving the parka pockets on 'out of your pockets', fingers opening in the cold air. On 'let them swing' the arms drop and find the rhythm in two steps; he falls into time with the crowd and overtakes a man who is walking with both hands in his coat. Setup 1: macro at the pocket. Setup 2: walking beside him at hip height, a row of swinging arms in the warm light."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "They're not along for the ride, they're helping you walk.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "helping",
+      "chip": null,
+      "place": "city_park",
+      "picture": "A year later, Sunday, the same park in low sun. On 'along for the ride' Theo walks with Mila, now two, both their backs to us, his arms swinging loose, hers copying his, left, right, a little too big. On 'helping you walk' she stumbles on a root, one arm shoots out, she catches herself, looks up at him, and he holds out his hand; hand in hand they swing on together. The camera rises and joins the stream of people on the path, every arm in time: the first frame again. Soft rings at shoulders and hips turn against each other once more."
+    }
+  ]
+}

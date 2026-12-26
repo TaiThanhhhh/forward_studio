@@ -1,0 +1,199 @@
+{
+  "key": "gains",
+  "old_slug": "why-you-get-stronger-before-you-get-bigger",
+  "length": "long",
+  "long_reason": "Đề tài có bốn lớp thật, mỗi lớp một nghiên cứu: (1) dây thần kinh ra lệnh nhanh và sớm hơn; (2) cơ đối diện bớt kéo ngược; (3) vì sao cơ chưa to: protein mới lúc đầu lo sửa chữa; (4) hai bằng chứng khó tin: tập một tay mà tay kia khoẻ lên, và chỉ tưởng tượng cũng khoẻ lên.",
+  "topic": "Why you get stronger before your muscles get bigger",
+  "titles": [
+    "Why Do You Get Stronger Before You Get Bigger?",
+    "Beginner Gains: Stronger, But Not Bigger?",
+    "Train One Arm, and the Other Gets Stronger"
+  ],
+  "description": "Beginner gains start in your nerves. You often get stronger before you look any bigger: your nerves learn to drive the muscle, and the muscle on the other side stops fighting it. Size comes later. Two strange proofs: train one arm and the other gets stronger, and in one study people got stronger by only imagining the lift.\n\nSources: Moritani & deVries (1979), Am. J. Phys. Med. 58:115; Del Vecchio et al. (2019), J. Physiol. 597:1873; Carolan & Cafarelli (1992), J. Appl. Physiol. 73:911; Damas et al. (2016), J. Physiol. 594:5209; Manca et al. (2017), Eur. J. Appl. Physiol. 117:2335; Ranganathan et al. (2004), Neuropsychologia 42:944.",
+  "pinned_comment": "What was the first everyday thing that suddenly felt lighter after you started lifting?",
+  "question_arc": {
+    "question": "Why are you stronger, but not bigger?",
+    "wrong_guess": "You must be doing it wrong.",
+    "answer_shot": "C20",
+    "answer_keywords": ["came from brain and nerves"],
+    "takeaway": {"shot": "C21", "text": "In the first weeks, track the weight you lift, not the mirror.", "source": "S1"},
+    "micro": [
+      {"shot": "C02", "question": "If it isn't muscle, where does the strength come from?"},
+      {"shot": "C04", "question": "What tells a muscle to pull?"},
+      {"shot": "C06", "question": "What changes after four weeks?"},
+      {"shot": "C07", "question": "What is holding you back?"},
+      {"shot": "C08", "question": "How fast does that brake let go?"},
+      {"shot": "C09", "question": "So what can the same muscle do now?"},
+      {"shot": "C11", "question": "Why isn't the muscle growing yet?"},
+      {"shot": "C13", "question": "When does growth take over?"},
+      {"shot": "C15", "question": "How do we know it starts in the nerves?"},
+      {"shot": "C17", "question": "How much does the resting side gain?"},
+      {"shot": "C18", "question": "Can you get stronger without lifting at all?"},
+      {"shot": "C20", "question": "So where did the strength come from?"},
+      {"shot": "C21", "question": "What should you watch in the first weeks?"}
+    ]
+  },
+  "thumbnails": [
+    {"text": "STRONGER. SAME SIZE.", "shot": "C03", "why": "Người mới tập nào cũng từng đứng trước gương và nghi ngờ mình."},
+    {"text": "ONE ARM TRAINED", "shot": "C16", "why": "Tay không tập mà mở được nắp lọ: phải bấm vào mới hiểu."},
+    {"text": "JUST IMAGINED IT", "shot": "C18", "why": "Ngồi yên tưởng tượng mà khoẻ lên: khó tin nhưng có nghiên cứu."}
+  ],
+  "sources": [
+    {"id": "S1", "title": "Neural factors versus hypertrophy in the time course of muscle strength gain", "publisher": "American Journal of Physical Medicine 58:115 (Moritani & deVries)", "year": 1979, "url": "https://pubmed.ncbi.nlm.nih.gov/453338/", "kind": "journal"},
+    {"id": "S2", "title": "The increase in muscle force after 4 weeks of strength training is mediated by adaptations in motor unit recruitment and rate coding", "publisher": "The Journal of Physiology 597:1873 (Del Vecchio et al.)", "year": 2019, "url": "https://pubmed.ncbi.nlm.nih.gov/30727028/", "kind": "journal"},
+    {"id": "S3", "title": "Resistance training-induced changes in integrated myofibrillar protein synthesis are related to hypertrophy only after attenuation of muscle damage", "publisher": "The Journal of Physiology 594:5209 (Damas et al.)", "year": 2016, "url": "https://pubmed.ncbi.nlm.nih.gov/27219125/", "kind": "journal"},
+    {"id": "S4", "title": "Cross-education of muscular strength following unilateral resistance training: a meta-analysis", "publisher": "European Journal of Applied Physiology 117:2335 (Manca et al.)", "year": 2017, "url": "https://pubmed.ncbi.nlm.nih.gov/28936703/", "kind": "journal"},
+    {"id": "S5", "title": "Adaptations in coactivation after isometric resistance training", "publisher": "Journal of Applied Physiology 73:911 (Carolan & Cafarelli)", "year": 1992, "url": "https://pubmed.ncbi.nlm.nih.gov/1400055/", "kind": "journal"},
+    {"id": "S6", "title": "From mental power to muscle power: gaining strength by using the mind", "publisher": "Neuropsychologia 42:944 (Ranganathan et al.)", "year": 2004, "url": "https://pubmed.ncbi.nlm.nih.gov/14998709/", "kind": "journal"}
+  ],
+  "claims": [
+    {"id": "CL1", "text": "In an 8-week training study of 15 young adults, neural factors made up the larger share of the first strength gains, and muscle growth took over later.", "value": 8, "unit": "weeks", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL2", "text": "After 4 weeks of strength training, motor units were recruited at lower force and fired faster, because the motor neurons sent more output to the muscle.", "value": 4, "unit": "weeks", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL3", "text": "In biopsies from ten young men, the new muscle protein made after the first workout was not linked to growth and came when muscle damage was highest; later it was linked to growth.", "source": "S3", "status": "established", "tier": "A"},
+    {"id": "CL4", "text": "Across 31 randomized trials with 785 people, training one limb made the opposite, untrained limb about 11.9 percent stronger (arms 9.4, legs 16.4 percent).", "value": 11.9, "unit": "percent", "source": "S4", "status": "established", "tier": "A"},
+    {"id": "CL5", "text": "The strength gain in the arm that did not train is thought to rest on neural factors.", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL8", "text": "In that 8-week study, muscle growth (hypertrophy) became the dominant factor after the first 3 to 5 weeks.", "value": 3, "unit": "weeks", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL6", "text": "In 8 weeks of leg-extension training, the opposing hamstring muscles pulled back about 20 percent less already after the first week.", "value": 20, "unit": "percent", "source": "S5", "status": "established", "tier": "A"},
+    {"id": "CL7", "text": "People who only imagined bending their arm as hard as they could, 15 minutes a day for 12 weeks, got 13.5 percent stronger at it, with stronger brain signals and no lifting.", "value": 13.5, "unit": "percent", "source": "S6", "status": "established", "tier": "A"}
+  ],
+  "shots": [
+    {
+      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "vo": "Why are you stronger, but not bigger?",
+      "claims": [], "anchor_word": "stronger", "chip": null, "place": "gym",
+      "picture": "Small evening gym. Tess, late 20s, loose grey T-shirt, ponytail coming undone, curls a dumbbell. On 'stronger' the last rep goes all the way up and she stares at it, surprised and proud. On 'not bigger' the camera slides from the dumbbell to her sleeve, which hangs just as loose as ever; she pinches the empty cloth. Behind her two people spot each other at a bench, someone wipes a mat. Setup 1: low push-in on the lift. Setup 2: close on the sleeve and her frown."
+    },
+    {
+      "id": "C02", "beat": "setup", "story_beat": "evidence",
+      "vo": "In one eight-week study, the first gains weren't mostly muscle.",
+      "claims": ["CL1"], "anchor_word": "muscle", "chip": {"text": "8 WEEKS", "word": "eight-week"}, "place": "gym",
+      "picture": "Nineteen-seventies lab corner built into the same gym floor: a volunteer in shorts and T-shirt pulls a handle, small electrodes with wires on the upper arm, a pen draws a wiggly line on rolling paper, a researcher in a brown lab coat measures the arm with a tape. On 'first gains' the pen line jumps higher. On 'weren't mostly muscle' the tape closes at the same mark as before and the researcher looks over her glasses. Camera travels from the pen along the wire to the arm."
+    },
+    {
+      "id": "C03", "beat": "setup", "story_beat": "escalate",
+      "vo": "So you check the mirror, and nothing's changed.",
+      "claims": [], "anchor_word": "mirror", "chip": null, "place": "bedroom",
+      "picture": "Morning light, unmade bed, a phone with an old selfie leaning on the dresser. Tess in the same T-shirt flexes her arm at the mirror, holds the phone photo next to it. On 'mirror' we glide in over her shoulder to the reflection. On 'nothing's changed' her smile drops, the arm drops, she blows the hair out of her face. Behind: her roommate walks past the open door with a laundry basket and smiles."
+    },
+    {
+      "id": "C04", "beat": "escalate", "story_beat": "rehook",
+      "vo": "But inside, muscle only pulls when a nerve tells it to.",
+      "claims": ["CL2"], "anchor_word": "nerve", "chip": null, "place": "inside the arm",
+      "picture": "The camera pushes through the sleeve, the arm turns to glass and we are inside: long red-brown muscle bundles, quiet, and one pale branching nerve running down into them. On 'pulls' nothing moves. On 'a nerve tells it to' a single light pulse races past the lens down the nerve, reaches the small pads where it touches the fibers, and only then those fibers glow and shorten. Travel shot flying along the nerve with the pulse."
+    },
+    {
+      "id": "C05", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "At first, that signal is weaker than it could be.",
+      "claims": ["CL2"], "anchor_word": "weaker", "chip": null, "place": "inside the arm",
+      "picture": "Inside, wide view across the bundles like a dark concert hall: slow, sparse pulses drip down the nerve, only a third of the fiber groups light up, the rest stay dark. Match to the outside on 'weaker': Tess's first week, her arm shakes halfway up with the small dumbbell, lips pressed, it stalls and sinks. Camera drifts past the dark, resting fibers."
+    },
+    {
+      "id": "C06", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "After four weeks in one study, nerves fired faster and woke muscle sooner.",
+      "claims": ["CL2"], "anchor_word": "faster", "chip": null, "place": "inside the arm",
+      "picture": "Same view, week four. On 'fired faster' the pulses come in a quick, tight stream, we ride just behind one. The nerve forks and forks again. On 'woke muscle sooner' group after group of fibers lights up early, like windows in a street at dusk, while the arm has only begun to move. Camera pulls back through the branches to show the whole muscle glowing."
+    },
+    {
+      "id": "C07", "beat": "escalate", "story_beat": "rehook",
+      "vo": "There's also a hidden brake: the muscle on the other side.",
+      "claims": ["CL6"], "anchor_word": "brake", "chip": null, "place": "inside the arm",
+      "picture": "The bent arm seen from the side like a glass model, front muscle glowing orange. On 'a hidden brake' the camera swings around the bone to the back of the arm: the muscle there glows too, blue, and pulls the other way, so the forearm trembles in the middle like a rope in a tug-of-war. On 'the other side' both tendons are tight at the same elbow. Outside, blurred through the skin, Tess grits her teeth."
+    },
+    {
+      "id": "C08", "beat": "escalate", "story_beat": "evidence",
+      "vo": "In one study, it eased off by a fifth after just a week.",
+      "claims": ["CL6"], "anchor_word": "fifth", "chip": {"text": "20% LESS BRAKE", "word": "fifth"}, "place": "gym",
+      "picture": "A lab bench in the corner of the gym: a young man in shorts and T-shirt pushes his shin against a padded bar, small sensors on the front and the back of the thigh, a student with a clipboard cheers him on. On 'eased off' the blue glow at the back of the thigh fades a little and the tendon goes softer. On 'just a week' the leg kicks the bar forward with a clean snap, he looks at his own knee, surprised. Camera slides from the back of the thigh to the front."
+    },
+    {
+      "id": "C09", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "So the same muscle moves more weight.",
+      "claims": ["CL2", "CL6"], "anchor_word": "more", "chip": null, "place": "gym",
+      "picture": "Back outside through the sleeve: the same thin arm, still see-through for a moment with the lit muscle inside, exactly the same size as before. On 'more weight' the heavier dumbbell goes up smoothly to her shoulder. Tess exhales, eyebrows up, and nods to herself. A man at the next rack glances over, impressed. Glide around her front, no more than twenty degrees."
+    },
+    {
+      "id": "C10", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "You didn't get a bigger engine, you found the gas pedal.",
+      "claims": ["CL2"], "anchor_word": "pedal", "chip": null, "place": "car",
+      "picture": "Parking lot outside the gym windows at dusk. Tess drops her gym bag in her small old car and turns the key. On 'engine' the hood is see-through: the same little engine, humming. On 'found the gas pedal' macro on her sneaker, which until now only rested on the pedal, pressing it down; the engine note rises and she laughs. Runners pass on the sidewalk behind."
+    },
+    {
+      "id": "C11", "beat": "escalate", "story_beat": "rehook",
+      "vo": "But why isn't it growing yet?",
+      "claims": [], "anchor_word": "growing", "chip": null, "place": "bedroom",
+      "picture": "Night, a small lamp. Tess lies in bed in a long-sleeve shirt, sore, rubs her upper arm and winces, looks at the ceiling. On 'growing' she holds up a tape measure around the sleeve and lets it fall on her face. Camera sinks slowly from above toward the sore arm, ready to dive in."
+    },
+    {
+      "id": "C12", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "After your first workouts, new protein seems to go to repairs.",
+      "claims": ["CL3"], "anchor_word": "repairs", "chip": null, "place": "inside the arm",
+      "picture": "Inside one fiber, macro: long rows of tiny striped segments, and here and there a stripe that is frayed and wavy. On 'new protein' small pale building blocks drift in with the fluid. On 'repairs' they click into the frayed stripes and straighten them, one by one; the fiber stays the same width. Camera glides along the fiber like over a street with road works at night."
+    },
+    {
+      "id": "C13", "beat": "escalate", "story_beat": "evidence",
+      "vo": "Growth takes the lead after about three to five weeks.",
+      "claims": ["CL8"], "anchor_word": "growth", "chip": {"text": "3 TO 5 WEEKS", "word": "three"}, "place": "inside the arm",
+      "picture": "Same fiber, the stripes are now all straight. On 'takes the lead' the new blocks no longer fix holes but line up as whole new rows along the edge; the fiber gets thicker and gently pushes its neighbors aside. On 'three to five weeks' day and night light sweeps over it several times while blocks keep arriving. Camera backs off so we see many fibers in cross section swelling a little together."
+    },
+    {
+      "id": "C14", "beat": "escalate", "story_beat": "evidence",
+      "vo": "So the groceries feel lighter before your sleeves feel tight.",
+      "claims": ["CL1", "CL8"], "anchor_word": "groceries", "chip": null, "place": "stairwell",
+      "picture": "Apartment stairs, a neighbor's cat on the landing. On 'the groceries' Tess carries four full bags up in one go, two in each hand, milk and a pineapple sticking out; her roommate behind her drags one bag and stops to breathe. On 'your sleeves' macro on the loose grey cloth swinging around her arm, still baggy. She reaches the door, sees that she is not out of breath, and looks down at the bags with a small laugh. Camera climbs the stairs beside her."
+    },
+    {
+      "id": "C15", "beat": "twist", "story_beat": "rehook",
+      "vo": "Want proof it starts in your nerves?",
+      "claims": ["CL5"], "anchor_word": "proof", "chip": null, "place": "garage",
+      "picture": "A friend's garage gym, door open to a sunny street, kids drawing with chalk outside. Tess sits on a bench with one single dumbbell in front of her, looks at her right hand, then at her left, and tucks the left one into her hoodie pocket with a playful look. Camera slides in low from the street over the chalk lines to her two hands."
+    },
+    {
+      "id": "C16", "beat": "twist", "story_beat": "evidence",
+      "vo": "Train just your right arm, and your left gets stronger too.",
+      "claims": ["CL4"], "anchor_word": "left", "chip": null, "place": "garage",
+      "picture": "On 'right arm' curl after curl with the right only, light passing over the floor as days go by, the left hand never leaves the pocket. On 'your left' a jump to the garage workbench: a stubborn jar of screws. Her friend tried and gave up. Tess grips the lid with the left hand, and on 'stronger too' it pops open; both stare at the left hand. Setup 1: side glide during the curls. Setup 2: macro on lid and fingers. Setup 3: two faces."
+    },
+    {
+      "id": "C17", "beat": "twist", "story_beat": "evidence",
+      "vo": "Across thirty-one studies, the resting side gained about twelve percent.",
+      "claims": ["CL4"], "anchor_word": "resting", "chip": {"text": "+12%", "word": "twelve"}, "place": "garage",
+      "picture": "The garage opens into a long bright training hall: a row of volunteers of all ages, in T-shirts and shorts, each working one side only: one arm on a cable, one leg on a machine, the other side hanging still. On 'the resting side' the camera glides past the resting arms and legs, each glows faintly from the inside. On 'twelve percent' the resting hands all squeeze a grip handle and the needles climb a little past their old mark."
+    },
+    {
+      "id": "C18", "beat": "twist", "story_beat": "rehook",
+      "vo": "Stranger still, some people only imagined lifting.",
+      "claims": ["CL7"], "anchor_word": "imagined", "chip": null, "place": "quiet lab",
+      "picture": "A quiet lab room with soft daylight, rain on the window. Volunteers in sweaters sit in armchairs, eyes closed, both arms resting on cushions, thin sensor caps on their heads; a researcher tiptoes past with a tea. On 'only imagined' the camera drifts to one older man: his brow tightens, his lips press, but his arm does not move at all. On 'lifting' a ghost of his own arm rises from the cushion, bends hard against a heavy ghost weight, and sinks back."
+    },
+    {
+      "id": "C19", "beat": "twist", "story_beat": "evidence",
+      "vo": "After twelve weeks, their arms were about thirteen percent stronger.",
+      "claims": ["CL7"], "anchor_word": "stronger", "chip": {"text": "+13%", "word": "thirteen"}, "place": "quiet lab",
+      "picture": "Through the window the rain turns to snow and then to blossom. On 'their arms' the same older man rolls up his sweater sleeve to the elbow, puts his wrist into a padded cuff and pulls. On 'stronger' the needle climbs past the old pencil mark; he opens one eye, then both, and turns to the researcher, who leans in to check that the needle is not stuck. Camera moves from the needle to the two faces."
+    },
+    {
+      "id": "C20", "beat": "payoff", "story_beat": "answer",
+      "vo": "They never lifted a thing, so the gain came from brain and nerves.",
+      "claims": ["CL5", "CL7"], "anchor_word": "nerves", "chip": null, "place": "quiet lab",
+      "picture": "The seated man turns to glass inside his sweater: only brain, spinal cord and arm nerves shine. On 'never lifted a thing' the arm lies still on the cushion. On 'brain and nerves' a bright command leaves the top of the brain, runs down the spine and out along the arm, brighter and denser than before; next to him sits Tess's shape with her one resting arm, lit the same way. Camera sinks from the head down the spine and out along the arm to the fingertips."
+    },
+    {
+      "id": "C21", "beat": "twist", "story_beat": "takeaway",
+      "vo": "So in the first weeks, track the weight, not the mirror.",
+      "claims": ["CL1"], "anchor_word": "weight", "chip": null, "place": "gym",
+      "picture": "Back in the evening gym. Tess turns her back to the big wall mirror, sits down, opens a small worn notebook on her knee. On 'track the weight' macro: pencil draws one more mark in a row of rising bars (no words). On 'not the mirror' she hangs her towel over the corner of the mirror with a wink. Others keep training behind her, plates clink."
+    },
+    {
+      "id": "C22", "beat": "twist", "story_beat": "takeaway",
+      "vo": "If that number climbs, it's working.",
+      "claims": ["CL1"], "anchor_word": "climbs", "chip": null, "place": "gym",
+      "picture": "On 'number climbs' her hand passes the old dumbbell on the rack, moves one place up and closes around the next heavier one. On 'it's working' she lifts it off without a shake. Camera slides along the rack from light to heavy together with her hand."
+    },
+    {
+      "id": "C23", "beat": "twist", "story_beat": "loop",
+      "vo": "You're not stuck, your nerves just got there first.",
+      "claims": ["CL1", "CL2"], "anchor_word": "first", "chip": null, "place": "gym",
+      "picture": "Tess curls the heavier dumbbell, calm and focused. On 'your nerves' a line of light runs under the skin of the arm from the shoulder to the hand just before it moves. On 'got there first' the rep reaches the top, the loose grey sleeve swings, she looks at it and this time she smiles: same framing as the first shot, so the film loops."
+    }
+  ]
+}
