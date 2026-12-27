@@ -269,6 +269,9 @@ def curves(owner):
     return ad.action.fcurves
 
 
+CUTS = set()   # khung cuối trước mỗi chỗ cắt cảnh: vật giữ nguyên chỗ, nếu không hiệu ứng nhoè quét qua cú nhảy sang góc sau
+
+
 def bake(owner, path, mats, frames, *, scale=True):
     """Ghi thẳng cả dãy ma trận thành khoá vị trí, hướng (và cỡ) — nhanh hơn keyframe_insert hàng trăm lần."""
     rows, last = [], None
@@ -286,7 +289,7 @@ def bake(owner, path, mats, frames, *, scale=True):
             co = np.empty(2 * len(frames), np.float32)
             co[0::2], co[1::2] = frames, rows[:, at + i]
             fc.keyframe_points.foreach_set("co", co)
-            fc.keyframe_points.foreach_set("interpolation", [1] * len(frames))    # 1 = LINEAR
+            fc.keyframe_points.foreach_set("interpolation", [0 if f in CUTS else 1 for f in frames])    # 1 = LINEAR, 0 = CONSTANT
             fc.update()
 
 

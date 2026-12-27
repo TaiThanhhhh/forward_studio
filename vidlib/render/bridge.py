@@ -99,10 +99,13 @@ def _plain(word):
 def version(film=None):
     """Đổi code dựng hình thì khung cũ hết hạn. Phim có mã riêng (D-057) chỉ tính mã của chính nó: bộ đồ nghề chung được
     luồng khác sửa thêm không làm phim đã dựng xong phải dựng lại (muốn dựng lại: `scripts/films/make.py redo`)."""
-    if film:
-        with open(os.path.join(ROOT, "engines", "closeup", "films", f"{film}.py"), "rb") as fh:
-            return hashlib.sha1(fh.read()).hexdigest()[:12]
     h = hashlib.sha1()
+    if film:   # phim lớn tách thành <key>.py + <key>_*.py
+        home = os.path.join(ROOT, "engines", "closeup", "films")
+        for fn in [f"{film}.py", *sorted(n for n in os.listdir(home) if n.startswith(f"{film}_") and n.endswith(".py"))]:
+            with open(os.path.join(home, fn), "rb") as fh:
+                h.update(fh.read())
+        return h.hexdigest()[:12]
     for fn in (
         "film.py",
         "figure.py",
@@ -266,7 +269,7 @@ def faces(job_path, rows):
             w = min(1080 * CHIP_W, h * (x1 - x0) / max(1, y1 - y0))
             cx, cy = 1080 * at[0], 1920 * at[1]
             labels.append({"text": t["text"], "box": [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]})
-        out.append({"f": f, "box": box, "parts": [box], "labels": labels})
+        out.append({"f": f, "box": box, "parts": [box], "labels": labels, "solid": True})
     return out
 
 

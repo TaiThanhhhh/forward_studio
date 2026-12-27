@@ -141,7 +141,13 @@ def _keep_shots(proj):
     for p in old[max(0, int(c.get("keep_projects", 4)) - 1):]:
         work = os.path.dirname(os.path.dirname(p))
         if _packed(work):
-            freed += sum(_rm(os.path.join(work, d)) for d in SHOT_CACHE if os.path.isdir(os.path.join(work, d)))
+            raw = {os.path.dirname(q) for q in glob.glob(os.path.join(work, "code", "*", "blend", "f*.jpg"))}
+            # khung Blender nhẹ (0,2 GB) mà mất cả giờ mới dựng lại được → giữ
+            for d in (os.path.join(work, d) for d in SHOT_CACHE):
+                rest = [d]
+                if raw and d.endswith("code"):
+                    rest = [os.path.join(d, a, b) for a in os.listdir(d) for b in os.listdir(os.path.join(d, a))]
+                freed += sum(_rm(q) for q in rest if q not in raw and os.path.exists(q))
     return True, freed
 
 

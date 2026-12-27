@@ -38,6 +38,7 @@ class SubjectMap:
         self.fps = fps
         self.bands = bands or BANDS
         self.items = []          # (t_abs, box)
+        self.chips = []          # (t_abs, box) nhãn của phim Blender: chữ không được chồng lên chữ
         for seg in segments or []:
             sid = seg.get("sid")
             bxs = boxes_by_shot.get(sid) or []
@@ -50,6 +51,8 @@ class SubjectMap:
                 if n and f >= n:
                     continue
                 self.items.append((t0 + f / fps, [float(v) for v in b["box"]]))
+                if b.get("solid"):
+                    self.chips += [(t0 + f / fps, [float(v) for v in q["box"]]) for q in b.get("labels") or []]
         self.items.sort(key=lambda x: x[0])
         self._cache = {}
 
@@ -63,7 +66,11 @@ class SubjectMap:
         bxs = self.boxes_between(t0, t1)
         if not bxs:
             return {k: 0.0 for k in self.bands}
-        return {k: max(_overlap_share(b, v["span"]) for b in bxs) for k, v in self.bands.items()}
+        out = {k: max(_overlap_share(b, v["span"]) for b in bxs) for k, v in self.bands.items()}
+        for k, v in self.bands.items():
+            if any(_overlap_share(b, v["span"], margin=0) > 0 for t, b in self.chips if t0 - 0.05 <= t <= t1 + 0.05):
+                out[k] += 1.0
+        return out
 
     def band(self, t0, t1):
         key = (round(t0, 2), round(t1, 2))

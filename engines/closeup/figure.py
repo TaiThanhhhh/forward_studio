@@ -384,6 +384,19 @@ def limb_weights(ob, dig):
     put_weights(ob, table)
 
 
+def face_weights(ob):
+    """Cả khuôn mặt, cằm, gáy trên đi theo xương đầu đúng như môi, mắt, răng: cúi hay quay đầu môi không lệch khỏi da. Chỉ cổ mới uốn."""
+    lay, names, table = ob.data.attributes["arm"].data, {g.index: g.name for g in ob.vertex_groups}, {}
+    for v in ob.data.vertices:
+        if v.co.z > 1.375 and lay[v.index].value < 0.5:
+            f = _st((v.co.z - float(np.interp(v.co.y, [-0.15, -0.06, 0.02], [1.386, 1.432, 1.470]))) / 0.028)
+            if f > 0:
+                w = {names[g.group]: g.weight * (1 - f) for g in v.groups}
+                w["head"] = w.get("head", 0) + f
+                table[v.index] = w
+    put_weights(ob, table)
+
+
 def hair_on(cap, mat, count=34000, length=0.024, seed=3):
     """Tóc ngắn từng sợi (Curves của Blender): mọc từ khối tóc nền, rẽ từ xoáy tóc trên đỉnh, đổ ra trước và hai bên."""
     me = cap.data
@@ -468,7 +481,9 @@ def eyes(arm):
         at.x *= s
         back = R.ball((0, 0, 0), 1.0, pink, seg=24)                               # khoé mắt ướt màu hồng thay cho kẽ hở đen
         back.data.transform(Matrix.Translation(at + Vector((s * 0.0004, 0.0040, 0))) @ Matrix.Diagonal((0.0158, 0.0118, 0.0112, 1)))
-        back.name = f"socket{'R' if s < 0 else 'L'}"
+        nub = R.ball((0, 0, 0), 1.0, pink, seg=12)                                # cục lệ ở khoé trong
+        nub.data.transform(Matrix.Translation((s * 0.0172, -0.1585, 1.5158)) @ Matrix.Diagonal((0.0034, 0.0032, 0.0025, 1)))
+        back = inner.join([back, nub], f"socket{'R' if s < 0 else 'L'}")
         bind(tag(back), arm, lambda _c: {"head": 1.0})
         for r, dy, sc, m in ((0.0119, 0, 1.0, white), (0.0060, -0.0099, 0.42, iris), (0.0028, -0.0114, 0.42, pupil)):
             ob = R.ball((0, 0, 0), r, m, seg=32)
@@ -489,8 +504,8 @@ def head_parts(arm):
     fuzz = hair_on(hair, hair_mat())
     fuzz.name = "hair"
     R.subdivide(stick(A.weld(A.load("external ear", None, name="ear"))), 1)
-    lip = A.weld(A.load("lip", R.flesh("lip", (0.33, 0.115, 0.080), (0.50, 0.200, 0.145), scale=260, bump=0.25, dist=0.0004, sss_scale=0.004, wet=0.08, rough=0.46, coords="rest"), name="lip"))
-    slit(lip)
+    lip = A.weld(A.load("lip", R.flesh("lip", (0.33, 0.115, 0.080), (0.50, 0.200, 0.145), scale=260, bump=0.25, dist=0.0004, sss_scale=0.004, wet=0.03, rough=0.56, coords="rest"), name="lip"))
+    slit(lip, roll=True)
     R.subdivide(stick(lip), 1)
     lids, skin = [], bpy.data.objects["skin"]
     for w in ("upper", "lower"):
@@ -498,13 +513,24 @@ def head_parts(arm):
         lids.append(stick(ob))
     blinkers(arm)
     brow = stick(brows(skin))
-    tooth = stick(inner.light(A.load("tooth", R.solid("tooth", (0.70, 0.64, 0.52), rough=0.18, coat=0.8), name="tooth"), 14000))
-    gum = stick(A.load("gingiva", R.solid("gum", (0.42, 0.10, 0.09), rough=0.3, coat=0.6), name="gum"))
-    tongue = stick(A.load("tongue", R.solid("tongue", (0.40, 0.10, 0.09), rough=0.4, coat=0.4), name="tongue"))
+    tooth = stick(inner.light(A.load("tooth", R.solid("tooth", (0.56, 0.50, 0.41), rough=0.42, coat=0.12), name="tooth"), 14000))
+    gum = stick(A.load("gingiva", R.solid("gum", (0.26, 0.07, 0.06), rough=0.45, coat=0.15), name="gum"))
+    tongue = stick(A.load("tongue", R.solid("tongue", (0.27, 0.08, 0.07), rough=0.5, coat=0.12), name="tongue"))
     hole = R.ball((0, 0, 0), 1.0, R.solid("cavity", (0.030, 0.006, 0.005), rough=0.9), seg=24)
-    hole.data.transform(Matrix.Translation((0, -0.128, 1.456)) @ Matrix.Diagonal((0.030, 0.040, 0.022, 1)))
+    hole.data.transform(Matrix.Translation((0, -0.118, 1.454)) @ Matrix.Diagonal((0.026, 0.034, 0.026, 1)))
     hole.name = "cavity"
     stick(hole)
+    bm = bmesh.new()
+    bm.from_mesh(tooth.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(_rows(tooth, inner.co_of(tooth), small=True))[0]], context="VERTS")
+    bm.to_mesh(tooth.data)
+    bm.free()
+    for ob in (tooth, gum, tongue):                                                # hàm răng lùi vào trong, răng trên nhấc lên: ngậm miệng thì khuất hẳn, hé miệng chỉ thấy mép răng trong bóng tối
+        c = inner.co_of(ob)
+        up = _rows(ob, c) < 0.5
+        c = c * (0.93, 1, 1) + np.c_[0 * up, np.full(len(c), 0.0055 if ob is not tongue else 0.0100), np.where(up, 0.0012 if ob is not tongue else 0, -0.0042)]
+        ob.data.vertices.foreach_set("co", c.ravel())
     for ob in (lip, *lids, brow, tooth, gum, tongue):
         expression(ob)
 
@@ -604,19 +630,33 @@ def tint(m, name, color, amount):
     nt.links.new(mix.outputs[2], p.inputs["Base Color"])
 
 
-def slit(ob):
-    """Rạch khe miệng dọc đường môi để môi trên, môi dưới rời nhau. Thuộc tính `low` = 1 ở phía hàm dưới."""
+def slit(ob, roll=False):
+    """Rạch khe miệng dọc đường môi để môi trên, môi dưới rời nhau. Thuộc tính `low` = 1 ở phía hàm dưới. roll: mép môi cuộn vào trong, há miệng thấy môi có bề dày."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     near = [f for f in bm.faces if all(abs(v.co.x) < 0.030 and v.co.y < -0.160 and abs(v.co.z - MOUTH) < 0.012 for v in f.verts)]
-    geom = list({v for f in near for v in f.verts}) + list({e for f in near for e in f.edges}) + near
-    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, MOUTH), plane_no=(0, 0, 1), dist=1e-6)
+    for at, no in (((0, 0, MOUTH), (0, 0, 1)), ((-0.0232, 0, 0), (1, 0, 0)), ((0.0232, 0, 0), (1, 0, 0))):     # hai nhát dọc: khe dừng gọn ở khoé miệng
+        near = [f for f in near if f.is_valid] if at[2] else [f for f in bm.faces if all(abs(v.co.x) < 0.032 and v.co.y < -0.160 and abs(v.co.z - MOUTH) < 0.012 for v in f.verts)]
+        geom = list({v for f in near for v in f.verts}) + list({e for f in near for e in f.edges}) + near
+        bmesh.ops.bisect_plane(bm, geom=geom, plane_co=at, plane_no=no, dist=1e-6)
     seam = [e for e in bm.edges if all(abs(v.co.z - MOUTH) < 2e-5 and abs(v.co.x) < 0.0235 and v.co.y < -0.165 for v in e.verts)]
     bmesh.ops.split_edges(bm, edges=seam)
     lay = bm.verts.layers.float.new("low")
     for v in bm.verts:
         z = sum(f.calc_center_median().z for f in v.link_faces) / len(v.link_faces) if v.link_faces and abs(v.co.z - MOUTH) < 2e-5 else v.co.z
         v[lay] = 1.0 if z < MOUTH else 0.0
+    if roll:
+        edge = [e for e in seam if e.is_valid] + [e for e in bm.edges if e.is_boundary and all(abs(v.co.z - MOUTH) < 2e-5 and abs(v.co.x) < 0.0235 and v.co.y < -0.165 for v in e.verts)]
+        edge = [e for e in dict.fromkeys(edge) if e.is_boundary]
+        for dy, dz in ((0.0026, 0.0004), (0.0030, 0.0022)):
+            got = bmesh.ops.extrude_edge_only(bm, edges=edge)["geom"]
+            edge = [g for g in got if isinstance(g, bmesh.types.BMEdge)]
+            for v in [g for g in got if isinstance(g, bmesh.types.BMVert)]:
+                was = next((e.other_vert(v) for e in v.link_edges if e.other_vert(v) not in got), None)
+                v[lay] = was[lay] if was else v[lay]
+                k = _st((0.0235 - abs(v.co.x)) / 0.006)
+                v.co += Vector((-v.co.x * 0.03, dy, k * (-dz if v[lay] > 0.5 else dz)))
+            edge = [e for e in edge if all(v in got for v in e.verts)]
     bm.to_mesh(ob.data)
     bm.free()
     return ob
@@ -704,10 +744,17 @@ class Nerve:
 INNER = ("bone_", "flesh_", "organ_", "brain")
 
 
+def _source(f):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb") as fh:
+        return fh.read()
+
+
+SOURCE = {f: _source(f) for f in ("figure.py", "anatomy.py", "inner.py")}          # chốt lúc nạp: file bị sửa khi đang chạy thì bản lưu của mã cũ không mang tên mã mới
+
+
 def lib(tag_, make, *files):
     """Bản lưu trong assets/lib/closeups/_figure theo mã băm của code: thiếu thì gọi make() dựng, ghi lại rồi dọn khỏi cảnh. Trả về đường dẫn."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    code = b"".join(open(os.path.join(here, f), "rb").read() for f in files)
+    code = b"".join(SOURCE.get(f) or _source(f) for f in files)
     path = os.path.abspath(os.path.join(A.BASE, "..", "..", "closeups", "_figure", f"{tag_[:2]}{hashlib.sha1(code + tag_.encode()).hexdigest()[:12]}.blend"))
     if os.path.exists(path):
         with contextlib.suppress(OSError):                                         # còn dùng thì không bị dọn
@@ -814,6 +861,7 @@ def _make(shirt=(0.030, 0.150, 0.210), shorts=(0.040, 0.042, 0.050)):
     for b in arm.data.bones:
         b.use_deform = True
     limb_weights(skin, dig)
+    face_weights(skin)
     fix = skin.modifiers.new("fold", "CORRECTIVE_SMOOTH")                         # nếp gập gối, khuỷu mềm
     fix.iterations, fix.factor = 8, 0.5
     _cloth(skin, "shirt", garment("shirt"), lambda c: 0.0045 + 0.0085 * _st((1.37 - c.z) / 0.09) + 0.014 * _st((1.22 - c.z) / 0.25) + 0.012 * _st((0.98 - c.z) / 0.11), cloth_mat("shirt", shirt, folds=True))
@@ -897,6 +945,28 @@ def _hill(d2, sigma):
     return np.exp(-d2 / (2 * sigma * sigma))
 
 
+def islands(e, n):
+    """Nhãn mảnh liền cho từng điểm, e = các cạnh (m, 2)."""
+    lab = np.arange(n)
+    while True:
+        was = lab.copy()
+        m = np.minimum(lab[e[:, 0]], lab[e[:, 1]])
+        np.minimum.at(lab, e[:, 0], m)
+        np.minimum.at(lab, e[:, 1], m)
+        lab = lab[lab]
+        if (lab == was).all():
+            return lab
+
+
+def _rows(ob, c, small=False):
+    """1 = hàm dưới, 0 = hàm trên, tính theo từng chiếc răng rời (không cắt ngang thân răng). small: đánh dấu mảnh vụn."""
+    if ob.name == "tongue":
+        return np.ones(len(c))
+    lab = islands(np.array([tuple(q.vertices) for q in ob.data.edges]), len(c))
+    n = np.maximum(np.bincount(lab, minlength=len(c)), 1)
+    return n[lab] < 60 if small else (np.bincount(lab, c[:, 2], len(c)) / n)[lab] < 1.4600
+
+
 def expression(ob):
     """Khoá hình cho mặt, cùng một công thức cho da, môi, mí, mày, răng nên các lớp luôn đi cùng nhau.
 
@@ -906,13 +976,15 @@ def expression(ob):
     low = np.empty(len(c), np.float32)
     if "low" in ob.data.attributes:
         ob.data.attributes["low"].data.foreach_get("value", low)
+    elif ob.name in ("tooth", "gum", "tongue"):
+        low = _rows(ob, c).astype(float)
     else:
-        low = (z < MOUTH - (0.001 if ob.name in ("tooth", "gum") else 0)).astype(float)
+        low = (z < MOUTH).astype(float)
     front = np.clip((-0.110 - y) / 0.03, 0, 1)
     brow = front * np.clip((x - 0.004) / 0.008, 0, 1) * np.clip((0.068 - x) / 0.016, 0, 1) * _hill((z - 1.541) ** 2, 0.0095)
     if ob.name == "brow":
         brow = np.ones(len(c)) * np.clip((0.068 - x) / 0.016, 0, 1)
-    mid = np.exp(-(x / 0.024) ** 4)
+    mid = _st_((0.0232 - x) / 0.012)                                                # khe miệng khép dần về khoé
     corner, cheek = front * _hill((x - 0.026) ** 2 + (z - MOUTH) ** 2, 0.0120), front * _hill((x - 0.041) ** 2 + (z - 1.480) ** 2, 0.014)
     nose, chin = front * _hill((x - 0.014) ** 2 + (z - 1.488) ** 2, 0.008), front * _hill(x ** 2 + (z - 1.436) ** 2, 0.010)
     upper, under = front * mid * (1 - low) * np.exp(-np.clip(z - MOUTH, 0, 1) / 0.009), front * mid * low * np.exp(-np.clip(MOUTH - z, 0, 1) / 0.009)
@@ -926,7 +998,7 @@ def expression(ob):
     lowlid = _st_((z - 1.5065) / 0.006) if ob.name == "lowerlid" else nil
     socket = front * _hill((x - EYE.x) ** 2 + (z - 1.5325) ** 2, 0.009) if ob.name.startswith("skin") else nil
     bag = front * _hill((x - EYE.x) ** 2 + (z - 1.503) ** 2, 0.009) if ob.name.startswith("skin") else nil
-    t = _st_((x - 0.018) / 0.014)
+    t = _st_((x - 0.010) / 0.0135)
     down = ((1 - t) * low + t * _st_((1.472 - z) / 0.036)) * _st_((z - 1.375) / 0.045) * _st_((-0.040 - y) / 0.055)
     if ob.name in ("tooth", "gum", "tongue"):
         down = low

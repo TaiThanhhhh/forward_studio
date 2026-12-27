@@ -1,6 +1,7 @@
 """D-057 — chia card đồ hoạ cho nhiều việc chạy song song. Hệ điều hành giữ khoá: tiến trình tắt thì tự nhả.
 
-Card có 3 chỗ: bản thật lấy chỗ 0–1, ảnh xem thử lấy chỗ 2; hết chỗ thì ảnh xem thử chạy bằng CPU (2 chỗ).
+Card có 3 chỗ: bản thật lấy chỗ 0 (một tiến trình đã nhanh ngang hai), ảnh xem thử lấy chỗ 1–2; hết chỗ thì ảnh xem thử chạy
+bằng CPU (2 chỗ).
 Đọc giọng cần cả card và khoảng 11 GB RAM, nên lúc đó chỉ còn một chỗ CPU. Việc nào cũng chờ đủ RAM mới bắt đầu."""
 import contextlib
 import ctypes
@@ -68,12 +69,10 @@ def slot(kind):
         if kind == "all":
             held = [_wait([s]) for s in ("gpu0", "gpu1", "gpu2", "cpu1")]
         elif kind == "render":
-            held = [_wait(["gpu0", "gpu1"])]
+            held = [_wait(["gpu0"])]
         else:
-            fh = _try("gpu2")
-            if not fh:
-                fh = _wait(["gpu2", "cpu0", "cpu1"])
-                env = {} if fh.name.endswith("gpu2") else {"CLOSEUP_DEVICE": "CPU", "CLOSEUP_THREADS": "6"}
+            fh = _wait(["gpu2", "gpu1", "cpu0", "cpu1"])
+            env = {} if "gpu" in os.path.basename(fh.name) else {"CLOSEUP_DEVICE": "CPU", "CLOSEUP_THREADS": "6"}
             held = [fh]
         _room(kind)
         yield env

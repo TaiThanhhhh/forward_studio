@@ -100,10 +100,15 @@ class Actor:
 
     def at(self, k, f):
         v = self.sim[k][min(max(int(f), 0), len(self.sim[k]) - 1)]
-        if k not in self.drive:
-            return v
-        w, x = self.drive[k](f)
-        return v if w <= 0 else v * (1 - w) + np.array(flat(x)) * w
+        if k in self.drive:
+            w, x = self.drive[k](f)
+            v = v if w <= 0 else v * (1 - w) + np.array(flat(x)) * w
+        return v + self.plus(k, f) if "+" + k in self.drive else v
+
+    def plus(self, k, f):
+        """Phần cộng thêm: drive["+kênh"] = hàm → (trọng số, độ lệch). Dùng cho nhịp thở, đổi chân trụ, run, liếc mắt chồng lên mọi tư thế."""
+        w, x = self.drive["+" + k](f) if "+" + k in self.drive else (0.0, 0.0)
+        return np.array(flat(x)) * w
 
     def opt(self, k, f):
         """Kênh không bắt buộc (moves.py dùng): `mtpR/L` = độ gập ngón chân lên khi nhón gót, `polR/L` = hướng khuỷu tay trong hệ của ngực. Không có thì None."""
@@ -236,7 +241,7 @@ class Actor:
             for k in FACE:
                 out[k].append(float(self.at(k, f)[0]))
             D = self.solve(f)
-            aim = self.at("look", f) if "look" in self.drive else self.want("look", max(0, f))
+            aim = (self.at("look", f) if "look" in self.drive else self.want("look", max(0, f)) + self.plus("look", f)) + self.plus("eyes", f)
             v = D["head"].to_3x3().inverted() @ (Vector(aim) - D["head"] @ Vector((0, -0.14, 1.518)))   # mắt tới trước, đầu theo sau
             i = f // 11
             dart = (math.sin(i * 12.9898) * 43758.5453 % 1 - 0.5, math.sin(i * 78.233) * 43758.5453 % 1 - 0.5)

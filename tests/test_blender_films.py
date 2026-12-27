@@ -1,12 +1,18 @@
 """D-057 — phim Blender có sân khấu riêng: mốc từ, nền tiếng theo góc máy, khoá card, giữ khung cũ."""
 import copy
 import os
+import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 from scripts.films import kit, make
 from vidlib.audio import ambience
-from vidlib.render import bridge, gpuslot
+from vidlib.publish import lean
+from vidlib.qa.checks import jitter
+from vidlib.render import bridge, gpuslot, shotcomp, shotstore
+from vidlib.render.subject_map import SubjectMap
 
 SHOTS = [{"id": "C01", "vo": "Why did it fall?"}, {"id": "C02", "vo": "It fell, and it fell fast."}]
 CAMS = [kit.cam("moon", ("C01", 0, (0, -2, 1), ("hero.eyes", 0, 0, 0), 50), ("C01", "fall", (0, -1, 1), (0, 0, 1), 50)),
@@ -64,8 +70,9 @@ class Films(unittest.TestCase):
         plenty = mock.patch.object(gpuslot, "free_ram", return_value=20.0)
         with plenty, mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
             self.assertEqual(env, {})
-            with gpuslot.slot("still") as other:
-                self.assertEqual(other.get("CLOSEUP_DEVICE"), "CPU")
+            with gpuslot.slot("still") as second, gpuslot.slot("render"), gpuslot.slot("still") as third:
+                self.assertEqual(second, {})
+                self.assertEqual(third.get("CLOSEUP_DEVICE"), "CPU")
 
     def test_jobs_wait_until_there_is_enough_memory(self):
         with mock.patch.object(gpuslot, "free_ram", side_effect=[1.0, 2.0, 9.0]) as ram:
@@ -73,6 +80,44 @@ class Films(unittest.TestCase):
         self.assertEqual(ram.call_count, 3)
         with mock.patch.object(gpuslot, "free_ram", return_value=0.5):
             gpuslot._room("still", limit=0)   # không kẹt mãi
+
+    def test_old_films_keep_their_blender_frames(self):
+        with tempfile.TemporaryDirectory() as home:
+            for age, (name, kind) in enumerate((("film", "blend"), ("plain", "frames"), ("new", "blend")), 1):
+                shot = "work/code/C01"
+                rest = ("work/shots/_join.json", "out/post.md", "storyboard.json")
+                for f in (f"{shot}/{kind}/f0001.jpg", f"{shot}/job.json", *rest):
+                    p = os.path.join(home, name, f)
+                    os.makedirs(os.path.dirname(p), exist_ok=True)
+                    with open(p, "w", encoding="utf-8") as fh:
+                        fh.write("{}")
+                    os.utime(p, (age, age))
+                os.utime(os.path.join(home, name, "out", "post.md"))
+            cfg = {"keep_after_pack": True, "keep_projects": 1}
+            on = mock.patch.object(shotcomp, "enabled", return_value=True)
+            with on, mock.patch.object(shotstore, "cfg", return_value=cfg):
+                lean._keep_shots(os.path.join(home, "new"))
+            pairs = (("film", "blend"), ("plain", "frames"))
+            left = {n: os.path.exists(os.path.join(home, n, "work", "code", "C01", k)) for n, k in pairs}
+            self.assertEqual(left, {"film": True, "plain": False})
+            self.assertFalse(os.path.exists(os.path.join(home, "film", "work", "shots")))
+
+    def test_captions_never_land_on_a_chip(self):
+        seg, face = [{"sid": "C01", "start_f": 0, "n": 60}], [300, 1200, 780, 1500]
+        chip = {"text": "22 CARS", "box": [360, 300, 720, 392]}
+        rows = [{"f": f, "box": face, "labels": [chip], "solid": True} for f in range(0, 60, 5)]
+        # hai dải đều bận: thà che cằm còn hơn chữ chồng chữ
+        self.assertEqual(SubjectMap(seg, {"C01": rows}).band(0.0, 1.5), "bottom")
+        plain = [{**r, "solid": False} for r in rows]
+        self.assertEqual(SubjectMap(seg, {"C01": plain}).band(0.0, 1.5), "top")            # phim three.js: như cũ
+
+    def test_shake_is_measured_on_the_middle_block(self):
+        beat = np.array([1.0 if i % 5 else 9.0 for i in range(90)], np.float32)            # vạch kẻ đường lướt qua đáy khung
+        calm, seg = np.ones(90, np.float32), {"sid": "C01", "start_f": 0, "n": 90}
+        self.assertGreater(jitter.measure(beat, [seg], mid=calm)["osc_share"], 0.5)  # phim không có góc máy Blender: như cũ
+        film = [{**seg, "cams": True}]
+        self.assertEqual(jitter.measure(beat, film, mid=calm)["osc_share"], 0.0)
+        self.assertGreater(jitter.measure(beat, film, mid=beat)["osc_share"], 0.5)  # cả khung rung thì vẫn bắt được
 
 
 if __name__ == "__main__":

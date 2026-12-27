@@ -66,6 +66,7 @@ class Set:
     def build(self):
         used = sorted({self.live(f) for f in self.frames})
         self.span = {i: [f for f in self.frames if self.live(f) == i] for i in used}
+        R.CUTS = {fs[-1] for i, fs in self.span.items() if self.live(fs[-1] + 1) != i}
         a = self.spec.get("act") or {}
         keys = [(k[0], getattr(act, k[1]) if isinstance(k[1], str) else k[1], k[2]) for k in a.get("keys") or []]
         total = int(self.spec.get("total") or self.frames[-1] + self.start + 1)
@@ -85,6 +86,7 @@ class Set:
         sc = self.sc
         sc.cycles.transparent_max_bounces = 48
         sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, 0.45
+        sc.render.motion_blur_position = "START"                                   # nhoè về phía trước: khung đầu của góc mới không dính góc cũ
         sc.view_settings.exposure = float(self.spec.get("exposure", 0.0))
         R.bloom(sc)
         return sc
@@ -209,6 +211,8 @@ class Set:
             cd.dof.focus_distance, cd.dof.aperture_fstop = max(0.01, (w - p).length), max(0.7, float(spline(ts, stop, f)[0]))
             for path in ("lens", "dof.focus_distance", "dof.aperture_fstop"):
                 cd.keyframe_insert(path, frame=f)
+        if fr[-2] in R.CUTS:                                                       # máy bám vật mà vật nhảy ở chỗ cắt: đứng yên, đừng lao theo
+            ms[-1] = ms[-2]
         R.bake(cam, "", ms, fr, scale=False)
         self.shot = {**getattr(self, "shot", {}), i: cam}
         self.lamps = getattr(self, "lamps", {})

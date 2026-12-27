@@ -55,6 +55,7 @@ STAGES = {"moon": moon}
    **Người thật** (Einstein, phi hành gia, Otis, vận động viên, người giữ kỷ lục) không bao giờ có gương mặt: chỉ quay từ sau lưng, bàn tay, bóng người, mũ kín kính hoặc rất xa. Tai nạn có thật: không dựng xác xe, thương tích.
    Chi tiết ở cả **chuyển động** (chỉnh lại tay cầm, lau mồ hôi, nhìn quanh, vải lay theo), **bối cảnh** (ba lớp xa gần, người và xe thật sự làm việc của mình) và **góc máy** (ống kính, độ cao và lý do rõ ràng: theo mắt nhân vật, theo vật, soi chi tiết).
 6. **Chiều sâu:** tiền cảnh, giữa, hậu cảnh; ánh chính ấm, viền lạnh; nét nông vừa phải (`fstop` 2–5.6); máy ở 0,3–1,6 m là chính.
+   **Mặt phải đọc được trên điện thoại:** cảnh ngược sáng vẫn cần một nguồn ấm, mềm hắt lên mặt. Không lấy hông hay thân làm tâm khung, không cắt mất đầu trừ khi quay chân, tay hoặc vật.
 7. **Khung dọc 9:16:** chủ thể ở giữa, mặt nằm trong 15–62 % chiều cao; phụ đề nằm quanh 70–80 % nên đừng để điều quan trọng ở đó. Nhãn (`chip=[x, y]`, mặc định [0.5, 0.18]) không được đè mặt.
 8. **Khung đầu** đã có người hoặc vật đang chuyển động; **khung cuối** khớp khung đầu để phim lặp.
 9. **Cấm:** thân trên hay hông trần, tư thế gợi cảm, máu me, thương hiệu, người thật có thể nhận ra.
@@ -71,8 +72,11 @@ STAGES = {"moon": moon}
 2. `make.py words <key>` để lấy mốc từ thật. Viết danh sách góc máy trước, rồi mới dựng từng sân khấu.
 3. Làm từng sân khấu: viết, `stills` đúng các câu của sân khấu đó với `--n 1` rồi `--n 2`, **mở ảnh ra xem**, sửa. Khoảng 3 vòng một sân khấu; không chụp lại câu đã đạt.
 4. Tự hỏi với từng góc: nhìn nửa giây có hiểu câu đang đọc không? Người có thật sự cầm, đứng, đẩy không? Vật có đúng cỡ, hiện đại, chi tiết không? Góc này khác góc trước về cỡ cảnh không? Có gì đang sống ở phía sau không?
-5. Kiểm chuyển động: `draft` 2–3 câu có hành động khó nhất, lấy 8–12 khung liên tiếp ra xem (không trượt chân, không xuyên vật, không giật).
+5. Kiểm chuyển động ở 2–3 câu có hành động khó nhất: `stills <key> C05 --n 10 --scale 30` rồi xem các khung liền nhau (không trượt chân, không xuyên vật, không giật). Không `draft` cả phim: rất lâu.
 6. Đủ `CAMS` (câu nào cũng có góc), `COVERS`, `FOLEY`, `SOUNDS`. `ruff check` sạch hai file của mình. Xong thì `python scripts/films/render_queue.py add <key>`.
-- Chỉ sửa hai file của phim mình và lỗi nhỏ ở `text/<key>.json` (không đổi `vo`: giọng đã thu). Lỗi ở đồ nghề chung thì nhắn "main" một câu, tạm vá trong file của mình.
+- Mỗi file mã dưới 1200 dòng (có bài kiểm). Phim lớn thì tách sân khấu ra `engines/closeup/films/<key>_<tên>.py` rồi `import` từ `<key>.py`.
+- Chỉ sửa file của phim mình và lỗi nhỏ ở `text/<key>.json` (không đổi `vo`: giọng đã thu). Lỗi ở đồ nghề chung thì nhắn "main" một câu, tạm vá trong file của mình.
 - Không commit, không tải, không cài, không gọi mạng, không chạy `final`, không đụng phim khác, `HANDOFF_*.md`, `ideas/`, `out/`. Dừng tiến trình thì chỉ dừng tiến trình mình mở, theo số.
+- Vật liệu của `props`/`places` theo sân khấu: gọi `Q.tag(S.name)` (nơi chốn đã tự gọi); dáng của `moves` đã tính đế giày, đừng cộng `wardrobe.lift` lần nữa.
+- Kinh nghiệm từ phim trước: kính xe nghiêng dùng `Q.glass` thành gương, dùng kính trong riêng; numpy của Blender không có `trapezoid`; xoá keyframe cũ của một vật trước khi `S.move` lần nữa; Trái Đất lấy ở `places.orbit`, đừng dùng quả cầu trơn; không khí vẽ bằng dải mờ mảnh, đừng dùng hạt trắng (trông như tuyết).
 - Đổi đồ nghề giữa chừng là bình thường (người khác đang viết tiếp): lỗi lạ thì chạy lại một lần rồi mới sửa.
