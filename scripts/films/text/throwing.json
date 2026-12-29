@@ -1,0 +1,155 @@
+{
+  "key": "throwing",
+  "old_slug": "why-45-degrees-isnt-the-best-throwing-angle",
+  "length": "short",
+  "long_reason": "Phim kể một chuyện thật (chuyên gia khuyên ném cao hơn, bạn tập là nhà vật lý khuyên đừng), rồi giải từng phần: ném từ trên cao nên 45 còn 42, thân người đẩy ngang khoẻ hơn đẩy lên nên góc dốc làm bóng chậm đi, và kiểm chứng ở bóng đá, nhảy xa. Bỏ một phần là không biết ai đúng.",
+  "topic": "Why shot putters release below 45 degrees",
+  "titles": [
+    "Best Throwing Angle: Why It Isn't 45 Degrees",
+    "Does 45 Degrees Really Throw Farthest?",
+    "The Experts Told Him to Aim Higher"
+  ],
+  "description": "The best throwing angle isn't 45 degrees. Top shot putters release at around 38, because the ball starts high above the ground and your body pushes harder forward than up, so a steeper throw leaves your hand slower. Hear the true story of a thrower who was told to aim higher, and see why soccer throw-ins and long jumps go even lower.\n\nSources: Lenz & Rappl (2010), arXiv:1007.3689; Linthorne (2001), J. Sports Sci. 19:359; Linthorne & Everett (2006), arXiv:physics/0601149; Linthorne (2006), Physics World, A new angle on throwing.",
+  "pinned_comment": "What angle did your physics teacher tell you?",
+  "question_arc": {
+    "question": "What's the best angle to throw?",
+    "wrong_guess": "Forty-five degrees.",
+    "answer_shot": "C13",
+    "answer_keywords": ["extra speed wins"],
+    "takeaway": {"shot": "C15", "text": "For a heavy throw, aim a little lower and push hard.", "source": "S2"},
+    "micro": [
+      {"shot": "C02", "question": "What does the textbook say?"},
+      {"shot": "C03", "question": "What do the best throwers really do?"},
+      {"shot": "C04", "question": "What if he aimed higher?"},
+      {"shot": "C05", "question": "Should he listen?"},
+      {"shot": "C06", "question": "Who was right?"},
+      {"shot": "C07", "question": "Where does the ball start?"},
+      {"shot": "C08", "question": "What else is missing from the math?"},
+      {"shot": "C10", "question": "What is your body good at?"},
+      {"shot": "C12", "question": "What happens when you aim steeper?"},
+      {"shot": "C13", "question": "So what wins?"},
+      {"shot": "C14", "question": "Does it work in other sports?"},
+      {"shot": "C15", "question": "How should you throw?"}
+    ]
+  },
+  "thumbnails": [
+    {"text": "BEST ANGLE?", "shot": "C03", "why": "Phá con số ai cũng học ở trường."},
+    {"text": "AIM HIGHER?", "shot": "C04", "why": "Lời khuyên của chuyên gia mà lại sai: muốn biết ai đúng."},
+    {"text": "NOT A CANNON", "shot": "C09", "why": "Hình khẩu pháo trong vòng ném vừa lạ vừa buồn cười."}
+  ],
+  "sources": [
+    {"id": "S1", "title": "The optimal angle of release in shot put", "publisher": "arXiv:1007.3689 (Lenz & Rappl)", "year": 2010, "url": "https://arxiv.org/abs/1007.3689", "kind": "journal"},
+    {"id": "S2", "title": "Optimum release angle in the shot put", "publisher": "Journal of Sports Sciences 19:359 (Linthorne)", "year": 2001, "url": "https://sponet.de/sponet/Record/4005730?lng=en", "kind": "journal"},
+    {"id": "S3", "title": "Release angle for attaining maximum distance in the soccer throw-in", "publisher": "arXiv:physics/0601149 (Linthorne & Everett), Sports Biomechanics", "year": 2006, "url": "https://arxiv.org/abs/physics/0601149", "kind": "journal"},
+    {"id": "S4", "title": "A new angle on throwing", "publisher": "Physics World, June 2006 (Nicholas Linthorne, Brunel University)", "year": 2006, "url": "https://bura.brunel.ac.uk/bitstream/2438/4840/1/Fulltext.pdf", "kind": "journal"}
+  ],
+  "claims": [
+    {"id": "CL1", "text": "The simplest projectile model, used in most textbooks, gives 45 degrees as the angle of longest range.", "value": 45, "unit": "degrees", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL2", "text": "Measured release angles of top shot putters cluster around 37 to 38 degrees; the 1972 Olympic averages were 13.7 m/s, height 2.15 m and about 38 degrees.", "value": 38, "unit": "degrees", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL3", "text": "When athletes threw at higher release angles, the shot left the hand at a lower speed.", "source": "S2", "status": "established", "tier": "A"},
+    {"id": "CL5", "text": "In the shot put, the human body can produce more throwing force in the horizontal direction than in the vertical direction, so release speed falls as the angle rises.", "source": "S3", "status": "established", "tier": "A"},
+    {"id": "CL6", "text": "In a test with one male soccer player, the best release angle for a long throw-in was about 30 degrees.", "value": 30, "unit": "degrees", "source": "S3", "status": "established", "tier": "A"},
+    {"id": "CL7", "text": "Sports scientists told a shot-putter he would gain about 50 cm (20 inches) by raising his release angle from 32 to 41 degrees; his training partner, then a PhD student and later a researcher in the physics of sports, advised against it, and he kept 32 degrees.", "value": 50, "unit": "cm", "source": "S4", "status": "established", "tier": "B"},
+    {"id": "CL8", "text": "Because the shot is released about 2.15 m (7 feet) above the ground, the best angle for a fixed release speed drops from 45 to about 42 degrees.", "value": 42, "unit": "degrees", "source": "S1", "status": "established", "tier": "A"},
+    {"id": "CL9", "text": "Most athletes can lift more weight in a bench press than in a shoulder press, because the body pushes harder forward than up.", "source": "S4", "status": "established", "tier": "A"},
+    {"id": "CL10", "text": "Long jumpers take off at only about 20 to 25 degrees.", "value": 20, "unit": "degrees", "source": "S4", "status": "established", "tier": "A"}
+  ],
+  "shots": [
+    {
+      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "vo": "What's the best angle to throw?",
+      "claims": [], "anchor_word": "angle", "chip": null, "place": "throwing field",
+      "picture": "School stadium on a bright afternoon. Kayla, 18, strong shoulders, blue team T-shirt and shorts, chalk on neck and fingers, explodes out of the ring; the iron ball leaves her hand and climbs steeply into the sun. On 'best angle' we fly right behind the ball, up and over the grass. On 'to throw' it drops short of a small flag, thud, turf flies, and her face falls. Setup 1: right behind the ball. Setup 2: close on her face as she follows it down. Teammates stretch behind, a judge walks out with a tape."
+    },
+    {
+      "id": "C02", "beat": "setup", "story_beat": "setup",
+      "vo": "Your physics class said forty-five degrees.",
+      "claims": ["CL1"], "anchor_word": "forty-five", "chip": {"text": "45°", "word": "forty-five"}, "place": "classroom",
+      "picture": "Classroom, morning. The teacher swings a big wooden protractor on the chalkboard and draws a perfect curve; chalk dust in the sunlight. On 'physics class' the camera glides along the chalk curve over the rows of heads. On 'forty-five' he throws a balled-up paper exactly along the curve into the bin, half the class cheers. Kayla in the second row, same blue T-shirt, copies the arc into her notebook, underlines it twice and nods."
+    },
+    {
+      "id": "C03", "beat": "setup", "story_beat": "evidence",
+      "vo": "But top shot putters release at around thirty-eight.",
+      "claims": ["CL2"], "anchor_word": "thirty-eight", "chip": {"text": "38°", "word": "thirty-eight"}, "place": "throwing field",
+      "picture": "A big competition in the same kind of ring: three elite throwers one after another, the camera glides past them on the same line. Each time at the moment of release a thin line of light is drawn from hand to ball. On 'thirty-eight' the three lines lie on top of each other and are clearly flatter than the chalk line at forty-five, which hangs above them. Kayla in the stand tilts her head and measures it with her fingers."
+    },
+    {
+      "id": "C04", "beat": "escalate", "story_beat": "rehook",
+      "vo": "Sports scientists once told a thrower: aim higher, and you'll gain twenty inches.",
+      "claims": ["CL7"], "anchor_word": "higher", "chip": null, "place": "training camp",
+      "picture": "A training camp years ago, morning mist over an empty throwing ring. A big thrower in a grey sweatshirt, seen only from behind, chalk on his neck, the iron ball resting in one hand like an apple. Two scientists in windbreakers, faces hidden behind a boxy camera and a clipboard. On 'aim higher' a hand with a pen draws a steeper curve in the air. On 'twenty inches' another hand holds a tape measure open in front of him, and his thumb rubs the ball: he wants it."
+    },
+    {
+      "id": "C05", "beat": "escalate", "story_beat": "escalate",
+      "vo": "But his training partner, a future sports physicist, told him not to.",
+      "claims": ["CL7"], "anchor_word": "physicist", "chip": null, "place": "training camp",
+      "picture": "Evening, the same ring. The training partner, a lean man in a tracksuit, seen from behind and in silhouette against the low sun, sits on the bench with a notebook full of curves on his knees. On 'physicist' macro on the pencil: one curve is crossed out, an arm is sketched next to it. On 'not to' he lays his flat hand on the big man's shoulder and shakes his head; the thrower lowers the ball. Camera comes around the bench from the notebook to the two silhouettes."
+    },
+    {
+      "id": "C06", "beat": "escalate", "story_beat": "rehook",
+      "vo": "So who was right?",
+      "claims": [], "anchor_word": "right", "chip": null, "place": "throwing field",
+      "picture": "Back to Kayla, today. She sits on the edge of the ring, phone with the old story in her hand. On 'who' the open physics book lies on her left knee with the clean curve, and the scuffed iron ball rolls against her right shoe with a dull clack. On 'right' she looks from one to the other, stands up and picks up the ball."
+    },
+    {
+      "id": "C07", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "The ball leaves from about seven feet up, which trims it to forty-two.",
+      "claims": ["CL2", "CL8"], "anchor_word": "seven", "chip": {"text": "45° TO 42°", "word": "forty-two"}, "place": "throwing field",
+      "picture": "Kayla frozen at the end of a push, the ball just above her fingertips. On 'seven feet up' the camera climbs from her shoes up her body to the ball, high over her head, and looks down at the grass: the ball has farther to fall than it climbed. On 'trims it' two thin curves of light leave the ball, the steep one comes down short, the flatter one reaches a little farther. On 'forty-two' the steeper curve folds down onto the flatter one."
+    },
+    {
+      "id": "C08", "beat": "escalate", "story_beat": "rehook",
+      "vo": "But the rest is your body.",
+      "claims": ["CL5"], "anchor_word": "body", "chip": null, "place": "throwing field",
+      "picture": "She lowers the ball and looks at her own hand, opens and closes it, flexes the chalky fingers. On 'the rest' a gap is still open between the curve of light and the low path the top throwers used. On 'your body' the camera glides close along her arm and shoulder, T-shirt and skin turn to glass for a moment and the muscles around the shoulder twitch like something waking up."
+    },
+    {
+      "id": "C09", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "The math treats your arm like a cannon, just as strong at any angle.",
+      "claims": ["CL1"], "anchor_word": "cannon", "chip": null, "place": "classroom",
+      "picture": "The chalk drawing comes to life on the teacher's desk: a small brass cannon. On 'cannon' it fires a marble-sized ball, puff of smoke. On 'any angle' the barrel tilts up step by step, low, middle, steep, and each ball leaves with exactly the same speed; the middle one lands farthest on the desk and knocks over a pencil cup. The teacher behind it, chin on the desk, beams. Macro camera beside the barrel."
+    },
+    {
+      "id": "C10", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "But your body pushes harder forward than up.",
+      "claims": ["CL5"], "anchor_word": "forward", "chip": null, "place": "throwing field",
+      "picture": "Kayla in slow motion, seen from the side, T-shirt and skin turn to glass where the muscles work: legs, hips, chest, back of the arm. On 'forward' she pushes the ball flat ahead: all of them fire, a thick arrow grows in front of her hand. On 'than up' she tries straight up: only shoulder and arm light, the arrow is short, she wobbles and squints. Camera travels from her back foot up through the hip to the hand."
+    },
+    {
+      "id": "C11", "beat": "escalate", "story_beat": "evidence",
+      "vo": "That's why most athletes bench press more than they press overhead.",
+      "claims": ["CL9"], "anchor_word": "bench", "chip": null, "place": "weight room",
+      "picture": "School weight room, rain on the windows, a radio on the shelf. On 'bench press' Kayla lies on the bench in her T-shirt and pushes a bar with four plates away from her chest, steady, a teammate spotting her. On 'overhead' cut on the same movement: she stands and presses, two plates are already gone, the bar wobbles over her head, knees shake, she blows air out and drops it on the pads with a laugh. Setup 1: low along the bench. Setup 2: from below, bar against the ceiling lamp."
+    },
+    {
+      "id": "C12", "beat": "escalate", "story_beat": "mechanism",
+      "vo": "So the steeper you aim, the slower the ball leaves your hand.",
+      "claims": ["CL3", "CL5"], "anchor_word": "slower", "chip": null, "place": "throwing field",
+      "picture": "Macro on fingers and ball. On 'steeper' three throws in a row, each higher than the last. On 'slower' the ball's trail behind it gets shorter each time: long streak, middle, short; at the steepest one the ball almost seems to hang above her fingertips. Her braid swings less each time. Camera stays beside the hand and rises with the angle."
+    },
+    {
+      "id": "C13", "beat": "payoff", "story_beat": "answer",
+      "vo": "Aim a little lower, and the extra speed wins.",
+      "claims": ["CL2", "CL3"], "anchor_word": "lower", "chip": null, "place": "throwing field",
+      "picture": "Kayla back in the ring, breathes out, lowers her left arm that points the way by a hand's width. On 'a little lower' glide, turn, push: the ball snaps off her fingers with a long streak. On 'extra speed wins' we fly behind it over the grass; the ghost of her first steep throw climbs above and falls behind while this ball rushes on beneath it. Her shout behind us gets quieter."
+    },
+    {
+      "id": "C14", "beat": "twist", "story_beat": "evidence",
+      "vo": "Soccer throw-ins work best near thirty, and long jumps even lower.",
+      "claims": ["CL6", "CL10"], "anchor_word": "thirty", "chip": null, "place": "soccer field",
+      "picture": "The field next door, evening game. A player in a green shirt stands at the sideline, both feet on the ground, ball in both hands behind his head, back arched. On 'throw-ins' the camera swings around him to the front. On 'near thirty' the ball leaves low and flat over the defenders' heads, and we ride along with it. On 'long jumps' it flies out of the frame over a sandpit, and a girl in a tracksuit takes off from the board at the same moment, even flatter, legs reaching forward, sand spraying."
+    },
+    {
+      "id": "C15", "beat": "twist", "story_beat": "takeaway",
+      "vo": "Next time you throw something heavy, aim a little lower and push hard.",
+      "claims": ["CL2", "CL3"], "anchor_word": "push", "chip": null, "place": "throwing field",
+      "picture": "Kayla shows a small boy, her little brother, with a heavy medicine ball on the grass. On 'something heavy' he staggers under it. On 'a little lower' she taps his elbow down a bit. On 'push hard' he shoves with his whole body, the ball flies past her chalk mark, he falls on his seat and throws up both arms. Low camera in front of him, teammates cheering behind."
+    },
+    {
+      "id": "C16", "beat": "twist", "story_beat": "loop",
+      "vo": "Forty-five is perfect, if you forget the human.",
+      "claims": ["CL1", "CL5"], "anchor_word": "human", "chip": null, "place": "throwing field",
+      "picture": "On 'forty-five is perfect' the brass cannon stands in the throwing ring in the last sunlight, barrel at exactly forty-five degrees, neat and lifeless. On 'forget the human' Kayla steps in, gently pushes it aside with her hip, tucks the ball against her neck and grins. She starts to turn, and as the ball leaves her hand the frame matches the first shot, so the film loops."
+    }
+  ]
+}

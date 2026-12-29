@@ -1,0 +1,417 @@
+{
+  "key": "treadmill",
+  "old_slug": "why-running-on-a-treadmill-is-easier",
+  "length": "short",
+  "long_reason": "Đề tài có bốn lớp thật: (1) băng chạy đều không kéo chân, với cơ thể nó chỉ là con đường biết đi; (2) thứ bị thiếu là sức cản không khí, một ước tính khoảng 8% sức của người đua, và gió gấp đôi thì tốn gấp bốn; (3) nên người chạy nấp sau nhau, nhờ vậy có người chạy marathon dưới hai giờ; (4) mặt trái: thiếu gió thì mồ hôi mát kém, tim đập nhanh hơn, có số đo với quạt và không quạt, kèm cách chỉnh máy.",
+  "topic": "Why the same pace costs less on a treadmill",
+  "titles": [
+    "Why Is Running on a Treadmill Easier?",
+    "The Treadmill Belt Is Not Helping You",
+    "What Your Gym Run Is Missing"
+  ],
+  "description": "Why is running on a treadmill easier? It isn't the belt. Outside, you spend energy pushing air out of the way, and one classic study put that at about 8 percent for a racer (a later one said about half that). On a treadmill you stay in place, so that work disappears. The catch: no wind means less cooling. In a study of trained runners, a one percent tilt made the treadmill cost the same as a flat road. At an easy jog the difference is small.\n\nSources: Jones & Doust (1996), Journal of Sports Sciences 14:321; Pugh (1971), Journal of Physiology; University of Colorado Boulder (2022); Van Hooren et al. (2020), Sports Medicine 50:785; Wingo & Cureton (2006), Eur. J. Appl. Physiol.; Che Muhamed et al. (2016), Temperature 3:455.",
+  "pinned_comment": "Winter choice: treadmill or freezing road?",
+  "question_arc": {
+    "question": "Why is treadmill running easier?",
+    "wrong_guess": "The moving belt does part of the work.",
+    "answer_shot": "C10",
+    "answer_keywords": [
+      "extra work",
+      "disappears"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Isn't it the belt?"
+      },
+      {
+        "shot": "C03",
+        "question": "Then what is different?"
+      },
+      {
+        "shot": "C04",
+        "question": "What are you fighting out there?"
+      },
+      {
+        "shot": "C05",
+        "question": "How bad can plain air be?"
+      },
+      {
+        "shot": "C06",
+        "question": "How do runners beat it?"
+      },
+      {
+        "shot": "C07",
+        "question": "Does it matter in a real race?"
+      },
+      {
+        "shot": "C08",
+        "question": "So what about the gym?"
+      },
+      {
+        "shot": "C09",
+        "question": "Where does the work go?"
+      },
+      {
+        "shot": "C10",
+        "question": "Is it free?"
+      },
+      {
+        "shot": "C11",
+        "question": "How much does that cost your heart?"
+      },
+      {
+        "shot": "C12",
+        "question": "So what should you do?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "RUNNING EASIER?",
+      "shot": "C01",
+      "why": "Người chạy thở nhẹ trên máy trong khi ngoài cửa sổ có người vật lộn với gió."
+    },
+    {
+      "text": "NOT THE BELT",
+      "shot": "C02",
+      "why": "Bác bỏ điều phần đông người tập vẫn tin, hình là băng chạy dưới chân."
+    },
+    {
+      "text": "TILT",
+      "shot": "C13",
+      "why": "Độ dốc rất nhỏ để bù lại phần gió, con số có nguồn."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "A 1% treadmill grade most accurately reflects the energetic cost of outdoor running",
+      "publisher": "Journal of Sports Sciences 14:321 (A. M. Jones & J. H. Doust)",
+      "year": 1996,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/8887211/",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Is Motorized Treadmill Running Biomechanically Comparable to Overground Running?",
+      "publisher": "Sports Medicine 50:785 (B. Van Hooren et al.)",
+      "year": 2020,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7069922/",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "The effects of a systematic increase in relative humidity on responses during prolonged running in the heat",
+      "publisher": "Temperature 3:455 (A. M. Che Muhamed et al.)",
+      "year": 2016,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5079215/",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "The influence of wind resistance in running and walking and the mechanical efficiency of work against horizontal or vertical forces",
+      "publisher": "Journal of Physiology (L. G. Pugh)",
+      "year": 1971,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/5574828/",
+      "kind": "journal"
+    },
+    {
+      "id": "S5",
+      "title": "Drafting can save minutes off marathoners' times, make official sub-2 possible",
+      "publisher": "University of Colorado Boulder",
+      "year": 2022,
+      "url": "https://www.colorado.edu/today/2022/10/06/drafting-can-save-minutes-marathoners-times-make-official-sub-2-possible",
+      "kind": "org"
+    },
+    {
+      "id": "S6",
+      "title": "Body cooling attenuates the decrease in maximal oxygen uptake associated with cardiovascular drift during heat stress",
+      "publisher": "European Journal of Applied Physiology (J. E. Wingo & K. J. Cureton)",
+      "year": 2006,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16896737/",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Running on a treadmill set to a 1 percent grade costs the same energy as running outdoors on the flat at 2.92 to 5.0 meters per second.",
+      "value": 1,
+      "unit": "%",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Indoors at the same speed, the lack of air resistance lowers the energy cost compared with running outside.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "On a belt that moves at a constant speed, treadmill running is mechanically similar to running over ground; air drag is the difference.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A runner moving outdoors gets substantial cooling from the airflow; without that airflow the cooling is lost.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Griffith Pugh's study concluded that runners at race speed spend about 8 percent of their energy pushing against air; a later study with three runners put it at about half that.",
+      "value": 8,
+      "unit": "%",
+      "source": "S5",
+      "status": "estimate",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "In running against wind, the extra oxygen intake increased as the square of the wind velocity, so twice the wind means four times the extra cost.",
+      "value": 4,
+      "unit": "times",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Running 1 meter behind another runner virtually eliminated air resistance and cut oxygen use by 6.5 percent at middle-distance speed.",
+      "value": 1,
+      "unit": "meter",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "In the staged 1:59 challenge of 2019, rotating pacers helped a runner cover the marathon distance in under two hours.",
+      "value": 2019,
+      "unit": "year",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Ten men cycling in 35°C heat: heart rate rose 16 percent between minutes 15 and 45 without cooling, but only 4 percent with fan airflow.",
+      "value": 16,
+      "unit": "%",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why is treadmill running easier?",
+      "claims": [],
+      "anchor_word": "treadmill",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "A gym on the second floor with a wall of windows over a windy avenue in winter light. Sam, late twenties, T-shirt and shorts, runs smoothly on a treadmill, breathing through his nose, almost bored. On 'treadmill' the camera glides past his shoes on the belt; on 'easier' it looks past him out of the window, where Priya, his running partner in a windbreaker, fights along the pavement at the same step rhythm, jacket pressed flat to her chest, teeth clenched. Setup 1: belt-level slide. Setup 2: Sam in front, Priya beyond the glass, steps in sync."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Most people blame the belt, but it doesn't pull your legs.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "belt",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "On 'blame the belt' the woman on the next machine points at Sam's moving belt with a knowing look. Cut to the camera lying on the belt and travelling back with it under his shoe. On 'doesn't pull your legs' in close-up his foot lands, the calf and thigh tighten and he pushes the leg back and off the belt himself, exactly like a road step; the belt only slides away beneath. Setup 1: ride on the belt under the shoe. Setup 2: side macro of the calf working through the push."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "mechanism",
+      "vo": "To your body, a steady belt is just a road that moves.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "road",
+      "chip": null,
+      "place": "city_road",
+      "picture": "Match cut on the landing foot: the rubber belt becomes asphalt. On 'steady belt' the camera locks onto Sam's hip and the world changes around him: gym mirrors, then shop fronts, then the gym again, all streaming backward at the same speed, while his landing, bend and push stay exactly the same. On 'a road that moves' we lie on the belt as it carries tiny painted lane marks, a leaf and a toy car backward under his shoes. He looks down, puzzled, and hops once: he lands on the same spot. Setup 1: match cut on the foot. Setup 2: locked to his hip, worlds sliding past. Setup 3: riding the belt."
+    },
+    {
+      "id": "C04",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "What's missing is invisible: by one estimate, it eats eight percent of a racer's energy.",
+      "claims": [
+        "CL2",
+        "CL6"
+      ],
+      "anchor_word": "invisible",
+      "chip": {
+        "text": "8% OF ENERGY",
+        "word": "eight"
+      },
+      "place": "gym_window",
+      "picture": "Sam looks from his calm hair in the mirror to Priya outside, whose ponytail whips sideways. On 'missing' he holds his palm out in front of him on the treadmill: nothing. On 'invisible' he puts the same palm on the cold window; on the other side a gust slaps leaves and a paper cup flat against the glass. On 'eight percent' his thigh muscles show through the skin as twelve glowing strands in Priya's leg outside, and one of them is pulling at nothing we can see. Setup 1: push-in on the hand feeling nothing. Setup 2: from outside, his palm on the glass with leaves hitting it. Setup 3: close on the straining strand."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Outside, you shove air aside with every stride.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "shove",
+      "chip": null,
+      "place": "city_road",
+      "picture": "Sam steps out and joins Priya on the avenue. The air becomes visible as fine drifting mist and dust lit by the low sun. On 'shove' his chest and thighs press into it and push a soft bow wave to both sides, like a swimmer wading through water. On 'every stride' swirls curl off his shoulders and knees and spin behind him; a pedestrian's scarf flutters as he passes. Setup 1: frontal glide backward, mist parting on his chest. Setup 2: from above, the lane of swirls he leaves behind."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "And it climbs fast: double the wind costs four times as much.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "double",
+      "chip": {
+        "text": "4× THE COST",
+        "word": "four"
+      },
+      "place": "wind_tunnel",
+      "picture": "A sports lab with a treadmill inside a wind tunnel, the big fan behind a grid, an oxygen mask and hose on a runner whose face the mask hides, a researcher at a dial. On 'climbs fast' the fan speeds up and his T-shirt presses flat. On 'double the wind' the dial goes from one to two. On 'four times' balls of packed mist hit his chest: one ball per step before, now four together, and he bends into it like someone pushing a stuck car. Sam, watching behind the glass, leans forward without noticing. Setup 1: from behind the fan blades toward the runner. Setup 2: side view, one ball against four."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "So runners hide: one meter behind someone, the wind is almost gone.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "hide",
+      "chip": {
+        "text": "1 METER BEHIND",
+        "word": "one"
+      },
+      "place": "city_road",
+      "picture": "Back on the windy avenue. Priya grins, pulls Sam's sleeve and slips in right behind his back, one long step away. On 'hide' the drifting mist splits on Sam's chest, flows around both of them and closes behind her. On 'almost gone' in the pocket behind him a floating feather hangs nearly still; her ponytail drops, her shoulders loosen, and she sticks out her tongue at his back while he is the one squinting into the gusts. A cyclist behind a bus does the same. Setup 1: from above, one bow wave around two runners. Setup 2: inside the quiet pocket with the feather and her face."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That's how pacers helped one man run a marathon under two hours.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "pacers",
+      "chip": null,
+      "place": "marathon_road",
+      "picture": "A tree-lined city avenue before sunrise, closed for cars, crowds waving behind the fence. A group of pacers in identical dark kit runs in an arrow shape around one runner in white in the middle; all are seen only from behind, as shapes against the low light, no faces, no logos. On 'pacers' tired ones peel off to the side and fresh ones slide in without a gap. On 'one man' mist streams around the arrow and leaves a calm pocket where he runs. On 'under two hours' the crowd's hands go up as the white figure alone runs on into the light. Setup 1: high glide over the arrow. Setup 2: low behind the feet, all in one rhythm."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "In the gym you don't have to hide, because the air stands still.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "still",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "Cut from roaring wind to a quiet gym. Sam is back on the machine at the same speed. On 'gym' we pass a yoga class and a man reading on a bike. On 'stands still' the same fine mist hangs calmly in the window light all around him; his body stays in one place, so nothing piles up in front of his chest, only small puffs from his swinging arms and legs. His T-shirt hangs loose. Setup: slow glide from the open window side around to his front, dust motes floating without moving."
+    },
+    {
+      "id": "C10",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So all that extra work just disappears.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "disappears",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "The key picture. Road Sam and gym Sam side by side in the same stride. On 'extra work' the thick cushion of mist glows in front of the road runner and his thigh muscles burn bright to push it. On 'disappears' the cushion in front of the gym runner dissolves into still dust and his muscles dim a little while the legs keep the exact same rhythm. Sam touches the empty air in front of his chest and smiles: that's what it was. Setup 1: side by side profile. Setup 2: push through the vanishing cushion to his face."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But with no wind, your sweat can't cool you as well.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "sweat",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "Ten minutes later. On 'no wind' a big drop of sweat falls from Sam's chin and splashes on the console. Macro on his forehead: sweat beads sit and grow, warm haze hanging around his skin. On 'can't cool you' cut to Priya outside, where the moving air dries the same beads off her forehead in thin wisps. He looks for the fan and turns it toward himself with relief. Setup 1: macro skim across the wet forehead. Setup 2: the same skim across Priya's forehead in the wind."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "In one hot lab, cyclists' hearts sped up sixteen percent, or four with a fan.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "sixteen",
+      "chip": {
+        "text": "16% VS 4%",
+        "word": "sixteen"
+      },
+      "place": "wind_tunnel",
+      "picture": "A heat lab, orange light, air shimmering over a row of exercise bikes. Two cyclists in T-shirts pedal side by side at the same easy rhythm. On 'hearts sped up' we see through their shirts only as a soft glow: two hearts beating in step, then the left one starts to race ahead, beat after beat, its rider scarlet and dripping onto the floor mat. On 'four with a fan' a big fan turns toward the right one: sweat dries off his arms in thin wisps and his heart stays nearly at the old beat. A scientist looks from one to the other over her clipboard. Setup 1: slide along the two bikes. Setup 2: the two hearts close together, one faster."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So turn on a fan, and tilt fast runs one percent.",
+      "claims": [
+        "CL1",
+        "CL10"
+      ],
+      "anchor_word": "tilt",
+      "chip": {
+        "text": "1% TILT",
+        "word": "one"
+      },
+      "place": "gym_window",
+      "picture": "On 'turn on a fan' he swings the gym fan toward his own face, eyes closing with relief. On 'tilt' Sam's finger taps the incline key once; under the machine a small motor turns and the front of the deck rises by about half an inch, seen beside the rubber foot and a dropped coin on the floor. On 'fast runs' he speeds up, and his breathing now has the same rhythm as Priya's outside the window, both faces equally busy. Setup 1: macro under the deck as it lifts. Setup 2: through the glass, the two runners in sync again."
+    },
+    {
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "Same legs, same pace, no wind.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "wind",
+      "chip": null,
+      "place": "gym_window",
+      "picture": "On 'same legs' the belt-level view of the first shot, Sam's shoes. On 'same pace' Priya, red cheeks and wild hair, has come in and steps onto the next machine; their shoes fall into the same rhythm. On 'no wind' her ponytail finally hangs straight; she looks at it, then at the leaves racing past the window, and both laugh. The camera settles on the opening frame, now with someone new fighting the wind outside. Setup: belt-level slide rising to the two of them against the window."
+    }
+  ],
+  "takeaway": {
+    "shot": "C13",
+    "text": "For fast treadmill runs, use a fan and a one percent tilt.",
+    "source": "S1"
+  }
+}

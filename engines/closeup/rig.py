@@ -3,6 +3,7 @@
 Mỗi clip = một cảnh nhỏ: nền tối, một nguồn sáng ấm từ bên, viền lạnh mỏng, một vật chính, máy trôi chậm, nét nông.
 Tất định: mọi chuyển động là hàm của khung hình (keyframe / driver), nhiễu dùng seed cố định."""
 import math
+import os
 import random
 
 import bmesh
@@ -35,7 +36,9 @@ def reset(frames, size=(1080, 1920), samples=64, live=False):
     sc.render.engine = "CYCLES"
     cy = sc.cycles
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA"):
+    if os.environ.get("CLOSEUP_DEVICE") == "CPU":                                  # xem thử khi card đang bận dựng bản thật
+        sc.render.threads_mode, sc.render.threads = "FIXED", int(os.environ.get("CLOSEUP_THREADS", 6))
+    for kind in () if os.environ.get("CLOSEUP_DEVICE") == "CPU" else ("OPTIX", "CUDA"):
         try:
             prefs.compute_device_type = kind
             prefs.get_devices()
@@ -266,6 +269,9 @@ def curves(owner):
     return ad.action.fcurves
 
 
+CUTS = set()   # khung cuối trước mỗi chỗ cắt cảnh: vật giữ nguyên chỗ, nếu không hiệu ứng nhoè quét qua cú nhảy sang góc sau
+
+
 def bake(owner, path, mats, frames, *, scale=True):
     """Ghi thẳng cả dãy ma trận thành khoá vị trí, hướng (và cỡ) — nhanh hơn keyframe_insert hàng trăm lần."""
     rows, last = [], None
@@ -283,7 +289,7 @@ def bake(owner, path, mats, frames, *, scale=True):
             co = np.empty(2 * len(frames), np.float32)
             co[0::2], co[1::2] = frames, rows[:, at + i]
             fc.keyframe_points.foreach_set("co", co)
-            fc.keyframe_points.foreach_set("interpolation", [1] * len(frames))    # 1 = LINEAR
+            fc.keyframe_points.foreach_set("interpolation", [0 if f in CUTS else 1 for f in frames])    # 1 = LINEAR, 0 = CONSTANT
             fc.update()
 
 

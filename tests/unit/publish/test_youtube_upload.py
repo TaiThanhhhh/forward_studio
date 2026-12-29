@@ -239,6 +239,26 @@ class TestRound17YoutubeUpload(unittest.TestCase):
                     )
             self.assertIn("YOUTUBE_UPLOAD_SETUP.md", str(ctx.exception))
 
+    def test_parse_week_supports_per_row_times_and_fallback(self):
+        md = (
+            "| Thời điểm | Video |\n"
+            "|---|---|\n"
+            "| T3 29/12 07:00 | Film A · `film-a-3d` |\n"
+            "| T3 29/12 20:00 | Film B · `film-b-3d` |\n"
+            "| T4 30/12 | Film C · `film-c-3d` |\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            p = os.path.join(tmp, "WEEK_test.md")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(md)
+            rows = ytupload.parse_week(p, at="19:30", tz=ytupload.parse_tz("+07:00"))
+        self.assertEqual([s for s, _ in rows], ["film-a-3d", "film-b-3d", "film-c-3d"])
+        self.assertEqual([(dt.month, dt.day, dt.hour, dt.minute) for _, dt in rows], [
+            (12, 29, 7, 0),
+            (12, 29, 20, 0),
+            (12, 30, 19, 30),
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -549,13 +549,13 @@ def parse_when(s, tz):
     raise StudioError(f"Không hiểu giờ '{s}' — dùng 'YYYY-MM-DD HH:MM' hoặc 'DD/MM HH:MM'.")
 
 
-WEEK_ROW = re.compile(r"^\|\s*[^|]*?(\d{1,2})/(\d{1,2})\s*\|[^|]*?`([a-z0-9][a-z0-9-]*)`")
+WEEK_ROW = re.compile(r"^\|\s*[^|]*?(\d{1,2})/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*\|[^|]*?`([a-z0-9][a-z0-9-]*)`")
 
 
-def parse_week(path, at="07:00", tz=None):
-    """Lịch tuần (projects/WEEK_*.md: dòng bảng '| Thứ Hai 01/12 | **…**<br>`slug` | …') → [(slug, datetime đăng)]."""
+def parse_week(path, at="20:00", tz=None):
+    """Lịch tuần ('| Thứ Hai 01/12 [07:00] | **…**<br>`slug` | …') → [(slug, datetime đăng)]."""
     tz = tz or parse_tz("+07:00")
-    hh, mm = (int(x) for x in str(at).split(":"))
+    fb_hh, fb_mm = (int(x) for x in str(at).split(":"))
     now = datetime.now(tz)
     out = []
     with open(path, encoding="utf-8") as fh:
@@ -563,10 +563,12 @@ def parse_week(path, at="07:00", tz=None):
             m = WEEK_ROW.match(line.strip())
             if not m:
                 continue
+            hh = int(m.group(3)) if m.group(3) is not None else fb_hh
+            mm = int(m.group(4)) if m.group(4) is not None else fb_mm
             d = datetime(now.year, int(m.group(2)), int(m.group(1)), hh, mm, tzinfo=tz)
             if d < now - timedelta(days=60):
                 d = d.replace(year=now.year + 1)
-            out.append((m.group(3), d))
+            out.append((m.group(5), d))
     return out
 
 

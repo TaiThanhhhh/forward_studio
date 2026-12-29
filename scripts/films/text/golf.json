@@ -1,0 +1,577 @@
+{
+  "key": "golf",
+  "old_slug": "why-golf-balls-have-dimples",
+  "length": "long",
+  "long_reason": "Đề tài có bốn lớp thật: (1) lực nâng, một nửa nhờ xoáy, một nửa nhờ vết lõm; (2) lớp khí mỏng sát mặt bóng: bóng trơn thì trượt thành từng lớp rồi rời ra sớm, vệt xoáy áp thấp kéo bóng lại; (3) vết lõm sâu chừng một phần trăm inch làm lớp khí đó nhào lộn nên bám lâu hơn, lực cản còn một nửa; (4) trường hợp cực đoan trên Mặt Trăng không có khí thì vết lõm vô dụng, rồi vây nhỏ trên cánh máy bay và đường chỉ bóng chày dùng mẹo tương tự.",
+  "topic": "How dents help a golf ball fly farther",
+  "titles": [
+    "Why Do Golf Balls Have Dimples?",
+    "A Smooth Golf Ball Flies Only Half as Far",
+    "Why Did Golfers Dent Their New Golf Balls?"
+  ],
+  "description": "Why do golf balls have dimples? A smooth ball would fly only about half as far. Golfers noticed that old, beat-up balls went farther than new ones. The dents make a thin layer of air tumble, so it clings to the ball longer, the wake behind it shrinks and the drag drops by about half. They help lift the ball, too. On the Moon, with no air, they do nothing at all. Planes use a similar idea with tiny fins on their wings, and so do baseballs with their stitches.\n\nSources: Veilleux & Simonds (2005), Scientific American; Shelton (2007), Penn State; NASA Ames (2016); NASA Glenn, Drag of a Sphere and Drag on a Baseball; Astronomy Magazine (2021); Phys.org (2012).",
+  "pinned_comment": "What's the oldest, most beat-up ball you still play with?",
+  "question_arc": {
+    "question": "Why do golf balls have dimples?",
+    "wrong_guess": "Dimples are there for grip or looks, and smooth would be faster.",
+    "answer_shot": "C14",
+    "answer_keywords": [
+      "wake shrinks",
+      "drops by half"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Can a few dents matter that much?"
+      },
+      {
+        "shot": "C03",
+        "question": "Who found out?"
+      },
+      {
+        "shot": "C04",
+        "question": "What do the dents do?"
+      },
+      {
+        "shot": "C05",
+        "question": "What keeps it up there?"
+      },
+      {
+        "shot": "C06",
+        "question": "Is that the whole story?"
+      },
+      {
+        "shot": "C07",
+        "question": "What is that skin doing?"
+      },
+      {
+        "shot": "C08",
+        "question": "What goes wrong?"
+      },
+      {
+        "shot": "C09",
+        "question": "Why is a wake bad?"
+      },
+      {
+        "shot": "C10",
+        "question": "How do you shrink it?"
+      },
+      {
+        "shot": "C11",
+        "question": "How can something so shallow help?"
+      },
+      {
+        "shot": "C12",
+        "question": "Does the depth matter?"
+      },
+      {
+        "shot": "C13",
+        "question": "And if you get it right?"
+      },
+      {
+        "shot": "C14",
+        "question": "What if there were no air at all?"
+      },
+      {
+        "shot": "C15",
+        "question": "Did the dimples help him?"
+      },
+      {
+        "shot": "C16",
+        "question": "So who else uses the trick down here?"
+      },
+      {
+        "shot": "C17",
+        "question": "Where can you feel it yourself?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "GOLF DIMPLES?",
+      "shot": "C12",
+      "why": "Quả bóng khổng lồ đầy vết lõm trong luồng khói, vật ai cũng biết nhưng chưa thấy gần vậy."
+    },
+    {
+      "text": "ROUGH WINS",
+      "shot": "C14",
+      "why": "Hai quả bóng cùng luồng gió, vệt xoáy của quả lõm nhỏ hẳn: thấy ngay kết quả ngược đời."
+    },
+    {
+      "text": "AS FAR",
+      "shot": "C02",
+      "why": "Bóng trơn rơi tõm xuống hồ giữa đường, con số một nửa có nguồn."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "How do dimples in golf balls affect their flight?",
+      "publisher": "Scientific American (T. Veilleux & V. Simonds)",
+      "year": 2005,
+      "url": "https://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Probing question: How do dimples make golf balls travel farther?",
+      "publisher": "Penn State University (M. Shelton)",
+      "year": 2007,
+      "url": "https://www.psu.edu/news/research/story/probing-question-how-do-dimples-make-golf-balls-travel-farther",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "Drag on a Baseball",
+      "publisher": "NASA Glenn Research Center",
+      "year": 2021,
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-on-a-baseball",
+      "kind": "gov"
+    },
+    {
+      "id": "S5",
+      "title": "NASA Turns the Super Bowl into Lesson in Aerodynamics",
+      "publisher": "NASA Ames Research Center",
+      "year": 2016,
+      "url": "https://www.nasa.gov/feature/ames/nasa-turns-the-super-bowl-into-lesson-in-aerodynamics",
+      "kind": "gov"
+    },
+    {
+      "id": "S6",
+      "title": "Drag of a Sphere",
+      "publisher": "NASA Glenn Research Center",
+      "year": 2025,
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-of-a-sphere",
+      "kind": "gov"
+    },
+    {
+      "id": "S7",
+      "title": "Alan Shepard smacked golf balls on the Moon, and now we know where they landed",
+      "publisher": "Astronomy Magazine",
+      "year": 2021,
+      "url": "https://www.astronomy.com/observing/alan-shepard-smacked-golf-balls-on-the-moon-and-now-we-know-where-they-landed/",
+      "kind": "org"
+    },
+    {
+      "id": "S8",
+      "title": "Scientists discover second purpose for vortex generators",
+      "publisher": "Phys.org",
+      "year": 2012,
+      "url": "https://phys.org/news/2012-09-scientists-purpose-vortex.amp",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "A smooth golf ball hit by a professional would travel only about half as far as one with dimples.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Early golfers noticed that old, beat-up balls flew farther than new smooth ones.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Dimples create a thin turbulent layer of air that clings to the ball longer and leaves a smaller wake.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "A dimpled ball has about half (50 percent of) the drag of a smooth ball.",
+      "value": 50,
+      "unit": "%",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "After noticing it, golfers began to pit new balls on purpose to improve their games.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Dimples also help with lift: about half of a golf ball's lift comes from its spin and the other half from the dimples.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "A golf ball's dimples are about 0.010 inch deep on average.",
+      "value": 0.01,
+      "unit": "inch",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "A dimple depth change of 0.001 inch can produce a radical change in the ball's trajectory.",
+      "value": 0.001,
+      "unit": "inch",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "When the air separates from the back of a ball it leaves a low-pressure wake that pulls back on the ball.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL11",
+      "text": "A baseball's stitches make the surface rough and disturb the boundary layer, and its drag coefficient (about 0.3) is lower than that of a smooth ball (about 0.5).",
+      "value": 0.3,
+      "unit": "Cd",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL12",
+      "text": "NASA Ames: a smooth golf ball travels less than half the distance of a dimpled one, because dimples keep the boundary layer attached longer.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL13",
+      "text": "Backspin makes the air pressure under the ball higher than the pressure on top, which lifts it.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL14",
+      "text": "On a smooth ball at golf speeds the thin layer of air on the surface stays laminar and orderly; a rough surface makes it turbulent.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL15",
+      "text": "Dimples make the boundary layer turbulent, which keeps it attached to the ball longer.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL16",
+      "text": "In 1971, during Apollo 14, an astronaut hit golf balls on the Moon with one arm and an improvised club.",
+      "value": 1971,
+      "unit": "year",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL17",
+      "text": "The Moon is airless, so there is no air flow for dimples to act on.",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL18",
+      "text": "Vortex generators, which look like small fins on a plane, create minor turbulence that delays the air from separating, similar to the dimples on a golf ball.",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why do golf balls have dimples?",
+      "claims": [],
+      "anchor_word": "dimples",
+      "chip": null,
+      "place": "golf_course",
+      "picture": "Early morning golf course with a pond between tee and green, mist on the water, a mower working far away. Maya, late twenties, polo shirt, holds up two balls against the low sun: one with dimples, one perfectly smooth and shiny. On 'golf balls' the camera flies in between her fingers; on 'dimples' it skims low over the dimpled ball like a small plane over a field of craters, sunlight raking each rim. Setup 1: push-in to her curious face between the two balls. Setup 2: macro flight across the dimples."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Without them, your ball would fly only about half as far.",
+      "claims": [
+        "CL1",
+        "CL12"
+      ],
+      "anchor_word": "half",
+      "chip": {
+        "text": "HALF AS FAR",
+        "word": "half"
+      },
+      "place": "golf_course",
+      "picture": "She picks the smooth ball with a grin and swings; the club face flattens the ball for an instant and it shoots off. On 'without them' we ride behind the shiny ball over the pond. On 'half as far' it loses speed early, sags and drops into the water halfway across; rings spread and a duck paddles off, offended. Her grandfather Walt, seventies, flat cap, leans on his bag and hides a smile. Setup 1: chase camera behind the ball. Setup 2: water-level lens as it splashes with Maya small on the tee behind."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "Golfers found out by accident: their old, beat-up balls flew farther.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "beat-up",
+      "chip": null,
+      "place": "old_scottish_links",
+      "picture": "A windy Scottish links in the 1800s, long grass, grey sea, stone clubhouse, men in tweed and caps, a caddie boy with loose clubs under his arm. On 'golfers' one player tees up a new smooth brown ball and it dips early. On 'old, beat-up' his friend drops a scarred, nicked one from his pocket and swings his wooden club. On 'farther' it sails over the first ball and over the dune; both men stare with open mouths, and the boy runs after it. Setup 1: glide through the grass to the scarred ball. Setup 2: rising with the ball past the smooth one."
+    },
+    {
+      "id": "C04",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "So they started denting the new ones on purpose.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "denting",
+      "chip": null,
+      "place": "old_scottish_links",
+      "picture": "Inside a small club maker's workshop by the links, shavings on the floor, rain on the window, a stove. On 'denting' a craftsman with rolled sleeves holds a smooth new ball in a wooden cup and taps it with a sharp little hammer, turning it a bit after each tap; neat nicks walk around it. On 'on purpose' the player from before leans in, picks the next ball and eagerly holds it out. Setup 1: macro on hammer tip biting the ball. Setup 2: slide along a row of dented balls to the two faces at the bench."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Part of it is lift: backspin makes the air push harder from below.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "backspin",
+      "chip": null,
+      "place": "golf_course",
+      "picture": "Back on the tee, Walt hits a dimpled ball and Maya follows it with her whole body. On 'lift' slow motion beside the ball in flight, turning with backspin (top moving back toward the golfer). On 'backspin' thin streams of morning mist pass faster over the top and slower below, and bend downward behind it. On 'from below' the slow air under the ball packs together and presses up; the ball rides up as if on a cushion, above the pond. Setup 1: side view tracking with the spinning ball. Setup 2: from below, the ball climbing against the sky, Walt and Maya tiny behind."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Spin gives half of that lift, and the dimples give the rest.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "rest",
+      "chip": null,
+      "place": "golf_course",
+      "picture": "Still in flight, close beside the ball. On 'spin' a smooth ball with the same backspin flies next to the dimpled one and starts to sag below it. On 'dimples' the camera sinks into a dimple as it turns past: the mist dips in, curls over the rim and is thrown down behind the ball, and the dimpled ball climbs away above the smooth one. Down on the tee Maya shades her eyes and points at the gap between them; Walt just nods. Setup 1: two balls side by side against the morning sky. Setup 2: macro flight through one dimple. Setup 3: from the tee, over Maya's pointing arm."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "The other trick hides in a thin skin of air around the ball.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "skin",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "Match cut from the flying ball to the same ball on a thin rod in a university wind tunnel, glass side wall, fans humming, a student at a control desk. Maya, now with a visitor badge, presses her nose to the glass. On 'hides' the room lights go down. On 'thin skin of air' a sheet of green light and white smoke switch on, and the camera pushes in until the ball's edge is a white hill on the horizon: right on top of it lies a glowing layer of smoke no thicker than a coat of paint. Setup 1: glide along the glass past Maya's face. Setup 2: dive from the whole ball down to that layer."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "On a smooth ball, that skin slides along in neat layers.",
+      "claims": [
+        "CL14"
+      ],
+      "anchor_word": "layers",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "The student swaps in the smooth ball. At skin height the smoke has separate thin sheets, stacked like sliding sheets of paper: the lowest almost stands still on the surface, each one above it goes a little faster. On 'neat layers' tiny dust specks show it: they pass over each other and never change lanes. The camera lies between two sheets and slides along with them over the curve of the white hill, and the lowest sheet grows slower and slower. Setup 1: between the sheets, moving with the flow. Setup 2: side profile of the big smooth ball with clean smoke lines."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "But it breaks away early, and leaves a big wake.",
+      "claims": [
+        "CL3",
+        "CL9"
+      ],
+      "anchor_word": "wake",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "On 'breaks away early' we ride the lowest sheet of smoke: near the widest part of the ball it runs out of push, stalls, and the whole stack lifts off the skin and shoots into empty space. On 'big wake' the camera swings behind the ball into the churning pocket it leaves, almost as wide as the ball itself, full of slow, lazy swirls. Maya pulls back from the glass a little, as if it could reach her. Setup 1: on the smoke sheet until it leaves the surface. Setup 2: turning around inside the wake to look at the back of the ball."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "That wake is low pressure, so it drags the ball back.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "drags",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "On 'low pressure' light paper confetti let into the tunnel behind the ball is sucked forward into the pocket and sticks to the back of the ball. On 'drags' the ball leans backward on its flexible rod, pulled toward the pocket, and a spring scale on the rod stretches. Maya, outside the glass, puts it together and touches her own smooth ball in her pocket. Setup 1: from inside the wake looking at the back of the ball. Setup 2: side view of rod bending and spring stretching."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Now add dimples, each about a hundredth of an inch deep.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "hundredth",
+      "chip": {
+        "text": "0.01 INCH DEEP",
+        "word": "hundredth"
+      },
+      "place": "wind_tunnel",
+      "picture": "A workbench at the side of the wind tunnel hall: trays of white balls, a lamp, a technician in gloves, the big fan slowing down behind. On 'dimples' a ball cut exactly in half turns under a bench light, showing the shallow scoops along its edge. On 'a hundredth of an inch deep' the fine needle of a measuring gauge dips into one dimple, and three sheets of office paper laid beside it are about as thick as the dip is deep. Maya squints and laughs at how small it is. Setup 1: macro along the cut edge. Setup 2: needle tip in the dimple with her eye behind."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "They make that skin of air tumble, so it holds on longer.",
+      "claims": [
+        "CL3",
+        "CL15"
+      ],
+      "anchor_word": "tumble",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "The dimpled ball is back in the green light, its dimples now as big as swimming pools. On 'tumble' the neat sheets of smoke reach the first rim, trip, and roll into tiny curls; fast specks from above are carried down to the skin and push the slow ones along. On 'holds on longer' this lively thin layer passes the widest part of the ball, where the smooth one let go, and keeps hugging the surface well around the back. Setup 1: low flight from rim to rim inside the tumbling layer. Setup 2: side profile, the letting-go point now far toward the rear."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "Change the depth by a thousandth, and the ball can fly completely differently.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "thousandth",
+      "chip": null,
+      "place": "wind_tunnel",
+      "picture": "On 'a thousandth' the technician's polishing wheel takes a breath of white dust off a ball, almost nothing. On 'fly completely differently' the hall's rolling door is open to a test range outside: a robot club hits two balls that look the same, one after another; their paths start together and then peel apart, one high, one low. Maya's head follows first one, then the other, confused. Setup 1: macro on dust leaving the ball. Setup 2: from behind the robot, two white traces splitting against the evening sky."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "Get it right, the wake shrinks, and the drag drops by half.",
+      "claims": [
+        "CL3",
+        "CL4"
+      ],
+      "anchor_word": "shrinks",
+      "chip": {
+        "text": "HALF THE DRAG",
+        "word": "drag"
+      },
+      "place": "wind_tunnel",
+      "picture": "The key picture: two balls side by side in the same wind, smooth above, dimpled below. On 'wake shrinks' the wide smoky pocket stays behind the smooth ball, while behind the dimpled one it closes down to a narrow tail. On 'drops by half' the spring on the dimpled ball's rod relaxes to half the stretch of the other. Maya steps back from the glass, both hands on her head: now she gets it. Setup 1: head-on side view of both wakes. Setup 2: push along the narrow tail to the back of the dimpled ball, then to her face through the glass."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "In nineteen seventy-one, an astronaut golfed on the Moon.",
+      "claims": [
+        "CL16"
+      ],
+      "anchor_word": "Moon",
+      "chip": {
+        "text": "1971",
+        "word": "nineteen"
+      },
+      "place": "moon",
+      "picture": "Black sky, blinding low sun, grey dust, a gold-foil lander far behind. An astronaut in a full white suit, gold visor closed so no face can be seen, holds a long tool handle with a golf club head on the end in one stiff glove. A white ball drops from the other glove and sinks slowly to the dust. On 'golfed' he swings one-handed like a man shoveling snow; dust flies up in a perfect fan without any cloud and falls straight back. The ball leaves the frame, very white against black. Setup 1: dust-level behind the ball. Setup 2: wide, small figure under a huge black sky."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "No air up there, so dimples did nothing.",
+      "claims": [
+        "CL17"
+      ],
+      "anchor_word": "nothing",
+      "chip": null,
+      "place": "moon",
+      "picture": "We fly beside the ball over grey craters. On 'no air' there is no mist, no smoke line, nothing touches it; the camera goes down to its skin and the same dimples are just quiet little bowls with hard black shadows. On 'did nothing' a smooth ball flies right next to it, turn for turn, at exactly the same height, and both land together with two small fans of dust. Silence. Back on Earth Maya breathes on the ball in her hand and grins at the little cloud. Setup 1: side by side with both balls. Setup 2: macro across the dimple shadows. Setup 3: her breath on the ball."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Planes use a similar idea: look for tiny fins on the wings.",
+      "claims": [
+        "CL18"
+      ],
+      "anchor_word": "fins",
+      "chip": null,
+      "place": "airport_window",
+      "picture": "A window seat, late afternoon. Maya, on her way home with the golf ball in her hand, holds it up against the oval window next to the real wing. On 'planes' focus shifts from the dimpled ball to the long smooth wing. On 'tiny fins' she leans in and finds them: a neat row of finger-long metal fins standing on top of the wing; the camera goes out through the glass and flies at their height, cloud wisps twist into little corkscrews behind each one and stay pressed to the wing. A child on the next seat climbs up to look, too. Setup 1: focus pull from ball to wing. Setup 2: fly along the row of fins."
+    },
+    {
+      "id": "C18",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Baseballs do it with their stitches.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "stitches",
+      "chip": null,
+      "place": "ball_park",
+      "picture": "Evening ball park, floodlights, families on the bleachers, popcorn. A pitcher throws; on 'baseballs' the camera flies beside the spinning ball toward the plate. On 'stitches' time slows and the raised red thread rolls past; the thin air layer trips over it and starts to tumble, just as it did over the dimples. Smack, into the catcher's glove with a puff of dust. Setup 1: tracking beside the ball. Setup 2: macro at seam height as the air trips over the red stitches."
+    },
+    {
+      "id": "C19",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So next time you hold one, feel the seam.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "seam",
+      "chip": null,
+      "place": "ball_park",
+      "picture": "A foul ball rolls to the front row and stops at Maya's shoe. She picks it up; on 'feel the seam' she closes her eyes and drags her thumb slowly over the raised stitches, bump by bump, and smiles. She hands it to the kid beside her, who does the same with huge eyes. Setup 1: macro on the thumb crossing the red thread. Setup 2: glide up from the ball to both faces, floodlights soft behind."
+    },
+    {
+      "id": "C20",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "Smooth looks fast, but those tiny dents carry a golf ball twice as far.",
+      "claims": [
+        "CL1",
+        "CL12"
+      ],
+      "anchor_word": "dents",
+      "chip": null,
+      "place": "golf_course",
+      "picture": "The first morning tee again, mist on the pond. On 'smooth looks fast' Maya puts the shiny ball back in her pocket, and on 'tiny dents' she tees up the dimpled one, the same low light on the craters as in the first shot. She swings; on 'twice as far' we chase the ball across the pond, past the spot where the first one sank, and it bounces onto the green. Walt lifts his cap. She looks at the next ball in her palm, which is the opening frame. Setup 1: macro as the club leaves. Setup 2: chase camera over the pond to the green."
+    }
+  ],
+  "takeaway": {
+    "shot": "C19",
+    "text": "Feel a baseball's seam: rough spots help it cut through the air.",
+    "source": "S4"
+  }
+}

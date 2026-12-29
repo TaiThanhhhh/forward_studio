@@ -188,7 +188,11 @@ def normalize(sb, model_override=None):
         tr.setdefault("out", None)
         tr["speed"] = _num(tr.get("speed"), 1.0)
         s.setdefault("transition_in", "cut")
-        s["sfx"] = [x if isinstance(x, str) else x.get("name", "") for x in _list(s.get("sfx"))]
+        s["sfx"] = [
+            x if isinstance(x, str)
+            else (x if isinstance(x, dict) and x.get("at") is not None else x.get("name", ""))
+            for x in _list(s.get("sfx"))
+        ]
         s["punch_in"] = [float(x) for x in _list(s.get("punch_in"))]
         s.setdefault("override", {})
         s["avoid_drop"] = _list(s.get("avoid_drop"))

@@ -1,0 +1,436 @@
+{
+  "key": "cramp",
+  "old_slug": "why-do-muscles-cramp",
+  "length": "short",
+  "long_reason": "Phải công bằng với lời giải quen thuộc (muối thật sự giúp thợ mỏ những năm 1920), rồi mới lật bằng 210 vận động viên, thí nghiệm chặn dây thần kinh (3 giây so với 56 giây), vòng tín hiệu co và thả ở tuỷ sống, và phép thử nước dưa chua. Dưới 45 giây sẽ nói quá mức chắc chắn của khoa học.",
+  "topic": "What really makes a muscle cramp",
+  "titles": [
+    "Why Do Muscles Cramp? It May Not Be Sweat",
+    "Your Cramp May Not Be Thirsty",
+    "210 Ironman Racers and the Cramp Myth"
+  ],
+  "description": "Why do muscles cramp? Most people blame sweat and salt, and in the 1920s salty drinks really did help miners. But in a study of 210 Ironman racers, the ones who cramped weren't more dehydrated or lower on salt; they were racing faster. When scientists blocked the nerve from the spine, lab cramps lasted about three seconds instead of 56. There may be more than one kind of cramp. If yours are frequent or happen at rest, talk to a doctor.\n\nSources: Schwellnus et al. (2011), Br J Sports Med 45:650; Maughan & Shirreffs (2019), Sports Med 49:S115; Minetto et al. (2011), J Physiol 589:5759; Nelson & Churilla (2016), Muscle & Nerve 54:177; Miller et al. (2010), Med Sci Sports Exerc 42:953.",
+  "pinned_comment": "Where do your cramps hit first: calf, foot, or hamstring?",
+  "question_arc": {
+    "question": "Why do muscles cramp?",
+    "wrong_guess": "You sweated out too much salt.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "locks",
+      "relax"
+    ],
+    "takeaway": {
+      "shot": "C15",
+      "text": "Stretch the cramped muscle slowly and gently.",
+      "source": "S2"
+    },
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Is it sweat and salt?"
+      },
+      {
+        "shot": "C04",
+        "question": "Does the salt story hold for racers?"
+      },
+      {
+        "shot": "C05",
+        "question": "Were they actually lower on salt?"
+      },
+      {
+        "shot": "C06",
+        "question": "What was different about the ones who cramped?"
+      },
+      {
+        "shot": "C08",
+        "question": "What happens if you cut the nerve's line to the spine?"
+      },
+      {
+        "shot": "C09",
+        "question": "What is the spine doing?"
+      },
+      {
+        "shot": "C10",
+        "question": "Who decides between go and stop?"
+      },
+      {
+        "shot": "C11",
+        "question": "What goes wrong when the muscle is tired?"
+      },
+      {
+        "shot": "C12",
+        "question": "So why won't the muscle relax?"
+      },
+      {
+        "shot": "C13",
+        "question": "What can calm it down?"
+      },
+      {
+        "shot": "C14",
+        "question": "Did pickle juice change blood salt?"
+      },
+      {
+        "shot": "C15",
+        "question": "What can you do in the middle of one?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "NOT THE SALT?",
+      "shot": "C05",
+      "why": "Two racers, same salt, only one with a cramp."
+    },
+    {
+      "text": "STUCK ON GO",
+      "shot": "C12",
+      "why": "A calf pulled into a ball, glowing with nerve signals through the tights."
+    },
+    {
+      "text": "PICKLE JUICE?",
+      "shot": "C13",
+      "why": "A sour face, a tiny cup of green juice and a toe that uncurls."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Increased running speed and previous cramps rather than dehydration or serum sodium changes predict exercise-associated muscle cramping",
+      "publisher": "British Journal of Sports Medicine 45:650 (Schwellnus et al.)",
+      "year": 2011,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21148567/",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "A narrative review of exercise-associated muscle cramps",
+      "publisher": "Muscle & Nerve 54:177 (Nelson & Churilla)",
+      "year": 2016,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27159592/",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Reflex inhibition of electrically induced muscle cramps in hypohydrated humans",
+      "publisher": "Medicine & Science in Sports & Exercise 42(5):953 (Miller et al.)",
+      "year": 2010,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19997012/",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "Muscle Cramping During Exercise: Causes, Solutions, and Questions Remaining",
+      "publisher": "Sports Medicine 49(Suppl 2):115 (Maughan & Shirreffs)",
+      "year": 2019,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6901412/",
+      "kind": "journal"
+    },
+    {
+      "id": "S5",
+      "title": "Mechanisms of cramp contractions: peripheral or central generation?",
+      "publisher": "Journal of Physiology 589(23):5759 (Minetto et al.)",
+      "year": 2011,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21969448/",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "In 210 Ironman triathletes, those who cramped showed no significant difference in weight loss or blood salts from those who did not.",
+      "value": 210,
+      "unit": "racers",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Evidence points to neuromuscular fatigue: too much 'contract' drive and too little 'relax' signal to the nerve cells of the muscle.",
+      "source": [
+        "S2",
+        "S4"
+      ],
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "The most successful treatment for an acute exercise cramp is stretching.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "In the same 210 triathletes, cramping went with faster race times and a history of cramps.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "In one lab study with electrically triggered foot cramps, cramps ended about 49 seconds sooner after a small drink of pickle juice than after water, while blood salts hardly changed, so the authors suspect a nerve reflex.",
+      "value": 49,
+      "unit": "seconds",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Studies of miners, ship's stokers and steel workers in the 1920s and 1930s found that salty drinks or salt tablets greatly reduced cramps.",
+      "value": 1920,
+      "unit": "decade",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Electrically triggered foot cramps lasted 55.6 seconds on average with the nerve intact and 2.6 seconds when the nerve was blocked, in eight healthy people.",
+      "value": 56,
+      "unit": "seconds",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Muscle spindles excite the motor nerve cells in the spine while tendon organs inhibit them; fatigue is thought to raise the first and lower the second.",
+      "source": [
+        "S4",
+        "S2"
+      ],
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "Stretching a cramped muscle may ease it by bringing back the calming signal from the tendon organs.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why do muscles cramp?",
+      "claims": [],
+      "anchor_word": "cramp",
+      "chip": null,
+      "place": "race_street",
+      "picture": "Last mile of a city half marathon, evening sun between buildings, crowd three deep behind barriers, cowbells, runners streaming past. Marcus, thirty-five, orange running shirt, long black tights, is running well and smiling at the finish arch ahead. On 'cramp' his right calf jumps into a hard knot, his foot points down by itself, he hops, grabs the leg with both hands, face twisted. Setup 1: low tracking on his calves in step, the right one suddenly balling up through the tights. Setup 2: tight on his face and gritted teeth, runners parting around him."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Most people blame sweat and salt.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "salt",
+      "chip": null,
+      "place": "race_street",
+      "picture": "At a drinks table by the barrier. On 'sweat' macro of a drop rolling off his eyebrow, white dried salt lines on his cap. On 'salt' three helpful hands reach in at once: a volunteer with a paper cup, a woman in the crowd with a banana, a man shaking salt into a bottle. Marcus drinks it all, tries one step: the calf grabs again and he groans. Setup 1: macro sweat drop with the sun in it. Setup 2: his view of all the hands offering things."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "In the nineteen twenties, salty drinks really did cut cramps in miners.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "miners",
+      "chip": {
+        "text": "1920s MINES",
+        "word": "nineteen"
+      },
+      "place": "coal_mine",
+      "picture": "The salt shaker in the man's hand becomes a miner's tin cup. A hot, low coal tunnel in the 1920s: lamps on caps, dust hanging in the beams, timber props, a coal cart squeaking past. A row of men in soaked long-sleeved shirts, seen from behind and in silhouette only, faces never shown. One doubles over holding his thigh. On 'salty drinks' a black-dusted hand tips a pinch of salt into a tin cup of water and passes it down the line, cup to cup. On 'cut cramps' the man straightens up and picks up his shovel. Setup 1: glide along the hands and the cup. Setup 2: macro of salt grains falling through lamplight into water."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But scientists followed two hundred ten Ironman racers.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "racers",
+      "chip": {
+        "text": "210 RACERS",
+        "word": "two"
+      },
+      "place": "triathlon_beach",
+      "picture": "Dawn on a beach: a mass of athletes in full-length wetsuits and plain swim caps runs into the surf together, water exploding. Before the start line, researchers at a folding table weigh athletes one by one and take a small tube of blood from an arm; rows of labelled tubes stand in a rack (no readable text). On 'two hundred ten' the camera rises over the running crowd. Setup 1: glide past the scale and tubes. Setup 2: lift over the splashing line of racers, bikes racked in long rows behind."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "The ones who cramped weren't more dehydrated, or lower on salt.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "dehydrated",
+      "chip": null,
+      "place": "triathlon_beach",
+      "picture": "After the race, same table, evening light, foil blankets everywhere. Two finishers side by side: one sits holding a cramped thigh, the other stretches out relaxed. On 'dehydrated' each steps on the scale and the platforms settle to the same level. On 'salt' two blood tubes are held next to each other against the sun, the same tiny white crystals drifting in both. Setup 1: symmetric front view of the two athletes. Setup 2: macro of the tubes, the researcher's puzzled eyes behind the glass."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "They were just racing faster.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "faster",
+      "chip": null,
+      "place": "triathlon_beach",
+      "picture": "Flash back to the run along the beach road: on 'faster' the same cramped athlete, legs driving hard, passes the relaxed one and then three more, jaw set, breath hard, thighs shaking at each landing. Spectators whip past. Setup: one hard side tracking move at road level that leaves the slower runners behind."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So another team tested the nerve.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "nerve",
+      "chip": null,
+      "place": "cramp_lab",
+      "picture": "A quiet university lab, evening, rain on the window, a student packing up behind the glass door. Marcus, now a volunteer in T-shirt and shorts, lies on a padded table, one bare foot held in a soft frame, a small pad with a wire at the inner ankle. A gloved hand turns a dial. On 'the nerve' the arch of his foot bunches and the big toe curls down hard; a see-through view shows the pale nerve running from the ankle up the back of the leg, flashing. Setup 1: macro on the curling toe. Setup 2: glide up the glowing nerve to his clenched fist on the table edge. Researchers only as hands and backs."
+    },
+    {
+      "id": "C08",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "With it blocked from the spine, lab cramps lasted about three seconds, not fifty-six.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "blocked",
+      "chip": {
+        "text": "3 S VS 56 S",
+        "word": "three"
+      },
+      "place": "cramp_lab",
+      "picture": "On 'blocked' a clear drop spreads around the nerve behind the knee and a gate of cold blue light closes across it: flashes from the foot run into it and stop, nothing comes back from above. The toe curls again. On 'three seconds' a stopwatch hand has barely moved when the toe drops open by itself; on 'fifty-six' a ghost copy of the first cramp beside it is still curled while the hand sweeps almost the whole way round. Marcus lifts his head and stares at his own foot. Setup 1: inside the leg at the gate. Setup 2: two feet side by side with the stopwatch between them."
+    },
+    {
+      "id": "C09",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "In your spine, nerve cells tell the muscle when to squeeze.",
+      "claims": [
+        "CL2",
+        "CL8"
+      ],
+      "anchor_word": "spine",
+      "chip": null,
+      "place": "inside_calf",
+      "picture": "On 'in your spine' we dive through the black tights into the calf and ride a pale branching nerve up the leg to the lower back, into the bony canal, where a big star-shaped nerve cell sits glowing among many others. On 'tell the muscle' it fires once: a pulse races all the way back down and splits into a hundred twigs. On 'squeeze' a whole bundle of fibres shortens together, thin threads sliding into each other like fingers interlocking. Setup 1: the ride up. Setup 2: riding the pulse down to the fibres."
+    },
+    {
+      "id": "C10",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "Sensors in the muscle say go, and sensors in the tendon say stop.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "tendon",
+      "chip": null,
+      "place": "inside_calf",
+      "picture": "Two places in one leg. On 'in the muscle' a tiny spring-shaped sensor coiled round a fibre is pulled long and sends red sparks upward: go. On 'in the tendon' farther down, where the red fibres turn into the white cord above the heel, fine nerve twigs woven between the strands are squeezed and send blue sparks: stop. In the spine both land on the same star-shaped cell, red, blue, red, blue, and it hums along calmly while Marcus's foot rolls through a normal step. Setup 1: macro on the coil. Setup 2: macro on the white cord. Setup 3: the cell with both colours arriving."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "When the muscle tires, go gets louder, and stop gets weaker.",
+      "claims": [
+        "CL8",
+        "CL2"
+      ],
+      "anchor_word": "louder",
+      "chip": null,
+      "place": "inside_calf",
+      "picture": "Late in the race: on 'tires' the fibres look dull, tremble and no longer slide smoothly. On 'louder' the coiled sensors fire wildly, red sparks pouring upward like a crowd shouting. On 'weaker' the blue ones from the tendon thin out, one here, one there, then hardly any. The star-shaped cell turns from calm white to hot red and starts to shake. Setup 1: slide along the trembling fibres. Setup 2: circle the cell as the red closes in."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So the muscle locks, and can't hear the word relax.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "locks",
+      "chip": null,
+      "place": "race_street",
+      "picture": "On 'locks' the whole calf seen through the tights pulls into one hard ball, heel dragged up, toes pointing down; Marcus pushes it with his thumbs and it does not give. On 'relax' a weak blue pulse comes down the nerve and dies before it reaches the muscle, drowned by red ones. Setup 1: close on calf and thumbs, see-through. Setup 2: up to his face: he talks to his own leg, please, while a runner dressed as a banana jogs past."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Sour pickle juice ended lab cramps faster than water.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "pickle",
+      "chip": null,
+      "place": "cramp_lab",
+      "picture": "Back in the lab another day. On 'sour pickle juice' a gloved hand gives Marcus a tiny cup of cloudy green juice, a big jar with a pickle beside it; he swallows, his whole face folds up from the sour. On 'faster than water' his curled toe lets go while the volunteer on the next table, who drank clear water, still sits with a tight toe and looks over, jealous. Setup 1: his sour face, eyes watering, then surprise as he looks down. Setup 2: both feet in one frame, one open, one still curled."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Blood salt barely changed, so it probably calmed the nerve.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "nerve",
+      "chip": null,
+      "place": "cramp_lab",
+      "picture": "On 'blood salt' travel inside a vein: the white crystals between the red cells are as many as before. On 'calmed the nerve' cut to his throat from the side: sour green juice touches the back of the throat, a blue signal fires from there to the spine, lands on the shouting nerve cell and it goes quiet; the red pulses stop. Setup 1: inside the vein. Setup 2: side view of head and neck, the blue signal running down."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "A slow stretch tugs the tendon, which may turn stop back on.",
+      "claims": [
+        "CL3",
+        "CL9"
+      ],
+      "anchor_word": "stretch",
+      "chip": null,
+      "place": "race_street",
+      "picture": "Marcus sits on the curb, leg straight. A woman runner who has stopped for him kneels and holds the front of his shoe; on 'slow stretch' she eases his toes back toward his shin, slowly, no bouncing. On 'stop back on' the sensors in the white cord above his heel light up blue again, the red fades and the hard ball under the tights melts into a smooth calf. He breathes out and drops his head back. Setup 1: low side view, foot and shin. Setup 2: push into the tendon, then out to his relieved face."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "It may not be thirsty, it's stuck on go.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "stuck",
+      "chip": null,
+      "place": "race_street",
+      "picture": "On 'thirsty' he looks at the full cup still in his hand and pours it over his own head, laughing. On 'stuck on go' he stands up, tests the leg and starts to jog beside the woman toward the finish arch, crowd banging the barriers; one last red spark flickers in the calf through the tights and goes out. The camera drops to calf height and falls into step with him: the first frame again."
+    }
+  ]
+}

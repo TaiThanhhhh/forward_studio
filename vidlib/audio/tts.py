@@ -243,6 +243,12 @@ def voice_cfg():
     return load_json(os.path.join(CONFIG_DIR, "voice.json"))
 
 
+def provider(cfg=None):
+    """Nguồn giọng: biến TTS_PROVIDER nếu có, không thì `provider` trong config/voice.json (D-053)."""
+    return str(env("TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or (voice_cfg() if cfg is None else cfg).get("provider")
+               or "elevenlabs").strip().lower()
+
+
 def strip_tags(text):
     """Bỏ audio tag — chữ hiển thị, .srt, đếm từ đều dùng bản này."""
     return re.sub(r"\s{2,}", " ", TAG_RE.sub("", text or "")).strip()
@@ -311,7 +317,7 @@ def _post(path, body, key, tries=3, backoff=4.0, base=None, who="ElevenLabs"):
         req = urllib.request.Request((base or API) + path, data=json.dumps(body).encode(),
                                      headers={**({"xi-api-key": key} if key else {}), "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=1800 if base else 300) as r:   # máy mình đọc ~9 giây cho 1 giây tiếng
                 return json.load(r)
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:400]
@@ -460,9 +466,9 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
         if voice.get("settings"):
             cfg["voice_settings"] = {**cfg["voice_settings"], **voice["settings"]}
     text, words = build_text(lines, cfg)
-    provider_pref = (env("TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or "elevenlabs").strip().lower()
-    if str((voice or {}).get("id", "")).startswith("edge:"):
-        provider_pref = "edge"                     # giọng chỉ có trên Edge (vòng 23)
+    provider_pref = provider(cfg)
+    if str((voice or {}).get("id", "")).startswith("edge:") and provider_pref != "voicestudio":
+        provider_pref = "edge"                     # giọng chỉ có trên Edge; VoiceStudio thì dùng giọng kênh
     key = cache_key(text, cfg)
     if provider_pref == "edge":                    # đổi giọng/tông Edge → đọc lại (khoá cache gồm cả tông theo vai)
         kk = {"k": key, "edge": edge_spec(cfg, voice), "tone": cfg.get("edge_tone"), "pause": cfg.get("edge_pause")}

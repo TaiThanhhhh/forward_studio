@@ -1,0 +1,389 @@
+{
+  "key": "bike",
+  "old_slug": "how-do-bikes-stay-up",
+  "length": "short",
+  "long_reason": "Phải loại lời giải sai (bánh xe quay) bằng hai thí nghiệm thật: chiếc xe có bánh quay ngược vẫn tự đứng, còn khoá tay lái thì đổ; rồi mới tới cơ chế đánh lái vào phía ngã và hệ quả ít ai biết là muốn rẽ trái phải bẻ phải trước. Dưới 45 giây sẽ mất phần chứng minh.",
+  "topic": "How a moving bike keeps itself up",
+  "titles": [
+    "How Do Bikes Stay Up Without a Rider?",
+    "A Bike Doesn't Need You to Stay Up",
+    "Lock the Handlebars and a Bike Just Falls"
+  ],
+  "description": "How do bikes stay up? Push an empty one fast enough and it can steady itself. It isn't just the spinning wheels: engineers canceled that effect and their bike still stayed up. Lock the handlebars, though, and it falls like a parked one. The answer is in the steering, and it explains why every left turn starts with a tiny move to the right.\n\nSources: Meijaard et al. (2007), Proc. R. Soc. A 463:1955; Kooijman et al. (2011), Science 332:339; Cornell Chronicle (2011 and 2014).",
+  "pinned_comment": "Who was running behind you the first time a bike stayed up on its own?",
+  "question_arc": {
+    "question": "How do bikes stay up?",
+    "wrong_guess": "The spinning wheels hold it up.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "under the weight"
+    ],
+    "takeaway": {
+      "shot": "C15",
+      "text": "If you wobble, speed up a little and steer toward the fall.",
+      "source": "S3"
+    },
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Does it even need a rider?"
+      },
+      {
+        "shot": "C03",
+        "question": "What if it slows down?"
+      },
+      {
+        "shot": "C05",
+        "question": "Is it the spinning wheels?"
+      },
+      {
+        "shot": "C06",
+        "question": "What if you cancel the spin?"
+      },
+      {
+        "shot": "C08",
+        "question": "What can make a rolling bike fall?"
+      },
+      {
+        "shot": "C09",
+        "question": "So what is the steering doing?"
+      },
+      {
+        "shot": "C11",
+        "question": "Who turns the wheel if nobody is on it?"
+      },
+      {
+        "shot": "C12",
+        "question": "How does a turned wheel save the bike?"
+      },
+      {
+        "shot": "C14",
+        "question": "What does this do to your turns?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "EMPTY BIKE",
+      "shot": "C02",
+      "why": "A blue bike rolling upright with nobody on it and a kid chasing it."
+    },
+    {
+      "text": "HANDLEBARS LOCKED",
+      "shot": "C08",
+      "why": "A rolling bike tipping over like a parked one."
+    },
+    {
+      "text": "LEFT STARTS RIGHT",
+      "shot": "C14",
+      "why": "Front wheel turned right while the bike leans left: true and hard to believe."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Linearized dynamics equations for the balance and steer of a bicycle",
+      "publisher": "Proc. R. Soc. A 463:1955 (Meijaard, Papadopoulos, Ruina, Schwab)",
+      "year": 2007,
+      "url": "https://repository.tudelft.nl/record/uuid:6fc18003-1029-4b55-8437-8a2d04756028",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Researchers explain why bicycles balance themselves",
+      "publisher": "Cornell Chronicle, Cornell University",
+      "year": 2011,
+      "url": "https://news.cornell.edu/index.php/node/270218",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "A bicycle can be self-stable without gyroscopic or caster effects (with supporting online material)",
+      "publisher": "Science 332:339 (Kooijman, Meijaard, Papadopoulos, Ruina, Schwab)",
+      "year": 2011,
+      "url": "https://doi.org/10.1126/science.1201959",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "The 'bricycle' dilemma: to steer or balance?",
+      "publisher": "Cornell Chronicle, Cornell University",
+      "year": 2014,
+      "url": "https://news.cornell.edu/index.php/node/282989",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "The benchmark bicycle model steadies itself between about 4.3 and 6.0 metres per second; 12 miles per hour is inside that range. Slower, it tips over.",
+      "value": 12,
+      "unit": "mph",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Engineers built a bicycle that cancels the gyroscopic effect of spinning wheels and the trail effect; it was still stable on its own.",
+      "source": [
+        "S2",
+        "S3"
+      ],
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "A self-stable bicycle turns its handlebars in the direction of a fall, like a human rider does.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "A bicycle and rider in forward motion balance by steering toward a fall, which brings the wheels back under the rider, much like balancing an inverted broomstick on an open hand.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A bicycle with its steering locked falls over when moving forward exactly as it does when not rolling.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "On the Cornell and Delft test bike the front assembly's mass is lower and forward of the steering axis, so in a fall the front tends to fall faster, which turns it in the direction of the fall.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "A cyclist starts a left turn by briefly steering to the right (countersteering), which makes the bike lean left.",
+      "source": [
+        "S4",
+        "S3"
+      ],
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "How do bikes stay up?",
+      "claims": [],
+      "anchor_word": "bikes",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Sunny park, a wide paved path that slopes down very gently, picnics, a kite, a couple jogging. Ruby, seven, yellow helmet, knee pads, sits on a small red bike, training wheels just taken off and lying on the grass. Her grandpa lets go of the saddle; two metres later the bike tips, her foot slaps down, she stops and glares at the front wheel. On 'stay up' three teenagers ride past chatting, no hands. Setup 1: wheel-height tracking beside her. Setup 2: her face under the helmet, following the teenagers with her eyes."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Push an empty one, and it can steady itself.",
+      "claims": [
+        "CL1",
+        "CL3"
+      ],
+      "anchor_word": "empty",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Grandpa takes his own full-size blue bike, runs beside it holding the saddle and handlebar and on 'push' shoves it down the empty path. On 'empty one' nobody is on it, pedals still, wheels humming. It wobbles right, the handlebar twitches right, it comes upright and rolls on past a bench where a man lowers his newspaper. Ruby runs after it, mouth open. Setup 1: tracking beside the empty saddle at 12 mph with trees streaming past. Setup 2: low front view, the bike rolling toward the lens, Ruby small behind."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
+      "vo": "But roll too slow, and it tips over.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "slow",
+      "chip": null,
+      "place": "park_path",
+      "picture": "The path levels out. On 'too slow' the spokes become countable, the handlebar swings in bigger and bigger lazy turns. On 'tips' the bike leans, the front wheel folds, and it drops into the grass on its side, back wheel still ticking round. A dog trots over to sniff it. Ruby skids to a stop and puts both hands on her helmet. Setup 1: close on the slowing spokes. Setup 2: ground-level view, the bike falling toward the lens, landing just short."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In computer models, twelve miles an hour is enough.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "twelve",
+      "chip": {
+        "text": "12 MPH",
+        "word": "twelve"
+      },
+      "place": "engineering_hall",
+      "picture": "A university sports hall used by engineers: rubber floor, laptops on a trolley, students in hoodies, a big window. On 'computer models' a thin glowing wire bicycle rolls across the floor beside the real one, a copy made of lines. A slow copy next to it falls; on 'twelve' the faster one wobbles and stands straight. Ruby and grandpa watch from the bench as visitors. Setup 1: tracking with the glowing bike at axle height. Setup 2: over a student's shoulder, both copies crossing the hall."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Most people credit the spinning wheels.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "spinning",
+      "chip": null,
+      "place": "grandpas_garage",
+      "picture": "Grandpa's garage, door open to the street, neighbours washing a car outside, tools on the wall. He holds a loose wheel by its axle, one hand on each side; Ruby whips the tire with her palm. On 'spinning wheels' the spokes become a silver disc and he hands it over: she tries to tilt it, it pushes back strangely against her hands, her eyes go wide and she nods hard: that must be it. Setup 1: close on the tire blurring past the lens. Setup 2: Ruby's face through the spinning spokes, grandpa behind her raising one doubtful eyebrow."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "So engineers added wheels that spin backward, to cancel that effect.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "backward",
+      "chip": null,
+      "place": "engineering_hall",
+      "picture": "The strange test bike comes out of its case: a low scooter-like metal frame with no seat, two small wheels, and riding on top of each a second equal wheel. A pair of hands spins one with a fingertip. On 'spin backward' the lower wheel turns one way and the upper one the other, rubbing edge to edge. On 'cancel' two curved arrows of the same size meet and vanish; Ruby, chin on the bench, tilts her head to follow. Setup 1: macro on the two wheels turning opposite ways. Setup 2: slow glide along the bare frame to Ruby's puzzled eyes. The researchers are real people: show only hands, sleeves and backs, never a face."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Their bike still stayed up.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "still",
+      "chip": null,
+      "place": "engineering_hall",
+      "picture": "A push from two hands and it rolls away across the rubber floor on its own. On 'still' a palm taps its side: it leans, its front end swings, it straightens and rolls on, small and stubborn, toward the big window. Students walk along behind it holding their breath, then raise their arms. Ruby jumps off the bench. Setup: low tracking from behind the bike the whole way, catching the tap and the recovery in one move."
+    },
+    {
+      "id": "C08",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Lock the handlebars, though, and it falls like a parked bike.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "Lock",
+      "chip": null,
+      "place": "engineering_hall",
+      "picture": "In the hall a student ties the handlebar of an old bike dead straight with two orange straps to the frame. On 'it falls' he pushes it off over thick gym mats: it rolls fast, leans, the front wheel cannot turn, and it goes over sideways stiff as a plank. On 'parked bike' in the same frame a second bike standing still with no stand is let go and falls beside it at the same rate, both hit the mats together. Setup 1: macro on the straps pulling tight. Setup 2: wide side view, both bikes going down in time."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So the answer has to be in the steering.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "steering",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Back in the park, grandpa stands the blue bike up and holds it only by the saddle. On 'steering' he tilts the bike gently to the right: the front wheel and handlebar turn right by themselves; he tilts it left: they turn left. Ruby crouches in front, her head following the wheel left and right. Setup 1: front view, handlebar turning above her helmet. Setup 2: close on the steering joint of the frame, rotating smoothly."
+    },
+    {
+      "id": "C10",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "When the bike leans, the front wheel turns into the fall.",
+      "claims": [
+        "CL3",
+        "CL4"
+      ],
+      "anchor_word": "leans",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Slow motion, empty blue bike rolling again at speed. On 'leans' the frame tips to the right, a soft glowing ball at saddle height marks its weight moving out past the tires. On 'turns into the fall' the front wheel swings to the right too, the tire track on dusty pavement curving right. Setup 1: front low view, lens on the ground, bike coming and leaning. Setup 2: from above, two tire lines bending toward the side of the lean."
+    },
+    {
+      "id": "C11",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "On their bike, the front end fell faster than the back, which swung the wheel around.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "faster",
+      "chip": null,
+      "place": "engineering_hall",
+      "picture": "The test bike in extreme slow motion, tipping left. The frame turns see-through into two parts: the front end glows orange, its lump of metal hanging low and ahead of the steering joint; the back glows blue, its weight high. On 'fell faster' the orange part drops first, like a short pencil falling next to a long broomstick, and on 'swung the wheel around' it drags the front wheel round to the left. The joint turns with a soft click of light. Setup 1: front three-quarter view, both parts falling at different speeds. Setup 2: inside the steering joint, the shaft rotating past the lens."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So the tires roll back under the weight.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "under",
+      "chip": null,
+      "place": "park_path",
+      "picture": "The blue bike again, seen from directly behind in slow motion, leaning right with the glowing ball of its weight hanging out past the tires. On 'roll back' both tires curve to the right on the dusty path, the rubber flattening and pushing sideways on the ground. On 'under the weight' the two contact patches slide until they sit straight below the ball, and the bike stands up. Ruby, crouching at the side, slaps both hands on her helmet: got it. Setup 1: low rear view, the ball above, the tires sliding under it. Setup 2: from above, two tire lines curving toward the lean."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "It's like keeping a broom up on your palm.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "broom",
+      "chip": null,
+      "place": "park_path",
+      "picture": "A park keeper lends his broom. On 'broom' it stands upside down on Ruby's open palm; it leans left, she steps left to get her hand under it, it leans back, she steps back, tongue out, giggling, bumping into grandpa's belly. The keeper waits with crossed arms, trying not to smile. Setup 1: Ruby full length, broom against the sky, moving with her. Setup 2: from above over the bristles, the palm chasing the stick."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "That's why turning starts backward: to go left, first steer right.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "backward",
+      "chip": null,
+      "place": "old_town_corner",
+      "picture": "A small old-town square, cafe tables, a fountain. Grandpa rides ahead of Ruby toward a corner. On 'first steer right' extreme slow motion on his hands and front wheel: the bar twitches a few degrees to the right for a blink, the tires run out from under him and the bike tips left; now the wheel swings left and he sweeps into the street on the left. His wet tires, fresh from a puddle, show it: a tiny kink to the right, then the long curve left. Setup 1: macro on hands and wheel. Setup 2: from above, the kinked wet track drawing itself behind him on the pavement, people at the cafe tables turning their heads."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "So if you wobble, speed up a little, and steer toward the fall.",
+      "claims": [
+        "CL1",
+        "CL4"
+      ],
+      "anchor_word": "wobble",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Ruby's turn, helmet on, red bike. On 'wobble' she tips right and her shoulders freeze; grandpa, jogging beside her with his hands off, calls something. On 'speed up a little' two firm pushes on the pedals. On 'steer toward the fall' her small hands turn the bar slightly right, the bike comes up under her. Setup 1: from behind over her helmet, hands on the bar. Setup 2: side tracking, grandpa slowing down and falling out of frame because she does not need him."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "It isn't balancing, it's catching itself, again and again.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "catching",
+      "chip": null,
+      "place": "park_path",
+      "picture": "Ruby rides on, laughing, past the picnics and the kite. On 'catching itself' tiny corrections of the front wheel, left, right, left, and her tire leaves a fine wavy line on the dusty path. On 'again and again' the camera rises and shows that every bike in the park leaves the same wavy line. It sinks back to wheel height beside her as she wobbles once more: the opening frame."
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import glob
 import hashlib
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -16,6 +17,7 @@ import threading
 import time
 
 from ..common import ROOT, StudioError, load_json, save_json
+from . import gpuslot
 
 ENGINE = os.path.join(ROOT, "engines", "closeup", "film.py")
 CHIP_H, CHIP_W = 0.062, 0.62  # nhãn của phim nhiều góc máy: cao, rộng nhất theo phần khung
@@ -78,15 +80,33 @@ def spec_of(params):
             }
             for c in spec["cams"]
         ]
-        act = spec["act"]
-        act["keys"] = [[int(whole(k)) + int(k.get("late", 0)), k["pose"], k["dur"]] for k in act["keys"]]
-        act["dangle"] = [[d["side"], whole(d["from"]), whole(d["to"])] for d in act.get("dangle") or []]
+        act = spec.get("act") or {}
+        if act:
+            act["keys"] = [[int(whole(k)) + int(k.get("late", 0)), k["pose"], k["dur"]] for k in act["keys"]]
+            act["dangle"] = [[d["side"], whole(d["from"]), whole(d["to"])] for d in act.get("dangle") or []]
+    if spec.get("film"):  # D-057: sân khấu riêng của phim tự tra khung của từng từ
+        said = {sid: {"at": a, "n": n, "words": []} for sid, (a, n) in shots.items()}
+        for k in spec.pop("marks", []):
+            if k["shot"] in said:
+                said[k["shot"]]["words"].append([_plain(k["word"]), whole(k)])
+        spec["marks"] = said
     return spec
 
 
-def version():
-    """Đổi code dựng hình thì khung cũ hết hạn."""
+def _plain(word):
+    return "".join(c for c in word.lower() if c.isalnum())
+
+
+def version(film=None):
+    """Đổi code dựng hình thì khung cũ hết hạn. Phim có mã riêng (D-057) chỉ tính mã của chính nó: bộ đồ nghề chung được
+    luồng khác sửa thêm không làm phim đã dựng xong phải dựng lại (muốn dựng lại: `scripts/films/make.py redo`)."""
     h = hashlib.sha1()
+    if film:   # phim lớn tách thành <key>.py + <key>_*.py
+        home = os.path.join(ROOT, "engines", "closeup", "films")
+        for fn in [f"{film}.py", *sorted(n for n in os.listdir(home) if n.startswith(f"{film}_") and n.endswith(".py"))]:
+            with open(os.path.join(home, fn), "rb") as fh:
+                h.update(fh.read())
+        return h.hexdigest()[:12]
     for fn in (
         "film.py",
         "figure.py",
@@ -112,7 +132,10 @@ def own_part(spec, n):
     out = {**spec, "frames": n, "cams": [c for i, c in enumerate(cams) if i >= first and c["keys"][0]["f"] <= b + 1]}
     for c in range(len(out["cams"])):
         out["cams"][c] = {k: v for k, v in out["cams"][c].items() if k != "chip"}
-    out["act"] = {**spec["act"], "keys": [k for k in spec["act"]["keys"] if k[0] <= b + 2]}
+    if spec.get("act"):
+        out["act"] = {**spec["act"], "keys": [k for k in spec["act"]["keys"] if k[0] <= b + 2]}
+    if spec.get("film"):
+        out["marks"] = {k: v for k, v in spec["marks"].items() if v["at"] <= b + 2}
     for name in CHANNELS:
         rows = spec.get(name)
         if rows:
@@ -189,7 +212,7 @@ def grab(job_path, frames, dst, browser):
 def cuts(params, n):
     """Khung (trong cảnh dài n) mà phim nhiều góc máy cắt sang góc khác; cắt là chủ đích, không phải giật."""
     spec = spec_of(params)
-    at = [round(c["keys"][0]["f"] - spec["start"]) for c in spec.get("cams") or []]
+    at = [math.ceil(c["keys"][0]["f"] - spec["start"] - 0.01) for c in spec.get("cams") or []]
     return sorted({f for f in at if 0 < f < n})
 
 
@@ -215,8 +238,8 @@ def faces(job_path, rows):
     spec, n = spec_of(job["params"]), int(job["frames"])
     if not spec.get("cams"):
         return rows
-    film = {k: spec.get(k) for k in ("cams", "act", "total")}
-    key = hashlib.sha1((json.dumps(film, sort_keys=True) + version()).encode()).hexdigest()
+    film = {k: spec[k] for k in ("cams", "act", "total", "film", "marks") if spec.get(k)}
+    key = hashlib.sha1((json.dumps(film, sort_keys=True) + version(spec.get("film"))).encode()).hexdigest()
     store = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(job_path))), "faces.json")
     got = load_json(store, {}) or {}
     if got.get("key") != key:
@@ -247,11 +270,23 @@ def faces(job_path, rows):
             w = min(1080 * CHIP_W, h * (x1 - x0) / max(1, y1 - y0))
             cx, cy = 1080 * at[0], 1920 * at[1]
             labels.append({"text": t["text"], "box": [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]})
-        out.append({"f": f, "box": box, "parts": [box], "labels": labels})
+        out.append({"f": f, "box": box, "parts": [box], "labels": labels, "solid": True})
     return out
 
 
-def render(batch, log=print, *, scale=None, samples=None):
+def stamp(job, spec, scale, samples):
+    """Dấu của một cảnh: đổi lời, góc máy hay mã của phim thì khung cũ hết hạn."""
+    what = own_part(spec, int(job["frames"])) if spec.get("cams") else job
+    made = json.dumps(what, sort_keys=True) + f"{version(spec.get('film'))}|{scale}|{samples}"
+    return hashlib.sha1(made.encode()).hexdigest()
+
+
+def quality(scale=None, samples=None):
+    cfg = (load_json(os.path.join(ROOT, "config", "closeups.json"), {}) or {}).get("film") or {}
+    return scale or cfg.get("scale", 75), samples or cfg.get("samples", 10), int(cfg.get("workers", 2))
+
+
+def render(batch, log=print, *, scale=None, samples=None, fresh=False):
     """batch = [(job.json, thư mục khung, [khung cần])] → số giây.
 
     Khung thô nằm ở `<cảnh>/blend`, dán nhãn xong mới sang `frames`. Bản thật dựng ở 75 % rồi phóng lên đúng cỡ:
@@ -260,22 +295,20 @@ def render(batch, log=print, *, scale=None, samples=None):
 
     from .coderender import Browser  # noqa: PLC0415
 
-    cfg = (load_json(os.path.join(ROOT, "config", "closeups.json"), {}) or {}).get("film") or {}
     full, t0 = scale is None, time.time()
-    scale, samples = scale or cfg.get("scale", 75), samples or cfg.get("samples", 10)
+    scale, samples, workers = quality(scale, samples)
     shots, seen = [], {}
     with Browser() as b:
         for job_path, out, frames in batch:
             job, sid = load_json(job_path), os.path.basename(os.path.dirname(os.path.abspath(job_path)))
             home = os.path.join(os.path.dirname(os.path.abspath(job_path)), "blend")
             spec = spec_of(job["params"])
-            what = own_part(spec, int(job["frames"])) if spec.get("cams") else job
-            made = json.dumps(what, sort_keys=True) + f"{version()}|{scale}|{samples}"
-            stamp = hashlib.sha1(made.encode()).hexdigest()
-            if (load_json(os.path.join(home, "stamp.json"), {}) or {}).get("stamp") != stamp:
+            mark = stamp(job, spec, scale, samples)
+            old = (load_json(os.path.join(home, "stamp.json"), {}) or {}).get("stamp")
+            if fresh or old not in (mark, "keep"):  # "keep" = người làm bảo cảnh này không đổi (scripts/films/make.py redo)
                 shutil.rmtree(home, ignore_errors=True)
             os.makedirs(home, exist_ok=True)
-            save_json(os.path.join(home, "stamp.json"), {"stamp": stamp})
+            save_json(os.path.join(home, "stamp.json"), {"stamp": mark})
             size = (job["width"], job["height"])
             seen[sid] = (grab(job_path, frames, os.path.join(home, "grab.json"), b), home, out, frames, spec, size)
             todo = [f for f in frames if not os.path.exists(os.path.join(home, f"f{f:04d}.jpg"))]
@@ -291,7 +324,7 @@ def render(batch, log=print, *, scale=None, samples=None):
                 )
     log(f"    lấy {len(batch)} cảnh từ three.js · {time.time() - t0:.1f}s")
     if shots:
-        _blend(split(shots, int(cfg.get("workers", 2))), scale, samples, log)
+        _blend(split(shots, workers), scale, samples, log, "render" if full else "still")
     for meta, home, out, frames, spec, size in seen.values():
         pics = {
             k: Image.open(io.BytesIO(base64.b64decode(u.split(",", 1)[1]))).convert("RGBA")
@@ -310,8 +343,9 @@ def render(batch, log=print, *, scale=None, samples=None):
     return time.time() - t0
 
 
-def _blend(parts, scale, samples, log):
+def _blend(parts, scale, samples, log, kind="render"):
     total, done, tail, lock = sum(len(s["frames"]) for p in parts for s in p), [0], [], threading.Lock()
+    bad, live, stop = [], [], threading.Event()
     t0 = time.time()
 
     def watch(pr):
@@ -324,12 +358,13 @@ def _blend(parts, scale, samples, log):
             elif "Error" in line or "error" in line or line.startswith("  File"):
                 tail.append(line.rstrip())
 
-    procs = []
-    for i, p in enumerate(parts):
+    def run(i, p):
         man = os.path.join(p[0]["out"], f"manifest{i}.json")
         save_json(man, {"scale": scale, "samples": samples, "shots": p})
-        procs.append(
-            subprocess.Popen(
+        with gpuslot.slot(kind) as env:
+            if stop.is_set():
+                return
+            pr = subprocess.Popen(
                 [blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", ENGINE, "--", man],
                 cwd=ROOT,
                 stdout=subprocess.PIPE,
@@ -337,18 +372,23 @@ def _blend(parts, scale, samples, log):
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                env={**os.environ, **env},
             )
-        )
-    ths = [threading.Thread(target=watch, args=(pr,), daemon=True) for pr in procs]
+            live.append(pr)
+            watch(pr)
+            bad.append(pr.wait())
+
+    ths = [threading.Thread(target=run, args=q, daemon=True) for q in enumerate(parts)]
     for th in ths:
         th.start()
     try:
-        bad = [pr.wait() for pr in procs]
+        for th in ths:
+            while th.is_alive():
+                th.join(timeout=1)
     finally:
-        for pr in procs:
+        stop.set()
+        for pr in live:
             if pr.poll() is None:
                 pr.kill()
-    for th in ths:
-        th.join(timeout=10)
     if any(bad) or done[0] < total:
         raise StudioError(f"Blender dừng ở {done[0]}/{total} khung (chạy lại để làm tiếp):\n" + "\n".join(tail[-8:]))

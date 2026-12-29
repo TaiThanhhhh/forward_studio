@@ -405,7 +405,8 @@ def run_upload_yt(argv):
                     help="(cũ, dùng --seed-comment) đăng bình luận mồi cho video đã công khai")
     ap.add_argument("--schedule", metavar="KHI", help="hẹn giờ đăng: 'DD/MM HH:MM' hoặc 'YYYY-MM-DD HH:MM' (giờ --tz)")
     ap.add_argument("--week", metavar="FILE", help="đăng + hẹn giờ theo bảng lịch tuần (projects/WEEK_*.md)")
-    ap.add_argument("--time", default=None, help="giờ đăng mỗi ngày cho --week, vd 07:00")
+    ap.add_argument("--time", default="20:00",
+                    help="giờ mặc định cho dòng không ghi giờ trong --week (lịch D-058: 07:00 và 20:00)")
     ap.add_argument("--tz", default="+07:00", help="múi giờ của giờ hẹn (mặc định +07:00 Việt Nam)")
     ap.add_argument("--skip", default="", help="slug bỏ qua trong --week (đã đăng tay), cách nhau bằng dấu phẩy")
     ap.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private",

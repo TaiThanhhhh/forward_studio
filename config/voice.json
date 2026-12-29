@@ -1,6 +1,6 @@
 {
   "_doc": "Giọng đọc ElevenLabs cho kênh tiếng Anh. Key đọc từ biến môi trường hoặc file .env (ELEVENLABS_API_KEY) — KHÔNG ghi key vào đây. Đo ngày 14/11/2026 trên câu mẫu: eleven_v3/v4 nói ~3.0–3.2 từ/giây và GẦN NHƯ BỎ QUA voice_settings.speed; eleven_multilingual_v2 speed 1.1 ≈ 3.6 từ/giây nhưng không hiểu audio tag. Vì vậy: v3 (giữ audio tag) + cắt lặng + atempo hậu kỳ channel.json → vo.speed (1.12) để đạt ~3.6–3.7 từ/giây. Kit gợi ý speed 1.05–1.1, stability 45–55%.",
-  "provider": "elevenlabs",
+  "provider": "voicestudio",
   "api_key_env": "ELEVENLABS_API_KEY",
   "voice": {
     "id": "TX3LPaxmHKxFdv7VOQHJ",
@@ -663,7 +663,11 @@
     "_doc": "D-053: giọng mã nguồn mở chạy trên máy (github.com/debpalash/VoiceStudio), bật bằng TTS_PROVIDER=voicestudio. engine phải nằm trong commercial_engines: OmniVoice (mặc định của ứng dụng) là CC-BY-NC, không dùng cho kênh bật kiếm tiền.",
     "base_url": "http://127.0.0.1:3900/elevenlabs/v1",
     "engine": "voxcpm2",
-    "voice": "default",
+    "voice": "116d8cdc",
+    "voice_name": "forward narrator",
+    "reference": "assets/voice/forward_narrator.flac",
+    "reference_text": "Here is something strange about your body. You use it every single day, and most of it runs without asking you. So let's look inside, and see what is really going on.",
+    "reference_prompt": "A man in his late thirties with a deep, calm, cinematic documentary voice. American accent, smooth, intimate, confident, steady medium pace, close to the microphone. (VoxCPM2, seed 11)",
     "speed": 1.0,
     "seed": 7,
     "commercial_engines": ["voxcpm2", "qwen3-tts", "cosyvoice3", "kittentts"]

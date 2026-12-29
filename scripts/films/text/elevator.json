@@ -1,0 +1,614 @@
+{
+  "key": "elevator",
+  "old_slug": "what-if-you-jump-in-a-falling-elevator",
+  "length": "long",
+  "long_reason": "Đề tài có bốn lớp thật: (1) người rơi cùng thang nên lơ lửng, đúng cách NASA tạo không trọng lượng; (2) thứ làm đau là dừng nhanh hay chậm, thấy rõ qua bể hạt xốp của NASA và chuyện có thật năm 1945; (3) chân người chỉ bật được khoảng 7 dặm/giờ nên nhảy đúng lúc vẫn vô ích; (4) phanh của Otis và phanh ngày nay mới thật sự cứu người, kèm việc nên làm khi kẹt thang.",
+  "topic": "Can a last-second jump save you in a falling elevator",
+  "titles": [
+    "What If You Jump in a Falling Elevator?",
+    "Can a Last-Second Jump Save You in an Elevator?",
+    "She Fell 75 Floors in an Elevator and Lived"
+  ],
+  "description": "What if you jump in a falling elevator? After a 15-story free fall you'd be moving at about 72 miles an hour, and even a perfect jump takes off at only about seven. You'd be floating anyway, because you fall as fast as the floor does. NASA uses the same trick to make weightlessness on Earth, and catches its experiments in a deep bin of foam beads, because what hurts is how fast you stop. In 1945 Betty Lou Oliver survived a 75-story elevator fall after a plane hit the Empire State Building. That crash destroyed the safety cable too, which is why the case is so rare. Elevators today have several cables, and brakes that clamp the rails on their own.\n\nSources: Baird (2012), West Texas A&M University; Barnes (2018), The Conversation; OpenStax College Physics 2e; NASA Glenn, Zero Gravity Research Facility; Guinness World Records; Scientific American; TK Elevator; California Title 8; Northeastern University Police.",
+  "pinned_comment": "Be honest: have you ever jumped just as an elevator started moving?",
+  "question_arc": {
+    "question": "Falling elevator: do you jump?",
+    "wrong_guess": "Jump at the last second and you land softly.",
+    "answer_shot": "C15",
+    "answer_keywords": [
+      "sixty-five"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How fast do you get?"
+      },
+      {
+        "shot": "C03",
+        "question": "Can a last-second jump save you?"
+      },
+      {
+        "shot": "C04",
+        "question": "Why can't you push off the floor?"
+      },
+      {
+        "shot": "C05",
+        "question": "What happens to everything inside?"
+      },
+      {
+        "shot": "C06",
+        "question": "Who does this on purpose?"
+      },
+      {
+        "shot": "C07",
+        "question": "How do you survive a landing like that?"
+      },
+      {
+        "shot": "C08",
+        "question": "What do the beads change?"
+      },
+      {
+        "shot": "C09",
+        "question": "Has that ever saved a person?"
+      },
+      {
+        "shot": "C10",
+        "question": "What happened to the elevators?"
+      },
+      {
+        "shot": "C11",
+        "question": "Did she survive?"
+      },
+      {
+        "shot": "C12",
+        "question": "How could anyone live through that?"
+      },
+      {
+        "shot": "C13",
+        "question": "Can't your legs do the same?"
+      },
+      {
+        "shot": "C14",
+        "question": "What if you time it perfectly?"
+      },
+      {
+        "shot": "C15",
+        "question": "Then what really saves you?"
+      },
+      {
+        "shot": "C16",
+        "question": "Who had a better idea?"
+      },
+      {
+        "shot": "C17",
+        "question": "Did he fall?"
+      },
+      {
+        "shot": "C18",
+        "question": "Do elevators still do that?"
+      },
+      {
+        "shot": "C19",
+        "question": "So what should you do?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "ELEVATOR JUMP?",
+      "shot": "C04",
+      "why": "Người đàn ông lơ lửng trong thang đang rơi, cà phê bay khỏi cốc: nhìn là hiểu chuyện gì và muốn biết kết quả."
+    },
+    {
+      "text": "DON'T JUMP",
+      "shot": "C03",
+      "why": "Phủ nhận mẹo ai cũng nghe, hình là lúc anh vừa khuỵu gối lấy đà."
+    },
+    {
+      "text": "MPH",
+      "shot": "C02",
+      "why": "Con số tốc độ thật sau 15 tầng, đặt cạnh cabin nhỏ xíu trong giếng thang sâu."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "If I'm on an elevator that breaks loose and plummets down the shaft, can I avoid harm by jumping at the last second?",
+      "publisher": "West Texas A&M University (C. S. Baird)",
+      "year": 2012,
+      "url": "https://wtamu.edu/~cbaird/sq/2012/12/05/if-im-on-an-elevator-that-breaks-loose-and-plummets-down-the-shaft-can-i-avoid-harm-by-jumping-at-the-last-second/",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "If you're in a falling elevator, can you really save yourself by jumping?",
+      "publisher": "The Conversation (L. Barnes, Western Sydney University)",
+      "year": 2018,
+      "url": "https://theconversation.com/ive-always-wondered-if-youre-in-a-falling-elevator-can-you-really-save-yourself-by-jumping-99597",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "College Physics 2e, 8.2 Impulse",
+      "publisher": "OpenStax, Rice University",
+      "year": 2022,
+      "url": "https://openstax.org/books/college-physics-2e/pages/8-2-impulse",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "How an elevator attendant survived a 1,000-ft fall down the Empire State Building",
+      "publisher": "Guinness World Records",
+      "year": 2023,
+      "url": "https://www.guinnessworldrecords.com/news/2023/10/How-an-Elevator-attendant-Survived-a-1-000-Ft-Fall-Down-the-Empire-State-Building-759670",
+      "kind": "org"
+    },
+    {
+      "id": "S5",
+      "title": "First safety elevator (lift)",
+      "publisher": "Guinness World Records",
+      "year": 1999,
+      "url": "https://www.guinnessworldrecords.com/world-records/72451-first-safety-elevator-lift",
+      "kind": "org"
+    },
+    {
+      "id": "S6",
+      "title": "Fear of Elevators: Are Elevators Safe?",
+      "publisher": "TK Elevator",
+      "year": 2026,
+      "url": "https://tkelevator.com/us-en/company/insights/fear-of-elevators.html",
+      "kind": "org"
+    },
+    {
+      "id": "S7",
+      "title": "Emergency Guidebook: Elevator Failure",
+      "publisher": "Northeastern University Police Department",
+      "year": 2026,
+      "url": "https://nupd.northeastern.edu/safety/general-safety-tips/emergency-guidebook/elevator-failure/",
+      "kind": "org"
+    },
+    {
+      "id": "S8",
+      "title": "Zero Gravity Research Facility",
+      "publisher": "NASA Glenn Research Center",
+      "year": 2025,
+      "url": "https://www.nasa.gov/glenn/research/zero-gravity-research-facility/",
+      "kind": "gov"
+    },
+    {
+      "id": "S9",
+      "title": "Hold the Elevator: How Otis's Early Systems Worked",
+      "publisher": "Scientific American",
+      "year": 2013,
+      "url": "https://www.scientificamerican.com/blog/anecdotes-from-the-archive/hold-the-elevator-how-otis-s-early-systems-worked/",
+      "kind": "org"
+    },
+    {
+      "id": "S10",
+      "title": "Title 8, Section 3036: Speed Governors",
+      "publisher": "California Department of Industrial Relations",
+      "year": 2024,
+      "url": "https://www.dir.ca.gov/Title8/3036.html",
+      "kind": "gov"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "After a free fall of 165 feet (about 15 stories) you are moving at about 72 miles per hour.",
+      "value": 72,
+      "unit": "mph",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Even a perfectly timed jump takes off at no more than about 7 mph, so after a 165-foot fall you still hit at about 65 mph.",
+      "value": 65,
+      "unit": "mph",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "In free fall you and the elevator drop together, so you float and need a handrail to keep contact with the floor.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Elevators have multiple cables and mechanical backup brakes that engage automatically, so a car would drop only a few feet.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "When a moving body is stopped, a longer stop means a much smaller force; a sudden stop means a large one.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "On 28 July 1945 a plane struck the Empire State Building, the cables of the elevator carrying Betty Lou Oliver were severed, and she survived a fall of 75 storeys.",
+      "value": 75,
+      "unit": "storeys",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "The likely reasons she survived are air pressure building up in the shaft and the severed cables piled in a spring-like spiral that cushioned the impact.",
+      "source": "S4",
+      "status": "estimate",
+      "tier": "B"
+    },
+    {
+      "id": "CL8",
+      "text": "In 1854, at the New York Crystal Palace, Elisha Otis had his assistant sever the cable of his lift; it dropped only a few inches before the fail-safe held.",
+      "value": 1854,
+      "unit": "year",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "Otis was on the platform when his assistant cut the cable holding him up, and his safety device caught it.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "If you are trapped in an elevator, press the alarm or help button, do not force the doors or climb out, and wait for help.",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL11",
+      "text": "NASA creates microgravity on Earth by letting experiment hardware fall freely 432 feet (132 meters) down a vacuum shaft for 5.18 seconds.",
+      "value": 432,
+      "unit": "feet",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL12",
+      "text": "The experiment vehicle is travelling at about 113 mph (50.5 m/s) when it reaches the bottom.",
+      "value": 113,
+      "unit": "mph",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL13",
+      "text": "It is stopped in a decelerator cart nearly 20 feet deep filled with 3 mm expanded polystyrene beads, over about 15 feet, with a peak deceleration approaching 65 g.",
+      "value": 15,
+      "unit": "feet",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL14",
+      "text": "In Otis's hoist the pull of the rope kept two pawls away from toothed racks on the posts; when the pull stopped, the pawls caught in the racks automatically.",
+      "source": "S9",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL15",
+      "text": "When a car overspeeds, its governor trips (at not less than 115 percent of rated speed) and applies the car safety, which grips the guide rails.",
+      "value": 115,
+      "unit": "%",
+      "source": "S10",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Falling elevator: do you jump?",
+      "claims": [],
+      "anchor_word": "jump",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "An older office elevator, brushed steel walls, wooden handrail, a mirror at the back. Dan, early thirties, shirt and brand new tie, visitor badge, open paper cup of coffee, first day at a new job on the fifteenth floor. He hates elevators; his thumb rubs the rail. Beside him Rosa, an elevator mechanic in her fifties with a tool bag, calmly reads a work order. On 'falling' the car gives a small jolt, the light flickers, his eyes go wide. On 'jump' his knees bend by themselves and the camera slides past his shoes and drops through the narrow gap at the door sill into the black shaft. Setup 1: chest-height push-in on his face. Setup 2: macro at shoe level diving through the gap. From here everything is Dan's daydream, without Rosa."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Fall fifteen stories, and you're doing seventy-two miles an hour.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "seventy-two",
+      "chip": {
+        "text": "72 MPH",
+        "word": "seventy-two"
+      },
+      "place": "lift_shaft",
+      "picture": "Inside a deep concrete shaft with steel guide rails, floor numbers painted beside each closed door. The car breaks loose and falls, getting faster all the way (slow at first floor, blur at the last). The camera falls beside it. On 'fifteen stories' lit door cracks flick past, each showing one slice of office life: a cleaner with a mop, two people at a copier, a man eating noodles. On 'seventy-two' the lights become streaks and dust is blown upward around the car. Setup 1: looking up from below as the car shrinks the shaft light. Setup 2: side by side with the falling car, door cracks strobing."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
+      "vo": "So the plan is simple: jump right before the crash.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "jump",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "Inside the falling car, warm light trembling. Dan squeezes the cup, counts under his breath, and watches the floor numbers above the door race down. On 'jump' he swings both arms back and crouches like a swimmer on the block, jaw tight, sure of his plan. In the mirror behind him we see his back doing the same. Setup 1: low glide around his crouched knees up to his determined face. Setup 2: fast insert of the floor display running down toward B."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "But you're falling as fast as the floor, so you just float.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "float",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "He tries to push off, but his soles only brush the floor and lift a few inches away. On 'as fast as the floor' the near wall turns to glass so we see him and the car dropping past the concrete at exactly the same speed. On 'float' his tie rises, his hair lifts, his ID badge hangs in front of his nose, his arms paddle slowly. His face goes from sure to puzzled. Setup 1: camera floats with him, level with his chest. Setup 2: outside view through the glass wall, car and man falling together, walls streaming upward."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "Your coffee drifts out, and your feet can barely find the floor.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "coffee",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "On 'coffee drifts out' his hand jerks and the coffee slides out of the paper cup as one wobbling brown blob, breaking into two round balls that drift past his cheek and mirror his surprised face upside down. On 'feet' cut to floor level: the toes of his shoes stretch down, point like a dancer's, touch the rubber mat and push themselves away again. Setup 1: macro travelling through the gap between the two coffee balls. Setup 2: floor-level lens with shoe tips hunting for the mat."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "NASA makes weightlessness this way, by dropping experiments down a deep shaft.",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "weightlessness",
+      "chip": null,
+      "place": "nasa_drop_tower",
+      "picture": "Match cut from the floating coffee ball to a floating water ball inside a small experiment box with a camera and lights. Pull back: the box sits in a tall silver drop vehicle hanging at the top of a huge round steel shaft, white walls, ring lights going down and down. Engineers in hard hats watch from a railing; Dan, still in shirt and tie with a borrowed hard hat, stands among them, amazed. On 'dropping' the clamp opens and the vehicle falls away without a sound. Setup 1: inside the box with the water ball. Setup 2: from the railing straight down as it shrinks into the ring lights."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "They hit the bottom at a hundred and thirteen miles an hour.",
+      "claims": [
+        "CL12"
+      ],
+      "anchor_word": "thirteen",
+      "chip": {
+        "text": "113 MPH",
+        "word": "thirteen"
+      },
+      "place": "nasa_drop_tower",
+      "picture": "We fall beside the drop vehicle. The steel wall is smooth, only the ring lights show the speed: far apart at first, then a flicker, then one white line. Inside the little window the water ball hangs perfectly round and calm. On 'hit the bottom' the camera turns down and the round mouth of the catch bin rushes up, white like a bowl of snow. Setup 1: side by side with the vehicle, calm window against racing lights. Setup 2: from below, the vehicle growing from a dot until it fills the frame."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "So NASA catches them in a deep bin of foam beads.",
+      "claims": [
+        "CL13"
+      ],
+      "anchor_word": "beads",
+      "chip": null,
+      "place": "nasa_drop_tower",
+      "picture": "On 'catches' slow motion: the pointed nose of the vehicle slips into a bin, taller than two people, filled with tiny white foam beads. On 'foam beads' the camera goes in with it: millions of beads the size of peppercorns squash, roll and slide aside, layer after layer, each taking a little of the speed. The vehicle glides to a stop deep inside, a white fountain of beads rises and falls like snow on the hard hats. Dan catches one bead on his palm and squeezes it between two fingers. Setup 1: inside the beads as the nose comes through. Setup 2: wide of the white fountain, then macro on the bead between his fingers."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Because it isn't the fall that hurts, it's how fast you stop.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "stop",
+      "chip": null,
+      "place": "nasa_drop_tower",
+      "picture": "At a workbench by the shaft Dan tries it himself with two eggs from an engineer's lunch box. He lets them go from the same height: on 'the fall' both drop side by side, whole and shiny. On 'how fast you stop' the left one sinks into a tray of foam beads over a hand's depth and lies there whole; the right one meets the steel bench and stops within its own shell, cracking flat. He winces, wipes yolk off his new tie, and looks back at the deep bin: now it makes sense. Setup 1: macro level with both eggs falling. Setup 2: the two landings side by side in slow motion, then his face."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "In nineteen forty-five, a plane hit the Empire State Building.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "plane",
+      "chip": null,
+      "place": "empire_state_1945",
+      "picture": "New York, a foggy summer morning in 1945. Street level: people in hats, a newspaper stand, rounded cars, a steaming coffee cart. On 'plane' everyone hears propellers too low and looks up. On 'Empire State Building' the camera climbs the stone front into thick cloud; there is only the sound fading, a soft change of light inside the fog, and loose sheets of paper drifting down past the windows. No plane wreck, no fire, no hurt people on screen; quiet, respectful tone. Setup 1: glide through the crowd as faces turn up. Setup 2: slow crane up the facade into the fog with the paper falling."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "The cables on Betty Lou Oliver's elevator snapped.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "cables",
+      "chip": null,
+      "place": "empire_state_1945",
+      "picture": "Inside a 1940s art deco car, brass panel and folding gate. On 'cables' we are on top of the car: six steel cables shiver, single wires pop and curl. On 'Betty Lou Oliver's' cut inside, from behind the young elevator operator: only her neat uniform shoulder, small cap and one hand on the brass control handle, never her face. On 'snapped' the cables whip away upward, the brass lamp swings, and her hand grips the handle tight as the floor drops. Setup 1: macro on cable strands breaking one after another. Setup 2: slow push over her shoulder to the gripping hand."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "She fell seventy-five floors, and she lived.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "lived",
+      "chip": {
+        "text": "75 FLOORS",
+        "word": "seventy-five"
+      },
+      "place": "empire_state_1945",
+      "picture": "On 'fell' the camera looks down a dark brick shaft, painted 1940s floor numbers streaming up, the lamp of the car only a small dot far below. Hold one quiet beat of black. On 'lived' the basement: dust in flashlight beams, a rescuer in a 1940s helmet reaches forward, and a hand in a uniform sleeve comes out of the dark and closes firmly around his glove. His face breaks into relief. No wounds, no wreckage in detail. Setup 1: top view down the shaft after the light. Setup 2: close on the two hands gripping, then the rescuer's eyes."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Most likely, trapped air and a pile of loose cable softened the stop.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "softened",
+      "chip": null,
+      "place": "empire_state_1945",
+      "picture": "A cutaway of the shaft a moment earlier. On 'trapped air' the car fills the shaft like a plunger: air underneath squeezes together, shown as dust bunching tighter and jets blowing out through the door cracks. On 'loose cable' the camera is at the bottom, where the long cut cables have already piled up in loose loops like a giant spring. On 'softened' the car presses into the coils, they squash and slide, and it slows over a few feet instead of all at once. Setup 1: cutaway side view travelling down with the car. Setup 2: from the pit floor, looking up through the coils as the car comes down."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Your legs can't do that, because they only push off at seven miles an hour.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "legs",
+      "chip": {
+        "text": "7 MPH",
+        "word": "seven"
+      },
+      "place": "office_lift",
+      "picture": "Back in Dan's falling car. On 'your legs' his hand closes on the wooden rail, he pulls himself down until both soles sit flat and his knees fold. The camera slips inside his thigh and calf: the long red muscle bundles shorten, the knee and ankle straighten. On 'seven miles an hour' he leaves the floor, and outside the glass wall a jogger's easy pace is shown by a paper plane gliding up slowly past him, while the concrete wall behind it races the other way ten times faster. His hope drains. Setup 1: inside the leg as the muscle shortens. Setup 2: through the glass, tiny upward hop against the rushing wall."
+    },
+    {
+      "id": "C15",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So even timed perfectly, you'd still hit at sixty-five.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "sixty-five",
+      "chip": {
+        "text": "65 MPH",
+        "word": "sixty-five"
+      },
+      "place": "lift_shaft",
+      "picture": "On 'timed perfectly' time slows down: Dan is in the air at the best possible instant, knees tucked, the pit floor with its two big buffer springs coming up below the car. On 'still hit' we see his own motion as a ghost trail against the shaft wall: he is still going down, almost as fast as the car. On 'sixty-five' the camera rushes down with him and stops an arm's length above the pit floor; cut to black for four frames before anything touches. Setup 1: slow motion profile of the jump. Setup 2: point of view racing toward the buffer springs."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "The real fix is from eighteen fifty-four.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "fix",
+      "chip": null,
+      "place": "crystal_palace_1854",
+      "picture": "Out of the black: daylight. A huge iron and glass hall in New York in 1854, sun through thousands of panes, a crowd in top hats and bonnets, children on shoulders, a brass band packing up, a man selling peanuts. Dan, in his modern tie, stands among them unnoticed, still shaking a little from the fall. On 'real fix' every head turns the same way, up, and he looks up as well. Setup 1: glide through the glass roof down into the crowd. Setup 2: slow push along the turned faces to Dan's."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Elisha Otis stood on a lift, high up, and had the rope cut.",
+      "claims": [
+        "CL8",
+        "CL9"
+      ],
+      "anchor_word": "rope",
+      "chip": null,
+      "place": "crystal_palace_1854",
+      "picture": "On 'Elisha Otis' we climb past the hats to an open wooden platform hoisted between two timber posts with iron racks of teeth; a man in a black coat and top hat stands on it among crates and barrels, very calm, seen only from behind or as a silhouette against the glass roof, never his face. On 'high up' we look down past his boots at the tiny crowd. On 'rope cut' he nods; a helper above swings a blade and the thick hemp rope parts strand by strand. The crowd gasps, a woman covers her eyes, Dan grabs the arm of the stranger next to him. Setup 1: crane up from Dan to Otis. Setup 2: macro on the rope fibers bursting."
+    },
+    {
+      "id": "C18",
+      "beat": "twist",
+      "story_beat": "mechanism",
+      "vo": "Metal teeth sprang into the rails, and he barely dropped.",
+      "claims": [
+        "CL8",
+        "CL14"
+      ],
+      "anchor_word": "teeth",
+      "chip": null,
+      "place": "crystal_palace_1854",
+      "picture": "On 'metal teeth' macro on top of the platform frame: the rope had been holding two iron hooks away from the racks; the moment it goes slack a spring pushes them out and they bite between the teeth of the rails. On 'barely dropped' the platform drops only a few inches, thuds, wood dust jumps, a barrel rocks and settles. Seen from behind, the man on the platform has not even lost his hat; his arm lifts it to the crowd, and hats fly up below. Dan, down there, breathes out and claps. Setup 1: macro on spring and teeth biting the notches. Setup 2: over the man's shoulder looking down on the cheering hall."
+    },
+    {
+      "id": "C19",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Today, if a car goes too fast, brakes clamp the rails on their own.",
+      "claims": [
+        "CL4",
+        "CL15"
+      ],
+      "anchor_word": "brakes",
+      "chip": null,
+      "place": "lift_shaft",
+      "picture": "Match cut from the iron teeth to a modern steel brake under Dan's car. On 'brakes' two hardened wedges sit open around the smooth steel guide rail. On 'too fast' the car starts to overspeed, a spinning governor wheel at the top locks its thin rope, the rope pulls a lever, and the wedges slide up and clamp the rail with a shower of sparks. On 'on their own' the car stands still after a few feet, no hand near it. Setup 1: macro between wedge and rail as they close. Setup 2: travel up the thin rope to the locked wheel."
+    },
+    {
+      "id": "C20",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "If it gets stuck, stay inside and press the alarm.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "alarm",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "Back in the real, quiet elevator with Rosa, who saw all of it on his face. On 'stuck' the car has simply stopped between floors and the light is steady. Dan reaches for the door gap with his fingers; on 'stay inside' Rosa, without looking up, gently moves his hand away. On 'press the alarm' she guides one finger to the round button with the bell on it; it glows, and a calm voice light blinks on the intercom. Dan breathes out, shoulders drop. Setup 1: medium two-shot, slow push. Setup 2: macro on the fingertip pressing the bell button."
+    },
+    {
+      "id": "C21",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "So you never need that jump.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "jump",
+      "chip": null,
+      "place": "office_lift",
+      "picture": "The car starts again with the same small jolt as in the first shot. By reflex Dan's knees bend; Rosa raises one eyebrow in the mirror, and he straightens up and laughs at himself for the first time. The doors open on the bright fifteenth floor, people wave at the new colleague. A nervous young woman with a box of desk things waits outside and hesitates at the gap; on 'never need that jump' Dan holds the door for her and says something kind. End on the same framing as shot one: shoes by the door sill, this time standing still. Setup: chest-height glide that settles down to the shoes."
+    }
+  ],
+  "takeaway": {
+    "shot": "C20",
+    "text": "If an elevator gets stuck, stay inside and press the alarm.",
+    "source": "S7"
+  }
+}

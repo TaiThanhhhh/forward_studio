@@ -15,6 +15,7 @@ import os
 import numpy as np
 
 from ...render import bridge, closeups
+from ...render.composer import head_window, tail_window
 from ..types import Check
 
 W, H = 108, 192
@@ -31,8 +32,14 @@ SPIKE = 45.0
 LIMITS = {"osc_share": 0.08, "twos_share": 0.02, "spikes": 0}
 
 
-def frame_diffs(video_path):
-    """Chuỗi d[i] (d[0] = 0) trên toàn video."""
+GRID = (6, 4)
+
+
+def frame_diffs(video_path, blocks=False):
+    """Chuỗi d[i] (d[0] = 0) trên toàn video. blocks: thêm chuỗi thứ hai = ô TRUNG VỊ trong lưới 6×4.
+
+    Rung máy, phồng xẹp làm cả khung đổi nên ô trung vị cũng dao động; vạch kẻ đường lướt qua sát ống kính, bàn chân nhịp
+    pedal chỉ đổi vài ô nên ô trung vị đứng yên (phim kẹt xe 27/12/2026: vạch đường bị đếm 78 % rung)."""
     import cv2  # noqa: PLC0415
 
     cap = cv2.VideoCapture(str(video_path))
@@ -41,18 +48,23 @@ def frame_diffs(video_path):
     keep = np.ones((H, W), bool)
     keep[int(H * CAPTION_BAND[0]):int(H * CAPTION_BAND[1])] = False
     keep[int(H * TOP_CAPTION_BAND[0]):int(H * TOP_CAPTION_BAND[1])] = False
-    out, prev = [], None
+    out, prev, mid = [], None, []
+    cells = [np.ix_(r, c) for r in np.array_split(np.arange(H), GRID[0]) for c in np.array_split(np.arange(W), GRID[1])]
+    cells = [q for q in cells if keep[q].mean() > 0.5]
     try:
         while True:
             ok, fr = cap.read()
             if not ok:
                 break
             g = cv2.resize(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY), (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)
-            out.append(0.0 if prev is None else float(np.abs(g - prev)[keep].mean()))
+            q = None if prev is None else np.abs(g - prev)
+            out.append(0.0 if q is None else float(q[keep].mean()))
+            if blocks:
+                mid.append(0.0 if q is None else float(np.median([q[c][keep[c]].mean() for c in cells])))
             prev = g
     finally:
         cap.release()
-    return np.asarray(out, np.float32)
+    return (np.asarray(out, np.float32), np.asarray(mid, np.float32)) if blocks else np.asarray(out, np.float32)
 
 
 def analyze_span(d):
@@ -82,20 +94,36 @@ def analyze_span(d):
     return res
 
 
-def measure(d, segments, skip_head=2):
+def measure(d, segments, skip_head=2, mid=None):
     """Đo theo shot. segments: [{sid, start_f, n}] (timeline). Trả {shots: {...}, osc_share, twos_share, spikes}."""
     shots, tot, osc_f, twos_f, spikes = {}, 0, 0.0, 0.0, 0
-    for s in segments:
+    for idx, s in enumerate(segments):
         if s.get("sid") == "OUTRO":
             continue
         a, n = int(s["start_f"]), int(s["n"])
         # vòng 3 tuần 27: shot html trong "một cú máy liền" (spine) bay sang ô kế ~L khung ở đầu và cuối — cú bay có chủ
         # đích như một điểm cắt, không phải rung → bỏ như khung điểm cắt (`spine_frames`, runner đọc từ job.json)
         sp = int(s.get("spine_frames") or 0)
-        lo, hi = a + max(skip_head, sp), a + n - 1 - sp
-        # D-051: cận cảnh cắt vào giữa câu là điểm cắt có chủ đích → đo từng khúc giữa hai điểm cắt
-        marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + 1]
-        parts = [analyze_span(d[p + (i > 0):q - 1]) for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False))]
+        lo = a + max(skip_head, sp)
+        if s.get("cams"):
+            head_pad = head_window(s.get("transition"))
+            next_tr = segments[idx + 1].get("transition") if idx + 1 < len(segments) else None
+            tail_pad = tail_window(next_tr, n)
+            lo = a + max(skip_head, sp, head_pad + 1 if head_pad else 0)
+            hi = a + n - max(3, sp, tail_pad + 1 if tail_pad else 0)
+            pad = 2
+            marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + pad]
+            src = mid if mid is not None else d
+            parts = []
+            for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False)):
+                u, v = p + pad * (i > 0), max(p + pad * (i > 0), q - pad)
+                parts.append({**analyze_span(src[u:v]), "spikes": int(np.sum(d[u:v] > SPIKE))})
+        else:
+            hi = a + n - 1 - sp
+            # D-051: cận cảnh cắt vào giữa câu là điểm cắt có chủ đích → đo từng khúc giữa hai điểm cắt
+            marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + 1]
+            parts = [{**analyze_span(d[p + (i > 0):q - 1]), "spikes": int(np.sum(d[p + (i > 0):q - 1] > SPIKE))}
+                     for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False))]
         for x, p, q in zip(parts, marks, marks[1:], strict=False):  # tim đập, số tầng nhảy: nhịp là nội dung
             if any(a + u <= (p + q) / 2 < a + v for u, v in s.get("pulse_spans") or []):
                 x["osc"] = x["twos"] = 0.0
@@ -139,7 +167,7 @@ def with_spine_frames(segments, work_dir):
                 lib = closeups.config()["clips"]
                 s["pulse_spans"] = [(w["a"], w["b"]) for w in wins if lib.get(w["clip"], {}).get("pulse")]
             if ((job.get("params") or {}).get("blender") or {}).get("cams"):   # D-055: phim nhiều góc máy cắt giữa câu
-                s["cut_frames"] = bridge.cuts(job["params"], int(job["frames"]))
+                s["cut_frames"], s["cams"] = bridge.cuts(job["params"], int(job["frames"])), True
             if isinstance(sp, dict) and sp.get("L"):
                 s["spine_frames"] = int(sp["L"]) + 1
         except (OSError, ValueError):
@@ -149,7 +177,9 @@ def with_spine_frames(segments, work_dir):
 
 
 def run(video_path, segments, work_dir=None, blocking=False):
-    m = measure(frame_diffs(video_path), segments)
+    many = any(s.get("cams") for s in segments)
+    d, mid = frame_diffs(video_path, blocks=True) if many else (frame_diffs(video_path), None)
+    m = measure(d, segments, mid=mid)
     if work_dir:
         with open(os.path.join(work_dir, "jitter.json"), "w", encoding="utf-8") as fh:
             json.dump(m, fh, ensure_ascii=False, indent=1)

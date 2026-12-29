@@ -10,7 +10,7 @@ Nguồn: `reports/analytics-2026-12-25.json`, 39 video công khai.
 - Trong 11 video có từ 60 lượt xem (mẫu nhỏ, chỉ là giả thuyết), tỉ lệ xem trung bình đi cùng: **cảnh ngắn** (rho −0,66),
   **câu mở ngắn** (−0,57), nói liền mạch hơn (+0,54), con số xuất hiện **sau** câu mở (+0,57). Độ khó đọc: chưa thấy rõ.
 - Video giữ chân tốt nhất (108 %, 25 giây): lớp 3,3 · 7,2 từ mỗi câu · câu mở 4 từ, rồi phủ định ngay niềm tin quen.
-- Hai video trong một ngày thì cả hai đều thấp → mỗi ngày một video.
+- Hai video trong một ngày thì cả hai đều thấp → mỗi ngày một video. *(Cập nhật **D-058, 27/12/2026**: chủ kênh chốt đăng **2 video / ngày lúc `07:00` và `20:00` giờ VN**, cách nhau 11–13 giờ để tách hai múi giờ khán giả, ưu tiên xen kẽ phim dài `07:00` và phim ngắn `20:00`.)*
 
 ## 2. Kênh cùng thể loại nói gì [đo]
 `python scripts/peers.py` — 869 Short (≤ 62 giây, đăng trước 11/12/2026) của 12 kênh khoa học, so với **trung vị của chính kênh đó**.
@@ -30,6 +30,9 @@ số bài, bài ≤ 40 giây 13 % (chênh −1…+11 điểm): chưa đủ chắ
 bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề nêu tên hiệu ứng hay thuật ngữ, và bài quảng bá.
 
 ## 3. Kịch bản
+- **Phim dài và ngắn xen kẽ, 2 video / ngày (D-056 + D-058).** Nhịp đăng chuẩn của kênh là **2 video / ngày lúc `07:00` và `20:00` giờ VN (`+07:00`)**, ưu tiên ghép 1 phim dài (`07:00`, 70–85 s) + 1 phim ngắn (`20:00`, 45–55 s). Chỉ chọn đề tài có đủ chất liệu, rồi dựng theo năm chặng: câu hỏi (0–3 s) → cơ chế (tới ~20 s) → **câu "vì sao" thứ hai**
+  (~20–35 s) → **cú lật** hoặc trường hợp cực đoan (~35–50 s) → việc làm được ngay, rồi câu kết nối về câu đầu. Móc giữ người xem ở ~20 s và ~48 s; mỗi chặng một nơi chốn khác.
+  Phép thử: bỏ một chặng mà phim vẫn đủ nghĩa thì đề tài đó chỉ đáng 30–40 giây.
 - Viết **câu cuối trước**, rồi câu mở, rồi thân bài; nối bằng *but / therefore*, không *and then*; kết ngay khi trả xong lời hứa;
   viết ở mức lớp 5 trở xuống. [kinh nghiệm: Jenny Hoyos, kênh chuyên Shorts](https://creatorscience.com/podcast/jenny-hoyos/)
 - Để người xem **đoán trước** khi thấy đáp án làm họ tò mò hơn, và tò mò cao thì nhớ tốt hơn.

@@ -1,0 +1,442 @@
+{
+  "key": "phone",
+  "old_slug": "why-your-phone-dies-in-the-cold",
+  "length": "short",
+  "long_reason": "Đề tài có bốn lớp thật: (1) điện vẫn còn trong pin; (2) lạnh làm đặc chất lỏng nên ion lithium bò chậm; (3) sâu hơn một tầng: mỗi ion phải cởi lớp phân tử bám quanh nó mới vào được điện cực, lạnh thì khó cởi hơn; (4) số đo thật còn khoảng một nửa ở 0°F, trực thăng của NASA trên Sao Hoả phải sưởi pin ban đêm, và lưu ý không sạc khi máy còn đóng băng.",
+  "topic": "Why a phone with charge left shuts off outside in winter",
+  "titles": [
+    "Why Does Your Phone Shut Off in the Cold?",
+    "Your Dead Phone Isn't Empty. It's Cold.",
+    "What Cold Does Inside a Phone Battery"
+  ],
+  "description": "Why does your phone shut off in the cold? A phone that dies outside in winter usually still has charge. Freezing air thickens the liquid inside the battery, the lithium ions crawl, and each one struggles to shed the liquid molecules clinging to it. When the phone asks for a burst of power, the battery can't keep up, so the phone shuts down to protect its parts. Apple's lower limit for using an iPhone is 32 degrees Fahrenheit. Warm it in an inside pocket, not on a heater, and let it warm up before you charge it.\n\nSources: Apple Support (2026); IEEE Spectrum (2023); Argonne National Laboratory; Pacific Northwest National Laboratory (2017); Battery University BU-502 and BU-410; NASA, It's Cold on Mars (2021).",
+  "pinned_comment": "What's the coldest place your phone ever quit on you?",
+  "question_arc": {
+    "question": "Why does cold kill your phone?",
+    "wrong_guess": "The battery ran out.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "keep up",
+      "protect itself"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Did the battery run out?"
+      },
+      {
+        "shot": "C03",
+        "question": "Then why did it die?"
+      },
+      {
+        "shot": "C04",
+        "question": "How does a battery make power?"
+      },
+      {
+        "shot": "C05",
+        "question": "What does the cold change?"
+      },
+      {
+        "shot": "C06",
+        "question": "Is that all?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why does the coat matter?"
+      },
+      {
+        "shot": "C08",
+        "question": "How much power is left?"
+      },
+      {
+        "shot": "C09",
+        "question": "What do engineers do about it?"
+      },
+      {
+        "shot": "C10",
+        "question": "And in your hand?"
+      },
+      {
+        "shot": "C11",
+        "question": "Can the battery deliver?"
+      },
+      {
+        "shot": "C12",
+        "question": "How do you get it back?"
+      },
+      {
+        "shot": "C13",
+        "question": "Can you just plug it in?"
+      }
+    ]
+  },
+  "thumbnails": [
+    {
+      "text": "PHONE DEAD?",
+      "shot": "C01",
+      "why": "Ông bố giơ chiếc điện thoại tối đen trước người tuyết, ai từng bị cũng nhận ra."
+    },
+    {
+      "text": "NOT EMPTY",
+      "shot": "C06",
+      "why": "Hạt sáng bò chậm trong viên pin phủ sương: còn điện mà vẫn tắt."
+    },
+    {
+      "text": "PHONE LIMIT",
+      "shot": "C02",
+      "why": "Mốc nhiệt độ thật của nhà sản xuất, đúng con số được đọc trong phim."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "If your iPhone or iPad gets too hot or too cold",
+      "publisher": "Apple Support",
+      "year": 2026,
+      "url": "https://support.apple.com/en-us/118431",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "iPhone battery and performance",
+      "publisher": "Apple Support",
+      "year": 2026,
+      "url": "https://support.apple.com/en-us/101575",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "New electrolyte can help EV batteries withstand the cold",
+      "publisher": "IEEE Spectrum (P. Patel)",
+      "year": 2023,
+      "url": "https://spectrum.ieee.org/electric-vehicle-range",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "Science 101: Batteries",
+      "publisher": "Argonne National Laboratory",
+      "year": 2026,
+      "url": "https://www.anl.gov/science-101/batteries",
+      "kind": "gov"
+    },
+    {
+      "id": "S5",
+      "title": "BU-502: Discharging at High and Low Temperatures",
+      "publisher": "Battery University (Cadex)",
+      "year": 2023,
+      "url": "https://batteryuniversity.com/article/bu-502-discharging-at-high-and-low-temperatures",
+      "kind": "org"
+    },
+    {
+      "id": "S6",
+      "title": "Li+-Desolvation Dictating Lithium-Ion Battery's Low-Temperature Performances",
+      "publisher": "Pacific Northwest National Laboratory (Q. Li et al.)",
+      "year": 2017,
+      "url": "https://www.pnnl.gov/publications/li-desolvation-dictating-lithium-ion-batterys-low-temperature-performances",
+      "kind": "gov"
+    },
+    {
+      "id": "S7",
+      "title": "It's Cold on Mars (Ingenuity Mars Helicopter)",
+      "publisher": "NASA Science",
+      "year": 2021,
+      "url": "https://science.nasa.gov/missions/mars-2020-perseverance/ingenuity-helicopter/its-cold-on-mars/",
+      "kind": "gov"
+    },
+    {
+      "id": "S8",
+      "title": "BU-410: Charging at High and Low Temperatures",
+      "publisher": "Battery University (Cadex)",
+      "year": 2023,
+      "url": "https://batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Apple's lower limit for using an iPhone is 32 degrees Fahrenheit (0 Celsius); below that the device might turn off.",
+      "value": 32,
+      "unit": "°F",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The loss of battery life in the cold is temporary and returns to normal once the battery warms up.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Freezing temperatures thicken the liquid electrolyte in a lithium-ion battery, so the ions move slower.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "In the cold a battery's resistance rises and it might not supply the peak power, which can cause an unexpected shutdown.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "As long as lithium ions move between the two sides of the battery, a steady flow of electrons powers the device.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "When the battery cannot support the phone, the system shuts down on purpose to preserve its electronic components.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Lithium ions travel bound to solvent molecules and must shed them at the electrode; this desolvation step dictates how a lithium-ion battery performs at low temperature.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "A battery that gives 100 percent of its capacity at 80°F (27°C) will typically deliver only 50 percent at 0°F (-18°C).",
+      "value": 50,
+      "unit": "%",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "On Mars, where nights can drop to -130°F, NASA's Ingenuity helicopter ran its own heater from its own battery to keep its interior from getting too cold.",
+      "value": -130,
+      "unit": "°F",
+      "source": "S7",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Consumer lithium-ion batteries should not be charged below freezing: metallic lithium plates onto the anode, which permanently degrades performance and safety.",
+      "source": "S8",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Why does cold kill your phone?",
+      "claims": [],
+      "anchor_word": "cold",
+      "chip": null,
+      "place": "snowy_park",
+      "picture": "A snowy city park at golden hour, kids sledding, a dog digging, steam from a cocoa stand. Marcus, late thirties, knit cap, frost in his beard, crouches to photograph his daughter Ivy, six, in a red snowsuit, who holds a carrot at the face of her first snowman. On 'cold' he frames her on the screen, breath steaming; on 'kill your phone' the picture dies to black glass and shows only his own shocked face. Setup 1: over his shoulder onto the bright screen going black. Setup 2: from the phone's side, his breath cloud and frozen smile."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Below thirty-two degrees, it may just switch off.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "thirty-two",
+      "chip": {
+        "text": "32°F LIMIT",
+        "word": "thirty-two"
+      },
+      "place": "snowy_park",
+      "picture": "On 'thirty-two degrees' the camera glides past a glass thermometer nailed to a park tree, its red column just under the freezing mark, ice crystals growing on the tube. On 'switch off' behind it, out of focus and then sharp, Marcus presses the side button again and again with a stiff red finger. Ivy taps her boot, holding the pose. Setup 1: macro slide past the thermometer. Setup 2: rack focus to thumb and black screen."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "But the charge is still in there.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "charge",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "On 'but' the camera dives through the black glass, past a frosty circuit board, to the flat silver battery that fills half the phone. On 'still in there' its foil turns see-through and hundreds of small amber lights glow inside, packed on one side, waiting. It is clearly not empty. Setup: one unbroken push from Marcus's reflection in the glass, through the board, into the amber light."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Inside, lithium ions swim through a liquid, from side to side.",
+      "claims": [
+        "CL3",
+        "CL5"
+      ],
+      "anchor_word": "swim",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "How it looks when warm. Inside the battery: two tall layered walls facing each other across a narrow channel full of clear liquid, with a thin porous sheet in the middle. On 'lithium ions' amber spheres slip out from between the layers of one wall. On 'swim' the camera swims with a group of them through the holes of the sheet and into the layers of the other wall. Setup 1: travel level with the spheres. Setup 2: view through a pore as they stream past."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "As long as they keep moving, your phone has power.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "moving",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "On 'keep moving' the spheres cross in a steady stream, and in step with them a chain of blue sparks runs through a metal strip at the edge, out of the battery. On 'power' we follow the sparks up the strip to the back of the screen, which lights up: last summer's video of Ivy running through a lawn sprinkler, warm sun on Marcus's face. Setup 1: spheres and sparks moving side by side. Setup 2: ride the sparks into the bright screen."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "But cold thickens the liquid, so they slow to a crawl.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "thickens",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "On 'cold' frost spreads across the phone's back in Marcus's bare hand and a blue chill rolls through the battery. On 'thickens' the clear liquid turns syrupy, with slow folds like cold honey. On 'slow to a crawl' the amber spheres push forward a little, stop, push again; the blue sparks thin out to one at a time. Still many spheres, almost no movement. Setup 1: macro of frost creeping over the metal edge. Setup 2: the same swimming path as before, now stuck in syrup."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "And each ion wears a coat of liquid it has to take off.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "coat",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "Ten times closer, down to one single ion. On 'each ion' a small bright amber ball drifts toward the layered wall. On 'coat of liquid' we see that it is not bare: four or five clear, bean-shaped liquid molecules cling around it and turn with it like people in a tight hug. On 'take off' it reaches the wall; the gap between two layers is only as wide as the bare ball, so the molecules must let go one after another, pop, pop, before it can slip in. Setup 1: orbit-free push toward the wrapped ion. Setup 2: from inside the gap, looking out as it sheds the last molecule and slides in past us."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "escalate",
+      "vo": "In the cold, getting that coat off is even harder.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "harder",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "Same wall, now blue and dim. On 'in the cold' everything trembles less; the clear molecules sit tight and still around the ion. On 'getting that coat off' the ion bumps against the narrow gap, one molecule stretches, almost lets go, and snaps back. It tries again. On 'even harder' the camera backs off: a long queue of wrapped ions waits along the whole wall like people stuck at a door in thick winter coats. Match cut to Ivy in the snow fighting with the zipper of her snowsuit in stiff mittens. Setup 1: macro on the snap back. Setup 2: slide along the queue to the match cut."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "At zero Fahrenheit, a battery typically gives only half its charge.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "half",
+      "chip": {
+        "text": "HALF AT 0°F",
+        "word": "half"
+      },
+      "place": "battery_lab",
+      "picture": "A battery test lab: racks of cells with wires, a glass-door freezer chest glowing blue, a technician in a thick glove. On 'zero Fahrenheit' the glove sets a small flat cell, furry with frost, into the freezer beside a small motor with a toy carousel. Its twin on the warm bench drives the same carousel. On 'only half' the frosty one winds down and stops while the warm one still has half its turns to go; the technician waits with folded arms, then taps the frozen carousel with one finger. Setup 1: glide through the opening freezer door in rolling mist. Setup 2: both carousels in one frame, one still, one turning."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That's why NASA's Mars helicopter had to warm its battery at night.",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "Mars",
+      "chip": null,
+      "place": "mars_night",
+      "picture": "Mars after sunset: rust-colored plain, thin blue glow at the horizon, frost creeping over pebbles. A small four-legged helicopter with long still blades stands alone, tiny under a huge sky of stars. On 'Mars helicopter' we glide low over the sand toward it. On 'warm its battery' the camera slips through its boxy body: six small cells packed together, a thin heater film around them glows soft orange, and the frost on the inner wall stops just short of it. Outside, wind drags dust past its feet. Setup 1: low approach over the frosty sand. Setup 2: inside the box, warm glow against blue cold."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Now tap the screen, and your phone wants a burst of power.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "burst",
+      "chip": null,
+      "place": "snowy_park",
+      "picture": "A moment before the opening shot. Ivy shouts from the snowman, arms wide. On 'tap' Marcus's fingertip comes down on the shutter circle, seen from under the glass. On 'quick burst' the chip on the circuit board flares bright and pulls hard on the metal strip to the battery, like a kid sucking on a straw. Setup 1: from under the glass, giant fingertip landing. Setup 2: race along the strip from the hungry chip back to the battery."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "The battery can't keep up, so the phone shuts down to protect itself.",
+      "claims": [
+        "CL4",
+        "CL6"
+      ],
+      "anchor_word": "protect",
+      "chip": null,
+      "place": "inside_battery",
+      "picture": "The key picture. On 'can't keep up' the ions strain forward together in the thick liquid, but only two or three get their coats off and cross; the spark chain on the metal strip breaks into gaps while the hungry chip still pulls. On 'shuts down' lights on the circuit board go out one block after another in tidy order; on 'protect itself' a small switch closes neatly between battery and board, and every chip sleeps, whole and clean. We pull back out through the glass as the screen turns black, the same black frame with Marcus's shocked face as in the first shot. Setup 1: inside, ions straining. Setup 2: low flight over the dimming board. Setup 3: pull-back to his reflection."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "Warm it in your pocket, and the charge comes back.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "pocket",
+      "chip": null,
+      "place": "cocoa_stand",
+      "picture": "Under the string lights of the wooden cocoa stand, people clap mittens and blow on cups. On 'pocket' Marcus slides the phone inside his coat against his sweater and pats it; Ivy, cocoa on her lip, puts her ear to his chest to listen. Inside, frost melts off the battery, the liquid clears and the spheres begin to swim again. On 'the charge comes back' he pulls it out and the screen glows on both their faces. Setup 1: follow the phone into the dark warm pocket. Setup 2: close two-shot as the light returns."
+    },
+    {
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "But don't charge it while it's freezing, that can ruin the battery.",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "charge",
+      "chip": null,
+      "place": "cocoa_stand",
+      "picture": "The kind cocoa seller holds out a charging cable from behind the counter. On 'don't charge it' Marcus, who still has frost on the phone case, lifts his mitten: not yet. On 'ruin the battery' the camera looks inside at what would happen: ions pushed into the cold wall too fast cannot slip between the layers and pile up outside as a grey metal crust with small spikes, and they do not go back. Out again: he slides the phone back into his coat, Ivy warms her hands on his cup, and the cable stays on the counter beside the marshmallows. Setup 1: two-shot over the counter. Setup 2: macro on the grey crust growing."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "It wasn't dead, just cold.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "cold",
+      "chip": null,
+      "place": "snowy_park",
+      "picture": "Back at the snowman in blue dusk with park lamps on. Ivy strikes the same pose with the carrot nose now in place. Marcus frames her exactly as in the first shot; this time the shutter works and a soft flash freezes snowflakes in the air. On 'just cold' he quickly tucks the phone back inside his coat, and Ivy wraps her scarf around the snowman. Setup: same over-the-shoulder frame as shot one, holding on the saved photo."
+    }
+  ],
+  "takeaway": {
+    "shot": "C13",
+    "text": "Warm the phone in a pocket and its battery recovers.",
+    "source": "S1"
+  }
+}

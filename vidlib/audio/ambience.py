@@ -337,7 +337,19 @@ def plan(sb, tl, vo=None):
         t0 = min(int(segs[s]["start_f"]) for s in order)
         shots = {s: (int(segs[s]["start_f"]) - t0, int(segs[s]["n"])) for s in order}
         scenes, at = take.get("scenes") or {}, {s: takeslib.scene_of(take, s, order)[0] for s in order}
-        for s in order:
+
+        def cut(q, shots=shots, t0=t0):
+            return (shots[q["shot"]][0] + float(q.get("u") or 0) * (shots[q["shot"]][1] - 1) + t0) / FPS
+
+        if take.get("beds"):  # D-057: phim Blender đổi nơi theo góc máy, kể cả giữa câu
+            rows = sorted((cut(q), q["place"]) for q in take["beds"] if q["shot"] in shots)
+            end = (max(a + n for a, n in shots.values()) + t0) / FPS
+            for (a, kind), b in zip(rows, [r[0] for r in rows[1:]] + [end], strict=True):
+                if beds and beds[-1][2] == kind:
+                    beds[-1] = (beds[-1][0], b, kind)
+                elif b > a:
+                    beds.append((a, b, kind))
+        for s in [] if take.get("beds") else order:
             env = (scenes.get(at[s]) or {}).get("env") or {}
             kind, a = _place(env), (shots[s][0] + t0) / FPS
             b = a + shots[s][1] / FPS
@@ -373,7 +385,12 @@ def plan(sb, tl, vo=None):
                     )
         for q in take.get("foley") or []:
             a, n = shots.get(q.get("shot"), (None, 0))
-            if a is not None:
+            if a is not None and q.get("every"):  # bước chân, nhịp thở, nhịp máy: lặp đều tới mốc `until`
+                t, stop, k = cut(q), cut(q["until"]), 0
+                while t < stop:
+                    hits.append((t, q["name"], float(q.get("gain", -8)) + (k % 2) * -1.5, 0.12 * (-1) ** k, q.get("dur")))
+                    t, k = t + float(q["every"]), k + 1
+            elif a is not None:
                 hits.append(
                     (
                         (a + float(q.get("u") or 0) * (n - 1) + t0) / FPS,

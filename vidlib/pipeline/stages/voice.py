@@ -23,7 +23,10 @@ class VoiceStages:
             fakes.make_vo(self.p("audio", "vo.wav"), [ln["text"] for ln in lines])
             self.log("  · dry-run: sinh lời đọc giả → audio/vo.wav (không gọi ElevenLabs)")
             return
-        provider_pref = (env("TTS_PROVIDER") or os.environ.get("TTS_PROVIDER") or "elevenlabs").strip().lower()
+        if made_by_tts and not self.tts_force and os.path.exists(self.p("out", "youtube_upload.json")):
+            self.log("  · video đã lên YouTube: giữ nguyên giọng cũ (đổi giọng: --tts-force)")
+            return
+        provider_pref = tts.provider()
         voice_id = str((self.csb.get("voice_resolved") or {}).get("id") or "")
         use_edge = provider_pref in ("edge", "voicestudio") or voice_id.startswith("edge:")
         if not use_edge and not env(tts.voice_cfg().get("api_key_env", "ELEVENLABS_API_KEY")):
@@ -39,6 +42,7 @@ class VoiceStages:
         a = load_json(ap, {})
         who = (f"Edge Neural TTS {a.get('provider_voice')} (dự phòng, thay giọng {voices.short(a.get('voice') or {})})"
                if a.get("provider") == "edge_tts" else
+               f"VoiceStudio {a.get('provider_voice')}" if a.get("provider") == "voicestudio" else
                f"ElevenLabs {a.get('model_id')} · giọng {voices.short(a.get('voice') or {})}")
         self.head("voice", f"{who} · {a.get('duration', 0):.1f}s · {a.get('words_per_sec')} từ/giây")
 

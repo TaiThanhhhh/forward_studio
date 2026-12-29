@@ -10,6 +10,8 @@
 - **Engine chính:** `engines/three` (cảnh 3D, vật lý, cơ thể, ánh sáng) và `engines/html` (số liệu, quy trình, chữ động, nhân vật 2D).
 - **Experimental (không tự chọn trong chế độ mặc định):** Google Flow (`flow_share = 0`).
 - **Độ dài theo nội dung (D-050):** không gán sẵn số câu hay số giây; câu nào xoá đi mà người xem không mất gì thì bỏ. Phần đông phim rơi vào 30–42 giây; quá 45 giây phải ghi `long_reason`. `--length short|long|deep` chỉ dùng khi chủ kênh yêu cầu.
+- **Phim dài và ngắn xen kẽ (D-056, chủ kênh chốt 26/12/2026):** phim ngắn khoảng 45–55 giây, phim dài khoảng 70–85 giây; phim nào cũng đi thêm một tầng "vì sao" có nguồn. Thêm nội dung thật, không kéo giãn.
+- **Nhịp đăng chuẩn (D-058, chủ kênh chốt 27/12/2026):** **2 video / ngày** lúc **07:00** và **20:00 giờ VN (`+07:00`)** (= 14 video / tuần); ưu tiên ghép 1 phim dài (07:00) và 1 phim ngắn (20:00) mỗi ngày.
 - **Phong cách:** thống nhất theo `brand/motion_system.json` và style chữ ký đặt ở `config/channel.json → styles.default` (không xoay style ngẫu nhiên mỗi video).
 
 ## 2. Lệnh thường dùng
@@ -23,7 +25,7 @@
 - **Giao diện web:** `python studio.py ui [--port 8765] [--no-open]`
 - **Kiểm tra môi trường & dự án:** `python studio.py doctor` · `python studio.py status <slug>` · `python studio.py styles` · `python studio.py voices`
 - **Đăng và đo YouTube:**
-  - `python studio.py upload-yt <slug> [--dry-run] [--schedule "DD/MM HH:MM"]`
+  - `python studio.py upload-yt <slug> [--dry-run] [--schedule "DD/MM HH:MM"]` (hai khung giờ chuẩn mỗi ngày: `07:00` và `20:00` `+07:00`, D-058)
   - `python studio.py retitle-yt <slug> --title-idx N | --title "..." [--dry-run]`
   - `python studio.py comment-yt <slug> [--dry-run]`
   - `python studio.py analytics [--days 28]`

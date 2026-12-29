@@ -324,6 +324,14 @@
       "commercial": "yes"
     },
     {
+      "id": "voice:voxcpm2",
+      "path": "projects/<slug>/audio/vo.*",
+      "source": "openbmb/VoxCPM2 (huggingface.co/openbmb/VoxCPM2), chạy trên máy qua VoiceStudio 0.6.3; giọng do mô hình tạo từ mô tả, không nhái người thật",
+      "license": "Apache-2.0",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
       "id": "voice:edge-tts",
       "path": "projects/<slug>/audio/vo.*",
       "source": "Microsoft Edge Neural TTS qua thư viện edge-tts (endpoint Read Aloud của Edge)",
