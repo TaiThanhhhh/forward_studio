@@ -15,135 +15,410 @@
     "question": "How long does a habit really take?",
     "wrong_guess": "Twenty-one days.",
     "answer_shot": "C12",
-    "answer_keywords": ["sixty-six"],
-    "takeaway": {"shot": "C13", "text": "Tie the new habit to something you already do every day.", "source": "S2"},
+    "answer_keywords": [
+      "sixty-six"
+    ],
+    "takeaway": {
+      "shot": "C13",
+      "text": "Tie the new habit to something you already do every day.",
+      "source": "S2"
+    },
     "micro": [
-      {"shot": "C02", "question": "What does everyone say?"},
-      {"shot": "C03", "question": "Where did twenty-one days come from?"},
-      {"shot": "C04", "question": "What happened when people really tried?"},
-      {"shot": "C06", "question": "What is your brain doing all that time?"},
-      {"shot": "C07", "question": "What does a finished habit look like inside a brain?"},
-      {"shot": "C08", "question": "What happens in the middle of the routine?"},
-      {"shot": "C09", "question": "How strong is that autopilot?"},
-      {"shot": "C10", "question": "What switches it off?"},
-      {"shot": "C11", "question": "How different are people?"},
-      {"shot": "C12", "question": "So how long, on average?"},
-      {"shot": "C13", "question": "What makes it easier?"},
-      {"shot": "C15", "question": "What if you miss a day?"}
+      {
+        "shot": "C02",
+        "question": "What does everyone say?"
+      },
+      {
+        "shot": "C03",
+        "question": "Where did twenty-one days come from?"
+      },
+      {
+        "shot": "C04",
+        "question": "What happened when people really tried?"
+      },
+      {
+        "shot": "C05",
+        "question": "So what if day twenty-two still feels hard?"
+      },
+      {
+        "shot": "C06",
+        "question": "What is your brain doing all that time?"
+      },
+      {
+        "shot": "C07",
+        "question": "What does a finished habit look like inside a brain?"
+      },
+      {
+        "shot": "C08",
+        "question": "What happens in the middle of the routine?"
+      },
+      {
+        "shot": "C09",
+        "question": "How strong is that autopilot?"
+      },
+      {
+        "shot": "C10",
+        "question": "What switches it off?"
+      },
+      {
+        "shot": "C11",
+        "question": "How different are people?"
+      },
+      {
+        "shot": "C12",
+        "question": "So how long, on average?"
+      },
+      {
+        "shot": "C13",
+        "question": "What makes it easier?"
+      },
+      {
+        "shot": "C15",
+        "question": "What if you miss a day?"
+      }
     ]
   },
   "thumbnails": [
-    {"text": "NOT 21 DAYS", "shot": "C02", "why": "Phá đúng con số ai cũng thuộc."},
-    {"text": "DAY 22: HARD", "shot": "C05", "why": "Cảm giác thật của người đang tập thói quen đầu năm."},
-    {"text": "66 DAYS", "shot": "C12", "why": "Con số trả lời, ngắn và đúng nghiên cứu."}
+    {
+      "text": "NOT 21 DAYS",
+      "shot": "C02",
+      "why": "Phá đúng con số ai cũng thuộc."
+    },
+    {
+      "text": "DAY 22: HARD",
+      "shot": "C05",
+      "why": "Cảm giác thật của người đang tập thói quen đầu năm."
+    },
+    {
+      "text": "66 DAYS",
+      "shot": "C12",
+      "why": "Con số trả lời, ngắn và đúng nghiên cứu."
+    }
   ],
   "sources": [
-    {"id": "S2", "title": "How to form a habit", "publisher": "British Psychological Society Research Digest (on Lally et al., European Journal of Social Psychology)", "year": 2009, "url": "https://bps.org.uk/research-digest/how-form-habit", "kind": "org"},
-    {"id": "S9", "title": "Busting the 21 days habit formation myth", "publisher": "UCL Health Behaviour Research blog", "year": 2012, "url": "https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/", "kind": "org"},
-    {"id": "S3", "title": "Distinctive brain pattern helps habits form", "publisher": "MIT News (on Martiros, Burgess & Graybiel, Current Biology)", "year": 2018, "url": "https://news.mit.edu/2018/distinctive-brain-pattern-helps-habits-form-0208", "kind": "org"},
-    {"id": "S4", "title": "The pull of the past: when do habits persist despite conflict with motives?", "publisher": "Personality and Social Psychology Bulletin 37:1428 (Neal et al.)", "year": 2011, "url": "https://pubmed.ncbi.nlm.nih.gov/21859902/", "kind": "journal"}
+    {
+      "id": "S2",
+      "title": "How to form a habit",
+      "publisher": "British Psychological Society Research Digest (on Lally et al., European Journal of Social Psychology)",
+      "year": 2009,
+      "url": "https://bps.org.uk/research-digest/how-form-habit",
+      "kind": "org"
+    },
+    {
+      "id": "S9",
+      "title": "Busting the 21 days habit formation myth",
+      "publisher": "UCL Health Behaviour Research blog",
+      "year": 2012,
+      "url": "https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Distinctive brain pattern helps habits form",
+      "publisher": "MIT News (on Martiros, Burgess & Graybiel, Current Biology)",
+      "year": 2018,
+      "url": "https://news.mit.edu/2018/distinctive-brain-pattern-helps-habits-form-0208",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "The pull of the past: when do habits persist despite conflict with motives?",
+      "publisher": "Personality and Social Psychology Bulletin 37:1428 (Neal et al.)",
+      "year": 2011,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21859902/",
+      "kind": "journal"
+    }
   ],
   "claims": [
-    {"id": "CL1", "text": "People repeated a daily behaviour for 84 days; the average time to reach maximum automaticity was 66 days.", "value": 66, "unit": "days", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL2", "text": "The time ranged from 18 days to a predicted 254 days.", "value": 18, "unit": "days", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL3", "text": "The predicted longest time was 254 days.", "value": 254, "unit": "days", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL4", "text": "Early repetitions gave the largest increases in automaticity; later gains dwindled until a plateau.", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL5", "text": "A single missed day had little impact on later automaticity gains.", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL6", "text": "Participants linked the new behaviour to a daily cue.", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL7", "text": "The study recruited 96 people, and 82 of them saw it through to the end.", "value": 96, "unit": "people", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL8", "text": "The 21-day figure goes back to a 1960 book by plastic surgeon Maxwell Maltz, who wrote that patients take about 21 days to get used to a new face; it was not a study of habits.", "value": 21, "unit": "days", "source": "S9", "status": "established", "tier": "A"},
-    {"id": "CL9", "text": "In rats trained to press levers in a set order, neurons in the striatum, deep in the brain, fire at the start of the routine, go quiet while it runs, and fire again at the end.", "source": "S3", "status": "established", "tier": "A"},
-    {"id": "CL10", "text": "At a cinema, people with a strong popcorn habit ate as much stale popcorn as fresh, but not when they had to eat with their non-dominant hand.", "source": "S4", "status": "established", "tier": "A"}
+    {
+      "id": "CL1",
+      "text": "People repeated a daily behaviour for 84 days; the average time to reach maximum automaticity was 66 days.",
+      "value": 66,
+      "unit": "days",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The time ranged from 18 days to a predicted 254 days.",
+      "value": 18,
+      "unit": "days",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "The predicted longest time was 254 days.",
+      "value": 254,
+      "unit": "days",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Early repetitions gave the largest increases in automaticity; later gains dwindled until a plateau.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A single missed day had little impact on later automaticity gains.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Participants linked the new behaviour to a daily cue.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "The study recruited 96 people, and 82 of them saw it through to the end.",
+      "value": 96,
+      "unit": "people",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "The 21-day figure goes back to a 1960 book by plastic surgeon Maxwell Maltz, who wrote that patients take about 21 days to get used to a new face; it was not a study of habits.",
+      "value": 21,
+      "unit": "days",
+      "source": "S9",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "In rats trained to press levers in a set order, neurons in the striatum, deep in the brain, fire at the start of the routine, go quiet while it runs, and fire again at the end.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "At a cinema, people with a strong popcorn habit ate as much stale popcorn as fresh, but not when they had to eat with their non-dominant hand.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    }
   ],
   "shots": [
     {
-      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
       "vo": "How long does a habit really take?",
-      "claims": [], "anchor_word": "habit", "chip": null, "place": "kitchen",
+      "claims": [],
+      "anchor_word": "habit",
+      "chip": null,
+      "place": "kitchen",
       "picture": "Dark winter morning, kitchen lamp on. Mia, early 30s, messy bun, sweatshirt, wool socks, squats halfway in the middle of the floor, thighs shaking, eyes on a paper calendar full of crosses. Her old dog lies in the way and watches. On 'habit' she comes up with a groan and draws the next cross. Setup 1: floor level past the dog's nose. Setup 2: push-in over her shoulder to the calendar."
     },
     {
-      "id": "C02", "beat": "setup", "story_beat": "setup",
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
       "vo": "The famous answer is twenty-one days.",
-      "claims": ["CL8"], "anchor_word": "twenty-one", "chip": {"text": "21 DAYS", "word": "twenty-one"}, "place": "kitchen",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "twenty-one",
+      "chip": {
+        "text": "21 DAYS",
+        "word": "twenty-one"
+      },
+      "place": "kitchen",
       "picture": "Macro glide along the row of crosses on the calendar, like flying over a fence, pencil shavings on the paper. On 'twenty-one days' we stop at a square with a fat red circle and a little drawn star; Mia's finger taps it, full of hope. Kettle steam behind."
     },
     {
-      "id": "C03", "beat": "setup", "story_beat": "escalate",
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
       "vo": "But that came from a plastic surgeon, watching patients get used to a new face.",
-      "claims": ["CL8"], "anchor_word": "surgeon", "chip": null, "place": "surgeon's office",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "surgeon",
+      "chip": null,
+      "place": "surgeon's office",
       "picture": "A 1960 doctor's office: wooden desk, rotary phone, blinds with striped sun, a nurse in a white cap files folders in the background. The surgeon is only seen from behind, a white coat, grey hair, a hand with a fountain pen; his face is never shown. Across from him sits a patient, an invented man, with a last strip of tape on his nose. On 'patients' the man lifts a hand mirror. On 'a new face' he turns his head left and right, touches his nose, unsure whether it is him; the pen makes a note. Camera moves from the pen over the surgeon's shoulder to the mirror and into the reflection. No blood, no wound."
     },
     {
-      "id": "C04", "beat": "setup", "story_beat": "evidence",
+      "id": "C04",
+      "beat": "setup",
+      "story_beat": "evidence",
       "vo": "When ninety-six people really tried, twenty-one days usually wasn't enough.",
-      "claims": ["CL7", "CL1"], "anchor_word": "ninety-six", "chip": {"text": "96 PEOPLE", "word": "ninety-six"}, "place": "apartment block",
+      "claims": [
+        "CL7",
+        "CL1"
+      ],
+      "anchor_word": "ninety-six",
+      "chip": {
+        "text": "96 PEOPLE",
+        "word": "ninety-six"
+      },
+      "place": "apartment block",
       "picture": "An apartment house at dawn, its front open like a doll's house. On 'ninety-six people' the camera glides past window after window: a student fills a glass of water at lunch, a man eats an apple, a woman ties running shoes, someone does sit-ups by the bed. On 'twenty-one days' a red circle shines on every wall calendar at once. On 'wasn't enough' most lights in the windows stay weak and flickering, only a few glow steady."
     },
     {
-      "id": "C05", "beat": "setup", "story_beat": "escalate",
+      "id": "C05",
+      "beat": "setup",
+      "story_beat": "escalate",
       "vo": "So if day twenty-two still feels hard, you're not lazy.",
-      "claims": ["CL1"], "anchor_word": "hard", "chip": null, "place": "kitchen",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "hard",
+      "chip": null,
+      "place": "kitchen",
       "picture": "The morning after the red circle. Mia stands in socks on the cold tiles, looks at the next empty square, shoulders low. On 'still feels hard' she squats, slower than ever, face scrunched, one hand on the counter. On 'you're not lazy' the dog gets up, puts its chin on her knee, and she breathes out a small laugh. Close on her face, then on the dog."
     },
     {
-      "id": "C06", "beat": "escalate", "story_beat": "rehook",
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "Your brain is still learning to run it on its own.",
-      "claims": ["CL4", "CL9"], "anchor_word": "brain", "chip": null, "place": "inside the brain",
+      "claims": [
+        "CL4",
+        "CL9"
+      ],
+      "anchor_word": "brain",
+      "chip": null,
+      "place": "inside the brain",
       "picture": "Close on Mia's forehead as she comes up from the squat; the camera glides in. On 'your brain' a wide night landscape of nerve threads, with small sparks jumping one by one, each looking for the way like people with flashlights. On 'on its own' a deep core in the middle, the size of a walnut, starts to pull the scattered sparks toward itself and passes them on in a line. Low travel shot right behind one spark. A picture of the idea, not a brain scan."
     },
     {
-      "id": "C07", "beat": "escalate", "story_beat": "evidence",
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
       "vo": "In trained rats, cells deep in the brain fire as a routine starts.",
-      "claims": ["CL9"], "anchor_word": "fire", "chip": null, "place": "rat lab",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "fire",
+      "chip": null,
+      "place": "rat lab",
       "picture": "A clean lab table in warm light: a brown rat with bright eyes walks up to two small levers, whiskers trembling; a researcher's gloved hand sets down a tiny bowl. On 'deep in the brain' the rat's head turns to glass, small enough to stay cute, and a pea-sized core shows inside. On 'as a routine starts' the paw presses the first lever and in the same moment the core flashes bright. Camera at whisker height, pushing in."
     },
     {
-      "id": "C08", "beat": "escalate", "story_beat": "mechanism",
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
       "vo": "Then they go quiet until it ends, like one packed move.",
-      "claims": ["CL9"], "anchor_word": "quiet", "chip": null, "place": "rat lab",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "quiet",
+      "chip": null,
+      "place": "rat lab",
       "picture": "On 'go quiet' the core dims while the paws run on by themselves: lever, lever, turn, all in one smooth line, as quick as a handshake between old friends. On 'until it ends' the rat licks up a drop of chocolate milk and the core flashes a second time. On 'one packed move' the light trail of the whole run folds up into one neat little parcel above the table. Side glide along the levers."
     },
     {
-      "id": "C09", "beat": "escalate", "story_beat": "rehook",
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "That autopilot is strong: popcorn lovers ate stale popcorn like fresh.",
-      "claims": ["CL10"], "anchor_word": "stale", "chip": null, "place": "cinema",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "stale",
+      "chip": null,
+      "place": "cinema",
       "picture": "Dark movie theater, blue light flickering over the faces. Two rows of people with paper buckets, Mia among them with a friend. On 'popcorn lovers' all the right hands go down and up in the same rhythm, eyes on the screen. On 'stale' macro in one bucket: the popcorn is grey, hard, squeaks between the fingers. On 'like fresh' the hand comes back for more anyway; Mia chews, makes a face, and her hand is already on its way down again. Camera floats along the row at bucket height."
     },
     {
-      "id": "C10", "beat": "escalate", "story_beat": "evidence",
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
       "vo": "But using the other hand switched it off.",
-      "claims": ["CL10"], "anchor_word": "hand", "chip": null, "place": "cinema",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "hand",
+      "chip": null,
+      "place": "cinema",
       "picture": "On 'the other hand' Mia's friend grins, moves the bucket to Mia's other side and holds her usual hand. The left hand goes in clumsily, drops two pieces, stops in front of her mouth. On 'switched it off' she looks at the popcorn for the first time, really tastes it, spits into a napkin and pushes the bucket away. Both giggle, someone behind them says 'shh'. Setup 1: macro on the clumsy fingers. Setup 2: her face in the screen light."
     },
     {
-      "id": "C11", "beat": "escalate", "story_beat": "rehook",
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "In the study, people took from eighteen days to a predicted two hundred fifty-four.",
-      "claims": ["CL2", "CL3"], "anchor_word": "eighteen", "chip": {"text": "18 TO 254 DAYS", "word": "eighteen"}, "place": "apartment block",
+      "claims": [
+        "CL2",
+        "CL3"
+      ],
+      "anchor_word": "eighteen",
+      "chip": {
+        "text": "18 TO 254 DAYS",
+        "word": "eighteen"
+      },
+      "place": "apartment block",
       "picture": "Back at the open apartment house. On 'eighteen days' one window already glows steady: the student drinks her glass of water without looking up from her book. Then the camera runs up floor by floor, seasons change on the trees outside: snow, blossom, green, orange leaves. On 'two hundred fifty-four' we reach the top: the man with the sit-ups, still counting on his fingers, wipes his forehead and grins."
     },
     {
-      "id": "C12", "beat": "payoff", "story_beat": "answer",
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "answer",
       "vo": "On average, it took sixty-six.",
-      "claims": ["CL1"], "anchor_word": "sixty-six", "chip": {"text": "66 DAYS", "word": "sixty-six"}, "place": "kitchen",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "sixty-six",
+      "chip": {
+        "text": "66 DAYS",
+        "word": "sixty-six"
+      },
+      "place": "kitchen",
       "picture": "Mia's kitchen in spring light, window open, plants bigger. The calendar pages lift in the breeze, three months of crosses. On 'sixty-six' she squats easily while reading a text on her phone, only notices it when she is already standing up again, and freezes with a surprised smile. Glide from the fluttering pages to her face."
     },
     {
-      "id": "C13", "beat": "twist", "story_beat": "takeaway",
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "takeaway",
       "vo": "So tie it to something you already do, like morning coffee.",
-      "claims": ["CL6"], "anchor_word": "coffee", "chip": null, "place": "kitchen",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "coffee",
+      "chip": null,
+      "place": "kitchen",
       "picture": "Macro: her finger presses the button of the coffee maker. On 'tie it to' the first drops fall into the mug and in the same moment, behind it and out of focus, she sinks into the first squat. On 'morning coffee' drip, squat, drip, squat, in one rhythm; steam curls, she takes the full mug as she comes up the last time. Setup 1: through the steam. Setup 2: side view, wide, dog imitating her stretch."
     },
     {
-      "id": "C14", "beat": "twist", "story_beat": "takeaway",
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "takeaway",
       "vo": "That gives your brain its start signal.",
-      "claims": ["CL6", "CL9"], "anchor_word": "signal", "chip": null, "place": "kitchen",
+      "claims": [
+        "CL6",
+        "CL9"
+      ],
+      "anchor_word": "signal",
+      "chip": null,
+      "place": "kitchen",
       "picture": "On 'your brain' the coffee button clicks once more, close on Mia's half-asleep face, a warm spark runs from the finger up the arm to the deep core in her head. On 'start signal' the core flashes just as it did in the rat, and her knees bend before her eyes are fully open. She notices it halfway down and laughs into her sleeve. Camera follows the spark from the button to her face in one move."
     },
     {
-      "id": "C15", "beat": "twist", "story_beat": "loop",
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "loop",
       "vo": "And if you miss a day, keep going: you're not back at day one.",
-      "claims": ["CL5"], "anchor_word": "miss", "chip": null, "place": "kitchen",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "miss",
+      "chip": null,
+      "place": "kitchen",
       "picture": "Close on the calendar: one empty square in the middle of all the crosses, with a tiny drawn suitcase in it. On 'miss a day' Mia's thumb rubs over the gap, a short guilty look. On 'keep going' the pencil makes the next cross right behind it. On 'day one' she glances back at the first page, shakes her head and drops into a squat: same floor-level frame past the dog as in the first shot, but now light and easy."
     }
   ]

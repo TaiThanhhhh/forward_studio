@@ -9,6 +9,7 @@ import glob
 import hashlib
 import io
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -211,7 +212,7 @@ def grab(job_path, frames, dst, browser):
 def cuts(params, n):
     """Khung (trong cảnh dài n) mà phim nhiều góc máy cắt sang góc khác; cắt là chủ đích, không phải giật."""
     spec = spec_of(params)
-    at = [round(c["keys"][0]["f"] - spec["start"]) for c in spec.get("cams") or []]
+    at = [math.ceil(c["keys"][0]["f"] - spec["start"] - 0.01) for c in spec.get("cams") or []]
     return sorted({f for f in at if 0 < f < n})
 
 

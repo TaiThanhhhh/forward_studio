@@ -12,7 +12,7 @@ theo đúng Format Family của video (`cinema_3d_film`, `editorial_infographic`
 """
 import re
 
-from .. import codeshot, lang, linter, narratives, tts
+from .. import codeshot, lang, linter, narratives, timeline, tts
 from ..common import channel, duration_profile
 
 MAX_AXES = {
@@ -143,9 +143,92 @@ def _shot_sfx(sh):
     return out
 
 
+_FOLEY_ALIAS = {
+    "rush": "riser",
+    "snap": "hit",
+    "brake": "hit",
+    "golf_hit": "hit",
+    "clank": "hit",
+    "heart": "heartbeat",
+    "whoosh": "whoosh",
+    "power_up": "sting",
+    "power_down": "sub_drop",
+    "gasp": "impact",
+}
+
+
+def _blender_pos_xyz(p):
+    if isinstance(p, (list, tuple)) and len(p) == 4 and isinstance(p[0], str):
+        return p[0], float(p[1]), float(p[2]), float(p[3])
+    if isinstance(p, (list, tuple)) and len(p) >= 3:
+        return None, float(p[0]), float(p[1]), float(p[2])
+    return None, 0.0, 0.0, 1.5
+
+
+def _blender_cam_preset(c):
+    keys = c.get("keys") or []
+    if not keys:
+        return "wide_establish"
+    lenses = [float(k.get("lens") or 35) for k in keys]
+    min_l, max_l = min(lenses), max(lenses)
+    p0 = _blender_pos_xyz(keys[0].get("pos"))
+    p1 = _blender_pos_xyz(keys[-1].get("pos"))
+    l0 = _blender_pos_xyz(keys[0].get("look"))
+    dist = sum((p0[i] - l0[i]) ** 2 for i in (1, 2, 3)) ** 0.5 if p0[0] == l0[0] else 99.0
+    if c.get("lamp") or max_l >= 45 or (".eyes" in str(l0[0] or "") and max_l >= 38) or dist < 1.15:
+        return "ecu_macro"
+    if len(keys) >= 2 and abs(lenses[-1] - lenses[0]) >= 4:
+        return "dolly_zoom"
+    low = (p0[0] is None and p0[3] <= 0.75) or (p0[0] is not None and p0[3] <= 0.38)
+    moved = len(keys) >= 2 and any(abs(p1[i] - p0[i]) > 0.05 for i in (1, 2, 3))
+    if low and moved:
+        return "tracking_low"
+    if low or min_l <= 26:
+        return "low_hero"
+    if 32 <= max_l < 45 and p0[0] is not None:
+        return "over_shoulder"
+    return "wide_establish" if min_l <= 30 else "tracking_low"
+
+
+def _blender_cam_presets_and_setups(sb):
+    presets, setups, has_fx = set(), set(), False
+    for sh in sb.get("shots") or []:
+        if sh.get("camera_preset"):
+            presets.add(str(sh["camera_preset"]))
+    for take in (sb.get("takes") or {}).values():
+        if not isinstance(take, dict):
+            continue
+        bl = take.get("blender") or {}
+        if bl.get("exposure") is not None:
+            has_fx = True
+        beds = take.get("beds") or []
+        for idx, c in enumerate(bl.get("cams") or []):
+            pr = _blender_cam_preset(c)
+            presets.add(pr)
+            if c.get("lamp") or any(k.get("fstop") is not None for k in c.get("keys") or []):
+                has_fx = True
+            bed_place = (beds[idx].get("place") if idx < len(beds) and isinstance(beds[idx], dict) else "") or ""
+            setups.add(f"{c.get('stage') or ''}:{bed_place}:{pr}")
+    return presets, setups, has_fx
+
+
+def _take_foley_by_shot(sb):
+    by_shot = {}
+    for take in (sb.get("takes") or {}).values():
+        if not isinstance(take, dict):
+            continue
+        for q in take.get("foley") or []:
+            if not isinstance(q, dict):
+                continue
+            sid, nm = q.get("shot"), str(q.get("name") or "").split(":")[0].strip().lower()
+            if sid and nm:
+                by_shot.setdefault(sid, []).append(_FOLEY_ALIAS.get(nm, nm))
+    return by_shot
+
+
 def _has_explicit_loop(sb, shots):
     outro = sb.get("outro") or {}
-    if outro.get("mode") == "loop":
+    if outro.get("mode") == "loop" or timeline.is_seamless_loop(sb):
         return True
     if outro.get("loop_bridge") or sb.get("loop_bridge"):
         return True
@@ -236,8 +319,12 @@ def _score_narrative(sb, shots, eng_scenes, fmt, history, suggestions):
             vo_contrast = bool(CONTRAST_RX.search(tts.strip_tags(shots[i].get("vo", ""))))
             cam_shift = False
             if fmt == "cinema_3d_film":
-                p_cur = (((shots[i].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
-                p_prev = (((shots[i - 1].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
+                p_cur = shots[i].get("camera_preset") or (
+                    (((shots[i].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
+                )
+                p_prev = shots[i - 1].get("camera_preset") or (
+                    (((shots[i - 1].get("code") or {}).get("params") or {}).get("frame") or {}).get("preset")
+                )
                 cam_shift = bool(p_cur and p_prev and p_cur != p_prev)
             if eng_switch or trans_interrupt or vo_contrast or cam_shift:
                 has_rehook = True
@@ -293,6 +380,10 @@ def _score_visual_craft(sb, shots, eng_scenes, fmt, suggestions):
                 rich_count += 1
                 dynamic_count += 1
                 setups.add("flow")
+        bl_presets, bl_setups, bl_fx = _blender_cam_presets_and_setups(sb)
+        setups.update(bl_setups)
+        if bl_fx or bl_presets:
+            dynamic_count = max(dynamic_count, n)
         rich_share = rich_count / n
         rich_pts = round(14 * min(1.0, rich_share / 0.80))
         has_hud = bool(isinstance(sb.get("story_hud"), dict) and sb["story_hud"])
@@ -388,6 +479,8 @@ def _score_camera_matchcut(sb, shots, eng_scenes, fmt, suggestions):
                     has_2d_cinematic = True
 
     if fmt == "cinema_3d_film":
+        bl_presets, _, _ = _blender_cam_presets_and_setups(sb)
+        presets.update(bl_presets)
         if len(presets) >= 3:
             cam_pts = 7
         elif len(presets) == 2:
@@ -455,7 +548,8 @@ def _score_audio_tension(sb, shots, suggestions):
     arch_cfg = narratives.get_archetype(arch) if arch else None
     has_mood = bool((arch_cfg or {}).get("music_mood") or sb.get("music_mood"))
 
-    per_shot_sfx = [_shot_sfx(s) for s in shots]
+    foley_map = _take_foley_by_shot(sb)
+    per_shot_sfx = [_shot_sfx(s) + foley_map.get(s.get("id"), []) for s in shots]
     all_sfx = {x for lst in per_shot_sfx for x in lst}
     hook_has_impact = bool(set(per_shot_sfx[0]) & HOOK_IMPACT_SFX) if per_shot_sfx else False
 

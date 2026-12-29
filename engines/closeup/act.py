@@ -275,7 +275,7 @@ class Actor:
             self.arm.pose.bones[n].rotation_mode = "QUATERNION"
             R.bake(self.arm, f'pose.bones["{n}"].', ms, frames, scale=False)
         self.arm.rotation_mode = "QUATERNION"
-        R.bake(self.arm, "", [self.root(f + start) for f in frames], frames)
+        R.bake(self.arm, "", [self.root(f + start) for f in frames], frames, scale=True)
         F.feel(self.face([f + start for f in frames]), frames)
         return solved
 

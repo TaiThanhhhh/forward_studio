@@ -146,7 +146,8 @@ def _keep_shots(proj):
             for d in (os.path.join(work, d) for d in SHOT_CACHE):
                 rest = [d]
                 if raw and d.endswith("code"):
-                    rest = [os.path.join(d, a, b) for a in os.listdir(d) for b in os.listdir(os.path.join(d, a))]
+                    rest = [os.path.join(d, a, b) for a in os.listdir(d)
+                            if os.path.isdir(os.path.join(d, a)) for b in os.listdir(os.path.join(d, a))]
                 freed += sum(_rm(q) for q in rest if q not in raw and os.path.exists(q))
     return True, freed
 

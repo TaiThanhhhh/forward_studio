@@ -70,7 +70,11 @@ class Stage:
         if extra:
             self.crowd.add(name)
         put = Matrix.Translation(Vector(at)) @ Matrix.Rotation(yaw * 0.017453292519943295, 4, "Z") @ Matrix.Scale(size, 4)
-        where = (lambda g: root(g)) if root else (lambda _g: put)
+        if root:
+            s0 = root(self.film[0]).to_scale().x if self.film else 1.0
+            where = (lambda g: root(g) @ Matrix.Scale(size, 4)) if size != 1.0 and abs(s0 - 1.0) < 1e-3 else (lambda g: root(g))
+        else:
+            where = lambda _g: put
         ks = sorted(((int(round(k[0])), k[1], k[2]) for k in keys), key=lambda k: k[0])
         if self.ghost:
             man = Pose(None, base, ks, self.total, seed=seed, dangle=dangle, drive=drive, root=where)
@@ -80,8 +84,6 @@ class Stage:
             arm = (wardrobe.extra if extra else wardrobe.build)(look or {})
             man = act.Actor(arm, base, ks, self.total, seed=seed, dangle=dangle, drive=drive, root=where)
             man.bake(self.frames, self.start)
-            if size != 1.0:
-                arm.scale = (size,) * 3
             for ob in set(bpy.data.objects) - had:                                 # người sau không đụng tên, vật liệu của người trước
                 ob.name = f"{name}:{ob.name}"
                 for m in {q.material for q in ob.material_slots if q.material and ":" not in q.material.name}:

@@ -634,3 +634,10 @@ Chủ kênh muốn làm lại cả 20 phim chưa đăng bằng Blender, nhiều 
 4. **Hàng chờ:** `scripts/films/render_queue.py` dựng lần lượt theo thứ tự đăng và xin Windows đừng ngủ trong lúc chạy (không đổi cài đặt nguồn điện).
 5. **Khung cũ:** dấu của một cảnh chỉ tính mã của chính phim đó, nên sửa đồ nghề chung không làm phim đã xong phải dựng lại; sửa vài cảnh dùng `make.py redo <key> C05`.
 6. Phim mới nằm ở `projects/<slug>-3d/`; bản three.js cũ giữ nguyên làm dự phòng.
+
+## D-058: Chốt nhịp đăng 2 video / ngày — 07:00 và 20:00 giờ VN (2026-12-27)
+Chủ kênh chốt lại nhịp đăng chuẩn của kênh (áp dụng ngay cho cả lô 20 phim Blender 3D đang làm và mọi phim sau này):
+1. **Hai video mỗi ngày** vào hai khung giờ cố định **`07:00`** và **`20:00` giờ VN (`+07:00`)** (= `00:00Z` và `13:00Z` UTC, tức 14 video / tuần).
+2. **Ghép cặp dài/ngắn:** khi còn đủ cả hai nhóm, ưu tiên xếp phim dài (70–85 s, D-056) vào slot `07:00` và phim ngắn (45–55 s) vào slot `20:00`.
+3. **Thay thế nhận định cũ** "mỗi ngày một video" trong `docs/PLAYBOOK.md`: hai slot cách nhau 11–13 giờ để tách múi giờ khán giả và giữ đều hai lượt xuất hiện mỗi ngày.
+4. **Hỗ trợ giờ từng dòng trong `WEEK_*.md`:** `vidlib/publish/ytupload.py → parse_week` cho phép ghi `DD/MM HH:MM` trực tiếp trên từng dòng bảng lịch (dòng không ghi giờ vẫn dùng `--time` mặc định như cũ).

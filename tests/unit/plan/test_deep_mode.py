@@ -78,7 +78,7 @@ class TestRound18DeepMode(unittest.TestCase):
 
     def test_brief_build_injects_deep_dive_instructions(self):
         txt = brief.build("Why quantum computers break RSA", "quantum-rsa", plan={"length_profile": "deep"})
-        self.assertIn("62–95s, target about 75s", txt)
+        self.assertIn("62–100s, target about 75s", txt)
         self.assertIn("MINI DEEP-DIVE MODE", txt)
         self.assertIn("TikTok Creator Rewards", txt)
 

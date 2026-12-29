@@ -52,14 +52,9 @@ def c03(S):
     side = tuple(inv @ Vector((1.60, 2.42, 1.42)))
     S.person("tess", look=GK.TESS, keys=[(-5, {**mood("calm", smile=0.55, brow=0.35), "look": glass_}, 1), (f0 + 20, {"look": side, **mood("curious", 0.7)}, 8), (noth - 5, {**mood("doubt", 0.9), "look": glass_}, 8), (ch - 4, {**mood("doubt", 0.6, sad=0.55, smile=-0.35), "headr": (7, 0, 0), "look": tuple(inv @ Vector((1.25, 2.3, 1.15)))}, 11),
                                           (ch + 14, {**mood("tired", 0.5, sad=0.35, jaw=0.06), "headr": (-3, 0, 4)}, 8)], size=0.94, **m)
-    w = moves.walk(0.95, frm=(2.05, -1.30), to=(1.30, -3.95), start=noth - 14)
-    w = moves.carry(w, "box")
-    S.person("mia", look={"build": "woman", "skin": "#8a5a3c", "hair": "#17100c", "hairdo": "curly", "top": "sweater:#b08a4a", "bottom": "joggers:#3a4150", "shoes": "socks"}, extra=True, **w)
     if S.ghost:
         return
     places.bedroom(S, "morning")
-    b = basket()
-    S.move(b, lambda g: w.held(g))
     ph = Q.phone(True)
     S.move(ph.root, m.held)
     key_light((0.55, 1.95, 1.95), (1.18, 1.02, 1.42), 11)
@@ -115,18 +110,18 @@ def c11(S):
     places.bedroom(S, "night")
     band(S, "tess", "armR", (-0.196, -0.075, 1.165), (0.20, 0.0, 0.98), 0.062, name="loop")
     t = ribbon(0.34, 0.020)
-    lay = put @ Vector((0.205, 0.640, 0.165))
-    hang = lambda f: spot(f) + Vector((-0.02, 0.0, -0.165))
+    lay = put @ Vector((0.22, 0.38, 0.04))
+    hang = lambda f: spot(f) + Vector((0.02, -0.06, -0.08))
 
     def fall(f):
-        a = Matrix.Translation(hang(min(f, yet))) @ turn(0.1, math.pi / 2, 0.4)
+        a = Matrix.Translation(hang(min(f, yet))) @ turn(0.35, 0.35, 1.2)
         if f <= yet:
             return a
         d = 0.5 * 9.81 * ((f - yet) / FPS) ** 2
         z = max(lay.z, a.translation.z - d)
         k = st((f - yet) / 7)
         p = a.translation.lerp(lay, k)
-        return Matrix.Translation((p.x, p.y, z)) @ (a.to_quaternion().slerp(turn(-0.12, 0, 0.5).to_quaternion(), k)).to_matrix().to_4x4()
+        return Matrix.Translation((p.x, p.y, z)) @ (a.to_quaternion().slerp(turn(0.0, 0.0, 1.2).to_quaternion(), k)).to_matrix().to_4x4()
     S.move(t, fall)
     key_light((-0.10, 1.35, 1.35), tuple(put @ Vector((0, 0.6, 0.2))), 9, (1.0, 0.74, 0.50), 0.35)
     _ = f0
@@ -166,7 +161,7 @@ def shopping(kind=0, name="bag"):
 
 
 def c14(S):
-    """Bốn túi đồ một lượt: vai trĩu, bước chắc; bạn cùng nhà kéo một túi, đứng thở phía dưới. Cuối câu Tess nhận ra mình không hề hụt hơi."""
+    """Hai túi đồ một lượt: vai trĩu, bước chắc. Cuối câu Tess nhận ra mình không hề hụt hơi."""
     f0, bef, sl, end = S.f("C14", 0), S.f("C14", "before"), S.f("C14", "sleeves"), S.f("C14", 1)
     m = moves.stairs(15, 0.175, 0.27, up=True, frm=(0.02, 0.215, 0), yaw=180, arms="hold", at_f=f0 - 75, cadence=88)
     body = m.pose
@@ -174,7 +169,7 @@ def c14(S):
     def arms(f, q):
         x = 1 if q == "L" else -1
         c = MC.trunk(body(f))[2]
-        return MC.arm_fk(c, q, flex=3 + 3.0 * math.sin(f / FPS * TAU * 88 / 120 + (0 if x > 0 else math.pi)), abd=15, elbow=15, inward=3, pro=6, wrist=2)
+        return MC.arm_fk(c, q, flex=3 + 3.0 * math.sin(f / FPS * TAU * 88 / 120 + (0 if x > 0 else math.pi)), abd=21, elbow=15, inward=3, pro=6, wrist=2)
     drive = {}
     for q in "RL":
         drive |= {k: (lambda f, k=k, q=q: (1.0, arms(f, q)[k])) for k in arms(f0, q)}
@@ -183,20 +178,16 @@ def c14(S):
     ahead = lambda g, y, z: m["root"](g) @ Vector((0, y, z))
     here = lambda g: m["root"](g) @ Vector(m.pose(g)["pel"])
     look = lambda f, d: tuple(m["root"](f).inverted() @ (here(f) + d))
-    S.person("tess", look={**GK.TESS, "bottom": "jeans:#33455c"}, **m, keys=[(-5, {**mood("focus", 0.5), "look": look(f0, Vector((0, 3, 1.1)))}, 1), (bef - 4, {**mood("curious", 0.8, brow=0.6), "look": look(bef + 10, Vector((0.55, 1.50, 0.42)))}, 9), (sl + 4, {**mood("joy", 0.60, brow=0.65, skew=0.0), "look": look(end, Vector((0.35, 1.9, 0.80)))}, 9)])
-    p = moves.pant(f0 - 60, 200, at=(0.10, 0.30, 0), yaw=180, rest=False)
-    S.person("mia", look={"build": "woman", "skin": "#8a5a3c", "hair": "#17100c", "hairdo": "curly", "top": "sweater:#b08a4a", "bottom": "joggers:#3a4150", "shoes": "sneakers:#d9d5cb"}, extra=True, **p)
+    S.person("tess", look={**GK.TESS, "bottom": "jeans:#33455c"}, size=0.94, **m, keys=[(-5, {**mood("focus", 0.5), "look": look(f0, Vector((0, 3, 1.1)))}, 1), (bef - 4, {**mood("curious", 0.8, brow=0.6), "look": look(bef + 10, Vector((0.55, 1.50, 0.42)))}, 9), (sl + 4, {**mood("joy", 0.60, brow=0.65, skew=0.0), "look": look(end, Vector((0.35, 1.9, 0.80)))}, 9)])
     S.track("sleeve", lambda g: here(g) + Vector((0.27, 0.03, 0.33)))
     S.track("tess", here)
     if S.ghost:
         return
     places.stairs_home(S, "day")
-    for i, (q, side) in enumerate((("R", -1), ("R", 1), ("L", -1), ("L", 1))):
-        b = shopping(i if i < 3 else 1, f"bag{i}")
+    for i, (q, side) in enumerate((("R", -1), ("L", 1))):
+        b = shopping(i, f"bag{i}")
         ph = 0.8 * i
-        S.move(b, lambda g, q=q, side=side, ph=ph: Matrix.Translation(grip_at(S, "tess", q, g).translation + Vector((0, 0.006 * side, 0.0))) @ turn(0.16 * side + 0.05 * math.sin(g / FPS * TAU * 88 / 60 + ph), 0.04 * math.sin(g / FPS * TAU * 88 / 120 + ph), 1.35 + 0.10 * side))
-    b = shopping(2, "bag_mia")
-    b.location, b.rotation_euler = (0.52, 0.02, 0.61), (0, 0, 0.4)
+        S.move(b, lambda g, q=q, side=side, ph=ph: Matrix.Translation(grip_at(S, "tess", q, g).translation) @ turn(0.10 * side + 0.05 * math.sin(g / FPS * TAU * 88 / 60 + ph), 0.04 * math.sin(g / FPS * TAU * 88 / 120 + ph), 1.55))
     k = lambda g: here(g) + Vector((0.5, 1.3, 0.95))
     li = key_light((0, 0, 0), (0, 0, -1), 16, size=0.5)
     S.move(li, lambda g: Matrix.Translation(k(g)) @ (here(g) + Vector((0, 0, 0.55)) - k(g)).to_track_quat("-Z", "Y").to_matrix().to_4x4())
@@ -240,7 +231,7 @@ def c15(S):
     pose = moves.seat_pose(seat, look=(0, -0.5, 0.9))
     m = moves.stand("seated", seed=5, at=at, size=0.94, pose=pose)
     put, grab = m["root"](0), f0 + 13
-    low, high, pock = Vector((-0.335, 0.335, seat + 0.072)), put @ Vector((-0.185, -0.430, 0.985)), put @ Vector((0.075, -0.215, 0.735))
+    low, high, pock = Vector((-0.335, 0.335, seat + 0.072)), put @ Vector((-0.185, -0.430, 0.985)), put @ Vector((0.085, -0.250, 0.745))
     dn, up = lambda f: st((f - f0 + 9) / 20), lambda f: st((f - st_ + 6) / 21)
     way = lambda a_, b_, k: tuple(Vector(a_).lerp(Vector(b_), k))
 
@@ -253,7 +244,7 @@ def c15(S):
         h, p = Vector(had(f)).normalized(), Vector(hap(f))
         return fist(f) + h * 0.010 - (p - h * p.dot(h)).normalized() * 0.030
     m = m.but("R", **moves.hand_on(wrist, "R", had=had, hap=hap, root=m["root"], body=m.pose, curl=lambda f: 0.30 + 0.64 * st((f - grab + 5) / 6)))
-    m = m.but("L", **moves.hand_on(lambda f: pock + Vector((0, 0, 0.030 * (1 - st((f - f0 + 4) / 16)))), "L", had=(-0.90, 0.30, -0.35), hap=(-0.20, 0.95, 0.10), root=m["root"], body=m.pose, curl=0.5, out=0.8))
+    m = m.but("L", **moves.hand_on(lambda f: pock + Vector((0, 0, 0.030 * (1 - st((f - f0 + 4) / 16)))), "L", had=(-0.90, 0.30, -0.35), hap=(-0.20, 0.95, 0.10), root=m["root"], body=m.pose, down=(0, -0.3, -1), curl=0.5, out=0.8))
     S.person("tess", look=HOOD, size=0.94, **m, keys=[(-5, {**mood("curious", 0.8), "look": (-0.9, -0.9, 0.75)}, 1), (st_ - 2, {**mood("strain", 0.45), "look": (-0.7, -1.8, 1.05)}, 8), (ner - 2, {**mood("joy", 0.8, brow=0.45), "look": (-0.15, -3, 1.22), "headr": (0, 0, -5)}, 9)])
     S.track("bell15", lambda g: fist(g))
     chalk_kids(S)
@@ -268,8 +259,8 @@ def c15(S):
 
 
 def pocketed(m, at):
-    """Tay trái nằm yên trong túi áo trước bụng."""
-    return m.but("L", **moves.hand_on(lambda f: at(f), "L", had=(-0.92, 0.12, -0.36), hap=(-0.25, 0.95, 0.10), root=m["root"], body=m.pose, curl=0.5, out=0.8))
+    """Tay trái nằm yên trước túi áo trước bụng."""
+    return m.but("L", **moves.hand_on(lambda f: at(f), "L", had=(-0.92, 0.12, -0.36), hap=(-0.25, 0.95, 0.10), root=m["root"], body=m.pose, down=(0, -0.3, -1), curl=0.5, out=0.8))
 
 
 def c16(S):
@@ -277,7 +268,7 @@ def c16(S):
     f0, end = S.f("C16", 0), S.f("C16", "your", 2)
     e = lambda f: 0.43 - 0.43 * math.cos((f - f0 + 7) / 42 * TAU)
     m = lifter(e, heavy=0.6, shake=lambda f: 0.4, at=(0, 0.1, 0))
-    m = pocketed(m, lambda f: m["root"](f) @ (MC.trunk(m.state(f))[2] @ Vector((0.070, -0.200, 1.000))))
+    m = pocketed(m, lambda f: m["root"](f) @ (MC.trunk(m.state(f))[2] @ Vector((0.085, -0.245, 1.000))))
     S.person("tess", look=HOOD, size=0.94, **m, keys=[(-5, {**mood("focus"), "look": (-0.3, -3, 1.42)}, 1), (f0 + 18, {**mood("strain", 0.6), "look": (-0.5, -3, 1.40)}, 9), (end - 8, {**mood("calm", smile=0.4), "look": (0, -3, 1.4)}, 8)])
     S.track("bell", lambda g: m.bell(g).translation)
     chalk_kids(S)
@@ -318,11 +309,11 @@ def c16jar(S):
     top, jat, pop = 0.93, Vector((0.0, -0.36, 0.93)), st_ + 5
     spin = lambda f: -0.10 * st((f - left + 2) / 14) - 0.95 * st((f - pop) / 7)
     rise = lambda f: 0.0 if f < pop else 0.085 * st((f - pop - 2) / 10)
-    lid = lambda f: Matrix.Translation(jat + Vector((0.055 * st((f - pop - 4) / 12), -0.01 * st((f - pop - 4) / 12), 0.112 + rise(f)))) @ turn(0.25 * st((f - pop - 4) / 12), 0, spin(f) * 1.0)
+    lid = lambda f: Matrix.Translation(jat + Vector((0.055 * st((f - pop - 4) / 12), -0.01 * st((f - pop - 4) / 12), 0.104 + rise(f)))) @ turn(0.25 * st((f - pop - 4) / 12), 0, spin(f) * 1.0)
     m = moves.stand("curious", seed=5, at=(0, 0, 0), size=0.94, look=(0, -0.4, 1.0), arms=False)
     push = lambda f: st((f - left + 4) / 12) * (1 - st((f - pop) / 4))
     m = m.plus({"+sp": lambda f: (1.0, (5 * push(f), 3 * push(f), 0)), "+ch": lambda f: (1.0, (4 * push(f), 0, 2.0 * math.sin(f / 1.7) * 0.25 * push(f)))})
-    m = m.but("R", **moves.hand_on(lambda f: jat + Vector((-0.050, 0.012, 0.052)), "R", had=(0.62, -0.76, -0.16), hap=(0.90, 0.30, 0.0), root=m["root"], body=m.pose, curl=0.58))
+    m = m.but("R", **moves.hand_on(lambda f: jat + Vector((-0.046, -0.010, 0.052)), "R", had=(0.25, -0.95, -0.12), hap=(0.96, 0.25, 0.0), root=m["root"], body=m.pose, curl=0.58))
     m = m.but("L", **moves.hand_on(lambda f: lid(f).translation + Vector((0.004, 0.0, 0.030)), "L", had=lambda f: tuple(turn(0, 0, 0.55 + 0.75 * spin(f)) @ Vector((-0.55, -0.80, -0.22))), hap=(-0.05, -0.12, -0.99), root=m["root"], body=m.pose, curl=0.55, out=0.9))
     S.person("tess", look=HOOD, size=0.94, **m, keys=[(-5, {**mood("focus"), "look": (0, -0.5, 0.95)}, 1), (left, {**mood("strain", 0.9), "look": (0.02, -0.45, 1.0)}, 8), (pop + 2, {**mood("surprise", 0.8), "look": (0.08, -0.45, 1.05)}, 4), (too, {**mood("joy", 0.9), "look": (0.5, -0.45, 1.36), "headr": (0, 0, 4)}, 7)])
     n = moves.stand("curious", seed=9, at=(0.56, 0.06, 0), yaw=-26, look=(-0.3, -0.5, 1.0))
@@ -440,13 +431,15 @@ def c02(S):
     m = lifter(lambda f: 0.60 + 0.012 * math.sin(f / 3) * pull(f), heavy=0.9, shake=lambda f: 1.6 * pull(f), size=1.0, at=(0.0, 0.0, 0))
     S.person("ray", look={"build": "man", "skin": "#c98f68", "hair": "#2a1a0e", "hairdo": "curly", "beard": "moustache", "top": "tee:#c9b98a:#8a3b22", "bottom": "shorts:#8a3b22", "shoes": "sneakers:#e6e0d0", "socks": "#e6e0d0"}, **m,
              keys=[(-5, {**mood("focus"), "look": (-0.4, -2, 1.2)}, 1), (first, {**mood("strain", 0.9), "look": (-0.5, -1.6, 1.2)}, 8), (wer + 10, {**mood("curious", 0.8), "look": (0.55, -0.35, 1.25)}, 10)])
-    jy = moves.stand("curious", seed=8, at=(0.62, -0.30, 0), yaw=-62, size=0.95, look=(-0.1, -0.5, 1.15), arms=False)
+    jy = moves.stand("curious", seed=8, at=(0.68, -0.14, 0), yaw=-102, size=0.95, look=(-0.1, -0.5, 1.15), arms=False)
     arm = lambda f: S.bone("ray", "armL", f) @ Vector((0.196, -0.075, 1.165))
     tight = along([(wer - 14, 1.35), (wer + 12, 1.0)])
     for q, s_ in (("R", -1), ("L", 1)):
         root = jy["root"]
-        jy = jy.but(q, **moves.hand_on(lambda f, s_=s_: arm(f) + Vector((0.060 * tight(f) * 0.7, s_ * -0.030 - 0.055, 0.004)), q, had=(-s_ * 0.45, -0.86, 0.10), hap=(-s_ * 0.55, -0.10, -0.80), root=root, body=jy.pose, curl=0.72))
-    S.person("joan", look={"build": "woman", "age": "old", "skin": "#d8a583", "hair": "#6e6257", "hairdo": "bob", "top": "coat:#7d5b36", "bottom": "trousers:#3a3226", "shoes": "sneakers:#4a3524"}, size=0.95, **jy,
+        off_y = 0.018 if q == "R" else -0.042
+        off_z = 0.010 if q == "R" else -0.008
+        jy = jy.but(q, **moves.hand_on(lambda f, off_y=off_y, off_z=off_z: arm(f) + Vector((0.055 * tight(f) * 0.7, off_y, off_z)), q, had=(0.0, -0.95, 0.15), hap=(-s_ * 0.85, -0.10, -0.50), root=root, body=jy.pose, down=(0, -0.45, -0.90), out=0.45, curl=0.72))
+    S.person("joan", look={"build": "woman", "age": "old", "skin": "#d8a583", "hair": "#6e6257", "hairdo": "bob", "glasses": "#2c1a12", "top": "coat:#7d5b36", "bottom": "trousers:#3a3226", "shoes": "sneakers:#4a3524"}, size=0.95, **jy,
              keys=[(-5, {**mood("focus", 0.5), "look": (-0.05, -0.45, 1.16)}, 1), (wer + 24, {**mood("doubt", 0.5, brow=0.85, skew=0.0), "look": (-1.5, -1.9, 1.45), "headr": (9, 0, 0)}, 9)])
     pen0, v = Vector((-0.92, -0.34, 0.965)), 0.062
     amp = lambda t: 0.004 + 0.021 * st((t - (first - f0) / FPS + 0.10) / 0.35)
@@ -459,7 +452,6 @@ def c02(S):
     if S.ghost:
         return
     lab(S, 1979)
-    glasses("joan", drop=0.012)
     band(S, "ray", "armL", (0.196, -0.075, 1.165), (-0.20, 0.0, 0.98), 0.057, squeeze=tight)
     k, cream, blk, st_ = Kit(), col("case_cream", (0.60, 0.555, 0.44), rough=0.42), col("panel", (0.16, 0.165, 0.17), rough=0.5), col("chrome_soft", (0.52, 0.52, 0.53), rough=0.22, metal=1.0)
     cx, cy, cz = -0.92, -0.16, 0.78                                                 # máy ghi trên xe đẩy: thùng kem, mặt núm, khay giấy cuộn

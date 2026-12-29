@@ -144,8 +144,9 @@ def script_check(sb, duration=None):
     is_fork_q = ("?" in last) and len(_words(last)) <= 12 and not any(b in last.lower() for b in ENGAGE_BAIT)
     if len(_words(last)) > 16 and not (first_kw & last_kw) and not is_fork_q:
         probs.append("câu kết dài và không nối về ý mở đầu")
-    if duration is not None and not 20 <= float(duration) <= 75:
-        probs.append(f"thời lượng {float(duration):.0f}s ngoài 20–75s")
+    hi = max(75, pace.contract(sb)["max_sec"]) if pace.enabled(sb) else 75
+    if duration is not None and not 20 <= float(duration) <= hi:
+        probs.append(f"thời lượng {float(duration):.0f}s ngoài 20–{hi}s")
     return ("; ".join(probs) if probs else f"đạt ({len(sents)} câu)", not probs)
 
 
@@ -366,6 +367,8 @@ def _us(node, sid=None, take=False, acc=None):
                 acc.append(float(v))
             elif mine and k in ("at", "start_at") and isinstance(v, dict) and v.get("word"):
                 acc.append(0.45)
+        if take and mine and isinstance(node.get("word"), str) and "u" not in node:
+            acc.append(0.45)
         for k, v in node.items():
             if k not in _SKIP:
                 _us(v, sid, take, acc)
@@ -465,6 +468,7 @@ def long_gate_check(sb, slug=None, duration=None):
     if len(reason) < 10:
         probs.append("thiếu `long_reason` giải thích vì sao cần > 45s (cơ chế ≥ 4 bước)")
     shots = sb.get("shots") or []
+    takes = sb.get("takes") or {}
     # Kiểm đổi hình mỗi ≤ 5 s: shot dài > 5.2 s phải có keyframe/đổi trạng thái bên trong
     long_static = []
     for s in shots:
@@ -474,7 +478,8 @@ def long_gate_check(sb, slug=None, duration=None):
         _t0, d = secs[sid]
         if d > 5.2:
             p = (s.get("code") or {}).get("params") or {}
-            us = _us(p)
+            take = p.get("take") if isinstance(p.get("take"), str) else None
+            us = _us(takes.get(take) or {}, sid, True) if take else _us(p)
             if not any(0.15 < u < 0.85 for u in us):
                 long_static.append(f"{sid} ({d:.1f}s)")
     if long_static:

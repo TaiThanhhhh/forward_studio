@@ -25,13 +25,20 @@ def c01(S):
     m = lifter(e, heavy=0.6, shake=lambda f: 0.8 * st((f - up) / 10) * (1 - st((f - but + 3) / 5)))
     grab = big - 6
     w = lambda f: st((f - but + 2) / 14)
-    m2 = m.but("L", **moves.hand_on(lambda f: m.sleeve(f) + Vector((-0.012 - 0.040 * st((f - grab - 2) / 7), -0.02, -0.01)), "L", had=(-0.93, 0.10, 0.30), hap=(0.18, 0.92, 0.10), root=m["root"], body=m.pose, w=w, curl=lambda f: 0.40 + 0.35 * st((f - grab + 3) / 5), out=0.15))
+    rest_l = lambda f: m["root"](f) @ (MC.trunk(m.pose(f))[2] @ Vector((0.20, -0.22, 0.98)))
+    pinch = lambda f: m.spot(f, down=0.160, out=0.015, front=0.085) + m["root"](f).to_3x3() @ Vector((-0.032 * st((f - grab - 2) / 7), -0.02, -0.01))
+
+    def arc_l(f):
+        u = w(f)
+        return rest_l(f).lerp(pinch(f), u) + m["root"](f).to_3x3() @ Vector((0.0, -0.10 * 4 * u * (1 - u), 0.0))
+
+    m2 = m.but("L", **moves.hand_on(arc_l, "L", had=(-0.78, -0.52, 0.34), hap=(0.35, 0.88, 0.30), root=m["root"], body=m.pose, down=(0.30, -0.85, -0.42), w=w, curl=lambda f: 0.40 + 0.35 * st((f - grab + 3) / 5), out=0.35))
     eye = m.bell
     S.person("tess", look=TESS, keys=[(-5, {**mood("focus", 0.8), "look": (0, -3, 1.30)}, 1), (up - 4, {**mood("strain", 0.55)}, 8), (but - 12, {**mood("surprise", 0.55, smile=0.5), "look": (-0.35, -0.45, 1.42)}, 7),
                                        (but + 3, {**mood("curious", 0.8), "look": (-0.75, -0.5, 1.15)}, 8), (big + 4, {**mood("doubt", 1.0), "look": (-0.62, -0.42, 1.16)}, 8)], size=0.94, **m2)
     S.track("bell", lambda g: eye(g).translation)
-    S.track("sleeve", m.sleeve)
-    gym(S)
+    S.track("sleeve", lambda f: m.spot(f, down=0.160, out=0.015, front=0.085))
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, OLD_KG)
@@ -44,7 +51,7 @@ def c04out(S):
     m = lifter(lambda f: 0.13 + 0.015 * math.sin(f / 9), heavy=0.3)
     tess(S, m, [(-5, {**mood("doubt", 0.8), "look": (-0.8, -1.0, 1.25)}, 1)], look={"xray": glass(amount=[(a + 1, 0.0), (a + 17, 1.0), (b + 4, 1.0)], r=0.13)})
     S.track("arm", lambda g: m.spot(g, 0.16, 0.0, 0.03))
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, OLD_KG)
@@ -63,7 +70,7 @@ def c05out(S):
     m = lifter(e, heavy=1.0, shake=lambda f: 4.2 * st((f - w + 2) / 10) * (1 - 0.5 * st((f - w - 30) / 12)))
     tess(S, m, [(-5, {**mood("focus"), "look": (-0.15, -1.0, 1.2)}, 1), (w - 6, {**mood("strain", 0.9), "look": (-0.45, -1.3, 1.22)}, 9), (w + 13, {**mood("pain", 0.85), "headr": (6, 0, 3)}, 8), (w + 30, {**mood("tired", 0.9), "look": (-0.2, -0.8, 0.8)}, 10)])
     S.track("bell", lambda g: m.bell(g).translation)
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, OLD_KG)
@@ -77,7 +84,7 @@ def c06cal(S):
     m = lifter(along(top), heavy=0.35, at=(0.42, 0.55, 0), yaw=-14)
     tess(S, m, [(-5, {**mood("focus", 0.6), "look": (0, -3, 1.4)}, 1), (a + 26, {**mood("calm", smile=0.45), "look": (0, -3, 1.4)}, 10)])
     S.track("cal", lambda _g: Vector((-0.36, -0.86, 1.33)))
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, OLD_KG)
@@ -100,7 +107,7 @@ def c07(S):
          look={"xray": glass(amount=[(0, 1.0)], r=0.135)})
     S.track("elbow", lambda g: m.spot(g, 0.255, 0.0, 0.0))
     S.track("arm", lambda g: m.spot(g, 0.17, 0.0, 0.0))
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, OLD_KG)
@@ -119,7 +126,7 @@ def c09(S):
          look={"xray": glass(amount=[(S.l("C09", 0), 1.0), (S.l("C09", "muscle") + 10, 1.0), (S.l("C09", "more") + 4, 0.0)], r=0.13)})
     S.track("bell", lambda g: m.bell(g).translation)
     S.track("arm", lambda g: m.spot(g, 0.17, 0.0, 0.03))
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, NEW_KG)
@@ -189,15 +196,14 @@ def c21(S):
     f0, tr = S.f("C21", 0), S.f("C21", "track")
     at, yaw = (-2.35, -0.6, 0), 62
     seat = 0.44
-    m = moves.stand_to_sit(f0 - 30, 46, seat=seat, at=at, yaw=yaw, size=0.94)
+    m = moves.stand("seated", seed=3, at=at, yaw=yaw, size=0.94, pose=moves.seat_pose(seat, hands="hang"))
     put = MC.place(at, yaw, 0.94)
     book = put @ Matrix.Translation((0.035, -0.335, seat + 0.215)) @ turn(0.42, 0, 0.0)
     last = along([(tr + 3, 0.0), (S.f("C21", "not") - 3, 1.0)])
     tip = lambda g: book @ (Vector((0.018 + 0.0145 * 5 + 0.0035 * math.sin(g * 1.9), -0.055 + max(0.004, BARS[-1] * last(g)), 0.0135)))
-    lean = Vector((-0.030, -0.030, 0.085))
-    w = lambda f: st((f - f0 - 8) / 16)
-    m = m.but("R", **moves.hand_on(lambda g: tip(g) + put.to_3x3() @ lean, "R", had=(0.42, -0.80, -0.42), hap=(0.72, 0.20, -0.66), root=m["root"], body=m.pose, w=w, curl=0.62))
-    m = m.but("L", **moves.hand_on(lambda g: book @ Vector((-0.085, -0.02, -0.012)), "L", had=(-0.10, -0.90, 0.35), hap=(-0.10, 0.25, 0.95), root=m["root"], body=m.pose, w=w, curl=0.35))
+    p_dir = (put.to_3x3() @ Vector((-0.30, 0.10, 0.62))).normalized()
+    m = m.but("R", **moves.hand_on(lambda g: tip(g) + p_dir * 0.055, "R", had=(0.42, -0.80, -0.42), hap=(0.72, 0.20, -0.66), root=m["root"], body=m.pose, down=(0, -0.4, -1.0), out=0.35, curl=0.75))
+    m = m.but("L", **moves.hand_on(lambda g: book @ Vector((-0.085, -0.02, -0.012)), "L", had=(-0.10, -0.90, 0.35), hap=(-0.10, 0.25, 0.95), root=m["root"], body=m.pose, down=(0, -0.4, -1.0), out=0.35, curl=0.35))
     tess(S, m, [(-5, {**mood("calm", smile=0.35), "look": (0.3, -2, 1.2)}, 1), (f0 + 12, {**mood("focus", 0.5, smile=0.3), "look": (0.03, -0.40, 0.62)}, 10)])
     S.track("book", lambda _g: book @ Vector((0.05, -0.02, 0.012)))
     S.track("tip", tip)
@@ -207,9 +213,9 @@ def c21(S):
     easel_mirror((-3.02, -0.95, 0), 62 + 6)
     wood_bench(tuple(put @ Vector((0, 0.03, 0))), yaw)
     n = notebook(S, last)
-    S.move(n.root, lambda g: book @ Matrix.Translation((0, 0, -0.60 * (1 - w(g)) * 0)))
+    S.move(n.root, lambda _g: book)
     pen = pencil()
-    S.move(pen, lambda g: Matrix.Translation(tip(g)) @ (put.to_3x3() @ Vector((-0.30, 0.10, 0.62))).to_track_quat("Z", "Y").to_matrix().to_4x4())
+    S.move(pen, lambda g: Matrix.Translation(tip(g)) @ p_dir.to_track_quat("Z", "Y").to_matrix().to_4x4())
     towel(S, lambda _g: put @ Matrix.Translation((-0.42, 0.02, 0.455)) @ turn(0, 0, 0.3), fold=True)
     R.area(tuple(put @ Vector((0.7, -1.3, 1.9))), tuple(put @ Vector((0, -0.3, 0.8))), 26, (1.0, 0.86, 0.70), 0.7).visible_camera = False
 
@@ -232,9 +238,9 @@ def towel(S, fn, fold=False, name="towel"):
                 wave = 0.016 * math.sin(b * 46 + 1.3 * a) * st(d / 0.25)
                 if d < 0.035:
                     t = a / 0.035 * math.pi / 2
-                    y, z = 0.026 * math.sin(t), 0.030 * math.cos(t) - 0.006
+                    y, z = 0.036 * math.sin(t), 0.034 * math.cos(t) - 0.004
                 else:
-                    y, z = math.copysign(0.026 + 0.012 * st(d / 0.4), a) + wave, -(d - 0.035) - 0.006
+                    y, z = math.copysign(0.036 + 0.012 * st(d / 0.4) + abs(wave), a), -(d - 0.035) - 0.004
                 row.append((b * (1 - 0.10 * st(d / 0.5)) + 0.02 * math.sin(a * 5), y, z))
             pts.append(row)
         k.grid(pts, lambda _c, i, _j: hem if i < 2 or i > 56 or 6 <= i <= 8 else m)
@@ -249,7 +255,7 @@ def towel(S, fn, fold=False, name="towel"):
 def c21b(S):
     """Vắt khăn che góc gương, nháy mắt."""
     n, mi = S.f("C21", "not"), S.f("C21", "mirror")
-    edge = Vector((-1.02, 0.62, 1.690))
+    edge = Vector((-0.86, 0.62, 0.0)) + Matrix.Rotation(math.radians(8), 4, "Z") @ Vector((-0.18, 0.0, 1.683))
     land = mi - 2
     fly = lambda f: edge + Vector((0.16, -0.30, 0.20)) * (1 - st((f - n + 6) / (land - n + 6)))
     m = moves.stand("curious", seed=3, at=(-0.36, 0.22, 0), yaw=-14, size=0.94)
@@ -268,7 +274,7 @@ def c22(S):
     """Bàn tay lướt qua quả tạ cũ, sang quả nặng hơn, nắm rồi nhấc gọn."""
     f0, cl, wk = S.f("C22", 0), S.f("C22", "climbs"), S.f("C22", "working")
     spots = [Vector((-0.55 - 1.17 + 2.34 * i / 10, 3.32, 0.95 + 0.018 + 0.0165 * 6 ** 0.5 * 0.8)) for i in range(11)]
-    a, b, lift_ = 4, 6, cl + 14
+    a, b, lift_ = 3, 7, cl + 14
     over = along([(f0 - 6, 0.0), (f0 + 9, 0.0), (cl, 1.0)])
     up = along([(cl - 4, 0.065), (cl + 7, 0.0), (lift_, 0.0), (wk + 10, 0.20)])
     base = Matrix.Translation(spots[b]) @ turn(0.30, 0, math.pi / 2)
@@ -284,7 +290,7 @@ def c22(S):
     if S.ghost:
         return
     for i in range(11):
-        bpy.data.objects[f"db0_{i}"].data = Q._dumbbell_mesh((2, 3, 4, 5, 6, 7.5, 9, 11, 13, 15, 18)[i])
+        bpy.data.objects[f"db0_{i}"].data = Q._dumbbell_mesh((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12)[i])
     d = bpy.data.objects[f"db0_{b}"]
     S.move(d, lambda f: Matrix.Translation(hand(f) - spots[b]) @ base if f > lift_ else base)
     R.area((-1.2, 2.2, 1.7), (-0.4, 3.3, 1.0), 14, (1.0, 0.84, 0.66), 0.5).visible_camera = False
@@ -300,7 +306,7 @@ def c23(S):
          look={"xray": glass(amount=[(k0 - 8, 0.0), (k0 + 4, 0.9), (k1 + 2, 0.9), (k1 + 13, 0.0)], r=0.12, k=1.2)})
     S.track("bell", lambda g: m.bell(g).translation)
     S.track("arm", lambda g: m.spot(g, 0.17, 0.0, 0.03))
-    gym(S)
+    gym(S, behind=False)
     if S.ghost:
         return
     bell(S, m, NEW_KG)

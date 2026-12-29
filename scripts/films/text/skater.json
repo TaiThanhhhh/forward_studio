@@ -26,8 +26,16 @@
     },
     "micro": [
       {
+        "shot": "C02",
+        "question": "How fast is the record spin?"
+      },
+      {
         "shot": "C03",
         "question": "Why don't they get dizzy?"
+      },
+      {
+        "shot": "C04",
+        "question": "How much weaker is that reflex?"
       },
       {
         "shot": "C05",
@@ -36,6 +44,10 @@
       {
         "shot": "C07",
         "question": "Why doesn't the ice stop them?"
+      },
+      {
+        "shot": "C08",
+        "question": "How does the spin start?"
       },
       {
         "shot": "C09",

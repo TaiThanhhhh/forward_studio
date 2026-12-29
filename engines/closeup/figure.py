@@ -133,6 +133,8 @@ def bind(ob, arm, weights):
     m = ob.modifiers.new("arm", "ARMATURE")
     m.object = arm
     ob.parent = arm
+    ob.matrix_parent_inverse = Matrix.Identity(4)
+    ob.matrix_basis = Matrix.Identity(4)
     return ob
 
 

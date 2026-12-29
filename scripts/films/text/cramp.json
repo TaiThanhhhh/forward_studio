@@ -34,6 +34,10 @@
         "question": "Does the salt story hold for racers?"
       },
       {
+        "shot": "C05",
+        "question": "Were they actually lower on salt?"
+      },
+      {
         "shot": "C06",
         "question": "What was different about the ones who cramped?"
       },
@@ -54,8 +58,16 @@
         "question": "What goes wrong when the muscle is tired?"
       },
       {
+        "shot": "C12",
+        "question": "So why won't the muscle relax?"
+      },
+      {
         "shot": "C13",
         "question": "What can calm it down?"
+      },
+      {
+        "shot": "C14",
+        "question": "Did pickle juice change blood salt?"
       },
       {
         "shot": "C15",

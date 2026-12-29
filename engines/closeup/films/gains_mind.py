@@ -14,7 +14,7 @@ import places
 import props as Q
 import rig as R
 import wardrobe
-from gains_kit import FPS, TAU, along, arm_nerve, key_light, lifter, mood, st, turn
+from gains_kit import FPS, TAU, along, arm_nerve, bell, key_light, lifter, mood, st, turn
 from gains_life import dial, grip_at, lab, needle
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -131,7 +131,7 @@ def c10(S):
     if S.ghost:
         return
     parking(S)
-    Q.car("red", "hatch", 1, name="tess_car")
+    Q.car("red", "hatch", 0, name="tess_car")
     cut = hood_glass(None, (-1.98, -0.92, 0.60, 0.74), along([(f0 + 3, 0.0), (big - 2, 1.0)]))
     for ob in [o for o in bpy.data.objects if o.name.startswith("tess_car") and o.type == "MESH"]:
         for q in ob.material_slots:                                                 # xe gắn sơn theo VẬT (link OBJECT), không theo lưới
@@ -190,9 +190,13 @@ def c10ped(S):
                 q.lathe([(0, 0.0), (0.0052, 0.0), (0.0052, -0.0045), (0.0038, -0.006), (0, -0.006)], alu, (j * w * 0.24, -0.0092, h * (0.10 + 0.80 * i / (rows - 1))), "Y", 14)
         q.box((0.016, 0.012, 0.22), (0, 0.045, h + 0.060), alu, 0.003, (-0.55, 0, 0))
         return q.ob(name)
-    S.move(plate(0.082, 0.205, "gas_pedal", 8), sole)
-    rest = sole(gas - 30)
-    plate(0.100, 0.075, "brake_pedal", 4).matrix_basis = Matrix.Translation((0.125, 0.030, 0.075)) @ rest
+    hinge = Vector((ball.x, ball.y + 0.045, 0.020))
+
+    def gas_mx(g):
+        return Matrix.Translation(hinge) @ turn(math.radians(40 + 14 * press(g)), 0, 0) @ turn(0, 0, math.pi)
+
+    S.move(plate(0.082, 0.205, "gas_pedal", 8), gas_mx)
+    plate(0.100, 0.075, "brake_pedal", 4).matrix_basis = Matrix.Translation((ball.x + 0.125, ball.y - 0.105, 0.125)) @ turn(math.radians(40), 0, 0) @ turn(0, 0, math.pi)
     R.area((ball.x - 0.42, ball.y + 0.42, 0.52), tuple(ball), 5, (1.0, 0.80, 0.60), 0.35).visible_camera = False
     R.area((ball.x + 0.30, ball.y + 0.05, 0.52), tuple(ball), 3, (1.0, 0.62, 0.34), 0.5).visible_camera = False
     dash = R.area((ball.x - 0.05, ball.y - 0.02, 0.55), (ball.x, ball.y, 0), 6, (0.50, 0.72, 1.0), 0.4)
@@ -256,8 +260,7 @@ def c17(S):
     places.gym(S, time="day", people=False, mirror="W")
     glow = lambda f: st((f - rest + 10) / 16) * (0.8 + 0.2 * math.sin(f / 6))
     for i, m in enumerate(ms):
-        d = Q.dumbbell((3, 7, 5, 4, 8)[i], f"bell{i}")
-        S.move(d.root, m.bell)
+        bell(S, m, (3, 7, 5, 4, 8)[i], f"bell{i}", who=f"v{i}", q="R")
         aglow(S, f"v{i}", ("elL", "wrL", "haL"), 0.085, glow, 1.0, (1.0, 0.20, 0.03))
     key_light((-1.1, -3.0, 2.0), (0.3, -0.4, 1.1), 60, size=1.2)
 
@@ -288,13 +291,13 @@ def c17grip(S):
     z = (up - y * up.dot(y)).normalized()
     fr = Matrix((y.cross(z), y, z)).transposed().to_4x4()                            # khung lực kế: z dọc hai càng, −y là mặt đồng hồ
     frame = lambda g: Matrix.Translation(base(g).translation) @ fr
-    k.box((0.020, 0.026, 0.125), (-0.022, 0, -0.005), body, 0.008).box((0.075, 0.024, 0.016), (0, 0, -0.072), body, 0.005).box((0.075, 0.024, 0.016), (0, 0, 0.056), body, 0.005)
-    dial(k, Matrix.Translation((0, 0.004, 0.100)), 0.040, m_face, mk)
+    k.box((0.020, 0.026, 0.125), (-0.022, 0, 0.010), body, 0.008).box((0.075, 0.024, 0.016), (0, 0, -0.055), body, 0.005).box((0.075, 0.024, 0.016), (0, 0, 0.072), body, 0.005)
+    dial(k, Matrix.Translation((0, 0.004, 0.120)), 0.040, m_face, mk)
     ob = k.ob("dynamometer")
     S.move(ob, frame)
     lever = Kit().box((0.018, 0.024, 0.112), (0, 0, 0), st_, 0.008).ob("lever")
-    S.move(lever, lambda g: frame(g) @ Matrix.Translation((0.026 - 0.006 * sq(g), 0, -0.008)))
-    dm = lambda g: frame(g) @ Matrix.Translation((0, 0.004, 0.100))
+    S.move(lever, lambda g: frame(g) @ Matrix.Translation((0.026 - 0.006 * sq(g), 0, 0.008)))
+    dm = lambda g: frame(g) @ Matrix.Translation((0, 0.004, 0.120))
     needle(S, dm, 0.040, lambda _g: 0.60, (0.30, 0.31, 0.33), "old", -0.092, w=0.020)
     needle(S, dm, 0.040, lambda g: 0.06 + 0.61 * sq(g) + 0.004 * math.sin(g * 1.9) * sq(g), (0.80, 0.05, 0.02), "new", -0.115)
     key_light((-0.55, -1.25, 1.35), (0.1, -0.35, 0.85), 12, size=0.4)
@@ -565,7 +568,7 @@ def c20(S):
     so, br, ner = S.f("C20", "so"), S.f("C20", "from"), S.f("C20", "nerves")
     m = resting((0, 0, 0))
     a, b = S.l("C20", "thing"), S.l("C20", "gain")
-    S.person("sam", look={**SAM, "xray": {"at": ["haL", "wrL", "elL", "shL", "chest", "waist", "hipL", "hipR", "waist", "chest", "neck", "head", "neck", "shR", "elR", "wrR", "haR"], "r": 0.255, "amount": [(a, 0.0), (b, 1.0), (S.l("C20", 1) + 3, 1.0)], "show": ["brain", "muscle", "bone"], "glass": 2.6,
+    S.person("sam", look={**SAM, "xray": {"at": ["haL", "wrL", "elL", "shL", "chest", "waist", "hipL", "hipR", "waist", "chest", "neck", "head", "neck", "shR", "elR", "wrR", "haR"], "r": 0.255, "amount": [(a, 0.0), (b, 1.0), (S.l("C20", 1) + 3, 1.0)], "show": ["brain", "muscle", "bone"], "glass": 0.95,
                                          "brain": [(b - 4, 0.0), (S.l("C20", "came"), 0.5), (S.l("C20", "brain"), 2.6), (S.l("C20", 1), 1.6)]}}, **m,
              keys=[(-5, {**mood("calm", smile=0.25, shut=1.0), "headr": (-3, 0, 0)}, 1), (so, {**mood("focus", 0.5, shut=1.0), "headr": (0, 0, 0)}, 9), (ner + 10, {**mood("relief", 0.7, shut=1.0), "headr": (-3, 0, 0)}, 10)])
     S.person("sit1", look={"build": "man", "skin": "#e0b08c", "hair": "#3a2616", "hairdo": "short", "top": "sweater:#6f7f52", "bottom": "jeans:#2a3342", "shoes": "sneakers:#d9d5cb"}, extra=True, **resting((1.28, 0.62, 0), yaw=-18, seed=10))
@@ -582,7 +585,7 @@ def c20(S):
         net.hide_render = g >= so
         net.keyframe_insert("hide_render", frame=f)
     arm_nerve(S, "sam", "R", [((br - 6) / FPS + 0.19 * i, 1.0) for i in range(9)], speed=0.85, power=11, r=0.0036, head=True, idle=0.5, wide=0.035)
-    for ob in [o for o in bpy.data.objects if o.name.startswith("sam:flesh_") or (o.name.startswith("sam:bone_") and o.type == "MESH")]:
+    for ob in [o for o in bpy.data.objects if o.name.startswith("sam:flesh_") and o.type == "MESH"]:
         bpy.data.objects.remove(ob)
     key_light((-0.6, -1.6, 1.7), (0, 0, 1.15), 15, size=0.6)
     R.area((-1.2, 0.55, 1.6), (-0.1, 0, 1.0), 14, (0.55, 0.72, 1.0), 0.6).visible_camera = False

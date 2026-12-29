@@ -411,13 +411,13 @@ def make_hair(kind, hat=None):
             P = np.stack([p - n * 0.0006 + d * t * 0.0058 * rnd.uniform(0.7, 1.1, (len(p), 1)) for t in (0, 0.5, 1)], 1)
             out = [strands(P, 0.00011, hm, taper=0.4)]
     else:
-        p, n = roots(cap, {"long": 14000, "bob": 13000, "ponytail": 12000, "bun": 12000, "curly": 16000}[kind], rnd)
-        p = p - n * 0.006
+        p, n = roots(cap, {"long": 22000, "bob": 20000, "ponytail": 12000, "bun": 12000, "curly": 16000}[kind], rnd)
+        p = p - n * (0.002 if kind in ("long", "bob") else 0.006)
         root = hairline(skin, cap, 15000, rnd) if kind in ("ponytail", "bun") else None
-        c = inner.co_of(cap)                                                       # nền tóc hạ sát da đầu, sợi phủ kín bên trên
-        cap.data.vertices.foreach_set("co", (c + unit(np.array(CROWN) - c) * 0.0085).ravel())
+        c = inner.co_of(cap)                                                       # nền tóc hạ sát da đầu nhưng vẫn ngoài da, sợi phủ kín bên trên
+        cap.data.vertices.foreach_set("co", (c + unit(np.array(CROWN) - c) * (0.0018 if kind in ("long", "bob", "curly") else 0.0085)).ravel())
         if kind in ("long", "bob"):
-            P = clump(flow(p, n, rnd, 0.285 if kind == "long" else 0.170, gap=(0.002, 0.010) if hat else (0.004, 0.017)), rnd, 700, 0.55)
+            P = clump(flow(p, n, rnd, 0.285 if kind == "long" else 0.170, gap=(0.0010, 0.0035) if hat else (0.0012, 0.0045)), rnd, 900, 0.45)
         elif kind == "curly":
             turn, d = rnd.uniform(0, math.tau, len(p)), unit(n + np.array((0, 0.05, -0.25)))
             a = unit(np.cross(d, rnd.normal(0, 1, p.shape)))
@@ -460,7 +460,7 @@ def make_hair(kind, hat=None):
             band = Sheet(*cord([Vector(tie) + Vector((math.cos(a) * 0.0105, 0.006, math.sin(a) * 0.0105)) for a in np.linspace(0, math.tau, 20, endpoint=False)], 0.0032, 8, closed=True))
             if not (hat and kind == "bun"):
                 out.append(emit("hairtie", firm(band, "head"), [solid(("hairtie", (0.02, 0.02, 0.025), {"rough": 0.7}))], pose=None, sub=0))
-        out += [strands(P, 0.00016 if kind != "curly" else 0.00020, hm, taper=0.75 if kind != "curly" else 0.2), cap]
+        out += [strands(P, 0.00024 if kind in ("long", "bob") else (0.00020 if kind == "curly" else 0.00016), hm, taper=0.60 if kind in ("long", "bob") else (0.2 if kind == "curly" else 0.75)), cap]
         if kind in ("ponytail", "bun"):
             bm = bmesh.new()
             bm.from_mesh(cap.data)

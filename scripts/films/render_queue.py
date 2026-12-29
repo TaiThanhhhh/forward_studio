@@ -16,8 +16,7 @@ sys.path.insert(0, ROOT)
 from vidlib.common import load_json, save_json  # noqa: E402
 
 HOME = os.path.join(ROOT, "qa", "_fit", "queue")
-ORDER = ("hammer", "traffic", "gains", "habit", "skydive", "downhill", "throwing", "dizzy", "skater", "arms", "tug", "bike", "cramp",
-         "elevator", "veins", "rain", "phone", "golf", "mile", "treadmill")  # fmt: skip
+ORDER = ("gains", "hammer", "habit", "skydive", "traffic", "downhill", "throwing", "dizzy", "skater", "elevator", "arms", "tug", "bike", "rain", "cramp", "golf", "veins", "phone", "mile", "treadmill")  # fmt: skip
 
 
 def path(key):

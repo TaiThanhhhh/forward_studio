@@ -15,6 +15,7 @@ import os
 import numpy as np
 
 from ...render import bridge, closeups
+from ...render.composer import head_window, tail_window
 from ..types import Check
 
 W, H = 108, 192
@@ -96,19 +97,33 @@ def analyze_span(d):
 def measure(d, segments, skip_head=2, mid=None):
     """Đo theo shot. segments: [{sid, start_f, n}] (timeline). Trả {shots: {...}, osc_share, twos_share, spikes}."""
     shots, tot, osc_f, twos_f, spikes = {}, 0, 0.0, 0.0, 0
-    for s in segments:
+    for idx, s in enumerate(segments):
         if s.get("sid") == "OUTRO":
             continue
         a, n = int(s["start_f"]), int(s["n"])
         # vòng 3 tuần 27: shot html trong "một cú máy liền" (spine) bay sang ô kế ~L khung ở đầu và cuối — cú bay có chủ
         # đích như một điểm cắt, không phải rung → bỏ như khung điểm cắt (`spine_frames`, runner đọc từ job.json)
         sp = int(s.get("spine_frames") or 0)
-        lo, hi = a + max(skip_head, sp), a + n - 1 - sp
-        # D-051: cận cảnh cắt vào giữa câu là điểm cắt có chủ đích → đo từng khúc giữa hai điểm cắt
-        marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + 1]
-        src = mid if mid is not None and s.get("cams") else d  # phim nhiều góc máy: đo ô trung vị, giật vẫn đo cả khung
-        parts = [{**analyze_span(src[p + (i > 0):q - 1]), "spikes": int(np.sum(d[p + (i > 0):q - 1] > SPIKE))}
-                 for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False))]
+        lo = a + max(skip_head, sp)
+        if s.get("cams"):
+            head_pad = head_window(s.get("transition"))
+            next_tr = segments[idx + 1].get("transition") if idx + 1 < len(segments) else None
+            tail_pad = tail_window(next_tr, n)
+            lo = a + max(skip_head, sp, head_pad + 1 if head_pad else 0)
+            hi = a + n - max(3, sp, tail_pad + 1 if tail_pad else 0)
+            pad = 2
+            marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + pad]
+            src = mid if mid is not None else d
+            parts = []
+            for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False)):
+                u, v = p + pad * (i > 0), max(p + pad * (i > 0), q - pad)
+                parts.append({**analyze_span(src[u:v]), "spikes": int(np.sum(d[u:v] > SPIKE))})
+        else:
+            hi = a + n - 1 - sp
+            # D-051: cận cảnh cắt vào giữa câu là điểm cắt có chủ đích → đo từng khúc giữa hai điểm cắt
+            marks = [lo, *sorted(a + c for c in s.get("cut_frames") or [] if lo < a + c < hi), hi + 1]
+            parts = [{**analyze_span(d[p + (i > 0):q - 1]), "spikes": int(np.sum(d[p + (i > 0):q - 1] > SPIKE))}
+                     for i, (p, q) in enumerate(zip(marks, marks[1:], strict=False))]
         for x, p, q in zip(parts, marks, marks[1:], strict=False):  # tim đập, số tầng nhảy: nhịp là nội dung
             if any(a + u <= (p + q) / 2 < a + v for u, v in s.get("pulse_spans") or []):
                 x["osc"] = x["twos"] = 0.0

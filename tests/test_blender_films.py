@@ -119,6 +119,43 @@ class Films(unittest.TestCase):
         self.assertEqual(jitter.measure(beat, film, mid=calm)["osc_share"], 0.0)
         self.assertGreater(jitter.measure(beat, film, mid=beat)["osc_share"], 0.5)  # cả khung rung thì vẫn bắt được
 
+    def test_board_upgrades_archetype_camera_matchcut_and_audio_tension(self):
+        from vidlib import compiler, narratives, storyboard as sbm, viralscore  # noqa: PLC0415
+        from vidlib.common import load_json  # noqa: PLC0415
+
+        valid_archs = set(narratives.archetype_ids())
+        for key in ("gains", "downhill", "throwing"):
+            p = make.board(key)
+            sb = load_json(p)
+            self.assertIn(sb.get("archetype"), valid_archs)
+            self.assertEqual(sb.get("format_family"), "cinema_3d_film")
+            # Ensure iris_match/whip_match and word-synced SFX dicts survive normalize() + compile_all()
+            nsb = compiler.compile_all(sbm.normalize(sb, None))
+            kept_tr = [s["transition_in"] for s in nsb["shots"] if s["transition_in"] in ("iris_match", "whip_match")]
+            self.assertGreaterEqual(len(kept_tr), 2, f"{key}: transitions lost after normalize/compile: {kept_tr}")
+            kept_vo_sfx = [
+                x for s in nsb["shots"] for x in s.get("sfx") or []
+                if isinstance(x, dict) and str(x.get("at") or "").startswith("vo:")
+            ]
+            self.assertGreaterEqual(len(kept_vo_sfx), 1, f"{key}: word-synced sfx lost after normalize/compile")
+            vs = viralscore.score_storyboard(nsb)
+            self.assertEqual(vs["axes"]["camera_matchcut"], 15, f"{key}: {vs}")
+            self.assertEqual(vs["axes"]["audio_tension"], 15, f"{key}: {vs}")
+            self.assertGreaterEqual(vs["total"], 90, f"{key}: {vs}")
+            self.assertEqual(vs["grade"], "S", f"{key}: {vs}")
+
+    def test_jitter_skips_agency_transition_windows_for_cams(self):
+        d = np.ones(120, np.float32)
+        d[60] = 80.0
+        d[63] = 80.0  # inside whip_match head_window (6f) of C02
+        segs = [
+            {"sid": "C01", "start_f": 0, "n": 60, "cams": True, "transition": "cut"},
+            {"sid": "C02", "start_f": 60, "n": 60, "cams": True, "transition": "whip_match"},
+        ]
+        self.assertEqual(jitter.measure(d, segs)["spikes"], 0)
+        d[85] = 80.0  # mid-shot spike still caught
+        self.assertEqual(jitter.measure(d, segs)["spikes"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

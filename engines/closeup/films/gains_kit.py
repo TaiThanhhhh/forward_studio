@@ -91,9 +91,20 @@ def lifter(amount, *, q="R", heavy=0.5, shake=None, at=(0, 0, 0), yaw=0.0, size=
     return m.plus(moves.idle("seated", seed, arms=False, look=False))
 
 
-def bell(S, m, kg, name="bell"):
+def bell(S, m, kg, name="bell", who="tess", q="R"):
     d = Q.dumbbell(kg, name)
-    S.move(d.root, m.bell)
+
+    def at(g):
+        bm = S.bone(who, f"hand{q}", g)
+        r = bm.to_3x3().normalized()
+        hd = (r @ (J[f"ha{q}"] - J[f"wr{q}"])).normalized()
+        hp = r @ Vector((0, -1, 0))
+        hp = (hp - hd * hp.dot(hd)).normalized()
+        ax = hd.cross(hp).normalized()
+        wr = bm @ J[f"wr{q}"]
+        return Matrix.Translation(wr + hd * 0.088 + hp * 0.030) @ Matrix((ax, hd, ax.cross(hd))).transposed().to_4x4()
+
+    S.move(d.root, at)
     return d
 
 
@@ -325,15 +336,15 @@ def gym(S, behind=True, **kw):
     if S.ghost:
         return None
     g = places.gym(S, **kw)
-    for i in range(11):                                                             # giá tạ xếp từ nhẹ tới nặng
-        bpy.data.objects[f"db0_{i}"].data = Q._dumbbell_mesh((2, 3, 4, 5, 6, 7, 9, 12, 14, 16, 18)[i])
+    for i in range(11):                                                             # giá tạ xếp từ nhẹ tới nặng, không chồng nhau
+        bpy.data.objects[f"db0_{i}"].data = Q._dumbbell_mesh((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12)[i])
     return g
 
 
 def baggy(S, who, q, pull, amp=0.040):
     """Tay áo bị hai ngón tay véo kéo ra: phần vải quanh điểm véo phồng theo pull(f)."""
     x = -1 if q == "R" else 1
-    at = np.array([x * 0.262, -0.095, 1.150])
+    at = np.array([x * 0.215, -0.145, 1.155])
     for ob in [o for o in bpy.data.objects if o.name.startswith(f"{who}:") and o.type == "MESH" and any(m and "tee" in m.name for m in o.data.materials)]:
         co = inner.co_of(ob)
         d = np.linalg.norm((co - at) * np.array([0.8, 1, 0.9]), axis=1)

@@ -268,12 +268,14 @@ def apply_story_film(sb):
     if not isinstance(sb, dict):
         return sb
     notes = []
+    blender_film = any(isinstance(t, dict) and t.get("blender") for t in (sb.get("takes") or {}).values())
+    allowed_tr = (*STORY_TRANSITIONS, "iris_match", "whip_match") if blender_film else STORY_TRANSITIONS
     for sh in sb.get("shots") or []:
         if not isinstance(sh, dict):
             continue
         sid = sh.get("id", "?")
         tr = sh.get("transition_in")
-        if tr and tr not in STORY_TRANSITIONS and tr != "auto":
+        if tr and tr not in allowed_tr and tr != "auto":
             new = TRANSITION_MAP.get(tr, "cut")
             sh["transition_in"] = new
             _note(notes, sid, f"chuyển cảnh {tr} → {new}")

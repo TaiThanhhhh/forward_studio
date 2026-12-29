@@ -15,150 +15,453 @@
     "question": "Why does running downhill hurt later?",
     "wrong_guess": "The pounding wrecks your joints.",
     "answer_shot": "C13",
-    "answer_keywords": ["nerves touchy"],
-    "takeaway": {"shot": "C16", "text": "Start with one short, gentle hill, so your legs can adapt.", "source": "S5"},
+    "answer_keywords": [
+      "nerves touchy"
+    ],
+    "takeaway": {
+      "shot": "C16",
+      "text": "Start with one short, gentle hill, so your legs can adapt.",
+      "source": "S5"
+    },
     "micro": [
-      {"shot": "C02", "question": "How hard is a downhill landing?"},
-      {"shot": "C03", "question": "Is it the joints?"},
-      {"shot": "C04", "question": "So what is really sore?"},
-      {"shot": "C05", "question": "When does it hurt most?"},
-      {"shot": "C07", "question": "Why would one run protect you?"},
-      {"shot": "C08", "question": "What happened on the hill?"},
-      {"shot": "C10", "question": "How hard do the thighs brake?"},
-      {"shot": "C11", "question": "What does braking do to a muscle?"},
-      {"shot": "C12", "question": "What breaks in there?"},
-      {"shot": "C13", "question": "Why does it only hurt hours later?"},
-      {"shot": "C14", "question": "How does the muscle fix itself?"},
-      {"shot": "C16", "question": "How should you start?"}
+      {
+        "shot": "C02",
+        "question": "How hard is a downhill landing?"
+      },
+      {
+        "shot": "C03",
+        "question": "Is it the joints?"
+      },
+      {
+        "shot": "C04",
+        "question": "So what is really sore?"
+      },
+      {
+        "shot": "C05",
+        "question": "When does it hurt most?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why would one run protect you?"
+      },
+      {
+        "shot": "C08",
+        "question": "What happened on the hill?"
+      },
+      {
+        "shot": "C10",
+        "question": "How hard do the thighs brake?"
+      },
+      {
+        "shot": "C11",
+        "question": "What does braking do to a muscle?"
+      },
+      {
+        "shot": "C12",
+        "question": "What breaks in there?"
+      },
+      {
+        "shot": "C13",
+        "question": "Why does it only hurt hours later?"
+      },
+      {
+        "shot": "C14",
+        "question": "How does the muscle fix itself?"
+      },
+      {
+        "shot": "C15",
+        "question": "Why does the next hill hurt less?"
+      },
+      {
+        "shot": "C16",
+        "question": "How should you start?"
+      }
     ]
   },
   "thumbnails": [
-    {"text": "RUNNING: DAY TWO", "shot": "C06", "why": "Có chữ RUNNING và cảnh xuống cầu thang ngang người: ai chạy bộ cũng nhận ra mình."},
-    {"text": "THIGHS = BRAKES", "shot": "C09", "why": "Đùi là phanh: ý bất ngờ gói trong hai từ."},
-    {"text": "EASY? WAIT.", "shot": "C01", "why": "Mặt cười trên dốc đối lập với chuyện sắp tới."}
+    {
+      "text": "RUNNING: DAY TWO",
+      "shot": "C06",
+      "why": "Có chữ RUNNING và cảnh xuống cầu thang ngang người: ai chạy bộ cũng nhận ra mình."
+    },
+    {
+      "text": "THIGHS = BRAKES",
+      "shot": "C09",
+      "why": "Đùi là phanh: ý bất ngờ gói trong hai từ."
+    },
+    {
+      "text": "EASY? WAIT.",
+      "shot": "C01",
+      "why": "Mặt cười trên dốc đối lập với chuyện sắp tới."
+    }
   ],
   "sources": [
-    {"id": "S1", "title": "Ground reaction forces during downhill and uphill running", "publisher": "Journal of Biomechanics 38:445 (Gottschall & Kram)", "year": 2005, "url": "https://pubmed.ncbi.nlm.nih.gov/15652542/", "kind": "journal"},
-    {"id": "S2", "title": "Delayed onset muscle soreness following repeated bouts of downhill running", "publisher": "Journal of Applied Physiology 59:710 (Byrnes et al.)", "year": 1985, "url": "https://pubmed.ncbi.nlm.nih.gov/4055561/", "kind": "journal"},
-    {"id": "S3", "title": "Repeated Bout Effect of Downhill Running on Physiological Markers of Effort and Post Exercise Perception of Soreness in Trained Female Distance Runners", "publisher": "Sports (Basel) 12:169 (Tallis et al.)", "year": 2024, "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11209549", "kind": "journal"},
-    {"id": "S4", "title": "Muscle damage from eccentric exercise: mechanism, mechanical signs, adaptation and clinical applications", "publisher": "The Journal of Physiology 537:333 (Proske & Morgan)", "year": 2001, "url": "https://pubmed.ncbi.nlm.nih.gov/11731568/", "kind": "journal"},
-    {"id": "S5", "title": "Downhill Running: What Are The Effects and How Can We Adapt? A Narrative Review", "publisher": "Sports Medicine 50:2083 (Bontemps et al.)", "year": 2020, "url": "https://pubmed.ncbi.nlm.nih.gov/33037592/", "kind": "journal"},
-    {"id": "S6", "title": "Decline running produces more sarcomeres in rat vastus intermedius muscle fibers than does incline running", "publisher": "Journal of Applied Physiology 77:1439 (Lynn & Morgan)", "year": 1994, "url": "https://pubmed.ncbi.nlm.nih.gov/7836150/", "kind": "journal"},
-    {"id": "S7", "title": "Neurochemical mechanism of muscular pain: insight from the study on delayed onset muscle soreness", "publisher": "Journal of Physiological Sciences 74:4 (Mizumura & Taguchi)", "year": 2024, "url": "https://pubmed.ncbi.nlm.nih.gov/38267849/", "kind": "journal"}
+    {
+      "id": "S1",
+      "title": "Ground reaction forces during downhill and uphill running",
+      "publisher": "Journal of Biomechanics 38:445 (Gottschall & Kram)",
+      "year": 2005,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/15652542/",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Delayed onset muscle soreness following repeated bouts of downhill running",
+      "publisher": "Journal of Applied Physiology 59:710 (Byrnes et al.)",
+      "year": 1985,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/4055561/",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Repeated Bout Effect of Downhill Running on Physiological Markers of Effort and Post Exercise Perception of Soreness in Trained Female Distance Runners",
+      "publisher": "Sports (Basel) 12:169 (Tallis et al.)",
+      "year": 2024,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11209549",
+      "kind": "journal"
+    },
+    {
+      "id": "S4",
+      "title": "Muscle damage from eccentric exercise: mechanism, mechanical signs, adaptation and clinical applications",
+      "publisher": "The Journal of Physiology 537:333 (Proske & Morgan)",
+      "year": 2001,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11731568/",
+      "kind": "journal"
+    },
+    {
+      "id": "S5",
+      "title": "Downhill Running: What Are The Effects and How Can We Adapt? A Narrative Review",
+      "publisher": "Sports Medicine 50:2083 (Bontemps et al.)",
+      "year": 2020,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33037592/",
+      "kind": "journal"
+    },
+    {
+      "id": "S6",
+      "title": "Decline running produces more sarcomeres in rat vastus intermedius muscle fibers than does incline running",
+      "publisher": "Journal of Applied Physiology 77:1439 (Lynn & Morgan)",
+      "year": 1994,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/7836150/",
+      "kind": "journal"
+    },
+    {
+      "id": "S7",
+      "title": "Neurochemical mechanism of muscular pain: insight from the study on delayed onset muscle soreness",
+      "publisher": "Journal of Physiological Sciences 74:4 (Mizumura & Taguchi)",
+      "year": 2024,
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38267849/",
+      "kind": "journal"
+    }
   ],
   "claims": [
-    {"id": "CL1", "text": "Running down a 9-degree slope raised impact force peaks by 54 percent compared with level running (braking force peaks by 73 percent).", "value": 54, "unit": "percent", "source": "S1", "status": "established", "tier": "A"},
-    {"id": "CL3", "text": "In eccentric exercise the contracting muscle is forcibly lengthened to slow or stop a movement, and untrained people get sore afterwards because of damage to muscle fibres.", "source": "S4", "status": "established", "tier": "A"},
-    {"id": "CL4", "text": "Of the times checked (6, 18 and 42 hours), soreness was highest 42 hours after a 30-minute downhill run, about 2 days.", "value": 2, "unit": "days", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL5", "text": "A single bout of downhill running reduced soreness from a repeat bout for up to 6 weeks.", "value": 6, "unit": "weeks", "source": "S2", "status": "established", "tier": "A"},
-    {"id": "CL6", "text": "After eccentric exercise the muscle adapts, so a second bout does much less damage.", "source": "S4", "status": "established", "tier": "A"},
-    {"id": "CL7", "text": "After a downhill run, runners reported soreness in the quadriceps, hamstrings and calves; oxygen use and heart rate were lower downhill than on the level.", "source": "S3", "status": "established", "tier": "A"},
-    {"id": "CL8", "text": "Prior exposure to downhill running is the most effective known way to tolerate it better.", "source": "S5", "status": "established", "tier": "A"},
-    {"id": "CL9", "text": "When a working muscle is stretched, some sarcomeres (the small links in a muscle fibre) are pulled past the overlap of their filaments, which starts the damage.", "source": "S4", "status": "established", "tier": "A"},
-    {"id": "CL10", "text": "Mostly in animal studies: hours after lengthening exercise, muscle makes nerve growth factors (NGF, GDNF) that sensitize its pain nerves; pain starts after 12 to 24 hours and peaks at 24 to 72 hours.", "source": "S7", "status": "hypothetical", "tier": "B"},
-    {"id": "CL11", "text": "Rats trained on a downhill treadmill had more sarcomeres in series in a thigh muscle than rats trained uphill.", "source": "S6", "status": "established", "tier": "A"}
+    {
+      "id": "CL1",
+      "text": "Running down a 9-degree slope raised impact force peaks by 54 percent compared with level running (braking force peaks by 73 percent).",
+      "value": 54,
+      "unit": "percent",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "In eccentric exercise the contracting muscle is forcibly lengthened to slow or stop a movement, and untrained people get sore afterwards because of damage to muscle fibres.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Of the times checked (6, 18 and 42 hours), soreness was highest 42 hours after a 30-minute downhill run, about 2 days.",
+      "value": 2,
+      "unit": "days",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A single bout of downhill running reduced soreness from a repeat bout for up to 6 weeks.",
+      "value": 6,
+      "unit": "weeks",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "After eccentric exercise the muscle adapts, so a second bout does much less damage.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "After a downhill run, runners reported soreness in the quadriceps, hamstrings and calves; oxygen use and heart rate were lower downhill than on the level.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Prior exposure to downhill running is the most effective known way to tolerate it better.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "When a working muscle is stretched, some sarcomeres (the small links in a muscle fibre) are pulled past the overlap of their filaments, which starts the damage.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Mostly in animal studies: hours after lengthening exercise, muscle makes nerve growth factors (NGF, GDNF) that sensitize its pain nerves; pain starts after 12 to 24 hours and peaks at 24 to 72 hours.",
+      "source": "S7",
+      "status": "hypothetical",
+      "tier": "B"
+    },
+    {
+      "id": "CL11",
+      "text": "Rats trained on a downhill treadmill had more sarcomeres in series in a thigh muscle than rats trained uphill.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    }
   ],
   "shots": [
     {
-      "id": "C01", "beat": "hook", "story_beat": "hook",
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
       "vo": "Why does running downhill hurt later?",
-      "claims": [], "anchor_word": "downhill", "chip": null, "place": "mountain trail",
+      "claims": [],
+      "anchor_word": "downhill",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "Sunny hill trail above a small town. Ben, mid 30s, running shorts, red T-shirt, cap backward, flies down the path with open arms and a huge grin, gravel jumping; hikers coming up with red faces step aside. On 'hurt later' one blink of the future: the same man in socks, frozen on a staircase, mouth open. Setup 1: low chase camera behind his shoes. Setup 2: front view, his grin rushing toward us."
     },
     {
-      "id": "C02", "beat": "setup", "story_beat": "setup",
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
       "vo": "On one test hill, landings hit fifty-four percent harder.",
-      "claims": ["CL1"], "anchor_word": "harder", "chip": {"text": "+54% IMPACT", "word": "fifty-four"}, "place": "mountain trail",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "harder",
+      "chip": {
+        "text": "+54% IMPACT",
+        "word": "fifty-four"
+      },
+      "place": "mountain trail",
       "picture": "Macro at ground level in slow motion: on 'landings' the heel of his shoe comes down on the sloping dirt, the foam squashes flat, a ring of dust bursts out, the calf shakes. On 'fifty-four percent' a pale ghost of the same step on flat ground lies over it with a small dust ring; the downhill ring is clearly bigger. Camera sits in the gravel, pebbles bounce past the lens."
     },
     {
-      "id": "C03", "beat": "setup", "story_beat": "escalate",
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "escalate",
       "vo": "So you'd blame the pounding on your joints.",
-      "claims": ["CL1"], "anchor_word": "pounding", "chip": null, "place": "mountain trail",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "pounding",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "On 'pounding' the camera rides the shock up from the shoe: the lower leg turns to glass, the shin bone and knee joint shine, each step sends a white ring up through ankle and knee. On 'joints' Ben at a trail bench touches his kneecap with a suspicious look. An older runner stretching beside him shakes her head and smiles."
     },
     {
-      "id": "C04", "beat": "escalate", "story_beat": "rehook",
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "But the sore part is your thighs.",
-      "claims": ["CL7"], "anchor_word": "thighs", "chip": null, "place": "mountain trail",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "thighs",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "On 'sore part' the older runner points not at his knee but a hand's width higher. On 'thighs' the camera glides from the knee up the front of the running leg: under the shorts and skin the big front thigh muscle lights up warm orange with every landing, while the knee goes quiet. Ben presses a thumb into it: 'huh?'"
     },
     {
-      "id": "C05", "beat": "escalate", "story_beat": "evidence",
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
       "vo": "And the pain takes its time: it peaks about two days later.",
-      "claims": ["CL4"], "anchor_word": "peaks", "chip": {"text": "2 DAYS LATER", "word": "two"}, "place": "home",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "peaks",
+      "chip": {
+        "text": "2 DAYS LATER",
+        "word": "two"
+      },
+      "place": "home",
       "picture": "Ben's apartment. On 'takes its time' he comes in from the run fresh and proud, throws his cap on the hook, eats noodles standing. Light sweeps across the wall: evening, day, evening, day. On 'peaks' the alarm rings on the second morning, he swings his legs out of bed, tries to stand up, and sits right down again with round eyes. Camera glides sideways through the sweep of light in one move."
     },
     {
-      "id": "C06", "beat": "escalate", "story_beat": "evidence",
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
       "vo": "By day two, even the stairs feel mean.",
-      "claims": ["CL4"], "anchor_word": "stairs", "chip": null, "place": "home",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "stairs",
+      "chip": null,
+      "place": "home",
       "picture": "The staircase of his building, seen from below, it looks endless. On 'stairs' he goes down sideways, both hands on the rail, one stiff step at a time. On 'mean' his front thigh glows orange as the knee bends to lower him, he squeaks and looks down at it: 'what did I do to you?'. A grandmother with shopping bags passes him with ease and pats his shoulder."
     },
     {
-      "id": "C07", "beat": "escalate", "story_beat": "rehook",
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "Yet one run can protect you for up to six weeks.",
-      "claims": ["CL5"], "anchor_word": "protect", "chip": {"text": "UP TO 6 WEEKS", "word": "six"}, "place": "home",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "protect",
+      "chip": {
+        "text": "UP TO 6 WEEKS",
+        "word": "six"
+      },
+      "place": "home",
       "picture": "Ben's hallway, the calendar next to his cap. On 'one run' he draws a small shoe on the day of the run, then winces as he bends to put the pen down. On 'protect' the light starts to sweep over the wall, week after week, leaves outside turn from green to gold. On 'six weeks' he takes the same stairs two at a time, whistling, no hand on the rail, stops at the bottom and looks back up at them, puzzled. Camera goes down the stairs beside him."
     },
     {
-      "id": "C08", "beat": "escalate", "story_beat": "rehook",
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "rehook",
       "vo": "So what happened on that hill?",
-      "claims": [], "anchor_word": "happened", "chip": null, "place": "mountain trail",
+      "claims": [],
+      "anchor_word": "happened",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "On 'so what' time runs backward: Ben walks backward up the stairs, leaves fly up onto the trees, dust jumps back under his shoes. On 'that hill' it stops with a jolt: he hangs frozen in the middle of a stride on the steep part, gravel in the air around him, grin on his face. The camera moves slowly in toward his front leg, just before the shoe touches down."
     },
     {
-      "id": "C09", "beat": "escalate", "story_beat": "mechanism",
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
       "vo": "Going down, your thighs are the brakes.",
-      "claims": ["CL3"], "anchor_word": "brakes", "chip": null, "place": "mountain trail",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "brakes",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "Hard cut from the stairs back to the hill, two days earlier. Side tracking shot down the steep part. On 'going down' gravity pulls him along, body leaning back a little, knees bending at each landing. On 'brakes' a cyclist squeezes past, macro on his glowing brake disc with the pads gripping it, and a match cut to Ben's thigh muscle glowing in just the same way as the knee bends and holds him back."
     },
     {
-      "id": "C10", "beat": "escalate", "story_beat": "evidence",
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
       "vo": "On that test hill, braking force jumped seventy-three percent.",
-      "claims": ["CL1"], "anchor_word": "braking", "chip": {"text": "+73% BRAKING", "word": "seventy-three"}, "place": "running lab",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "braking",
+      "chip": {
+        "text": "+73% BRAKING",
+        "word": "seventy-three"
+      },
+      "place": "running lab",
       "picture": "A bright running lab: a treadmill tilted nose-down, a woman runner in leggings and T-shirt on it, a researcher kneeling with his eyes at belt height. On 'test hill' the camera slides along the slope of the belt. On 'braking force' her shoe lands and an arrow of light pushes back against her from the sole. On 'seventy-three' the short arrow from level running lies next to it and the downhill one shoots out much longer; her thigh ripples with each landing."
     },
     {
-      "id": "C11", "beat": "escalate", "story_beat": "mechanism",
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
       "vo": "Each step, they pull while they're being stretched.",
-      "claims": ["CL3"], "anchor_word": "stretched", "chip": null, "place": "inside the thigh",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "stretched",
+      "chip": null,
+      "place": "inside the thigh",
       "picture": "Inside the thigh muscle, long striped fibers like ropes in a tug-of-war, warm light through the skin above. On 'each step' a shudder runs through all of them: his shoe has just landed outside, seen as a shadow. On 'they pull' the stripes grip and glow. On 'being stretched' the knee bends and the whole rope is drawn longer although it is still pulling, stripe after stripe under strain, humming like a string. Setup 1: glide along one fiber. Setup 2: from the side, both ends of the rope moving apart while the middle fights back."
     },
     {
-      "id": "C12", "beat": "escalate", "story_beat": "mechanism",
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "mechanism",
       "vo": "Some tiny links get pulled too far, and that leaves damage.",
-      "claims": ["CL9"], "anchor_word": "links", "chip": null, "place": "inside the thigh",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "links",
+      "chip": null,
+      "place": "inside the thigh",
       "picture": "Closer still: one single thread inside the fiber, a long chain of equal little links, each made of two combs of fine rods that slide into each other. The next landing tugs the chain. On 'tiny links' most of them hold, combs well interlocked. On 'pulled too far' one weak link gives, its rods slide apart until they no longer overlap. On 'leaves damage' the thread sags at this spot and the neighbors are crooked; a faint shiver runs through the whole fiber. Slow push along the chain."
     },
     {
-      "id": "C13", "beat": "payoff", "story_beat": "answer",
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "answer",
       "vo": "Hours later, the muscle may release signals that make its nerves touchy.",
-      "claims": ["CL10"], "anchor_word": "nerves", "chip": null, "place": "inside the thigh",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "nerves",
+      "chip": null,
+      "place": "inside the thigh",
       "picture": "Same place, night: outside, blurred, Ben sleeps with one leg over the blanket. On 'hours later' the tissue around the crooked link swells softly and small glowing droplets seep out of the muscle cells. On 'signals' they drift through the space between the fibers to a thin, pale nerve ending. On 'touchy' it lights up red, and now even a gentle bend of the knee makes it flash; match cut to Ben's face on the pillow, one eye opens, 'ow'."
     },
     {
-      "id": "C14", "beat": "twist", "story_beat": "evidence",
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "evidence",
       "vo": "It also rebuilds: rats that ran downhill grew longer chains of links.",
-      "claims": ["CL11"], "anchor_word": "longer", "chip": null, "place": "inside the thigh",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "longer",
+      "chip": null,
+      "place": "inside the thigh",
       "picture": "On 'rebuilds' the crooked link is cleared away and fresh ones click into the gap one after another. On 'rats' a quick look into a clean lab: a white rat trots down a small tilted treadmill, ears back, whiskers flying. On 'longer chains' back inside: two threads one above the other, the new one has a few more links than the old one and hangs relaxed. Camera follows the click of the links from left to right."
     },
     {
-      "id": "C15", "beat": "twist", "story_beat": "mechanism",
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "mechanism",
       "vo": "That may be why the next hill hurts less.",
-      "claims": ["CL6", "CL11"], "anchor_word": "next", "chip": null, "place": "inside the thigh",
+      "claims": [
+        "CL6",
+        "CL11"
+      ],
+      "anchor_word": "next",
+      "chip": null,
+      "place": "inside the thigh",
       "picture": "The same stretch comes again as before. On 'next hill' the longer chain gives smoothly, every link shares a little of the pull, none slips apart. Pull back out through the skin: Ben on the steep trail in autumn light, golden leaves, landing softly. On 'hurts less' he touches his thigh, waits for the pain, nothing comes, and he lifts his eyebrows. The older runner from the first day passes and gives him a thumbs-up."
     },
     {
-      "id": "C16", "beat": "twist", "story_beat": "takeaway",
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "takeaway",
       "vo": "So start with one short, gentle hill.",
-      "claims": ["CL5", "CL8"], "anchor_word": "gentle", "chip": null, "place": "mountain trail",
+      "claims": [
+        "CL5",
+        "CL8"
+      ],
+      "anchor_word": "gentle",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "Early morning, a low grassy slope at the edge of town, dog walkers, a kid with a kite. Ben looks up to the steep trail, then turns to the little hill. On 'short, gentle' he trots down it with small quick steps, relaxed hands. The older runner from the bench jogs next to him and gives a thumbs up. Slow side glide at hip height."
     },
     {
-      "id": "C17", "beat": "twist", "story_beat": "loop",
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "loop",
       "vo": "Easy on your lungs, hard on the brakes.",
-      "claims": ["CL7", "CL3"], "anchor_word": "brakes", "chip": null, "place": "mountain trail",
+      "claims": [
+        "CL7",
+        "CL3"
+      ],
+      "anchor_word": "brakes",
+      "chip": null,
+      "place": "mountain trail",
       "picture": "On 'easy on your lungs' close on Ben running down with his mouth closed, breathing calmly through his nose, humming. On 'hard on the brakes' the camera drops to his thighs glowing with each landing, then to the shoe kicking gravel at the lens: the same low chase frame as the first shot, so the film loops."
     }
   ]

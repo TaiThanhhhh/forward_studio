@@ -94,18 +94,230 @@ def orbit(shots, cams):
     return out
 
 
+def _pos_xyz(p):
+    if isinstance(p, (list, tuple)) and len(p) == 4 and isinstance(p[0], str):
+        return p[0], float(p[1]), float(p[2]), float(p[3])
+    if isinstance(p, (list, tuple)) and len(p) >= 3:
+        return None, float(p[0]), float(p[1]), float(p[2])
+    return None, 0.0, 0.0, 1.5
+
+
+def _cam_preset(c):
+    keys = c.get("keys") or []
+    if not keys:
+        return "wide_establish"
+    lenses = [float(k.get("lens") or 35) for k in keys]
+    min_l, max_l = min(lenses), max(lenses)
+    p0 = _pos_xyz(keys[0].get("pos"))
+    p1 = _pos_xyz(keys[-1].get("pos"))
+    l0 = _pos_xyz(keys[0].get("look"))
+    dist = sum((p0[i] - l0[i]) ** 2 for i in (1, 2, 3)) ** 0.5 if p0[0] == l0[0] else 99.0
+    if c.get("lamp") or max_l >= 45 or (".eyes" in str(l0[0] or "") and max_l >= 38) or dist < 1.15:
+        return "ecu_macro"
+    if len(keys) >= 2 and abs(lenses[-1] - lenses[0]) >= 4:
+        return "dolly_zoom"
+    low = (p0[0] is None and p0[3] <= 0.75) or (p0[0] is not None and p0[3] <= 0.38)
+    moved = len(keys) >= 2 and any(abs(p1[i] - p0[i]) > 0.05 for i in (1, 2, 3))
+    if low and moved:
+        return "tracking_low"
+    if low or min_l <= 26:
+        return "low_hero"
+    if 32 <= max_l < 45 and p0[0] is not None:
+        return "over_shoulder"
+    return "wide_establish" if min_l <= 30 else "tracking_low"
+
+
+def _cams_by_shot(cams):
+    out = {}
+    for c in cams or ():
+        for k in c.get("keys") or ():
+            sid = k.get("shot")
+            if sid:
+                lst = out.setdefault(sid, [])
+                if c not in lst:
+                    lst.append(c)
+    return out
+
+
+_INSIDE_TOKENS = ("body", "inside", "micro", "cell", "nerve", "vein", "axon", "ion", "ear", "canal")
+_PIVOT_RE = re.compile(r"^\s*(but|yet|instead|then|stranger|still|except|however)\b", re.I)
+_MEASURE_RE = re.compile(
+    r"\b(study|percent|test|seconds?|minutes?|hours?|days?|weeks?|degrees?|mph|times?|faster|slower)\b",
+    re.I,
+)
+
+ARCHETYPES = {
+    "gains": "visceral_anatomy",
+    "hammer": "myth_autopsy",
+    "habit": "ticking_clock",
+    "skydive": "one_object_odyssey",
+    "traffic": "forensic_dossier",
+    "downhill": "visceral_anatomy",
+    "throwing": "editorial_clash",
+    "dizzy": "one_object_odyssey",
+    "skater": "forensic_dossier",
+    "elevator": "myth_autopsy",
+    "arms": "visceral_anatomy",
+    "tug": "editorial_clash",
+    "bike": "myth_autopsy",
+    "rain": "editorial_clash",
+    "cramp": "visceral_anatomy",
+    "golf": "forensic_dossier",
+    "veins": "one_object_odyssey",
+    "phone": "ticking_clock",
+    "mile": "visceral_anatomy",
+    "treadmill": "editorial_clash",
+}
+
+
+def _is_inside(sid, by_shot, sounds):
+    cs = by_shot.get(sid) or []
+    if not cs:
+        return False
+    c = cs[0]
+    st = str(c.get("stage") or "").lower()
+    bed = str((sounds or {}).get(c.get("stage"), "")).lower()
+    in_bed = bed in ("body", "inside", "micro", "cell", "tunnel")
+    return bool(c.get("lamp") or in_bed or any(t in st for t in _INSIDE_TOKENS))
+
+
+def _assign_transitions(shots_sb, raw_shots, by_shot, sounds, answer_shot):
+    chosen = {}
+    used_idx = []
+
+    def _ok(i):
+        return i > 0 and all(abs(i - j) >= 2 for j in used_idx)
+
+    for i, r in enumerate(raw_shots):
+        if r.get("transition_in") and r["transition_in"] != "cut" and i > 0:
+            chosen[i] = r["transition_in"]
+            used_idx.append(i)
+
+    n_iris = sum(1 for v in chosen.values() if v == "iris_match")
+    for i, s in enumerate(shots_sb):
+        if n_iris >= 2:
+            break
+        if i in chosen or not _ok(i):
+            continue
+        if not _is_inside(shots_sb[i - 1]["id"], by_shot, sounds) and _is_inside(s["id"], by_shot, sounds):
+            chosen[i] = "iris_match"
+            used_idx.append(i)
+            n_iris += 1
+
+    n_whip = sum(1 for v in chosen.values() if v == "whip_match")
+    for i, s in enumerate(shots_sb):
+        if n_whip >= 2:
+            break
+        if i in chosen or not _ok(i):
+            continue
+        is_rehook = s.get("story_beat") in ("rehook", "wrong_guess")
+        is_pivot = bool(_PIVOT_RE.search(s.get("vo") or ""))
+        if is_rehook or (is_pivot and i >= max(2, len(shots_sb) // 4)):
+            chosen[i] = "whip_match"
+            used_idx.append(i)
+            n_whip += 1
+            if n_whip >= 2 or len(chosen) >= 4:
+                break
+
+    if len(chosen) < 2:
+        ans_i = next((i for i, s in enumerate(shots_sb) if s["id"] == answer_shot), None)
+        mech_i = next(
+            (i for i, s in enumerate(shots_sb) if s.get("story_beat") == "mechanism" and i not in chosen and _ok(i)),
+            None,
+        )
+        cands = (
+            (mech_i, "iris_match"),
+            (ans_i, "iris_match"),
+            (max(1, len(shots_sb) // 2), "whip_match"),
+            (max(1, len(shots_sb) // 3), "whip_match"),
+        )
+        for cand_i, kind in cands:
+            if len(chosen) >= 2:
+                break
+            if cand_i is not None and cand_i not in chosen and _ok(cand_i):
+                chosen[cand_i] = kind
+                used_idx.append(cand_i)
+    if len(chosen) < 2:
+        for i in range(1, len(shots_sb)):
+            if len(chosen) >= 2:
+                break
+            if i not in chosen and _ok(i):
+                chosen[i] = "whip_match" if "whip_match" not in chosen.values() else "iris_match"
+                used_idx.append(i)
+
+    for i, s in enumerate(shots_sb):
+        if i in chosen:
+            s["transition_in"] = chosen[i]
+
+
+def _assign_sfx(shots_sb, raw_shots, by_shot, sounds, answer_shot):
+    inside_n = 0
+    twist_done = False
+    ans_i = next((i for i, s in enumerate(shots_sb) if s["id"] == answer_shot), None)
+    for i, (s, r) in enumerate(zip(shots_sb, raw_shots)):
+        if r.get("sfx"):
+            s["sfx"] = copy.deepcopy(r["sfx"])
+            continue
+        cues = []
+        vo = s.get("vo") or ""
+        anchor = s.get("anchor_word") or (vo.rstrip(".?!").split()[-1] if vo.split() else "")
+        tr = s.get("transition_in")
+        if i == 0:
+            cues.append("sub_drop")
+        else:
+            if r.get("chip") and r["chip"].get("word"):
+                cues.append({"name": "pop", "at": f"vo:{r['chip']['word']}"})
+            if _is_inside(s["id"], by_shot, sounds):
+                nm = "neural_pulse" if inside_n % 2 == 0 else "heartbeat"
+                inside_n += 1
+                cues.append({"name": nm, "at": f"vo:{anchor}"} if anchor else nm)
+            elif s["id"] == answer_shot or s.get("beat") == "payoff":
+                cues.append("sting_low" if s["id"] == answer_shot else "hit")
+            elif s.get("beat") == "twist" and not twist_done:
+                cues.append("sub_drop")
+                twist_done = True
+            elif ans_i is not None and i == ans_i - 1:
+                cues.append("riser")
+            elif s.get("story_beat") in ("wrong_guess", "rehook") or _PIVOT_RE.search(vo):
+                cues.append("thud" if tr in ("iris_match", "whip_match") else "whoosh_soft")
+            elif _MEASURE_RE.search(vo) and anchor:
+                cues.append({"name": "tick", "at": f"vo:{anchor}"})
+            elif s.get("beat") == "escalate" and i % 2 == 1:
+                cues.append("whoosh_soft")
+        s["sfx"] = cues[:2]
+
+
 def board(key):
     t, f = text(key), film(key)
     old = load_json(os.path.join(ROOT, "projects", t["old_slug"], "storyboard.json"))
-    sb = {k: copy.deepcopy(v) for k, v in old.items() if k not in ("story_hud", "color_script", "style_resolved", "voice_resolved", "narrative_resolved", "length_profile", "long_reason", "cues")}
+    drop_keys = (
+        "story_hud", "color_script", "style_resolved", "voice_resolved", "narrative_resolved",
+        "length_profile", "long_reason", "cues", "archetype_resolved", "format_family_resolved",
+    )
+    sb = {k: copy.deepcopy(v) for k, v in old.items() if k not in drop_keys}
     shots = t["shots"]
     sb.update(slug=slug(key), topic=t["topic"], title=t["titles"][0], hook=shots[0]["vo"], sources=t["sources"], claims=t["claims"], voice="auto")
     sb["voice_resolved"] = {"id": "forward-narrator", "name": "forward narrator", "auto_pick": True}   # một giọng của kênh; thiếu dòng này nhịp đọc bị tính lại theo kiểu cũ
+    arch = getattr(f, "ARCHETYPE", None) or ARCHETYPES.get(key)
+    if arch:
+        sb["archetype"] = arch
+    sb["format_family"] = "cinema_3d_film"
     sb["shots"] = []
     wps = float(pace_cfg()["program_wps"])
     for r in shots:
         s = take_shot(r["id"], r["beat"], r["story_beat"], r["vo"], round(len(r["vo"].split()) / wps + 0.1, 1), r.get("claims") or [], r.get("anchor_word"))
         sb["shots"].append(s)
+    cams = getattr(f, "CAMS", None)
+    beds = getattr(f, "SOUNDS", {})
+    by_shot = _cams_by_shot(cams)
+    for s in sb["shots"]:
+        cs = by_shot.get(s["id"]) or []
+        if cs:
+            s["camera_preset"] = _cam_preset(cs[0])
+    ans_shot = (t.get("question_arc") or {}).get("answer_shot")
+    if cams:
+        _assign_transitions(sb["shots"], shots, by_shot, beds, ans_shot)
+    _assign_sfx(sb["shots"], shots, by_shot, beds, ans_shot)
     sb["format"]["target_sec"] = round(sum(s["target_sec"] for s in sb["shots"]))
     if t.get("long_reason"):
         sb["long_reason"] = t["long_reason"]
@@ -194,13 +406,22 @@ def preview(key, shots, n, scale, samples):
 
 def redo(key, shots):
     """Nhận lại khung cũ của các cảnh không nằm trong `shots`: ghi dấu mới cho chúng rồi dựng như thường."""
-    home = os.path.join(ROOT, "projects", slug(key), "work", "code")
-    for p in glob.glob(os.path.join(home, "*", "blend", "stamp.json")):
-        sid = os.path.basename(os.path.dirname(os.path.dirname(p)))
+    proj = os.path.join(ROOT, "projects", slug(key))
+    home = os.path.join(proj, "work", "code")
+    for sid in sorted(os.listdir(home)) if os.path.isdir(home) else ():
+        d = os.path.join(home, sid)
+        if not os.path.isdir(d):
+            continue
         if sid in shots:
-            shutil.rmtree(os.path.dirname(p), ignore_errors=True)
+            for sub in ("blend", "frames"):
+                shutil.rmtree(os.path.join(d, sub), ignore_errors=True)
+            for p in glob.glob(os.path.join(proj, "work", "shots", f"{sid}*")):
+                with contextlib.suppress(OSError):
+                    os.remove(p)
         else:
-            save_json(p, {"stamp": "keep"})
+            sp = os.path.join(d, "blend", "stamp.json")
+            if os.path.exists(sp):
+                save_json(sp, {"stamp": "keep"})
     return studio(slug(key), "--from", "code")
 
 
