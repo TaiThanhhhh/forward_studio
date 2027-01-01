@@ -13,6 +13,7 @@ from vidlib.common import ROOT
 
 EXPECTED_SKILLS = (
     "black-lab-toon",
+    "blender-film",
     "config-rules",
     "html-engine",
     "niche-research",

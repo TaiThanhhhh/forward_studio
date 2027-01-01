@@ -1,6 +1,7 @@
 """Các sân khấu khoa học của phim rain: C05 (quỹ đạo sao), C06 (Thames 1729), C08 (MythBusters), C09-C10 (hai nhà khí tượng)."""
 import math
 
+import bpy
 import moves
 import numpy as np
 import places
@@ -14,65 +15,97 @@ from rain_kit import (
     TESTER_B,
     WEATHER_A,
     WEATHER_B,
-    clamp,
+    calm,
+    hanger,
+    hollow,
     mix_val,
     ramp,
     slanted_rain,
+    street_setup,
 )
 
 
-# ================================================================ C05: quang sai ánh sao trên quỹ đạo Trái Đất
+# ================================================================ C05: ánh sao rơi thẳng, Trái Đất lao ngang nên tia sáng thành ra xiên · ống kính phải nghiêng theo
 def c05(S):
-    f0, f_lean = S.f("C05", 0), S.f("C05", "lean")
-
-    def ship_pos(g):
-        u = clamp((g - f0) / max(1, f_lean - f0))
-        return Vector((mix_val(-2.8, 2.8, u), 0.0, 0.25 * math.sin(u * math.pi)))
-    S.track("ship", ship_pos)
+    f0, f_fly = S.f("C05", 0), S.f("C05", "flies")
+    pos = lambda g: Vector((-3.2 + 0.034 * (g - f0) + 0.030 * max(0.0, g - f_fly), 0.0, 0.0))  # noqa: E731
+    S.track("earth", pos)
     if S.ghost:
         return
-    # Nửa đầu: quỹ đạo Trái Đất với các sợi sáng sao nghiêng theo hướng bay
-    places.orbit(S, sun=(-62, 18), night=0.95, spin=0.012, planet=True)
-    beam_mat = Q.col("star_thread", (0.86, 0.93, 1.0), glow=3.8, alpha=0.68)
-    bk = Q.Kit()
+    places.begin(S, far=400.0, exposure=0.2)
+    S.near, S.sun_dir = 0.02, (-112, 14)
+    places.dome(S, sun=(0, 5), stops=[(0.0, (0, 0, 0)), (1.0, (0, 0, 0))], air=(0, 0, 0), sunny=(0, 0, 0), stars=0.6)
+    turn = Q.empty("earth_way")
+    ob = places._globe(S, 1.0, (0, 0, 0), 0.05)
+    ob.parent = bpy.data.objects["planet_air"].parent = turn
+    S.move(turn, lambda g: Matrix.Translation(pos(g)))
+    places.sunlight((-112, 14), 5.0, (1.0, 0.97, 0.92), 0.5)
+    places.soft((2.0, -3.5, -2.6), (0, 0, 0), 30, (0.45, 0.62, 1.0), 3.0)
+    m = Q.col("star_ray", (0.80, 0.90, 1.0), glow=1.3, alpha=0.55)                 # từng gói sáng rơi thẳng xuống, thưa và mảnh
     rn = np.random.default_rng(31)
-    for _ in range(95):
-        x = rn.uniform(-6.5, 6.5)
-        y = rn.uniform(-3.0, 9.0)
-        z = rn.uniform(-1.5, 5.5)
-        bk.tube([(x, y, z + 3.2), (x, y, z - 3.2)], 0.0048, beam_mat, n=5)
-    beams = bk.ob("star_threads")
-    beams.visible_shadow = False
+    for i in range(26):
+        x, y, ph, ln = rn.uniform(-4.6, 6.0), rn.uniform(-1.3, 2.6), rn.uniform(0, 1), rn.uniform(0.5, 1.1)
+        q = Q.Kit().tube([(0, 0, -ln / 2), (0, 0, 0), (0, 0, ln / 2)], 1.0, m, n=6, radii=[0.0045, 0.0045, 0.0008]).ob(f"ray_{i}")
+        q.visible_shadow = False
 
-    def beam_xf(g):
-        if g >= f_lean - 1:
-            return Matrix.Translation((0, 0, 80.0))
-        u = clamp((g - f0) / max(1, f_lean - f0))
-        # Góc nghiêng tăng dần khi "Earth flies along"
-        tilt = math.radians(mix_val(0.0, 26.0, ramp(u)))
-        return Matrix.Translation((0, 0, -((g / FPS * 2.2) % 2.4))) @ Matrix.Rotation(-tilt, 4, "Y")
-    S.move(beams, beam_xf)
+        def fall(g, x=x, y=y, ph=ph):
+            z = 3.4 - 6.8 * ((ph + (g - f0) * 0.016) % 1.0)
+            return Matrix.Translation((x, y, z)) @ Matrix.Scale(0.0001 if math.hypot(x - pos(g).x, y, z) < 1.12 or (z < 0 and math.hypot(x - pos(g).x, y) < 1.0) else 1.0, 4)
+        S.move(q, fall, scale=True)
 
-    # Bến sông London ban đêm xa ở phía dưới (phục vụ cắt cuối xuống mặt nước)
-    rk = Q.Kit()
-    water = Q.col("c05_water", (0.015, 0.032, 0.065), rough=0.05, coat=1.0)
-    bank = Q.grain("c05_bank", (0.09, 0.08, 0.07), (0.16, 0.14, 0.12), scale=8, rough=0.9)
-    rk.box((48.0, 48.0, 0.1), (0, 6.0, -0.05), water)
-    rk.box((16.0, 48.0, 1.1), (-11.0, 6.0, 0.45), bank)
-    # Các dải gạch ven sông và đốm đèn vàng xa ở London 1729
-    for i in range(6):
-        rk.box((4.2, 4.6, 3.8 + 1.4 * (i % 3)), (-5.2, -2.0 + 7.2 * i, 2.2), bank)
-        rk.box((0.25, 0.65, 0.90), (-3.05, -2.0 + 7.2 * i, 2.6), Q.col("c05_win", (1.0, 0.72, 0.36), glow=4.5))
-    for i in range(28):
-        a = i * 1.17
-        rk.lathe([(0, 0.008), (0.045, 0.008), (0.045, 0.012), (0, 0.012)], Q.col("star_refl", (0.90, 0.95, 1.0), glow=10.0), (1.0 + 4.8 * math.sin(a), 1.0 + 14.0 * ((i * 7) % 11) / 10.0, 0.0), n=10)
-    rob = rk.ob("c05_river")
-    S.move(rob, lambda g: Matrix.Translation((0, 0, -40.0 if g < f_lean - 1 else 0.0)))
+
+def c05_scope(S):
+    """Đồi cỏ đêm: kính thiên văn đồng phải nghiêng một chút về hướng Trái Đất bay thì mới bắt được ánh sao."""
+    f_lean = S.f("C05", "lean")
+    S.track("scope", lambda _g: Vector((0.0, 0.0, 1.45)))
+    if S.ghost:
+        return
+    places.begin(S, far=400.0, exposure=1.15)
+    places.dome(S, sun=(-60, 3), stops=[(0.0, (0.060, 0.075, 0.130)), (0.18, (0.018, 0.026, 0.060)), (1.0, (0.004, 0.007, 0.022))], air=(0.05, 0.07, 0.12), sunny=(0.10, 0.10, 0.14), stars=1.0)
+    lawn = places.lawn_mat("hill_lawn", (0.018, 0.034, 0.012), (0.044, 0.070, 0.024))
+    xs, ys = places.spread(6.0, 0.25, 90, 1.12), places.spread(6.0, 0.25, 90, 1.12)
+    X, Y = np.meshgrid(xs, ys)
+    places.field("hill", xs, ys, (places.fbm(X * 0.10, Y * 0.10, 5, 4) - 0.5) * 1.2 * np.clip(np.hypot(X, Y) / 8, 0, 1), lawn)
+    places.grass(S, "tuft", (-4, 4, -3, 7), 46, 0.10, colors=((0.012, 0.026, 0.008), (0.040, 0.066, 0.020)))
+    places.trees(S, "ridge", [(-16, 30, 0, 1.2), (-9, 36, 0, 1.1), (11, 33, 0, 1.3), (19, 28, 0, 1.0)], "oak", "summer", variants=2)
+    brass, dark = Q.grain("sc_brass", (0.42, 0.25, 0.085), (0.74, 0.50, 0.20), scale=30, axis=(1, 1, 0.1), bump=0.06, dist=0.0006, rough=0.24, metal=1.0), Q.col("sc_dark", (0.030, 0.018, 0.012), rough=0.35, coat=0.5)
+    oak = Q.grain("sc_oak", (0.13, 0.065, 0.030), (0.28, 0.150, 0.070), scale=16, axis=(3, 3, 0.3), bump=0.2, dist=0.001, rough=0.42, coat=0.3)
+    k = Q.Kit()
+    for a in (0.4, 2.5, 4.6):                                                      # chân gỗ ba càng
+        foot = (0.52 * math.cos(a), 0.52 * math.sin(a), 0.0)
+        k.tube([(0.05 * math.cos(a), 0.05 * math.sin(a), 1.22), foot], 1.0, oak, n=8, radii=[0.022, 0.016]).ball(foot, 0.018, brass, 10)
+    k.lathe([(0.070, 1.20), (0.075, 1.225), (0.050, 1.25), (0.024, 1.28), (0.020, 1.40), (0, 1.40)], brass, n=30)
+    for q in range(3):
+        a = 0.4 + 2.1 * q
+        k.tube([(0.30 * math.cos(a), 0.30 * math.sin(a), 0.62), (0, 0, 0.62)], 0.004, brass, n=6)
+    k.ob("tripod")
+    t = Q.Kit()                                                                    # ống kính: ba đoạn lồng nhau, loa che sương, thị kính
+    t.lathe([(0.0, -0.60), (0.014, -0.60), (0.018, -0.575), (0.014, -0.55), (0.020, -0.535), (0.020, -0.42), (0.027, -0.415), (0.027, -0.40), (0.024, -0.395)], brass, n=36)
+    t.lathe([(0.030, -0.40), (0.034, -0.395), (0.034, -0.12), (0.040, -0.115), (0.040, -0.095)], brass, n=36)
+    t.lathe([(0.041, -0.10), (0.041, 0.52)], dark, n=40)
+    for z in (-0.10, 0.02, 0.50):
+        t.lathe([(0.041, z), (0.0455, z + 0.004), (0.0455, z + 0.018), (0.041, z + 0.022)], brass, n=40)
+    t.lathe([(0.046, 0.52), (0.052, 0.53), (0.052, 0.66), (0.047, 0.66), (0.047, 0.54)], brass, n=40)
+    t.lathe([(0, 0.605), (0.046, 0.598)], Q.col("sc_lens", (0.010, 0.018, 0.045), rough=0.03, coat=1.0), n=40)
+    t.box((0.030, 0.030, 0.10), (0, 0, -0.02), brass, 0.004)
+    tube = t.ob("tube")
+    lean = lambda g: math.radians(4 + 17 * ramp((g - f_lean - 2) / 20.0))  # noqa: E731
+    S.move(tube, lambda g: Matrix.Translation((0, 0, 1.45)) @ Matrix.Rotation(lean(g), 4, "Y"))
+    star = Q.col("near_star", (0.86, 0.93, 1.0), glow=14.0)                          # vài sao sáng dịch theo cùng một phía
+    rn = np.random.default_rng(12)
+    q = Q.Kit()
+    for _ in range(34):
+        q.ball((rn.uniform(-9, 9), rn.uniform(20, 24), rn.uniform(4.0, 19.0)), rn.uniform(0.016, 0.044), star, 8)
+    field = q.ob("stars_near")
+    field.visible_shadow = False
+    S.move(field, lambda g: Matrix.Translation((1.5 * ramp((g - f_lean) / 24.0), 0, 0)))
+    for a, look, pw, c, sz in (((-1.6, -2.0, 2.4), (0, 0, 1.4), 44, (0.66, 0.80, 1.0), 1.2), ((1.8, 1.6, 2.2), (0, 0, 1.5), 34, (0.58, 0.74, 1.0), 1.0), ((1.2, -1.8, 0.8), (0, 0, 1.3), 16, (1.0, 0.72, 0.42), 0.5)):
+        R.area(a, look, pw, c, sz).visible_camera = False
 
 
 # ================================================================ C06: sông Thames 1729 — James Bradley chỉ quay sau lưng!
 def c06(S):
-    f0, f_circ = S.f("C06", 0), S.f("C06", "circles")
+    f0 = S.f("C06", 0)
     # Nhà thiên văn (không bao giờ quay mặt về máy!) đứng ở lan can tàu quay lưng về -y
     brad_m = moves.stand("relaxed", seed=7, at=(-0.15, -0.65, 0.32), yaw=180.0, size=1.0, look=(0.0, 4.0, 3.8), face="calm")
     S.person("bradley", look=BRADLEY, size=1.0, seed=7, **brad_m)
@@ -83,7 +116,8 @@ def c06(S):
                 air=(0.14, 0.15, 0.24), sunny=(0.35, 0.26, 0.22), stars=0.85)
     water_m = Q.mat("thames_w", lambda n: R.solid(n, (0.02, 0.04, 0.065), rough=0.06, coat=1.0))
     wood = Q.grain("boat_oak", (0.16, 0.10, 0.06), (0.28, 0.18, 0.10), scale=12, axis=(6, 1, 1), bump=0.28, rough=0.72)
-    sail = Q.col("boat_sail", (0.76, 0.72, 0.64), rough=0.85)
+    sail = Q.grain("boat_sail", (0.36, 0.32, 0.25), (0.54, 0.49, 0.40), scale=26, axis=(1, 1, 0.2), bump=0.25, dist=0.003, rough=0.88)
+    seam = Q.col("boat_seam", (0.24, 0.21, 0.16), rough=0.9)
     brick = Q.grain("shore_brick", (0.20, 0.14, 0.11), (0.30, 0.22, 0.17), scale=10, bump=0.3, rough=0.9)
     rope_m = Q.col("rope", (0.42, 0.32, 0.20), rough=0.9)
 
@@ -112,6 +146,14 @@ def c06(S):
     bk.box((2.15, 0.07, 0.07), (0, 0.82, 1.66), wood, 0.015)
     # Cánh buồm vải phồng gió cong tự nhiên (không phẳng như tấm ván)
     bk.grid([[(x, 0.78 - 0.28 * math.sin(math.pi * v) * math.cos(math.pi * x / 2.2), 1.68 + 1.44 * v) for x in np.linspace(-0.98, 0.98, 13)] for v in np.linspace(0, 1, 9)], sail)
+    belly = lambda x, v: (x, 0.772 - 0.28 * math.sin(math.pi * v) * math.cos(math.pi * x / 2.2), 1.68 + 1.44 * v)  # noqa: E731
+    for x in np.linspace(-0.98, 0.98, 7):                                          # đường may các khổ vải, hàng dây cuốn buồm
+        bk.tube([belly(x, v) for v in np.linspace(0, 1, 12)], 0.0045, seam, n=5)
+    for v in (0.33, 0.62):
+        bk.tube([belly(x, v) for x in np.linspace(-0.98, 0.98, 16)], 0.004, seam, n=5)
+        for x in np.linspace(-0.85, 0.85, 8):
+            p = belly(x, v)
+            bk.tube([p, (p[0] + 0.01, p[1] - 0.02, p[2] - 0.10)], 0.0035, rope_m, n=5)
     for sx in (-1.0, 1.0):
         bk.tube([(sx, 0.85, 1.15), (0, 0.85, 4.2)], 0.012, rope_m, n=5)
     bk.ob("thames_hull", boat)
@@ -123,45 +165,81 @@ def c06(S):
     S.move(fob, lambda g: Matrix.Translation((0, 0.85, 4.25)) @ Matrix.Rotation(math.radians(mix_val(15.0, -58.0, ramp((g - f0 - 15) / 52.0))), 4, "Z"))
     S.move(boat, lambda g: Matrix.Translation((0, 0, 0.04 * math.sin(g * 0.14))) @ Matrix.Rotation(math.radians(mix_val(-8.0, 16.0, ramp((g - f0 - 12) / 60.0))), 4, "Z"))
 
-    # Phản chiếu sao vẽ một vòng tròn nhỏ ngay trên mặt sông đen thoáng bên phải tàu
-    st = Q.Kit().lathe([(0, 0.01), (0.16, 0.01), (0.16, 0.025), (0, 0.025)], Q.col("loop_star", (1.0, 0.96, 0.82), glow=24.0), n=16).ob("loop_star")
-    st.visible_shadow = False
-    S.move(st, lambda g: Matrix.Translation((2.05 + 0.48 * math.cos((g - f_circ) * 0.18), 4.4 + 0.48 * math.sin((g - f_circ) * 0.18), 0.02)))
-
     # Ánh trăng lạnh và đèn lồng ấm sau lưng Bradley
     moon = R.area((4.0, 8.0, 7.0), (0, 0, 1.4), 190, (0.64, 0.78, 1.0), 2.4)
     moon.visible_camera = False
-    lant = R.area((-0.6, -1.6, 2.2), (0.0, 0.2, 1.2), 95, (1.0, 0.74, 0.42), 0.8)
+    lant = R.area((-1.5, -1.5, 1.9), (-0.15, -0.65, 1.6), 26, (1.0, 0.74, 0.42), 0.8)
     lant.visible_camera = False
+
+
+def c06_orbit(S):
+    """Nhìn từ ngoài: Trái Đất đi trên quỹ đạo quanh Mặt Trời."""
+    f_e = S.f("C06", "Earth")
+    way = lambda g: math.radians(-42 + 0.55 * (g - f_e + 14))  # noqa: E731
+    pos = lambda g: Vector((4.4 * math.cos(way(g)), 4.4 * math.sin(way(g)), 0.0))  # noqa: E731
+    S.track("earth", pos)
+    if S.ghost:
+        return
+    places.begin(S, far=400.0, exposure=0.1)
+    S.near, S.sun_dir = 0.02, (-73, 0)
+    places.dome(S, sun=(0, 5), stops=[(0.0, (0, 0, 0)), (1.0, (0, 0, 0))], air=(0, 0, 0), sunny=(0, 0, 0), stars=0.6)
+
+    def fire(n):                                                                   # mặt Mặt Trời: hạt sôi, vết đen, rìa sẫm dần
+        m, nt, p = R._nodes(n)
+        v = R._coords(nt, (1, 1, 1))
+        a, b = R._noise(nt, v, 9.0, 8, 0.7), R._noise(nt, v, 1.7, 4, 0.5)
+        mix = nt.nodes.new("ShaderNodeMath")
+        mix.operation, mix.inputs[1].default_value = "MULTIPLY_ADD", 0.72
+        nt.links.new(a, mix.inputs[0])
+        half = nt.nodes.new("ShaderNodeMath")
+        half.operation, half.inputs[1].default_value = "MULTIPLY", 0.34
+        nt.links.new(b, half.inputs[0])
+        nt.links.new(half.outputs[0], mix.inputs[2])
+        nt.links.new(R._ramp(nt, mix.outputs[0], [(0.36, (0.30, 0.030, 0.002)), (0.48, (0.95, 0.20, 0.015)), (0.60, (1.0, 0.46, 0.08)), (0.74, (1.0, 0.78, 0.34))]), p.inputs["Emission Color"])
+        p.inputs["Base Color"].default_value = (0, 0, 0, 1)
+        lw = nt.nodes.new("ShaderNodeLayerWeight")
+        lw.inputs[0].default_value = 0.30
+        dim = nt.nodes.new("ShaderNodeMath")
+        dim.operation, dim.inputs[1].default_value, dim.inputs[2].default_value = "MULTIPLY_ADD", -1.9, 3.0
+        nt.links.new(lw.outputs["Facing"], dim.inputs[0])
+        nt.links.new(dim.outputs[0], p.inputs["Emission Strength"])
+        return m
+    sun = Q.Kit().ball((0, 0, 0), 0.95, Q.mat("sun_fire", fire), 96).ob("sun")
+    sun.visible_shadow = False
+    S.move(sun, lambda g: Matrix.Rotation(g * 0.0022, 4, "Z"))
+    li = bpy.data.lights.new(Q.tagged("sunlamp"), "POINT")
+    li.energy, li.color, li.shadow_soft_size = 1500, (1.0, 0.94, 0.86), 0.9
+    Q.put("sunlamp", li)
+    turn = Q.empty("earth_way")
+    ob = places._globe(S, 0.36, (0, 0, 0), 0.25)
+    ob.parent = bpy.data.objects["planet_air"].parent = turn
+    S.move(turn, lambda g: Matrix.Translation(pos(g)) @ Matrix.Rotation(math.radians(23.4), 4, "X"))
+    Q.Kit().tube([(4.4 * math.cos(a), 4.4 * math.sin(a), 0) for a in np.linspace(0, math.tau, 220)], 0.0055, Q.col("orbit_line", (0.62, 0.74, 0.95), glow=0.55, alpha=0.7), n=6).ob("orbit").visible_shadow = False
+
+
+def _hung(x, y, z):
+    """Dáng treo: tay buông thẳng, đung đưa rất nhẹ quanh móc. z(g) = độ nâng của cả bộ đồ."""
+    m = moves.stand("relaxed", seed=33, at=(x, y, 0.0), yaw=0.0)
+    base = m["root"]
+    m["root"] = lambda g: Matrix.Translation((x, y, z(g) + 1.50)) @ Matrix.Rotation(0.030 * math.sin(g * 0.07 + x * 3), 4, "Y") @ Matrix.Translation((-x, -y, -1.50)) @ base(g)
+    return m
 
 
 # ================================================================ C08: MythBusters — xưởng phun nước → mưa thật → cân treo
 def c08(S):
-    f0, f_real, f_chg = S.f("C08", 0), S.f("C08", "real"), S.f("C08", "changed")
+    f0, f_chg = S.f("C08", 0), S.f("C08", "changed")
     # Hai người thử mặc đồ liền đỏ trùm mũ, CHỈ QUAY SAU LƯNG (không lộ mặt!)
     t_run = moves.run(2.8, frm=(-0.55, 0.2), to=(-0.55, 8.2), start=f0 - 5)
     t_walk = moves.walk(1.15, frm=(0.55, 0.2), to=(0.55, 4.6), start=f0 - 5)
     S.person("tester_a", look=TESTER_A, size=0.99, seed=31, **t_run)
     S.person("tester_b", look=TESTER_B, size=0.99, seed=32, **t_walk)
+    for n, x, way in (("suit_r", 1.40, -1), ("suit_w", 2.30, 1)):                   # hai bộ đồ ướt treo hai đầu cân: bên nặng hơn trĩu xuống
+        S.person(n, look=TESTER_A, seed=33, **_hung(x, 1.60, lambda g, way=way: 0.665 - way * 0.035 * ramp((g - f_chg + 4) / 16.0)))
     # Giá treo cân & bảng kẹp ở khu cân đồ (x=1.85, y=1.6)
     S.track("scale", lambda _g: Vector((1.85, 1.60, 1.62)))
     if S.ghost:
         return
     places.sports_hall(S, kind="warehouse", people=False)
-
-    # Sân mưa xám thật ngay sau cửa cuốn (che kín bức tường bê tông nhà xưởng!)
-    yk = Q.Kit()
-    yk.box((4.8, 0.08, 4.4), (5.5, 21.82, 2.2), Q.col("yard_sky", (0.32, 0.38, 0.46), glow=1.6))
-    yk.box((4.8, 0.08, 1.15), (5.5, 21.76, 0.55), Q.col("yard_wet", (0.11, 0.12, 0.14), rough=0.14, coat=1.0))
-    yk.ob("yard_backdrop")
-    # Cửa cuốn mở ra sân mưa thật
-    door_mat = Q.col("c08_door", (0.28, 0.30, 0.32), rough=0.45, metal=0.6)
-    dk = Q.Kit()
-    dk.box((4.8, 0.14, 4.4), (5.5, 21.55, 2.2), door_mat, 0.01)
-    dob = dk.ob("roll_door")
-    S.move(dob, lambda g: Matrix.Translation((0, 0, 3.8 * ramp((g - f_real + 8) / 28.0))))
-    # Mưa ngoài cửa cuốn
-    slanted_rain(S, "c08_yard_rain", box=(6.0, 5.0, 4.8), n=950, speed=9.8, vx_fn=2.4, vy_fn=0.0, center_fn=Vector((5.5, 19.6, 2.2)), r=0.0022, length=0.28, seed=41)
 
     # Cân treo & hai bộ đồ đỏ thật có tay/ống quần treo bằng móc thép (trước "real": chạy nặng hơn; sau "changed": đi nặng hơn!)
     st = Q.col("sc_steel", (0.55, 0.56, 0.58), rough=0.28, metal=0.9)
@@ -170,40 +248,41 @@ def c08(S):
     tick_m = Q.col("sc_tick", (0.14, 0.14, 0.15), rough=0.5)
     sk = Q.Kit()
     sk.tube([(1.85, 1.60, 0.0), (1.85, 1.60, 2.25)], 0.032, st, n=10)
-    sk.tube([(1.30, 1.60, 2.25), (2.40, 1.60, 2.25)], 0.025, st, n=10)
+    sk.tube([(1.10, 1.60, 2.25), (2.60, 1.60, 2.25)], 0.025, st, n=10)
     sk.lathe([(0.16, -0.03), (0.16, 0.03), (0, 0.03)], dial, (1.85, 1.56, 1.92), "Y", 28)
     for j in range(9):
         a = math.radians(-120 + 30 * j)
         sk.box((0.008, 0.008, 0.024), (1.85 + 0.128 * math.sin(a), 1.525, 1.92 + 0.128 * math.cos(a)), tick_m, 0.0, (0, a, 0))
     sk.ob("scale_frame")
 
-    def _overall_mesh(name, col_c):
-        om = Q.col(name, col_c, rough=0.35, coat=0.55)
-        ok = Q.Kit()
-        # Móc treo thép nối thẳng lên thanh ngang
-        ok.tube([(0, 0, 0.12), (0, 0, 0.0), (-0.17, 0, -0.08), (0.17, 0, -0.08), (0, 0, 0.0)], 0.006, st, n=6)
-        # Vai, thân, hai ống tay rũ xuống, hai ống quần
-        ok.tube([(-0.14, 0, -0.09), (0.14, 0, -0.09)], 0.048, om, n=10)
-        ok.box((0.26, 0.10, 0.34), (0, 0, -0.25), om, 0.035)
-        for sx in (-1, 1):
-            ok.tube([(sx * 0.14, 0, -0.10), (sx * 0.17, 0.01, -0.36)], 0.038, om, n=10)
-            ok.tube([(sx * 0.068, 0, -0.40), (sx * 0.072, 0.01, -0.72)], 0.052, om, n=10)
-        return ok.ob(name)
-
-    suit_r = _overall_mesh("suit_hang_r", (0.56, 0.12, 0.10))
-    suit_w = _overall_mesh("suit_hang_w", (0.44, 0.09, 0.08))
-    S.move(suit_r, lambda g: Matrix.Translation((1.48, 1.60, mix_val(1.94, 2.08, ramp((g - f_chg + 6) / 14.0)))))
-    S.move(suit_w, lambda g: Matrix.Translation((2.22, 1.60, mix_val(2.08, 1.92, ramp((g - f_chg + 6) / 14.0)))))
+    for n in ("suit_r", "suit_w"):
+        hollow(n, ("hoodie", "joggers"))
+    hk = Q.Kit()
+    for x in (1.40, 2.30):
+        hanger(hk, (x, 1.60, 2.17), st)
+    hk.ob("hangers")
+    drops = Q.mat("drip_w", lambda n: R.solid(n, (0.80, 0.88, 0.94), rough=0.03, coat=1.0))
+    for i in range(14):                                                            # nước nhỏ giọt từ gấu quần, tay áo
+        x, ph = (1.40, 2.30)[i % 2] + (0.10, -0.10, 0.24, -0.24)[(i // 2) % 4], (i * 0.618) % 1.0
+        ob = Q.Kit().ball((0, 0, 0), 0.0045, drops, 8, (0.8, 0.8, 1.5)).ob(f"drip_{i}")
+        z0 = 0.72 if abs(x - round(x * 10) / 10) < 0.2 and (i // 2) % 4 < 2 else 1.42
+        S.move(ob, lambda g, x=x, ph=ph, z0=z0: Matrix.Translation((x, 1.58, z0 - 4.9 * (((g / FPS * 1.5 + ph) % 1.0) / 1.5) ** 2 * 3.0)))
 
     # Kim đồng hồ cân quay từ trái sang phải khi đổi kết luận
     nd = Q.Kit().box((0.014, 0.012, 0.13), (0, -0.035, 0.06), needle_m, 0.002).ob("scale_needle")
     S.move(nd, lambda g: Matrix.Translation((1.85, 1.56, 1.92)) @ Matrix.Rotation(math.radians(mix_val(-38.0, 42.0, ramp((g - f_chg + 6) / 14.0))), 4, "Y"))
 
-    # Bảng kẹp giấy cạnh cân
-    cb = Q.Kit()
-    cb.box((0.24, 0.018, 0.32), (1.42, 1.15, 1.38), Q.grain("clip_wood", (0.34, 0.22, 0.12), (0.48, 0.34, 0.20), scale=12), 0.005)
-    cb.box((0.20, 0.006, 0.26), (1.42, 1.135, 1.37), Q.col("clip_paper", (0.94, 0.92, 0.88), rough=0.85))
-    cb.ob("clipboard")
+
+def c08_rain(S):
+    """Mưa thật ngoài phố: người thử áo đỏ chạy rồi đi, nhìn từ sau lưng."""
+    f_real = S.f("C08", "real")
+    m = moves.run(2.9, frm=(-0.35, -1.6), to=(-0.35, 12.0), start=f_real - 30)
+    S.person("tester_r", look=TESTER_A, size=0.99, seed=31, **m)
+    S.track("tester", calm(lambda g: m["root"](g).translation))
+    if S.ghost:
+        return
+    street_setup(S, weather="rain", time="evening", extras=False)
+    R.area((0.8, -1.5, 2.8), (-0.3, 3.0, 1.0), 110, (1.0, 0.88, 0.72), 1.6).visible_camera = False
 
 
 # ================================================================ C09: hai nhà khí tượng trong bộ nỉ xám (sau lưng, trùm mũ)
@@ -261,67 +340,69 @@ def c09(S):
 # ================================================================ C10: vắt áo nỉ xám vào hai bình thuỷ tinh (4.5 vs 7.5 — ít hơn 40%!)
 def c10(S):
     f0, f_forty = S.f("C10", 0), S.f("C10", "forty")
+    xs = (-0.33, 0.33)                                                             # trái = người chạy, phải = người đi bộ
+    for n, x, seed in (("sweat_r", xs[0], 41), ("sweat_w", xs[1], 42)):
+        S.person(n, look=WEATHER_A, seed=seed, **_hung(x, 0.02, lambda _g: 0.47))
+    S.track("jars", lambda _g: Vector((0.0, -0.04, 1.02)))
     if S.ghost:
         return
-    places.begin(S, far=40.0, exposure=0.28)
-    S.sky((0.55, 0.62, 0.72), 1.1)
-
-    wall = Q.grain("laundry_wall", (0.76, 0.75, 0.72), (0.84, 0.83, 0.80), scale=6, rough=0.72)
-    bench = Q.grain("laundry_oak", (0.42, 0.28, 0.16), (0.54, 0.38, 0.24), scale=12, rough=0.42)
-    cotton = Q.grain("grey_cotton", (0.14, 0.15, 0.17), (0.22, 0.23, 0.25), scale=34, bump=0.45, rough=0.68)
-    steel_bar = Q.col("c10_bar", (0.52, 0.54, 0.56), rough=0.28, metal=0.9)
-    glass = Q.clear_glass("jar_glass", (0.94, 0.98, 1.0))
-    water = Q.col("jar_water", (0.24, 0.58, 0.82), rough=0.05, coat=1.0, alpha=0.84)
-
+    for n in ("sweat_r", "sweat_w"):
+        hollow(n, ("hoodie",))
+    places.begin(S, far=60.0, exposure=0.12)
+    S.sky((0.30, 0.36, 0.44), 0.55)
+    wall, bench = Q.grain("laundry_wall", (0.30, 0.32, 0.32), (0.40, 0.42, 0.41), scale=6, bump=0.12, rough=0.78), Q.grain("laundry_oak", (0.20, 0.115, 0.055), (0.38, 0.24, 0.13), scale=12, axis=(0.25, 3, 3), bump=0.15, dist=0.001, rough=0.42, coat=0.25)
+    steel, frame = Q.col("c10_bar", (0.52, 0.54, 0.56), rough=0.26, metal=1.0), Q.col("c10_frame", (0.62, 0.62, 0.60), rough=0.45)
+    glass, ink = Q.clear_glass("jar_glass", (0.94, 0.98, 1.0)), Q.col("jar_tick", (0.70, 0.74, 0.78), rough=0.5)
+    water = Q.mat("jar_water", lambda n: R.solid(n, (0.36, 0.60, 0.70), rough=0.04, coat=0.6))
+    p = water.node_tree.nodes["Principled BSDF"]
+    p.inputs["Transmission Weight"].default_value, p.inputs["IOR"].default_value = 0.86, 1.333
     k = Q.Kit()
-    # Bàn gỗ, thanh phơi inox trên cao và vách sau có cửa sổ sáng mưa rơi
-    k.box((2.4, 0.9, 0.06), (0, 0, 0.87), bench, 0.01)
-    k.tube([(-0.65, 0.0, 1.32), (0.65, 0.0, 1.32)], 0.012, steel_bar, n=10)
-    k.box((0.9, 0.9, 2.2), (-1.15, 0.45, 1.4), wall)
-    k.box((0.9, 0.9, 2.2), (1.15, 0.45, 1.4), wall)
-    k.box((1.4, 0.08, 1.6), (0, 0.65, 1.75), Q.col("c10_win", (0.80, 0.86, 0.94), glow=2.4))
-    k.box((1.4, 0.10, 0.045), (0, 0.62, 1.75), Q.col("win_bar", (0.22, 0.23, 0.24), rough=0.4))
-    k.box((0.045, 0.10, 1.6), (0, 0.62, 1.75), Q.col("win_bar", (0.22, 0.23, 0.24), rough=0.4))
+    k.box((3.2, 0.62, 0.05), (0, 0.05, 0.875), bench, 0.006).box((3.2, 0.03, 0.10), (0, -0.24, 0.80), bench, 0.004)
+    k.tube([(-1.5, 0.02, 2.045), (1.5, 0.02, 2.045)], 0.013, steel, n=16)
+    for sx in (-1, 1):                                                             # tường, khung cửa sổ mở ra trời mưa
+        k.box((1.2, 0.12, 3.2), (sx * 1.50, 0.86, 1.5), wall).box((0.06, 0.09, 1.55), (sx * 0.88, 0.80, 1.80), frame, 0.006)
+    k.box((1.82, 0.12, 1.05), (0, 0.86, 0.52), wall).box((1.82, 0.12, 0.7), (0, 0.86, 2.92), wall)
+    for z in (1.05, 1.80, 2.56):
+        k.box((1.80, 0.08, 0.050), (0, 0.80, z), frame, 0.006)
+    k.box((0.045, 0.08, 1.5), (0, 0.80, 1.80), frame, 0.006).box((1.90, 0.20, 0.035), (0, 0.76, 1.03), frame, 0.006)
     k.ob("laundry_env")
+    tile, grout = Q.grain("c10_tile", (0.40, 0.39, 0.36), (0.54, 0.52, 0.48), scale=5, bump=0.06, dist=0.001, rough=0.35, coat=0.2), Q.col("c10_grout", (0.24, 0.24, 0.23), rough=0.9)
+    fl = Q.Kit().box((4.4, 5.0, 0.02), (0, -1.6, -0.014), grout)                   # sàn gạch và tủ gỗ dưới mặt bàn
+    for ix in range(-5, 6):
+        for iy in range(12):
+            fl.box((0.392, 0.392, 0.012), (ix * 0.40, 0.60 - iy * 0.40, 0.0), tile, 0.004)
+    fl.box((3.2, 0.03, 0.10), (0, 0.79, 0.05), frame, 0.004)
+    for ix in range(4):
+        fl.box((0.76, 0.03, 0.62), (-1.17 + ix * 0.78, -0.16, 0.43), bench, 0.006).box((0.16, 0.02, 0.014), (-1.17 + ix * 0.78, -0.187, 0.68), steel, 0.004)
+    fl.box((3.14, 0.40, 0.10), (0, 0.08, 0.06), Q.col("c10_kick", (0.10, 0.10, 0.10), rough=0.7)).box((3.14, 0.40, 0.70), (0, 0.06, 0.46), wall)
+    fl.ob("c10_floor")
+    Q.Kit().box((14, 0.1, 7), (0, 9.0, 2.5), Q.col("c10_out", (0.20, 0.26, 0.31), glow=0.55)).ob("c10_out")
+    places.trees(S, "c10_trees", [(-2.6, 7.0, -0.6, 0.55), (2.2, 6.6, -0.6, 0.6), (0.2, 8.0, -0.6, 0.6)], "oak", "summer", variants=1, leaves=7000)
+    slanted_rain(S, "c10_rain", box=(4, 3, 4), n=420, speed=9.8, vx_fn=0.6, vy_fn=0.0, center_fn=Vector((0, 3.0, 2.0)), r=0.0022, length=0.24, seed=48)
+    hk = Q.Kit()
+    for x in xs:
+        hanger(hk, (x, 0.02, 1.975), steel)
+    hk.ob("hangers")
+    for i, x in enumerate(xs):
+        jk = Q.Kit()                                                               # ống đong: đế, thân, miệng loe
+        jk.lathe([(0, 0), (0.098, 0.0), (0.100, 0.006), (0.090, 0.014), (0.080, 0.020), (0.080, 0.275), (0.086, 0.288), (0.083, 0.289), (0.0765, 0.276), (0.0765, 0.022), (0, 0.020)], glass, n=56)
+        for lv in range(1, 21):
+            w = 0.6 if lv % 5 == 0 else 0.34
+            jk.tube([(0.0806 * math.cos(a), 0.0806 * math.sin(a), 0.020 + lv * 0.0118) for a in np.linspace(-math.pi / 2, -math.pi / 2 + w, 8)], 0.0008, ink, n=5)
+        jk.ob(f"jar_{i}", None, (x, -0.02, 0.90))
+        top = 0.236 if i else 0.236 * 0.6                                          # người chạy ngấm ít hơn đúng 40%
+        wk = Q.Kit().lathe([(0, 0), (0.0758, 0.0), (0.0758, 1.0), (0.074, 1.0), (0, 1.0)], water, n=48).ob(f"jar_water_{i}")
+        rise = lambda g, top=top: max(0.004, top * ramp((g - f0 + 20) / max(1, f_forty + 6 - f0 + 20)))  # noqa: E731
+        S.move(wk, lambda g, x=x, rise=rise: Matrix.Translation((x, -0.02, 0.921)) @ Matrix.Diagonal((1.0, 1.0, rise(g), 1.0)), scale=True)
+        for d in range(9):                                                         # nước từ gấu áo rơi vào ống đong
+            ph, dx, dy = (d * 0.618 + i * 0.3) % 1.0, 0.045 * math.sin(d * 2.4), 0.035 * math.cos(d * 1.7)
+            ob = Q.Kit().ball((0, 0, 0), 0.0042, water, 10, (0.8, 0.8, 1.5)).ob(f"drip_{i}_{d}")
 
-    # Hai bình thuỷ tinh giống hệt nhau: bên trái = RUNNER (4.5), bên phải = WALKER (7.5)
-    jar_xs = (-0.115, 0.115)
-    jars = []
-    for i, _x in enumerate(jar_xs):
-        jk = Q.Kit()
-        jk.lathe([(0, 0.0), (0.062, 0.0), (0.066, 0.01), (0.066, 0.21), (0.062, 0.22), (0.059, 0.22), (0.059, 0.012), (0, 0.012)], glass, n=32)
-        job = jk.ob(f"jar_{i}")
-        jars.append(job)
-        # Vạch mực mảnh mặt trước bình (không chữ!)
-        mk = Q.Kit()
-        for lv in range(1, 8):
-            mk.box((0.022, 0.003, 0.0028), (0.0, -0.067, 0.016 + lv * 0.024), Q.col("jar_tick", (0.12, 0.14, 0.18), rough=0.5))
-        mk.ob(f"jar_ticks_{i}", job)
-
-        # Cột nước xanh trong rõ đúng tỷ lệ 4.5 (trái) so với 7.5 (phải) -> runner ít hơn đúng 40%!
-        wk = Q.Kit()
-        wk.lathe([(0, 0.0), (0.056, 0.0), (0.056, 1.0), (0, 1.0)], water, n=28)
-        wob = wk.ob(f"jar_water_{i}", job, (0, 0, 0.014))
-        target_h = 0.104 if i == 0 else 0.174
-        S.move(wob, lambda g, th=target_h: Matrix.Translation((0, 0, 0.014)) @ Matrix.Diagonal((1.0, 1.0, max(0.005, th * ramp((g - f0) / max(1, f_forty - f0))), 1.0)), scale=True)
-
-    # Sau "forty", bình phải đầy hơn trượt nhẹ sang bên nhấn mạnh chênh lệch
-    S.move(jars[0], lambda _g: Matrix.Translation((jar_xs[0], 0.0, 0.90)))
-    S.move(jars[1], lambda g: Matrix.Translation((jar_xs[1] + 0.048 * ramp((g - f_forty - 6) / 18.0), 0.0, 0.90)))
-
-    # Hai áo nỉ xám ướt sẫm treo gập vắt lên thanh inox phía trên nhỏ giọt xuống hai bình
-    for i, x in enumerate(jar_xs):
-        cl = Q.Kit()
-        cl.tube([(0, 0, 0.08), (-0.04, 0.01, -0.02), (0.04, -0.01, -0.02), (0, 0, 0.08)], 0.030, cotton, n=12, radii=[0.85, 1.15, 1.15, 0.85])
-        cl.box((0.09, 0.06, 0.14), (0, 0, -0.05), cotton, 0.024)
-        cob = cl.ob(f"wring_cloth_{i}")
-        S.move(cob, lambda g, x=x, i=i: Matrix.Translation((x, 0, 1.25 - 0.006 * math.sin(g * 0.45 + i))) @ Matrix.Rotation(0.10 * math.sin(g * 0.35 + i), 4, "Y"))
-        # Dòng nước chảy mảnh (tắt dần sau "forty")
-        stk = Q.Kit().tube([(0, 0, 0.0), (0, 0, -0.22)], 0.0042 if i == 1 else 0.0028, water, n=8).ob(f"drip_stream_{i}")
-        S.move(stk, lambda g, x=x: Matrix.Translation((x, 0, 1.18)) @ Matrix.Diagonal((1.0, 1.0, max(0.01, 1.0 - ramp((g - f_forty) / 12.0)), 1.0)), scale=True)
-
-    # Hai đèn mềm tạo bóng lung linh qua bình nước
-    key = R.area((-0.6, -0.7, 1.5), (0, 0, 1.0), 42, (1.0, 0.92, 0.82), 0.8)
-    key.visible_camera = False
-    rim = R.area((0.3, 0.9, 1.6), (0, 0, 1.0), 65, (0.76, 0.88, 1.0), 1.0)
-    rim.visible_camera = False
+            def fall(g, x=x, ph=ph, dx=dx, dy=dy, rise=rise):
+                u = (g / FPS * 1.6 + ph) % 1.0
+                z = 1.335 - 4.9 * (u / 1.6) ** 2 * 1.9
+                low = 0.921 + rise(g)
+                return Matrix.Translation((x + dx, -0.02 + dy, max(z, low))) @ Matrix.Scale(1.0 if z > low and g < f_forty + 26 + 20 * ph else 0.0001, 4)
+            S.move(ob, fall, scale=True)
+    for a, look, pw, c, sz in (((-1.3, -1.5, 2.1), (0, 0, 1.3), 44, (1.0, 0.88, 0.74), 1.1), ((1.4, -1.2, 1.5), (0, 0, 1.1), 16, (0.78, 0.88, 1.0), 0.9), ((0.0, 0.62, 1.7), (0, -0.4, 1.0), 26, (0.76, 0.88, 1.0), 1.2)):
+        R.area(a, look, pw, c, sz).visible_camera = False

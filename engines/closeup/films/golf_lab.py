@@ -1,227 +1,26 @@
 """University wind tunnel, cutaway workbench, polishing range & dual wake payoff: c07–c14."""
 import math
 
-import bpy
 import moves
 import numpy as np
 import places
 import props as Q
-import rig as R
+import treadmill_kit as TK
 from golf_kit import (
     MAYA_LAB,
     MAYA_SZ,
     TECH,
     TECH_SZ,
-    animate_flow,
     cut_ball,
     dimpled_ball,
     face_fill,
-    flow_mat,
     glow_mat,
-    mixf,
-    raise_hand_pose,
-    ramp,
     ramp_ab,
-    ribbon_sheet,
-    smooth_ball,
     soft_light,
-    sphere_stream_curve,
-    spring_scale,
+    tracer,
     turn_m,
-    wake_swirls,
 )
 from mathutils import Matrix, Vector
-
-
-def _laser_sheet(S, z_center=1.25, h=1.15, length=2.4, x=0.0):
-    """Thin luminous green laser sheet slicing vertically along the wind tunnel flow."""
-    m = glow_mat("laser_green", (0.14, 1.0, 0.44), power=1.1, alpha=0.08)
-    k = Q.Kit()
-    k.add([
-        (x, -length * 0.45, z_center - h * 0.5),
-        (x, length * 0.65, z_center - h * 0.5),
-        (x, length * 0.65, z_center + h * 0.5),
-        (x, -length * 0.45, z_center + h * 0.5),
-    ], [(0, 1, 2, 3)], m, False)
-    ob = k.ob("laser_sheet")
-    ob.visible_shadow = False
-    return ob
-
-
-def _hide_obj(name):
-    ob = bpy.data.objects.get(name)
-    if ob:
-        ob.hide_render = True
-        ob.hide_viewport = True
-
-
-def _maya_at_glass(S, name="maya", at=(2.16, -0.35, 0.0), yaw=-90.0, face="curious", keys=(), hands_fn=None, lean_back=None):
-    base = moves.stand("curious", seed=3, at=at, yaw=yaw, size=MAYA_SZ, face=face, arms=False)
-    if hands_fn is not None:
-        base = hands_fn(base)
-    if lean_back is not None:
-        add = lambda q: (lambda g: (1.0, tuple(v * lean_back(g) for v in q)))
-        base = base.plus({"+sp": add((-4, 0, 0)), "+ch": add((-6, 0, 0)), "+pel": add((0.06, 0, 0))})
-    S.person(name, look=MAYA_LAB, size=MAYA_SZ, seed=3, keys=keys, **base)
-
-
-def _tunnel_lights(S, z_c=1.25):
-    soft_light((-1.0, -1.6, z_c + 0.5), (0.0, 0.0, z_c), 34.0, (0.55, 1.0, 0.72), 1.4)
-    soft_light((0.9, -1.1, z_c + 0.6), (0.0, 0.0, z_c), 24.0, (0.94, 0.98, 1.0), 1.2)
-    soft_light((-0.8, 1.4, z_c - 0.1), (0.0, 0.0, z_c), 18.0, (0.28, 0.72, 1.0), 1.2)
-
-
-# ================================================================ C07: wind tunnel glass + green sheet turns on
-def c07(S):
-    f0, f_hide, f_skin = S.f("C07", 0), S.f("C07", "hides"), S.f("C07", "skin")
-    _maya_at_glass(S, at=(2.18, -0.35, 0.0), yaw=-90.0, face="curious", keys=[
-        (f0, {"look": (0.0, 0.0, 1.25), **moves.mood("curious")}, 6),
-        (f_skin, {"look": (0.0, 0.0, 1.38), **moves.mood("surprise", 0.7)}, 7),
-    ])
-    ball_pos = Vector((0.0, 0.0, 1.25))
-    S.track("ball", lambda g: ball_pos)
-    S.track("skin", lambda g: ball_pos + Vector((0.0, -0.02, 0.25)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=20.0)
-    r = 0.24
-    db = dimpled_ball(r, name="c07_ball", subdiv=6, depth=0.032)
-    S.move(db, lambda g: Matrix.Translation(ball_pos))
-    sheet = _laser_sheet(S, z_center=1.25, h=1.15, length=2.2)
-    S.value(Q.glow(sheet.data.materials[0]), "default_value", lambda g: 0.2 + 2.8 * ramp_ab(g, f_hide - 2, f_skin + 4))
-    # Thin glowing skin of air clinging right on the upper curve
-    sk_m = flow_mat("c07_skin", (0.72, 1.0, 0.85), power=4.4, stripes=3.5, duty=0.72, alpha=0.90)
-    animate_flow(S, sk_m, speed=1.8)
-    wrap = Q.empty("c07_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(ball_pos))
-    curves = [sphere_stream_curve(-0.75, 0.85, z0, r, n=48, curl_amp=0.008) for z0 in (0.02, 0.05, 0.09, -0.03)]
-    rb = ribbon_sheet("c07_ribbons", curves, width=0.026, mat=sk_m, normal=(1, 0, 0), parent=wrap)
-    S.value(Q.glow(sk_m), "default_value", lambda g: 0.0 + 4.4 * ramp_ab(g, f_skin - 6, f_skin + 4))
-    _ = rb
-    _tunnel_lights(S)
-    face_fill(S, "maya", dist=0.95, side=0.25, power=36.0, color=(1.0, 0.86, 0.72))
-
-
-# ================================================================ C08: smooth ball — neat parallel laminar layers
-def c08(S):
-    f0 = S.f("C08", 0)
-    ball_pos = Vector((0.0, 0.0, 1.25))
-    _maya_at_glass(S, at=(2.18, -0.35, 0.0), yaw=-90.0, face="focus", keys=[
-        (f0, {"look": (0.0, 0.0, 1.32), **moves.mood("focus")}, 6),
-    ])
-    S.track("ball", lambda g: ball_pos)
-    S.track("layers", lambda g: ball_pos + Vector((0.0, -0.05, 0.34)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=18.0)
-    r = 0.27
-    sb = smooth_ball(r, color=(0.90, 0.91, 0.92), name="c08_smooth", subdiv=6, rough=0.08, coat=1.0)
-    S.move(sb, lambda g: Matrix.Translation(ball_pos))
-    _laser_sheet(S, z_center=1.25, h=1.25, length=2.4)
-    wrap = Q.empty("c08_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(ball_pos))
-    # Stacked parallel laminar sheets: lowest slowest, each above faster — NEVER mixing lanes!
-    for i, (z0, spd, col) in enumerate((
-        (0.285, 0.55, (0.58, 1.0, 0.76)),
-        (0.325, 0.95, (0.72, 1.0, 0.88)),
-        (0.370, 1.40, (0.82, 0.98, 1.0)),
-        (0.420, 1.85, (0.90, 0.98, 1.0)),
-        (0.475, 2.30, (0.95, 1.0, 1.0)),
-    )):
-        fm = flow_mat(f"c08_lam_{i}", col, power=3.6, stripes=3.6, duty=0.58, alpha=0.84)
-        animate_flow(S, fm, speed=spd, phase=i * 0.35)
-        pts = sphere_stream_curve(-0.95, 1.05, z0, r, n=52, separate=False)
-        ribbon_sheet(f"c08_sheet_{i}", [pts], width=0.024, mat=fm, normal=(1, 0, 0), parent=wrap)
-    # Matching lower sheets
-    bm = flow_mat("c08_lam_bot", (0.68, 0.98, 0.88), power=3.0, stripes=3.2, duty=0.52, alpha=0.72)
-    animate_flow(S, bm, speed=1.35)
-    ribbon_sheet("c08_bot", [sphere_stream_curve(-0.95, 1.05, z0, r, n=48) for z0 in (-0.295, -0.35, -0.415)],
-                 width=0.024, mat=bm, normal=(1, 0, 0), parent=wrap)
-    _tunnel_lights(S)
-    face_fill(S, "maya", dist=0.95, side=0.25, power=30.0)
-
-
-# ================================================================ C09: smooth ball breaks away early + wide wake
-def c09(S):
-    _f0, f_wake = S.f("C09", 0), S.f("C09", "leaves")
-    ball_pos = Vector((0.0, 0.0, 1.25))
-    # Maya pulls back slightly from the glass when she sees the wide turbulent wake!
-    _maya_at_glass(S, at=(2.20, -0.25, 0.0), yaw=-90.0, face="curious",
-                   lean_back=lambda g: ramp_ab(g, f_wake - 2, f_wake + 16),
-                   keys=[(f_wake + 2, {**moves.mood("surprise", 0.85), "look": (0.0, 0.55, 1.25)}, 6)])
-    S.track("ball", lambda g: ball_pos)
-    S.track("sep", lambda g: ball_pos + Vector((0.0, 0.04, 0.30)))
-    S.track("wake", lambda g: ball_pos + Vector((0.0, 0.65, 0.0)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=20.0)
-    r = 0.27
-    sb = smooth_ball(r, color=(0.90, 0.91, 0.92), name="c09_smooth", subdiv=6, rough=0.08, coat=1.0)
-    S.move(sb, lambda g: Matrix.Translation(ball_pos))
-    _laser_sheet(S, z_center=1.25, h=1.45, length=2.8)
-    wrap = Q.empty("c09_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(ball_pos))
-    # Early separation near equator (sep_y = -0.02!) bursting into wide billowing wake
-    fm = flow_mat("c09_sep", (0.76, 1.0, 0.92), power=2.6, stripes=2.2, duty=0.68, alpha=0.82)
-    animate_flow(S, fm, speed=1.9)
-    curves = [sphere_stream_curve(-0.90, 1.35, z0, r, n=56, separate=True, sep_y=-0.02, wake_spread=1.35, curl_amp=0.036, curl_freq=7.0)
-              for z0 in (0.285, 0.33, 0.385, -0.285, -0.33, -0.385)]
-    ribbon_sheet("c09_ribbons", curves, width=0.028, mat=fm, normal=(1, 0, 0), parent=wrap)
-    # Wide churning low-pressure wake coils
-    wm = flow_mat("c09_wake_m", (0.36, 0.80, 1.0), power=3.0, stripes=2.6, duty=0.60, alpha=0.72)
-    animate_flow(S, wm, speed=-0.95)
-    wake_swirls("c09_swirls", (0, 0, 0), r, length=1.05, wide=r * 1.15, mat=wm, count=8, seed=11, parent=wrap)
-    _tunnel_lights(S)
-    face_fill(S, "maya", dist=0.95, side=0.25, power=34.0)
-
-
-# ================================================================ C10: low pressure sucks confetti + rod bends & spring stretches
-def c10(S):
-    f0, f_drag = S.f("C10", 0), S.f("C10", "drags")
-    pull = lambda g: 0.14 * ramp_ab(g, f_drag - 8, f_drag + 20)
-    ball_pos = lambda g: Vector((0.0, pull(g), 1.25))
-    _maya_at_glass(S, at=(2.18, -0.25, 0.0), yaw=-90.0, face="focus", keys=[
-        (f_drag + 4, {**moves.mood("relief", 0.5), "brow": 0.45, "look": (0.0, 0.35, 1.25)}, 7),
-    ])
-    S.track("ball", ball_pos)
-    S.track("spring", lambda g: Vector((0.0, 0.52, 1.25)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=20.0)
-    _hide_obj("sting")
-    r = 0.25
-    sb = smooth_ball(r, color=(0.90, 0.91, 0.92), name="c10_smooth", subdiv=6, rough=0.08, coat=1.0)
-    S.move(sb, lambda g: Matrix.Translation(ball_pos(g)))
-    # Custom flexing vertical strut + horizontal spring scale behind ball!
-    steel = Q.col("flex_rod", (0.50, 0.52, 0.55), rough=0.28, metal=0.95)
-    rod = Q.Kit().tube([(0, 0, 0), (0, 0, 1.25)], 0.014, steel, n=12).ob("flex_rod")
-    S.move(rod, lambda g: Matrix.Translation((0.0, 0.92, 0.0)) @ turn_m(-0.10 * pull(g) * 6.0, 0, 0))
-    sc = spring_scale("drag_spring")
-    S.move(sc["root"], lambda g: Matrix.Translation((0.0, 0.25 + pull(g), 1.25)))
-    # Coil stretches to 1.0 + 1.15 * ramp!
-    S.value(sc["coil"], "scale", lambda g: 1.0 + 1.15 * ramp_ab(g, f_drag - 8, f_drag + 20), 1)
-    # Paper confetti sucked FORWARD (-y) into the low-pressure pocket behind the ball!
-    paper_m = Q.col("confetti_paper", (0.94, 0.88, 0.72), rough=0.65)
-    rnd = R.rng(23)
-    for i in range(14):
-        ox = rnd.uniform(-0.18, 0.18)
-        oz = rnd.uniform(-0.18, 0.18)
-        start_y = rnd.uniform(0.75, 1.25)
-        delay = i * 2.5
-        cf = Q.Kit().box((0.042, 0.004, 0.032), (0, 0, 0), paper_m, 0.001).ob(f"confetti_{i}")
-        S.move(cf, lambda g, ox=ox, oz=oz, sy=start_y, d=delay, i=i: Matrix.Translation((
-            ox * (1.0 - 0.5 * ramp((g - f0 - d) / 42.0)),
-            mixf(sy, 0.26 + pull(g), ramp((g - f0 - d) / 42.0)),
-            1.25 + oz * (1.0 - 0.45 * ramp((g - f0 - d) / 42.0)) + 0.03 * math.sin((g - f0) * 0.25 + i),
-        )) @ turn_m((g - f0) * 0.12 + i, (g - f0) * 0.09, i * 0.7))
-    # Swirling low-pressure wake behind ball
-    wm = flow_mat("c10_wake", (0.34, 0.76, 1.0), power=2.8, stripes=2.5, alpha=0.62)
-    animate_flow(S, wm, speed=-0.9)
-    wrap = Q.empty("c10_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(ball_pos(g)))
-    wake_swirls("c10_swirls", (0, 0, 0), r, length=0.95, wide=r * 1.12, mat=wm, count=7, seed=19, parent=wrap)
-    _tunnel_lights(S)
-    face_fill(S, "maya", dist=0.95, side=0.25, power=34.0)
 
 
 # ================================================================ C11: workbench cutaway ball + depth gauge + 3 paper sheets
@@ -282,177 +81,122 @@ def c11(S):
     face_fill(S, "maya", power=16.0)
 
 
-# ================================================================ C12: dimpled ball — skin tumbles & hugs around rear!
-def c12(S):
-    f0 = S.f("C12", 0)
-    ball_pos = Vector((0.0, 0.0, 1.25))
-    _maya_at_glass(S, at=(2.18, -0.35, 0.0), yaw=-90.0, face="curious", keys=[
-        (f0 + 25, {**moves.mood("joy", 0.6), "brow": 0.45}, 7),
-    ])
-    S.track("ball", lambda g: ball_pos)
-    S.track("rim", lambda g: ball_pos + Vector((0.0, -0.02, 0.28)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=22.0)
-    r = 0.28
-    db = dimpled_ball(r, name="c12_dimpled", subdiv=7, dimples=360, depth=0.042, rad=0.102)
-    S.move(db, lambda g: Matrix.Translation(ball_pos))
-    _laser_sheet(S, z_center=1.25, h=1.40, length=2.6)
-    wrap = Q.empty("c12_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(ball_pos))
-    # Turbulent curling boundary layer hugging PAST the equator (sep_y = +0.18!) into a narrow rear tail!
-    fm = flow_mat("c12_tumble", (0.76, 1.0, 0.88), power=2.8, stripes=2.6, duty=0.68, alpha=0.86)
-    animate_flow(S, fm, speed=2.2)
-    curves = [sphere_stream_curve(-0.92, 1.28, z0, r, n=64, separate=True, sep_y=0.18, wake_spread=0.42, curl_amp=0.020, curl_freq=14.0)
-              for z0 in (0.295, 0.33, 0.37, -0.295, -0.33, -0.37)]
-    ribbon_sheet("c12_ribbons", curves, width=0.026, mat=fm, normal=(1, 0, 0), parent=wrap)
-    # Compact narrow tail swirls
-    wm = flow_mat("c12_tail", (0.34, 0.86, 1.0), power=2.8, stripes=3.0, alpha=0.65)
-    animate_flow(S, wm, speed=-1.1)
-    wake_swirls("c12_swirls", (0, 0, 0), r, length=0.72, wide=r * 0.45, mat=wm, count=6, seed=7, parent=wrap)
-    _tunnel_lights(S)
-    face_fill(S, "maya", dist=0.95, side=0.25, power=32.0)
-
-
 # ================================================================ C13bench: polishing wheel lifts breath of white dust
 def c13bench(S):
+    """Mũi phay đầu tròn khoét sâu thêm một vết lõm; đồng hồ đo nhảy từ 0.010 lên 0.011 inch."""
     f0, f_th = S.f("C13", 0), S.f("C13", "thousandth")
-    bz = 0.90
-    wheel_pt = Vector((0.0, 0.0, bz + 0.16))
-    S.track("polish", lambda g: wheel_pt + Vector((0.0, -0.14, 0.02)))
+    bz, r = 0.90, 0.085
+    ball = Vector((0.0, -0.10, bz + 0.135))
+    S.track("polish", lambda _g: ball + Vector((0.0, 0.0, 0.055)))
     if S.ghost:
         return
-    wall_m = Q.grain("pol_wall", (0.20, 0.23, 0.27), (0.30, 0.33, 0.38), scale=2.5, rough=0.45)
-    floor_m = Q.grain("pol_fl", (0.08, 0.085, 0.095), (0.14, 0.15, 0.16), scale=12, rough=0.40)
-    places.shell(S, -2.8, 2.8, -2.4, 2.4, 2.8, wall_m, floor_m)
+    places.shell(S, -2.8, 2.8, -2.4, 2.4, 2.8, Q.grain("pol_wall", (0.10, 0.12, 0.14), (0.16, 0.18, 0.21), scale=2.5, rough=0.45), Q.grain("pol_fl", (0.08, 0.085, 0.095), (0.14, 0.15, 0.16), scale=12, rough=0.40))
     S.sky((0.05, 0.07, 0.10), 1.0)
-    k = Q.Kit()
-    k.box((2.0, 0.9, 0.06), (0, 0, bz - 0.03), Q.grain("pol_top", (0.18, 0.14, 0.10), (0.28, 0.22, 0.16), scale=6, rough=0.45), 0.01)
-    felt = Q.col("polish_felt", (0.64, 0.59, 0.52), rough=0.85)
-    hub = Q.col("polish_hub", (0.28, 0.30, 0.32), rough=0.32, metal=0.9)
-    k.ob("pol_bench")
-    wheel = Q.Kit().lathe([(0, -0.038), (0.145, -0.038), (0.155, 0), (0.145, 0.038), (0, 0.038)], felt, axis="X", n=48).lathe([(0, -0.046), (0.05, -0.046), (0.05, 0.046), (0, 0.046)], hub, axis="X", n=24).ob("polish_wheel")
-    S.move(wheel, lambda g: Matrix.Translation(wheel_pt) @ turn_m((g - f0) * 0.45, 0, 0))
-    # Dimpled ball kissing the front of the wheel
-    db = dimpled_ball(0.085, name="pol_ball", subdiv=7, depth=0.038)
-    S.move(db, lambda g: Matrix.Translation(wheel_pt + Vector((0.0, -0.236, 0.0))) @ turn_m(0.15, (g - f0) * 0.02, 0.0))
-    # Delicate translucent plume of white dust rising off contact point
-    dust_m = glow_mat("pol_dust", (0.94, 0.96, 1.0), power=2.2, alpha=0.42)
-    curves = [[Vector((math.sin(u * 9 + i) * 0.035, -0.155 - u * 0.14, bz + 0.17 + u * 0.24)) for u in np.linspace(0, 1, 20)] for i in range(4)]
-    ribbon_sheet("pol_plume", curves, width=0.028, mat=dust_m, normal=(1, 0, 0))
-    soft_light((-0.5, -0.9, 1.65), wheel_pt, 32.0, (1.0, 0.88, 0.72), 0.7, gloss=True)
-    soft_light((0.8, 0.6, 1.5), wheel_pt, 20.0, (0.58, 0.80, 1.0), 0.9)
-    _ = f_th
+    steel, dark, brass = Q.col("mill_steel", (0.62, 0.63, 0.65), rough=0.22, metal=1.0), Q.col("mill_dark", (0.05, 0.055, 0.06), rough=0.4, metal=0.7), Q.col("mill_brass", (0.72, 0.50, 0.20), rough=0.28, metal=1.0)
+    k = Q.Kit().box((1.6, 0.9, 0.06), (0, 0.1, bz - 0.03), Q.grain("mill_bed", (0.16, 0.17, 0.18), (0.23, 0.24, 0.25), scale=30, rough=0.38), 0.006)
+    for x in (-0.30, -0.15, 0.15, 0.30):                                           # rãnh chữ T trên bàn máy
+        k.box((0.016, 0.86, 0.004), (x, 0.1, bz + 0.0005), dark)
+    k.lathe([(0, 0.0), (0.095, 0.0), (0.095, 0.014), (0.060, 0.022), (0.052, 0.040), (0.066, 0.078), (0.060, 0.080), (0.046, 0.052), (0, 0.050)], brass, (ball.x, ball.y, bz), n=48)
+    for a in (0.6, 2.7, 4.8):
+        k.lathe([(0, 0.014), (0.010, 0.014), (0.010, 0.024), (0, 0.024)], steel, (ball.x + 0.079 * math.cos(a), ball.y + 0.079 * math.sin(a), bz), n=6)
+    k.ob("mill_table")
+    b = dimpled_ball(r, name="mill_ball", subdiv=7, depth=0.038)
+    b.location = ball
+    t = Q.Kit().lathe([(0, 0.0), (0.0035, 0.0010), (0.0060, 0.0045), (0.0065, 0.010), (0.0065, 0.060)], steel, n=24)   # đầu dao tròn, cán, măng ranh, trục chính
+    for q in range(2):
+        t.tube([(0.0062 * math.cos(6 * u + q * math.pi), 0.0062 * math.sin(6 * u + q * math.pi), 0.004 + 0.034 * u) for u in np.linspace(0, 1, 30)], 0.0012, dark, n=6)
+    t.lathe([(0.0065, 0.056), (0.017, 0.060), (0.022, 0.085), (0.030, 0.090), (0.030, 0.118), (0.026, 0.122), (0.038, 0.150), (0.038, 0.175), (0, 0.175)], steel, n=40)
+    for q in range(6):
+        t.box((0.010, 0.006, 0.020), (0.030 * math.cos(q * math.pi / 3), 0.030 * math.sin(q * math.pi / 3), 0.104), dark, 0.001, (0, 0, q * math.pi / 3 + math.pi / 2))
+    tool = t.ob("mill_tool")
+    house = Q.Kit().lathe([(0.040, 0.168), (0.062, 0.172), (0.066, 0.30), (0.066, 0.75)], dark, n=48).lathe([(0.0665, 0.200), (0.068, 0.202), (0.068, 0.212), (0.0665, 0.214)], brass, n=48).ob("mill_house")
+    top = ball + Vector((0.0, 0.0, r))
+    dip = lambda g: 0.050 * (1 - ramp_ab(g, f0 - 4, f0 + 22)) - 0.0040 * ramp_ab(g, f_th - 10, f_th + 8)  # noqa: E731
+    S.move(tool, lambda g: Matrix.Translation(top + Vector((0, 0, dip(g)))) @ Matrix.Rotation(g * 1.9, 4, "Z"))
+    S.move(house, lambda g: top + Vector((0, 0, dip(g))))
+    rn, chip = np.random.default_rng(4), Q.col("mill_chip", (0.90, 0.90, 0.88), rough=0.6)
+    for i in range(34):                                                            # phoi nhựa trắng văng ra rồi rơi xuống bàn
+        a, v, t0 = rn.uniform(0, 2 * math.pi), rn.uniform(0.0016, 0.0042), f_th - 9 + i * 0.9
+        ob = Q.Kit().tube([(0, 0, 0), (0.0022, 0.0008, 0.0010), (0.0030, 0.0030, 0.0006)], 0.0007, chip, n=5).ob(f"chip{i}")
+
+        def hop(g, a=a, v=v, t0=t0):
+            u = max(0.0, g - t0)
+            z = max(bz + 0.002, top.z + 0.0032 * u - 0.00034 * u * u)
+            w = min(u, 28)
+            return Matrix.Translation((top.x + v * w * math.cos(a), top.y + v * w * math.sin(a), z)) @ Matrix.Rotation(0.6 * w, 4, "X") @ Matrix.Scale(1.0 if u > 0 else 0.0001, 4)
+        S.move(ob, hop, scale=True)
+    TK.board(S, "depth", [((0.45, 1.0, 0.62), ["0.010", "0.011"], lambda g: int(g >= f_th + 2), None)], (0.57, 1.34, 1.42), yaw=-32, w=0.56)
+    soft_light((-0.6, -0.9, 1.65), ball, 24.0, (1.0, 0.92, 0.82), 0.7, gloss=True)
+    soft_light((0.8, 0.5, 1.5), ball, 16.0, (0.58, 0.80, 1.0), 0.9)
 
 
-# ================================================================ C13range: open test range — robot club launches 2 split arcs!
+# ================================================================ C13range: hai máy đánh gôn giống hệt nhau, hai độ sâu vết lõm, hai đường bay
+def _robot(S, x, hit, name):
+    """Máy đánh gôn: bệ, trụ, hộp trục nghiêng, tay quay và gậy; đầu gậy qua đúng chỗ bóng ở khung hit."""
+    ball, v = Vector((x, 0.25, 0.075)), Vector((0, 1, 0))
+    u = Vector((0.64, 0, -0.768)).normalized()
+    hub, n = ball - u * 1.47, u.cross(v).normalized()
+    white, dark, steel = Q.col("rob_white", (0.80, 0.81, 0.82), rough=0.28, coat=0.5), Q.col("rob_dark", (0.050, 0.055, 0.062), rough=0.42, metal=0.6), Q.col("rob_steel", (0.55, 0.56, 0.58), rough=0.24, metal=1.0)
+    orange = Q.col("rob_band", (0.86, 0.24, 0.03), rough=0.35)
+    face = Matrix((v.cross(n), v, n)).transposed().to_4x4()
+    k = Q.Kit().box((0.95, 0.95, 0.05), (hub.x - 0.30, 0.25, 0.025), dark, 0.01)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.lathe([(0, 0), (0.026, 0), (0.026, 0.02), (0.014, 0.02), (0.014, 0.034), (0, 0.034)], steel, (hub.x - 0.30 + sx * 0.40, 0.25 + sy * 0.40, 0.05), n=6)
+    k.box((0.24, 0.30, 0.86), (hub.x - 0.34, 0.25, 0.47), white, 0.03).box((0.245, 0.305, 0.05), (hub.x - 0.34, 0.25, 0.66), orange, 0.004)
+    k.ob(f"{name}_base")
+    k = Q.Kit().lathe([(0, -0.46), (0.115, -0.46), (0.125, -0.45), (0.125, -0.12), (0.10, -0.08), (0.055, -0.07), (0.055, 0.0), (0, 0.0)], white, n=40).lathe([(0.1255, -0.40), (0.128, -0.40), (0.128, -0.36), (0.1255, -0.36)], orange, n=40)
+    k.ob(f"{name}_drive").matrix_world = Matrix.Translation(hub) @ face
+
+    def turn(g):
+        q = g - hit
+        if q < 0:
+            a = max(0.0, 1 + q / 13.0)
+            return math.radians(-205 * (1 - a ** 2.4))
+        return math.radians(195 * (1 - math.exp(-q / 5.0)))
+
+    def swing(g):
+        a = turn(g)
+        d, w = u * math.cos(a) + v * math.sin(a), v * math.cos(a) - u * math.sin(a)
+        return Matrix.Translation(hub) @ Matrix((w.cross(d), -w, -d)).transposed().to_4x4()
+    arm = Q.empty(f"{name}_arm")
+    k = Q.Kit().lathe([(0, -0.075), (0.072, -0.075), (0.072, 0.075), (0, 0.075)], steel, axis="Y", n=32).box((0.060, 0.050, 0.42), (0, 0, -0.24), white, 0.010).box((0.075, 0.065, 0.12), (0, 0, -0.47), dark, 0.010)
+    k.ob(f"{name}_link", arm)
+    c = Q.club("driver", f"{name}_club")
+    c.root.parent, c.root.location = arm, (0.052, 0.0, -0.485)
+    S.move(arm, swing)
+
+
 def c13range(S):
     f_and, f_cmp, f_end = S.f("C13", "and"), S.f("C13", "completely"), S.f("C13", 1)
-    hit_hi = f_and + 12
-    hit_lo = f_and + 22
-    # Maya watches beside robot arm turning head confused between high and low trajectories
-    mm = moves.stand("curious", seed=3, at=(-2.1, -0.4, 0.0), yaw=168, size=MAYA_SZ, face="curious", look=(0.0, 16.0, 3.0))
+    hit = f_and + 14
+    mm = moves.stand("curious", seed=3, at=(-2.9, -0.5, 0.0), yaw=168, size=MAYA_SZ, face="curious")
     S.person("maya", look=MAYA_LAB, size=MAYA_SZ, seed=3, keys=[
-        (f_cmp - 4, {"look": (0.0, 28.0, 12.0), **moves.mood("doubt", 0.9)}, 8),
-        (f_cmp + 16, {"look": (0.0, 28.0, 2.0), **moves.mood("surprise", 0.8)}, 8),
+        (0, {"look": mm.own((0.0, 16.0, 3.0))}, 1),
+        (f_cmp - 4, {"look": mm.own((0.0, 28.0, 12.0)), **moves.mood("doubt", 0.9)}, 8),
+        (f_cmp + 16, {"look": mm.own((0.0, 28.0, 2.0)), **moves.mood("surprise", 0.8)}, 8),
     ], **mm)
 
-    def arc_hi(g):
-        if g < hit_hi:
-            return Vector((0.0, 0.25, 0.08))
-        u = min(1.0, (g - hit_hi) / max(1.0, f_end - hit_hi))
-        return Vector((mixf(0.0, -1.8, u), mixf(0.25, 68.0, u), mixf(0.08, 16.0, u) + 14.0 * u * (1.0 - u)))
-
-    def arc_lo(g):
-        if g < hit_lo:
-            return Vector((0.18, 0.25, 0.08))
-        u = min(1.0, (g - hit_lo) / max(1.0, f_end - hit_lo))
-        return Vector((mixf(0.18, 2.2, u), mixf(0.25, 58.0, u), mixf(0.08, 0.8, u) + 5.8 * u * (1.0 - u)))
-
-    S.track("mid", lambda g: (arc_hi(g) + arc_lo(g)) * 0.5)
-    S.track("robot", lambda g: Vector((0.0, 0.0, 1.0)))
+    def path(x, side, y1, top):
+        def fn(g):
+            u = max(0.0, (g - hit) / max(1.0, f_end + 6 - hit))
+            u = 1 - (1 - min(1.0, u)) ** 1.5                                       # bóng nhanh lúc đầu, chậm dần vì sức cản
+            return Vector((x + side * u, 0.25 + y1 * u, 0.075 + 4 * top * u * (1 - 0.88 * u)))
+        return fn
+    hi, lo = path(0.0, -1.2, 74.0, 11.0), path(2.4, 2.0, 46.0, 3.6)
+    S.track("mid", lambda g: (hi(g) + lo(g)) * 0.5)
+    S.track("robot", lambda _g: Vector((0.75, 0.1, 0.95)))
     if S.ghost:
         return
     places.golf_course(S, time="evening", links=False, cart=False)
-    # Articulated modern white robot test club arm on steel plinth!
-    rob_w = Q.col("rob_white", (0.82, 0.84, 0.86), rough=0.22, coat=0.7)
-    rob_d = Q.col("rob_dark", (0.14, 0.16, 0.18), rough=0.35, metal=0.8)
-    base = Q.Kit().box((0.95, 0.95, 0.14), (0, -0.55, 0.07), rob_d, 0.02).lathe([(0, 0.14), (0.24, 0.14), (0.20, 0.95), (0.16, 1.15), (0, 1.15)], rob_w, (0, -0.55, 0), n=24).ob("robot_base")
-    _ = base
-    arm_pivot = Q.empty("robot_arm_piv")
-    club = Q.club("driver", "rob_club")
-    club.root.parent = arm_pivot
-    club.root.location = (0.0, 0.12, -0.05)
-    # Swings smoothly forward at hit_hi
-    S.move(arm_pivot, lambda g: Matrix.Translation((0.0, -0.35, 1.12)) @ turn_m(0.0, -0.95 + 1.95 * ramp_ab(g, hit_hi - 14, hit_hi + 10), 1.57))
-    # Two balls launching and peeling starkly apart!
-    bh = dimpled_ball(0.045, name="range_hi", subdiv=5)
-    bl = dimpled_ball(0.045, name="range_lo", subdiv=5)
-    S.move(bh, lambda g: Matrix.Translation(arc_hi(g)))
-    S.move(bl, lambda g: Matrix.Translation(arc_lo(g)))
-    hi_m = glow_mat("arc_hi_m", (0.45, 0.96, 1.0), power=3.2, alpha=0.82)
-    lo_m = glow_mat("arc_lo_m", (1.0, 0.52, 0.22), power=3.2, alpha=0.82)
-    ribbon_sheet("arc_hi_rib", [[arc_hi(f) for f in range(int(hit_hi), int(f_end) + 1, 2)]], width=0.14, mat=hi_m, normal=(1, 0, 0))
-    ribbon_sheet("arc_lo_rib", [[arc_lo(f) for f in range(int(hit_lo), int(f_end) + 1, 2)]], width=0.14, mat=lo_m, normal=(1, 0, 0))
+    for x, n, fn, c in ((0.0, "rob_a", hi, (0.55, 0.86, 1.0)), (2.4, "rob_b", lo, (1.0, 0.56, 0.24))):
+        _robot(S, x, hit, n)
+        t = Q.tee(f"{n}_tee")
+        t.root.location = (x, 0.25, 0.0)
+        b = dimpled_ball(0.0225, name=f"{n}_ball", subdiv=5)
+        S.move(b, lambda g, fn=fn: Matrix.Translation(fn(g)))
+        big = Q.Kit().ball((0, 0, 0), 0.10, Q.col(f"{n}_dot", c, glow=1.6), 16).ob(f"{n}_dot")                     # đầu vệt: chấm đủ to để thấy bóng ở xa
+        S.move(big, lambda g, fn=fn: Matrix.Translation(fn(g)) @ Matrix.Scale(min(1.0, max(0.0001, (fn(g).y - 5) / 20)), 4), scale=True)
+        tracer(S, f"{n}_way", fn, hit, f_end + 2, glow_mat(f"{n}_way", c, power=0.9, alpha=0.5), r=0.018)
     face_fill(S, "maya", power=34.0)
     places.haze(S, 22, 420, 0.94)
-
-
-# ================================================================ C14: KEY PAYOFF — smooth top (wide wake, 2x drag) vs dimpled bottom (narrow wake, 0.5x drag)!
-def c14(S):
-    f0, f_sh, f_dr = S.f("C14", 0), S.f("C14", "shrinks"), S.f("C14", "drops")
-    z_top, z_bot = 1.66, 0.94
-    r = 0.20
-    # Maya steps back, BOTH hands raised cleanly beside her head (yaw=-90: RIGHT is +Y, LEFT is -Y -> never cross!)
-    def awe_hands(m):
-        w = lambda g: ramp_ab(g, f_dr - 6, f_dr + 8)
-        m = raise_hand_pose(m, "R", lambda g: Vector((2.06, -0.08, 1.54)), had=(0.0, -0.72, 0.68), hap=(-0.45, -0.45, 0.72), down=(0.2, -0.82, -0.48), curl=0.35, w=w)
-        return raise_hand_pose(m, "L", lambda g: Vector((2.06, -0.48, 1.54)), had=(0.0, -0.72, 0.68), hap=(0.45, -0.45, 0.72), down=(-0.2, -0.82, -0.48), curl=0.35, w=w)
-
-    _maya_at_glass(S, at=(2.26, -0.28, 0.0), yaw=-90.0, face="surprise",
-                   hands_fn=awe_hands,
-                   lean_back=lambda g: 0.75 * ramp_ab(g, f_dr - 8, f_dr + 10),
-                   keys=[(f_dr - 2, {**moves.mood("surprise", 1.0), "look": (0.0, 0.2, 1.30)}, 6),
-                         (f_dr + 18, {**moves.mood("joy", 0.95), "brow": 0.65}, 8)])
-    S.track("both", lambda g: Vector((0.0, 0.28, 1.30)))
-    S.track("tail", lambda g: Vector((0.0, 0.42, z_bot)))
-    if S.ghost:
-        return
-    places.wind_tunnel(S, kind="model", wind=22.0)
-    _hide_obj("sting")
-    # Smooth ball on TOP (y pushed back slightly for higher drag)
-    sb = smooth_ball(r, color=(0.90, 0.91, 0.92), name="c14_smooth", subdiv=6, rough=0.08, coat=1.0)
-    S.move(sb, lambda g: Matrix.Translation((0.0, 0.06, z_top)))
-    # Dimpled ball on BOTTOM (relaxes forward when drag drops to HALF!)
-    db = dimpled_ball(r, name="c14_dimpled", subdiv=6, depth=0.040, rad=0.10)
-    S.move(db, lambda g: Matrix.Translation((0.0, -0.04 * ramp_ab(g, f_dr - 10, f_dr + 8), z_bot)))
-    _laser_sheet(S, z_center=1.30, h=1.55, length=2.8)
-    # Matching horizontal support rods + color-coded tension spring scales!
-    rod_m = Q.col("c14_rod", (0.48, 0.50, 0.52), rough=0.28, metal=0.92)
-    Q.Kit().tube([(0, 0.88, 0.02), (0, 0.88, z_top + 0.06)], 0.014, rod_m, n=10).ob("c14_post")
-    top_sc = spring_scale("top_spring", mat_coil=glow_mat("top_coil", (1.0, 0.34, 0.16), power=2.2))
-    bot_sc = spring_scale("bot_spring", mat_coil=glow_mat("bot_coil", (0.20, 0.96, 0.56), power=2.2))
-    S.move(top_sc["root"], lambda g: Matrix.Translation((0.0, 0.28, z_top)))
-    S.move(bot_sc["root"], lambda g: Matrix.Translation((0.0, 0.20, z_bot)))
-    # TOP spring stays stretched 1.85x; BOTTOM spring relaxes cleanly to HALF (0.92x)!
-    S.value(top_sc["coil"], "scale", lambda g: 1.85, 1)
-    S.value(bot_sc["coil"], "scale", lambda g: mixf(1.65, 0.90, ramp_ab(g, f_dr - 10, f_dr + 8)), 1)
-    # Airflow ribbons: TOP smooth = wide early separation; BOTTOM dimpled = hugs & narrow tail!
-    top_fm = flow_mat("c14_top_f", (1.0, 0.62, 0.44), power=3.6, stripes=3.4, alpha=0.82)
-    bot_fm = flow_mat("c14_bot_f", (0.56, 1.0, 0.78), power=4.0, stripes=3.8, alpha=0.88)
-    animate_flow(S, top_fm, speed=1.9)
-    animate_flow(S, bot_fm, speed=2.1)
-    w_top = Q.empty("c14_wtop")
-    w_top.location = (0.0, 0.06, z_top)
-    ribbon_sheet("c14_top_rib", [sphere_stream_curve(-0.72, 1.25, z0, r, n=52, separate=True, sep_y=-0.02, wake_spread=1.35, curl_amp=0.055, curl_freq=10.0)
-                                 for z0 in (0.215, 0.26, -0.215, -0.26)], width=0.024, mat=top_fm, normal=(1, 0, 0), parent=w_top)
-    wake_swirls("c14_top_wake", (0, 0, 0), r, length=1.02, wide=r * 1.15, mat=top_fm, count=7, seed=4, parent=w_top)
-
-    w_bot = Q.empty("c14_wbot")
-    w_bot.location = (0.0, 0.0, z_bot)
-    ribbon_sheet("c14_bot_rib", [sphere_stream_curve(-0.72, 1.25, z0, r, n=52, separate=True, sep_y=0.14, wake_spread=0.38, curl_amp=0.024, curl_freq=20.0)
-                                 for z0 in (0.215, 0.255, -0.215, -0.255)], width=0.022, mat=bot_fm, normal=(1, 0, 0), parent=w_bot)
-    wake_swirls("c14_bot_wake", (0, 0, 0), r, length=0.62, wide=r * 0.42, mat=bot_fm, count=5, seed=9, parent=w_bot)
-    _ = f0, f_sh
-    _tunnel_lights(S, z_c=1.30)
-    face_fill(S, "maya", dist=1.0, side=0.25, power=38.0)

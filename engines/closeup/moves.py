@@ -50,6 +50,7 @@ from moves_core import (A1, A2, ARM, ARM0, arm_fk, ARMS, BALL, ballistic, bases,
     rope_hands, rot, settle, SHOE, SHOT, SOLE, SOLES, st, st5, stand, STAND_Z, tether, through, TIP, TORSO, tread,
     trunk, turned, wob, wrist_turn, ZUP)
 from moves_gait import (Gait, Line, run, stairs, treadmill, walk)
+from moves_real import real
 from moves_sport import (BACK, BARS, CRANK, curl, cycle, golf, HEAD1, jump, kick, lift, SADDLE, shot_put, spin, STEER,
     tug)
 from moves_life import (calf_stretch, driver, drop, elevator, EXTRAS, extras_cycle, freefall, jolt, pant, push,
@@ -61,7 +62,7 @@ __all__ = ["A1", "A2", "act", "ARM", "ARM0", "arm_fk", "ARMS", "BACK", "BALL", "
            "FPS", "freefall", "FREEFALL_BELLY", "FREEFALL_HEADDOWN", "full", "G", "Gait", "gesture", "GESTURES",
            "golf", "grip", "hand_on", "HEAD1", "HEEL", "HEEL_R", "hermite", "hill", "HIP", "IDLE", "idle", "J",
            "jolt", "jump", "kick", "KNEEL", "L1", "L2", "LEAN", "LEG", "LEGS", "lerp", "LIE", "lift", "Line",
-           "lowest", "LUNGE", "Matrix", "mood", "moods", "Move", "pant", "pchip", "place", "plant", "push", "reach_z",
+           "lowest", "LUNGE", "Matrix", "mood", "moods", "Move", "pant", "pchip", "place", "plant", "push", "reach_z", "real",
            "rope_hands", "rot", "run", "SADDLE", "seat_pose", "SEATED_BIKE", "settle", "SHOE", "SHOT", "shot_put",
            "SHOTPUT_LOAD", "sit_to_stand", "SKATE_TIGHT", "SKATE_WIDE", "SOLE", "SOLES", "spin", "SQUAT", "st", "st5",
            "stairs", "STAND", "stand", "STAND_RELAXED", "stand_to_sit", "STAND_Z", "STEER", "tether", "through",

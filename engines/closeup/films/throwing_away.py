@@ -7,12 +7,44 @@ import moves
 import numpy as np
 import places
 import props as Q
-from throwing_kit import (CHALK, COOL, FPS, GRAV, MATES, UP, WARM, Kit, Matrix, Vector, act_move, along, arc, col, dust, face_light, fire, iron, kayla, lens, lerp, mood, one, ramp, reach, retime, st, streak, trace, tuck, turn)
+from throwing_kit import (
+    CHALK,
+    COOL,
+    FPS,
+    GRAV,
+    MATES,
+    UP,
+    WARM,
+    Kit,
+    Matrix,
+    Vector,
+    act_move,
+    along,
+    arc,
+    col,
+    dust,
+    face_light,
+    fire,
+    iron,
+    kayla,
+    lens,
+    lerp,
+    mood,
+    one,
+    ramp,
+    reach,
+    retime,
+    st,
+    streak,
+    trace,
+    tuck,
+    turn,
+)
 
 # ================================================================ C03: chung kết ban đêm
-ELITE = [{"build": "man", "skin": "#c08a66", "hair": "#2a1a10", "hairdo": "short", "top": "tank_covered:#8c2b1f", "bottom": "leggings:#17181c", "shoes": "sneakers:#e4e1d8:#8c2b1f"},
-         {"build": "man", "skin": "#5d3a24", "hair": "#0f0a07", "hairdo": "buzz", "top": "tank_covered:#1d6b52", "bottom": "leggings:#17181c", "shoes": "sneakers:#e4e1d8:#1d6b52"},
-         {"build": "man", "skin": "#cf9b78", "hair": "#8a6a40", "hairdo": "short", "top": "tank_covered:#c9a02c", "bottom": "leggings:#1c2436", "shoes": "sneakers:#e4e1d8:#c9a02c"}]
+ELITE = [{"build": "man", "skin": "#c08a66", "hair": "#2a1a10", "hairdo": "short", "top": "tee:#8c2b1f", "bottom": "leggings:#17181c", "shoes": "sneakers:#e4e1d8:#8c2b1f"},
+         {"build": "man", "skin": "#5d3a24", "hair": "#0f0a07", "hairdo": "buzz", "top": "tee:#1d6b52", "bottom": "leggings:#17181c", "shoes": "sneakers:#e4e1d8:#1d6b52"},
+         {"build": "man", "skin": "#cf9b78", "hair": "#8a6a40", "hairdo": "short", "top": "tee:#c9a02c", "bottom": "leggings:#1c2436", "shoes": "sneakers:#e4e1d8:#c9a02c"}]
 RATE = 0.62
 SHOWN = ((12, 37.6, 1.15), (26, 38.2, 1.13), (39, 38.0, 1.16))                      # (khung rời tay trong câu, góc, vóc người)
 
@@ -199,9 +231,10 @@ def c04(S):
     S.person("writer", look=SCI[1], keys=[(f0 - 20, {"look": (0.1, -0.6, 1.1)}, 1)], **pen_)
     # hai bàn tay cầm thước
     open_ = lambda g: 0.10 + 0.408 * ramp(g, inch - 4, inch + 16)
-    ta, tb = (lambda _g: Vector((-0.36, -1.02, 1.135))), (lambda g: Vector((-0.36 + open_(g), -1.02, 1.135 + 0.004 * math.sin(g / 7))))
+    off = lambda g: Vector((3.2, -1.5, 0)) if g < gain - 1 else Vector()             # chưa tới lượt thì đứng ngoài khung, khỏi che cây bút
+    ta, tb = (lambda g: Vector((-0.36, -1.02, 1.135)) + off(g)), (lambda g: Vector((-0.36 + open_(g), -1.02, 1.135 + 0.004 * math.sin(g / 7))) + off(g))
     if S.film[-1] > gain - 14:
-        t_ = act_move([(f0 - 5, {"pel": (0, 0, 0.870), "ch": (6, 0, 0)})], at=(-0.08, -1.42, 0), yaw=180, seed=20)
+        t_ = act_move([(f0 - 5, {"pel": (0, 0, 0.870), "ch": (6, 0, 0)})], at=(-0.08, -1.42, 0), yaw=180, seed=20).ride(lambda g: Matrix.Translation(off(g)))
         tr = t_["root"]
         t_ = t_.but("R", **moves.hand_on(lambda g: tb(g) + Vector((0.012, 0, -0.012)), "R", had=(0.55, -1, 0.05), hap=(0.75, 0.25, -0.2), root=tr, body=t_.pose, curl=0.8))
         t_ = t_.but("L", **moves.hand_on(lambda g: ta(g) + Vector((-0.04, 0, -0.02)), "L", had=(-0.55, -1, 0.05), hap=(-0.75, 0.25, -0.2), root=tr, body=t_.pose, curl=0.75))
@@ -247,7 +280,7 @@ def c05(S):
     along_ = lambda pts, u: pts[int(min(len(pts) - 1.001, max(0.0, u * (len(pts) - 1))))].lerp(pts[int(min(len(pts) - 1.001, max(0.0, u * (len(pts) - 1)))) + 1], (u * (len(pts) - 1)) % 1.0 if u < 1 else 1.0)
     uc, ua = (lambda g: ramp(g, c0, c1 - 6)), (lambda g: min(1.0, max(0.0, (g - c1) / (a1 - c1))))
     tip = lambda g: page(g) @ top(along_(cross, uc(g)) if g < c1 - 5 else cross[-1].lerp(armline[0], ramp(g, c1 - 5, c1)) if g < c1 else along_(armline, ua(g)))
-    shoulder = lambda g: S.bone("him", "chest", g) @ Vector((0.165, 0.010, 1.390))    # vai trái của người to nằm sát vai phải bạn
+    shoulder = lambda g: S.bone("him", "chest", g) @ Vector((0.190, -0.005, 1.330))    # vai trái của người to nằm sát vai phải bạn
     m = moves.Move({**base}, {}, lambda _f: put_a).plus(moves.idle("seated", 4, arms=False, shift=False, look=False))
     m = m.but(base={**base, "ch": (14, 0, 0), "sp": (12, 0, 0)})
     w = lambda g: ramp(g, told - 2, told + 12)
@@ -261,9 +294,9 @@ def c05(S):
     r_target = lambda g: pen_at(g).lerp(shoulder(g), w(g)) + UP * (0.10 * math.sin(math.pi * w(g)) + 0.008 * w(g))
     m = m.but("R", **moves.hand_on(
         r_target, "R",
-        had=lambda g: Vector((0.30, -1.0, -0.25)).lerp(Vector((-0.78, -0.60, 0.05)), w(g)),
+        had=lambda g: Vector((0.30, -1.0, -0.25)).lerp(Vector((-0.95, -0.22, 0.10)), w(g)),
         hap=lambda g: Vector((0.55, 0.10, -0.80)).lerp(Vector((0.0, 0.12, -1.0)), w(g)),
-        root=m["root"], body=m.pose, curl=lambda g: 0.78 * (1 - w(g)) + 0.16 * w(g), out=0.50,
+        root=m["root"], body=m.pose, curl=lambda g: 0.78 * (1 - w(g)) + 0.30 * w(g), out=0.50,
     ))
     shake = lambda g: 17.0 * math.sin((g - not_ + 4) / 3.4) * ramp(g, not_ - 6, not_) * (1 - ramp(g, end - 6, end + 6))
     m = m.plus({"+headr": lambda g: (1.0, (0.0, shake(g), 0.0))})

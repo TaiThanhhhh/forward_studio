@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector
 
 FPS = 30.0
 Z_ROPE = 0.72
-ROPE_R = 0.021
+ROPE_R = 0.0170
 SOLE = moves.SHOE
 KID_SIZE = 0.68
 BRO_SIZE = 0.82
@@ -45,17 +45,17 @@ BROTHER = {
 DAD = {
     "build": "man", "skin": "#a66a46", "hair": "#17110d", "hairdo": "short",
     "beard": "stubble", "top": "jacket:#2d3b4e", "bottom": "trousers:#3a3936",
-    "shoes": "sneakers:#4a2916:#e6e2da", "scarf": "#b03228", "gloves": "#8f542c",
+    "shoes": "sneakers:#4a2916:#e6e2da", "scarf": "#b03228", "gloves": "#231c18",
 }
 DAD2 = {
     "build": "man", "skin": "#d4a07e", "hair": "#3b2414", "hairdo": "short",
     "top": "puffer:#355246", "bottom": "jeans:#2a3c55", "shoes": "sneakers:#4b2d1b:#e2dfd8",
-    "gloves": "#6e4226",
+    "gloves": "#2b2a2c",
 }
 DAD3 = {
     "build": "man", "skin": "#7a4c31", "hair": "#140e0a", "hairdo": "buzz",
     "beard": "beard", "top": "parka:#584538", "bottom": "slim:#2e2f34",
-    "shoes": "sneakers:#382214:#e0ddd6", "gloves": "#784829",
+    "shoes": "sneakers:#382214:#e0ddd6", "gloves": "#3a2c22",
 }
 DADS_LOOK = (DAD, DAD2, DAD3)
 
@@ -129,7 +129,7 @@ def rope_local_z(world_z, size=1.0, sole=SOLE):
     return world_z / size - sole
 
 
-def tug_team(S, names, looks, xs, *, side, pull, f0, f1, ground="grip", z_world=Z_ROPE, z_floor=0.0, sizes=None, faces=None, keys_list=None, extra=False, hero_names=None, seed0=10):
+def tug_team(S, names, looks, xs, *, side, pull, f0, f1, ground="grip", z_world=Z_ROPE, z_floor=0.0, sizes=None, faces=None, keys_list=None, extra=False, hero_names=None, seed0=10, slip=None):
     """Dựng một đội kéo co dọc trục X. side = -1 (đội trái, mặt +x, yaw +90) hoặc +1 (đội phải, mặt −x, yaw −90)."""
     yaw = 90.0 if side < 0 else -90.0
     p_fn = pull if side < 0 else (lambda g: -pull(g))
@@ -141,7 +141,7 @@ def tug_team(S, names, looks, xs, *, side, pull, f0, f1, ground="grip", z_world=
         is_extra = extra if hero_names is None else (nm not in hero_names)
         m = moves.tug(
             p_fn, f0=f0, f1=f1, ground=ground, phase=(i * 0.27 + (0.11 if side > 0 else 0.0)) % 1.0,
-            z=rope_local_z(z_world - z_floor, sz, SOLE), at=(x0, 0.0, z_floor), yaw=yaw, size=sz, sole=SOLE, face=fc,
+            z=rope_local_z(z_world - z_floor, sz, SOLE), at=(x0, 0.0, z_floor), yaw=yaw, size=sz, sole=SOLE, face=fc, curl=0.80 if sz < 0.75 else 0.92, palm=0.034 if sz < 0.75 else 0.030, slip=slip,
         )
         S.person(nm, look=lk, keys=ks, seed=seed0 + i * 3 + (1 if side > 0 else 0), size=sz, extra=is_extra, **m)
         moves_out.append(m)
@@ -165,7 +165,7 @@ def build_tug_rope(S, left_ms, right_ms, pull_fn, *, z_world=Z_ROPE, r=ROPE_R, t
             px = -pull_fn(g)
             return [Vector((px - 4.0, 0.0, z_world)), Vector((px + 4.0, 0.0, z_world))]
         x_min, x_max = anchors[0].x, anchors[-1].x
-        out = [Vector((x_min - tail, 0.0, z_world - 0.14))]
+        out = [Vector((x_min - tail, 0.0, max(0.03, anchors[0].z - 0.14)))]
         out.append(Vector((x_min - 0.35, 0.0, anchors[0].z - 0.01)))
         for idx, p in enumerate(anchors):
             out.append(Vector((p.x, p.y, p.z)))
@@ -177,7 +177,7 @@ def build_tug_rope(S, left_ms, right_ms, pull_fn, *, z_world=Z_ROPE, r=ROPE_R, t
                     dip = s_amt * 4.0 * u * (1.0 - u)
                     out.append(p0.lerp(p1, u) + Vector((0.0, 0.0, -dip)))
         out.append(Vector((x_max + 0.35, 0.0, anchors[-1].z - 0.01)))
-        out.append(Vector((x_max + tail, 0.0, z_world - 0.14)))
+        out.append(Vector((x_max + tail, 0.0, max(0.03, anchors[-1].z - 0.14))))
         return out
 
     rope = Q.rope(S, pts, r=r, color=color, name=name)
@@ -189,7 +189,11 @@ def build_tug_rope(S, left_ms, right_ms, pull_fn, *, z_world=Z_ROPE, r=ROPE_R, t
         for sx in (-1, 1):
             k.grid([[(sx * (0.014 + 0.026 * u + 0.018 * v), 0.008 * sx * math.sin(v * 3.5) - 0.016, -r * 0.85 - 0.25 * v) for u in (0, 1)] for v in np.linspace(0, 1, 9)], cloth, smooth=True)
         rib_ob = k.ob(f"{name}_ribbon")
-        S.move(rib_ob, lambda g: Matrix.Translation((-pull_fn(g), 0.0, z_world - (sag_fn(g) if sag_fn else 0.0))))
+
+        def mid(g):                                                                # ruy băng nằm đúng trên dây, kể cả khi một đầu dây bị kéo thấp
+            ps = pts(g)
+            return Matrix.Translation((-pull_fn(g), 0.0, float(np.interp(-pull_fn(g), [p.x for p in ps], [p.z for p in ps]))))
+        S.move(rib_ob, mid)
     return rope, rib_ob
 
 
@@ -205,7 +209,7 @@ def rubber_mat(x0=-8.5, x1=-0.30, half_y=1.15, thick=0.025, name="rubber_mat"):
     return k.ob(name)
 
 
-def force_arrow(name, color=(1.0, 0.62, 0.16), glow=4.5, shaft_r=0.022, head_r=0.058, head_l=0.14):
+def force_arrow(name, color=(1.0, 0.62, 0.16), glow=1.1, shaft_r=0.014, head_r=0.038, head_l=0.11):
     """Mũi tên lực 3D phát sáng mềm hướng theo trục +X cục bộ, gốc ở đuôi mũi tên, dài 1.0 m (dùng scale.x để kéo giãn)."""
     m = Q.col(f"{name}_mat", color, rough=0.3, glow=glow)
     m.cycles.emission_sampling = "NONE"

@@ -36,7 +36,8 @@ class Spring:
 SPRING = {"pel": (1.7, 0.85, 0.2), "pelr": (1.6, 0.8, 0.2), "sp": (1.6, 0.72, 0.0), "ch": (1.5, 0.68, -0.2), "ft": (3.4, 0.72, 0.6), "ftr": (2.6, 0.55, 0.0), "toe": (3.2, 0.5, 0.0),
           "ha": (2.6, 0.8, 0.5), "had": (2.8, 0.75, 0.3), "hap": (2.8, 0.75, 0.3), "curl": (3.0, 0.7, 0.0), "on": (2.6, 0.95, 0.3), "look": (2.0, 0.72, 0.3), "headr": (1.7, 0.65, 0.0),
           "splay": (2.0, 0.8, 0.0), "elb": (2.0, 0.8, 0.0), "face": (4.5, 0.75, 0.3)}
-FACE = ("brow", "tilt", "knit", "skew", "shut", "squint", "smile", "sad", "grin", "jaw", "lift")
+FACE = ("brow", "tilt", "knit", "skew", "shut", "squint", "smile", "sad", "grin", "jaw", "lift",
+        "smirk", "sneer", "wink", "wide", "puff", "press", "pucker", "funnel", "chin", "stretch", "jawx")
 
 
 def spring_of(name):
@@ -151,6 +152,9 @@ class Actor:
         e = self.at("headr", f)
         yaw, pitch = max(-68, min(68, yaw * 0.86)), max(-46, min(34, pitch * 0.80))
         nod, turn, roll = -pitch + e[0] + 0.7 * math.sin(t * 1.9), yaw + e[1] + 0.8 * math.sin(t * 0.71 + 2), e[2] + 0.7 * math.sin(t * 1.1)
+        on, own = self.opt("hd", f) if hasattr(self, "sim") else (0.0, None)                                                # chuyển động thật: đầu đi theo người quay, mắt vẫn theo `look`
+        if on:
+            nod, turn, roll = (a + (float(b) - a) * on for a, b in zip((nod, turn, roll), own, strict=True))
         rot = lambda k: Euler((math.radians(nod * k), math.radians(roll * k), math.radians(turn * k)), "XYZ").to_matrix()  # noqa: E731
         neck = D["chest"].to_3x3() @ rot(0.45)
         D["neck"] = self._bone(D["chest"] @ J["neck"], neck, "neck")
@@ -171,6 +175,8 @@ class Actor:
         splay = math.radians(float(self.at(f"splay{q}", f)[0]))
         tall = F._st((D["pelvis"].to_3x3() @ UP).z / 0.5)                          # nằm sấp, lộn đầu: gối chỉ theo phía trước của hông
         pole = D["pelvis"].to_3x3() @ Vector((x * math.sin(splay), -math.cos(splay), 0.0)) + UP * (0.9 * tall)
+        on, own = self.opt(f"kpl{q}", f)                                           # hướng gối thật của người quay
+        pole = pole.normalized().lerp(Vector(own), on) if on else pole
         knee = two_bone(hip, ank, l1, l2, pole)
         d, s = (knee - hip).normalized(), (ank - knee).normalized()
         front = -(s - d * s.dot(d))
@@ -186,7 +192,7 @@ class Actor:
 
     def _arm(self, D, q, f, t):
         x = -1 if q == "R" else 1
-        s, wrist = D["chest"] @ J[f"sh{q}"], Vector(self.at(f"ha{q}", f))
+        wrist = Vector(self.at(f"ha{q}", f))
         on, d, palm = float(self.at(f"on{q}", f)[0]), Vector(self.at(f"had{q}", f)), Vector(self.at(f"hap{q}", f))
         if on > 0.001:                                                             # bám vào chân: `at{q}` = (bên chân, đoạn, dọc 0..1, ra trước, ra ngoài)
             side, seg, along, out, lat = self.at(f"at{q}", f)
@@ -194,14 +200,14 @@ class Actor:
             bone = D[f"{'thigh' if seg < 0.5 else 'shin'}{leg}"]
             a, b = J[f"{joint[0]}{leg}"], J[f"{joint[1]}{leg}"]
             wrist = wrist.lerp(bone @ (a + (b - a) * along + F.FRONT * out + Vector((lat, 0, 0))), min(1.0, on))
-        l1, l2 = (J[f"el{q}"] - J[f"sh{q}"]).length, (J[f"wr{q}"] - J[f"el{q}"]).length
+        wrist = clear_trunk(D["chest"], wrist, d)
+        l2 = (J[f"wr{q}"] - J[f"el{q}"]).length
         e = math.radians(float(self.at(f"elb{q}", f)[0]))
         pole, (k, own) = Vector((x * math.sin(e), 0.55, -math.cos(e))), self.opt(f"pol{q}", f)
         pole = D["chest"].to_3x3() @ (pole.normalized().lerp(Vector(own), k) if k else pole)
-        elbow = two_bone(s, wrist, l1, l2, pole)
-        reach_ = wrist - s
-        if reach_.length > 0.995 * (l1 + l2):
-            wrist = s + reach_.normalized() * 0.995 * (l1 + l2)
+        on_, more = self.opt(f"clv{q}", f)                                         # `clvR/L` = (nhún lên, đưa ra trước) cộng thêm, độ
+        add = (float(more[0]) * on_, float(more[1]) * on_) if on_ else (0.0, 0.0)
+        D[f"clav{q}"], s, elbow, wrist = reach_arm(D["chest"], q, wrist, pole, *add)
         u, w = (elbow - s).normalized(), (wrist - elbow).normalized()
         front = w - u * w.dot(u)
         up_ = F._frame(u, front if front.length > 0.05 else palm) @ F._frame(J[f"el{q}"] - J[f"sh{q}"], F.FRONT).transposed()
@@ -245,9 +251,10 @@ class Actor:
             v = D["head"].to_3x3().inverted() @ (Vector(aim) - D["head"] @ Vector((0, -0.14, 1.518)))   # mắt tới trước, đầu theo sau
             i = f // 11
             dart = (math.sin(i * 12.9898) * 43758.5453 % 1 - 0.5, math.sin(i * 78.233) * 43758.5453 % 1 - 0.5)
-            out["gx"].append(max(-0.8, min(0.8, math.atan2(v.x, -v.y) / 0.62 + 0.10 * dart[0])))
-            out["gy"].append(max(-0.6, min(0.6, -math.atan2(v.z, math.hypot(v.x, v.y)) / 0.55 + 0.07 * dart[1])))
+            out["gx"].append(0.62 * math.tanh((math.atan2(v.x, -v.y) / 0.62 + 0.10 * dart[0]) / 0.62))        # xa hơn nữa thì con ngươi khuất sau mí, mắt chỉ còn lòng trắng
+            out["gy"].append(0.36 * math.tanh((-math.atan2(v.z, math.hypot(v.x, v.y)) / 0.55 + 0.07 * dart[1]) / 0.36))
             out["shut"][-1] = max(out["shut"][-1] - 0.16, blink(f), 0.45 * max(0.0, out["gy"][-1]) - 0.16)   # nhìn xuống thì mí hạ theo
+            out["wide"][-1] += 0.22 * (1 - min(1.0, max(0.0, out["shut"][-1])))    # mí trên của mẫu quét hơi sụp: mở mắt tỉnh táo hơn
         return out
 
     def _blinks(self):
@@ -278,6 +285,48 @@ class Actor:
         R.bake(self.arm, "", [self.root(f + start) for f in frames], frames, scale=True)
         F.feel(self.face([f + start for f in frames]), frames)
         return solved
+
+
+def girdle(q, arm, far=0.8, up=0.0, fore=0.0):
+    """D-070: xương đòn và bả vai đi theo cánh tay, trong hệ của ngực → Matrix 4×4 quanh khớp ức đòn.
+
+    arm = hướng cánh tay trên trong hệ của ngực; far = tay duỗi bao nhiêu phần (với xa thì vai vươn theo). Người thật: 30° đầu gần như chỉ khớp vai
+    xoay, sau đó cứ 2° ở khớp vai có chừng 1° ở bả vai; giơ thẳng lên đầu thì mỏm vai cao lên khoảng 5–6 cm. up, fore = độ cộng thêm."""
+    x, a = (-1 if q == "R" else 1), arm.normalized()
+    lift = math.degrees(math.acos(max(-1.0, min(1.0, -a.z))))
+    high = 25.0 * F._st((lift - 25) / 135) + up
+    side = max(0.0, a.x * x)                                                       # dang ngang: vai kéo về sau; đưa ra trước hoặc qua giữa ngực: vai vươn tới
+    ahead = 13.0 * max(0.0, -a.y) * F._st((far - 0.55) / 0.42) + 9.0 * max(0.0, -a.x * x) - 7.0 * side * F._st((lift - 40) / 60) - 8.0 * max(0.0, a.y) + fore
+    m = Matrix.Rotation(math.radians(ahead), 3, Vector((0, 0, -x))) @ Matrix.Rotation(math.radians(high), 3, Vector((0, -x, 0)))
+    return Matrix.Translation(J[f"cl{q}"]) @ m.to_4x4() @ Matrix.Translation(-J[f"cl{q}"])
+
+
+def reach_arm(chest, q, wrist, pole, up=0.0, fore=0.0):
+    """Cả tay từ xương đòn tới cổ tay. Trả về (ma trận xương đòn, vai, khuỷu, cổ tay); xa quá tầm thì cổ tay dừng ở hết tầm với."""
+    l1, l2 = (J[f"el{q}"] - J[f"sh{q}"]).length, (J[f"wr{q}"] - J[f"el{q}"]).length
+    inv, s = chest.to_3x3().inverted(), chest @ J[f"sh{q}"]
+    elbow = two_bone(s, wrist, l1, l2, pole)
+    for _ in range(3):
+        g = chest @ girdle(q, inv @ (elbow - s), (wrist - s).length / (l1 + l2), up, fore)
+        s = g @ J[f"sh{q}"]
+        elbow = two_bone(s, wrist, l1, l2, pole)
+    far = wrist - s
+    if far.length > 0.995 * (l1 + l2):
+        wrist = s + far.normalized() * 0.995 * (l1 + l2)
+    return g, s, elbow, wrist
+
+
+def clear_trunk(chest, wrist, hand):
+    """Cổ tay và lòng bàn tay không đi vào ngực, bụng: chỗ nào lọt trong ống thân (elip đo trên áo thun) thì đẩy vừa đủ ra mặt áo."""
+    inv, out = chest.inverted(), Vector((0, 0, 0))
+    for p, k in ((wrist, 1.0), (wrist + hand.normalized() * 0.075, 1.0)):
+        v = inv @ p
+        on = F._st((v.z - 0.80) / 0.06) * F._st((1.36 - v.z) / 0.06)
+        r = math.hypot(v.x / 0.192, (v.y + 0.062) / 0.152)
+        if on and 0.02 < r < 1:
+            u = Vector((v.x / r - v.x, (v.y + 0.062) / r - (v.y + 0.062), 0)) * on * k
+            out = u if u.length > out.length else out
+    return wrist + chest.to_3x3() @ out
 
 
 def two_bone(a, b, l1, l2, pole):

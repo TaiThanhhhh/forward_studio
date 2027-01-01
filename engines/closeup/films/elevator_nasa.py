@@ -3,10 +3,12 @@ import math
 
 import bpy
 import elevator_kit as K
+import elevator_parts as EP
 import moves
+import numpy as np
 import places
 import rig as R
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from props import Kit, col, grain
 
 
@@ -74,12 +76,14 @@ def nasa_beads(S):
     pl = places.drop_tower(S, depth=132.0, people=True)
     bz = pl.bin
 
-    # Dan standing by bin rim holding & showing a white foam bead clearly
-    m_dan = moves.stand("relaxed", seed=8, at=(-0.65, -2.55, bz - 0.15), yaw=-10.0)
-    m_dan = moves.carry(m_dan, "phone", "R")
+    # Dan đứng ngoài vành thùng, mặt hướng vào giữa, xoè lòng bàn tay đầy hạt xốp
+    palm = Vector((-0.60, -3.46, bz + 0.30))
+    S.track("palm", lambda _g: palm)
+    m_dan = moves.stand("relaxed", seed=8, at=(-0.80, -3.90, bz - 1.05), yaw=180.0)
+    m_dan = m_dan.but("R", **moves.hand_on(lambda _g: palm, "R", had=(-0.25, -1, 0.05), hap=(0.05, 0.10, 1), root=m_dan["root"], body=m_dan.pose, curl=0.35))
     S.person("hero", base=m_dan["base"], drive=m_dan["drive"], root=m_dan["root"], keys=[
         (f0, {**moves.mood("surprise", 0.7), "look": (0.0, 0.0, bz + 0.8)}, 7),
-        (f_foam, {**moves.mood("curious", 0.85), "look": (-0.60, -3.15, bz + 1.38)}, 7),
+        (f_foam, {**moves.mood("curious", 0.85), "look": tuple(palm)}, 7),
     ], look=K.DAN_NASA, seed=8)
 
     if S.ghost:
@@ -92,37 +96,22 @@ def nasa_beads(S):
 
     S.move(pl.car, lambda g: Vector((0.0, 0.0, car_z(g))))
 
-    # Rich fountain of white polystyrene bead clusters splashing outward around the nose
-    bead_m = col("eps_bead", (0.94, 0.95, 0.96), rough=0.55)
-    rnd = R.rng(88)
-    for i in range(110):
-        ang = rnd.uniform(0, math.tau)
-        spd = rnd.uniform(0.45, 1.85)
-        h_v = rnd.uniform(1.4, 3.6)
-        rad = rnd.uniform(0.036, 0.078)
-        ob = Kit().ball((0, 0, 0), rad, bead_m, 9).ob(f"bead_splash_{i}")
-
-        def bfn(g, ang=ang, spd=spd, h_v=h_v):
-            t = max(0.0, (g - f0 - 6) / K.FPS)
-            if t <= 0:
-                return Vector((0.4 * math.cos(ang), 0.4 * math.sin(ang), bz - 0.5))
-            r_xy = 0.42 + spd * t
-            z = bz - 0.25 + h_v * t - 3.6 * t * t
-            return Vector((r_xy * math.cos(ang), r_xy * math.sin(ang), max(bz - 0.35, z)))
-
-        S.move(ob, bfn)
-
-    # Hero foam bead held between Dan's right thumb & finger
-    hero_bead = Kit().ball((0, 0, 0), 0.026, bead_m, 20).ob("hero_foam_bead")
-
-    def hbfn(g):
-        hand = S.joint("hero", "handR", g)
-        sq = 1.0 - 0.28 * math.sin(K.clamp((g - f_foam) / 28.0) * math.pi)
-        return Matrix.Translation(hand + Vector((0.0, -0.04, 0.03))) @ Matrix.Diagonal((1.0 / sq, 1.0, sq, 1.0))
-
-    S.move(hero_bead, hbfn, scale=True)
-    # Warm key angled slightly upward under hard-hat brim so Dan's eyes read cleanly
-    R.area((-0.25, -3.5, bz + 1.45), (-0.65, -2.55, bz + 1.42), 55.0, (1.0, 0.92, 0.80), 1.4).visible_camera = False
+    EP.spray(S, (0.0, 0.0, bz - 0.35), f0 + 2, n=820)
+    rnd = np.random.RandomState(9)
+    a, r = rnd.uniform(0, math.tau, 9000), 3.25 * np.sqrt(rnd.uniform(0.02, 1, 9000))      # lớp hạt thật trên mặt thùng, nhìn ra từng viên
+    from places_kit import fbm  # noqa: PLC0415
+    x, y = r * np.cos(a), r * np.sin(a)
+    EP.balls("eps_top", np.stack([x, y, bz - 0.55 + 0.35 * fbm(x * 0.8, y * 0.8, 3, 4) + rnd.uniform(0.0, 0.022, 9000)], -1), rnd.uniform(0.010, 0.018, 9000), EP.bead_mat(), 6)
+    # vốc hạt trong lòng bàn tay, vài hạt lăn qua kẽ tay rơi xuống
+    q = rnd.normal(0, 1, (230, 2)) * 0.0165
+    d = np.linalg.norm(q, axis=1)
+    q, d = q[d < 0.040], d[d < 0.040]
+    EP.balls("eps_palm", np.stack([palm.x + q[:, 0], palm.y + q[:, 1], palm.z - 0.016 + rnd.uniform(0, 1, len(q)) * 0.026 * np.exp(-(d / 0.022) ** 2) + 0.30 * d ** 1.0 * 0.4], -1), rnd.uniform(0.0032, 0.0048, len(q)), EP.bead_mat(), 9)
+    for i in range(26):
+        ph, dx, dy = rnd.uniform(-10, 34), rnd.uniform(-0.035, 0.035), rnd.uniform(0.0, 0.045)
+        ob = Kit().ball((0, 0, 0), 0.0040, EP.bead_mat(), 9).ob(f"eps_slip{i}")
+        S.move(ob, lambda g, ph=ph, dx=dx, dy=dy: palm + Vector((dx, dy, 0.004 - 1.1 * max(0.0, (g - f_foam - ph) / K.FPS) ** 1.4)))
+    R.area((0.15, -2.6, bz + 0.95), (-0.72, -3.75, bz + 0.45), 34.0, (1.0, 0.92, 0.80), 1.0).visible_camera = False
 
 
 # ================================================================ C09
@@ -137,12 +126,16 @@ def nasa_eggs(S):
             ob.hide_render = True
             ob.hide_viewport = True
 
-    # Dan standing behind workbench dropping two eggs side by side
-    m_dan = moves.stand("curious", seed=9, at=(0.0, 0.62, 0.0), yaw=0.0)
+    # Dan đứng sau bàn, mỗi tay một quả trứng, thả cùng lúc: một quả xuống khay hạt xốp, một quả xuống mặt thép
+    drop, hit, x_, y_ = S.f("C09", "fall") + 1, S.f("C09", "fast"), 0.185, -0.04
+    far = 1.40 - 0.9315
+    m_dan = moves.stand("curious", seed=9, at=(0.0, 0.56, 0.0), yaw=0.0)
+    for q, sx in (("R", -1), ("L", 1)):
+        m_dan = m_dan.but(q, **moves.hand_on(lambda g, sx=sx: Vector((sx * x_, y_ + 0.004, 1.405 + 0.05 * K.sm((g - drop) / 14.0))), q, had=(-0.10 * sx, -1, -0.25), hap=(0, 0.15, -1), root=m_dan["root"], body=m_dan.pose, curl=lambda g: 0.62 - 0.45 * K.sm((g - drop + 2) / 5.0)))
     S.person("hero", base=m_dan["base"], drive=m_dan["drive"], root=m_dan["root"], keys=[
         (f0, {**moves.mood("curious", 0.75), "look": (0.0, -0.25, 1.36)}, 7),
-        (f_stop - 8, {**moves.mood("pain", 0.80), "look": (0.12, -0.65, 1.42)}, 5),
-        (f_stop + 14, {**moves.mood("relief", 0.75), "look": (-0.12, -0.65, 1.46)}, 10),
+        (f_stop - 8, {**moves.mood("pain", 0.80), "look": (0.12, -0.30, 1.00)}, 5),
+        (f_stop + 14, {**moves.mood("relief", 0.75), "look": (-0.12, -0.35, 1.05)}, 10),
     ], look=K.DAN_NASA, seed=9)
 
     if S.ghost:
@@ -154,35 +147,35 @@ def nasa_eggs(S):
     # Modern stainless steel workbench + deep foam-bead tray (left) + bare steel target (right)
     st = grain("bench_steel", (0.42, 0.43, 0.45), (0.60, 0.62, 0.64), scale=35, bump=0.08, dist=0.001, rough=0.30, metal=1.0)
     dark = col("bench_leg", (0.08, 0.085, 0.09), rough=0.45, metal=0.8)
-    tray_m = col("tray_rim", (0.16, 0.34, 0.56), rough=0.42)
-    foam_m = grain("tray_foam", (0.86, 0.87, 0.88), (0.95, 0.96, 0.96), scale=140, bump=0.65, dist=0.008, rough=0.65)
     k = Kit()
     k.box((1.30, 0.62, 0.045), (0, 0.0, 0.88), st, 0.008)
     for sx in (-0.58, 0.58):
         for sy in (-0.24, 0.24):
             k.box((0.05, 0.05, 0.86), (sx, sy, 0.43), dark, 0.005)
-    # Left tray filled with soft foam beads
-    k.box((0.40, 0.36, 0.14), (-0.24, -0.04, 0.97), tray_m, 0.01)
-    k.box((0.36, 0.32, 0.11), (-0.24, -0.04, 0.985), foam_m, 0.01)
+    import props as Q  # noqa: PLC0415
+    acr = Q.clear_glass("tray_acrylic", (0.90, 0.95, 0.97))
+    for a, b in (((0.250, 0.005, 0.085), (0, -0.115)), ((0.250, 0.005, 0.085), (0, 0.115)), ((0.005, 0.230, 0.085), (-0.125, 0)), ((0.005, 0.230, 0.085), (0.125, 0))):
+        k.box(a, (-x_ + b[0], y_ + b[1], 0.945), acr, 0.001)
     k.ob("egg_workbench")
+    rnd = np.random.RandomState(4)
+    n = 5200                                                                       # khay đầy hạt xốp thật: lớp mặt và lớp sát thành trong suốt
+    px, py, pz = rnd.uniform(-0.119, 0.119, n), rnd.uniform(-0.109, 0.109, n), rnd.uniform(0.0, 0.060, n)
+    top_, side = np.arange(n) < 3000, np.arange(n) >= 3000
+    pz[top_] = 0.058 + rnd.uniform(0, 0.007, 3000)
+    py[side] = -0.109 + rnd.uniform(0, 0.006, n - 3000)
+    EP.balls("tray_beads", np.stack([-x_ + px, y_ + py, 0.907 + pz], -1), rnd.uniform(0.0030, 0.0046, n), EP.bead_mat(), 7)
+    for i in range(46):                                                            # vài hạt nảy lên quanh quả trứng
+        a, v, u = rnd.uniform(0, math.tau), rnd.uniform(0.05, 0.22), rnd.uniform(0.25, 0.75)
+        ob = Kit().ball((0, 0, 0), 0.0038, EP.bead_mat(), 8).ob(f"hop{i}")
 
-    shell_m = col("egg_shell", (0.88, 0.78, 0.66), rough=0.38, coat=0.3)
-    yolk_m = col("egg_yolk", (0.96, 0.58, 0.04), rough=0.14, coat=0.9)
-    egg_l = Kit().ball((0, 0, 0), 0.032, shell_m, 20, (0.82, 0.82, 1.12)).ob("egg_left")
-    egg_r = Kit().ball((0, 0, 0), 0.032, shell_m, 20, (0.82, 0.82, 1.12)).ob("egg_right")
-    yolk = Kit().ball((0, 0, 0), 0.035, yolk_m, 18, (1.4, 1.4, 0.18)).ob("egg_yolk")
-
-    f_hit = f_stop - 10
-
-    def egg_z(g):
-        if g < f0 + 8:
-            return 1.38
-        t = (g - (f0 + 8)) / K.FPS
-        return max(0.935, 1.38 - 4.9 * t * t)
-
-    S.move(egg_l, lambda g: Vector((-0.24, -0.04, max(1.015, egg_z(g) - 0.03 * K.sm((g - f_hit) / 10.0)))))
-    S.move(egg_r, lambda g: Matrix.Translation((0.22, -0.04, egg_z(g))) @ Matrix.Diagonal((1.0 + 0.4 * K.sm((g - f_hit) / 3.0), 1.0 + 0.4 * K.sm((g - f_hit) / 3.0), 1.0 - 0.65 * K.sm((g - f_hit) / 3.0), 1.0)), scale=True)
-    S.move(yolk, lambda g: Matrix.Translation((0.22, -0.04, 0.908)) @ Matrix.Diagonal((s, s, s, 1.0)) if (s := max(0.001, K.sm((g - f_hit) / 5.0) * 1.4)) > 0 else Matrix.Identity(4), scale=True)
+        def hop(g, a=a, v=v, u=u):
+            t = max(0.0, (g - hit + 5) / K.FPS) * 0.8
+            return Vector((-x_ + math.cos(a) * (0.022 + v * t), y_ + math.sin(a) * (0.022 + v * t), max(0.972, 0.970 + u * t - 1.6 * t * t)))
+        S.move(ob, hop)
+    fall = lambda g: 1.40 - far * max(0.0, (g - drop) / (hit - drop)) ** 2   # noqa: E731
+    f_soft = drop + (hit - drop) * math.sqrt((1.40 - 1.001) / far)
+    EP.egg(S, "egg_left", (-x_, y_), lambda g: fall(g) if g < f_soft else 1.001 - 0.026 * (1 - math.exp(-(g - f_soft) / 4.0)))
+    EP.egg(S, "egg_right", (x_, y_), lambda g: fall(min(g, hit)), crack=hit)
 
     # Warm key angled slightly under hard-hat brim on eggs and Dan's face
     R.area((0.35, -1.6, 1.38), (0.0, 0.35, 1.42), 70.0, (1.0, 0.92, 0.80), 1.5).visible_camera = False

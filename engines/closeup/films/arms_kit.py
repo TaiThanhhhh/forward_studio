@@ -22,9 +22,9 @@ THEO_PARK = {"build": "man", "skin": "#d6a27e", "hair": "#2b1d14", "hairdo": "sh
 PARTNER = {"build": "woman", "skin": "#c9906b", "hair": "#1f1510", "hairdo": "ponytail",
            "top": "sweater:#c77b4b", "bottom": "jeans:#384c6b", "shoes": "socks:#e8e2d8"}
 MILA_1 = {"build": "kid", "skin": "#deb190", "hair": "#3b2618", "hairdo": "curly",
-          "top": "longsleeve:#e89b72", "bottom": "leggings:#3b4d68", "shoes": "socks:#e8e3d9"}
+          "top": "longsleeve:#e89b72", "bottom": "leggings:#3b4d68", "shoes": "socks:#e8e3d9", "head": (1.30, 1.56, 1.32)}
 MILA_BOOT = {"build": "kid", "skin": "#deb190", "hair": "#3b2618", "hairdo": "curly",
-             "top": "longsleeve:#e89b72", "bottom": "leggings:#3b4d68", "shoes": "boots:#d9a520"}
+             "top": "longsleeve:#e89b72", "bottom": "leggings:#3b4d68", "shoes": "boots:#d9a520", "head": (1.26, 1.42, 1.28)}
 MILA_2 = {"build": "kid", "skin": "#deb190", "hair": "#3b2618", "hairdo": "curly",
           "top": "hoodie:#e28a58", "bottom": "joggers:#3b4d68", "shoes": "runners:#f0ede6:#e28a58"}
 RESEARCHER = {"build": "woman", "skin": "#c99472", "hair": "#201610", "hairdo": "bun",
@@ -205,9 +205,9 @@ def hands_on_head_run(m):
     return custom_arms(m, fn).plus(twist)
 
 
-def child_move(m, at=(0, 0, 0), yaw=0.0, size=0.52):
+def child_move(m, at=(0, 0, 0), yaw=0.0, size=0.52, wide=1.0):
     """Đưa chuyển động `m` (đi bộ gốc tại (0,0,0)) sang hệ thu nhỏ của em bé, giữ sải chân và đế giày khớp tuyệt đối."""
-    base_m = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Scale(size, 4)
+    base_m = Matrix.Translation(Vector(at)) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Diagonal((size * wide, size * wide, size, 1.0))   # wide: thân và tay chân bụ bẫm của em bé
     return m.ride(lambda _f: base_m)
 
 
@@ -271,74 +271,84 @@ def metabolic_cart(at=(-0.92, -0.12, 0.0), yaw=28.0):
     return root
 
 
-def energy_columns(S, base_at=(0.86, 0.18, 0.18), heights=(1.00, 1.12), starts=(0, 20), colors=None, yaw=-22.0):
-    """Các cột năng lượng 3D phát sáng dựng ngay cạnh máy chạy bộ để thấy rõ chênh lệch +12% / +26%."""
-    if colors is None:
-        colors = [(0.20, 0.72, 0.88), (0.98, 0.62, 0.18), (0.98, 0.24, 0.18)]
+def energy_columns(S, base_at=(0.86, 0.18, 0.18), heights=(1.00, 1.12), starts=(0, 20), colors=None, yaw=-22.0, unit=0.92):
+    """Các ống đong thuỷ tinh đứng cạnh máy chạy: mực chất lỏng = năng lượng đốt mỗi phút, đúng tỉ lệ. Ống nào cũng bắt đầu ở mức "tay vung tự do", vạch trắng giữ nguyên mức đó để thấy phần dôi lên."""
+    colors = colors or [(0.20, 0.42, 0.50), (0.80, 0.36, 0.05), (0.62, 0.07, 0.03)]
     root = Q.empty("energy_cols", base_at)
     root.rotation_quaternion = Euler((0, 0, math.radians(yaw))).to_quaternion()
-    base_m = Q.col("col_base", (0.08, 0.09, 0.11), rough=0.35, metal=0.6)
-    gap = 0.22
-    n = len(heights)
+    steel, tick = Q.col("tube_steel", (0.42, 0.43, 0.45), rough=0.28, metal=1.0), Q.col("tube_tick", (0.80, 0.81, 0.82), rough=0.5)
+    gap, r, n, top = 0.205, 0.062, len(heights), unit * 1.42
     ox = -0.5 * (n - 1) * gap
-    K = Q.Kit()
-    K.box((n * gap + 0.12, 0.22, 0.036), (0, 0, 0.018), base_m, 0.010)
-    K.ob("energy_plinth", root)
+    K = Q.Kit().box((n * gap + 0.10, 0.24, 0.040), (0, 0, 0.020), Q.col("col_base", (0.08, 0.09, 0.11), rough=0.35, metal=0.6), 0.010)
+    glass = Q.clear_glass("tube_glass", (0.90, 0.96, 0.98))
+    for i in range(n):
+        x = ox + i * gap
+        K.lathe([(r + 0.012, 0.04), (r + 0.012, 0.075), (r + 0.002, 0.080)], steel, (x, 0, 0), n=40).lathe([(r + 0.004, top), (r + 0.004, top + 0.018), (r - 0.004, top + 0.018), (r - 0.004, top)], steel, (x, 0, 0), n=40)
+        K.lathe([(r, 0.075), (r, top)], glass, (x, 0, 0), n=48)
+        for q in range(1, 14):                                                     # vạch chia mỗi 10%, vạch dài mỗi 50%
+            z, w = 0.08 + unit * 0.1 * q, 0.42 if q % 5 == 0 else 0.22
+            K.tube([(x + (r + 0.0015) * math.sin(a), -(r + 0.0015) * math.cos(a), z) for a in np.linspace(-w, w, 7)], 0.0014, tick, n=5)
+    K.tube([(ox - r - 0.03, -r - 0.012, 0.08 + unit), (ox + (n - 1) * gap + r + 0.03, -r - 0.012, 0.08 + unit)], 0.0045, Q.col("tube_ref", (0.95, 0.95, 0.93), rough=0.4, glow=1.2), n=8)
+    K.ob("energy_tubes", root)
     bars = []
-    for i, (h, st_f) in enumerate(zip(heights, starts)):
-        mat = glow_mat(f"ecol_{i}", colors[i % len(colors)], power=2.8, alpha=0.86)
-        bk = Q.Kit()
-        bk.box((0.125, 0.125, 1.0), (0, 0, 0.5), mat, 0.018)
-        ob = bk.ob(f"energy_bar_{i}", root, at=(ox + i * gap, 0, 0.036))
-        ob.visible_shadow = False
-        S.move(ob, lambda g, h=h, st_f=st_f, x=ox + i * gap: (
-            Matrix.Translation((x, 0, 0.036))
-            @ Matrix.Diagonal((1.0, 1.0, max(0.04, h * 0.96 * ramp((g - st_f) / 14.0)), 1.0))
-        ), scale=True)
+    for i, (h, st_f) in enumerate(zip(heights, starts, strict=False)):
+        m = Q.col(f"tube_fluid_{i}", colors[i % len(colors)], rough=0.12, coat=0.6, glow=0.35)
+        ob = Q.Kit().lathe([(0, 0), (r - 0.004, 0), (r - 0.004, 0.997), (r - 0.006, 1.0), (0, 1.0)], m, n=44).ob(f"energy_fluid_{i}", root, at=(ox + i * gap, 0, 0.08))
+        S.move(ob, lambda g, h=h, st_f=st_f, x=ox + i * gap: Matrix.Translation((x, 0, 0.08)) @ Matrix.Diagonal((1.0, 1.0, unit * (1.0 + (h - 1.0) * ramp((g - st_f) / 18.0)), 1.0)), scale=True)
         bars.append(ob)
     return root, bars
 
 
-def twist_ring(S, name, color=(0.18, 0.82, 0.98), radius=0.25, thick=0.010, arc=math.tau * 0.72, at_fn=None, yaw_fn=None, power=4.2):
-    """Vòng cung xoắn phát sáng quanh hông hoặc vai, có mũi tên đầu cung."""
-    k = Q.Kit()
-    mat = glow_mat(name, color, power=power, alpha=0.92)
-    pts = [(radius * math.cos(a), radius * math.sin(a), 0.0) for a in np.linspace(-arc * 0.5, arc * 0.5, 36)]
-    k.tube(pts, thick, mat, n=8)
-    for end_a, sgn in ((arc * 0.5, 1.0), (-arc * 0.5, -1.0)):
-        tip = Vector((radius * math.cos(end_a), radius * math.sin(end_a), 0.0))
-        tang = Vector((-math.sin(end_a) * sgn, math.cos(end_a) * sgn, 0.0)).normalized()
-        rad = tip.normalized()
-        base = tip - tang * 0.055
-        k.tube([base + rad * 0.028, tip, base - rad * 0.028], thick * 1.15, mat, n=6)
+def _flat_arc(name, color, radius, arc, wide, z=0.0, both=False):
+    """Mũi tên cong phẳng, mờ như giấy dán: đuôi vuốt nhỏ, đầu tam giác gọn. Không phát sáng."""
+    m = Q.col(f"{name}_ink", color, rough=0.75, glow=0.18)
+    head = 3.4 * wide / radius
+    a0, a1 = -arc / 2 + (head if both else 0.0), arc / 2 - head
+    rows = []
+    for u in np.linspace(0, 1, 48):
+        a, w = a0 + (a1 - a0) * u, wide * 0.5 * (1.0 if both else 0.18 + 0.82 * min(1.0, u * 1.8))
+        rows.append([((radius + e * w) * math.cos(a), (radius + e * w) * math.sin(a), z) for e in (-1, 1)])
+    k = Q.Kit().grid(rows, m, smooth=False)
+    for a, s in ((a1, 1), (a0, -1))[: 2 if both else 1]:
+        k.add([((radius + e * wide * 1.35) * math.cos(a), (radius + e * wide * 1.35) * math.sin(a), z) for e in (-1, 1)] + [(radius * math.cos(a + s * head), radius * math.sin(a + s * head), z)], [(0, 1, 2) if s > 0 else (1, 0, 2)], m, False)
     ob = k.ob(name)
     ob.visible_shadow = False
+    return ob
+
+
+def twist_ring(S, name, color=(0.18, 0.82, 0.98), radius=0.25, thick=0.010, arc=math.tau * 0.72, at_fn=None, yaw_fn=None, power=1.5):
+    """Mũi tên cong hai đầu quanh hông hoặc vai: chiều xoắn của thân. Mỏng, phẳng, chỉ ở phía trước và hai bên."""
+    ob = _flat_arc(name, tuple(0.8 * c for c in color), radius, min(arc, math.tau * 0.42), 1.9 * thick, both=True)
     if at_fn is not None:
-        S.move(ob, lambda g: Matrix.Translation(at_fn(g)) @ Matrix.Rotation(yaw_fn(g) if yaw_fn else 0.0, 4, "Z"))
+        S.move(ob, lambda g: Matrix.Translation(at_fn(g)) @ Matrix.Rotation((yaw_fn(g) if yaw_fn else 0.0) - math.pi / 2, 4, "Z"))
     return ob
 
 
 def shoe_torque_arc(S, name, at_fn, angle_fn, scale_fn=None, color=(0.98, 0.20, 0.14), radius=0.145, thick=0.009):
-    """Mũi tên cong đỏ dưới đế giày biểu thị lực xoắn vặn giữa đế và mặt đất."""
-    k = Q.Kit()
-    mat = glow_mat(name, color, power=4.8, alpha=0.94)
-    arc = math.pi * 1.35
-    pts = [(radius * math.cos(a), radius * math.sin(a), 0.018) for a in np.linspace(-arc * 0.5, arc * 0.5, 32)]
-    k.tube(pts, thick, mat, n=8)
-    end_a = arc * 0.5
-    tip = Vector((radius * math.cos(end_a), radius * math.sin(end_a), 0.018))
-    tang = Vector((-math.sin(end_a), math.cos(end_a), 0.0)).normalized()
-    rad = Vector((math.cos(end_a), math.sin(end_a), 0.0)).normalized()
-    base = tip - tang * 0.052
-    k.tube([base + rad * 0.032, tip, base - rad * 0.032], thick * 1.25, mat, n=6)
-    ob = k.ob(name)
-    ob.visible_shadow = False
+    """Mũi tên phấn vẽ trên mặt đường quanh đế giày: lực xoắn giữa đế và mặt đất."""
+    ob = _flat_arc(name, tuple(0.8 * c for c in color), radius, math.pi * 1.05, 1.7 * thick, z=0.002)
 
     def mx(g):
         sc = scale_fn(g) if scale_fn else 1.0
         return Matrix.Translation(at_fn(g)) @ Matrix.Rotation(angle_fn(g), 4, "Z") @ Matrix.Scale(max(0.05, sc), 4)
     S.move(ob, mx, scale=True)
     return ob
+
+
+def calm(fn, n=16, keep=0.0):
+    """Mốc cho máy quay ngắm: trung bình ±n khung (trọn một bước trái + phải) để máy trôi theo người mà không nhún theo
+    từng bước. keep: giữ lại bao nhiêu phần chuyển động gốc (cận bàn chân cần theo một ít cho khỏi ra khỏi khung)."""
+    memo = {}
+
+    def at(g):
+        if g not in memo:
+            memo[g] = Vector(fn(g))
+        return memo[g]
+
+    def out(g):
+        mean = sum((at(g + d) * (0.5 if abs(d) == n else 1.0) for d in range(-n, n + 1)), Vector((0.0, 0.0, 0.0))) / (2 * n)
+        return mean.lerp(at(g), keep)
+    return out
 
 
 def bone_pt(S, who, bone, joint, g, off=(0.0, 0.0, 0.0)):

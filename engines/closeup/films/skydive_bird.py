@@ -11,9 +11,9 @@ import rig as R
 import skydive_kit as K
 from mathutils import Matrix, Vector
 from moves import mood
-from props import col, Kit
-from skydive_kit import AVA, ease, LEO, lerp, path, SIZE
-from skydive_sky import docked, heaven, LEO_AT, V
+from props import Kit, col
+from skydive_kit import AVA, LEO, SIZE, ease, lerp, path
+from skydive_sky import LEO_AT, V, docked, heaven
 
 SLATE, PALE, DARK, CREAM = np.array((0.060, 0.085, 0.120)), np.array((0.20, 0.25, 0.31)), np.array((0.012, 0.014, 0.018)), np.array((0.74, 0.66, 0.53))
 
@@ -167,7 +167,7 @@ def falcon(S, tuck, put):
         p = shape(-0.196, s * 1.17, 0.94)
         no = Vector((s * 0.93, -0.33, 0.12)).normalized()
         mx = Matrix.Translation(p) @ Vector((0, 0, 1)).rotation_difference(no).to_matrix().to_4x4()
-        k.lathe([(0.0084, -0.0010), (0.0086, 0.0010), (0.0080, 0.0017), (0.0075, 0.0010)], ring, n=28, mx=mx).ball((0, 0, -0.0018), 0.0080, eye, 24, (1, 1, 0.62), mx=mx)
+        k.lathe([(0.0112, -0.0022), (0.0108, 0.0002), (0.0096, 0.0014), (0.0082, 0.0016), (0.0072, 0.0008)], ring, n=28, mx=mx).ball((0, 0, -0.0008), 0.0080, eye, 32, (1, 1, 0.60), mx=mx)
         k.tube([p + Vector((0, 0.010, 0.0085)), p + Vector((s * 0.0030, 0.0, 0.0108)), p + Vector((s * 0.0012, -0.012, 0.0070))], 0.0022, col("brow_dark", (0.018, 0.020, 0.025), rough=0.8), n=8, radii=[0.4, 1, 0.4], res=5)   # gờ mày: vẻ dữ
         for j in range(4):                                                         # chân vàng thu sát bụng
             a = -0.5 + 0.33 * j
@@ -265,7 +265,7 @@ def slick(S, name):
         r = float(prof(z))
         back = max(0.0, -math.cos(a)) * 0.035 * K.st((0.10 - z) / 0.2)
         return c + Vector((r * 0.86 * math.sin(a), -(r * 1.02 + back) * math.cos(a) - 0.0, z))
-    zs, an = np.linspace(-0.175, 0.215, 60), np.linspace(-math.pi, math.pi, 97)
+    zs, an = np.linspace(-0.175, 0.215, 300), np.linspace(-math.pi, math.pi, 481)
     vis = lambda z, a: abs(a) < 1.28 - 0.5 * K.st((z - 0.02) / 0.06) and -0.075 - 0.02 * math.cos(a) < z < 0.055  # noqa: E731
     k = Kit().grid([[pt(z, a) for a in an] for z in zs], lambda q, i, j: dark if vis(zs[i], an[j]) else line if abs(abs(an[j]) - 2.05) < 0.10 and zs[i] < 0.17 else shell)
     S.move(k.ob(f"{name}_aero"), lambda g: S.bone(name, "head", g), scale=True)

@@ -7,7 +7,7 @@ import numpy as np
 import places
 import props as Q
 import rig as R
-from downhill_kit import bump, clocked, cloth, FPS, Kit, ramp, shake, squash, st, TAU, warm
+from downhill_kit import FPS, TAU, Kit, bump, clocked, cloth, ramp, shake, squash, st, warm
 from mathutils import Matrix, Vector
 
 TEST = math.tan(math.radians(9))                                                   # dốc thử thật trong nghiên cứu: 9 độ
@@ -98,9 +98,9 @@ def c10(S):
     at = lambda dx, dz: (lambda _g: Matrix.Translation((spot.x + dx, spot.y + 0.10, top(spot.y + 0.10) + dz)) @ tilt)
     on = br + 6
     beat = lambda g: 1 + 0.025 * math.sin((g - on) * 0.5)
-    level, steep = arrow("lvl", (0.50, 0.76, 1.0), 2.4), arrow("dwn", (1.0, 0.30, 0.04), 5.0, 0.0105)
-    level(S, at(-0.34, -0.080), lambda g: 0.30 * ramp(g, on, on + 9))
-    steep(S, at(-0.150, 0.040), lambda g: (0.30 * ramp(g, on + 4, on + 13) + 0.219 * ramp(g, S.f("C10", "jumped") + 2, far + 8)) * beat(g))
+    level, steep = arrow("lvl", (0.50, 0.76, 1.0), 1.5, 0.0115), arrow("dwn", (1.0, 0.30, 0.04), 2.6, 0.0095)
+    level(S, at(-0.095, 0.022), lambda g: 0.30 * ramp(g, on, on + 9))
+    steep(S, at(-0.095, 0.022), lambda g: (0.30 * ramp(g, on + 4, on + 13) + 0.219 * ramp(g, S.f("C10", "jumped") + 2, far + 8)) * beat(g))
     warm((-1.5, -2.0, 1.9), (0, 0, 1.2), 26, (1.0, 0.90, 0.78), 1.0)
 
 

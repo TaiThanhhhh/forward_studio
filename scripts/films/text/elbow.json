@@ -1,0 +1,415 @@
+{
+  "key": "elbow",
+  "old_slug": "why-does-hitting-your-funny-bone-hurt",
+  "template": "why-your-veins-pop-out-when-you-work-out",
+  "batch": "2027-01-08",
+  "slot": "18/01 07:00",
+  "length": "short",
+  "long_reason": "Một đường dây đi từ cổ tới ngón út; bỏ chặng nào thì người xem không hiểu vì sao đau ở chỗ không bị va.",
+  "topic": "Why hitting your funny bone hurts in your little finger",
+  "titles": [
+    "Why Does Hitting Your Funny Bone Hurt?",
+    "Your Funny Bone Isn't a Bone",
+    "You Hit Your Elbow. Your Finger Screams."
+  ],
+  "tags": [
+    "why does hitting your funny bone hurt",
+    "funny bone",
+    "ulnar nerve",
+    "elbow nerve",
+    "pins and needles",
+    "human body",
+    "anatomy",
+    "3d animation",
+    "science"
+  ],
+  "description": "Your funny bone is a nerve. At the elbow it runs over bone with almost nothing covering it, and your brain feels the hit in your little finger. If numbness or tingling keeps coming back, see a doctor. Educational content, not medical advice.\n\nSources: Cleveland Clinic (2021); PubMed Central, PMC7387714 (2020); Study indexed by Scilit.",
+  "pinned_comment": "Rank it: funny bone, stubbed toe, or stepping on a toy brick?",
+  "silent": "Cùi chỏ đập vào góc bàn, cả cánh tay co lại, bàn tay xoè cứng.",
+  "second": {
+    "shot": "C02",
+    "why": "Đau ở ngón út, dù ngón đó không hề bị chạm."
+  },
+  "publish": {
+    "primary_keyword": "why does hitting your funny bone hurt",
+    "hashtags": [
+      "HumanBody",
+      "Anatomy",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "The finger that hurts was never hit.",
+      "hashtags": [
+        "humanbody",
+        "anatomy",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why does hitting your funny bone hurt",
+      "comment_hook": "Funny bone or stubbed toe?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "HumanBody",
+      "Anatomy",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why does hitting your funny bone hurt?",
+    "wrong_guess": "You bruised the bone.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "half of it"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Why the finger?"
+      },
+      {
+        "shot": "C03",
+        "question": "Which bone was it?"
+      },
+      {
+        "shot": "C04",
+        "question": "What is it, then?"
+      },
+      {
+        "shot": "C05",
+        "question": "Where does it go?"
+      },
+      {
+        "shot": "C06",
+        "question": "Why is the elbow the weak spot?"
+      },
+      {
+        "shot": "C07",
+        "question": "What protects it?"
+      },
+      {
+        "shot": "C08",
+        "question": "What does a bump do?"
+      },
+      {
+        "shot": "C09",
+        "question": "How fast does word get out?"
+      },
+      {
+        "shot": "C10",
+        "question": "What does your brain make of it?"
+      },
+      {
+        "shot": "C11",
+        "question": "Why does it pick the finger?"
+      },
+      {
+        "shot": "C12",
+        "question": "Can you prove it?"
+      },
+      {
+        "shot": "C13",
+        "question": "Can it happen in your sleep?"
+      },
+      {
+        "shot": "C14",
+        "question": "When should you worry?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C14",
+    "text": "Long hours with a bent elbow can bring the same tingle; if it keeps coming back, see a doctor.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "NOT A BONE",
+      "shot": "C04",
+      "why": "Dây thần kinh vắt qua mấu xương."
+    },
+    {
+      "text": "WHY THIS FINGER?",
+      "shot": "C02",
+      "why": "Ngón út giật, cùi chỏ mờ phía sau."
+    },
+    {
+      "text": "100+ MPH",
+      "shot": "C09",
+      "why": "Xung lao dọc dây thần kinh."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Cubital Tunnel Syndrome",
+      "publisher": "Cleveland Clinic",
+      "year": 2021,
+      "url": "https://my.clevelandclinic.org/health/diseases/21997-cubital-tunnel-syndrome",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Dantec Keypoint normal values (ulnar sensory velocity about 47 m/s)",
+      "publisher": "PubMed Central, PMC7387714",
+      "year": 2020,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7387714/",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Innervation territories for touch and pain afferents of single fascicles of the human ulnar nerve",
+      "publisher": "Study indexed by Scilit",
+      "year": null,
+      "url": "https://scilit.com/publications/1d55889ce0eb96f396e4c5d074231ed7",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "The funny bone isn't a bone, it's the ulnar nerve; hitting it compresses the nerve.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The ulnar nerve runs from the neck down the arm to the hand.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "At the elbow it passes under a bony bump, and only a little tissue protects it.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Ulnar sensory fibres carry signals at about 47 m/s, over 100 mph.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Electrically stimulating bundles inside the ulnar nerve makes people feel it in the skin of the hand that the bundle serves.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "The nerve gives feeling to the little finger and half of the ring finger.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Keeping the elbow bent for a long time, as in sleep, might overstretch the nerve.",
+      "source": "S1",
+      "status": "estimate",
+      "tier": "B"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "You hit your elbow, but your little finger screams.",
+      "claims": [],
+      "anchor_word": "finger",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Bếp buổi sáng: cùi chỏ quệt đúng góc bàn, cốc rung, cánh tay co giật, năm ngón xoè cứng."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "That finger never touched a thing.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "finger",
+      "chip": null,
+      "place": "hand",
+      "picture": "Siêu cận ngón út đang giật và nửa ngón áp út, cùi chỏ mờ phía sau."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "And you didn't hit a bone.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "bone",
+      "chip": null,
+      "place": "under",
+      "picture": "Lao qua da vào trong cùi chỏ: một dây trắng ngà to như sợi mì nằm vắt trên mấu xương."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your funny bone is a nerve.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "nerve",
+      "chip": null,
+      "place": "under",
+      "picture": "Máy trượt dọc dây thần kinh có mạch máu nhỏ bám ngoài, các bó sợi lộ ra dưới lớp vỏ mờ."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It starts in your neck, and runs all the way to your hand.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "neck",
+      "chip": null,
+      "place": "arm",
+      "picture": "Bay dọc dây từ cổ, qua nách, dọc cánh tay giữa các bắp cơ, tới bàn tay."
+    },
+    {
+      "id": "C06",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "But at your elbow, it bends around a bump of bone.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "bump",
+      "chip": null,
+      "place": "under",
+      "picture": "Khuỷu tay gập: dây căng qua rãnh sau mấu xương, bóng loáng, hở ra ngoài cơ."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Almost nothing covers it there.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "nothing",
+      "chip": null,
+      "place": "skin",
+      "picture": "Mặt cắt khuỷu tay thật: da mỏng, một lớp mỡ mảnh, rồi tới ngay dây thần kinh."
+    },
+    {
+      "id": "C08",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "So one bump can crush the nerve against bone.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "crush",
+      "chip": null,
+      "place": "under",
+      "picture": "Góc bàn ép da xuống, dây bẹp vào mấu xương, các sợi bên trong dúm lại rồi bật ra."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "The signal takes off at over a hundred miles an hour.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "signal",
+      "chip": {
+        "text": "100+ MPH",
+        "word": "hundred"
+      },
+      "place": "arm",
+      "picture": "Đi cùng xung điện dọc sợi trục có bao myelin, nhảy từ eo này sang eo khác, về phía cổ."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But your brain gets the address wrong.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "wrong",
+      "chip": null,
+      "place": "brain",
+      "picture": "Vỏ não cảm giác: vùng của bàn tay bừng hoạt động, vùng của cùi chỏ bên cạnh gần như im."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "That wire normally reports from your little finger, so that's where you feel it.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "little",
+      "chip": null,
+      "place": "hand",
+      "picture": "Quay về bàn tay: đầu dây thần kinh toả trong đầu ngón út, da ngón bình thường không vết gì."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Check your ring finger, because the nerve only serves half of it.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "half",
+      "chip": null,
+      "place": "hand",
+      "picture": "Ngón áp út quay dọc: nửa phía ngón út có đầu dây rung lên, nửa kia yên lặng, ranh giới chạy giữa ngón."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Sleep with your elbow bent, and you might wake up to the same buzz.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "sleep",
+      "chip": null,
+      "place": "bedroom",
+      "picture": "Giường ngủ sáng sớm: người nằm co tay dưới gối, tỉnh dậy vẩy bàn tay tê."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "But if it keeps coming back, get it checked.",
+      "claims": [],
+      "anchor_word": "checked",
+      "chip": null,
+      "place": "clinic",
+      "picture": "Phòng khám: bác sĩ gõ nhẹ vào mặt trong khuỷu tay, ngón út người bệnh khẽ giật."
+    },
+    {
+      "id": "C15",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "Otherwise, shake it out, and forgive the table.",
+      "claims": [],
+      "anchor_word": "table",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Trở lại bếp: người đó vẩy tay, vỗ nhẹ góc bàn, cùi chỏ lại lướt sát góc bàn lần nữa."
+    }
+  ]
+}

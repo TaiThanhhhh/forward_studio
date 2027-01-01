@@ -552,7 +552,7 @@ def parse_when(s, tz):
 WEEK_ROW = re.compile(r"^\|\s*[^|]*?(\d{1,2})/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?\s*\|[^|]*?`([a-z0-9][a-z0-9-]*)`")
 
 
-def parse_week(path, at="20:00", tz=None):
+def parse_week(path, at="07:00", tz=None):
     """Lịch tuần ('| Thứ Hai 01/12 [07:00] | **…**<br>`slug` | …') → [(slug, datetime đăng)]."""
     tz = tz or parse_tz("+07:00")
     fb_hh, fb_mm = (int(x) for x in str(at).split(":"))

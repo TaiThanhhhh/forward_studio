@@ -1,6 +1,9 @@
 """D-057 — sân khấu thế giới của phim dizzy: thảo nguyên hươu cao cổ (C07–C09), trạm vũ trụ (C17), bãi hạ cánh (C18), phòng thí nghiệm (C19–C20)."""
 import math
 
+import animals_kit as AN
+import body_kit as BK
+import bpy
 import moves
 import numpy as np
 import places
@@ -16,14 +19,11 @@ from dizzy_kit import (
     HELPER1,
     HELPER2,
     MEDIC,
-    PLASMA,
-    RED,
     RES,
-    TAU,
     VOL,
     VOL2,
     VOL3,
-    cling,
+    drain,
     drive_of,
     face,
     glowing,
@@ -31,182 +31,128 @@ from dizzy_kit import (
     lerp,
     lit,
     patch_move,
-    pulse,
     ramp,
     rim_light,
     xform,
 )
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 from props import Kit, col, empty, grain
-
-
-def _giraffe_mat():
-    """Hoa văn da hươu cao cổ màu vàng nâu có mảng đốm rõ nét."""
-    return grain("giraffe_hide", (0.24, 0.10, 0.03), (0.82, 0.62, 0.28), scale=2.2, bump=0.22, rough=0.72)
-
-
-def make_giraffe(S, at=(0.0, 2.2, 0.0), yaw=1.45, neck_fn=None, walk_fn=None, show_heart=False, show_shin=False, name="giraffe"):
-    """Hươu cao cổ cách điệu-tả thực cao ~4.8m, cổ khớp xoay mượt, chân dài xoay đúng từ khớp hông/vai."""
-    hide = _giraffe_mat()
-    dark = col(f"{name}_dark", (0.14, 0.075, 0.03), rough=0.65)
-    root = empty(name, at)
-
-    # Thân hươu + bốn chân dài (xoay quanh khớp hông/vai ở z=2.18 để không tách rời khỏi thân)
-    bk = Kit()
-    bk.ball((0.0, 0.0, 2.42), 0.72, hide, 20, (0.78, 1.55, 0.85))
-    bk.ball((0.0, -0.62, 2.66), 0.54, hide, 18, (0.75, 0.90, 1.05))
-    bk.tube([(0.0, 0.95, 2.38), (0.0, 1.18, 1.85), (0.0, 1.24, 1.48)], 0.04, dark, n=8, radii=[1.1, 0.8, 1.4])
-    legs = []
-    for q, sx, sy in (("fl", -0.28, -0.68), ("fr", 0.28, -0.68), ("bl", -0.26, 0.74), ("br", 0.26, 0.74)):
-        lk = Kit()
-        lk.ball((0.0, 0.0, 0.0), 0.145, hide, 12, (0.95, 1.05, 1.15))
-        lk.tube([(0.0, 0.0, 0.0), (0.0, 0.0, -1.02), (0.0, 0.0, -2.10)], 0.105, hide, n=12, radii=[1.30, 0.70, 0.54])
-        lk.lathe([(0.0, -2.18), (0.085, -2.18), (0.072, -2.07), (0.0, -2.06)], dark, n=12)
-        leg_ob = lk.ob(f"{name}_leg_{q}", root, (sx, sy, 2.18))
-        legs.append((leg_ob, sx, sy))
-    bk.ob(f"{name}_body", root)
-
-    # Cổ xoay ở gốc vai (0, -0.78, 2.75) + bờm cong bám sát gáy
-    neck_piv = empty(f"{name}_neck_piv", (0.0, -0.78, 2.75), root)
-    nk = Kit()
-    nk.tube([(0.0, 0.0, 0.0), (0.0, -0.18, 1.05), (0.0, -0.34, 2.15)], 0.19, hide, n=18, radii=[1.22, 0.92, 0.64])
-    nk.tube([(0.0, 0.20, 0.04), (0.0, -0.02, 1.05), (0.0, -0.22, 2.12)], 0.042, dark, n=8, radii=[1.1, 1.0, 0.8])
-    nk.ball((0.0, -0.46, 2.28), 0.17, hide, 16, (0.78, 1.48, 0.85))
-    nk.ball((0.0, -0.68, 2.20), 0.095, dark, 12, (0.85, 1.35, 0.78))
-    for s in (-1, 1):
-        nk.tube([(s * 0.07, -0.38, 2.40), (s * 0.08, -0.38, 2.58)], 0.022, dark, n=8)
-        nk.ball((s * 0.14, -0.36, 2.36), 0.065, hide, 10, (1.2, 0.5, 0.75))
-    neck_ob = nk.ob(f"{name}_neck", neck_piv)
-
-    def root_mx(g):
-        dx = walk_fn(g) if walk_fn else 0.0
-        return xform((at[0] + dx, at[1], at[2]), (0, 0, yaw))
-
-    S.move(root, root_mx)
-    S.move(neck_piv, lambda g: Matrix.Translation((0.0, -0.78, 2.75)) @ Matrix.Rotation(neck_fn(g) if neck_fn else -0.25, 4, "X"))
-    if walk_fn:
-        for i, (lob, sx, sy) in enumerate(legs):
-            ph = 0.0 if i in (0, 3) else math.pi
-            S.move(lob, lambda g, sx=sx, sy=sy, ph=ph: Matrix.Translation((sx, sy, 2.18)) @ Matrix.Rotation(0.18 * math.sin(g / FPS * 3.4 + ph), 4, "X"))
-
-    # Tim đặt gốc (0,0,0) rồi S.move tới ngực để không bị cộng đôi vị trí!
-    if show_heart:
-        hm = lit("g_heart_glow", RED, 2.4)
-        h_ob = Kit().ball((0.0, 0.0, 0.0), 0.24, hm, 18, (0.95, 1.12, 1.10)).ob(f"{name}_heart", root)
-        S.move(h_ob, lambda g: xform((0.0, -0.62, 2.52), (0, 0, 0), (1.0 + 0.12 * pulse(g / FPS, 62),) * 3), scale=True)
-        cm = lit("g_neck_pulse", RED, 2.6)
-        Kit().tube([(0.0, -0.10, 0.02), (0.0, -0.28, 1.05), (0.0, -0.42, 2.15)], 0.045, cm, n=10).ob(f"{name}_artery", neck_piv)
-        glowing(S, cm, lambda g: 1.4 + 2.4 * pulse(g / FPS, 62))
-    if show_shin:
-        sm = lit("g_shin_fluid", PLASMA, 2.4)
-        Kit().tube([(0.0, -0.09, -1.96), (0.0, -0.09, -0.85)], 0.044, sm, n=10).ob(f"{name}_shin_col", legs[0][0])
-        glowing(S, sm, lambda g: 1.5 + 2.0 * (0.5 + 0.5 * math.sin(g / FPS * 4.5)))
-
-    return root, neck_piv, neck_ob, legs[0][0]
 
 
 # ================================================================ C07: Hươu cao cổ uống nước ngẩng đầu
 def savanna_drink(S):
-    _f0, f_g, f_f = S.f("C07", 0), S.f("C07", "giraffe"), S.f("C07", "faint")
-    S.track("giraffe_head", lambda g: Vector((-0.55, 2.4, lerp(1.15, 4.45, ramp(g, f_g - 6, f_f + 16)))))
+    f_g, f_f = S.f("C07", "giraffe"), S.f("C07", "faint")
+    at, yaw = Vector((-1.95, 2.05, 0.0)), 1.86
+    nod = lambda g: 1.0 - ramp(g, f_g - 10, f_f + 14)   # noqa: E731
+    put = Matrix.Translation(at) @ Matrix.Rotation(yaw, 4, "Z")
+    S.track("muzzle", lambda g: put @ AN.muzzle(nod(g)))
+    S.track("mid", lambda g: (put @ AN.muzzle(nod(g))) * 0.5 + (put @ Vector((0, -0.4, 2.3))) * 0.5)
     if S.ghost:
         return
     places.savanna(S, time="golden", water=True, herd=True)
-    # Ngẩng cổ mượt từ mặt nước (góc +1.75 rad) lên trời (-0.22 rad)
-    make_giraffe(S, (0.35, 2.6, 0.0), yaw=1.45, neck_fn=lambda g: lerp(1.72, -0.22, ramp(g, f_g - 8, f_f + 18)))
-    # Giọt nước văng vàng dưới nắng
-    drop_m = lit("water_drop", (0.98, 0.90, 0.72), 2.4)
-    rnd = R.rng(31)
-    for i in range(16):
-        vx, vy, vz = rnd.uniform(-0.8, 0.8), rnd.uniform(-0.6, 0.6), rnd.uniform(1.8, 3.6)
-        ob = Kit().ball((0, 0, 0), rnd.uniform(0.024, 0.048), drop_m, 8).ob(f"drop_{i}")
-        def mv(g, vx=vx, vy=vy, vz=vz):
-            t = max(0.0, (g - f_g + 4) / FPS)
-            if t <= 0:
-                return Vector((0, 0, -5))
-            return Vector((-0.55 + vx * t, 2.4 + vy * t, max(0.0, 0.9 + vz * t - 4.9 * t * t)))
-        S.move(ob, mv)
+    AN.giraffe(S, at, yaw, neck=nod, drink=True)
+    water = R.solid("water_drop", (0.95, 0.97, 1.0), rough=0.02, trans=1.0, ior=1.33)
+    rnd = np.random.RandomState(31)
+    for _ in range(46):                                                            # nước rớt từ mõm theo đường đầu quét lên
+        t0, v, sz = f_g - 6 + rnd.uniform(0, 20), rnd.normal(0, 1, 3), rnd.uniform(0.008, 0.024)
+        ob = R.ball((0, 0, 0), 1.0, water, 16)
+
+        def fall(g, t0=t0, v=v, sz=sz):
+            t = (g - t0) / FPS
+            if t <= 0 or t > 0.9:
+                return Matrix.Translation((0, 0, -6)) @ Matrix.Scale(1e-4, 4)
+            a, b = put @ AN.muzzle(nod(t0)), put @ AN.muzzle(nod(t0 + 1))
+            q = a + ((b - a) * FPS * 0.45 + Vector(v) * 0.35) * t + Vector((0, 0, -4.9 * t * t))
+            return Matrix.Translation(q) @ Matrix.Diagonal((sz, sz, sz * 1.5, 1))
+        S.move(ob, fall, scale=True)
+    for i in range(4):                                                             # vòng sóng lan từ chỗ mõm chạm nước
+        ring = Q.Kit().lathe([(0.96, 0.0), (1.0, 0.012), (1.04, 0.0)], water, n=72).ob(f"ripple{i}")
+        base = put @ AN.muzzle(1.0)
+
+        def spread(g, i=i, base=base):
+            t = ((g - S.film[0]) / FPS + i * 0.45) % 1.8
+            return Matrix.Translation((base.x, base.y, -0.135)) @ Matrix.Diagonal((0.10 + 0.75 * t, 0.10 + 0.75 * t, max(0.02, 1 - t / 1.8), 1))
+        S.move(ring, spread, scale=True)
 
 
-# ================================================================ C08: So sánh áp lực máu 2x với Ben
+# ================================================================ C08: Tim hươu bơm mạnh gấp đôi, so với Ben
+def _gauge(S, at, level, name):
+    """Huyết áp kế thuỷ ngân kiểu cũ phóng to: bảng gỗ, ống thuỷ tinh, vạch chia, cột máu đỏ dâng tới `level(khung)` mét."""
+    wood, iron, ink = places.oak(f"{name}_wood", (0.20, 0.105, 0.05), (0.36, 0.21, 0.11), "Z", 0.4), col("gauge_iron", (0.05, 0.052, 0.056), rough=0.4, metal=0.8), col("gauge_ink", (0.90, 0.88, 0.82), rough=0.5)
+    k = Kit().box((0.30, 0.05, 2.55), (0, 0.05, 1.38), wood, 0.012).box((0.46, 0.34, 0.10), (0, 0.05, 0.05), iron, 0.015)
+    for i in range(25):
+        w = 0.085 if i % 5 == 0 else 0.045
+        k.box((w, 0.004, 0.007), (0.052 + w / 2, 0.022, 0.24 + i * 0.09), ink)
+    k.lathe([(0.0, 0.10), (0.060, 0.10), (0.060, 0.19), (0.042, 0.215), (0.0, 0.215)], iron, (0, 0, 0), n=28)
+    k.lathe([(0.0, 2.50), (0.046, 2.50), (0.046, 2.56), (0.0, 2.58)], iron, (0, 0, 0), n=28)
+    k.ob(name, at=at)
+    Kit().lathe([(0.036, 0.20), (0.036, 2.50)], Q.clear_glass("gauge_glass", (0.95, 0.97, 0.98)), n=36).ob(f"{name}_tube", at=at)
+    red = R.solid(f"{name}_red", (0.70, 0.020, 0.012), rough=0.12, coat=1.0, glow=0.35)
+    ob = Kit().lathe([(0.0, 0.0), (0.030, 0.0), (0.030, 0.985), (0.022, 1.0), (0.0, 1.0)], red, n=32).ob(f"{name}_blood")
+    S.move(ob, lambda g: Matrix.Translation(Vector(at) + Vector((0, 0, 0.21))) @ Matrix.Diagonal((1, 1, max(0.02, level(g)), 1)), scale=True)
+
+
 def savanna_press(S):
     f0, f_twice = S.f("C08", 0), S.f("C08", "twice")
     m = moves.stand("curious", seed=7).plus(moves.idle("curious", 7, look=False, k=0.45))
-    m = patch_move(m, root=lambda _g: xform((1.65, 1.35, 0.0), (0, 0, -0.25)))
+    m = patch_move(m, lambda _f: {"headr": (-16, 0, 14)}, ("headr",), root=lambda _g: xform((2.72, 1.05, 0.0), (0, 0, -0.35)))
     S.person("ben", look=BEN, seed=7, keys=[(f0, face("surprise", 0.72), 1)], **m)
-    S.track("gheart", lambda _g: Vector((-0.55, 2.0, 2.55)))
-    S.track("compare", lambda _g: Vector((0.35, 1.8, 2.15)))
+    at, yaw = Vector((-0.45, 2.2, 0.0)), 1.42
+    put = Matrix.Translation(at) @ Matrix.Rotation(yaw, 4, "Z")
+    S.track("gheart", lambda _g: put @ Vector((0, -0.50, 2.36)))
+    S.track("gneck", lambda _g: put @ Vector((0, -1.16, 3.55)))
+    S.track("compare", lambda _g: Vector((1.10, 1.6, 2.25)))
     if S.ghost:
         return
     places.savanna(S, time="golden", water=True, herd=True)
-    make_giraffe(S, (-0.35, 2.2, 0.0), yaw=1.42, neck_fn=lambda _g: -0.20, show_heart=True)
-    # Hai cột ánh sáng đỏ song song để so sánh: hươu cao gấp đôi người!
-    col_m = lit("press_bar", RED, 1.8)
-    g_bar = Kit().tube([(0.0, 0.0, 0.0), (0.0, 0.0, 3.4)], 0.070, col_m, n=14).ob("g_press_bar", at=(0.58, 1.65, 0.12))
-    h_bar = Kit().tube([(0.0, 0.0, 0.0), (0.0, 0.0, 1.68)], 0.070, col_m, n=14).ob("h_press_bar", at=(1.02, 1.65, 0.12))
-    S.move(g_bar, lambda g: xform((0.58, 1.65, 0.12), (0, 0, 0), (1, 1, max(0.05, ramp(g, f_twice - 12, f_twice + 12)))), scale=True)
-    S.move(h_bar, lambda g: xform((1.02, 1.65, 0.12), (0, 0, 0), (1, 1, max(0.05, ramp(g, f_twice - 12, f_twice + 12)))), scale=True)
-    key_light((1.6, -1.8, 2.2), (1.65, 1.35, 1.45), 65, (1.0, 0.86, 0.68), 1.6)
+    n = BK.count(65)
+    AN.giraffe(S, at, yaw, see=lambda g: ramp(g, f0 + 6, f0 + 26), beat=n, side=-1)
+    kick = lambda g: BK.beats(n(g), 0)[0]   # noqa: E731
+    _gauge(S, (1.22, 0.75, 0.0), lambda g: (2.02 + 0.07 * kick(g)) * ramp(g, f_twice - 12, f_twice + 14), "g_gauge")
+    _gauge(S, (2.02, 0.75, 0.0), lambda g: (1.00 + 0.04 * kick(g)) * ramp(g, f_twice - 12, f_twice + 8), "b_gauge")
+    key_light((2.4, -2.4, 2.6), (1.8, 1.1, 1.3), 90, (1.0, 0.86, 0.68), 1.6)
+    key_light((-1.2, -2.2, 3.4), (0.0, 2.2, 2.6), 160, (1.0, 0.88, 0.72), 1.8)
 
 
-# ================================================================ C09: Da chân căng như tất bó + tất tụt của Ben
+# ================================================================ C09: Da chân căng như tất bó
 def savanna_skin(S):
-    f0, _f_skin, _f_up = S.f("C09", 0), S.f("C09", "skin"), S.f("C09", "up")
-    m = moves.stand("waiting", seed=7).plus(moves.idle("relaxed", 7, look=False, k=0.4))
-    m = patch_move(m, lambda _f: {"headr": (28, 0, 10)}, ("headr",), root=lambda _g: xform((1.45, 1.15, 0.0), (0, 0, 0.15)))
-    S.person("ben", look=BEN, seed=7, keys=[(f0, face("doubt", 0.72), 1)], **m)
-    S.track("ghoof", lambda g: Vector((-0.65 + (g - f0) * 0.008, 1.65, 0.55)))
-    S.track("gshin", lambda g: Vector((-0.65 + (g - f0) * 0.008, 1.65, 0.82)))
+    f0, f_up = S.f("C09", 0), S.f("C09", "up")
+    m = moves.stand("waiting", seed=7).plus(moves.idle("relaxed", 7, look=False, k=0.25))
+    m = patch_move(m, lambda _f: {"headr": (28, 0, 10)}, ("headr",), root=lambda _g: xform((1.10, 0.10, 0.0), (0, 0, 0.10)))
+    S.person("ben", look={**BEN, "bottom": "shorts:#3a4656", "shoes": "kneesocks:#26324c"}, seed=7, keys=[(f0, face("doubt", 0.72), 1)], **m)
+    at, yaw = Vector((-1.55, 1.9, 0.0)), 1.5708
+    f_push = S.f("C09", "pushing")
+    stroll = lambda g: 0.0062 * min(g - f0, f_push - f0 - 12 + 12 * (1 - math.exp(-max(0.0, g - f_push + 12) / 12)))   # noqa: E731  bước chậm dần rồi đứng lại
+    put = lambda g: Matrix.Translation(at) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Translation((0, -stroll(g), 0))   # noqa: E731
+    S.track("knees", lambda g: put(g) @ Vector((0, -0.10, 1.05)))
+    S.track("shin", lambda g: put(g) @ Matrix.Translation((-0.20, -0.66, 2.10)) @ Matrix.Rotation(0.27 * math.sin(stroll(g) / 0.62 * math.pi), 4, "X") @ Vector((0.01, 0.0, -1.44)))
     if S.ghost:
         return
     places.savanna(S, time="golden", water=True, herd=False)
-    make_giraffe(S, (-0.35, 2.0, 0.0), yaw=1.42, neck_fn=lambda _g: -0.25, walk_fn=lambda g: (g - f0) * 0.008, show_shin=True)
-    # Tất tụt hài hước quanh cổ chân Ben
-    sock_m = col("droop_sock", (0.76, 0.72, 0.64), rough=0.85)
-    sk = Kit().lathe([(0.056, 0.04), (0.068, 0.06), (0.060, 0.09), (0.052, 0.11)], sock_m, n=16).ob("droopy_sock")
-    cling(S, sk, "ben", "shinR")
-    key_light((1.45, -1.65, 1.05), (1.45, 1.15, 0.22), 55, (1.0, 0.85, 0.68), 1.3)
+    AN.giraffe(S, at, yaw, walk=stroll, see=lambda g: ramp(g, f_push - 6, f_push + 12), up=lambda g: 0.020 * (g - f0) + 0.30 * ramp(g, f_up - 26, f_up + 10))
+    key_light((1.7, -1.9, 1.1), (1.10, 0.10, 0.3), 70, (1.0, 0.86, 0.70), 1.2)
+    key_light((-1.6, -1.4, 1.5), (-0.9, 1.7, 0.7), 80, (1.0, 0.86, 0.70), 1.2)
 
 
 # ================================================================ C17: Trạm vũ trụ & tĩnh mạch tay mất 15% dịch
 def space_station(S):
-    f0, f_shed, f_fif = S.f("C17", 0), S.f("C17", "shed"), S.f("C17", "fifteen")
+    f0, f_shed = S.f("C17", 0), S.f("C17", "shed")
     # Phi hành gia lơ lửng ngay giữa khoang trắng (mặt sáng hướng về máy & cửa sổ Trái Đất)
     def astro_root(g):
         t = (g - f0) / FPS
-        return xform((lerp(-0.18, 0.14, ramp(g, f0, f_shed + 20)), 0.18 + 0.04 * math.sin(t), -0.92 + 0.05 * math.cos(t * 1.1)), (0.14, -0.10 + 0.06 * math.sin(t * 0.9), -0.35))
+        turn = Euler((0.42 + 0.05 * math.sin(t * 0.7), -0.52 + 0.12 * t / 3, -0.42), "XYZ").to_matrix().to_4x4()
+        chest = Vector((lerp(-0.12, 0.16, ramp(g, f0, f_shed + 20)), 0.20 + 0.04 * math.sin(t), 0.33 + 0.05 * math.cos(t * 1.1)))
+        return Matrix.Translation(chest) @ turn @ Matrix.Translation((0, 0, -1.28))
 
     fl = moves.stand("relaxed", seed=5, pose="ELEVATOR_FLOAT")
     m = patch_move(fl, root=astro_root)
     S.person("astro", look=ASTRO_SPACE, seed=5, keys=[(f0, face("calm", 0.78), 1)], **m)
     # Phi hành gia thứ hai đạp xe tập phía sau xa
-    S.person("crew", look=ASTRO_CREW, seed=9, extra=True, keys=[(f0, face("focus", 0.6), 1)], **moves.stand("relaxed", seed=9, at=(-0.45, 2.85, -0.95), yaw=22.0))
+    S.person("crew", look=ASTRO_CREW, seed=9, extra=True, keys=[(f0, face("focus", 0.6), 1)], **patch_move(moves.stand("relaxed", seed=9, pose="ELEVATOR_FLOAT"), root=lambda g: Matrix.Translation((-0.42, 2.85, 0.40)) @ Euler((-0.30, 0.95, 0.4 + 0.004 * (g - f0)), "XYZ").to_matrix().to_4x4() @ Matrix.Translation((0, 0, -1.1))))
     S.track("astro", lambda g: S.joint("astro", "chest", g))
     if S.ghost:
         return
     places.station(S)
-    # Khuôn cảnh bên trong tĩnh mạch tay đặt ở x=2.82 (ngoài khoang, cắt sang ở từ "shed")
-    vein_m = R.flesh("sp_vein", (0.12, 0.05, 0.16), (0.34, 0.14, 0.36), scale=20, bump=0.22, rough=0.28, wet=0.85)
-    v_ob = Kit().lathe([(0.30, -1.0), (0.30, 1.5)], vein_m, n=32).ob("arm_vein_tube", at=(2.82, 0.45, 0.0))
-    v_ob.rotation_euler = (math.pi / 2, 0, 0)
-    S.move(v_ob, lambda g: xform((2.82, 0.45, 0.0), (math.pi / 2, 0, 0), (lerp(1.0, 0.74, ramp(g, f_shed, f_fif + 20)), lerp(1.0, 0.74, ramp(g, f_shed, f_fif + 20)), 1.0)), scale=True)
-    # Dịch plasma vàng nhạt rút dần đi khi tới từ "fifteen"
-    pl_m = lit("plasma_drop", PLASMA, 1.6)
-    rnd = R.rng(41)
-    for i in range(28):
-        a, rad = rnd.uniform(0, TAU), rnd.uniform(0.05, 0.22)
-        y_off = rnd.uniform(-0.8, 1.3)
-        ob = Kit().ball((0, 0, 0), rnd.uniform(0.018, 0.032), pl_m, 8).ob(f"pl_{i}")
-        S.move(ob, lambda g, a=a, rad=rad, y_off=y_off: Vector((2.82 + rad * math.cos(a) + (0.9 * ramp(g, f_shed + 6, f_fif + 26) * math.cos(a)), 0.45 + ((y_off + g * 0.025) % 2.0) - 0.8, rad * math.sin(a) + (0.9 * ramp(g, f_shed + 6, f_fif + 26) * math.sin(a)))))
-    glowing(S, pl_m, lambda g: lerp(2.2, 0.22, ramp(g, f_shed + 6, f_fif + 28)))
-    # Hồng cầu vẫn chảy trong lòng ống hẹp hơn
-    rm = col("sp_rbc", (0.86, 0.05, 0.03), rough=0.22, coat=0.75, glow=0.55)
-    cme = Kit().ball((0, 0, 0), 0.032, rm, 12, (1.0, 0.36, 1.0)).mesh("sp_rbc_mesh")
-    for i in range(22):
-        a, rad, yo = rnd.uniform(0, TAU), rnd.uniform(0.02, 0.14), rnd.uniform(-0.8, 1.2)
-        ob = Q.put(f"sr_{i}", cme)
-        S.move(ob, lambda g, a=a, rad=rad, yo=yo: Vector((2.82 + rad * math.cos(a), 0.45 + ((yo + g * 0.03) % 2.0) - 0.8, rad * math.sin(a))))
-    R.area((2.82, -0.5, 0.25), (2.82, 0.7, 0.0), 16, (1.0, 0.86, 0.68), 0.55).visible_camera = False
 
 
 # ================================================================ C18: Bãi hạ cánh bình minh, phi hành gia ngất được đỡ
@@ -229,14 +175,24 @@ def landing(S):
         keys=[(f0, face("joy", 0.55), 1), (f_up, face("surprise", 0.62), 8), (f_faint, face("tired", 0.9, shut=0.92), 6)],
         **m,
     )
-    # Hai nhân viên cứu hộ đỡ sát hai bên + bác sĩ quỳ bên cạnh
-    for nm, lk, sx in (("h1", HELPER1, -0.56), ("h2", HELPER2, 0.56)):
-        hm = moves.stand("waiting", seed=12, at=(sx, 0.05, 0.0), yaw=-sx * 38.0).plus(moves.idle("waiting", 12, look=False, k=0.4))
-        S.person(nm, look=lk, seed=12, extra=True, keys=[(f0, face("focus", 0.65), 1)], **hm)
+    # Hai nhân viên cứu hộ mỗi người một bên: một tay dưới nách, một tay sau lưng, hạ theo khi phi hành gia sụp xuống
+    for nm, lk, sx in (("h1", HELPER1, -1), ("h2", HELPER2, 1)):
+        at, yaw = Vector((sx * 0.60, 0.06, 0.0)), -sx * 62.0
+        back = (Matrix.Translation(at) @ Matrix.Rotation(math.radians(yaw), 4, "Z")).inverted()
+
+        def hold(f, sx=sx, back=back):
+            low = ramp(f, f0 - 10, f_up + 6)
+            z = lerp(0.88, 1.20, low) - 0.27 * ramp(f, f_faint - 8, f_faint + 18)
+            front, rear = back @ Vector((sx * 0.235, -0.13, z)), back @ Vector((sx * 0.20, 0.17, z - 0.02))
+            a, b = (front, rear) if sx < 0 else (rear, front)
+            lean = 10 + 16 * ramp(f, f_faint - 8, f_faint + 18)
+            return {"haR": tuple(a), "haL": tuple(b), "sp": (lean, 0, 0), "headr": (8, 0, 0)}
+        hm = patch_move(moves.stand("waiting", seed=12, at=tuple(at), yaw=yaw), hold, ("haR", "haL", "sp", "headr"))
+        S.person(nm, look=lk, seed=12, extra=True, keys=[(f0, face("focus", 0.65), 1), (f_faint, face("fear", 0.5), 8)], **hm)
     S.person("medic", look=MEDIC, seed=15, extra=True, base=moves.KNEEL, at=(-0.92, -0.45, 0.0), yaw=-52.0)
     if S.ghost:
         return
-    places.savanna(S, time="sunrise", water=False, herd=False)
+    places.savanna(S, time="sunrise", water=False, herd=False, wood=False)
     # Khoang tàu đổ bộ cháy xém nằm nghiêng + dù sọc phía sau
     scorch = grain("capsule_scorch", (0.08, 0.075, 0.072), (0.34, 0.30, 0.26), scale=2.2, bump=0.5, rough=0.68, metal=0.4)
     cap = Kit().lathe([(0.0, 0.0), (1.15, 0.0), (1.28, 0.65), (0.95, 1.45), (0.42, 1.95), (0.0, 2.02)], scorch, n=28).ob("capsule", at=(2.6, 5.2, 0.95))
@@ -249,12 +205,6 @@ def landing(S):
     Kit().ball((0, 0, 0.8), 1.0, blk, 12, (2.2, 0.9, 0.8)).ob("heli_body", heli)
     blades = Kit().box((7.5, 0.16, 0.04), (0, 0, 1.85), blk).ob("heli_blades", heli)
     S.move(blades, lambda g: Matrix.Translation((0, 0, 1.85)) @ Matrix.Rotation(g * 0.28, 4, "Z"))
-    # Máu tụ nhanh xuống chân khi đứng dậy
-    bv_m = lit("land_bv", RED, 2.8)
-    for q, sx in (("R", -1), ("L", 1)):
-        ob = Kit().tube([(sx * 0.095, -0.055, 0.48), (sx * 0.095, -0.045, 0.12)], 0.015, bv_m, n=10).ob(f"land_calf_{q}")
-        cling(S, ob, "astro", f"shin{q}")
-    glowing(S, bv_m, lambda g: 0.6 + 3.6 * ramp(g, f_up - 4, f_faint))
     key_light((-1.2, -2.5, 1.85), (0.0, 0.0, 1.15), 68, (1.0, 0.84, 0.66), 1.6)
 
 
@@ -267,10 +217,10 @@ def study_knees(S):
     def drive(f):
         k_on = ramp(f, f0 + 4, f0 + 18)
         ph = (f - f0) / FPS * 5.8
-        sv = 0.5 + 0.5 * math.sin(ph)
+        up_r, up_l = max(0.0, math.sin(ph)) * k_on, max(0.0, -math.sin(ph)) * k_on     # một chân nhấc, chân kia chống đất
         d = dict(sit_p)
-        d["ftR"] = (-0.115, -0.34, 0.025 + 0.21 * sv * k_on)
-        d["ftL"] = (0.120, -0.34, 0.025 + 0.21 * (1.0 - sv) * k_on)
+        d["ftR"] = (-0.115, -0.34 + 0.05 * up_r, 0.025 + 0.22 * up_r)
+        d["ftL"] = (0.120, -0.34 + 0.05 * up_l, 0.025 + 0.22 * up_l)
         d["pel"] = (0.0, 0.0, seat + 0.088)
         return d
 
@@ -294,12 +244,8 @@ def study_knees(S):
     Q.office_chair((0.08, 0.12, 0.16), "vol_chair").root.location = (0.0, 0.0, 0.0)
     Q.office_chair((0.08, 0.12, 0.16), "v2_chair").root.location = (-2.1, 2.2, 0.0)
     Q.office_chair((0.08, 0.12, 0.16), "v3_chair").root.location = (-1.35, 2.35, 0.0)
-    # Cơ đùi phát sáng bơm máu lên ngực mỗi lần nâng gối
-    tm = lit("study_thigh_glow", RED, 0.2)
-    for q, sx in (("R", -1), ("L", 1)):
-        ob = Kit().tube([(sx * 0.092, -0.055, 0.84), (sx * 0.096, -0.048, 0.48)], 0.017, tm, n=10).ob(f"vol_thigh_{q}")
-        cling(S, ob, "vol", f"thigh{q}")
-    glowing(S, tm, lambda g: 0.2 + 3.4 * ramp(g, f_ra - 4, f_ra + 6) * (0.55 + 0.45 * math.sin(g / FPS * 5.8)))
+    # Mỗi lần gối nhấc lên, một đợt máu sáng chạy từ đùi lên bụng trong mạch thật
+    drain(S, "vol", level=lambda g: 0.50 + 0.75 * (((g - f0) / FPS * 5.8 / math.pi) % 1.0), amp=lambda g: 2.6 * ramp(g, f_ra - 10, f_ra + 6), band=0.12)
     key_light((-1.4, -2.2, 1.85), (0.0, 0.0, 0.92), 68, (1.0, 0.90, 0.78), 1.5)
 
 
@@ -318,17 +264,30 @@ def study_graph(S):
         return
     places.sport_lab(S, time="day", treadmill=None, bed=False, plates=True, people=False)
     Q.office_chair((0.08, 0.12, 0.16), "vol_chair").root.location = (0.0, 0.0, 0.0)
-    # Màn đồ thị sạch KHÔNG CHỮ: đường mờ cũ tụt sâu, đường sáng mới chỉ hơi võng!
-    bg_m = col("g_panel", (0.03, 0.045, 0.06), rough=0.18, coat=0.8)
-    old_m = lit("g_old_line", (0.58, 0.24, 0.20), 1.4)
-    new_m = lit("g_new_line", COOL_BLUE, 3.6)
-    gk = Kit().box((1.12, 0.03, 0.68), (-0.62, 1.38, 1.62), bg_m, 0.012)
-    xs = np.linspace(-0.46, 0.46, 28)
-    old_pts = [(-0.62 + x, 1.355, 1.72 - 0.34 * math.exp(-((x + 0.02) / 0.16) ** 2)) for x in xs]
-    new_pts = [(-0.62 + x, 1.352, 1.74 - 0.09 * math.exp(-((x + 0.02) / 0.16) ** 2)) for x in xs]
-    gk.tube(old_pts, 0.012, old_m, n=8)
-    gk.tube(new_pts, 0.018, new_m, n=10)
+    # Màn hình đo huyết áp: đường đỏ mờ (đứng dậy thường) tụt sâu, đường xanh (nâng gối trước) chỉ hơi võng, vẽ dần theo lời
+    bg_m, edge_m = col("g_panel", (0.010, 0.014, 0.020), rough=0.65), col("g_frame", (0.05, 0.055, 0.062), rough=0.4, metal=0.5)
+    grid_m = lit("g_grid", (0.20, 0.30, 0.36), 0.22)
+    old_m, new_m = lit("g_old_line", (1.0, 0.22, 0.12), 1.5), lit("g_new_line", COOL_BLUE, 3.6)
+    c, w, h = Vector((-0.62, 1.38, 1.62)), 1.16, 0.72
+    gk = Kit().box((w + 0.05, 0.035, h + 0.05), tuple(c + Vector((0, 0.012, 0))), edge_m, 0.014).box((w, 0.03, h), tuple(c), bg_m, 0.004)
+    for i in range(11):
+        gk.box((0.0018, 0.002, h - 0.10), (c.x - 0.50 + i * 0.10, c.y - 0.016, c.z), grid_m)
+    for i in range(7):
+        gk.box((w - 0.14, 0.002, 0.0018), (c.x, c.y - 0.016, c.z - 0.30 + i * 0.10), grid_m)
     gk.ob("bp_graph")
+    xs = np.linspace(-0.50, 0.50, 220)
+    dip = lambda x, k: k * np.where(x < -0.12, np.exp(-((x + 0.12) / 0.075) ** 2), np.exp(-((x + 0.12) / 0.24) ** 2)) + 0.006 * np.sin(x * 190)   # noqa: E731  rơi nhanh, hồi chậm, gợn theo nhịp tim
+    for nm, mt, k, r, a, b in (("old", old_m, 0.42, 0.0062, f0 - 14, f0 + 14), ("new", new_m, 0.13, 0.0085, f0 + 8, f_less + 12)):
+        pts = [Vector((c.x + x, c.y - 0.022, c.z + 0.19 - d)) for x, d in zip(xs, dip(xs, k), strict=True)]
+        cu = bpy.data.curves.new(f"g_{nm}", "CURVE")
+        cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = "3D", r, 3, True
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(pts) - 1)
+        for q, v in zip(sp.points, pts, strict=True):
+            q.co = (*v, 1)
+        cu.materials.append(mt)
+        bpy.context.collection.objects.link(bpy.data.objects.new(f"g_{nm}", cu))
+        S.value(cu, "bevel_factor_end", lambda g, a=a, b=b: max(0.001, ramp(g, a, b)))
     glowing(S, new_m, lambda g: 1.5 + 3.8 * ramp(g, f0 + 4, f_less + 8))
     key_light((-0.85, -1.85, 1.92), (0.0, 0.0, 1.48), 72, (1.0, 0.90, 0.78), 1.4)
     rim_light((1.35, 1.45, 2.05), (0.0, 0.0, 1.48), 38, (0.62, 0.80, 1.0), 1.2)

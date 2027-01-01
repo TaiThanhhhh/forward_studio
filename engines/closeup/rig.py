@@ -445,6 +445,31 @@ def subdivide(ob, levels=2, simple=False):
     return m
 
 
+def settle(obs):
+    """Làm mịn sẵn một lần lưới của người và quần áo, thay vì để Blender làm mịn lại ở mọi khung.
+
+    Nhoè chuyển động bắt Blender tính lại cả cảnh vài lần mỗi khung, lớp SUBSURF chiếm hơn nửa thời gian đó. Đo 30/12/2026:
+    cảnh hai người 3,2 → 1,7 giây/khung. Lưới có shape key (môi, mắt) và lưới có lớp khác xen giữa thì giữ nguyên."""
+    done = 0
+    for ob in obs:
+        if ob.type != "MESH" or ob.data.shape_keys:
+            continue
+        kinds = [m.type for m in ob.modifiers]
+        if "SUBSURF" not in kinds or "ARMATURE" not in kinds:
+            continue
+        at = kinds.index("SUBSURF")
+        if "ARMATURE" not in kinds[:at] or not set(kinds[:at]) <= {"ARMATURE", "CORRECTIVE_SMOOTH"}:
+            continue
+        if ob.data.users > 1:
+            ob.data = ob.data.copy()
+        name = ob.modifiers[at].name
+        with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+            bpy.ops.object.modifier_move_to_index(modifier=name, index=0)
+            bpy.ops.object.modifier_apply(modifier=name)
+        done += 1
+    return done
+
+
 def displace(ob, scale, strength, *, kind="CLOUDS", depth=4, mid=0.5, coords="LOCAL"):
     t = bpy.data.textures.new(f"{ob.name}_{kind}", kind)
     t.noise_scale = scale

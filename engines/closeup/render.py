@@ -9,11 +9,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy  # noqa: E402
 import clips_body  # noqa: E402
+import clips_pov  # noqa: E402
 import clips_sport  # noqa: E402
 import clips_things  # noqa: E402
 import rig  # noqa: E402
 
-CLIPS = {**clips_body.CLIPS, **clips_things.CLIPS, **clips_sport.CLIPS}
+CLIPS = {**clips_body.CLIPS, **clips_things.CLIPS, **clips_sport.CLIPS, **clips_pov.CLIPS}
 
 
 def main():

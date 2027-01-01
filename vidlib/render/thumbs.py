@@ -373,7 +373,10 @@ def _box_geom(proj, sid, frame, size):
     x0, y0 = max(0, min(p[0] for p in seen)) * kx, max(0, min(p[1] for p in seen)) * ky
     x1, y1 = min(1080, max(p[2] for p in seen)) * kx, min(1920, max(p[3] for p in seen)) * ky
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    return {"box": [x0, y0, x1, y1], "head": [cx, y0], "zmax": 1.12, "target": [cx, cy, (x1 - x0) / 2, (y1 - y0) / 2]}
+    # phim Blender đo từ trán tới cằm: chừa thêm chỗ cho tóc, mũ
+    top = y0 - 0.55 * (y1 - y0) if row.get("solid") else y0
+    return {"box": [x0, y0, x1, y1], "head": [cx, max(0.0, top)], "zmax": 1.12,
+            "target": [cx, cy, (x1 - x0) / 2, (y1 - y0) / 2]}
 
 
 def _code_frame(proj, shot, v, pos, spread=True):
@@ -567,9 +570,21 @@ def _vertical_place(bg, v, size, geom, text_bottom):
     crop = big.crop((int(ox), int(oy), int(ox) + w, int(oy) + h - pad))
     out = Image.new("RGB", size, color("bg"))
     if pad > 0:                                              # vòng 26: kéo dài mép trên nền (mờ + tối) thay vì dải đen cứng
-        edge = crop.crop((0, 0, w, min(crop.height, 6))).resize((w, pad + 24), Image.BILINEAR)
-        fade = Image.linear_gradient("L").rotate(180).point(lambda a: int(a * 0.55)).resize(edge.size)  # tối dần lên trên
-        edge = Image.composite(Image.new("RGB", edge.size, color("bg")), edge.filter(ImageFilter.GaussianBlur(14)), fade)
+        # chỉ soi gương phần trên đầu người, không nhân đôi cái đầu; soi gương thay vì kéo dài một hàng điểm: hết vệt sọc dọc
+        clear = max(8, int((min(top, y0) * z - oy) * 0.8)) if geom else 8
+        strip = crop.crop((0, 0, w, min(crop.height, clear, pad + 24))).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        edge = strip.resize((w, pad), Image.BICUBIC)
+        under = Image.new("RGB", (w, pad + 24))
+        under.paste(edge, (0, 0))
+        under.paste(crop.crop((0, 0, w, 24)), (0, pad))
+        edge = under
+        fade = Image.new("L", (1, edge.height))                                  # tối dần lên trên, đúng chỗ nối thì bằng 0
+        fade.putdata([int(140 * max(0.0, 1 - y / pad) ** 1.6) for y in range(edge.height)])
+        fade = fade.resize(edge.size)
+        far = Image.new("L", (1, edge.height))               # sát chỗ nối giữ nét để vệt đèn, cột nhà không bị đứt
+        far.putdata([int(255 * min(1.0, max(0.0, (pad - y) / 160))) for y in range(edge.height)])
+        edge = Image.composite(edge.filter(ImageFilter.GaussianBlur(22)), edge, far.resize(edge.size))
+        edge = Image.composite(Image.new("RGB", edge.size, color("bg")), edge, fade)
         out.paste(edge, (0, 0))
     out.paste(crop, (0, pad))
 
@@ -580,18 +595,19 @@ def _vertical_place(bg, v, size, geom, text_bottom):
 
 
 def _shade(img, size, text_top, text_bottom):
-    """Dải tối sau chữ (mép mềm), 8% đỉnh tối dần (nút camera/tìm kiếm), 16% đáy tối dần (UI che, khung còn phụ đề)."""
+    """Vùng tối sau chữ tan dần ra hai phía (không thấy mép dải),
+    8% đỉnh tối dần (nút camera/tìm kiếm), 16% đáy tối dần (UI che, khung còn phụ đề)."""
     w, h = size
     shade = Image.new("L", size, 0)
     sd = ImageDraw.Draw(shade)
-    b0, b1, feather = text_top - 70, text_bottom + 34, 48
+    b0, b1, feather = text_top + 20, text_bottom - 40, 300
     for yy in range(h):
         a = 0
         if yy > h * 0.80:
             a = int(235 * min(1.0, (yy - h * 0.80) / (h * 0.13)))
         if b0 - feather <= yy <= b1 + feather:
             k = 1.0 if b0 <= yy <= b1 else 1 - min(abs(yy - b0), abs(yy - b1)) / feather
-            a = max(a, int(125 * k))
+            a = max(a, int(112 * k * k * (3 - 2 * k)))
         if yy < h * 0.08:
             a = max(a, int(140 * (1 - yy / (h * 0.08))))
         if a:

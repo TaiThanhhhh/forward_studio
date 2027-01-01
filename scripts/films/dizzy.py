@@ -29,16 +29,21 @@ CAMS = [
     cam(
         "drop",
         ("C02", "pint", (0.86, -1.06, 0.52), ("@pint", -0.02, 0.0, 0.05), 34, F28),
-        ("C02", "blood", (0.82, -1.24, 0.56), ("@pint", -0.10, 0.04, 0.04), 34, F28),
-        ("C02", 1, (0.78, -1.42, 0.48), ("ben.calfR", 0.05, 0.0, 0.04), 32, F4),
+        ("C02", "toward", (0.80, -1.12, 0.56), ("@pint", -0.03, 0.0, 0.04), 37, F28),
+        chip=[0.5, 0.14],
+    ),
+    cam(
+        "drop",
+        ("C02", "toward", (-0.62, -1.95, 1.02), ("ben.belly", 0.0, 0.0, 0.02), 34, F4),
+        ("C02", 1, (-0.46, -1.72, 0.52), ("ben.calfR", 0.09, 0.0, 0.10), 34, F4),
         chip=[0.5, 0.14],
     ),
     # C03 (201–361, 5.3s): inside deep calf vein with one-way valves -> walking street memory calf pump
     cam(
         "vein_valve",
-        ("C03", 0, (0.0, -0.24, -0.58), (0.0, 0.0, 0.32), 20, F56),
-        ("C03", "doors", (0.02, -0.19, -0.16), (0.0, 0.0, 0.34), 22, F56),
-        ("C03", "every", (0.0, -0.14, 0.18), (0.0, 0.0, 0.62), 24, F56),
+        ("C03", 0, (-0.62, -2.30, -0.30), (0.0, 0.0, 0.10), 40, F4),
+        ("C03", "doors", (-0.30, -1.75, 0.02), (0.0, 0.0, -0.10), 44, F4),
+        ("C03", "every", (-0.12, -1.50, 0.12), (0.0, 0.0, -0.10), 46, F4),
     ),
     cam(
         "calf_pump",
@@ -49,8 +54,8 @@ CAMS = [
     # C04 (361–441): 20 min earlier on couch, crossed socks on coffee table, dog sleeping, slack calf pump
     cam(
         "couch",
-        ("C04", 0, (1.35, -1.35, 0.62), ("@feet", -0.05, 0.0, 0.02), 38, F28),
-        ("C04", "pump", (1.12, -1.18, 0.68), ("ben.calfR", 0.0, 0.0, 0.04), 44, F28),
+        ("C04", 0, (0.95, -1.45, 0.72), ("@feet", 0.06, 0.05, 0.02), 34, F4),
+        ("C04", "pump", (0.62, -1.30, 0.80), ("ben.calfR", 0.04, 0.0, 0.02), 38, F4),
     ),
     cam(
         "couch",
@@ -59,14 +64,14 @@ CAMS = [
     ),
     # C05 (441–516): thin river of red cells climbing great vein -> cutaway heart filling partway
     cam(
-        "heart_low",
-        ("C05", 0, (0.04, -0.18, -1.20), (0.0, 0.0, -0.35), 22, F56),
-        ("C05", "gets", (0.02, -0.14, -0.48), (0.0, 0.02, 0.15), 24, F56),
+        "low_vein",
+        ("C05", 0, (0.06, -0.20, -1.10), (0.04, 0.02, 0.90), 21, F56),
+        ("C05", "gets", (0.02, -0.10, -0.55), (0.06, 0.04, 1.30), 23, F56),
     ),
     cam(
         "heart_low",
-        ("C05", "gets", (0.42, -1.12, 0.62), ("@heart", 0.0, 0.0, 0.0), 42, F4),
-        ("C05", 1, (0.30, -0.92, 0.64), ("@heart", 0.0, 0.0, 0.02), 46, F4),
+        ("C05", "gets", (0.42, -2.05, 0.78), ("@heart", 0.0, 0.0, 0.04), 50, F4),
+        ("C05", 1, (0.16, -1.72, 0.68), ("@heart", 0.0, 0.0, 0.02), 52, F4),
     ),
     # C06 (516–650): upright profile with wooden light-ruler heart->brain -> macro of eye drifting
     cam(
@@ -83,39 +88,43 @@ CAMS = [
     # C07 (650–729): push from living room TV into golden savanna -> water-level giraffe rising
     cam(
         "savanna_drink",
-        ("C07", 0, (-0.15, -4.85, 1.95), ("@giraffe_head", 0.35, 0.0, 0.65), 24, F4),
-        ("C07", "giraffe", (-0.45, -4.25, 1.85), ("@giraffe_head", 0.20, 0.0, 0.35), 26, F4),
+        ("C07", 0, (0.95, -1.55, 0.72), ("@muzzle", -0.35, 0.0, 0.42), 34, F4),
+        ("C07", "giraffe", (0.55, -2.15, 0.80), ("@muzzle", -0.35, 0.0, 0.46), 32, F4),
     ),
     cam(
         "savanna_drink",
-        ("C07", "giraffe", (-2.65, -2.85, 0.95), ("@giraffe_head", 0.15, 0.0, 0.10), 26, F4),
-        ("C07", 1, (-2.35, -3.25, 1.45), ("@giraffe_head", 0.15, 0.0, -0.25), 26, F4),
+        ("C07", "giraffe", (2.55, -6.20, 1.05), ("@mid", 0.05, 0.0, 0.25), 32, F56),
+        ("C07", 1, (1.65, -5.75, 1.35), ("@mid", 0.05, 0.0, -0.15), 30, F56),
     ),
-    # C08 (729–860): climb giraffe neck with strong heart -> wide side view tiny Ben vs 2x pressure jets
+    # C08 (729–860): chest window opens on the real heart, climb the neck artery -> Ben beside two pressure gauges
     cam(
         "savanna_press",
-        ("C08", 0, (-3.65, -0.55, 2.25), ("@gheart", 0.0, 0.0, 0.15), 34, F4),
-        ("C08", "heart", (-3.15, -0.45, 2.55), ("@gheart", 0.0, 0.0, 0.35), 36, F4),
-        ("C08", "twice", (-3.95, -0.85, 3.20), ("@gheart", 0.0, 0.0, 0.70), 32, F4),
+        ("C08", 0, (-0.15, -2.10, 1.95), ("@gheart", 0.10, 0.0, 0.25), 38, F4),
+        ("C08", "heart", (-0.05, -1.35, 2.35), ("@gheart", 0.04, 0.0, 0.14), 40, F4),
+        ("C08", "twice", (0.25, -1.75, 3.10), ("@gneck", 0.0, 0.0, 0.10), 38, F4),
         chip=[0.5, 0.14],
     ),
     cam(
         "savanna_press",
-        ("C08", "twice", (-0.10, -7.80, 1.95), ("@compare", 0.0, 0.0, 0.25), 28, F56),
-        ("C08", 1, (0.20, -6.95, 2.10), ("@compare", 0.0, 0.0, 0.45), 30, F56),
+        ("C08", "twice", (1.75, -7.60, 1.75), ("@compare", 0.10, 0.0, 0.35), 42, F56),
+        ("C08", 1, (1.45, -7.00, 1.90), ("@compare", 0.10, 0.0, 0.25), 41, F56),
         chip=[0.5, 0.14],
     ),
-    # C09 (860–993): hoof-level tracking giraffe legs -> cutaway tight shin skin -> Ben's droopy sock
+    # C09 (860–993): giraffe legs walking -> Ben's snug sock -> inside the giraffe's shin, fluid climbing
     cam(
         "savanna_skin",
-        ("C09", 0, (-2.65, -2.35, 0.88), ("@ghoof", 0.0, 0.0, 0.65), 30, F4),
-        ("C09", "skin", (-2.15, -1.95, 0.96), ("@ghoof", 0.0, 0.0, 0.65), 32, F4),
+        ("C09", 0, (0.10, -1.35, 0.55), ("@knees", 0.10, 0.0, 0.10), 30, F4),
+        ("C09", "sock", (0.05, -0.95, 0.62), ("@shin", 0.0, 0.0, 0.12), 36, F4),
     ),
     cam(
         "savanna_skin",
-        ("C09", "skin", (-1.75, -1.65, 0.92), ("@gshin", 0.0, 0.0, 0.10), 38, F4),
-        ("C09", "pushing", (-1.35, -1.55, 0.95), ("@gshin", 0.0, 0.0, 0.15), 40, F4),
-        ("C09", 1, (1.15, -1.65, 0.42), ("ben.ankleR", 0.0, 0.0, 0.06), 42, F28),
+        ("C09", "sock", (0.72, -1.05, 0.40), ("ben.calfR", 0.06, 0.0, -0.05), 40, F28),
+        ("C09", "pushing", (0.86, -0.88, 0.36), ("ben.calfR", 0.06, 0.0, -0.05), 42, F28),
+    ),
+    cam(
+        "savanna_skin",
+        ("C09", "pushing", ("@shin", 0.20, -0.92, -0.10), ("@shin", 0.0, 0.0, -0.04), 58, F28),
+        ("C09", 1, ("@shin", 0.04, -0.86, 0.14), ("@shin", 0.0, 0.0, 0.06), 60, F28),
     ),
     # C10 (993–1050): back beside sofa, push-in to Ben's neck above collar, blinking alarm light
     cam(
@@ -127,43 +136,43 @@ CAMS = [
     # C11 (1050–1200): carotid fork with nerve roots pulsing -> ride bright signal toward brain stem
     cam(
         "carotid_on",
-        ("C11", 0, (0.48, -1.08, 0.12), ("@fork", 0.0, 0.0, 0.02), 34, F4),
-        ("C11", "heartbeat", (0.32, -0.82, 0.16), ("@fork", 0.0, 0.0, 0.04), 38, F4),
-        ("C11", "stretch", (0.28, -0.74, 0.22), ("@fork", 0.0, 0.0, 0.08), 40, F4),
+        ("C11", 0, (0.55, -1.60, 0.02), ("@fork", 0.02, 0.0, 0.06), 36, F4),
+        ("C11", "heartbeat", (0.10, -1.22, 0.16), ("@fork", 0.0, 0.0, 0.05), 42, F4),
+        ("C11", "stretch", (-0.06, -1.02, 0.24), ("@fork", 0.0, 0.0, 0.06), 46, F4),
     ),
     cam(
         "carotid_on",
-        ("C11", "stretch", ("@sig", 0.36, -0.78, -0.08), ("@sig", 0.0, 0.0, 0.24), 30, F4),
-        ("C11", 1, ("@sig", 0.32, -0.72, -0.02), ("@stem", 0.0, 0.0, 0.0), 32, F4),
+        ("C11", "stretch", ("@sig", 0.46, -1.10, -0.10), ("@sig", 0.03, 0.05, 0.16), 34, F4),
+        ("C11", 1, ("@sig", 0.42, -1.18, 0.06), ("@stem", 0.0, 0.0, 0.02), 36, F4),
     ),
     # C12 (1200–1334): same fork fading slow/dim/dark -> looking up dark nerve as brain stem flares red
     cam(
         "carotid_off",
-        ("C12", 0, (0.26, -0.62, 0.18), ("@fork", 0.0, 0.0, 0.06), 46, F28),
-        ("C12", "quiet", (0.22, -0.54, 0.16), ("@fork", 0.0, 0.0, 0.05), 50, F28),
+        ("C12", 0, (0.12, -0.98, 0.22), ("@fork", 0.0, 0.0, 0.06), 50, F28),
+        ("C12", "quiet", (-0.12, -0.92, 0.26), ("@fork", 0.0, 0.0, 0.08), 52, F28),
     ),
     cam(
         "carotid_off",
-        ("C12", "quiet", (0.38, -0.95, 0.12), ("@stem", 0.0, 0.0, -0.10), 28, F4),
-        ("C12", 1, (0.32, -0.88, 0.42), ("@stem", 0.0, 0.0, 0.0), 32, F4),
+        ("C12", "quiet", (0.42, -1.30, 0.62), ("@stem", -0.03, 0.0, -0.12), 34, F4),
+        ("C12", 1, (0.30, -1.10, 0.92), ("@stem", 0.0, 0.0, 0.04), 38, F4),
     ),
     # C13 (1334–1472): heart racing quick firm beats -> inside small artery, smooth muscle ring tightening
     cam(
         "rescue",
-        ("C13", 0, (0.05, -1.32, 0.20), ("@heart", 0.0, 0.0, 0.02), 38, F4),
-        ("C13", "race", (0.0, -1.08, 0.18), ("@heart", 0.0, 0.0, 0.04), 42, F4),
+        ("C13", 0, (-0.42, -2.05, 0.26), ("@heart", 0.0, 0.0, 0.05), 48, F4),
+        ("C13", "race", (0.10, -1.70, 0.18), ("@heart", 0.0, 0.0, 0.04), 50, F4),
     ),
     cam(
-        "rescue",
-        ("C13", "vessels", (3.2, -0.02, -0.78), (3.2, 0.0, 0.45), 20, F56),
-        ("C13", 1, (3.2, 0.0, -0.45), (3.2, 0.0, 0.72), 22, F56),
+        "squeeze",
+        ("C13", "vessels", (-0.95, -1.75, 0.62), (0.0, 0.25, 0.0), 40, F4),
+        ("C13", 1, (-0.52, -1.45, 0.36), (0.0, 0.15, 0.0), 44, F4),
     ),
     # C14 (1472–1656, 6.1s): dive into working thigh muscles opening vessels -> tall see-through figure
     cam(
-        "thigh_open",
-        ("C14", 0, (-0.82, -0.95, 0.62), ("@thigh", 0.0, 0.0, 0.0), 34, F4),
-        ("C14", "open", (-0.54, -0.68, 0.64), ("@thigh", 0.0, 0.0, 0.0), 38, F4),
-        ("C14", "pressure", (-0.62, -0.78, 0.66), ("@thigh", 0.0, 0.0, 0.0), 36, F4),
+        "muscle_open",
+        ("C14", 0, (0.62, -1.55, 0.42), (0.0, 0.15, 0.0), 44, F4),
+        ("C14", "open", (0.85, -1.70, 0.55), (0.0, 0.20, 0.0), 40, F4),
+        ("C14", "pressure", (0.40, -1.95, 0.35), (0.0, 0.20, 0.0), 40, F4),
     ),
     cam(
         "thigh_open",
@@ -203,10 +212,10 @@ CAMS = [
         chip=[0.5, 0.14],
     ),
     cam(
-        "space_station",
-        ("C17", "shed", (2.82, -0.25, 0.0), (2.82, 0.55, 0.0), 22, F56),
-        ("C17", "fifteen", (2.82, 0.05, 0.0), (2.82, 0.90, 0.0), 24, F56),
-        ("C17", 1, (2.82, 0.35, 0.0), (2.82, 1.20, 0.0), 26, F56),
+        "arm_vein",
+        ("C17", "shed", (0.12, -0.18, -0.70), (0.02, 0.02, 1.10), 21, F56),
+        ("C17", "fifteen", (0.04, -0.12, -0.40), (0.03, 0.03, 1.40), 22, F56),
+        ("C17", 1, (-0.04, -0.06, 0.05), (0.06, 0.06, 1.90), 23, F56),
         chip=[0.5, 0.14],
     ),
     # C18 (2062–2173): sunrise capsule landing, boots press grass -> medium shot caught by helpers
@@ -234,10 +243,13 @@ CAMS = [
     # C20 (2311–2409): single smooth glide from glowing dual pressure graph to relieved close-up smile
     cam(
         "study_graph",
-        ("C20", 0, (-0.42, -2.18, 1.58), ("@graph", 0.05, 0.0, 0.0), 34, F4),
-        ("C20", "less", (-0.30, -1.88, 1.54), ("@graph", 0.04, 0.0, -0.02), 36, F4),
-        ("C20", "better", (-0.18, -1.32, 1.48), ("vol.eyes", 0.0, 0.0, -0.04), 42, F28),
-        ("C20", 1, (-0.14, -1.18, 1.48), ("vol.eyes", 0.0, 0.0, -0.03), 44, F28),
+        ("C20", 0, (-0.66, -0.95, 1.62), ("@graph", 0.02, 0.0, 0.0), 30, F4),
+        ("C20", "and", (-0.60, -0.62, 1.60), ("@graph", 0.02, 0.0, -0.02), 30, F4),
+    ),
+    cam(
+        "study_graph",
+        ("C20", "and", (-0.62, -1.75, 1.42), ("vol.eyes", 0.03, 0.0, -0.10), 40, F28),
+        ("C20", 1, (-0.38, -1.42, 1.48), ("vol.eyes", 0.0, 0.0, -0.03), 44, F28),
     ),
     # C21 (2409–2534): movie night again, knees marching on sofa -> Ben stands smoothly level
     cam(
@@ -301,6 +313,7 @@ SOUNDS = {
     "calf_pump": "park",
     "couch": "home",
     "heart_low": "body",
+    "low_vein": "body",
     "brain_foot": "body",
     "savanna_drink": "park",
     "savanna_press": "park",
@@ -309,10 +322,13 @@ SOUNDS = {
     "carotid_on": "body",
     "carotid_off": "body",
     "rescue": "body",
+    "squeeze": "body",
     "thigh_open": "body",
+    "muscle_open": "body",
     "hall": "home",
     "catchup": "home",
     "space_station": "lift_car",
+    "arm_vein": "body",
     "landing": "park",
     "study_knees": "sportlab",
     "study_graph": "sportlab",

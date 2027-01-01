@@ -1,285 +1,257 @@
-"""Anatomical cutaway stages for `skater`: inner ear semicircular canals (C03) & contracting muscle fibers (C10)."""
+"""Phim `skater` — trong cơ thể: tai trong đúng giải phẫu (ba ống bán khuyên vuông góc nhau, mỗi ống một bóng phình, ốc tai hai vòng rưỡi, tiền đình, dây thần kinh) và bên trong một bóng ampulla (cupula dạng gel trên mào tế bào lông) cho C03; các sợi cơ vân co lại cho C10."""
 import math
 
-import bpy
+import body_kit as BK
+import neuro_kit as NK
 import numpy as np
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
-from props_kit import Kit, col, empty, grain, mat, put
-from skater_kit import FPS, ease, ease5, glow_mat, lerp, soft_emission
+
+FPS = 30
 
 
-def _inner_world(S, bg=(0.012, 0.018, 0.028), exp=0.25):
-    S.world = bg
-    S.sky(bg, 1.0)
-    S.exposure = exp
-    S.far = 40.0
-    S.near = 0.005
-    S.inside = True
+def st(u):
+    u = min(1.0, max(0.0, u))
+    return u * u * (3 - 2 * u)
 
 
-def _ear_light(at, look, power, color, size=0.8):
-    li = bpy.data.lights.new("ear_li", "AREA")
-    li.energy, li.color, li.size = power, color, size
-    ob = put("ear_li", li, None, at)
-    R.aim(ob, look)
-    return ob
+def _lights(at=(0, 0, 0), k=1.0):
+    x, y, z = at
+    BK.lamp((x - 0.95, y - 1.45, z + 0.95), at, 46 * k, (1.0, 0.86, 0.72), 0.9)
+    BK.lamp((x + 1.15, y + 0.35, z + 0.75), at, 46 * k, (0.50, 0.70, 1.0), 0.9)
+    BK.lamp((x + 0.75, y - 1.35, z - 0.70), at, 11 * k, (1.0, 0.52, 0.38), 1.0)
 
 
-def _canal_mat(name, tint=(0.66, 0.86, 0.96), alpha=0.28):
-    def make(n):
-        m = bpy.data.materials.new(n)
-        m.use_nodes = True
+def _path(a, b, normal, bow, n=40):
+    """Cung tròn gần 2/3 vòng nối hai chân a, b, phồng về hướng bow, nằm trong mặt phẳng có pháp tuyến normal."""
+    a, b = Vector(a), Vector(b)
+    mid, half = (a + b) / 2, (b - a).length / 2
+    ex = (b - a).normalized()
+    ey = Vector(normal).normalized().cross(ex).normalized()
+    ey = ey if ey.dot(Vector(bow)) > 0 else -ey
+    out, r = [], half / math.sin(math.radians(62))
+    c = mid + ey * r * math.cos(math.radians(62))
+    for i in range(n):
+        t = math.radians(-152 - 236 * i / (n - 1))
+        out.append(c + ex * math.cos(t) * r + ey * math.sin(t) * r)
+    return out
+
+
+# ba ống bán khuyên: chân có bóng phình (ampulla) → chân trơn; ống trước và ống sau dùng chung một chân (crus commune)
+CRUS = Vector((-0.10, 0.10, 0.30))
+AMP = {"sup": Vector((0.20, -0.06, 0.16)), "lat": Vector((0.15, -0.20, 0.06)), "pos": Vector((-0.16, 0.10, -0.16))}
+CANALS = {
+    "sup": _path(AMP["sup"], CRUS, (0.35, 0.94, 0.0), (0.1, 0.0, 1.0)),
+    "lat": _path(AMP["lat"], (-0.12, 0.12, 0.05), (0.10, -0.30, 1.0), (-0.75, -0.65, -0.1)),
+    "pos": _path(AMP["pos"], CRUS, (0.62, -0.78, 0.0), (-0.75, -0.6, 0.05)),
+}
+
+
+def _membrane(name, dark, light, alpha):
+    m = R.flesh(Q.tagged(name), dark, light, scale=9, bump=0.18, dist=0.006, rough=0.22, wet=0.95, sss=0.8, sss_scale=0.05, radius=(1.0, 0.62, 0.42))
+    p = m.node_tree.nodes["Principled BSDF"]
+    if alpha < 1:
         nt = m.node_tree
-        nt.nodes.clear()
-        out = nt.nodes.new("ShaderNodeOutputMaterial")
-        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
-        gl = nt.nodes.new("ShaderNodeBsdfPrincipled")
-        gl.inputs["Base Color"].default_value = (*tint, 1.0)
-        gl.inputs["Roughness"].default_value = 0.08
-        gl.inputs["Coat Weight"].default_value = 0.9
-        em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Color"].default_value = (*tint, 1.0)
-        em.inputs["Strength"].default_value = 0.55
         lw = nt.nodes.new("ShaderNodeLayerWeight")
-        lw.inputs["Blend"].default_value = 0.30
-        mix1 = nt.nodes.new("ShaderNodeMixShader")
-        mix1.inputs["Fac"].default_value = alpha
-        mix2 = nt.nodes.new("ShaderNodeMixShader")
-        nt.links.new(gl.outputs[0], mix1.inputs[1])
-        nt.links.new(em.outputs[0], mix1.inputs[2])
-        nt.links.new(lw.outputs["Fresnel"], mix2.inputs["Fac"])
-        nt.links.new(tr.outputs[0], mix2.inputs[1])
-        nt.links.new(mix1.outputs[0], mix2.inputs[2])
-        nt.links.new(mix2.outputs[0], out.inputs[0])
-        m.cycles.emission_sampling = "NONE"
-        return m
-    return mat(name, make)
+        lw.inputs["Blend"].default_value = 0.42
+        nt.links.new(BK.math_(nt, "ADD", alpha, BK.math_(nt, "MULTIPLY", lw.outputs["Facing"], 1 - alpha), clamp=True), p.inputs["Alpha"])
+    return m
+
+
+def _spiral(turns=2.6, n=150):
+    """Ốc tai: đường xoắn hai vòng rưỡi, thắt nhỏ và nhô cao dần về đỉnh; trục ốc hơi hướng ra trước."""
+    out, rad = [], []
+    turn = Matrix.Rotation(math.radians(-68), 3, "X") @ Matrix.Rotation(math.radians(20), 3, "Y")
+    for i in range(n):
+        u = i / (n - 1)
+        a = math.tau * turns * u + 2.2
+        r = 0.255 * (1 - u) ** 0.85 + 0.022
+        out.append(Vector((0.30, -0.10, -0.30)) + turn @ Vector((r * math.cos(a), r * math.sin(a), 0.24 * u)))
+        rad.append(0.088 * (1 - 0.62 * u))
+    return out, rad
 
 
 def c03ear(S):
-    """Inside the inner ear: three orthogonal translucent semicircular canals, swirling endolymph fluid,
-    translucent jelly cupula gate bending fine hair cell cilia, and faint fading neural signal on 'adapt'."""
+    """Toàn bộ tai trong nằm trong xương thái dương: ba ống bán khuyên, tiền đình, ốc tai, dây thần kinh; dịch bên trong đang xoáy."""
+    S.track("ear_mid", lambda _g: Vector((0.02, 0.0, 0.03)))
+    S.track("ampulla", lambda _g: AMP["lat"])
+    f0 = S.f("C03", "inner")
     if S.ghost:
-        S.track("ampulla", lambda _g: Vector((0.20, 0.0, 0.0)))
-        S.track("ear_mid", lambda _g: Vector((0.08, 0.0, -0.02)))
         return
-    Q.tag(S.name)
-    _inner_world(S, bg=(0.015, 0.012, 0.020), exp=0.18)
+    BK.dark(S, (0.014, 0.010, 0.012), exposure=0.05)
+    body = _membrane("labyrinth", (0.74, 0.47, 0.38), (0.98, 0.83, 0.70), 0.42)
+    k = Q.Kit()
+    for nm, pts in CANALS.items():
+        k.tube(pts, 0.040, body, n=20, res=3)
+        k.ball(pts[0].lerp(pts[2], 0.6), 0.078, body, 26, (1.0, 1.0, 1.0))
+        del nm
+    k.ball((0.0, 0.0, 0.05), 0.150, body, 30, (1.30, 0.95, 1.0)).ball((0.10, -0.04, -0.10), 0.115, body, 28)   # utricle và saccule
+    k.tube([CRUS, (-0.08, 0.06, 0.16), (-0.02, 0.0, 0.06)], 0.050, body, n=20)
+    k.tube([(-0.12, 0.12, 0.05), (-0.06, 0.05, 0.05)], 0.044, body, n=18)
+    pts, rad = _spiral()
+    k.tube([(0.10, -0.04, -0.12), (0.12, -0.05, -0.20), pts[0]], 0.080, body, n=20)
+    k.tube(pts, 0.088, body, n=22, radii=[q / 0.088 for q in rad])
+    lab = BK.blend("labyrinth", k, body, voxel=0.0085, soft=7)
+    lab.visible_shadow = False
+    # dịch trong ống: những hạt keo nhỏ trôi thành dòng, chậm dần
+    mote = R.solid(Q.tagged("lymph"), (0.55, 0.80, 0.98), rough=0.12, coat=1.0, glow=0.55)
+    seed = R.rng(3)
+    ball = Q.shared("lymph_dot", lambda n: Q.Kit().ball((0, 0, 0), 1.0, mote, 12).mesh(n))
+    for nm, path in CANALS.items():
+        for i in range(30):
+            ph, off = i / 30 + seed.uniform(-0.01, 0.01), Vector([seed.uniform(-0.017, 0.017) for _ in range(3)])
+            ob = Q.put(f"lymph_{nm}{i}", ball)
+            size = seed.uniform(0.0045, 0.0085)
 
-    f_start = S.f("C03", "inner")
-    f_adapt = S.f("C03", "adapt")
-    f_end = S.f("C03", 1.0)
+            def go(g, ph=ph, off=off, path=path, size=size, nm=nm):
+                u = (ph + (g - f0) / FPS * {"lat": 0.55, "sup": 0.22, "pos": 0.18}[nm]) % 1.0
+                i0 = min(len(path) - 2, int(u * (len(path) - 1)))
+                p = path[i0].lerp(path[i0 + 1], u * (len(path) - 1) - i0)
+                return Matrix.Translation(p + off) @ Matrix.Scale(size * st(u / 0.05) * st((1 - u) / 0.05) + 1e-5, 4)
+            S.move(ob, go, scale=True)
+    # dây thần kinh tiền đình – ốc tai: nhánh từ từng bóng phình và từ trục ốc tai gom lại
+    nerve = BK.nerve_mat(S, "vest", beat=lambda g: (g - f0) / FPS * 3.2, amp=lambda _g: 2.2, idle=0.02)
+    hub = Vector((0.36, 0.30, 0.06))
+    for i, (nm, a) in enumerate(AMP.items()):
+        BK.cable(Q.tagged(f"n_{nm}"), [a + Vector((0.02, 0.06, -0.03)), a.lerp(hub, 0.5) + Vector((0.04, 0.06, 0.02 * i)), hub], 0.018, nerve, u0=0.05, u1=0.6, strands=5, seed=i)
+    BK.cable(Q.tagged("n_coch"), [Vector((0.30, -0.02, -0.28)), Vector((0.36, 0.16, -0.14)), hub], 0.030, nerve, u0=0.05, u1=0.6, strands=7, seed=8)
+    BK.cable(Q.tagged("n_main"), [hub, Vector((0.62, 0.44, 0.10)), Vector((1.10, 0.60, 0.05))], 0.055, nerve, u0=0.6, u1=1.0, strands=11, seed=9)
+    _petrous()
+    _lights((0, -0.05, 0), 0.8)
+    BK.lamp((0.0, 0.55, 0.15), (0.0, 0.0, 0.0), 5, (1.0, 0.62, 0.40), 0.5)
 
-    # Warm temporal bone alcove well behind the inner ear (open toward camera at -y!)
-    bone_m = grain("temporal_bone", (0.28, 0.21, 0.17), (0.44, 0.34, 0.27), scale=9.0, bump=0.55, dist=0.015, rough=0.68)
-    bk = Kit()
-    bk.ball((0, 1.85, 0), 1.65, bone_m, 28, (1.6, 0.55, 1.35))
-    # Subtle inner cavity rim framing behind canals (all y >= 0.45 so front is 100% clear)
-    for i in range(12):
-        a = i * math.tau / 12
-        bk.ball((1.05 * math.cos(a), 0.72, 0.96 * math.sin(a)), 0.26 + 0.05 * (i % 3), bone_m, 12, (1.15, 0.52, 1.15))
-    bk.ob("bone_cavity")
 
-    # Vestibule hub + three orthogonal semicircular canals
-    canal_m = _canal_mat("canal_wall", (0.68, 0.90, 1.0), alpha=0.55)
-    fluid_m = glow_mat("fluid_mote", (0.22, 0.86, 1.0), strength=4.5, alpha=0.92)
-    amp_m = _canal_mat("ampulla_glass", (0.82, 0.94, 1.0), alpha=0.45)
+def _petrous():
+    """Xương thái dương cắt mở quanh tai trong: vách xương đặc nhẵn sát mê đạo, phía ngoài là xương xốp có hốc."""
+    m = R.flesh(Q.tagged("petrous"), (0.36, 0.25, 0.17), (0.74, 0.60, 0.44), scale=7, bump=0.9, dist=0.030, rough=0.62, wet=0.25, sss=0.35, sss_scale=0.03, radius=(1, 0.6, 0.35))
+    th, r = np.linspace(0, math.tau, 220, endpoint=False), np.linspace(0, 1, 70)
+    T, U = np.meshgrid(th, r)
+    edge = 0.74 + 0.05 * np.sin(3 * T + 0.6) + 0.035 * np.sin(5 * T + 2.0)
+    rad = edge * U ** 0.55 * (U < 0.62) / 0.62 ** 0.55 + (edge + (U - 0.62) / 0.38 * 1.9) * (U >= 0.62)
+    dep = np.where(U < 0.62, 0.62 - 0.72 * (U / 0.62) ** 3.0, -0.10 - 0.10 * (U - 0.62))
+    X, Z = rad * np.cos(T), rad * np.sin(T) * 1.12
+    from places_kit import fbm  # noqa: PLC0415
+    rough = fbm(X * 7, Z * 7, 5, 4) - 0.5
+    cells = np.clip(fbm(X * 11 + 4, Z * 11, 9, 3) - 0.52, 0, 1) * 3.2
+    dep = dep + 0.05 * rough + np.where(U >= 0.66, 0.30 * cells, 0.0)
+    BK.mesh(Q.tagged("petrous"), np.stack([X, dep, Z], -1), BK.grid_faces(70, 220), m)
 
-    root = empty("labyrinth")
-    k = Kit()
-    # Central vestibule chamber
-    k.ball((0.0, 0.0, -0.05), 0.17, canal_m, 22, (1.15, 0.95, 1.15))
-    # Tiny cochlea spiral hint on bottom-right for instant anatomical readability
-    c_pts = []
-    for t in np.linspace(0, 1, 56):
-        ang = t * math.tau * 2.15
-        rad = 0.20 * (1.0 - 0.72 * t)
-        c_pts.append((0.26 + rad * math.cos(ang), -0.02 + 0.08 * t, -0.22 + rad * math.sin(ang)))
-    k.tube(c_pts, 0.036, canal_m, n=12, radii=[1.0 - 0.68 * t for t in np.linspace(0, 1, 56)])
 
-    # Three semicircular canals in local frames
-    canal_defs = [
-        ("lat", Matrix.Rotation(math.radians(8), 4, "X"), 0.30, 0.044),                                               # lateral (horizontal)
-        ("sup", Matrix.Rotation(math.radians(82), 4, "X") @ Matrix.Rotation(math.radians(32), 4, "Z"), 0.32, 0.042),   # superior (vertical)
-        ("pos", Matrix.Rotation(math.radians(84), 4, "X") @ Matrix.Rotation(math.radians(-58), 4, "Z"), 0.30, 0.040),  # posterior
-    ]
-    canal_paths = []
-    for cname, mx, rad, tube_r in canal_defs:
-        pts = []
-        for a in np.linspace(-0.25, math.pi * 1.15, 36):
-            p = mx @ Vector((rad * math.cos(a) - rad * 0.32, rad * math.sin(a) + 0.02, 0.0))
-            pts.append(p)
-        k.tube(pts, tube_r, canal_m, n=14, close=False)
-        # Ampulla bulge right near vestibule on lateral canal (hero focal point!)
-        amp_p = pts[3]
-        k.ball(amp_p, tube_r * 1.55, amp_m, 16)
-        canal_paths.append((cname, pts, rad, mx))
-    ob_lab = k.ob("canals", root)
-    ob_lab.visible_shadow = False
+def c03cup(S):
+    """Bên trong bóng ampulla xẻ dọc: dịch đẩy lá gel cupula cong đi, kéo lông của tế bào lông; ở "adapt" lá gel bớt cong, tín hiệu thần kinh thưa và mờ đi."""
+    f0, adapt, end = S.f("C03", "to"), S.f("C03", "adapt"), S.f("C03", 1.0)
+    S.track("cup", lambda _g: Vector((0.02, 0.10, 0.0)))
+    if S.ghost:
+        return
+    BK.dark(S, (0.014, 0.008, 0.010), exposure=0.05)
+    calm = lambda g: st((g - adapt - 2) / max(6.0, end - adapt - 4))   # noqa: E731
+    bend = lambda g: (0.25 + 0.75 * st((g - f0 + 8) / 12.0)) * (1 - 0.62 * calm(g)) + 0.05 * math.sin(g * 0.5)   # noqa: E731
+    wall_in = BK.lumen_mat("amp_in", (0.62, 0.30, 0.25), (0.95, 0.70, 0.58), cell=15, bump=0.35, dist=0.004)
+    rim = _membrane("amp_rim", (0.78, 0.46, 0.38), (0.98, 0.80, 0.70), 1.0)
+    rad = lambda z: 0.24 + 0.36 * math.exp(-(z / 0.42) ** 4)   # noqa: E731
+    BK.split_vein("ampulla", rad, -1.5, 1.5, wall_in, rim, rim, thick=0.045, open_=0.05, n=200, ring=80)
+    # mào (crista): gờ mô mang tế bào lông, nhô từ vách trái
+    crest = R.flesh(Q.tagged("crista"), (0.52, 0.16, 0.15), (0.88, 0.48, 0.42), scale=14, bump=0.35, dist=0.005, rough=0.36, wet=0.7, sss_scale=0.03)
+    ys, t = np.linspace(-0.03, 0.50, 40), np.linspace(-1, 1, 60)
+    prof = lambda q, y: (-0.60 + 0.30 * math.exp(-(q / 0.42) ** 2) * (0.92 - 0.55 * y ** 2) + 0.05 * y * y, q * 0.52)   # noqa: E731
+    BK.mesh(Q.tagged("crista"), np.array([[(prof(q, y)[0], y, prof(q, y)[1]) for q in t] for y in ys]), BK.grid_faces(40, 60, False), crest)
+    lid = [(prof(q, -0.03)[0], -0.03, prof(q, -0.03)[1]) for q in t]
+    BK.mesh(Q.tagged("crista_cut"), np.array([lid, [(-0.62, -0.03, q[2]) for q in lid]]), BK.grid_faces(2, 60, False), crest)
+    # tế bào lông xếp hàng trên mặt cắt của mào, mỗi tế bào một nhân và một chùm lông cắm vào gel
+    cell = R.flesh(Q.tagged("haircell"), (0.66, 0.34, 0.16), (0.98, 0.74, 0.42), scale=26, bump=0.2, dist=0.003, rough=0.32, wet=0.8, sss_scale=0.02)
+    nuc = R.flesh(Q.tagged("hairnuc"), (0.20, 0.10, 0.30), (0.46, 0.30, 0.58), scale=30, bump=0.2, dist=0.002, rough=0.35, wet=0.7, sss_scale=0.01)
+    fuzz = R.solid(Q.tagged("cilia"), (0.96, 0.88, 0.70), rough=0.35, coat=0.4, glow=0.10)
+    k, roots = Q.Kit(), []
+    for row in range(5):
+        for i in range(13):
+            q = -0.36 + 0.72 * i / 12 + (0.03 if row % 2 else 0)
+            y = -0.045 + 0.085 * row
+            x, z = prof(q, y)
+            x2, z2 = prof(q + 0.01, y)
+            nn = Vector((z2 - z, 0, -(x2 - x))).normalized()
+            p = Vector((x, y, z))
+            k.ball(p + nn * 0.018, 0.021, cell, 14, (1.0, 1.0, 1.0)).tube([p - nn * 0.045, p + nn * 0.012, p + nn * 0.034], 0.019, cell, n=12, radii=[0.75, 1.1, 0.8])
+            if row == 0:
+                k.ball(p - nn * 0.016 + Vector((0, -0.012, 0)), 0.0105, nuc, 12)
+            roots.append((p + nn * 0.034, nn, i, row))
+    k.ob(Q.tagged("haircells"))
+    push = lambda x: math.sin(math.pi * min(1.0, max(0.0, (x + 0.36) / 0.94))) ** 0.8   # noqa: E731  gel dính hai đầu: giữa cong nhiều nhất
+    amp = 0.27
+    n_, co0, co1, fc = 9, [], [], []
+    for p, nn, i, row in roots:                                                   # chùm lông: 5 sợi dài ngắn bậc thang
+        for j in range(5):
+            ln = 0.17 + 0.035 * j
+            s = np.linspace(0, 1, n_)
+            base = np.array(p) + np.array([0, 0.004 * (j % 2), (j - 2) * 0.0055])
+            way = np.array(nn) * 0.45 + np.array([0.75, 0, 0])
+            way /= np.linalg.norm(way)
+            line = base + s[:, None] * way * ln
+            off = np.array([push(q[0]) * amp * u for q, u in zip(line, s ** 0.8, strict=True)])
+            a = len(co0) * n_ * 5
+            for bag, ln2 in ((co0, line), (co1, line + np.stack([0 * off, 0 * off, off], -1))):
+                w = np.linspace(0, math.tau, 5, endpoint=False)
+                r = 0.0021 * (1 - 0.5 * s)
+                bag.append(np.stack([ln2[:, None, 0] + 0 * w, ln2[:, None, 1] + np.cos(w) * r[:, None], ln2[:, None, 2] + np.sin(w) * r[:, None]], -1).reshape(-1, 3))
+            fc += [tuple(a + v for v in f) for f in BK.grid_faces(n_, 5)]
+        del i, row
+    ob = BK.mesh(Q.tagged("ciliae"), np.concatenate(co0), fc, fuzz)
+    BK.shape(S, ob, "bend", np.concatenate(co1), bend)
+    # cupula: lá gel trong bắc ngang lòng bóng, từ mào tới vách đối diện
+    gel = R.solid(Q.tagged("cupula"), (1.0, 0.86, 0.66), rough=0.10, trans=0.90, ior=1.20, coat=0.6)
+    u, w = np.linspace(0, 1, 46), np.linspace(0, math.tau, 48, endpoint=False)
+    U, W = np.meshgrid(u, w, indexing="ij")
+    X = -0.30 + 0.875 * U
+    thick = 0.135 * (1 - 0.35 * U) + 0.10 * (1 - U) ** 4
+    Y = 0.215 + np.sign(np.cos(W)) * np.abs(np.cos(W)) ** 0.5 * 0.255
+    Z = np.sign(np.sin(W)) * np.abs(np.sin(W)) ** 0.7 * thick
+    c0 = np.stack([X, Y, Z], -1).reshape(-1, 3)
+    c1 = c0.copy()
+    c1[:, 2] += np.array([push(q) for q in c0[:, 0]]) * amp
+    ends = [tuple(range(48)), tuple(range(45 * 48, 46 * 48))]
+    g_ = BK.mesh(Q.tagged("cupula"), c0, [*BK.grid_faces(46, 48), *ends], gel)
+    BK.shape(S, g_, "bend", c1, bend)
+    g_.visible_shadow = False
+    # dịch endolymph: hạt li ti trôi lên, ép vào lá gel rồi chậm lại
+    mote = R.solid(Q.tagged("lymph2"), (0.62, 0.84, 1.0), rough=0.1, coat=1.0, glow=0.35)
+    dot, rnd = Q.shared("lymph_dot2", lambda n: Q.Kit().ball((0, 0, 0), 1.0, mote, 12).mesh(n)), R.rng(6)
+    for i in range(110):
+        z0, a, q, size = rnd.uniform(-1.5, -0.16), rnd.uniform(0.0, math.pi), rnd.uniform(0.1, 0.92), rnd.uniform(0.0045, 0.0105)
 
-    # Clear fluid tracer beads swirling through ALL 3 canals + slowing slightly as ear adapts
-    for cidx, (cname, pts, _rad, _mx) in enumerate(canal_paths):
-        n_pts = len(pts)
-        n_beads = 16 if cname == "lat" else 11
-        for bi in range(n_beads):
-            b = Kit().ball((0, 0, 0), 0.015 if cname == "lat" else 0.012, fluid_m, 10, (1.7, 0.85, 0.85)).ob(f"mote_{cname}_{bi}", root)
-            b.visible_shadow = False
-            ph0 = bi / n_beads
-
-            def move_mote(g, pts=pts, n_pts=n_pts, ph0=ph0, cidx=cidx, bi=bi):
-                u_t = (g - f_start) / max(1.0, f_end - f_start)
-                # Fast swirl early, smoothly slows down on 'adapt'
-                spd = 0.65 * (1.0 - 0.55 * ease((g - f_adapt) / 18.0))
-                s = (ph0 + (g - f_start) / FPS * spd * (0.95 if cidx == 0 else 0.65)) % 1.0
-                idx = s * (n_pts - 1)
-                i0 = int(idx) % n_pts
-                i1 = min(n_pts - 1, i0 + 1)
-                p0, p1 = pts[i0], pts[i1]
-                pos = p0.lerp(p1, idx - int(idx))
-                tan = (p1 - p0).normalized() if (p1 - p0).length > 1e-5 else Vector((1, 0, 0))
-                sc = 0.8 + 0.35 * math.sin(u_t * math.pi * 2.0 + bi)
-                return Matrix.Translation(pos) @ tan.to_track_quat("X", "Z").to_matrix().to_4x4() @ Matrix.Scale(sc, 4)
-
-            S.move(b, move_mote, scale=True)
-
-    # Translucent jelly cupula gate + fine hair cell cilia bending in fluid flow
-    cupula_m = glow_mat("cupula_jelly", (1.0, 0.64, 0.30), strength=2.2, alpha=0.58)
-    hair_m = glow_mat("hair_cilia", (1.0, 0.86, 0.42), strength=3.4, alpha=0.95)
-    base_m = col("crista_base", (0.58, 0.24, 0.22), rough=0.45)
-
-    # Crista mound at base of lateral ampulla
-    amp_center = canal_paths[0][1][3]
-    cup_root = empty("cupula_rig", parent=root)
-    cup_root.location = amp_center
-    Kit().ball((0, 0, -0.025), 0.036, base_m, 14, (1.1, 0.9, 0.65)).ob("crista", cup_root)
-
-    # Cupula gate (flexes back toward neutral as signal adapts)
-    cup_ob = Kit().ball((0, 0, 0.025), 0.032, cupula_m, 16, (0.42, 0.95, 1.85)).ob("cupula_gate", cup_root)
-    cup_ob.visible_shadow = False
-
-    def cup_mx(g):
-        # Deflects strongly when swirling starts, settles partially back on 'adapt'
-        bent = 0.62 * ease((g - f_start + 5) / 14.0) * (1.0 - 0.45 * ease((g - f_adapt + 4) / 18.0))
-        bent += 0.06 * math.sin((g - f_start) / FPS * 7.0)
-        return Matrix.Translation(amp_center) @ Matrix.Rotation(bent, 4, "Y")
-
-    S.move(cup_ob, cup_mx)
-
-    # Hair cell cilia inside cupula
-    hk = Kit()
-    for hi in range(9):
-        hx = -0.018 + 0.036 * (hi / 8.0)
-        hy = 0.014 * math.sin(hi * 1.7)
-        hk.tube([(hx, hy, -0.012), (hx * 0.8, hy, 0.045)], 0.0028, hair_m, n=6)
-    h_ob = hk.ob("hair_cells", cup_root)
-    h_ob.visible_shadow = False
-    S.move(h_ob, cup_mx)
-
-    # Vestibular nerve branch leaving ampulla toward the right, carrying fading pulses on 'adapt'
-    nerve_pts = [amp_center + Vector((0.0, 0.01, -0.03)), Vector((0.36, 0.03, -0.10)), Vector((0.68, 0.08, -0.08)), Vector((0.98, 0.14, 0.04))]
-    nerve_m = col("nerve_sheath", (0.82, 0.72, 0.56), rough=0.45)
-    Kit().tube(nerve_pts, 0.022, nerve_m, n=12, radii=[0.9, 1.0, 1.1, 1.2]).ob("vestibular_nerve", root)
-
-    pulse_m = glow_mat("nerve_pulse", (1.0, 0.82, 0.28), strength=6.0, alpha=0.95)
-    soft_emission(pulse_m, lambda g: lerp(7.0, 1.4, ease5((g - f_adapt + 6) / 18.0)), S)
-    for pi in range(5):
-        p_ob = Kit().ball((0, 0, 0), 0.018, pulse_m, 10, (1.8, 0.9, 0.9)).ob(f"pulse_{pi}", root)
-        p_ob.visible_shadow = False
-
-        def pulse_mx(g, pi=pi):
-            u = ((g - f_start) / FPS * 1.45 + pi / 5.0) % 1.0
-            t = u * (len(nerve_pts) - 1)
-            i0 = int(t)
-            i1 = min(len(nerve_pts) - 1, i0 + 1)
-            pos = nerve_pts[i0].lerp(nerve_pts[i1], t - i0)
-            tan = (nerve_pts[i1] - nerve_pts[i0]).normalized()
-            sc = lerp(1.15, 0.48, ease5((g - f_adapt + 6) / 18.0))
-            return Matrix.Translation(pos) @ tan.to_track_quat("X", "Z").to_matrix().to_4x4() @ Matrix.Scale(sc, 4)
-
-        S.move(p_ob, pulse_mx, scale=True)
-
-    # Gentle organic head-tilt drift on entire labyrinth
-    S.move(root, lambda g: Matrix.Rotation(0.08 * math.sin((g - f_start) / FPS * 1.8), 4, "Z"))
-
-    _ear_light((-0.8, -1.3, 0.9), (0.08, 0.0, -0.02), 6.5, (1.0, 0.86, 0.68), 0.9)
-    _ear_light((1.1, 0.4, 0.7), (0.0, 0.0, 0.0), 4.8, (0.45, 0.82, 1.0), 1.0)
-    _ear_light((0.2, -0.9, -0.8), (0.0, 0.0, 0.0), 3.0, (1.0, 0.56, 0.36), 0.7)
-
-    # Track ampulla for macro camera framing
-    S.track("ampulla", lambda _g: amp_center)
-    S.track("ear_mid", lambda _g: Vector((0.08, 0.0, -0.02)))
+        def go(g, z0=z0, a=a, q=q, size=size):
+            z = z0 + 0.34 * bend(g) * st((z0 + 1.5) / 0.5) + 0.02 * math.sin(g * 0.06 + a * 7)
+            r = rad(z) * q * 0.94
+            return Matrix.Translation((math.cos(a) * r, 0.02 + math.sin(a) * r, z)) @ Matrix.Scale(size, 4)
+        S.move(Q.put(f"lymph{i}", dot), go, scale=True)
+        up = Q.put(f"lymphb{i}", dot)
+        S.move(up, lambda g, z0=z0, a=a, q=q, size=size: Matrix.Translation((math.cos(a) * rad(-z0) * q * 0.92, 0.02 + math.sin(a) * rad(-z0) * q * 0.92, -z0 + 0.26 * bend(g))) @ Matrix.Scale(size, 4), scale=True)
+    # sợi thần kinh từ chân tế bào lông gom thành bó xuyên vách ra ngoài; xung thưa và mờ dần khi quen
+    beat = BK.count(lambda g: 60 * (6.0 - 4.6 * calm(g)), f0 - 6)
+    nm = BK.nerve_mat(S, "cupnerve", beat=beat, amp=lambda g: 3.2 * (1 - 0.86 * calm(g)), idle=0.02)
+    for i in range(11):
+        q = -0.32 + 0.64 * i / 10
+        x, z = prof(q, -0.03)
+        BK.cable(Q.tagged(f"cn{i}"), [Vector((x - 0.05, -0.050, z)), Vector((x - 0.14, -0.055, z * 0.72)), Vector((-0.62, -0.060, z * 0.38)), Vector((-0.86, -0.05, z * 0.20 - 0.02)), Vector((-1.25, 0.0, -0.10 + 0.02 * i / 10))], 0.0085, nm, u0=0.0, u1=1.0, strands=3, seed=i, n=60)
+    BK.bed(S, y=0.95, z=(-1.6, 1.6), wide=1.7, seed=4, fat=0, webs=0)
+    _lights((0, 0, 0), 0.9)
 
 
 def c10muscle(S):
-    """Inside Maya's shoulder/arm muscle: striated crimson fibers with warm sarcomere bands contracting inward
-    and hauling the arm bone inward against outward centrifugal pull."""
+    """Bên trong cơ ngực và vai: bó sợi cơ vân thật co ngắn, phình ra, run lên khi kéo cánh tay vào ngược với lực muốn văng ra."""
+    f0, f1 = S.f("C10", "because"), S.f("C10", "want")
     S.track("muscle_mid", lambda _g: Vector((0.0, 0.0, 0.0)))
     if S.ghost:
         return
-    Q.tag(S.name)
-    _inner_world(S, bg=(0.022, 0.008, 0.008), exp=0.14)
+    BK.dark(S, (0.014, 0.006, 0.005), exposure=0.05)
+    pull = lambda g: 0.12 + 0.88 * st((g - f0 + 4) / max(1.0, f1 - f0)) + 0.045 * math.sin(g * 2.1) * st((g - f0 - 6) / 10.0)   # noqa: E731
+    mat = NK.fibre_mat(S, "pullfib", pitch=0.036, dark=(0.20, 0.017, 0.014), light=(0.58, 0.150, 0.105))
+    rows = [(0.02, z) for z in (-0.60, -0.30, 0.0, 0.30, 0.60)] + [(0.27, z) for z in (-0.75, -0.45, -0.15, 0.15, 0.45, 0.75)] + [(0.52, z) for z in (-0.60, -0.30, 0.0, 0.30, 0.60)]
+    for i, (y, z) in enumerate(rows):
+        NK.fibre(S, f"pf{i}_", (0.0, y, z), 0.150 * (0.94 + 0.12 * ((i * 0.618) % 1)), mat, half=1.7, axis="X", squeeze=lambda g, i=i: max(0.0, min(1.0, pull(g + (i % 3) - 1))), short=0.26, seed=30 + i, nuclei=6 if i < 5 else 0)
+    cap = R.flesh(Q.tagged("capil"), (0.40, 0.030, 0.030), (0.74, 0.14, 0.11), scale=20, bump=0.2, dist=0.003, rough=0.3, wet=0.8, sss_scale=0.02)
+    for i, z in enumerate((-0.46, -0.15, 0.15, 0.45)):                               # mao mạch luồn giữa các sợi
+        Q.Kit().tube([(x, -0.085 + 0.018 * math.sin(3 * x + i), z + 0.022 * math.sin(5 * x + 2 * i)) for x in np.linspace(-1.7, 1.7, 30)], 0.017, cap, n=12).ob(Q.tagged(f"cap{i}"))
+    _lights((0, 0, 0), 1.0)
 
-    f0 = S.f("C10", "because")
-    f1 = S.f("C10", "want")
 
-    # Muscle fascia alcove behind bundles
-    wall_m = grain("fascia_bg", (0.14, 0.028, 0.024), (0.28, 0.055, 0.045), scale=6.0, bump=0.45, dist=0.02, rough=0.55)
-    Kit().box((3.2, 0.25, 3.2), (0, 0.58, 0), wall_m).ob("fascia_back")
-
-    fiber_m = grain("striated_fiber", (0.34, 0.045, 0.036), (0.68, 0.14, 0.08), scale=28.0, axis=(14, 1, 1), bump=0.5, dist=0.008, rough=0.38, coat=0.35)
-    band_m = glow_mat("sarcomere_glow", (1.0, 0.56, 0.18), strength=3.6, alpha=0.92)
-    tendon_m = grain("tendon_cord", (0.62, 0.57, 0.52), (0.82, 0.77, 0.71), scale=12.0, axis=(1, 4, 4), bump=0.25, dist=0.005, rough=0.42)
-    bone_m = grain("arm_bone", (0.68, 0.63, 0.55), (0.84, 0.78, 0.69), scale=8.0, bump=0.3, dist=0.006, rough=0.46)
-
-    soft_emission(band_m, lambda g: lerp(2.2, 7.2, ease((g - f0) / max(1.0, f1 - f0))), S)
-
-    # Bone anchor on left (-x) being pulled inward toward body (-x direction)
-    bone_ob = Kit().tube([(-0.92, 0, -0.58), (-0.92, 0, 0.58)], 0.11, bone_m, n=18).ob("humerus_bone")
-    S.move(bone_ob, lambda g: Matrix.Translation((lerp(0.18, -0.08, ease5((g - f0) / max(1.0, f1 - f0))), 0, 0)))
-
-    # Parallel contracting fiber bundles along X axis (pulling inward to the left)
-    rnd = R.rng(42)
-    n_rows = 7
-    for i in range(n_rows):
-        z = -0.44 + i * (0.88 / (n_rows - 1))
-        y = 0.08 * math.sin(i * 1.9)
-        r = 0.048 + rnd.uniform(-0.006, 0.008)
-
-        # Left tendon + contracting belly + right sliding myosin/actin filaments
-        fb_root = empty(f"bundle_{i}")
-        k = Kit()
-        k.tube([(-0.82, y, z), (-0.42, y, z)], r * 0.62, tendon_m, n=12, radii=[0.9, 1.0])
-        k.tube([(-0.42, y, z), (0.42, y, z)], r * 1.15, fiber_m, n=14, radii=[0.85, 1.25, 1.25, 0.85])
-        k.tube([(0.42, y, z), (0.86, y, z)], r * 0.62, tendon_m, n=12, radii=[1.0, 0.9])
-        # Glowing sarcomere cross-bands that brighten & compress as fibers shorten
-        for bi in range(6):
-            bx = -0.34 + bi * 0.136
-            k.lathe([(r * 1.22, -0.008), (r * 1.28, 0.0), (r * 1.22, 0.008)], band_m, (bx, y, z), axis="X", n=14)
-        ob = k.ob(f"fiber_{i}", fb_root)
-
-        def pull_mx(g, z=z, i=i):
-            u = ease5((g - f0) / max(1.0, f1 - f0))
-            sx = lerp(1.08, 0.82, u)
-            sy = lerp(0.95, 1.16, u)
-            vib = 0.008 * math.sin((g - f0) / FPS * 28.0 + i * 1.7) * u
-            tx = lerp(0.08, -0.10, u)
-            return Matrix.Translation((tx, vib, 0)) @ Matrix.Diagonal((sx, sy, sy, 1.0))
-
-        S.move(ob, pull_mx, scale=True)
-
-    # Small glowing force arrows pulling inward (-x)
-    arr_m = glow_mat("pull_arrow", (1.0, 0.78, 0.25), strength=5.5, alpha=0.92)
-    for ai, az in enumerate((-0.26, 0.0, 0.26)):
-        ak = Kit().lathe([(0, 0), (0.018, 0), (0.018, 0.16), (0.045, 0.16), (0, 0.26)], arr_m, axis="X", n=16)
-        a_ob = ak.ob(f"in_arrow_{ai}")
-        a_ob.visible_shadow = False
-        S.move(
-            a_ob,
-            lambda g, az=az, ai=ai: Matrix.Translation((0.55 - 0.55 * (((g - f0) / FPS * 1.1 + ai * 0.33) % 1.0), -0.19, az))
-            @ Matrix.Rotation(math.pi, 4, "Z"),
-        )
-
-    _ear_light((-0.8, -1.5, 0.9), (0, 0, 0), 14.0, (1.0, 0.78, 0.56), 1.3)
-    _ear_light((1.2, -0.7, 0.6), (0, 0, 0), 9.0, (0.48, 0.72, 1.0), 1.1)
+STAGES = {f.__name__: f for f in (c03ear, c03cup, c10muscle)}

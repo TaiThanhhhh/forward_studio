@@ -12,7 +12,7 @@ import props as Q
 import rig as R
 import wardrobe
 from mathutils import Matrix, Quaternion, Vector
-from props import col, Kit
+from props import Kit, col
 
 F, J, FPS, TAU = wardrobe.F, wardrobe.J, 30, math.tau
 SOCK = {"build": "woman", "hairdo": "bun", "hair": "#3b2316", "skin": "#d9a585"}

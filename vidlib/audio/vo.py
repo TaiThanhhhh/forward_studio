@@ -32,6 +32,8 @@ def vo_lines(sb):
     for i, s in enumerate(sb["shots"]):
         if tts.strip_tags(s.get("vo", "")):
             lines.append({"text": tts.strip_tags(s["vo"]), "raw": s["vo"].strip(), "shots": [i], "beat": s.get("beat")})
+            if s.get("say"):
+                lines[-1]["say"] = s["say"]
         elif lines:
             lines[-1]["shots"].append(i)
     return lines
@@ -299,6 +301,30 @@ def _raw_words(proj, src, raw, sr, lines, log):
     return out, f"căn theo khoảng lặng (cost {cost:.2f})", notes
 
 
+def fit_hook(mono, sr, ws, limit, top, keep=0.14):
+    """Câu mở đầu nói xong trước `limit` giây: rút chỗ nghỉ giữa câu rồi đọc nhanh tối đa `top` lần.
+    Phần giờ dư thành khoảng lặng sau câu, nên mọi câu sau giữ nguyên mốc. Trả về (audio, mốc từ mới, hệ số)."""
+    a, b = max(0.0, ws[0]["start"] - 0.03), ws[-1]["end"] + 0.04
+    b = min(b, len(mono) / sr)
+    if ws[-1]["end"] <= limit:
+        return mono, ws, 1.0
+    seg, warp = compress(mono[int(a * sr):int(b * sr)], sr, keep, keep, lead=9.0)
+    end = a + warp(ws[-1]["end"] - a)
+    r = min(float(top), max(1.0, (end - a) / max(limit - 0.02 - a, 0.1)))
+    n0 = len(seg)
+    seg = atempo(seg, sr, r) if r > 1.001 else seg
+    k = len(seg) / max(n0, 1)
+    fade = min(int(0.008 * sr), len(seg))
+    seg = seg.copy()
+    seg[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+    i, room = int(a * sr), int(b * sr) - int(a * sr)
+    out = mono.copy()
+    out[i:i + room] = 0.0
+    out[i:i + min(room, len(seg))] = seg[:room]
+    new = [{**w, "start": round(a + warp(w["start"] - a) * k, 3), "end": round(a + warp(w["end"] - a) * k, 3)} for w in ws]
+    return out, new, r
+
+
 def process(proj, sb, sr=None, log=print):
     """Trả về dict {audio (N,2), duration, lines:[{text,start,end,shots,words}], source, timing, notes} hoặc None."""
     from ..voices import vo_cfg  # noqa: PLC0415
@@ -372,6 +398,13 @@ def process(proj, sb, sr=None, log=print):
             ws = distribute(ln["text"], a, b, mask)
         out_lines.append({"text": ln["text"], "shots": ln["shots"], "beat": ln["beat"], "start": round(ws[0]["start"], 3)
                           if ws else round(a, 3), "end": round(ws[-1]["end"], 3) if ws else round(b, 3), "words": ws})
+    if sb.get("hook_fit") and out_lines and out_lines[0]["words"]:
+        from ..core.common import hook_sec  # noqa: PLC0415
+        top = float(cfg.get("speed_max") or 1.08) / max(speed, 0.5)                 # không nhanh hơn trần nhịp đọc của kênh
+        mono, ws, r = fit_hook(mono, sr, out_lines[0]["words"], hook_sec(), top)
+        if ws is not out_lines[0]["words"]:
+            out_lines[0].update(words=ws, start=ws[0]["start"], end=ws[-1]["end"])
+            notes.append(f"Câu mở đầu gọn lại: xong ở {ws[-1]['end']:.2f}s (nhịp ×{r:.2f})")
     notes.append(f"Mốc từ: {how}")
     # PHẦN Z1: Chuỗi xử lý giọng đọc ffmpeg (cờ voice_chain) — lọc trầm 80Hz, presence EQ, de-ess, nén nhẹ
     voice_chain_rep = None

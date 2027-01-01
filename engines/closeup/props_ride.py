@@ -276,6 +276,7 @@ def car_far(color="silver", kind="sedan", braking=False, lamps=True, name="far_c
         L, wd = K.p[-1][0], pchip([q[0] for q in K.p], [q[4] for q in K.p])
         for src, at in [(body, (0, 0, 0))] + [(wh, (s * (wd(wy) - 0.125), wy - L / 2, K.r)) for wy in K.wheel for s in (-1, 1)]:
             n = len(k.v)
+            k.keep(src, n)
             k.v += [tuple(Vector(at) + v.co) for v in src.vertices]
             k.f += [tuple(i + n for i in p.vertices) for p in src.polygons]
             k.m += [k.slot(src.materials[p.material_index]) for p in src.polygons]

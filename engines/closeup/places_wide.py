@@ -91,8 +91,6 @@ def village_green(S, time="winter", people=True, stalls=True):
         onlookers(S, "villagers", spots, coats=cold)
         for i, (x, y, v) in enumerate(((-8, 21, 1.2), (10, 20.4, -1.1))):
             Q.bystander(S, lambda g, x=x, y=y, v=v: (x + v * (g - S.total / 2) / 30, y, 90 if v > 0 else -90, abs(v) * g / 30), "walk", shirt=((0.30, 0.06, 0.04), (0.08, 0.12, 0.17))[i], seed=i, name=f"stroller{i}")
-    for i in range(3):
-        Q.steam(S, (-52 + 12.2 * (2 * i + 2) + 2.6, 30.5, 9.4), 4.5, 0.7, strength=0.5, name=f"chimney{i}").visible_shadow = False
     sunlight(sun, 4.4, (1.0, 0.80, 0.56) if cold else (1.0, 0.93, 0.80), 0.7)
     soft((2.2, -4.6, 2.4), (0, 0, 1.0), 85, (1.0, 0.90, 0.80), 2.6)
     _lit((-2.4, 3.8, 3.0), (0, 0, 1.0), 70, (0.72, 0.85, 1.0), 1.6)
@@ -100,7 +98,7 @@ def village_green(S, time="winter", people=True, stalls=True):
     return NS(z=one)
 
 
-def savanna(S, time="golden", water=True, herd=True):
+def savanna(S, time="golden", water=True, herd=True, wood=True):
     """Thảo nguyên vàng: cỏ khô cao, cây keo tán dẹt, vũng nước ở (0, 7) bán kính ~5 m, linh dương xa, núi mờ. Gốc: bờ vũng nước phía máy quay; con vật chính (đạo diễn dựng) đứng quanh (0…2, 1).
 
     time = "golden" | "sunrise" (đồng cỏ khô lúc mặt trời mọc: dùng cho bãi hạ cánh, đặt water=False)."""
@@ -127,7 +125,8 @@ def savanna(S, time="golden", water=True, herd=True):
         wm = Q.mat("waterhole", lambda n: R.solid(n, (0.055, 0.050, 0.030), rough=0.05, coat=0.6))
         plane("waterhole", -9, 9, 1, 13, wm, -0.14)
     rnd = R.rng(5)
-    trees(S, "acacia", [(x, y, one(x, y) - 0.1, rnd.uniform(1.0, 1.7)) for x, y in ((-13, 26), (17, 34), (-34, 52), (6, 74), (38, 66), (-60, 90), (60, 110), (-20, 130), (28, 150), (-90, 160), (95, 170), (-26, -18), (22, -26), (0, 210), (-140, 230), (130, 240))], "oak", "summer", variants=2)
+    if wood:                                                                       # wood=False: thảo nguyên trơ trọi (bãi hạ cánh)
+        trees(S, "acacia", [(x, y, one(x, y) - 0.1, rnd.uniform(1.0, 1.7)) for x, y in ((-13, 26), (17, 34), (-34, 52), (6, 74), (38, 66), (-60, 90), (60, 110), (-20, 130), (28, 150), (-90, 160), (95, 170), (-26, -18), (22, -26), (0, 210), (-140, 230), (130, 240))], "oak", "summer", variants=2)
     trees(S, "scrub", [(rnd.uniform(-60, 60), rnd.uniform(20, 120), 0, rnd.uniform(0.7, 1.4)) for _ in range(40)], "bush", "autumn", variants=2, wind=0)
     k, hide = Kit(), grain("antelope", (0.22, 0.115, 0.050), (0.42, 0.250, 0.120), scale=8, rough=0.8)
     k.tube([(0, 0.46, 0.92), (0, 0.15, 0.94), (0, -0.30, 0.96), (0, -0.52, 1.10)], 0.19, hide, n=14, radii=[0.75, 1.0, 1.05, 0.55]).tube([(0, -0.48, 1.05), (0, -0.62, 1.28), (0, -0.66, 1.42)], 0.075, hide, n=10).ball((0, -0.76, 1.42), 0.07, hide, 12, (0.75, 1.75, 0.85))

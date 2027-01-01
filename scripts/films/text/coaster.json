@@ -1,0 +1,508 @@
+{
+  "key": "coaster",
+  "old_slug": "why-does-your-stomach-drop-on-a-roller-coaster",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-08",
+  "slot": "16/01 07:00",
+  "length": "long",
+  "long_reason": "Ba tầng: không trọng lượng, nội tạng lỏng, tai trong; rồi cú lật âm một G và chỗ ngồi. Thiếu tầng nào cũng thành câu trả lời nửa vời.",
+  "topic": "Why your stomach drops on a roller coaster",
+  "titles": [
+    "Why Does Your Stomach Drop on a Roller Coaster?",
+    "On This Hill, You Weigh Nothing",
+    "Where to Sit on a Roller Coaster, and Why"
+  ],
+  "tags": [
+    "why does your stomach drop on a roller coaster",
+    "stomach drop feeling",
+    "roller coaster physics",
+    "airtime",
+    "zero g",
+    "weightless",
+    "physics",
+    "human body",
+    "3d animation",
+    "science"
+  ],
+  "description": "At the top of the hill your seat stops pushing up, and your loosely held stomach floats. Your inner ear notices too. Doctors still say nobody knows for sure why the belly feels it most. Educational content, not medical advice.\n\nSources: Physics World (2021); Perimeter Institute (2016); BBC Science Focus (2025); NIDCD, National Institutes of Health (2018).",
+  "pinned_comment": "Front row, back row, or holding everyone's bags?",
+  "silent": "Hàng ghế tàu lượn đổ dốc: người bật khỏi ghế, tóc và dây áo bay ngược lên trời.",
+  "second": {
+    "shot": "C02",
+    "why": "Cái cân dưới người đó chỉ số 0 dù vẫn ở trên Trái Đất."
+  },
+  "publish": {
+    "primary_keyword": "why does your stomach drop on a roller coaster",
+    "hashtags": [
+      "Physics",
+      "RollerCoaster",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "On this hill, you weigh nothing.",
+      "hashtags": [
+        "physics",
+        "rollercoaster",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why does your stomach drop on a roller coaster",
+      "comment_hook": "Front row or back row?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "RollerCoaster",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why does your stomach drop on a roller coaster?",
+    "wrong_guess": "Gravity gets stronger on the way down.",
+    "answer_shot": "C15",
+    "answer_keywords": [
+      "nobody knows"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "What would a scale say?"
+      },
+      {
+        "shot": "C03",
+        "question": "Why does your stomach drop?"
+      },
+      {
+        "shot": "C04",
+        "question": "What are you feeling right now?"
+      },
+      {
+        "shot": "C05",
+        "question": "What does that push do inside?"
+      },
+      {
+        "shot": "C06",
+        "question": "Why do you never notice?"
+      },
+      {
+        "shot": "C07",
+        "question": "What takes it away?"
+      },
+      {
+        "shot": "C08",
+        "question": "What falls with you?"
+      },
+      {
+        "shot": "C09",
+        "question": "What notices first?"
+      },
+      {
+        "shot": "C10",
+        "question": "What is in there?"
+      },
+      {
+        "shot": "C11",
+        "question": "What happens in a fall?"
+      },
+      {
+        "shot": "C12",
+        "question": "What do you feel most?"
+      },
+      {
+        "shot": "C13",
+        "question": "Why that one?"
+      },
+      {
+        "shot": "C14",
+        "question": "How does your brain find out?"
+      },
+      {
+        "shot": "C15",
+        "question": "Is that the whole story?"
+      },
+      {
+        "shot": "C16",
+        "question": "Can you weigh less than nothing?"
+      },
+      {
+        "shot": "C17",
+        "question": "What holds you then?"
+      },
+      {
+        "shot": "C18",
+        "question": "Where should you sit?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C18",
+    "text": "The front and the back of the train feel the most airtime.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "YOU WEIGH ZERO",
+      "shot": "C02",
+      "why": "Kim cân chỉ 0 dưới người đang bay."
+    },
+    {
+      "text": "STOMACH FLOATS",
+      "shot": "C12",
+      "why": "Dạ dày nhấc lên trong bụng."
+    },
+    {
+      "text": "SIT HERE",
+      "shot": "C18",
+      "why": "Hàng ghế đầu treo trên đỉnh dốc."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Twists, turns, thrills and spills: the physics of rollercoasters",
+      "publisher": "Physics World",
+      "year": 2021,
+      "url": "https://physicsworld.com/a/twists-turns-thrills-and-spills-the-physics-of-rollercoasters/",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "PI Kids are Asking: Why does your stomach drop when you're on a roller coaster?",
+      "publisher": "Perimeter Institute",
+      "year": 2016,
+      "url": "https://perimeterinstitute.ca/news/pi-kids-asking-stomach-drop-youre-roller-coaster",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "This is what happens when your stomach drops on a rollercoaster",
+      "publisher": "BBC Science Focus",
+      "year": 2025,
+      "url": "https://www.sciencefocus.com/the-human-body/this-is-what-happens-when-your-stomach-drops-on-a-rollercoaster",
+      "kind": "news"
+    },
+    {
+      "id": "S4",
+      "title": "Balance Disorders",
+      "publisher": "NIDCD, National Institutes of Health",
+      "year": 2018,
+      "url": "https://www.nidcd.nih.gov/health/balance-disorders",
+      "kind": "gov"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "On a drop the seat cannot push up on you, so you are weightless.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Stomach and intestines are held more loosely than most other organs, so they lag and float.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Nerves around those organs send a signal to the brain.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Nobody knows for sure why the stomach feels it most.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "In the inner ear, gravity pulls on tiny calcium carbonate grains that move hair cells and signal head position.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Measured on the coaster Helix: about 0 g and -1 g on the airtime hills.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Airtime hills give the lowest g-force at the front or the back of the train.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "You're strapped in, but you weigh nothing.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "nothing",
+      "chip": null,
+      "place": "coaster",
+      "picture": "Ngang hàng ghế khi tàu đổ qua đỉnh: người nhấc khỏi nệm, tóc dựng, một chiếc dép bay lơ lửng, công viên xa tít bên dưới."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "A scale under your seat would read zero.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "zero",
+      "chip": {
+        "text": "0 POUNDS",
+        "word": "zero"
+      },
+      "place": "seat",
+      "picture": "Cắt siêu cận dưới người: cái cân kim đặt trên ghế, kim rơi về số 0, khoảng hở giữa đùi và mặt cân."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "But gravity's still on, so why does your stomach drop?",
+      "claims": [],
+      "anchor_word": "gravity",
+      "chip": null,
+      "place": "coaster",
+      "picture": "Từ dưới đất nhìn lên: đoàn tàu lao xuống dốc thẳng đứng, bóng tàu quét qua đám đông."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Notice your chair, because it's pushing you up right now.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "chair",
+      "chip": null,
+      "place": "room",
+      "picture": "Phòng khách yên tĩnh: người xem điện thoại trên ghế, nệm ghế lún sâu và đùi bị ép phẳng."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "That push squeezes everything you've got, from the bottom up.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "squeezes",
+      "chip": null,
+      "place": "belly",
+      "picture": "Trong ổ bụng thật: ruột và dạ dày ướt bóng xếp chồng, lớp dưới bẹp vì sức nặng lớp trên."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "You've felt it all your life, so you never notice.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "life",
+      "chip": null,
+      "place": "room",
+      "picture": "Vẫn căn phòng đó, vài nhịp thở, dạ dày hơi nhấp nhô qua lớp áo, ánh nắng trôi trên sàn."
+    },
+    {
+      "id": "C07",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "Then the track drops away.",
+      "claims": [],
+      "anchor_word": "drops",
+      "chip": null,
+      "place": "coaster",
+      "picture": "Góc nhìn của người ngồi: đường ray biến mất dưới mũi tàu, chân trời dựng ngược lên."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "You, your seat and your lunch all fall together.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "lunch",
+      "chip": null,
+      "place": "coaster",
+      "picture": "Người, ghế và chiếc bánh mì kẹp cùng rơi với một tốc độ, bánh lơ lửng trước mặt."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Your ears notice it, deep inside.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "ears",
+      "chip": null,
+      "place": "ear",
+      "picture": "Máy lướt vào vành tai, qua ống tai, tới mê đạo xương xoắn trong tai trong."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Inside, tiny crystals sit on a bed of hairs.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "crystals",
+      "chip": null,
+      "place": "ear",
+      "picture": "Rừng tế bào lông dưới lớp gel, bên trên là tinh thể canxi nhỏ như sỏi, đè lông nghiêng xuống."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "In a fall, they stop pressing down.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "pressing",
+      "chip": null,
+      "place": "ear",
+      "picture": "Tinh thể cùng lớp gel nhẹ bẫng, các bó lông dựng thẳng lại, xung thần kinh đổi nhịp."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "But the part you feel is your stomach, starting to float.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "float",
+      "chip": null,
+      "place": "belly",
+      "picture": "Trong bụng: dạ dày nhấc khỏi đám ruột, mạc treo mỏng căng ra, nước trong dạ dày thành khối lơ lửng."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It hangs more loosely than most of your organs.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "loosely",
+      "chip": null,
+      "place": "belly",
+      "picture": "So trong cùng khung: gan áp chặt cơ hoành gần như đứng yên, dạ dày và ruột trôi lên."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Nerves around it feel the shift, and call your brain.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "nerves",
+      "chip": null,
+      "place": "belly",
+      "picture": "Sợi thần kinh trên thành dạ dày bị kéo, xung chạy ngược lên dọc thực quản."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "And nobody knows for sure why the belly feels it most.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "nobody",
+      "chip": null,
+      "place": "clinic",
+      "picture": "Phòng khám: bác sĩ nhìn phim chụp bụng trên hộp đèn, nhún vai."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "On some hills, it goes past zero, to minus one G.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "minus",
+      "chip": {
+        "text": "-1 G",
+        "word": "minus"
+      },
+      "place": "coaster",
+      "picture": "Đỉnh đồi thấp chạy nhanh: thanh chắn giữ đùi người đang bị kéo lên trời, đồng hồ G trên thành toa chỉ âm."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your seat dives faster than you fall, and only the bar holds you.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "bar",
+      "chip": null,
+      "place": "seat",
+      "picture": "Cận thanh chắn hằn vào đùi, khoảng hở dưới người rộng một gang, tay bấu chặt."
+    },
+    {
+      "id": "C18",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "For more of that, sit in front, or at the very back.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "front",
+      "chip": null,
+      "place": "station",
+      "picture": "Nhà ga tàu lượn: hai người bạn, một chạy về ghế đầu, một chạy về ghế cuối, hàng giữa còn trống."
+    },
+    {
+      "id": "C19",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "At the bottom, the track shoves back, and everything lands.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "shoves",
+      "chip": null,
+      "place": "belly",
+      "picture": "Đáy dốc: dạ dày rơi trở lại lên đám ruột, tất cả bẹp xuống, má người ngồi trễ xuống."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "For a moment, your lunch was an astronaut.",
+      "claims": [],
+      "anchor_word": "astronaut",
+      "chip": null,
+      "place": "coaster",
+      "picture": "Tàu leo lên đỉnh tiếp theo lúc hoàng hôn, chiếc bánh mì lại nhấc khỏi lòng, khớp khung đầu."
+    }
+  ]
+}

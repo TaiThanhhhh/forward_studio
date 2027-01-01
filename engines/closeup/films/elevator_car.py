@@ -3,6 +3,7 @@ import math
 
 import bpy
 import elevator_kit as K
+import elevator_parts as EP
 import moves
 import places
 import props
@@ -43,24 +44,17 @@ def _office_car(S, *, front=False, side_glass=False, flicker_at=None, drop_fn=No
         k.add([(-w / 2, -d / 2, 0.10), (-w / 2, d / 2, 0.10), (-w / 2, d / 2, h - 0.10), (-w / 2, -d / 2, h - 0.10)], [(0, 1, 2, 3)], gl, False)
         k.add([(w / 2, d / 2, 0.10), (w / 2, -d / 2, 0.10), (w / 2, -d / 2, h - 0.10), (w / 2, d / 2, h - 0.10)], [(0, 1, 2, 3)], gl, False)
         k.add([(w / 2, d / 2, 0.10), (-w / 2, d / 2, 0.10), (-w / 2, d / 2, h - 0.10), (w / 2, d / 2, h - 0.10)], [(0, 1, 2, 3)], gl, False)
-        led = col("cg_led", (1.0, 0.92, 0.78), glow=5.5)
+        led, lamp = col("cg_led", (1.0, 0.92, 0.78), glow=5.5), Kit()
         for sx in (-0.5, 0.5):
-            k.box((0.10, d - 0.3, 0.012), (sx, 0, h - 0.008), led, 0.002)
+            lamp.box((0.10, d - 0.3, 0.012), (sx, 0, h - 0.008), led, 0.002)
         k.ob("glass_car_body", pl.shell)
+        lamp.ob("glass_car_led", pl.shell).visible_glossy = False                  # bóng đèn trong kính chỉ ra đốm nhiễu
 
     if flicker_at is not None:
         for li in pl.lamps:
             def efn(g, f0=flicker_at):
-                t = g - f0
-                if t < 0:
-                    return 28.0
-                if 0 <= t < 4:
-                    return 8.0
-                if 4 <= t < 7:
-                    return 26.0
-                if 7 <= t < 11:
-                    return 12.0
-                return 24.0 + 3.0 * math.sin(g * 0.45)
+                t = g - f0                                                    # điện sụt một nhịp rồi hồi, không nháy liên hồi
+                return 28.0 - 15.0 * K.sm(t / 5.0) + 12.0 * K.sm((t - 7.0) / 14.0)
             S.value(li.data, "energy", efn)
     else:
         for li in pl.lamps:
@@ -116,7 +110,7 @@ def car_hook(S):
     board = props.book(color=(0.30, 0.22, 0.14), name="work_order")
     S.move(board.root, m_rosa.held)
     # Overhead LED floor readout showing 15
-    K.floor_display(S, pos=(0.0, 0.84, 2.22), yaw=math.pi, fn=lambda _g: 15, name="disp_c01")
+    EP.floor_display(S, pos=(0.0, 0.84, 2.22), yaw=math.pi, fn=lambda g: 15 if g < f_fall + 4 else max(1, 15 - int((g - f_fall - 4) / 11)), name="disp_c01")
     # Subtle sill gap strip visibly opening at front edge y = -0.82
     gap = Kit().box((2.0, 0.14, 0.025), (0, -0.86, 0.006), col("sill_gap", (0.004, 0.004, 0.006), rough=0.95)).ob("sill_gap")
     gap.parent = pl.shell
@@ -143,13 +137,13 @@ def car_crouch(S):
     if S.ghost:
         return
 
-    pl = _office_car(S, front=False, flicker_at=f0, drop_fn=lambda g: K.shake(g, 0.007, 26.0, seed=3))
+    pl = _office_car(S, front=False, drop_fn=lambda g: K.shake(g, 0.007, 26.0, seed=3))
     cup = props.paper_cup(S, name="dan_cup_c03")
     S.move(cup.root, m_dan.held)
     K.badge_lanyard(S, "hero")
     # Overhead LED racing downward from 12 down toward 1
-    K.floor_display(S, pos=(0.0, 0.84, 2.18), yaw=math.pi, fn=lambda g: max(1, 12 - int((g - f0) / 9)), name="disp_c03_back")
-    K.floor_display(S, pos=(0.68, -0.45, 2.10), yaw=-math.pi / 2, fn=lambda g: max(1, 12 - int((g - f0) / 9)), name="disp_c03_side")
+    EP.floor_display(S, pos=(0.0, 0.84, 2.18), yaw=math.pi, fn=lambda g: max(1, 12 - int((g - f0) / 9)), name="disp_c03_back")
+    EP.floor_display(S, pos=(0.68, -0.45, 2.10), yaw=-math.pi / 2, fn=lambda g: max(1, 12 - int((g - f0) / 9)), name="disp_c03_side")
     _ = pl
 
 
@@ -159,7 +153,7 @@ def car_float(S):
     f_fast = S.f("C04", "fast")
     f_float = S.f("C04", "float")
 
-    m_dan = moves.elevator(f0 + 4, rise=0.14, at=(0.0, 0.05, 0.0), yaw=10.0, face="surprise", seed=5)
+    m_dan = moves.elevator(f0 - 22, rise=0.30, at=(0.0, 0.05, 0.0), yaw=10.0, face="surprise", seed=5)
     keys_dan = [
         (f0, {**moves.mood("focus", 0.7), "look": (0.0, -1.6, 1.45)}, 6),
         (f_fast, {**moves.mood("surprise", 0.9), "look": (-0.6, -1.1, 1.55)}, 7),
@@ -172,8 +166,7 @@ def car_float(S):
 
     _office_car(S, front=False, side_glass=True, drop_fn=lambda g: K.shake(g, 0.005, 24.0, seed=4))
     # Concrete shaft & glowing door cracks racing upward outside clear glass
-    K.shaft_walls_moving(S, lambda g: K.fall_y(g, f0 - 60, accel=9.81, vmax=32.0), name="shaft_c04")
-    K.air_streaks(S, center=(0, 0, 0.6), spread=(3.6, 2.8, 5.5), count=32, speed=22.0, alpha=0.20, name="air_c04")
+    K.shaft_walls_moving(S, lambda g: 2.8 * (g - f0) / K.FPS, name="shaft_c04")          # quay chậm: 32 m/s thì khe sáng chớp như đèn nháy
     K.badge_lanyard(S, "hero", float_fn=lambda g: m_dan.loose(g) * 0.45, name="badge_c04")
 
 
@@ -183,21 +176,17 @@ def car_coffee(S):
     f_cof = S.f("C05", "coffee")
     f_feet = S.f("C05", "feet")
 
-    m_dan = moves.elevator(f0 - 16, rise=0.12, at=(0.0, 0.05, 0.0), yaw=6.0, face="surprise", seed=11)
+    m_dan = moves.elevator(f0 - 20, rise=0.19, at=(0.0, 0.05, 0.0), yaw=6.0, face="surprise", seed=11)
+
+    hold = Matrix.Translation((0.02, -0.04, -0.03)) @ Matrix.Rotation(math.radians(78), 4, "X")
+
+    def mouth(g):
+        return (S.bone("hero", "handR", g) @ hold @ Matrix.Translation((0, 0, 0.115))).to_translation()
 
     def blob_pos(g):
-        u = K.sm((g - f_cof + 2) / 30.0)
         t = (g - f0) / K.FPS
-        hand = S.joint("hero", "handR", g)
-        eyes = S.joint("hero", "eyes", g)
-        target = eyes + Vector((0.20, -0.28, -0.09 + 0.025 * math.sin(t * 2.3)))
-        return hand.lerp(target, u)
-
-    def blob2_pos(g):
-        u = K.sm((g - f_cof - 10) / 28.0)
-        t = (g - f0) / K.FPS
-        p1 = blob_pos(g)
-        return p1 + Vector((-0.055 * u, -0.04 * u, -0.065 * u + 0.018 * math.sin(t * 3.1)))
+        target = S.joint("hero", "eyes", g) + Vector((0.13, -0.27, -0.11 + 0.012 * math.sin(t * 1.9)))
+        return mouth(g).lerp(target, K.sm((g - f_cof + 4) / 40.0))
 
     S.person("hero", base=m_dan["base"], drive=m_dan["drive"], root=m_dan["root"], keys=[
         (f0, {**moves.mood("surprise", 0.9), "look": (0.14, -0.45, 1.48)}, 6),
@@ -210,9 +199,8 @@ def car_coffee(S):
 
     _office_car(S, front=False, drop_fn=lambda g: K.shake(g, 0.005, 22.0, seed=5))
     cup = props.paper_cup(S, lid=False, name="dan_cup_c05")
-    K.attach_bone(S, cup.root, "hero", "handR", Matrix.Translation((0.02, -0.04, -0.03)) @ Matrix.Rotation(math.radians(78), 4, "X"))
-    K.coffee_blob(S, blob_pos, scale_fn=lambda g: 0.038 + 0.005 * K.sm((g - f_cof) / 20.0), name="cof_blob_1")
-    K.coffee_blob(S, blob2_pos, scale_fn=lambda g: 0.024 * K.sm((g - f_cof - 8) / 14.0) + 0.003, name="cof_blob_2")
+    K.attach_bone(S, cup.root, "hero", "handR", hold)
+    EP.coffee(S, blob_pos, f_cof - 4, mouth)
     K.badge_lanyard(S, "hero", float_fn=lambda g: m_dan.loose(g) * 0.35, name="badge_c05")
     # Dark rubber floor mat so stretched shoe tips read clearly
     Kit().box((1.35, 1.15, 0.014), (0, 0.05, 0.007), grain("floor_mat", (0.03, 0.032, 0.036), (0.07, 0.072, 0.078), scale=160, bump=0.35, dist=0.002, rough=0.85), 0.004).ob("rubber_mat")
@@ -246,7 +234,7 @@ def car_jump(S):
                 (S.l("C14", "push"), 1.0),
                 (S.l("C14", "only"), 0.35),
             ],
-            "power": 2.0,
+            "power": 0.35,
             "color": "#ff6a22",
         },
     }
@@ -261,15 +249,7 @@ def car_jump(S):
         return
 
     _office_car(S, front=False, side_glass=True, drop_fn=lambda g: K.shake(g, 0.005, 22.0, seed=14))
-    K.shaft_walls_moving(S, lambda g: K.fall_y(g, f0 - 80, accel=9.81, vmax=32.0), name="shaft_c14")
-    K.air_streaks(S, center=(0, 0, 0.6), spread=(3.6, 2.8, 5.5), count=30, speed=24.0, alpha=0.22, name="air_c14")
-
-    # Paper plane gliding gently upward outside glass (7 mph contrast vs racing concrete!)
-    def plane_fn(g):
-        t = (g - f_only) / K.FPS
-        return Matrix.Translation((-1.32, -0.35, 1.05 + 0.35 * t)) @ Matrix.Rotation(math.radians(-62), 4, "X") @ Matrix.Rotation(math.radians(15), 4, "Z")
-
-    K.paper_plane(S, plane_fn, name="plane_c14")
+    K.shaft_walls_moving(S, lambda g: 2.8 * (g - f0) / K.FPS, name="shaft_c14")
 
 
 # ================================================================ C20
@@ -279,22 +259,31 @@ def car_alarm(S):
     f_press = S.f("C20", "press")
     f_alarm = S.f("C20", "alarm")
 
-    alarm_pos = Vector((0.97, -0.55, 1.18))
+    alarm_pos = Vector((0.97, -0.55, 1.095))
     S.track("alarm", lambda _g: alarm_pos)
 
-    m_dan = moves.stand("waiting", seed=20, at=(0.14, -0.05, 0.0), yaw=24.0)
-    m_dan = m_dan.but("R", **moves.hand_on(lambda g: Vector((0.46, -0.62, 1.24)).lerp(alarm_pos + Vector((-0.04, 0.0, 0.0)), K.sm((g - f_stay) / 28.0)), "R", root=m_dan["root"], body=m_dan.pose))
+    # bảng nút ở bên TRÁI Dan (người quay mặt ra máy): vươn tay trái, dừng sát nút, rồi ấn đúng chữ "alarm"
+    m_dan = moves.stand("waiting", seed=20, at=(0.36, -0.14, 0.0), yaw=24.0)
+
+    def wrist(g):
+        near = Vector((0.58, -0.46, 0.98)).lerp(alarm_pos + Vector((-0.235, 0.008, 0.012)), K.sm((g - f_stay) / 34.0))
+        return near + Vector((0.045, 0.0, 0.0)) * K.sm((g - f_alarm + 8) / 7.0)
+
+    def reach(g):
+        return m_dan["root"](g).inverted().to_3x3() @ Vector((1.0, -0.12, -0.04))
+    m_stand = m_dan
+    m_dan = m_stand.but("L", **moves.hand_on(wrist, "L", had=reach, hap=(0, 0, -1), root=m_stand["root"], body=m_stand.pose, curl=0.22, hold=False))
     S.person("hero", base=m_dan["base"], drive=m_dan["drive"], root=m_dan["root"], keys=[
         (f0, {**moves.mood("fear", 0.55), "look": (0.85, -0.55, 1.25)}, 7),
-        (f_stay, {**moves.mood("curious", 0.5), "look": (-0.35, 0.15, 1.50)}, 8),
+        (f_stay, {**moves.mood("curious", 0.5), "look": (-0.65, -0.62, 1.50)}, 16),
         (f_alarm, {**moves.mood("relief", 0.85), "look": (0.92, -0.55, 1.18)}, 10),
     ], look=K.DAN, seed=20)
 
     # Rosa gently guides toward panel (subtle expression — woman rig rule)
-    m_rosa = moves.stand("relaxed", seed=21, at=(-0.44, 0.14, 0.0), yaw=-26.0)
+    m_rosa = moves.stand("relaxed", seed=21, at=(-0.30, 0.16, 0.0), yaw=-26.0)
     m_rosa = moves.gesture(m_rosa, "point", f_stay, 42, "R")
     S.person("rosa", base=m_rosa["base"], drive=m_rosa["drive"], root=m_rosa["root"], keys=[
-        (f0, {**moves.mood("calm"), "look": (0.14, -0.05, 1.54)}, 8),
+        (f0, {**moves.mood("calm"), "look": (0.36, -0.14, 1.54)}, 8),
         (f_press, {**moves.mood("curious", 0.25), "look": (0.95, -0.55, 1.18)}, 8),
     ], look=K.ROSA, seed=21)
 
@@ -310,10 +299,10 @@ def car_alarm(S):
     k = Kit()
     k.lathe([(0.028, 0.0), (0.028, -0.010), (0.022, -0.010), (0.022, 0.0)], ring_m, (0, 0, 0), "X", 28)
     k.lathe([(0.020, -0.004), (0.018, -0.014), (0, -0.015)], btn_m, (0, 0, 0), "X", 28)
-    k.lathe([(0.008, 0.0), (0.008, -0.008), (0, -0.008)], col("intercom_led", (0.15, 0.95, 0.45), glow=6.0), (0, 0.0, 0.10), "X", 16)
+    k.lathe([(0.008, 0.0), (0.008, -0.008), (0, -0.008)], col("intercom_led", (0.15, 0.95, 0.45), glow=6.0), (0, 0.0, 0.050), "X", 16)
     ob = k.ob("alarm_panel_btn", pl.shell, alarm_pos)
-    S.value(glow(ring_m), "default_value", lambda g: 12.0 if g >= f_alarm - 4 else 1.5)
-    S.value(glow(btn_m), "default_value", lambda g: 5.5 if g >= f_alarm - 4 else 0.3)
+    S.value(glow(ring_m), "default_value", lambda g: 3.5 if g >= f_alarm - 4 else 0.6)
+    S.value(glow(btn_m), "default_value", lambda g: 1.8 if g >= f_alarm - 4 else 0.2)
     _ = ob, f_press
 
 

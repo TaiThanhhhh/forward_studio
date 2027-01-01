@@ -8,9 +8,9 @@ import props as Q
 import skydive_kit as K
 from mathutils import Matrix, Vector
 from moves import mood
-from props import col, Kit
-from skydive_kit import AVA, ease, LEO, lerp, path, SIZE
-from skydive_space import bulky, canopy, hang, pendulum, SHOULDER
+from props import Kit, col
+from skydive_kit import AVA, LEO, SIZE, ease, lerp, path
+from skydive_space import SHOULDER, bulky, canopy, hang, pendulum
 
 RIDER = {"build": "woman", "skin": "#cf9a74", "hair": "#2c170e", "hairdo": "bun", "top": "jacket:#e0a020", "bottom": "jeans:#2c3a4e", "shoes": "runners:#eceae4:#12858c", "hat": "bike:#12858c", "gloves": "#22262b"}
 FEET = {"ftR": (-0.27, 0.40, 0.52), "ftrR": (78, 14, 0), "ftL": (0.27, 0.40, 0.52), "ftrL": (78, -14, 0)}
@@ -224,12 +224,14 @@ def c18mem(S):
         K.arrow(S, f"weight{i}", lambda _g, base=base: base, lambda g, grow=grow: 0.95 * grow(g) + 0.02, False, r=0.055, color=(1.0, 0.34, 0.03), power=1.35, on=grow)
         t0 = f("more") + 5 * i
         lit = lambda g, t0=t0: ease(g, t0 - 8, t0 + 4)  # noqa: E731
-        m, val = K._veil(f"patch{i}", (0.24, 0.66, 1.0), 1.3, edge=1.5, core=0.09)
-        S.value(val, "default_value", lit)
-        low = {0: z - 1.10, 1: z - 0.34, 2: z + 2.05}[i]
-        ob = Kit().lathe([(0, 0.0), (0.55, 0.010), (0.86, 0.035), (1.0, 0.085), (0.92, 0.120), (0.55, 0.085), (0, 0.072)], m, n=80).ob(f"patch{i}")   # mảng khí bị chắn: nhỏ, lớn hơn, khổng lồ
-        ob.visible_shadow = False
-        S.move(ob, lambda g, low=low, r=r, lit=lit: Matrix.Translation((0, -0.1 if r < 1 else 0.0, low)) @ Matrix.Diagonal((r * (0.7 + 0.3 * lit(g)) * (1.55 if r > 1 else 1), r * (0.7 + 0.3 * lit(g)) * (0.8 if r > 1 else 1.15), 1.0 if r < 1 else 1.6, 1)), scale=True)
+        low, sq = {0: z - 1.10, 1: z - 0.34, 2: z + 2.05}[i], ((1.55, 0.8) if r > 1 else (1, 1.15))
+        rd = K.R.rng(40 + i)                                                       # không khí đụng vào người: diện tích càng lớn, càng nhiều vệt bị chặn lại
+        ln = []
+        for _ in range(14):
+            q, a = math.sqrt(rd.random()) * r, rd.uniform(0, math.tau)
+            x, y = q * math.cos(a) * sq[0], q * math.sin(a) * sq[1] - (0.1 if r < 1 else 0)
+            ln.append([Vector((x, y, low - 1.5)), Vector((x, y, low - 0.7)), Vector((x, y, low - 0.12)), Vector((x * 1.25, y * 1.25, low)), Vector((x * 1.25 + 0.3 * math.cos(a), y * 1.25 + 0.3 * math.sin(a), low + 0.10))])
+        K.parcels(S, f"block{i}", K.rush(ln, (12, 46, 190)[i], K.fell([(f("more") - 60, 2.6), (f(1.0) + 8, 2.6)]), on=lambda g, _i, lit=lit: lit(g), seed=5 + i), 0.05, power=1.3)
     K.face_light((-2.6, -6.0, 3.5), (0, 0, 5.5), 240, 2.2)
 
 

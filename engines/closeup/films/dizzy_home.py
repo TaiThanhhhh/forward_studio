@@ -1,6 +1,7 @@
 """D-057 — sân khấu phòng khách & hành lang của phim dizzy (C01, C02, C04, C10, C15, C16, C21, C22)."""
 import math
 
+import animals_kit as AN
 import moves
 import places
 import props as Q
@@ -8,21 +9,15 @@ from dizzy_kit import (
     BEN,
     COURIER,
     FPS,
-    J,
     LENA,
-    RED,
     SAM,
-    WARM_ALARM,
-    cling,
+    J,
+    drain,
     drive_of,
     face,
-    glowing,
     hand_cling,
     key_light,
     lerp,
-    lit,
-    make_blood_rig,
-    make_dog,
     make_door_front,
     make_pint_glass,
     make_pizza_box,
@@ -47,11 +42,11 @@ def _friends(S, f0, f1, *, copy_knees=False, peek=False):
     def knee_march(base, phase=0.0):
         def fn(f):
             u = ramp(f, f0, f0 + 18) * (1.0 - ramp(f, f1 - 12, f1)) if copy_knees else 0.0
-            k = 0.5 + 0.5 * math.sin((f - f0) / FPS * 5.6 + phase)
+            w = math.sin((f - f0) / FPS * 5.6 + phase)
             d = dict(base)
             if copy_knees and u > 0.01:
-                lift_r = 0.025 + 0.16 * k * u
-                lift_l = 0.025 + 0.16 * (1.0 - k) * u
+                lift_r = 0.025 + 0.16 * max(0.0, w) ** 0.8 * u
+                lift_l = 0.025 + 0.16 * max(0.0, -w) ** 0.8 * u
                 d["ftR"] = (-0.12, -0.34, lift_r)
                 d["ftL"] = (0.12, -0.34, lift_l)
             else:
@@ -129,7 +124,7 @@ def hook(S):
     make_tv(S, mode="giraffe")
     make_door_front(S, doorbell_fn=lambda g: 0.2 + 8.0 * ramp(g, f0 + 4, f0 + 12))
     make_popcorn_bowl((0.46, 0.90, 0.44), S=S, name="sofa_popcorn")
-    make_dog(S, (-0.28, 0.06, 0.016), yaw=0.22)
+    AN.dog(S, (-0.28, 0.06, 0.016), yaw=0.22)
     _outside_street_cars(S)
     key_light((-0.85, -1.95, 1.85), (0.0, 0.85, 1.32), 75, (1.0, 0.84, 0.66), 1.4)
     rim_light((1.35, 1.95, 2.05), (0.0, 0.85, 1.35), 42, (0.56, 0.74, 1.0), 1.2)
@@ -158,40 +153,25 @@ def drop(S):
         **m,
     )
     _friends(S, f0, f0 + 140)
-    S.track("pint", lambda _g: Vector((1.12, -0.22, 0.44)))
+    S.track("pint", lambda _g: Vector((0.99, -0.27, 0.44)))
     if S.ghost:
         return
     places.flat(S, time="evening", tv=False, coffee=True)
     make_tv(S, mode="giraffe")
     make_door_front(S, doorbell_fn=lambda _g: 4.5)
     make_popcorn_bowl((0.55, 0.92, 0.43), S=S, name="sofa_popcorn")
-    make_dog(S, (-0.55, -0.18, 0.016), yaw=0.40)
-    make_pint_glass(S, (1.12, -0.22, 0.36), level_fn=lambda g: lerp(0.08, 0.88, ramp(g, f_pull, f_pint + 18)))
+    AN.dog(S, (-0.55, -0.18, 0.016), yaw=0.40)
+    make_pint_glass(S, (0.99, -0.27, 0.36), level_fn=lambda g: lerp(0.08, 0.88, ramp(g, f_pull, f_pint + 18)))
 
-    # Mạch máu phát sáng trên người Ben trượt từ đầu/ngực xuống bụng và bắp chân
-    make_blood_rig(
-        S, "ben",
-        level_fn=lambda g: lerp(0.95, 0.32, ramp(g, f_pull, f_blood + 34)),
-        power_fn=lambda g: 1.8 + 2.6 * ramp(g, f_pull, f_blood + 12) + 1.2 * pulse(g / FPS, 66),
-        width=1.18, name="drop_bv",
-    )
-    # Quầng máu tụ màu đỏ vùng bụng và bắp chân
-    pool_m = lit("blood_pool", RED, 0.2)
-    for tag, bone, loc, sc in (
-        ("belly", "spine", (0.0, -0.13, 0.98), (0.11, 0.06, 0.13)),
-        ("calfR", "shinR", (-0.096, -0.065, 0.28), (0.052, 0.052, 0.14)),
-        ("calfL", "shinL", (0.096, -0.065, 0.28), (0.052, 0.052, 0.14)),
-    ):
-        ob = Kit().ball(loc, 1.0, pool_m, 14, sc).ob(f"pool_{tag}")
-        cling(S, ob, "ben", bone)
-    glowing(S, pool_m, lambda g: 0.1 + 3.2 * ramp(g, f_pull + 4, f_blood + 32))
+    # Mạch máu thật (BodyParts3D) trên người Ben: vùng sáng trượt từ ngực xuống bụng rồi đọng ở bắp chân
+    drain(S, "ben", level=lambda g: lerp(1.42, 0.10, ramp(g, f_pull, f_blood + 30)), amp=lambda g: 1.0 + 1.6 * ramp(g, f_pull, f_blood + 12))
     key_light((-0.95, -2.0, 1.85), (0.0, 0.82, 1.25), 68, (1.0, 0.82, 0.65), 1.5)
     rim_light((1.45, 1.85, 1.95), (0.0, 0.82, 1.25), 42, (0.50, 0.72, 1.0), 1.2)
 
 
 # ================================================================ C04: Nằm dài trên sofa, bơm tắt
 def couch(S):
-    f0, f_off = S.f("C04", 0), S.f("C04", "off")
+    f0 = S.f("C04", 0)
     # Ben ngả lưng trên sofa, chân gác lên bàn trà (x=1.22, y=-0.05)
     slouch = {
         **moves.seat_pose(0.43, 0.0, look=(0.8, -2.5, 1.1)),
@@ -218,19 +198,20 @@ def couch(S):
         keys=[(f0, face("tired", 0.8, shut=0.55), 1)],
         **m,
     )
-    S.track("feet", lambda _g: Vector((0.62, 0.18, 0.48)))
+    S.track("feet", lambda _g: Vector((-0.18, 0.19, 0.44)))
     _friends(S, f0, f0 + 90)
     if S.ghost:
         return
     places.flat(S, time="evening", tv=False, coffee=True)
     make_tv(S, mode="giraffe")
-    make_popcorn_bowl((0.0, 0.72, 0.43), S=S, name="sofa_popcorn")
-    make_dog(S, (0.58, 0.25, 0.44), yaw=0.25)
-    # Ống tĩnh mạch mờ & máu lững lờ trong bắp chân Ben
-    vein_m = lit("slack_vein", (0.55, 0.12, 0.10), 0.7)
-    ob = Kit().tube([(-0.095, -0.055, 0.48), (-0.095, -0.055, 0.16)], 0.016, vein_m, n=10).ob("slack_vein_tube")
-    cling(S, ob, "ben", "shinR")
-    glowing(S, vein_m, lambda g: lerp(1.6, 0.35, ramp(g, f0 + 18, f_off)))
+    make_popcorn_bowl((0.62, 0.95, 0.43), S=S, name="sofa_popcorn")
+    AN.dog(S, (-0.95, -0.10, 0.016), yaw=0.75)
+    linen_, oak_ = places.linen("pouf", (0.36, 0.27, 0.18)), places.oak("pouf_leg", (0.20, 0.105, 0.05), (0.36, 0.21, 0.11), "Z", 0.4)
+    pouf = Kit().lathe([(0.0, 0.10), (0.255, 0.10), (0.290, 0.125), (0.300, 0.22), (0.290, 0.330), (0.255, 0.362), (0.12, 0.372), (0.0, 0.374)], linen_, (-0.20, 0.17, 0.0), n=64)
+    pouf.lathe([(0.293, 0.332), (0.300, 0.338), (0.293, 0.344)], linen_, (-0.20, 0.17, 0.0), n=64)
+    for a in range(4):
+        pouf.tube([(-0.20 + 0.20 * math.cos(a * math.pi / 2 + 0.6), 0.17 + 0.20 * math.sin(a * math.pi / 2 + 0.6), 0.012), (-0.20 + 0.18 * math.cos(a * math.pi / 2 + 0.6), 0.17 + 0.18 * math.sin(a * math.pi / 2 + 0.6), 0.11)], 0.018, oak_, n=14)
+    pouf.ob("pouf")
     key_light((1.35, -1.65, 1.45), (0.35, 0.45, 0.65), 62, (1.0, 0.82, 0.62), 1.4)
     rim_light((-1.25, 1.85, 1.90), (0.25, 0.65, 0.85), 36, (0.56, 0.76, 1.0), 1.2)
 
@@ -241,7 +222,7 @@ def neck_cue(S):
     m = moves.stand("tired", seed=7).plus(moves.idle("tired", 7, look=False, k=0.45))
     m = patch_move(m, lambda _f: {"headr": (6, 0, -24)}, ("headr",), root=lambda _g: xform((0.0, 0.88, 0.0), (0, 0, 0.28)))
     S.person(
-        "ben", look=BEN, seed=7,
+        "ben", look={**BEN, "xray": {"at": ["neck"], "r": 0.075, "amount": [(0, 0.0), (max(1, S.l("C10", "alarm") - 14), 0.0), (S.l("C10", "alarm") + 2, 1.0)], "show": ["muscle", "vessel"], "glass": 0.85}}, seed=7,
         keys=[(f0, face("doubt", 0.75), 1), (f_alarm, face("surprise", 0.65), 8)],
         **m,
     )
@@ -251,12 +232,9 @@ def neck_cue(S):
         return
     places.flat(S, time="evening", tv=False, coffee=True)
     make_tv(S, mode="giraffe")
-    make_dog(S, (0.55, -0.05, 0.016), yaw=0.28)
-    # Điểm báo động ấm nhấp nháy dưới hàm bên phải cổ Ben
-    am = lit("neck_alarm", WARM_ALARM, 0.2)
-    ob = Kit().ball((-0.052, -0.042, 1.455), 0.018, am, 14).ob("alarm_dot")
-    cling(S, ob, "ben", "neck")
-    glowing(S, am, lambda g: 0.2 + 8.5 * ramp(g, f_alarm - 4, f_alarm + 4) * (0.55 + 0.45 * math.sin((g - f_alarm) / FPS * 14.0)))
+    AN.dog(S, (0.55, -0.05, 0.016), yaw=0.28)
+    # Đúng chỗ xoang cảnh: động mạch thật nhìn xuyên da, ửng lên theo từng nhịp
+    drain(S, "ben", level=lambda _g: 1.47, amp=lambda g: 3.2 * ramp(g, f_alarm - 6, f_alarm + 4) * (0.35 + 0.65 * pulse(g / FPS, 96)), band=0.035, only=("carotid",))
     key_light((-0.85, -1.65, 1.72), (0.0, 0.88, 1.45), 68, (1.0, 0.84, 0.68), 1.3)
     rim_light((1.35, 1.85, 1.95), (0.0, 0.88, 1.45), 40, (0.54, 0.74, 1.0), 1.1)
 
@@ -293,7 +271,7 @@ def hall(S):
     clk.root.location = (0.18, -1.14, 2.02)
     _outside_street_cars(S)
     key_light((-0.95, -3.45, 2.05), (0.68, -2.55, 1.42), 78, (1.0, 0.84, 0.66), 1.5)
-    key_light((-0.35, -2.10, 2.15), (0.18, -1.14, 2.02), 45, (1.0, 0.90, 0.78), 1.0)
+    key_light((-0.35, -2.10, 2.15), (0.18, -1.14, 2.02), 11, (1.0, 0.90, 0.78), 1.0)
     rim_light((1.65, -3.95, 2.15), (0.68, -2.55, 1.42), 38, (0.58, 0.76, 1.0), 1.2)
 
 
@@ -327,17 +305,6 @@ def catchup(S):
         return
     places.flat(S, time="evening", tv=False, coffee=True)
     make_door_front(S, doorbell_fn=lambda _g: 4.5)
-    # Máu ấm dâng từ cổ áo lên mặt theo 3 nhịp tim chắc (nằm gọn mặt trước cổ, không xuyên ra sau gáy/tóc)
-    neck_m = lit("catch_neck", RED, 2.2)
-    face_m = lit("catch_face", WARM_ALARM, 0.05)
-    neck_ob = Kit().tube([(-0.036, -0.056, 1.38), (-0.038, -0.052, 1.48)], 0.008, neck_m, n=10).ob("catch_neck_L")
-    neck_ob2 = Kit().tube([(0.036, -0.056, 1.38), (0.038, -0.052, 1.48)], 0.008, neck_m, n=10).ob("catch_neck_R")
-    head_ob = Kit().ball((0.0, -0.095, 1.56), 0.024, face_m, 12, (1.2, 0.45, 0.95)).ob("catch_head_glow")
-    for o in (neck_ob, neck_ob2):
-        cling(S, o, "ben", "neck")
-    cling(S, head_ob, "ben", "head")
-    glowing(S, neck_m, lambda g: 1.5 + 2.4 * pulse(g / FPS, 88))
-    glowing(S, face_m, lambda g: 0.0 + 1.8 * ramp(g, f_up - 10, f_up + 18) * (0.75 + 0.25 * pulse(g / FPS, 92)))
     key_light((0.35, -3.75, 1.88), (0.68, -2.45, 1.52), 58, (1.0, 0.85, 0.68), 1.4)
     rim_light((1.60, -1.65, 2.02), (0.68, -2.45, 1.52), 40, (0.56, 0.76, 1.0), 1.2)
 
@@ -354,11 +321,11 @@ def knees_home(S):
             return stand_m.pose(f)
         k_on = ramp(f, f_kn - 6, f_kn + 6) * (1.0 - ramp(f, f_st - 10, f_st - 4))
         ph = (f - f_kn) / FPS * 6.2
-        s_val = 0.5 + 0.5 * math.sin(ph)
+        up_r, up_l = max(0.0, math.sin(ph)) * k_on, max(0.0, -math.sin(ph)) * k_on     # một chân nhấc, chân kia chống đất
         d = dict(sit_p)
         d["pel"] = (0.0, 0.0, seat + 0.088 + 0.01 * math.sin(ph * 2.0) * k_on)
-        d["ftR"] = (-0.115, -0.34, 0.028 + 0.19 * s_val * k_on)
-        d["ftL"] = (0.120, -0.34, 0.028 + 0.19 * (1.0 - s_val) * k_on)
+        d["ftR"] = (-0.115, -0.34 + 0.05 * up_r, 0.028 + 0.20 * up_r)
+        d["ftL"] = (0.120, -0.34 + 0.05 * up_l, 0.028 + 0.20 * up_l)
         d["sp"] = (lerp(18, 4, ramp(f, f0, f_sit + 12)), 0, 0)
         return d
 
@@ -374,8 +341,8 @@ def knees_home(S):
     places.flat(S, time="evening", tv=False, coffee=True)
     make_tv(S, mode="giraffe")
     make_door_front(S, doorbell_fn=lambda g: 0.4 + 7.5 * (0.5 + 0.5 * math.sin(g / FPS * 9.0)))
-    make_popcorn_bowl((0.0, 0.58, 0.43), jump_fn=lambda g: 0.032 * max(0.0, math.sin((g - f_kn) / FPS * 12.4)) * ramp(g, f_kn, f_kn + 6) * (1.0 - ramp(g, f_st - 4, f_st + 2)), S=S, name="sofa_popcorn")
-    make_dog(S, (0.55, -0.05, 0.016), yaw=0.28)
+    make_popcorn_bowl((0.42, 0.92, 0.44), S=S, name="sofa_popcorn")
+    AN.dog(S, (0.55, -0.05, 0.016), yaw=0.28)
     key_light((-0.85, -1.95, 1.85), (0.0, 0.95, 1.15), 76, (1.0, 0.85, 0.68), 1.5)
     rim_light((1.40, 1.95, 2.05), (0.0, 0.95, 1.15), 42, (0.56, 0.76, 1.0), 1.2)
 
@@ -400,15 +367,9 @@ def loop_end(S):
     make_tv(S, mode="giraffe")
     make_door_front(S, open_fn=lambda g: -1.15 * ramp(g, f_blood, f_blood + 20) * (1.0 - ramp(g, f_end - 34, f_end - 12)), doorbell_fn=lambda _g: 0.6)
     make_popcorn_bowl((0.46, 0.90, 0.44), S=S, name="sofa_popcorn")
-    make_dog(S, (-0.28, 0.06, 0.016), yaw=0.22)
+    AN.dog(S, (-0.28, 0.06, 0.016), yaw=0.22)
     box = make_pizza_box(steam_on=True, S=S, name="ben_pizza")
     S.move(box, lambda g: S.bone("ben", "handL", g) @ Matrix.Translation(J["haL"] + Vector((0.04, -0.14, 0.02))) if g >= f_start - 10 and g < f_end - 22 else Matrix.Translation((0, 0, -5)), scale=True)
-    make_blood_rig(
-        S, "ben",
-        level_fn=lambda g: lerp(0.55, 0.96, ramp(g, f0, f_blood + 12)),
-        power_fn=lambda g: 2.2 + 2.2 * ramp(g, f0 + 4, f_blood + 14) * (1.0 - 0.85 * ramp(g, f_start + 8, f_end - 10)),
-        width=1.08, name="loop_bv",
-    )
     _outside_street_cars(S)
     key_light((-0.85, -1.95, 1.85), (0.2, 0.5, 1.25), 75, (1.0, 0.85, 0.68), 1.5)
     rim_light((1.40, 1.95, 2.05), (0.2, 0.5, 1.25), 42, (0.56, 0.76, 1.0), 1.2)

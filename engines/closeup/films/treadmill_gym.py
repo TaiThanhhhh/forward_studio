@@ -2,8 +2,10 @@
 import math
 
 import moves
+import numpy as np
 import places
 import props as Q
+import smoke_kit as K
 from mathutils import Matrix, Vector
 from props import Kit, col
 from treadmill_kit import (
@@ -14,7 +16,6 @@ from treadmill_kit import (
     PRIYA_OUT,
     SAM,
     blowing_leaves,
-    bow_wave_arcs,
     coin_prop,
     gym_fan,
     gym_window,
@@ -31,7 +32,7 @@ def _treadmill_runner(S, name, look, at=(0, 0, 0), yaw=0.0, speed=2.9, effort=0.
     """Run in place cleanly on top of a treadmill deck (z = 0.185)."""
     mv = moves.treadmill(speed, frm=(at[0], at[1], at[2] + TOP), yaw=yaw, effort=effort, face=face, seed=seed)
     if extra_mv:
-        extra_mv(mv)
+        mv = extra_mv(mv)
     S.person(name, look=look, keys=keys, seed=seed, size=size, **mv)
     return mv
 
@@ -59,6 +60,7 @@ def c01_gym(S):
     # Register ALL tracks before ghost return
     S.track("sam_feet", lambda g: Vector((0.0, 0.0, TOP + 0.14)))
     S.track("pair_mid", lambda g: Vector((1.28, 0.16, 1.32)))
+    S.shutter = 0.18
     if S.ghost:
         return
 
@@ -87,7 +89,7 @@ def c02_belt(S):
                 "at": ["hipR", "kneeR", "ankleR"],
                 "r": 0.10,
                 "amount": [(0, 0.0), (S.l("C02", "but") + 4, 0.92)],
-                "power": 1.6,
+                "power": 0.45,
                 "color": "#ff7a2a",
             },
         },
@@ -95,23 +97,24 @@ def c02_belt(S):
     sam_mv = _treadmill_runner(
         S, "sam", sam_look, at=(0.0, 0.0, 0.0), yaw=0.0, speed=2.85, effort=0.22, face="calm",
         keys=[
-            (f0, {**moves.mood("doubt", 0.55), "look": (-1.35, 0.0, 1.48)}, 6),
+            (f0, {**moves.mood("doubt", 0.55), "look": (-1.15, -0.75, 1.48)}, 6),
             (but_f, {**moves.mood("focus", 0.65), "look": (0.0, -1.8, 0.45)}, 6),
         ],
         seed=7,
     )
     # Neighbor on adjacent treadmill pointing at Sam's belt with left hand (no cross-body reach!)
     nb_mv = moves.treadmill(1.6, frm=(-1.18, 0.12, TOP), yaw=0.0, effort=0.1, face="joy", seed=19)
-    moves.gesture(nb_mv, "point", f0 + 4, max(24, int(but_f - f0)), "L")
+    nb_mv = moves.gesture(nb_mv, "point", f0 + 4, max(24, int(but_f - f0)), "L")
     S.person(
         "neighbor", look=NEIGHBOR, seed=19, size=0.94,
-        keys=[(f0, {**moves.mood("joy", 0.65), "look": (0.0, -0.1, 0.35)}, 6),
+        keys=[(f0, {**moves.mood("joy", 0.65), "look": (1.15, -0.75, 0.55)}, 6),
               (belt_f, {"headr": (6, 0, -18)}, 6)],
         **nb_mv,
     )
     S.track("two_gym", lambda g: Vector((-0.72, 0.05, 1.24)))
     S.track("sam_belt", lambda g: Vector((0.0, 0.05, TOP + 0.12)))
     S.track("sam_leg", lambda g: S.joint("sam", "kneeR", g) + Vector((0.0, 0.0, -0.06)))
+    S.shutter = 0.18
     if S.ghost:
         return
 
@@ -124,19 +127,19 @@ def c02_belt(S):
 
 def c04_window(S):
     """Sam holds palm out feeling nothing; presses palm to cold window as leaves & cup slap glass; cut to Priya's glowing thigh."""
-    f0, miss_f, inv_f, eight_f = S.f("C04", 0), S.f("C04", "missing"), S.f("C04", "invisible"), S.f("C04", "eight")
+    f0, miss_f, inv_f = S.f("C04", 0), S.f("C04", "missing"), S.f("C04", "invisible")
     # Sam stands slightly closer to window wall (x=2.70) facing East window (yaw=90 so his front faces +x!)
     sam_mv = moves.stand("curious", seed=7, at=(2.68, 0.0, 0.0), yaw=90.0, face="curious")
     # Right hand reaches straight forward toward the glass (+x) with zero cross-body Twist
-    sam_mv.but("R", **moves.hand_on(
+    sam_mv = sam_mv.but("R", **moves.hand_on(
         lambda g: Vector((2.68 + 0.42 + 0.11 * ramp(g, inv_f - 4, inv_f + 8), -0.14, 1.38 + 0.04 * ramp(g, miss_f, inv_f))),
-        "R", root=sam_mv["root"], body=sam_mv.pose,
+        "R", root=sam_mv["root"], body=sam_mv.pose, had=(0.05, -0.22, 1.0), hap=(0.0, -1.0, -0.10), curl=0.06,
     ))
     S.person(
         "sam", look=SAM, seed=7,
         keys=[
-            (f0, {**moves.mood("curious", 0.72), "look": (3.25, -0.1, 1.42)}, 6),
-            (inv_f, {**moves.mood("surprise", 0.65), "look": (4.65, 0.0, 1.38)}, 6),
+            (f0, {**moves.mood("curious", 0.72), "look": sam_mv.own((3.35, -0.12, 1.42))}, 6),
+            (inv_f, {**moves.mood("surprise", 0.65), "look": sam_mv.own((4.85, 0.02, 1.42))}, 6),
         ],
         **sam_mv,
     )
@@ -152,7 +155,7 @@ def c04_window(S):
                 "at": ["hipR", "kneeR"],
                 "r": 0.11,
                 "amount": [(0, 0.0), (S.l("C04", "eight"), 1.0)],
-                "power": 2.2,
+                "power": 0.5,
                 "color": "#ff6a22",
             },
         },
@@ -171,11 +174,6 @@ def c04_window(S):
     blowing_leaves(S, "c04_leaves", window_x=3.25, count=14, at_y=-0.05, gust_fn=lambda g: ramp(g, inv_f - 6, inv_f + 8), seed=11)
     mist_ribbons(S, "c04_gust", count=18, color=(0.82, 0.92, 1.0), glow=0.85, alpha=0.12,
                  length=2.8, width=0.008, speed=5.5, origin=(4.85, 0.0, 1.15), spread=(0.9, 1.2), part_x=0.40, seed=15)
-    # Single glowing air-resistance strand tugging against Priya's thigh
-    strand_m = col("c04_strand", (1.0, 0.42, 0.14), glow=4.5, rough=0.2)
-    k = Kit().tube([(4.85, -0.78, 0.92), (4.85, -0.12, 0.88)], 0.014, strand_m, n=8)
-    ob = k.ob("c04_pull_strand")
-    S.value(ob, "hide_render", lambda g: g < eight_f - 4)
 
 
 def c09_still(S):
@@ -196,10 +194,7 @@ def c09_still(S):
     gym_window(S, people_bg=True)
     tm = Q.treadmill("sam_tm", (0.0, 0.0, 0.0), 0.0)
     tm.run(S, sam_mv.belt)
-    # Motionless calm ribbons around Sam showing zero net headwind
-    mist_ribbons(S, "c09_still_air", count=16, color=(0.94, 0.90, 0.80), glow=0.75, alpha=0.11,
-                 length=1.1, width=0.006, speed=0.04, origin=(0.0, -0.15, 1.32), spread=(1.2, 1.1), seed=21)
-    places.dust(S, (3.2, 3.2, 2.2), 95, (0.008, 0.006, 0.006), (0.0, 0.0, 1.35), 0.0042, (1.0, 0.92, 0.78), 1.4)
+    places.dust(S, (3.2, 3.2, 2.2), 420, (0.004, 0.003, 0.003), (0.0, 0.0, 1.35), 0.0013, (1.0, 0.92, 0.78), 1.2)
 
 
 def c10_compare(S):
@@ -213,7 +208,7 @@ def c10_compare(S):
             "amount": [(0, 0.85)],
             "show": ["bone", "muscle"],
             "glass": 0.86,
-            "fire": {"at": ["hipR", "kneeR", "hipL", "kneeL"], "r": 0.12, "amount": [(0, 1.0)], "power": 2.4, "color": "#ff621c"},
+            "fire": {"at": ["hipR", "kneeR", "hipL", "kneeL"], "r": 0.12, "amount": [(0, 1.0)], "power": 0.55, "color": "#ff621c"},
         },
     }
     gym_look = {
@@ -228,7 +223,7 @@ def c10_compare(S):
                 "at": ["hipR", "kneeR", "hipL", "kneeL"],
                 "r": 0.12,
                 "amount": [(0, 0.92), (S.l("C10", "disappears") + 10, 0.15)],
-                "power": 2.2,
+                "power": 0.5,
                 "color": "#ff8838",
             },
         },
@@ -239,13 +234,13 @@ def c10_compare(S):
     gym_mv = _treadmill_runner(
         S, "gym_sam", gym_look, at=(0.92, 0.0, 0.0), yaw=0.0, speed=2.9, effort=0.14, face="calm",
         keys=[
-            (f0, {**moves.mood("focus", 0.55), "look": (0.92, -1.6, 1.38)}, 5),
-            (dis_f, {**moves.mood("joy", 0.88), "look": (0.72, -1.9, 1.50)}, 6),
+            (f0, {**moves.mood("focus", 0.55), "look": (0.0, -1.6, 1.38)}, 5),
+            (dis_f, {**moves.mood("joy", 0.88), "look": (0.40, -1.9, 1.50)}, 6),
         ],
-        seed=7,
+        seed=7, extra_mv=lambda m: moves.gesture(m, "wave", dis_f - 4, 24, "R"),
     )
-    moves.gesture(gym_mv, "wave", dis_f - 4, 24, "R")
     S.track("comp_mid", lambda g: Vector((0.0, 0.0, 1.18)))
+    S.shutter = 0.18
     if S.ghost:
         return
 
@@ -256,42 +251,40 @@ def c10_compare(S):
     k = Kit().box((1.25, 2.2, 0.015), (-0.92, 0.0, 0.008), places.asphalt_mat("comp_asphalt", wet=0.08))
     k.box((0.04, 1.9, 0.017), (-0.92, 0.0, 0.010), col("comp_stripe", (0.75, 0.72, 0.62), rough=0.5))
     k.ob("comp_strip")
-    # Glowing amber mist cushion stays strong on Road Sam; vanishes on Gym Sam!
-    bow_wave_arcs(S, "c10_road_wave", at=(-0.92, -0.25, 1.12), color=(1.0, 0.56, 0.24), glow=1.2, alpha=0.20, spread=0.44, count=6, width=0.007)
-    bow_wave_arcs(
-        S, "c10_gym_wave", at=(0.92, -0.25, 1.24), color=(0.82, 0.92, 1.0), glow=1.0,
-        alpha_fn=lambda g: 0.16 * (1.0 - ramp(g, dis_f - 6, dis_f + 12)),
-        spread=0.42, count=6, width=0.0065,
-    )
+    ln = {"lines": np.linspace(-2.9, 2.9, 32), "box": (-3.4, 6.5, -3.1, 3.1), "px": 95}
+    K.slab(S, "c10_road_air", K.Flow(**K.BODY), 0.25, lambda _g: Vector((-0.92, 0.0, 1.14)), alpha=0.9, **ln)
+    air = K.slab(S, "c10_gym_air", K.Flow(**K.BODY, seed=8), 0.25, lambda _g: Vector((0.92, 0.0, TOP + 1.14)), alpha=0.9, **ln)
+    K.fade(S, air, lambda g: 0.9 * (1.0 - ramp(g, dis_f - 14, dis_f + 2)))
 
 
 def c11_sweat(S):
     """Macro: Sam sweating heavily with zero wind inside vs Priya outside dried by breeze."""
-    f0, cant_f, sweat_f = S.f("C11", 0), S.f("C11", "can't"), S.f("C11", "sweat")
+    f0, cant_f = S.f("C11", 0), S.f("C11", "can't")
     sam_mv = _treadmill_runner(
         S, "sam", SAM, at=(0.0, 0.0, 0.0), yaw=0.0, speed=2.9, effort=0.58, face="tired",
         keys=[
-            (f0, {**moves.mood("tired", 0.85), "jaw": 0.32, "brow": 0.55}, 5),
+            (f0, {**moves.mood("tired", 0.85), "jaw": 0.14, "brow": 0.55}, 5),
             (cant_f - 4, {**moves.mood("strain", 0.70), "look": (-1.2, -1.5, 1.4)}, 6),
         ],
-        seed=7,
+        seed=7, extra_mv=lambda m: m.slow(0.4, f0),                                 # cận mặt: quay chậm, giọt mồ hôi nhìn rõ và mặt không rung
     )
-    priya_mv = moves.run(2.9, in_place=True, frm=(4.75, 0.0, 0.0), yaw=0.0, effort=0.32, face="relief", seed=12)
+    priya_mv = moves.run(2.9, in_place=True, frm=(4.75, 0.0, 0.0), yaw=0.0, effort=0.32, face="relief", seed=12).slow(0.4, f0)
     S.person(
         "priya", look=PRIYA_OUT, seed=12, size=0.94,
         keys=[(cant_f, {**moves.mood("relief", 0.85), "jaw": 0.14}, 6)],
         **priya_mv,
     )
+    S.shutter = 0.18
     if S.ghost:
         return
 
     gym_window(S, people_bg=False)
     tm = Q.treadmill("sam_tm", (0.0, 0.0, 0.0), 0.0)
     tm.run(S, sam_mv.belt)
-    sweat_beads(S, "sam_sweat", lambda g: S.joint("sam", "eyes", g), drop_f=sweat_f + 4, count=8, dry=False)
-    sweat_beads(S, "priya_sweat", lambda g: S.joint("priya", "eyes", g), drop_f=None, count=6, dry=True)
+    places.soft((-0.75, -1.05, 1.95), (0.0, -0.1, 1.72), 9, (0.92, 0.96, 1.0), 0.22).visible_glossy = True          # đèn nhỏ cho giọt mồ hôi bắt sáng
+    sweat_beads(S, "sam_sweat", "sam", count=60, run=7, wet=0.85)
     mist_ribbons(S, "c11_breeze", count=14, color=(0.82, 0.94, 1.0), glow=0.75, alpha=0.10,
-                 length=2.2, width=0.005, speed=4.4, origin=(4.75, 0.35, 1.56), spread=(0.55, 0.35), seed=27)
+                 length=2.2, width=0.005, speed=1.9, origin=(5.12, 0.35, 1.56), spread=(0.32, 0.40), seed=27)
 
 
 def c13_tilt(S):
@@ -345,15 +338,15 @@ def c14_loop(S):
         S, "sam", SAM, at=(0.0, 0.0, 0.0), yaw=0.0, speed=2.9, effort=0.14, face="joy",
         keys=[
             (f0, {**moves.mood("calm", 0.7), "look": (0.0, -2.0, 1.48)}, 5),
-            (pace_f, {**moves.mood("joy", 0.85), "look": (-1.3, 0.0, 1.46)}, 6),
+            (pace_f, {**moves.mood("joy", 0.85), "look": (-1.15, -0.75, 1.46)}, 6),
         ],
         seed=7,
     )
     priya_mv = _treadmill_runner(
         S, "priya", PRIYA_IN, at=(-1.38, 0.05, 0.0), yaw=0.0, speed=2.9, effort=0.14, face="joy", size=0.94,
         keys=[
-            (f0, {**moves.mood("relief", 0.8), "look": (0.0, 0.0, 1.48)}, 6),
-            (wind_f - 4, {**moves.mood("joy", 0.95), "look": (3.25, -0.2, 1.45)}, 6),
+            (f0, {**moves.mood("relief", 0.8), "look": (1.20, -0.80, 1.50)}, 6),
+            (wind_f - 4, {**moves.mood("joy", 0.95), "look": (1.60, -1.00, 1.45)}, 6),
         ],
         seed=12,
     )
@@ -364,6 +357,7 @@ def c14_loop(S):
     S.track("sam_feet", lambda g: Vector((0.0, 0.0, TOP + 0.14)))
     S.track("both_feet", lambda g: Vector((-0.68, 0.02, TOP + 0.14)))
     S.track("both_faces", lambda g: Vector((-0.68, 0.0, 1.46)))
+    S.shutter = 0.18
     if S.ghost:
         return
 

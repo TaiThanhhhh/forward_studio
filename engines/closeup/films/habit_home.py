@@ -9,10 +9,31 @@ import places
 import props as Q
 import rig as R
 import wardrobe
-from habit_beast import basis, BOW, dog, dog_face, feel, fingers, fist, FPS, glowing, J, LIE, lit, MAY, MIA, ramp, SIT, SIZE, st, STAND, T, TAU
+from habit_beast import (
+    BOW,
+    FPS,
+    LIE,
+    MAY,
+    MIA,
+    SIT,
+    SIZE,
+    STAND,
+    TAU,
+    J,
+    T,
+    basis,
+    dog,
+    dog_face,
+    feel,
+    fingers,
+    fist,
+    glowing,
+    lit,
+    ramp,
+    st,
+)
 from mathutils import Matrix, Vector
 from props import Kit, col, grain
-
 
 # ================================================================ bếp của Mia
 CAL = Vector((2.690, -1.95, 1.80))                                                 # lỗ đinh treo lịch trên tường phải, mặt lịch hướng −x

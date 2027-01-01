@@ -6,9 +6,10 @@ import moves
 import places
 import props as Q
 import rig as R
-from hammer_kit import streams, FPS, G, HERE, NORA, TAU, WALT, fist, flutter, st, turn
+from hammer_kit import FPS, HERE, NORA, TAU, WALT, G, fist, flutter, st, streams, turn
 from mathutils import Matrix, Vector
 from props import Kit, col, grain
+
 
 def bowling(name="bowling"):
     """Bóng bowling men xanh vân cẩm thạch, ba lỗ ngón tay."""

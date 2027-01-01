@@ -1,11 +1,13 @@
 """Sân khấu village_green của phim 'tug': C11, C12, C14, C16_green, C17, C18, C21, C22."""
 import math
 
+import body_kit as BK
 import moves
 import numpy as np
 import places
 import props as Q
 import rig as R
+import tug_parts as P
 from mathutils import Matrix, Vector
 from tug_kit import (
     BRO_SIZE,
@@ -69,7 +71,6 @@ def c11(S):
 
 # ================================================================ C12: Nặng hơn ép nhiều điểm đế giày chạm đất hơn
 def c12(S):
-    f_press = S.f("C12", "presses")
     # Đứng cạnh nhau trên bãi cỏ: Priya bên trái, bố bên phải
     pm = moves.stand("relaxed", seed=10, at=(-0.38, 0.0, 0.0), yaw=12, size=KID_SIZE, look=(0.1, -2.0, 0.5), face="curious")
     dm = moves.stand("relaxed", seed=20, at=(0.40, 0.0, 0.0), yaw=-12, look=(-0.1, -2.0, 0.5), face="calm")
@@ -80,32 +81,6 @@ def c12(S):
         return
     places.village_green(S, time="winter", people=True, stalls=True)
     _green_fill(S, warm=140)
-    # Tấm kính/bản đồ điểm tiếp xúc sáng nằm sát mặt cỏ dưới hai bàn chân
-    k = Q.Kit()
-    base = Q.col("contact_plate", (0.04, 0.05, 0.06), rough=0.45)
-    k.box((1.36, 0.62, 0.014), (0.0, 0.0, 0.008), base, 0.006).ob("contact_plate")
-    glow_k = Q.col("dot_kid", (1.0, 0.62, 0.14), glow=4.5)
-    glow_d = Q.col("dot_dad", (0.28, 0.88, 1.0), glow=5.5)
-    glow_k.cycles.emission_sampling = "NONE"
-    glow_d.cycles.emission_sampling = "NONE"
-    # Dưới giày bé Priya: ít đốm sáng rời rạc quanh mép đế
-    kid_dots = Q.Kit()
-    rng = R.rng(12)
-    for sx in (-0.065, 0.065):
-        for dx, dy, r in ((-0.036, -0.065, 0.014), (0.036, -0.040, 0.013), (-0.030, 0.045, 0.012), (0.034, 0.025, 0.011)):
-            kid_dots.lathe([(0.0, 0.0), (r, 0.0), (r, 0.007), (0.0, 0.007)], glow_k, (-0.38 + sx + dx, dy, 0.014), n=14)
-    ko = kid_dots.ob("kid_contact")
-    # Dưới giày bố to & nặng: hàng chục đốm sáng to hơn, lan rộng và nối vào nhau
-    dad_dots = Q.Kit()
-    for sx in (-0.095, 0.095):
-        for _j in range(20):
-            dx = rng.uniform(-0.036, 0.036)
-            dy = rng.uniform(-0.115, 0.115)
-            r = rng.uniform(0.018, 0.029)
-            dad_dots.lathe([(0.0, 0.0), (r, 0.0), (r, 0.007), (0.0, 0.007)], glow_d, (0.40 + sx + dx, dy, 0.014), n=16)
-    do = dad_dots.ob("dad_contact")
-    for ob in (ko, do):
-        S.move(ob, lambda g: Matrix.Translation((0, 0, 0)) @ Matrix.Diagonal((1.0, 1.0, 0.15 + 1.8 * quint01((g - f_press + 6.0) / 28.0), 1.0)), scale=True)
 
 
 # ================================================================ C14: Chiều tối trên bãi cỏ — Priya đấu anh trai nặng hơn
@@ -129,7 +104,7 @@ def c16_green(S):
     pull = lambda g: -0.18 * herm01((g - f0) / max(10.0, f_eases - f0)) + 0.82 * quint01((g - f_lurch + 2.0) / 36.0)
     sag = lambda g: 0.34 * herm01((g - f_eases) / 9.0) * (1.0 - herm01((g - f_slips + 4.0) / 14.0))
     kid_ms = tug_team(S, ("priya",), (PRIYA,), (-1.05,), side=-1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="grip", z_floor=0.0, sizes=(KID_SIZE,), faces=("focus",), keys_list=([(f_eases, moves.mood("joy", 0.7), 5)],), seed0=10)
-    bro_ms = tug_team(S, ("brother",), (BROTHER,), (1.05,), side=1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, sizes=(BRO_SIZE,), faces=("joy",), keys_list=([(f_lurch - 2, moves.mood("surprise", 1.0), 4), (f_slips, moves.mood("fear", 0.9), 5)],), seed0=30)
+    bro_ms = tug_team(S, ("brother",), (BROTHER,), (1.05,), side=1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, sizes=(BRO_SIZE,), faces=("joy",), keys_list=([(f_lurch - 2, moves.mood("surprise", 1.0), 4), (f_slips, moves.mood("fear", 0.9), 5)],), seed0=30, slip=f_slips - 6)
     S.track("bro_feet", lambda g: Vector((1.05 - pull(g), 0.0, 0.10)))
     S.track("pair", lambda g: Vector((-pull(g), 0.0, 0.72)))
     if S.ghost:
@@ -144,7 +119,7 @@ def c16_green(S):
 def c17(S):
     f0, f_slip = S.f("C17", 0), S.f("C17", "slip")
     pull = lambda g: -0.92 * quint01((g - f_slip + 12.0) / 34.0)
-    kid_ms = tug_team(S, ("priya",), (PRIYA,), (-1.05,), side=-1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, sizes=(KID_SIZE,), faces=("strain",), keys_list=([(f_slip - 2, moves.mood("surprise", 1.0), 4), (f_slip + 18, moves.mood("joy", 0.9), 7)],), seed0=10)
+    kid_ms = tug_team(S, ("priya",), (PRIYA,), (-1.05,), side=-1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, sizes=(KID_SIZE,), faces=("strain",), keys_list=([(f_slip - 2, moves.mood("surprise", 1.0), 4), (f_slip + 18, moves.mood("joy", 0.9), 7)],), seed0=10, slip=f_slip - 2)
     bro_ms = tug_team(S, ("brother",), (BROTHER,), (1.05,), side=1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="grip", z_floor=0.0, sizes=(BRO_SIZE,), faces=("focus",), keys_list=([(f_slip + 12, moves.mood("joy", 0.95), 7)],), seed0=30)
     S.track("mid", lambda g: Vector((-pull(g) * 0.4, 0.0, 0.72)))
     if S.ghost:
@@ -168,16 +143,15 @@ def c18(S):
     _green_fill(S, warm=150)
     build_tug_rope(S, kid_ms, bro_ms, pull, z_world=Z_ROPE)
     # Hai mũi tên phản lực: chân đạp xuống-tới (+x, -z) / đất đẩy ngược lên-lùi (-x, +z)
-    a_down = force_arrow("push_ground", color=(1.0, 0.56, 0.12), glow=5.5, shaft_r=0.020, head_r=0.056, head_l=0.14)
-    a_up = force_arrow("ground_back", color=(0.24, 0.90, 0.72), glow=6.0, shaft_r=0.022, head_r=0.060, head_l=0.15)
-    len_fn = lambda g: 0.92 * quint01((g - f_push + 4.0) / 18.0)
-    animate_arrow(S, a_down, lambda g: Vector((-0.94 - pull(g), -0.18, 0.24)), lambda _g: Vector((0.88, 0.0, -0.47)), len_fn)
-    animate_arrow(S, a_up, lambda g: Vector((-0.90 - pull(g), -0.18, 0.04)), lambda _g: Vector((-0.88, 0.0, 0.47)), len_fn)
+    a_down = force_arrow("push_ground", color=(1.0, 0.56, 0.12))
+    a_up = force_arrow("ground_back", color=(0.24, 0.90, 0.72))
+    len_fn = lambda g: 0.66 * quint01((g - f_push + 4.0) / 18.0)
+    animate_arrow(S, a_down, lambda g: Vector((-1.32 - pull(g), -0.20, 0.44)), lambda _g: Vector((0.88, 0.0, -0.47)), len_fn)
+    animate_arrow(S, a_up, lambda g: Vector((-0.70 - pull(g), -0.26, 0.20)), lambda _g: Vector((-0.88, 0.0, 0.47)), len_fn)
 
 
 # ================================================================ C21: Không bao giờ quấn dây quanh tay
 def c21(S):
-    f_wrap = S.f("C21", "wrap")
     # Bố quỳ cạnh bạn nhỏ của Priya, hai tay đặt đúng vào đoạn dây phía trước (y <= -0.24, khuỷu hướng trước)
     meet_k = lambda _g: Vector((-0.14, -0.28, 0.62))
     meet_d = lambda _g: Vector((0.08, -0.28, 0.62))
@@ -192,25 +166,45 @@ def c21(S):
         return
     places.village_green(S, time="winter", people=True, stalls=True)
     _green_fill(S, warm=150)
-    # Đoạn dây thực sự bám đúng khớp bàn tay S.joint của CẢ hai người (không trôi, không cắt ngang thân!)
+    # Dây quấn mấy vòng quanh lòng bàn tay cậu bé (việc không được làm), bố giữ dây cho các vòng tuột dần ra tới khi dây chỉ còn nằm trong nắm tay
+    f_off = S.f("C21", "around")
+    turns = lambda g: 2.6 * (1.0 - herm01((g - f_off - 4) / 26.0))  # noqa: E731
+
     def hand_rope(g):
-        pk = S.joint("kid2", "handR", g)
-        pd = S.joint("dad", "handR", g)
-        return [pk + Vector((-0.55, -0.08, -0.12)), pk + Vector((-0.18, -0.02, -0.03)), pk, pd, pd + Vector((0.18, 0.02, -0.03)), pd + Vector((0.55, 0.06, -0.12))]
-    Q.rope(S, hand_rope, r=0.019, color=(0.56, 0.41, 0.22), name="safe_rope")
-    # Vòng dây cảnh báo đỏ mờ tan đi khi bố nhắc không quấn tay
-    loop_m = Q.col("warn_loop", (0.85, 0.14, 0.10), rough=0.4, glow=2.8)
-    loop_m.cycles.emission_sampling = "NONE"
-    k = Q.Kit()
-    k.tube([(0.044 * math.cos(a), 0.044 * math.sin(a), 0.0) for a in np.linspace(0, math.tau, 24)], 0.006, loop_m, n=6)
-    lo = k.ob("warn_ring")
-    S.move(lo, lambda g: Matrix.Translation(S.joint("kid2", "handR", g)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Scale(1.0 + 0.3 * herm01((g - f_wrap) / 14.0), 4), scale=True)
-    S.value(lo, "hide_render", lambda g: g > f_wrap + 22)
+        pk, pd, n = S.joint("kid2", "handR", g), S.joint("dad", "handR", g), turns(g)
+        had = Vector((0.35, -0.85, -0.10)).normalized()
+        e1 = had.cross(Vector((0, 0, 1))).normalized()
+        e2 = e1.cross(had).normalized()
+        loose = 1.0 + 0.55 * herm01((g - f_off + 6) / 20.0)
+        coil = []
+        for u in np.linspace(0, 1, 40):
+            a, k = math.pi * 1.5 + math.tau * n * u, min(1.0, n)
+            coil.append(pk + (e1 * 0.043 * math.cos(a) + e2 * 0.034 * math.sin(a)) * k * loose + had * (-0.020 + 0.020 * n * u) * k)
+        return [pk + Vector((-0.55, -0.08, -0.16)), pk + Vector((-0.20, -0.02, -0.05)), *coil, pk.lerp(pd, 0.5) + Vector((0, 0, -0.02 * loose)), pd, pd + Vector((0.18, 0.02, -0.03)), pd + Vector((0.55, 0.06, -0.12))]
+    Q.rope(S, hand_rope, r=0.0115, color=(0.56, 0.41, 0.22), name="safe_rope")
 
 
 # ================================================================ C22: Kiểm tra đế giày, ngả người ra sau, đạp bằng chân
+def c22_sole(S):
+    """Priya co một chân ra sau, ngoái xem đế ủng; đất dính rơi xuống."""
+    f0 = S.f("C22", 0)
+    up = lambda g: herm01((g - f0 + 10) / 16.0)  # noqa: E731
+    pm = moves.stand("curious", seed=10, at=(0.0, 0.0, 0.0), yaw=90, size=KID_SIZE, look=(-0.55, 0.25, 0.42), face="focus")
+    flat = moves.plant("R", -0.115, 0.02, -4)
+    lift = {"ftR": Vector((-0.125, 0.33, 0.47)), "ftrR": moves.euler(moves.rot(74, -4))}
+    pm = pm.but("ftR", "ftrR", "mtpR", **{k: (lambda g, k=k: (1.0, [a + (b - a) * up(g) for a, b in zip(flat[k], lift[k], strict=True)])) for k in lift})
+    S.person("priya", look=PRIYA, seed=10, size=KID_SIZE, **pm)
+    S.track("sole", lambda _g: Vector((-0.27, -0.09, 0.36)))
+    if S.ghost:
+        return
+    places.village_green(S, time="winter", people=True, stalls=True)
+    _green_fill(S, warm=140)
+    BK.lamp((-1.3, -0.9, 0.9), (-0.25, -0.09, 0.34), 16, (1.0, 0.92, 0.82), 0.4)
+    P.crumbs(S, lambda g: S.joint("priya", "ankleR", g) + Vector((-0.05, 0.0, 0.0)), f0 + 8, n=60, color=(0.10, 0.065, 0.040), way=(-0.25, 0, 0.1), size=(0.0015, 0.005), speed=0.5)
+
+
 def c22(S):
-    f0, f_lean, f_push = S.f("C22", 0), S.f("C22", "lean"), S.f("C22", "push")
+    f_lean, f_push = S.f("C22", "lean"), S.f("C22", "push")
     pull = lambda g: 0.92 * quint01((g - f_push + 6.0) / 48.0)
     kid_ms = tug_team(S, ("priya", "kid2", "kid3"), KIDS_LOOK, KID_XS, side=-1, pull=pull, f0=f_lean - 18, f1=S.film[-1] + 20, ground="grip", z_floor=0.0, faces=("focus", "strain", "strain"), hero_names={"priya"}, seed0=10)
     dad_ms = tug_team(S, ("dad", "dad2", "dad3"), DADS_LOOK, DAD_XS, side=1, pull=pull, f0=f_lean - 18, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, faces=("calm", "focus", "surprise"), keys_list=([(f_push, moves.mood("surprise", 0.95), 5)], (), ()), hero_names={"dad"}, seed0=20)
@@ -221,4 +215,3 @@ def c22(S):
     places.village_green(S, time="winter", people=True, stalls=True)
     _green_fill(S, warm=140)
     build_tug_rope(S, kid_ms, dad_ms, pull, z_world=Z_ROPE)
-    _grass_tufts(S, lambda g: Vector((KID_XS[0] - pull(g), 0.0, 0.03)), f0 + 16, n=16, name="mud_crumbs")

@@ -191,7 +191,14 @@ TITLE_TAG = re.compile(r"[A-Za-z][A-Za-z0-9]{1,29}")       # hashtag được v�
 TITLE_MAX = 100                                             # giới hạn tiêu đề của YouTube Data API
 
 
-def title_hashtags(title, pool, override=None):
+def title_always(slug):
+    """Hashtag luôn ở cuối tiêu đề của một phim; lô phim lịch cũ giữ #Shorts (D-059 chỉ áp dụng cho phim sau đó)."""
+    cfg = _cfg().get("title_hashtags") or {}
+    old = cfg.get("before_d059") or {}
+    return (old.get("always") if slug in (old.get("slugs") or []) else cfg.get("always")) or []
+
+
+def title_hashtags(title, pool, override=None, always=None):
     """Vòng 26 — tiêu đề YouTube = tiêu đề gốc + 1–2 hashtag ở cuối. Trả (tiêu đề cuối, [hashtag đã chọn]).
 
     `pool` = hashtag của video theo thứ tự người viết; `override` = `publish.youtube_shorts.title_hashtags` (danh sách thay
@@ -205,7 +212,8 @@ def title_hashtags(title, pool, override=None):
     title = str(title or "").strip()
     cfg = _cfg().get("title_hashtags") or {}
     src = pool if override is None else (override or [])
-    always = [str(a).strip().lstrip("#") for a in cfg.get("always") or [] if TITLE_TAG.fullmatch(str(a).strip().lstrip("#"))]
+    always = [str(a).strip().lstrip("#") for a in (cfg.get("always") if always is None else always) or []
+              if TITLE_TAG.fullmatch(str(a).strip().lstrip("#"))]
     if not title or "#" in title or not cfg.get("enabled", True) or not (src or always):
         return title, []
     block = {re.sub(r"[^a-z0-9]", "", str(b).lower()) for b in _cfg().get("brand_blocklist") or []} - {""}

@@ -11,9 +11,18 @@ import numpy as np
 import places
 import props as Q
 from arms_kit import (
-    RESEARCHER, THEO_LAB, VOLUNTEER,
-    bone_pt, breath_mask, energy_columns, ground_point, metabolic_cart, ramp, same_side_arms,
-    shoe_torque_arc, stiff_arms,
+    RESEARCHER,
+    THEO_LAB,
+    VOLUNTEER,
+    bone_pt,
+    breath_mask,
+    calm,
+    energy_columns,
+    ground_point,
+    metabolic_cart,
+    ramp,
+    same_side_arms,
+    stiff_arms,
 )
 from mathutils import Matrix, Vector
 
@@ -73,8 +82,8 @@ def lab_still(S):
                  (f_12 - 8, {"look": (0.0, -5.0, 1.45), **moves.mood("strain", 0.6)}, 8),
                  (f1, {"look": (0.0, -5.0, 1.45), **moves.mood("strain", 0.75)}, 6),
              ], **theo_m)
-    S.track("theo", lambda g: bone_pt(S, "theo", "chest", "chest", g))
-    S.track("theo_head", lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.04)))
+    S.track("theo", calm(lambda g: bone_pt(S, "theo", "chest", "chest", g)))
+    S.track("theo_head", calm(lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.04))))
     _lab_crew(S, demo=False)
 
     if S.ghost:
@@ -83,8 +92,7 @@ def lab_still(S):
     ns.treadmill.run(S, tm_m.belt)
     metabolic_cart((-0.95, -0.18, 0.0), yaw=28.0)
     breath_mask(S, "theo")
-    energy_columns(S, base_at=(0.76, 0.08, 0.02), heights=(1.00, 1.12), starts=(f0 + 4, f_12 - 4),
-                   colors=[(0.18, 0.76, 0.92), (0.98, 0.58, 0.16)])
+    energy_columns(S, base_at=(0.76, 0.08, 0.02), heights=(1.00, 1.12), starts=(f0 + 4, f_12 - 4))
     _lab_bench()
 
 
@@ -101,7 +109,7 @@ def lab_wrong(S):
                  (f_left, {"look": (0.0, -5.0, 1.35), **moves.mood("strain", 0.65)}, 6),
                  (f_leg - 3, {"look": (0.0, -4.0, 1.15), **moves.mood("surprise", 0.85)}, 5),
              ], **theo_m)
-    S.track("theo", lambda g: bone_pt(S, "theo", "chest", "chest", g))
+    S.track("theo", calm(lambda g: bone_pt(S, "theo", "chest", "chest", g)))
     _lab_crew(S, demo=True, smile_at=f_left)
 
     if S.ghost:
@@ -125,8 +133,8 @@ def lab_cost26(S):
                  (f0, {"look": (0.0, -5.0, 1.4), **moves.mood("strain", 0.85)}, 6),
                  (f_26, {"look": (0.0, -4.5, 1.4), **moves.mood("strain", 1.0), "jaw": 0.22}, 6),
              ], **theo_m)
-    S.track("theo", lambda g: bone_pt(S, "theo", "chest", "chest", g))
-    S.track("shoe", lambda g: ground_point(S, "theo", "footR", g, z=top + 0.05))
+    S.track("theo", calm(lambda g: bone_pt(S, "theo", "chest", "chest", g)))
+    S.track("shoe", calm(lambda g: ground_point(S, "theo", "footR", g, z=top + 0.05)))
     _lab_crew(S, demo=False, smile_at=f_pct)
 
     if S.ghost:
@@ -135,15 +143,7 @@ def lab_cost26(S):
     ns.treadmill.run(S, tm_m.belt)
     metabolic_cart((-0.95, -0.18, 0.0), yaw=28.0)
     breath_mask(S, "theo")
-    energy_columns(S, base_at=(0.78, 0.05, 0.02), heights=(1.00, 1.12, 1.26), starts=(f0 - 40, f0 - 30, f_26 - 6),
-                   colors=[(0.18, 0.76, 0.92), (0.98, 0.58, 0.16), (0.98, 0.22, 0.18)])
-    shoe_torque_arc(
-        S, "tm_torque",
-        at_fn=lambda g: ground_point(S, "theo", "footR", g, z=top + 0.008),
-        angle_fn=lambda g: 0.45 * math.sin(g * 0.20),
-        scale_fn=lambda g: 1.05 + 0.25 * ramp((g - f_26) / 10.0),
-        color=(1.0, 0.20, 0.14),
-    )
+    energy_columns(S, base_at=(0.78, 0.05, 0.02), heights=(1.00, 1.12, 1.26), starts=(f0 - 40, f0 - 30, f_26 - 6))
     _lab_bench()
 
 
@@ -164,15 +164,15 @@ def shoulder_free(S):
                 "at": ["shR"],
                 "r": 0.09,
                 "amount": [(S.l("C13", 0), 0.18), (S.l("C13", "free"), 0.34), (S.l("C13", "in"), 0.18)],
-                "power": 0.95,
-                "color": "#55c8f0",
+                "power": 0.35,
+                "color": "#ff8a4a",
             },
             "side": "R",
         },
     }
     S.person("theo", look=look, seed=2,
              keys=[(f0, {"look": (0.0, -5.0, 1.5), **moves.mood("relief", 0.7)}, 6)], **tm_m)
-    S.track("shR", lambda g: bone_pt(S, "theo", "armR", "shR", g))
+    S.track("shR", calm(lambda g: bone_pt(S, "theo", "armR", "shR", g)))
     if S.ghost:
         return
     ns = places.sport_lab(S, time="dim", treadmill="center", people=False)
@@ -280,7 +280,7 @@ def passive_ramp(S):
                  (f_in, {"look": (-0.5, 0.2, 0.82), **moves.mood("curious", 0.85)}, 6),
                  (S.f("C13", "swung"), {"look": (-0.6, -0.2, 0.85), **moves.mood("joy", 0.95)}, 8),
              ], **t_m)
-    S.track("theo_face", lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.05)))
+    S.track("theo_face", calm(lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.05))))
 
     if S.ghost:
         S.track("walker", lambda g: Vector((-0.35, 0.6 - 0.014 * (g - f_in), 0.92)))

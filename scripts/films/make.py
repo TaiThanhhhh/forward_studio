@@ -167,6 +167,7 @@ ARCHETYPES = {
     "phone": "ticking_clock",
     "mile": "visceral_anatomy",
     "treadmill": "editorial_clash",
+    "mosquito": "one_object_odyssey",
 }
 
 
@@ -289,7 +290,7 @@ def _assign_sfx(shots_sb, raw_shots, by_shot, sounds, answer_shot):
 
 def board(key):
     t, f = text(key), film(key)
-    old = load_json(os.path.join(ROOT, "projects", t["old_slug"], "storyboard.json"))
+    old = load_json(os.path.join(ROOT, "projects", t.get("template") or t["old_slug"], "storyboard.json"))   # phim mới hẳn: mượn khung của phim `template`
     drop_keys = (
         "story_hud", "color_script", "style_resolved", "voice_resolved", "narrative_resolved",
         "length_profile", "long_reason", "cues", "archetype_resolved", "format_family_resolved",
@@ -298,6 +299,7 @@ def board(key):
     shots = t["shots"]
     sb.update(slug=slug(key), topic=t["topic"], title=t["titles"][0], hook=shots[0]["vo"], sources=t["sources"], claims=t["claims"], voice="auto")
     sb["voice_resolved"] = {"id": "forward-narrator", "name": "forward narrator", "auto_pick": True}   # một giọng của kênh; thiếu dòng này nhịp đọc bị tính lại theo kiểu cũ
+    sb["hook_fit"] = True                                                      # câu mở đầu nói xong trong `pace.hook_sec`, câu sau giữ nguyên mốc
     arch = getattr(f, "ARCHETYPE", None) or ARCHETYPES.get(key)
     if arch:
         sb["archetype"] = arch
@@ -306,6 +308,8 @@ def board(key):
     wps = float(pace_cfg()["program_wps"])
     for r in shots:
         s = take_shot(r["id"], r["beat"], r["story_beat"], r["vo"], round(len(r["vo"].split()) / wps + 0.1, 1), r.get("claims") or [], r.get("anchor_word"))
+        if r.get("say"):                                                       # D-070: cảm xúc riêng của câu
+            s["say"] = r["say"]
         sb["shots"].append(s)
     cams = getattr(f, "CAMS", None)
     beds = getattr(f, "SOUNDS", {})
@@ -339,11 +343,21 @@ def board(key):
         q = t["thumbnails"][min(i, len(t["thumbnails"]) - 1)]
         c = covers[i] if i < len(covers) else (q["shot"], 0.6, 1.0)
         v.update(text=q["text"], why=q.get("why") or v.get("why"), frame={"shot": c[0], "u": c[1]}, zoom=c[2])
+        if q.get("number"):                                                    # số trên bìa phải nói về đúng hình của bìa đó
+            v["number"] = q["number"]
+        elif t.get("template"):                                                # phim mượn khung: bỏ con số và kiểu bìa của phim cũ (từng ra "180 MPH", "VS" sai phim)
+            v.pop("number", None)
+            v["archetype"] = "big_number" if i == 2 and any(c.isdigit() for c in q["text"]) else "before_disaster"
+    if t.get("template"):                                                      # đừng mang lời tả hình của phim cho mượn khung sang
+        sb.setdefault("story", {})["lead"] = key
+        for v in sb["thumbnail"]["variants"]:
+            v.pop("bg_prompt", None), v.pop("bg_prompt_vertical", None)
     yt = sb["publish"]["youtube_shorts"]
     yt.update(titles=t["titles"], description=t["description"], pinned_comment=t["pinned_comment"])
     if t.get("tags"):
         yt["tags"] = t["tags"]
-    sb["publish"].update(titles=t["titles"][:1], description=t["description"].split("\n\nSources")[0])
+    yt.update(t.get("yt") or {})
+    sb["publish"].update(titles=t["titles"][:1], description=t["description"].split("\n\nSources")[0], **(t.get("publish") or {}))
     soul = {**(((old["takes"].get("T1") or {}).get("soul")) or {}), "place": True}
     man = {"id": "man", "type": "seat_person", "at": [0, 0, 0], "clips": ["stand_up"], "chair": False}
     cams = getattr(f, "CAMS", None)
@@ -353,7 +367,7 @@ def board(key):
     if cams:
         beds = getattr(f, "SOUNDS", {})
         take["beds"] = [{**{k: v for k, v in c["keys"][0].items() if k in ("shot", "word", "nth", "u")}, "place": beds.get(c["stage"], "default")} for c in cams]
-        take["blender"] = {"film": key, "marks": marks(shots), "cams": copy.deepcopy(cams), **({"exposure": f.EXPOSURE} if hasattr(f, "EXPOSURE") else {})}
+        take["blender"] = {"film": key, "credits": ["100style"], "marks": marks(shots), "cams": copy.deepcopy(cams), **({"exposure": f.EXPOSURE} if hasattr(f, "EXPOSURE") else {}), **({"real": f.REAL} if hasattr(f, "REAL") else {})}
     sb["takes"] = {"T1": take}
     path = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -367,8 +381,12 @@ def studio(*args):
 
 def voices(names):
     """Đọc lần lượt nhiều phim trong một lần giữ card, xong thì trả bộ nhớ card cho Blender."""
+    from scripts.films import textcheck  # noqa: PLC0415
     from vidlib.render import gpuslot  # noqa: PLC0415
 
+    if any(text(k).get("batch") for k in names) and textcheck.report([k for k in names if text(k).get("batch")]):
+        print("chưa đọc giọng: sửa các dòng ⛔ trong kịch bản trước (D-063)")
+        return True
     bad = []
     with gpuslot.slot("all"):
         try:
@@ -425,6 +443,17 @@ def redo(key, shots):
     return studio(slug(key), "--from", "code")
 
 
+def tried(key):
+    """Bản thử nhanh đã sạch và mới hơn mọi file của phim? Đợt 12/2026 nhiều phim dựng thật vài giờ rồi mới bị chặn vì rung."""
+    p = os.path.join(ROOT, "qa", "_fit", slug(key), "thu.json")
+    code = [*glob.glob(os.path.join(ROOT, "engines", "closeup", "films", f"{key}*.py")), os.path.join(ROOT, "scripts", "films", f"{key}.py"), os.path.join(TEXT, f"{key}.json")]
+    fresh = os.path.exists(p) and os.path.getmtime(p) >= max(os.path.getmtime(f) for f in code if os.path.exists(f))
+    if not fresh:
+        return False
+    d = load_json(p)
+    return not d.get("bad") and {s["id"] for s in text(key)["shots"]} <= set(d["shots"])   # chỉ thử vài cảnh thì chưa tính
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("board", "voice", "words", "stills", "draft", "final", "redo", "sounds"))
@@ -459,6 +488,9 @@ def main():
     if a.cmd in ("stills", "draft"):
         return preview(key, shots, a.n if a.cmd == "stills" else 0, a.scale, a.samples)
     board(key)
+    if a.cmd == "final" and text(key).get("batch") and not tried(key):
+        print(f"chưa dựng thật: chạy `python scripts/films/precheck.py {key}` cho hết ⛔ trước (D-063)")
+        return 2
     return redo(key, shots) if a.cmd == "redo" else studio(slug(key))
 
 

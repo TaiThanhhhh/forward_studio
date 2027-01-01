@@ -371,6 +371,10 @@ def extras_cycle(kind="walk", phase=0.0, **kw):
     if kind == "sit":
         seat = kw.pop("seat", 0.44)
         return stand("seated", seed=n, pose=seat_pose(seat), **kw)
+    if kind in ("stand", "watch", "wait") and set(kw) <= {"at", "yaw", "size"}:       # người thật đứng chờ: dồn chân, xoay vai, không ai giống ai
+        from moves_real import real  # noqa: PLC0415
+        name, *cut = (("idle", 20, 330), ("idle2", 20, 420), ("arms_folded", 20, 440), ("hands_on_hips", 20, 330))[n % 4]
+        return real(name, -int(phase * 230) - 5, cut=tuple(cut), loop=True, mirror=n % 8 > 3, speed=0.9 + 0.2 * _hash(n, 2), **kw)
     m = stand({"cold": "cold", "watch": "curious", "stand": "relaxed"}.get(kind, "waiting"), seed=n, **({"pose": "STAND_RELAXED"} if n % 3 else {}), **kw)
     if kind == "phone":
         return carry(m, "phone", "RL"[n % 2])

@@ -12,6 +12,7 @@ import clips_body as B
 import figure as F
 import inner
 import inside
+import lens
 import numpy as np
 import rig as R
 import sets
@@ -64,6 +65,9 @@ class Set:
 
     # ---------------------------------------------------------------- dựng
     def build(self):
+        if self.spec.get("real") is not None:                                               # D-068: hộp trong đạo cụ bo tròn thật
+            import props_kit  # noqa: PLC0415
+            props_kit.SOFT = True
         used = sorted({self.live(f) for f in self.frames})
         self.span = {i: [f for f in self.frames if self.live(f) == i] for i in used}
         R.CUTS = {fs[-1] for i, fs in self.span.items() if self.live(fs[-1] + 1) != i}
@@ -81,14 +85,35 @@ class Set:
                 fr = [f for i in used if self.cams[i]["stage"] == stage for f in self.span[i]]
                 tunnel.STAGES[stage](self.spec, list(range(min(fr), max(fr) + 1)))
             self.kits[stage] = self._own(set(bpy.data.objects) - had, stage)
+            for ob in set(bpy.data.objects) - had:                                 # trả lại tên "kay:rig", "kay:skin"… cho sân khấu sau: đồ gắn theo tên không bám nhầm người của sân khấu trước
+                if ":" in ob.name:
+                    for m in {q.material for q in ob.material_slots if q.material and ":" in q.material.name and "/" not in q.material.name}:
+                        m.name = f"{stage}/{m.name}"
+                    ob.name = f"{stage}/{ob.name}"
+            for m in bpy.data.materials:                                           # vật liệu chỉ đúng với một sân khấu (nắng gợn theo giờ, nước đục): đổi tên để sân khấu sau không dùng lại
+                if m.get("own") and "/" not in m.name:
+                    m.name = f"{stage}/{m.name}"
+                m["seen"] = True
+        self.rides = {}
         for i in used:
             self._camera(i)
+        for i in used:                                                             # bụi, tàn lửa sát ống kính nở thành đĩa trắng: bỏ
+            c = self.cams[i]["stage"]
+            lens.clear(self.shot[i], self.span[i], [o for o in self.kits[c].objects if o.get("grain")])
+        for own, rows in self.rides.values():                                      # thân người xem: một dãy khoá cho mọi góc máy của sân khấu
+            fr = sorted(rows)
+            own.me.rotation_mode = "QUATERNION"
+            R.bake(own.me, "", [rows[f] for f in fr], fr)
         sc = self.sc
         sc.cycles.transparent_max_bounces = 48
         sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, 0.45
         sc.render.motion_blur_position = "START"                                   # nhoè về phía trước: khung đầu của góc mới không dính góc cũ
         sc.view_settings.exposure = float(self.spec.get("exposure", 0.0))
         R.bloom(sc)
+        R.settle(list(bpy.data.objects))
+        if self.spec.get("real") is not None:                                               # D-068: người bớt nhựa, chỉ phim có bật
+            import real  # noqa: PLC0415
+            real.dress(look=self.spec["real"])
         return sc
 
     def _own(self, obs, name):
@@ -96,7 +121,8 @@ class Set:
         self.sc.collection.children.link(col)
         for ob in obs:
             for c in list(ob.users_collection):
-                c.objects.unlink(ob)
+                if not c.get("keep"):                                              # nhóm dùng để đặt bản sao đám đông thì giữ nguyên
+                    c.objects.unlink(ob)
             col.objects.link(ob)
         return col
 
@@ -111,6 +137,7 @@ class Set:
         for k, col in self.lamps.items():
             col.hide_render = k != i
         own = self.stages.get(self.cams[i]["stage"])
+        self.sc.render.motion_blur_shutter = own.shutter if own else 0.45
         self.sc.world = own.world if own and own.world else self.night
         self.sc.view_settings.exposure = float(self.spec.get("exposure", 0.0)) + (own.exposure if own else 0.0)
         dark = self.cams[i]["stage"] != "room"
@@ -172,10 +199,21 @@ class Set:
         v = k.get(name) or k["look"]
         return (v[0], [float(q) for q in v[1:]] or [0.0, 0.0, 0.0]) if isinstance(v[0], str) else (None, [float(q) for q in v])
 
-    def _ride(self, own, rows, ts, f):
+    def _ride(self, own, rows, ts, f, soft=0, stick=0.0):
         """Các mốc bám vật chuyển động: tại mỗi khung, gốc = vị trí thật của vật lúc đó; giữa hai mốc bám hai vật khác nhau thì hoà dần."""
-        at = [own.spot([a, 0, 0, 0], f + self.start) + Vector(d) if a else Vector(d) for a, d in rows]
+        def base(a):                                                               # soft=n: gốc = trung bình ±n khung, máy trôi theo người mà không nảy theo bước chân
+            pts = [own.spot([a, 0, 0, 0], f + self.start + d) for d in range(-soft, soft + 1)]
+            return (sum(pts, Vector((0.0, 0.0, 0.0))) / len(pts)).lerp(pts[soft], stick)   # stick: phần nhún được giữ lại, cao thì cả hậu cảnh rung theo
+        at = [base(a) + Vector(d) if a else Vector(d) for a, d in rows]
         return Vector(spline(ts, at, f))
+
+    @staticmethod
+    def _body(ms, j, own, seen, t):
+        """Thân của người xem ở khung j: đúng chỗ của mắt, hướng trễ vài khung cho có sức nặng, ít chúi hơn đầu."""
+        fwd = sum((ms[max(0, j - q)].to_3x3() @ Vector((0, 0, -1)) for q in range(5)), Vector()) / 5
+        turn = Vector((fwd.x, fwd.y, fwd.z * 0.5)).to_track_quat("Y", "Z").to_matrix().to_4x4()
+        k = own.me_scale if seen else 1e-6
+        return Matrix.Translation(ms[j].translation + Vector((0, 0, 0.05 * own.me_scale * math.sin(t * 24)))) @ turn @ Matrix.Scale(k, 4)
 
     def _camera(self, i):
         c, stage = self.cams[i], self.cams[i]["stage"]
@@ -199,21 +237,26 @@ class Set:
         glue = own and any(isinstance(q[n][0], str) for q in c["keys"] for n in ("pos", "look", "focus") if q.get(n))
         if glue:                                                                   # máy đi theo vật đang chạy: độ lệch lướt êm, còn gốc bám đúng từng khung
             raw = {n: [self._rel(k_, n) for k_ in c["keys"]] for n in ("pos", "look", "focus")}
-        cd.dof.use_dof = True
+        cd.dof.use_dof, unit = True, own.unit if own else 1.0
         for f in fr:
             t = (f + self.start) / 30
-            sway = Vector((math.sin(t * 1.13) + 0.5 * math.sin(t * 2.31 + 1), math.sin(t * 0.97 + 2), math.sin(t * 1.41 + 4) + 0.4 * math.sin(t * 2.9))) * 0.0026 * k   # máy cầm tay rất nhẹ
-            p, q, w = (Vector(spline(ts, v, f)) for v in (pos, look, focus)) if not glue else (self._ride(own, raw[n], ts, f) for n in ("pos", "look", "focus"))
+            sway = Vector((math.sin(t * 1.13) + 0.5 * math.sin(t * 2.31 + 1), math.sin(t * 0.97 + 2), math.sin(t * 1.41 + 4) + 0.4 * math.sin(t * 2.9))) * 0.0026 * k * unit   # máy cầm tay rất nhẹ
+            p, q, w = (Vector(spline(ts, v, f)) for v in (pos, look, focus)) if not glue else (self._ride(own, raw[n], ts, f, int(c.get("soft", 0)), float(c.get("stick", 0.0))) for n in ("pos", "look", "focus"))
             p += sway
             r = math.radians(float(spline(ts, roll, f)[0]) + 0.25 * k * math.sin(t * 0.83))
             ms.append(Matrix.Translation(p) @ (q - p).to_track_quat("-Z", "Y").to_matrix().to_4x4() @ Euler((0, 0, r)).to_matrix().to_4x4())
             cd.lens = float(spline(ts, lens, f)[0])
-            cd.dof.focus_distance, cd.dof.aperture_fstop = max(0.01, (w - p).length), max(0.7, float(spline(ts, stop, f)[0]))
+            cd.dof.focus_distance, cd.dof.aperture_fstop = max(0.01, (w - p).length), max(0.7, float(spline(ts, stop, f)[0])) / unit
             for path in ("lens", "dof.focus_distance", "dof.aperture_fstop"):
                 cd.keyframe_insert(path, frame=f)
         if fr[-2] in R.CUTS:                                                       # máy bám vật mà vật nhảy ở chỗ cắt: đứng yên, đừng lao theo
             ms[-1] = ms[-2]
         R.bake(cam, "", ms, fr, scale=False)
+        if own and own.me:
+            rows = self.rides.setdefault(stage, (own, {}))[1]
+            for j, f in enumerate(fr):
+                if f not in rows or f in self.span[i]:
+                    rows[f] = self._body(ms, j, own, c.get("me", True), (f + self.start) / 30)
         self.shot = {**getattr(self, "shot", {}), i: cam}
         self.lamps = getattr(self, "lamps", {})
         if stage != "room" and (not own or own.inside):

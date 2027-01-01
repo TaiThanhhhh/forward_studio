@@ -5,8 +5,42 @@ import moves
 import props as Q
 import rig as R
 from throwing_field import LOW, ORIGIN, STEEP, WIDE
-from throwing_kit import (COOL, GRAV, MATES, UP, WARM, Kit, Matrix, Vector, act_move, along, arc, arrow, clocked, col, crew, dust, face_light, fire, flag, iron, kayla, lawn, lens, lerp, mood, ramp, retime, school, sod, speed, streak, trace,
-    tuck, turn)
+from throwing_kit import (
+    COOL,
+    GRAV,
+    MATES,
+    UP,
+    WARM,
+    Kit,
+    Matrix,
+    Vector,
+    act_move,
+    along,
+    arc,
+    arrow,
+    clocked,
+    col,
+    crew,
+    dust,
+    face_light,
+    fire,
+    flag,
+    iron,
+    kayla,
+    lawn,
+    lens,
+    lerp,
+    mood,
+    ramp,
+    retime,
+    school,
+    sod,
+    speed,
+    streak,
+    trace,
+    tuck,
+    turn,
+)
 
 PUSH = ("triceps", "deltoid", "pectoralis", "vastus", "rectus femoris", "gluteus", "soleus", "gastrocnemius")
 
@@ -25,8 +59,8 @@ def c08(S):
     held = lambda g: low + UP * 0.004 * math.sin(g / 19)
     bend = along([(f0 + 2, 0.10), (f0 + 9, 0.80), (a - 4, 0.80), (a + 5, 0.08), (b - 8, 0.12), (b + 5, 0.98)])
     up = lambda g: ramp(g, b - 5, b + 10)
-    wrist = lambda g: Vector((-0.115, -0.375, 1.235)).lerp(Vector((-0.300, -0.235, 1.395)), up(g))
-    m = m.but("R", **moves.hand_on(wrist, "R", had=lambda g: Vector((0.10, -0.32, 1)).lerp(Vector((0.42, 0.10, 0.9)), up(g)), hap=lambda g: Vector((0.25, 1, 0.30)).lerp(Vector((0.75, 0.62, -0.35)), up(g)), body=m.pose, curl=bend, hold=False))
+    wrist = lambda g: Vector((-0.115, -0.375, 1.235)).lerp(Vector((-0.235, -0.430, 1.150)), up(g))
+    m = m.but("R", **moves.hand_on(wrist, "R", had=lambda g: Vector((0.10, -0.32, 1)).lerp(Vector((0.16, -0.95, 0.38)), up(g)), hap=lambda g: Vector((0.25, 1, 0.30)).lerp(Vector((0.18, 0.30, 0.95)), up(g)), body=m.pose, curl=bend, hold=False))
     m = m.but("L", **moves.hand_on(held, "L", had=(-0.10, -1, 0.05), hap=(-0.05, 0.05, 1), body=m.pose, curl=0.30))
     look = {"xray": lens(S, ["wrR", "elR", "shR", (-0.065, -0.10, 1.205)], 0.150, [(b - 5, 0.0), (b + 9, 1.0), (end + 9, 1.0)])}
     kayla(S, m, [(f0 - 20, {**mood("curious", 0.7), "look": (-0.10, -0.42, 1.30)}, 1), (b + 2, {**mood("surprise", 0.5, smile=0.35), "look": (-0.35, -0.30, 1.36)}, 8)], look=look)
@@ -38,7 +72,7 @@ def c08(S):
     school(S)
     iron(S, held)
     fire(S, "kay", [(("deltoid",), "R", lambda g: 0.10 + pulse(g, (b + 9, 2.5, 0.9), (b + 19, 3.0, 1.0))), (("biceps", "brachialis"), "R", lambda g: 0.08 + pulse(g, (b + 6, 2.5, 1.0), (b + 15, 3.0, 0.9))),
-                    (("pectoralis",), "R", lambda g: 0.06 + pulse(g, (b + 13, 3.0, 0.9), (b + 23, 3.0, 0.8))), (("triceps", "flexor", "extensor", "brachioradialis"), "R", lambda g: 0.08 + pulse(g, (b + 11, 3.0, 0.8)))], power=1.5)
+                    (("pectoralis",), "R", lambda g: 0.06 + pulse(g, (b + 13, 3.0, 0.9), (b + 23, 3.0, 0.8))), (("triceps", "flexor", "extensor", "brachioradialis"), "R", lambda g: 0.08 + pulse(g, (b + 11, 3.0, 0.8)))], power=0.55)
     trace(S, "arc42", arc(ORIGIN, WIDE, 42, 90), COOL, 3.6, 0.036)
     trace(S, "arc38", arc(ORIGIN, WIDE, 38, 90), WARM, 4.4, 0.036)
     face_light((0.9, -2.4, 1.9), (0, -0.1, 1.4), 20, 0.9)
@@ -60,7 +94,7 @@ def c10a(S):
     school(S)
     iron(S, m.ball)
     wave = lambda a, c: (lambda g: 0.10 + 0.90 * ramp(g, f0 + a, f0 + a + 9) * (1 - 0.45 * ramp(g, f0 + c, f0 + c + 14)))
-    fire(S, "kay", [(("soleus", "gastrocnemius"), "RL", wave(0, 44)), (("vastus", "rectus femoris", "gluteus"), "RL", wave(6, 60)), (("pectoralis", "serratus", "oblique"), "RL", wave(20, 90)), (("deltoid", "triceps"), "R", wave(28, 90)), (("flexor", "extensor"), "R", wave(36, 90))], power=1.7)
+    fire(S, "kay", [(("soleus", "gastrocnemius"), "RL", wave(0, 44)), (("vastus", "rectus femoris", "gluteus"), "RL", wave(6, 60)), (("pectoralis", "serratus", "oblique"), "RL", wave(20, 90)), (("deltoid", "triceps"), "R", wave(28, 90)), (("flexor", "extensor"), "R", wave(36, 90))], power=0.55)
     tip = lambda g: m.ball(g) + Vector((0, -0.075, 0.010))
     arrow(S, "forward", tip, (0, -1, 0.12), lambda g: 0.95 * ramp(g, f0 + 36, fwd + 3) + 0.02 * math.sin(g / 3.0) * ramp(g, fwd, fwd + 4), r=0.052)
     face_light((-1.8, -2.4, 2.0), (0, -0.4, 1.3), 24, 1.0)
@@ -84,7 +118,7 @@ def c10b(S):
         return
     school(S)
     iron(S, m.ball)
-    fire(S, "kay", [(("deltoid", "triceps"), "R", lambda g: 0.15 + 0.85 * ramp(g, f0, up) * (0.86 + 0.14 * math.sin(g * 1.3))), (("pectoralis", "serratus"), "RL", lambda _g: 0.06)], power=1.6)
+    fire(S, "kay", [(("deltoid", "triceps"), "R", lambda g: 0.15 + 0.85 * ramp(g, f0, up) * (0.86 + 0.14 * math.sin(g * 1.3))), (("pectoralis", "serratus"), "RL", lambda _g: 0.06)], power=0.55)
     arrow(S, "upward", lambda g: m.ball(g) + UP * 0.075, (0, 0, 1), lambda g: 0.36 * ramp(g, f0 + 6, up + 4) * (1 + 0.07 * math.sin(g * 1.1)), r=0.034, color=COOL)
     face_light((-1.2, -2.6, 2.0), (0, -0.1, 1.5), 22, 1.0)
 

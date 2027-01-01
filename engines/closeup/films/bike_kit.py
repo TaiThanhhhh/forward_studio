@@ -2,10 +2,12 @@
 import math
 from types import SimpleNamespace
 
+import bpy
 import moves
 import numpy as np
 import places
 import props as Q
+import rig as R
 from mathutils import Matrix, Vector
 
 FPS = 30.0
@@ -178,14 +180,14 @@ def test_bike(name="tbike", transparent=False, glow_front=False, glow_back=False
     frame_front = mk_mat(f"{name}_front", (1.0, 0.38, 0.03), rough=0.28, metal=0.35, glow=1.95 if glow_front else 0.0)
     alu = Q.col(f"{name}_alu", (0.64, 0.66, 0.68), rough=0.25, metal=0.95)
     rub = Q.col(f"{name}_rub", (0.02, 0.02, 0.022), rough=0.72)
-    brass = Q.col(f"{name}_mass", (1.0, 0.40, 0.04), rough=0.24, metal=0.5, glow=1.95 if glow_front else 0.0)
+    brass = Q.col(f"{name}_mass", (0.23, 0.24, 0.26), rough=0.42, metal=0.85)
     dark = Q.col(f"{name}_dark", (0.03, 0.03, 0.035), rough=0.45, metal=0.5)
 
     def make_wheel(wname, tire_c=None):
         wk = Q.Kit()
         t_mat = Q.col(wname, tire_c, rough=0.5) if tire_c else rub
         wheel_pair(wk, r, 0.017, t_mat, alu, alu, dark, Vector((0, 0, 0)), n_spokes=14)
-        wk.box((0.028, 0.022, 0.014), (0, r - 0.032, 0), Q.col(f"{wname}_mark", (0.95, 0.84, 0.14), rough=0.3, glow=0.8), 0.002)
+        wk.box((0.028, 0.022, 0.014), (0, r - 0.032, 0), Q.col(f"{wname}_mark", (0.95, 0.84, 0.14), rough=0.4), 0.002)
         return wk.mesh(Q.tagged(f"{wname}_m"))
 
     me_low = make_wheel(f"{name}_low")
@@ -202,6 +204,12 @@ def test_bike(name="tbike", transparent=False, glow_front=False, glow_back=False
     k.tube([rear + Vector((-0.055, 0, 0.0)), rear + Vector((0.055, 0, 0.0))], 0.009, alu, n=8)
     # Thanh cao chứa trọng tâm sau
     k.box((0.11, 0.26, 0.08), (0, 0.22, 0.59), frame_back, 0.015)
+    for s in (-1, 1):                                                              # đai ốc trục, mối hàn, hộp đo và dây
+        for c in (rear, rear + Vector((0, 0, 2 * r))):
+            k.tube([c + Vector((s * 0.052, 0, 0)), c + Vector((s * 0.070, 0, 0))], 0.013, alu, n=6)
+        k.ball((s * 0.05, 0.12, 0.30), 0.017, frame_back, 12)
+    k.box((0.075, 0.12, 0.042), (0, 0.22, 0.650), dark, 0.006).box((0.05, 0.05, 0.004), (0, 0.24, 0.673), alu, 0.002)
+    k.tube([(0.02, 0.16, 0.655), (0.05, 0.02, 0.655), (0.03, -0.12, 0.645), (0.012, -0.17, 0.600)], 0.0035, rub, n=6)
     k.ob(f"{name}_rear_frame", root)
 
     w_rl = Q.put(f"{name}_wheel_rl", me_low, root, rear)
@@ -224,7 +232,13 @@ def test_bike(name="tbike", transparent=False, glow_front=False, glow_back=False
     mass_p = Vector((0, -0.62, 0.14))
     kf.tube([inv @ (front_ax + Vector((-0.048, 0, -0.01))), inv @ (mass_p + Vector((-0.05, 0, 0)))], 0.010, frame_front, n=8)
     kf.tube([inv @ (front_ax + Vector((0.048, 0, -0.01))), inv @ (mass_p + Vector((0.05, 0, 0)))], 0.010, frame_front, n=8)
-    kf.box((0.13, 0.085, 0.075), inv @ mass_p, brass, 0.014)
+    for q in range(5):                                                             # khối nặng: năm tấm chì xếp chồng, hai bu lông xuyên qua
+        kf.box((0.128, 0.084, 0.0135), inv @ (mass_p + Vector((0, 0, -0.031 + 0.0155 * q))), brass, 0.003)
+    for s in (-1, 1):
+        kf.tube([inv @ (mass_p + Vector((s * 0.042, 0, -0.048))), inv @ (mass_p + Vector((s * 0.042, 0, 0.054)))], 0.0055, alu, n=8)
+        kf.tube([inv @ (mass_p + Vector((s * 0.042, 0, 0.040))), inv @ (mass_p + Vector((s * 0.042, 0, 0.048)))], 0.011, dark, n=6)
+        for c in (front_ax, front_ax + Vector((0, 0, 2 * r))):                     # đai ốc trục bánh
+            kf.tube([inv @ (c + Vector((s * 0.050, 0, 0))), inv @ (c + Vector((s * 0.068, 0, 0)))], 0.013, alu, n=6)
     # Ống nối gọn phía trên thay tay lái thường
     kf.tube([inv @ head1, inv @ (head1 + axis * 0.07), inv @ (head1 + axis * 0.07 + Vector((0, -0.06, 0)))], 0.011, alu, n=8)
     kf.ob(f"{name}_front_frame", front)
@@ -255,25 +269,37 @@ def test_bike(name="tbike", transparent=False, glow_front=False, glow_back=False
     )
 
 
-def wire_bike(name="wbike", color=(0.15, 0.85, 1.0), glow=6.5, r=0.34):
-    """Xe khung dây phát sáng để minh hoạ mô hình máy tính."""
+def wire_bike(name="wbike", color=(0.15, 0.85, 1.0), glow=1.5, r=0.34):
+    """Mô hình máy tính: xe dựng bằng nét mảnh, đủ khung, hai vành, nan hoa, yên, ghi đông, giò đĩa."""
     root = Q.empty(name)
-    m = Q.col(f"{name}_glow", color, rough=0.2, glow=glow)
+    m = Q.col(f"{name}_glow", color, rough=0.4, glow=glow)
     k = Q.Kit()
     rear, front = Vector((0, 0.435, r)), Vector((0, -0.625, r))
-    bb = Vector((0, 0, 0.285))
-    seat = Vector((0, 0.205, 0.90))
+    bb, seat = Vector((0, 0, 0.285)), Vector((0, 0.205, 0.90))
     head0, head1 = Vector((0, -0.455, 0.70)), Vector((0, -0.405, 0.87))
-    for p1, p2 in ((bb, seat), (bb, head0), (bb.lerp(seat, 0.88), head1), (head0, head1), (bb, rear), (bb.lerp(seat, 0.84), rear), (head0, front), (head1 + Vector((-0.22, -0.02, 0.12)), head1 + Vector((0.22, -0.02, 0.12)))):
-        k.tube([p1, p2], 0.008, m, n=6)
+    top = bb.lerp(seat, 0.84)
+    for a, b in ((bb, seat), (bb, head0), (top, head1), (head0, head1)):           # mỗi ống là bốn đường sinh, như lưới CAD
+        for q in range(4):
+            c = 0.015 * Vector((math.cos(q * math.pi / 2), 0, math.sin(q * math.pi / 2)))
+            k.tube([a + c, b + c], 0.0016, m, n=5)
+    for s in (-1, 1):
+        o = Vector((s * 0.05, 0, 0))
+        for a, b in ((bb, rear), (top, rear), (head0, front)):
+            k.tube([a + 0.4 * o, b + o], 0.0022, m, n=5)
+        k.tube([head1 + Vector((0, -0.02, 0.10)), head1 + Vector((s * 0.13, -0.05, 0.13)), head1 + Vector((s * 0.27, 0.02, 0.12))], 0.0026, m, n=5)
+        k.tube([bb + Vector((s * 0.07, 0, 0)), bb + Vector((s * 0.07, s * 0.12, -0.12)), bb + Vector((s * 0.15, s * 0.12, -0.12))], 0.0026, m, n=5)
+    k.tube([bb + Vector((0.05, 0.095 * math.cos(a), 0.095 * math.sin(a))) for a in np.linspace(0, math.tau, 33)], 0.0018, m, n=5)
+    k.tube([seat + Vector((0.075 * math.sin(a) * (0.55 + 0.45 * math.cos(a)), 0.13 * math.cos(a), 0.02)) for a in np.linspace(0, math.tau, 33)], 0.0024, m, n=5)
     k.ob(f"{name}_frame", root)
 
     def ring_ob(oname, center):
         wk = Q.Kit()
-        wk.tube([(0, r * math.cos(a), r * math.sin(a)) for a in np.linspace(0, math.tau, 37)], 0.009, m, n=6)
-        for i in range(6):
-            a = i * math.tau / 6
-            wk.tube([(0, 0, 0), (0, r * math.cos(a), r * math.sin(a))], 0.005, m, n=4)
+        for rr, x in ((r, 0.0), (r - 0.018, 0.017), (r - 0.018, -0.017), (r - 0.036, 0.0), (0.024, 0.035), (0.024, -0.035)):
+            wk.tube([(x, rr * math.cos(a), rr * math.sin(a)) for a in np.linspace(0, math.tau, 65)], 0.0018, m, n=5)
+        for i in range(28):
+            a = i * math.tau / 28
+            b = a + (0.5 if i % 4 < 2 else -0.5)
+            wk.tube([((0.035 if i % 2 else -0.035), 0.024 * math.cos(b), 0.024 * math.sin(b)), (0, (r - 0.036) * math.cos(a), (r - 0.036) * math.sin(a))], 0.0009, m, n=4)
         ob = wk.ob(oname, root)
         ob.location = center
         return ob
@@ -344,18 +370,62 @@ def gym_mat(center=(0.0, 0.0, 0.035), size=(3.8, 5.2, 0.07)):
     return k.ob("gym_mat")
 
 
-def weight_ball(name="com_ball", r=0.105):
-    k = Q.Kit()
-    mat = Q.col(f"{name}_glow", (1.0, 0.62, 0.12), rough=0.25, glow=5.5)
-    k.ball((0, 0, 0), r, mat, 22)
-    return k.ob(name)
+def plumb_rig(S, b_root, name="plumb"):
+    """Dụng cụ thật thay cho quả cầu sáng: thanh nhôm bắt sau yên, đĩa ngắm bốn múi và dây dọi treo quả nặng đồng."""
+    alu, dark = Q.col(f"{name}_alu", (0.62, 0.64, 0.66), rough=0.28, metal=0.95), Q.col(f"{name}_blk", (0.015, 0.015, 0.017), rough=0.5)
+    yel, brass = Q.col(f"{name}_yel", (0.96, 0.62, 0.04), rough=0.42), Q.col(f"{name}_brass", (0.80, 0.54, 0.20), rough=0.22, metal=1.0)
+    root, tip = Q.empty(f"{name}_rig"), Vector((0, 0.86, 0.93))
+    k = Q.Kit().tube([(0, 0.24, 0.86), (0, 0.34, 0.93), tip], 0.008, alu, n=10).box((0.045, 0.05, 0.035), (0, 0.25, 0.86), dark, 0.006)
+    for q in range(4):                                                             # đĩa ngắm bốn múi đen vàng
+        rim = [tip + Vector((0.062 * math.cos(a), 0.012, 0.062 * math.sin(a))) for a in np.linspace(q * math.pi / 2, (q + 1) * math.pi / 2, 10)]
+        k.add([tip + Vector((0, 0.012, 0)), *rim], [(0, i + 1, i) for i in range(1, 10)], yel if q % 2 else dark, False)
+    k.lathe([(0, -0.004), (0.064, -0.004), (0.066, 0.004), (0.066, 0.010), (0.060, 0.010)], alu, tip, "Y", 40)
+    k.ob(f"{name}_arm", root)
+    S.move(root, b_root)
+    cord = Q.Kit().tube([(0, 0, 0), (0, 0, -1)], 0.0022, Q.col(f"{name}_cord", (0.92, 0.90, 0.84), rough=0.8), n=6).ob(f"{name}_cord")
+    bob = Q.Kit().lathe([(0, -0.085), (0.004, -0.076), (0.019, -0.030), (0.021, -0.016), (0.016, -0.004), (0.007, 0.0), (0.007, 0.010), (0, 0.011)], brass, (0, 0, 0), "Z", 28).ob(f"{name}_bob")
+    hang = lambda g: b_root(g) @ (tip + Vector((0, 0.02, 0)))
+    S.move(cord, lambda g: Matrix.Translation(hang(g)) @ Matrix.Diagonal((1, 1, max(0.05, hang(g).z - 0.115), 1)), scale=True)
+    S.move(bob, lambda g: Vector((hang(g).x, hang(g).y, 0.105)))
 
 
-def plumb_line(name="plumb"):
-    k = Q.Kit()
-    mat = Q.col(f"{name}_glow", (1.0, 0.72, 0.18), rough=0.2, glow=4.5)
-    k.tube([(0, 0, 0.0), (0, 0, 1.0)], 0.006, mat, n=6)
-    return k.ob(name)
+def tread(S, name, xs, ys, dist, *, color=(0.90, 0.88, 0.82), width=0.044, z=0.006, lag=0.42, back=4.0):
+    """Vết lốp thật: gai lốp dính phấn in xuống mặt đường, chỉ hiện ở phía SAU bánh, bánh lăn tới đâu in tới đó."""
+    p = np.stack([np.asarray(xs, float), np.asarray(ys, float)], 1)
+    p = p[np.concatenate([[True], np.linalg.norm(np.diff(p, axis=0), axis=1) > 1e-6])]
+    d0 = (p[0] - p[1]) / np.linalg.norm(p[0] - p[1])
+    p = np.concatenate([[p[0] + d0 * back], p])
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]) - back
+    at = np.arange(-back, s[-1] - 0.05, 0.030)
+    cx, cy = np.interp(at, s, p[:, 0]), np.interp(at, s, p[:, 1])
+    tx, ty = np.gradient(cx), np.gradient(cy)
+    n = np.hypot(tx, ty)
+    tx, ty, vs, fs, ss = tx / n, ty / n, [], [], []
+    rn = np.random.default_rng(3)
+    for i in range(len(at)):
+        for a, b, sk in ((-0.5, -0.20, 0.010), (-0.13, 0.13, 0.0), (0.20, 0.5, -0.010)):
+            if rn.uniform() < 0.06:                                                # chỗ phấn không dính
+                continue
+            o = len(vs)
+            for u, v in ((a, -0.009 + sk), (b, -0.009), (b, 0.009), (a, 0.009 + sk)):
+                w = u * width * rn.uniform(0.94, 1.04)
+                vs.append((cx[i] + tx[i] * v - ty[i] * w, cy[i] + ty[i] * v + tx[i] * w, z))
+                ss.append(at[i])
+            fs.append((o, o + 1, o + 2, o + 3))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(vs, [], fs)
+    me.attributes.new("run", "FLOAT", "POINT").data.foreach_set("value", ss)
+    m, nt, pr = R._nodes(f"{name}_chalk")
+    pr.inputs["Base Color"].default_value, pr.inputs["Roughness"].default_value = (*color, 1), 0.95
+    at_n, cut = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMath")
+    at_n.attribute_name, cut.operation = "run", "LESS_THAN"
+    nt.links.new(at_n.outputs["Fac"], cut.inputs[0])
+    nt.links.new(cut.outputs[0], pr.inputs["Alpha"])
+    S.value(cut.inputs[1], "default_value", lambda g: dist(g) - lag)
+    me.materials.append(m)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
 
 
 def tire_track(pts, width=0.040, z=0.006, color=(0.06, 0.055, 0.05), glow=0.0, name="track", thick=0.0):
@@ -378,9 +448,9 @@ def tire_track(pts, width=0.040, z=0.006, color=(0.06, 0.055, 0.05), glow=0.0, n
     return k.ob(name)
 
 
-def curved_arrow(center, radius, a0, a1, color=(0.15, 0.85, 1.0), name="arrow", plane="YZ"):
+def curved_arrow(center, radius, a0, a1, color=(0.15, 0.85, 1.0), name="arrow", plane="YZ", thick=0.0055):
     k = Q.Kit()
-    mat = Q.col(f"{name}_m", color, rough=0.25, glow=5.0)
+    mat = Q.col(f"{name}_m", color, rough=0.45, glow=0.35)
     ang = np.linspace(a0, a1, 20)
     pts = []
     for a in ang:
@@ -388,7 +458,7 @@ def curved_arrow(center, radius, a0, a1, color=(0.15, 0.85, 1.0), name="arrow", 
             pts.append(Vector(center) + Vector((0.0, radius * math.cos(a), radius * math.sin(a))))
         else:
             pts.append(Vector(center) + Vector((radius * math.cos(a), radius * math.sin(a), 0.0)))
-    k.tube(pts, 0.011, mat, n=8)
+    k.tube(pts, thick, mat, n=8)
     # Đầu mũi tên
     p_end = pts[-1]
     t_dir = (pts[-1] - pts[-2]).normalized()
@@ -463,6 +533,22 @@ def hall_set(S, students=True):
                 seed=20 + i,
                 **moves.stand("waiting", seed=20 + i, at=(x, y, 0.0), yaw=yaw),
             )
+
+
+def led_stage(at, w, d, h):
+    """Sân khấu màn hình LED của phòng mô phỏng: sàn và vách đen có lưới toạ độ, để khung dây sáng nổi rõ. Vách ở mép +x."""
+    k, blk = Q.Kit(), Q.col("led_black", (0.006, 0.008, 0.012), rough=0.22, coat=0.6)
+    line, rim = Q.col("led_line", (0.05, 0.26, 0.38), rough=0.4, glow=0.35), Q.col("led_rim", (0.03, 0.032, 0.035), rough=0.4, metal=0.5)
+    x, y = at
+    k.box((w, d, 0.004), (x, y, 0.001), blk, 0.001).box((0.10, d, h), (x + w / 2 + 0.05, y, h / 2), blk, 0.004)
+    for i in range(int(w / 0.5) + 1):
+        k.box((0.008, d, 0.0006), (x - w / 2 + 0.5 * i, y, 0.0036), line, 0)
+    for i in range(int(d / 0.5) + 1):
+        k.box((w, 0.008, 0.0006), (x, y - d / 2 + 0.5 * i, 0.0036), line, 0).box((0.0006, 0.008, h), (x + w / 2 - 0.0006, y - d / 2 + 0.5 * i, h / 2), line, 0)
+    for i in range(int(h / 0.5) + 1):
+        k.box((0.0006, d, 0.008), (x + w / 2 - 0.0006, y, 0.5 * i), line, 0)
+    k.box((0.16, d + 0.1, 0.08), (x + w / 2 + 0.05, y, h + 0.04), rim, 0.01).box((0.05, d, 0.012), (x - w / 2 - 0.02, y, 0.004), rim, 0.002)
+    return k.ob("led_stage")
 
 
 def garage_set(S):

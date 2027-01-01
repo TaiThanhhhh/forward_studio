@@ -1,0 +1,523 @@
+{
+  "key": "coals",
+  "old_slug": "how-can-people-walk-on-hot-coals",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-08",
+  "slot": "20/01 07:00",
+  "length": "long",
+  "long_reason": "Phải đi qua lò nướng, độ dẫn nhiệt, thời gian chạm rồi tới chỗ người ta vẫn bị bỏng; bỏ phần cuối thì phim thành lời xúi dại.",
+  "topic": "How people walk on burning coals without getting burned",
+  "titles": [
+    "How Can People Walk on Hot Coals?",
+    "800 Degrees, Barefoot, No Burn",
+    "Hot Coals vs. a Hot Pan"
+  ],
+  "tags": [
+    "how can people walk on hot coals",
+    "firewalking",
+    "fire walking physics",
+    "thermal conductivity",
+    "hot coals barefoot",
+    "physics",
+    "heat transfer",
+    "3d animation",
+    "science"
+  ],
+  "description": "In 1935, a man crossed a pit of embers at about 800 degrees Fahrenheit, and scientists found no burns. The secret is charcoal, which is terrible at handing over its heat. People do get burned doing this. Do not try it. Educational content, not medical advice.\n\nSources: David Willey, University of Pittsburgh (1994); National Geographic (2005); UCLA Physics demonstrations.",
+  "pinned_comment": "What's the hottest thing you ever touched by accident?",
+  "silent": "Bàn chân trần hạ xuống lớp than đỏ rực, tia lửa bay lên.",
+  "second": {
+    "shot": "C02",
+    "why": "Đi hết hố than mà gan bàn chân không có vết bỏng nào."
+  },
+  "publish": {
+    "primary_keyword": "how can people walk on hot coals",
+    "hashtags": [
+      "Physics",
+      "Fire",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "800 degrees. Barefoot. No burns.",
+      "hashtags": [
+        "physics",
+        "fire",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "how can people walk on hot coals",
+      "comment_hook": "Hottest thing you ever touched?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "Fire",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "How can people walk on hot coals?",
+    "wrong_guess": "It's mind over matter.",
+    "answer_shot": "C17",
+    "answer_keywords": [
+      "heat catches up"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How hot are they?"
+      },
+      {
+        "shot": "C03",
+        "question": "Is it mind power?"
+      },
+      {
+        "shot": "C04",
+        "question": "What does a physicist say?"
+      },
+      {
+        "shot": "C05",
+        "question": "So what is the trick?"
+      },
+      {
+        "shot": "C06",
+        "question": "What is the same in there?"
+      },
+      {
+        "shot": "C07",
+        "question": "What is different?"
+      },
+      {
+        "shot": "C08",
+        "question": "What does metal do?"
+      },
+      {
+        "shot": "C09",
+        "question": "And the cake?"
+      },
+      {
+        "shot": "C10",
+        "question": "How slow is charcoal?"
+      },
+      {
+        "shot": "C11",
+        "question": "What does a foot do to a coal?"
+      },
+      {
+        "shot": "C12",
+        "question": "Is the heat gone?"
+      },
+      {
+        "shot": "C13",
+        "question": "How long does he give it?"
+      },
+      {
+        "shot": "C14",
+        "question": "How long is the whole walk?"
+      },
+      {
+        "shot": "C15",
+        "question": "Does it always work?"
+      },
+      {
+        "shot": "C16",
+        "question": "Where does it burn first?"
+      },
+      {
+        "shot": "C17",
+        "question": "What if you stop?"
+      },
+      {
+        "shot": "C18",
+        "question": "What if there is a nail?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C19",
+    "text": "The coals hand over heat slowly, and each step is very short; standing still or stepping on metal burns.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "BAREFOOT",
+      "shot": "C01",
+      "why": "Chân trần trên than đỏ."
+    },
+    {
+      "text": "800°F, UNBURNED",
+      "shot": "C02",
+      "why": "Gan bàn chân lấm tro, không vết."
+    },
+    {
+      "text": "CAKE VS. PAN",
+      "shot": "C08",
+      "why": "Tay chạm bánh, chảo bên cạnh."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Firewalking: Myth vs Physics",
+      "publisher": "David Willey, University of Pittsburgh",
+      "year": 1994,
+      "url": "https://sites.pitt.edu/~dwilley/Fire/FireTxt/fire.html",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Why Fire Walking Doesn't Burn: Science or Spirituality?",
+      "publisher": "National Geographic",
+      "year": 2005,
+      "url": "https://www.nationalgeographic.com/science/article/why-fire-walking-doesnt-burn-science-or-spirituality",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "50. Firewalking",
+      "publisher": "UCLA Physics demonstrations",
+      "year": null,
+      "url": "https://demoweb.physics.ucla.edu/content/50-firewalking",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "1935: a 12-foot pit of mainly oak embers at about 800 degrees Fahrenheit; Kuda Bux walked it with British scientists watching and was not burned.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Willey: your mindset has nothing to do with whether you burn.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "In an oven, the cake and its surroundings are equally hot, but poor conductors pass on little heat in a short touch.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Skin or flesh conducts heat about four times better than coarse charcoal.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Metals conduct several thousand times better than charcoal.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Coals have a low heat capacity, so touching a foot cools their surface far more than it warms the foot.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Each step takes half a second or less; over a 14-foot walk each foot touches for about a second in total.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Other walkers got minor blisters; most people blister at the arch and between the toes.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "Metal among the coals is dangerous because it conducts heat so well.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "He's barefoot, but those are real burning coals.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "coals",
+      "chip": null,
+      "place": "pit",
+      "picture": "Sát mặt than: bàn chân trần hạ xuống lớp than sồi đỏ rực, tro bay, tia lửa bắn lên, người xem lùi lại phía sau."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "They're at eight hundred degrees, and he walks off without a burn.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "burn",
+      "chip": {
+        "text": "800°F",
+        "word": "eight"
+      },
+      "place": "bench",
+      "picture": "Ghế gỗ ngoài vườn 1935: người đàn ông mặc áo vest giơ kính lúp soi gan bàn chân lấm tro, không vết bỏng."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "Scientists watched in nineteen thirty-five, but some still say it's mind power.",
+      "claims": [
+        "CL1",
+        "CL2"
+      ],
+      "anchor_word": "mind",
+      "chip": null,
+      "place": "crowd",
+      "picture": "Đám đông quanh hố than ban đêm hô vang, một người nhắm mắt, nắm tay trước ngực."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "A physicist who studies it says your mind has nothing to do with it.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "physicist",
+      "chip": null,
+      "place": "lab",
+      "picture": "Phòng thí nghiệm: nhà vật lý dùng kẹp gắp cục than đỏ lên, nghiêng đầu ngắm, bình thản."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "The answer is in your oven.",
+      "claims": [],
+      "anchor_word": "oven",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Máy lướt vào cửa lò nướng đang mở, hơi nóng làm hình gợn lên, bánh nở vàng bên trong."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "The cake and the pan are equally hot.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "cake",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Hai nhiệt kế que cắm vào bánh và chạm vào khuôn, hai mặt số chỉ cùng một mức."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "You can tap the cake, but you'd never tap the pan.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "pan",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Đầu ngón tay chạm nhanh mặt bánh đàn hồi, rồi rụt lại ngay trước khi chạm khuôn kim loại."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Metal hands you its heat all at once.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "metal",
+      "chip": null,
+      "place": "inside",
+      "picture": "Mặt cắt kim loại chạm da qua máy ảnh nhiệt: vệt nóng ào từ khuôn sang đầu ngón tay."
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "story_beat": "mechanism",
+      "vo": "The cake hands it over slowly, and so does charcoal.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "charcoal",
+      "chip": null,
+      "place": "inside",
+      "picture": "Mặt cắt cục than thật: lỗ xốp đầy khí như tổ ong, mép đỏ, nhiệt nhích từng chút."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "Charcoal moves heat about four times worse than your skin does.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "four",
+      "chip": {
+        "text": "4X WORSE",
+        "word": "four"
+      },
+      "place": "inside",
+      "picture": "Than và da cạnh nhau trong khung nhiệt: phía da lan nhiệt nhanh hơn hẳn phía than."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Where your foot lands, the coal's surface goes dim.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "dim",
+      "chip": null,
+      "place": "pit",
+      "picture": "Bàn chân nhấc lên để lại dấu chân sẫm giữa nền than đỏ, rồi màu đỏ từ từ trở lại."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "There's plenty more heat inside, but it needs time to get out.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "inside",
+      "chip": null,
+      "place": "inside",
+      "picture": "Trong lòng cục than: lõi sáng cam, lớp ngoài đã xám, ánh cam bò dần ra ngoài."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "And he isn't giving it any: half a second a step.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "half",
+      "chip": {
+        "text": "½ SECOND",
+        "word": "half"
+      },
+      "place": "pit",
+      "picture": "Chạy ngang theo hai bàn chân bước đều, đồng hồ bấm giờ của người quan sát lách tách."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Cross fourteen feet, and each foot touches for about one second in all.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "fourteen",
+      "chip": {
+        "text": "1 SECOND TOTAL",
+        "word": "one"
+      },
+      "place": "pit",
+      "picture": "Từ trên cao: chuỗi dấu chân sẫm trên hố than dài, người đã đứng ở bãi cỏ cuối hố."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But people do get burned.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "burned",
+      "chip": null,
+      "place": "bench",
+      "picture": "Một người khác ngồi xuống ghế gỗ, cắn răng, bàn chân ngâm vào chậu nước."
+    },
+    {
+      "id": "C16",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "The arch and the skin between your toes tend to blister first.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "blister",
+      "chip": null,
+      "place": "bench",
+      "picture": "Cận gan bàn chân: vòm chân ửng đỏ với một nốt phồng nhỏ, mẩu than kẹt giữa hai ngón."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Stop walking, and the heat catches up.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "stop",
+      "chip": null,
+      "place": "pit",
+      "picture": "Người đi khựng lại giữa hố, khói bốc quanh gót, đồng đội kéo mạnh ra ngoài."
+    },
+    {
+      "id": "C18",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "One nail in the coals would brand you, because metal is thousands of times faster.",
+      "claims": [
+        "CL5",
+        "CL9"
+      ],
+      "anchor_word": "nail",
+      "chip": null,
+      "place": "pit",
+      "picture": "Cào sắt gạt than, một chiếc đinh đỏ rực lộ ra, người cào dừng lại gắp nó đi."
+    },
+    {
+      "id": "C19",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "So don't try it, but remember it next time you bake.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "bake",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Găng tay lò cầm khuôn kim loại, tay kia trần bẻ một miếng bánh nóng, hơi bay lên."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "The fire had plenty of heat, and one second too few.",
+      "claims": [],
+      "anchor_word": "second",
+      "chip": null,
+      "place": "pit",
+      "picture": "Hố than về đêm, dấu chân cuối cùng sáng đỏ trở lại, khớp khung đầu."
+    }
+  ]
+}

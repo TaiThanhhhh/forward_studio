@@ -8,7 +8,7 @@ import skydive_kit as K
 from mathutils import Vector
 from moves import mood
 from props import Kit, col
-from skydive_kit import AVA, ease, LEO, lerp, path, SIZE
+from skydive_kit import AVA, LEO, SIZE, ease, lerp, path
 
 V = 54.0                                                                           # m/s, nằm sấp
 BELOW = Vector((-2.6, -5.0, -15.0))                                                # Leo so với Ava trước lúc đuổi
@@ -137,13 +137,11 @@ def c05(S):
         return
     heaven(S, "C05", 260)
     K.dress(S, "ava", tail=True, on=lambda g: 1.0 + 0.8 * ease(g, f("four"), f("bigger")))
-    for i, p in enumerate(pops):                                                   # mỗi lớp = một lần sức đẩy; bốn lớp bằng nhau
-        m_, val = K._veil(f"pad{i}", (0.24, 0.66, 1.0), 1.25, edge=1.3, core=0.10)
-        prof = [(0, 0.0), (0.18, 0.004), (0.33, 0.018), (0.42, 0.040), (0.445, 0.058), (0.42, 0.072), (0.33, 0.058), (0.18, 0.044), (0, 0.040)]
-        ob = Kit().lathe(prof, m_, n=72).ob(f"pad{i}")
-        ob.visible_shadow = False
-        S.value(val, "default_value", lambda g, p=p: ease(g, p - 1, p + 3) * (1.0 + 0.7 * math.exp(-max(0, g - p) / 4)))
-        S.move(ob, lambda g, i=i, p=p: K.Matrix.Translation((0, -0.24, rise(g) - 0.235 - 0.135 * i - 0.10 * (1 - ease(g, p - 1, p + 4)))) @ K.Matrix.Diagonal((*(2 * [0.7 + 0.3 * ease(g, p - 2, p + 4) + 0.04 * push(g)]), 1.0, 1)) @ K.Matrix.Diagonal((0.95, 1.22, 1, 1)), scale=True)
+    spots = ((0.0, -0.34), (0.0, -0.06), (0.0, -0.62), (0.0, 0.22))              # một mũi tên đẩy → bốn mũi tên bằng hệt nhau
+    for i, (x, y) in enumerate(spots):
+        t0 = pops[0] if i == 0 else pops[1] + 4 * (i - 1)
+        show = lambda g, t0=t0: ease(g, t0 - 2, t0 + 4)  # noqa: E731
+        K.arrow(S, f"push{i}", lambda g, x=x, y=y: Vector((x, y, rise(g) - 0.24)), lambda g, show=show: 0.10 + 0.40 * show(g), r=0.050, color=(0.30, 0.68, 1.0), on=show)
     run = K.fell([(f(0.0) - 60, 1.6), (pops[1], 1.6), (pops[3], 4.6), (f(1.0) + 8, 4.6)])
     lines = [[p + Vector((0, -0.24, -0.35)) for p in ln] for ln in K.around(0.44, wide=1.5, rings=3, spokes=15, lo=-1.7, hi=1.9, squash=(1.0, 1.22))]
     K.parcels(S, "pile", K.rush(lines, 150, run, on=lambda g, i: 1.0 if i % 4 == 0 else ease(g, pops[i % 4], pops[i % 4] + 6)), 0.021)
@@ -210,12 +208,19 @@ def c07(S):
 
 
 # ================================================================ C08: tưởng tượng bao cát · đổi dáng
-def bag(name="bag"):
-    canvas, rope = Q.fabric("bagcloth", (0.34, 0.24, 0.13), 240), col("bagrope", (0.45, 0.36, 0.22), rough=0.9)
-    prof = [(0, 0.0), (0.075, 0.004), (0.102, 0.035), (0.108, 0.10), (0.100, 0.17), (0.075, 0.215), (0.032, 0.238), (0.028, 0.250), (0.050, 0.275), (0.046, 0.285), (0, 0.262)]
-    k = Kit().lathe([(r, z - 0.36) for r, z in prof], canvas, n=28).tube([(0.034 * math.cos(a), 0.034 * math.sin(a), -0.115) for a in [i * math.tau / 16 for i in range(17)]], 0.006, rope, n=6).tube([(0, 0, -0.10), (0.004, 0, 0.0)], 0.005, rope, n=6)
-    k.box((0.004, 0.11, 0.13), (0.104, 0, -0.26), col("bagpatch", (0.10, 0.11, 0.12), rough=0.8), 0.002)
-    return k.mesh(name)
+def lead_belt(S):
+    """Đai chì thật của dân nhảy dù nhẹ cân: dây đai đen quanh eo, tám cục chì xỏ qua, khoá thép."""
+    lead, web, steel = col("lead", (0.30, 0.31, 0.33), rough=0.5, metal=0.8), Q.fabric("belt_web", (0.02, 0.022, 0.025), 300), col("belt_steel", (0.65, 0.66, 0.68), rough=0.25, metal=1.0)
+    rx, ry, z, cy = 0.198, 0.158, 0.965, 0.008
+    at = lambda a, k=1.0: Vector((k * rx * math.sin(a), cy - k * ry * math.cos(a), z))  # noqa: E731
+    k = Kit().grid([[at(a) + Vector((0, 0, h)) for a in [i * math.tau / 72 for i in range(73)]] for h in (-0.024, 0.024)], web)
+    for i in range(8):
+        a = (i + 0.5) * math.tau / 8
+        k.box((0.082, 0.034, 0.064), at(a, 1.07), lead, 0.009, (0, 0, a))
+        for h in (-0.018, 0.018):
+            k.box((0.050, 0.004, 0.004), at(a, 1.17) + Vector((0, 0, h)), web, 0.001, (0, 0, a))
+    k.box((0.046, 0.010, 0.056), at(0, 1.03), steel, 0.004)
+    S.move(k.ob("lead_belt"), lambda g: S.bone("ava", "pelvis", g), scale=True)
 
 
 def c08dream(S):
@@ -230,11 +235,7 @@ def c08dream(S):
     heaven(S, "C08", 180)
     K.dress(S, "ava", tail=True, k=1.3)
     K.dress(S, "leo", cheeks=0)
-    me = bag()
-    for i, (bone, p) in enumerate((("chest", (-0.15, -0.14, 1.16)), ("chest", (0.15, -0.14, 1.16)), ("pelvis", (-0.16, -0.08, 0.92)), ("pelvis", (0.16, -0.08, 0.92)))):
-        ob = Q.put(f"bag{i}", me)
-        swing = lambda g, i=i: K.turn(9 * moves.wob(g / 14, i), 9 * moves.wob(g / 12, i + 4), 40 * i)  # noqa: E731
-        S.move(ob, lambda g, bone=bone, p=p, swing=swing: K.Matrix.Translation(S.bone("ava", bone, g) @ Vector(p)) @ swing(g))
+    lead_belt(S)
     K.face_light((0.8, -1.6, -0.9), (0, -0.55, -0.4), 10)
 
 
@@ -277,14 +278,8 @@ def c09(S):
     if S.ghost:
         return
     K.air(S, K.fell([(f(0.0) - 5, V), (f("down"), V), (f(1.0) + 5, 70.0)], 60))
-    down, thin = f("down") + 8, lambda g: ease(g, f("head"), f("down") + 8)
     K.dress(S, "ava", tail=True, on=lambda g: lerp(1.1, 0.22, ease(g, f("head"), f("so"))))
     K.dress(S, "leo", cheeks=0)
-    star = moves.freefall("belly", size=SIZE, seed=3, calm=0)
-    wide = [star["root"](0) @ Vector(star.pose(0)[k]) for k in ("haR", "haL", "ftR", "ftL")] + [Vector((0, -0.72, 0)), Vector((0.3, -0.2, 0)), Vector((-0.3, -0.2, 0))]
-    K.hull_ring(S, "wide", wide, -0.28, pad=0.09, on=lambda g: 0.85 * ease(g, f(0.0) - 6, f(0.0) + 3) * lerp(1, 0.30, thin(g)) * (1 - ease(g, f("smaller") + 4, f("target"))), color=(0.62, 0.86, 1.0))
-    slim = [Vector((0.25, 0, 0)), Vector((-0.25, 0, 0)), Vector((0, 0.13, 0)), Vector((0, -0.15, 0)), Vector((0.2, 0.09, 0)), Vector((-0.2, 0.09, 0)), Vector((0.2, -0.1, 0)), Vector((-0.2, -0.1, 0))]
-    K.hull_ring(S, "slim", [p + Vector((-0.02, 0.10, 0)) for p in slim], -0.80, pad=0.05, on=lambda g: ease(g, down - 8, down) * (1 - ease(g, f("smaller") + 4, f("target"))), w=0.005)
     run = K.fell([(f(0.0) - 60, 2.6), (f("down"), 2.6), (f(1.0) + 8, 4.2)])
     seen = f("smaller") - 1                                                        # nhìn thẳng từ dưới lên thì sợi khí chụm lại thành rối: chỉ hiện từ góc bên
     K.ribbons(S, "slip", K.sheath(BODY, lo=-1.8, hi=2.3), run, on=lambda g: 0.95 * (g >= seen), w=0.0030, gap=0.85)

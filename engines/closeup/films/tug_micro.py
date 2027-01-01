@@ -1,11 +1,13 @@
 """Sân khấu vi mô & phòng toán học Oxford của phim 'tug': c08 (băng phân tử), c09 (cao su bám gờ), c15 & c16_puppets (mô hình rối gỗ Oxford)."""
 import math
 
+import bmesh
+import bpy
 import moves
 import numpy as np
 import places
 import props as Q
-import rig as R
+import tug_parts as P
 from mathutils import Matrix, Vector
 from tug_kit import (
     OX_A,
@@ -15,132 +17,67 @@ from tug_kit import (
 )
 
 
-def _micro_studio(S, bg_tint=(0.04, 0.08, 0.14)):
-    S.sky(bg_tint, 1.0)
-    S.far = 60.0
-    S.exposure = 0.20
-    # Ánh chính ấm chéo + viền lạnh rõ khối cầu phân tử / gờ cao su
-    key = R.area((-2.2, -3.2, 2.8), (0.0, 0.0, 0.4), 220, (1.0, 0.86, 0.68), 2.8)
-    key.visible_camera = False
-    rim = R.area((2.6, 2.8, 2.4), (0.0, 0.0, 0.3), 180, (0.48, 0.78, 1.0), 2.6)
-    rim.visible_camera = False
-    fill = R.area((0.4, -2.6, 0.6), (0.0, 0.0, 0.35), 70, (0.75, 0.88, 1.0), 2.0)
-    fill.visible_camera = False
-
-
-# ================================================================ C08: Phân tử nước trên mặt băng lỏng lẻo, đế da trượt trơn
+# ================================================================ C08: băng tới từng phân tử — bên dưới xếp lục giác, lớp trên cùng lỏng
 def c08(S):
-    f0, f_top, f_so = S.f("C08", 0), S.f("C08", "top"), S.f("C08", "so")
-    _micro_studio(S, (0.03, 0.08, 0.15))
-    # Lưới tinh thể băng trật tự ở dưới (2 tầng sâu, liên kết xanh băng)
-    ice_m = Q.col("ice_mol", (0.46, 0.80, 1.0), rough=0.14, coat=0.8)
-    bond_m = Q.col("ice_bond", (0.28, 0.60, 0.82), rough=0.25)
-    loose_m = Q.col("ice_loose", (0.68, 0.90, 1.0), rough=0.08, coat=1.0, glow=0.45)
-    k = Q.Kit()
-    nx, ny = 9, 5
-    dx, dy, dz = 0.28, 0.28, 0.23
-    for iz in range(2):
-        z = -0.22 + iz * dz
-        for ix in range(nx):
-            for iy in range(ny):
-                x = (ix - (nx - 1) * 0.5) * dx + (0.14 if iz % 2 else 0.0)
-                y = (iy - (ny - 1) * 0.5) * dy
-                k.ball((x, y, z), 0.072, ice_m, 16)
-                if ix + 1 < nx:
-                    k.tube([(x, y, z), (x + dx, y, z)], 0.015, bond_m, n=6)
-                if iy + 1 < ny:
-                    k.tube([(x, y, z), (x, y + dy, z)], 0.015, bond_m, n=6)
-    k.ob("ice_crystal")
-    # Lớp phân tử trên cùng: mất trật tự, rung và lăn như bi khi đế giày trượt ngang!
-    for ix in range(nx):
-        for iy in range(ny):
-            x0 = (ix - (nx - 1) * 0.5) * dx + 0.08
-            y0 = (iy - (ny - 1) * 0.5) * dy
-            ob = Q.Kit().ball((0, 0, 0), 0.074, loose_m, 16).ob(f"loose_{ix}_{iy}")
-            def mv(g, x0=x0, y0=y0, ix=ix, iy=iy):
-                t = (g - f0) / 30.0
-                jit = 0.4 + 0.9 * herm01((g - f_top) / 18.0)
-                drift = 0.35 * quint01((g - f_so) / 48.0) * (1.0 if (ix + iy) % 2 == 0 else 0.6)
-                p = Vector((
-                    x0 - drift + 0.038 * jit * math.sin(t * 7.2 + ix * 1.9 + iy),
-                    y0 + 0.028 * jit * math.cos(t * 6.4 + iy * 2.3),
-                    0.26 + 0.022 * jit * math.sin(t * 9.0 + ix * 0.8 + iy * 1.5),
-                ))
-                return Matrix.Translation(p)
-            S.move(ob, mv)
-    # Đế giày da trơn cong nhẹ có gót và mũi rõ ràng (không giống hai khối gạch)
-    sole_m = Q.grain("micro_leather", (0.18, 0.10, 0.05), (0.34, 0.20, 0.11), scale=28, bump=0.25, dist=0.002, rough=0.36, coat=0.4)
-    upper_m = Q.col("shoe_upper_brown", (0.14, 0.08, 0.04), rough=0.28, coat=0.5)
-    sk = Q.Kit()
-    sk.box((1.58, 0.90, 0.18), (0.0, 0.0, 0.45), sole_m, 0.05)
-    sk.box((0.52, 0.88, 0.12), (0.50, 0.0, 0.38), sole_m, 0.03)
-    sk.box((1.44, 0.84, 0.42), (0.04, 0.0, 0.72), upper_m, 0.16)
-    sole_ob = sk.ob("leather_sole")
-    S.move(sole_ob, lambda g: Matrix.Translation((0.65 - 1.55 * quint01((g - f_so + 10.0) / 56.0), 0.0, -0.02 * herm01((g - f_top) / 14.0))))
-    S.track("ice_top", lambda _g: Vector((0.0, 0.0, 0.28)))
+    f_so = S.f("C08", "so")
+    sweep = lambda g: 0.10 * herm01((g - f_so + 60) / 70.0) + 2.3 * herm01((g - f_so) / 60.0) ** 1.3  # noqa: E731
+    S.track("ice_top", lambda _g: Vector((0.0, 0.0, 0.16)))
+    if S.ghost:
+        return
+    P.micro_light(S, (0.020, 0.040, 0.060))
+    P.ice_lattice()
+    P.loose_water(S, sweep)
+    P.sole_chains(S, sweep)
 
 
-# ================================================================ C09: Cao su mềm ép lún vào từng gờ nhỏ và bám chặt
+# ================================================================ C09: cao su lún theo từng gờ nền rồi níu chặt
 def c09(S):
     f_sq, f_hold = S.f("C09", "squashes"), S.f("C09", "holds")
-    _micro_studio(S, (0.09, 0.06, 0.04))
-    # Địa hình gồ ghề vi mô tương phản mạnh: đỉnh đá/thảm ấm cao rõ ràng để thấy cao su ép lún xuống khe!
-    ground_m = Q.grain("micro_bump_mat", (0.34, 0.25, 0.19), (0.56, 0.43, 0.34), scale=14, bump=0.75, dist=0.015, rough=0.88)
-    peaks = [(-1.05, 0.0, 0.36), (-0.68, 0.10, 0.46), (-0.32, -0.06, 0.42), (0.04, 0.05, 0.50), (0.40, -0.05, 0.44), (0.76, 0.08, 0.47), (1.10, -0.04, 0.38)]
-    xs = np.linspace(-1.7, 1.7, 48)
-    ys = np.linspace(-0.9, 0.9, 24)
-    rows = []
-    for y in ys:
-        row = []
-        for x in xs:
-            z = -0.08
-            for px, py, ph in peaks:
-                z += ph * math.exp(-((x - px) ** 2 / 0.045 + (y - py) ** 2 / 0.14))
-            row.append((float(x), float(y), float(z)))
-        rows.append(row)
-    Q.Kit().grid(rows, ground_m).ob("rough_surface")
-    # Khối cao su đế giày biến dạng ôm trọn vào từng đỉnh nhám (hình dạng tạo bằng 2 lưới ép lún + nghiêng nhẹ khi kéo)
-    rub_m = Q.grain("lug_rubber", (0.04, 0.042, 0.048), (0.10, 0.105, 0.115), scale=30, bump=0.45, dist=0.005, rough=0.76)
-    glow_m = Q.col("grip_glow", (1.0, 0.62, 0.16), glow=5.0)
-    glow_m.cycles.emission_sampling = "NONE"
-    # Lưới khối cao su ôm đỉnh khi bị ép
-    lug_k = Q.Kit()
-    lug_xs = np.linspace(-1.25, 1.25, 42)
-    lug_ys = np.linspace(-0.52, 0.52, 16)
-    bottom_rows = []
-    for y in lug_ys:
-        brow = []
-        for x in lug_xs:
-            z = -0.04
-            for px, py, ph in peaks:
-                z += ph * math.exp(-((x - px) ** 2 / 0.048 + (y - py) ** 2 / 0.15))
-            brow.append((float(x), float(y), float(z + 0.015)))
-        bottom_rows.append(brow)
-    top_rows = [[(float(x), float(y), 0.72) for x in lug_xs] for y in lug_ys]
-    lug_k.grid(bottom_rows[::-1], rub_m)
-    lug_k.grid(top_rows, rub_m)
-    lug_k.grid([bottom_rows[0], top_rows[0]], rub_m)
-    lug_k.grid([top_rows[-1], bottom_rows[-1]], rub_m)
-    lug_k.box((2.50, 1.04, 0.28), (0.0, 0.0, 0.86), Q.col("boot_lug_cap", (0.18, 0.12, 0.08), rough=0.5), 0.04)
-    lug_ob = lug_k.ob("rubber_lug")
-    def lug_mv(g):
-        press = quint01((g - f_sq + 8.0) / 26.0)
-        shear = 0.08 * math.sin(herm01((g - f_hold + 4.0) / 20.0) * math.pi * 0.5)
-        return Matrix.Translation((shear, 0.0, 0.34 * (1.0 - press))) @ Matrix.Rotation(math.radians(-4.5 * shear * 10.0), 4, "Y")
-    S.move(lug_ob, lug_mv)
-    # Điểm phát sáng ấm ở mép trước nơi cao su khoá chặt vào từng gờ nhám
-    gk = Q.Kit()
-    for px, py, ph in peaks[1:-1]:
-        gk.ball((px, py - 0.54, ph - 0.08 + 0.03), 0.055, glow_m, 10, (1.5, 0.9, 0.55))
-    go = gk.ob("grip_points")
-    S.move(go, lambda g: Matrix.Scale(max(0.001, quint01((g - f_hold + 6.0) / 18.0)), 4), scale=True)
-    S.track("peaks", lambda _g: Vector((0.0, 0.0, 0.34)))
+    S.track("peaks", lambda _g: Vector((0.0, -0.42, 0.24)))
+    if S.ghost:
+        return
+    P.micro_light(S)
+    P.press(S, lambda g: 0.56 - 0.56 * herm01((g - f_sq + 6) / 62.0), lambda g: 0.24 * herm01((g - f_hold + 2) / 16.0))
+
+
+def c12_micro(S):
+    """Cùng một gai đế: nhẹ chỉ tựa vài đỉnh cao, nặng thêm thì ép tới cả những gờ thấp."""
+    f_press, f_real = S.f("C12", "presses"), S.f("C12", "real")
+    S.track("peaks", lambda _g: Vector((0.0, -0.42, 0.24)))
+    if S.ghost:
+        return
+    P.micro_light(S)
+    P.press(S, lambda g: 0.285 - 0.165 * herm01((g - f_press - 6) / max(20.0, f_real - f_press + 4)))
 
 
 # ================================================================ C15 & C16_puppets: Phòng toán học Oxford (không lộ mặt nhà nghiên cứu!)
+def _clear(lo, hi, keep):
+    """Dọn đồ của phòng mượn trong một khối hộp (giữ sàn): bàn, ghế, đèn cũ không chồng lên bàn thí nghiệm."""
+    for ob in set(bpy.data.objects) - keep:
+        if ob.type == "LIGHT" and all(a <= c <= b for a, c, b in zip(lo, ob.location, hi, strict=True)):
+            ob.hide_render = True
+        if ob.type != "MESH" or not ob.data.vertices:
+            continue
+        me, m = ob.data, np.array(ob.matrix_world)
+        co = np.empty(len(me.vertices) * 3, np.float32)
+        me.vertices.foreach_get("co", co)
+        w = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        hit = np.flatnonzero(((w >= lo) & (w <= hi)).all(1))
+        if len(hit):
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bm.verts.ensure_lookup_table()
+            bmesh.ops.delete(bm, geom=[bm.verts[int(i)] for i in hit], context="VERTS")
+            bm.to_mesh(me)
+            bm.free()
+
+
 def _math_room_set(S):
     """Phòng làm việc đại học ấm áp dựa trên patent_office, có bảng đen vẽ phác hai người rối nghiêng + bàn gỗ."""
+    had = set(bpy.data.objects)                                                    # người đã dựng thì giữ nguyên
     room = places.patent_office(S, time="day")
+    bpy.context.view_layer.update()
+    _clear((-0.75, -1.20, 0.012), (1.98, 1.30, 1.60), had)
     wood = places.oak("table_oak", (0.28, 0.17, 0.09), (0.46, 0.31, 0.18), "X")
     board = Q.col("chalkboard", (0.045, 0.085, 0.062), rough=0.92)
     chalk = Q.col("chalk_white", (0.86, 0.85, 0.80), rough=0.95)
@@ -222,9 +159,9 @@ def c16_puppets(S):
     if S.ghost:
         return
     _math_room_set(S)
-    lean_l = lambda g: 30.0 - 24.0 * quint01((g - f_eases + 12.0) / 18.0)
-    lean_r = lambda g: 28.0 + 26.0 * quint01((g - f_eases + 6.0) / 20.0)
+    lean_l = lambda g: 30.0 - 24.0 * quint01((g - f_eases + 30.0) / 18.0)
+    lean_r = lambda g: 28.0 + 26.0 * quint01((g - f_eases + 24.0) / 20.0)
     _, hl = _wooden_puppet(S, "left", -0.22, -1, lean_l, size=1.05, accent=(0.86, 0.66, 0.14))
     _, hr = _wooden_puppet(S, "right", 0.22, 1, lean_r, size=1.22, accent=(0.20, 0.42, 0.64))
-    sag = lambda g: 0.08 * quint01((g - f_eases + 10.0) / 16.0)
+    sag = lambda g: 0.08 * quint01((g - f_eases + 28.0) / 16.0)
     Q.rope(S, lambda g: [hl(g), hl(g).lerp(hr(g), 0.5) + Vector((0, 0, -sag(g))), hr(g)], r=0.0055, color=(0.86, 0.78, 0.62), name="puppet_string")

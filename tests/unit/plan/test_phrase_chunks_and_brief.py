@@ -64,19 +64,29 @@ class LoopBridge(unittest.TestCase):
 
 
 class TitleShortsTag(unittest.TestCase):
-    def test_shorts_always_last_and_survives_override(self):
-        from vidlib import seo
-        title, tags = seo.title_hashtags("Why Do Cats Survive Falls?", ["Cats", "Science"])
-        self.assertTrue(title.endswith("#Shorts"), title)
-        self.assertEqual(tags[-1], "Shorts")
-        self.assertEqual(seo.title_hashtags("Why Do Cats Survive Falls?", ["Cats"], [])[0],
-                         "Why Do Cats Survive Falls? #Shorts")
+    """D-059: tiêu đề giữ một hashtag chủ đề, không còn #Shorts."""
 
-    def test_topic_tags_dropped_before_shorts(self):
+    def test_one_topic_tag_and_no_shorts(self):
+        from vidlib import seo
+        title, tags = seo.title_hashtags("Why Do Cats Survive Falls?", ["Cats", "Shorts", "Science"])
+        self.assertEqual(title, "Why Do Cats Survive Falls? #Cats")
+        self.assertEqual(tags, ["Cats"])
+        self.assertEqual(seo.title_hashtags("Why Do Cats Survive Falls?", ["Cats"], [])[0],
+                         "Why Do Cats Survive Falls?")
+
+    def test_films_of_the_old_plan_keep_their_titles(self):
+        from vidlib import seo
+        old = seo.title_always("how-figure-skaters-spin-so-fast-3d")
+        title = seo.title_hashtags("How Do Skaters Spin?", ["Physics"], None, old)[0]
+        self.assertEqual(title, "How Do Skaters Spin? #Physics #Shorts")
+        self.assertEqual(seo.title_always("a-new-film-3d"), [])
+
+    def test_long_title_is_never_cut_for_a_tag(self):
         from vidlib import seo
         long = "A" * 78
         title, tags = seo.title_hashtags(long, ["Cats", "Science"])
-        self.assertEqual(tags, ["Shorts"])
+        self.assertLessEqual(len(tags), 1)
+        self.assertTrue(title.startswith(long))
         self.assertLessEqual(len(title), 100)
 
     def test_policy_ignores_shorts_in_repeat_pairs(self):

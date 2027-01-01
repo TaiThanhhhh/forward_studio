@@ -1,0 +1,491 @@
+{
+  "key": "mouse",
+  "old_slug": "could-a-mouse-survive-any-fall",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-08",
+  "slot": "12/01 07:00",
+  "length": "long",
+  "long_reason": "Tầng một: vì sao nhỏ thì rơi êm. Tầng hai lật ngược: vì sao nhỏ thì giọt nước lại thành bẫy. Cùng một phép tính.",
+  "topic": "Why a mouse can survive a huge fall, and why water is worse for it",
+  "titles": [
+    "Could a Mouse Survive Any Fall?",
+    "The 3,000-Foot Fall a Mouse Walks Away From",
+    "Why Small Animals Don't Fear Heights"
+  ],
+  "tags": [
+    "could a mouse survive any fall",
+    "can a mouse survive a fall",
+    "terminal velocity",
+    "square cube law",
+    "animals falling",
+    "haldane",
+    "physics",
+    "biology",
+    "3d animation",
+    "science"
+  ],
+  "description": "A biologist once wrote that a mouse could drop down a thousand-yard mine shaft and walk away. The reason is size, and the same math turns a drop of water into a trap. No animals were dropped for this film, and please don't test it.\n\nSources: J. B. S. Haldane (Oxford University Press edition) (1985); Popular Science (2026).",
+  "pinned_comment": "Would you rather be tiny and fear puddles, or big and fear falls?",
+  "silent": "Một chú chuột xoè bốn chân rơi giữa giếng mỏ sâu hun hút, đèn trên miệng giếng chỉ còn là một chấm.",
+  "second": {
+    "shot": "C02",
+    "why": "Con số 3.000 foot nghe là chết, vậy mà nó đứng dậy đi tiếp."
+  },
+  "publish": {
+    "primary_keyword": "could a mouse survive any fall",
+    "hashtags": [
+      "Animals",
+      "Physics",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "A 3,000-foot fall. It walks away.",
+      "hashtags": [
+        "animals",
+        "physics",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "could a mouse survive any fall",
+      "comment_hook": "Tiny or huge: which would you pick?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Animals",
+      "Physics",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Could a mouse survive any fall?",
+    "wrong_guess": "Any animal dies from three thousand feet.",
+    "answer_shot": "C17",
+    "answer_keywords": [
+      "lots of surface"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How far down?"
+      },
+      {
+        "shot": "C03",
+        "question": "Would you walk away?"
+      },
+      {
+        "shot": "C04",
+        "question": "What stops the speeding up?"
+      },
+      {
+        "shot": "C05",
+        "question": "How fast do you end up?"
+      },
+      {
+        "shot": "C06",
+        "question": "And something small?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why is small slower?"
+      },
+      {
+        "shot": "C08",
+        "question": "What do you lose first?"
+      },
+      {
+        "shot": "C09",
+        "question": "And your weight?"
+      },
+      {
+        "shot": "C10",
+        "question": "What does that do to the grip of air?"
+      },
+      {
+        "shot": "C11",
+        "question": "What is air like for a mouse?"
+      },
+      {
+        "shot": "C12",
+        "question": "What is the catch?"
+      },
+      {
+        "shot": "C13",
+        "question": "Is being tiny free?"
+      },
+      {
+        "shot": "C14",
+        "question": "How much water sticks to you?"
+      },
+      {
+        "shot": "C15",
+        "question": "And to a mouse?"
+      },
+      {
+        "shot": "C16",
+        "question": "And to a fly?"
+      },
+      {
+        "shot": "C17",
+        "question": "What do the fall and the bath share?"
+      },
+      {
+        "shot": "C18",
+        "question": "So who should fear what?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C18",
+    "text": "The smaller the animal, the more the air holds it back for its weight.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "3,000 FEET",
+      "shot": "C02",
+      "why": "Chuột rũ bụi đứng dậy dưới đáy giếng."
+    },
+    {
+      "text": "DON'T FEEL SORRY",
+      "shot": "C01",
+      "why": "Chuột xoè chân giữa giếng mỏ sâu hút."
+    },
+    {
+      "text": "FEAR THE PUDDLE",
+      "shot": "C16",
+      "why": "Con ruồi dính trong giọt nước."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "On Being the Right Size",
+      "publisher": "J. B. S. Haldane (Oxford University Press edition)",
+      "year": 1985,
+      "url": "https://www.marxists.org/archive/haldane/works/1920s/right-size.htm",
+      "kind": "book"
+    },
+    {
+      "id": "S2",
+      "title": "Can squirrels really survive any fall?",
+      "publisher": "Popular Science",
+      "year": 2026,
+      "url": "https://www.popsci.com/science/can-squirrels-survive-any-fall",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Haldane: a mouse dropped down a thousand-yard mine shaft gets a slight shock and walks away, provided the ground is fairly soft; a man is broken.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Belly-down human skydiver: about 120 mph (approximate).",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Squirrel terminal velocity: about 20 to 40 mph, depending on posture and tail (estimate, Dr. Nathaniel Hunt).",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Dividing length, breadth and height by ten cuts weight to a thousandth and surface to a hundredth, so air resistance is ten times greater relative to weight.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A man leaving a bath carries about a pound of water.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "A wet mouse carries about its own weight of water.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "A wet fly has to lift many times its own weight.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "This mouse is falling, but don't feel sorry for it.",
+      "claims": [],
+      "anchor_word": "falling",
+      "chip": null,
+      "place": "shaft",
+      "picture": "Nhìn lên từ dưới chú chuột: bốn chân xoè, râu và lông thổi ngược, miệng giếng thành một chấm sáng, thang gỗ lướt qua."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "The shaft is three thousand feet deep, and it'll walk away.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "walk",
+      "chip": {
+        "text": "3,000 FEET",
+        "word": "three"
+      },
+      "place": "bottom",
+      "picture": "Đáy giếng phủ mùn đất mềm: chuột chạm đất nảy nhẹ một cái, bụi bay lên, rồi rũ lông đứng dậy."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "That's what a biologist wrote, and he said you wouldn't.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "biologist",
+      "chip": null,
+      "place": "desk",
+      "picture": "Bàn làm việc thập niên 1920: trang giấy viết tay có hình vẽ người ngã, một dấu gạch chéo mực đỏ."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Anything that falls speeds up, until the air pushes back just as hard.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "air",
+      "chip": null,
+      "place": "sky",
+      "picture": "Người nhảy dù nằm sấp trên trời, vải áo rung mạnh, mây trôi ngược; độ cao kế quay."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "For you, that's about a hundred and twenty miles an hour.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "hundred",
+      "chip": {
+        "text": "120 MPH",
+        "word": "hundred"
+      },
+      "place": "sky",
+      "picture": "Cận mặt người nhảy, má rung vì gió, đồng hồ tốc độ đeo tay dừng ở một con số."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "For a squirrel, it's more like twenty to forty.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "squirrel",
+      "chip": {
+        "text": "20–40 MPH",
+        "word": "twenty"
+      },
+      "place": "forest",
+      "picture": "Sóc nhảy khỏi ngọn cây cao, xoè người, đuôi bung như dù, đáp xuống thảm lá rồi chạy đi."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "To see why, shrink yourself to a tenth of your size.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "shrink",
+      "chip": null,
+      "place": "bench",
+      "picture": "Người đứng cạnh thước gỗ trên bàn thợ, thu nhỏ dần tới cỡ con búp bê, nhìn quanh ngơ ngác."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "You have a hundred times less skin for the air to push on.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "skin",
+      "chip": {
+        "text": "SKIN ÷ 100",
+        "word": "hundred"
+      },
+      "place": "bench",
+      "picture": "Tấm vải may bộ đồ của người lớn trải kín bàn; bộ đồ của người tí hon chỉ bằng con tem đặt lên góc."
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "story_beat": "mechanism",
+      "vo": "But you weigh a thousand times less.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "thousand",
+      "chip": {
+        "text": "WEIGHT ÷ 1000",
+        "word": "thousand"
+      },
+      "place": "bench",
+      "picture": "Cân đòn thật: một bên người thường, bên kia phải đổ thêm từng nắm người tí hon mới nhích."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "So for every ounce of you, the air has ten times the grip.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "grip",
+      "chip": null,
+      "place": "wind",
+      "picture": "Ống gió thẳng đứng: người thường chìm xuống, người tí hon bị luồng gió nâng lơ lửng, tóc bay."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "To a mouse, plain air is close to a parachute.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "parachute",
+      "chip": null,
+      "place": "shaft",
+      "picture": "Trở lại giếng mỏ: khói bụi mỏng ôm quanh thân chuột đang rơi đều, không nhanh thêm nữa."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "One catch: the ground has to be fairly soft, so please don't test it.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "soft",
+      "chip": null,
+      "place": "bottom",
+      "picture": "Bàn tay ấn vào lớp đất mùn đáy giếng, để lại vết lõm; chuột ngửi ngón tay rồi chạy."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But being tiny comes with a price.",
+      "claims": [],
+      "anchor_word": "price",
+      "chip": null,
+      "place": "bath",
+      "picture": "Phòng tắm hơi nước: chuột đứng trên mép bồn, nhìn xuống mặt nước phẳng như gương."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Step out of the bath, and you carry about one pound of water.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "pound",
+      "chip": {
+        "text": "1 POUND",
+        "word": "one"
+      },
+      "place": "bath",
+      "picture": "Người bước khỏi bồn, màng nước chảy trên vai, chân ướt đặt lên cân, kim nhích nhẹ."
+    },
+    {
+      "id": "C15",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "A wet mouse carries its own weight.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "weight",
+      "chip": null,
+      "place": "bath",
+      "picture": "Chuột ướt sũng bò khỏi vũng nước, lông bết, bước nặng như cõng thêm một con nữa."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "And a wet fly has to lift many times that.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "fly",
+      "chip": null,
+      "place": "glass",
+      "picture": "Mép cốc nước: con ruồi chạm mặt nước, màng nước trùm lên cánh, đôi cánh đập không nổi."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It's the same math: lots of surface, hardly any weight.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "surface",
+      "chip": null,
+      "place": "glass",
+      "picture": "Siêu cận màng nước bám quanh chân ruồi có lông tơ, sức căng kéo cong mặt nước."
+    },
+    {
+      "id": "C18",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "So big animals fear the cliff, and small ones fear the puddle.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "puddle",
+      "chip": null,
+      "place": "cliff",
+      "picture": "Một khung hai nửa cảnh thật: con ngựa lùi khỏi mép vực, con ruồi lùi khỏi giọt sương trên cùng tảng đá."
+    },
+    {
+      "id": "C19",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "The mouse shakes off the dust, and walks around the rain.",
+      "claims": [],
+      "anchor_word": "rain",
+      "chip": null,
+      "place": "bottom",
+      "picture": "Chuột ra khỏi cửa hầm mỏ, trời vừa mưa, nó đi vòng tránh từng vũng nước."
+    }
+  ]
+}

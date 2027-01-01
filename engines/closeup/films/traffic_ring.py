@@ -8,8 +8,7 @@ import numpy as np
 import places
 import props as Q
 from mathutils import Matrix, Vector
-from traffic_kit import Cars, FPS, belt, cockpit, crew, ease, fill, gut, own_red, real_car, st, under
-
+from traffic_kit import FPS, Cars, belt, cockpit, crew, ease, fill, gut, own_red, real_car, st, under
 
 # ================================================================ vòng thử 22 xe: C03, C04, C10, C15
 RAD, NCAR = 36.6, 22

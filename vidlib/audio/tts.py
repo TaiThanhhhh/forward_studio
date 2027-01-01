@@ -378,6 +378,20 @@ def _synth_voicestudio(lines, cfg, log=print):
     return base64.b64decode(r["audio_base64"]), wt, dur, f"{spec['engine']}:{spec['voice']}"
 
 
+def _synth_directed(home, lines, cfg, log=print):
+    """D-070: câu nào cũng có `say` (cảm xúc) → đọc từng câu, xem delivery.py."""
+    from . import delivery, vo  # noqa: PLC0415
+    spec, plain = studio_spec(cfg), {**cfg, "audio_tags": {"enabled": False}}
+    live = (cfg.get("voicestudio") or {}).get("live_reference")
+    if live:
+        spec["live"] = os.path.join(os.path.dirname(CONFIG_DIR), live)
+    rows = [{"text": strip_tags(ln["text"]), "spoken": build_text([ln], plain)[0], "say": ln.get("say") or ""}
+            for ln in lines]
+    gaps = [0.0] + [vo.boundary_pause(a.get("beat"), b.get("beat")) for a, b in zip(lines, lines[1:], strict=False)]
+    audio, wt, dur = delivery.read(home, rows, spec, gaps, log=log)
+    return audio, wt, dur, f"{spec['engine']}:{spec['voice']}"
+
+
 def _split_chunks(lines, cfg=None, max_chars=CHUNK_MAX_CHARS):
     """Chia danh sách câu `lines` thành các đoạn ≤ max_chars (tách tại ranh giới câu) cho video 65–180s.
     Trả về list[(start_line_idx, sub_lines)]. Video ngắn (≤ max_chars) luôn trả về đúng 1 đoạn."""
@@ -476,7 +490,10 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
             kk["rate_delta"] = int(rate_delta)     # vòng 25: style đọc chậm hơn → khoá cache khác (video cũ giữ nguyên)
         key = hashlib.sha1(json.dumps(kk, sort_keys=True).encode()).hexdigest()[:16]
     if provider_pref == "voicestudio":
-        key = hashlib.sha1(json.dumps({"k": key, "vs": studio_spec(cfg)}, sort_keys=True).encode()).hexdigest()[:16]
+        says = [ln.get("say") or "" for ln in lines]
+        live = (cfg.get("voicestudio") or {}).get("live_reference")
+        extra = {"say": says, "live": live} if any(says) else {}          # phim cũ không có `say`: khoá giữ nguyên
+        key = hashlib.sha1(json.dumps({"k": key, "vs": studio_spec(cfg), **extra}, sort_keys=True).encode()).hexdigest()[:16]
     adir = os.path.join(proj, "audio")
     os.makedirs(adir, exist_ok=True)
     mp3, ap = os.path.join(adir, "vo.mp3"), os.path.join(adir, "vo_alignment.json")
@@ -506,7 +523,10 @@ def synthesize(proj, lines, log=print, force=False, voice=None, rate_delta=0):
         return raw_audio, raw_wt, raw_dur
 
     if provider_pref == "voicestudio":
-        audio, wt, dur, ev = _synth_voicestudio(lines, cfg, log=log)
+        if any(ln.get("say") for ln in lines):
+            audio, wt, dur, ev = _synth_directed(os.path.join(adir, "lines"), lines, cfg, log=log)
+        else:
+            audio, wt, dur, ev = _synth_voicestudio(lines, cfg, log=log)
         used_provider, used_model, used_voice_name = "voicestudio", ev, ev
     elif provider_pref == "edge":
         audio, wt, dur, ev = _synth_edge(lines, cfg, log=log, voice=voice, rate_delta=rate_delta)

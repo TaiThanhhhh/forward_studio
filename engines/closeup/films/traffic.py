@@ -12,8 +12,38 @@ import places
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
-from traffic_kit import Cars, DAN, DANIEL, FAMILY, FPS, GAP, LANES, LENA, Road, STOP, TAU, Y0, beams, belt, cockpit, crew, ease, fill, fleet, flow, gut, highway, lump, own_red, real_car, shoe_light, st, under, when
 from traffic_far import c06nerve, c14, c17, three
+from traffic_kit import (
+    DAN,
+    DANIEL,
+    FAMILY,
+    FPS,
+    GAP,
+    LANES,
+    LENA,
+    STOP,
+    TAU,
+    Y0,
+    Cars,
+    Road,
+    beams,
+    belt,
+    cockpit,
+    crew,
+    ease,
+    fill,
+    fleet,
+    flow,
+    gut,
+    highway,
+    lump,
+    own_red,
+    real_car,
+    shoe_light,
+    st,
+    under,
+    when,
+)
 from traffic_ring import c03, c04, c10, c15
 
 
@@ -41,7 +71,7 @@ def c01(S):
     car = real_car(S, road, "A", DAN, "green", "suv", 0)
     gut(car.body)
     cockpit(S, car, m.wheel, brake=m.brake, gas=m.gas, speed=lambda g: road.at("A", DAN, g)[1] * 2.237, cake=slide)
-    fill(car, 7.0)
+    fill(car, 18.0)
     places.haze(S)
     belt(S, "dan", S.film[-1], car.body)
 
@@ -71,6 +101,7 @@ def c02(S):
     car = real_car(S, road, "A", DAN, "green", "suv", 0)
     gut(car.body, open_window=True)
     cockpit(S, car, lambda g: 0.0, brake=lambda g: 1.0, cake=lambda g: 0.056)
+    fill(car, 14.0, at=(1.75, 0.55, 1.95), to=(0.85, -0.10, 1.30), size=0.9)
     places.haze(S)
     return cars
 
@@ -223,7 +254,7 @@ def c09(S):
         car = real_car(S, road, i, body, tint, "suv", 0)
         gut(car.body, open_window=body == 9)
         cockpit(S, car, lambda g: 0.0, trim=trim, brake=lambda g: 1.0, cake=(lambda g: 0.056) if body == DAN else None, name=name)
-        fill(car, 6.0)
+        fill(car, 15.0)
     places.haze(S)
     ph = Q.phone(True, "ph")
     lit = photo(ph.root)
@@ -389,7 +420,7 @@ def c13(S):
     car = real_car(S, road, "A", mid, "green", "suv", 0)
     gut(car.body)
     cockpit(S, car, lambda g: 0.0, brake=lambda g: 1.0, cake=lambda g: 0.056, drop=0.11)
-    fill(car, 7.0)
+    fill(car, 18.0)
     places.haze(S)
     belt(S, "dan", S.film[0] + 5, car.body)
 

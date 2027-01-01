@@ -1,7 +1,8 @@
 {
  "_doc": "D-051 — thư viện cận cảnh dựng bằng Blender (engines/closeup). words = regex trên cụm từ đang đọc (chữ thường); topic = chỉ dùng cho phim có chủ đề khớp; credit = dòng ghi công bắt buộc; pulse = clip có nhịp tim đập, phép đo rung bỏ qua. Khung ảnh nằm ở assets/lib/closeups/<tên>/, dựng bằng: python scripts/closeups.py <tên>",
  "credits": {
-  "bodyparts3d": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"
+  "bodyparts3d": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+  "100style": "Motion: The 100STYLE Dataset by Ian Mason, licensed under CC Attribution 4.0 International"
  },
  "clips": {
   "muscle_fibers": {

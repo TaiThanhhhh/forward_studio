@@ -5,7 +5,32 @@ from types import SimpleNamespace as NS
 import moves
 import numpy as np
 import props as Q
-from throwing_kit import (COOL, FPS, UP, WARM, Kit, Matrix, Vector, arc, col, crew, face_light, flag, iron, kayla, lawn, mood, ramp, retime, school, sod, speed, streak, trace, turn)
+from throwing_kit import (
+    COOL,
+    FPS,
+    UP,
+    WARM,
+    Kit,
+    Matrix,
+    Vector,
+    arc,
+    col,
+    crew,
+    face_light,
+    flag,
+    iron,
+    kayla,
+    lawn,
+    mood,
+    ramp,
+    retime,
+    school,
+    sod,
+    speed,
+    streak,
+    trace,
+    turn,
+)
 
 STEEP, LOW = 52.0, 38.0
 WIDE = 13.7                                                                        # m/s, tốc độ trung bình của lượt chung kết 1972 (nguồn S1): dùng cho hai đường 45° và 42°

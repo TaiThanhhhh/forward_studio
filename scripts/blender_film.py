@@ -24,6 +24,7 @@ def main():
     ap.add_argument("slug")
     ap.add_argument("--shots", nargs="*")
     ap.add_argument("--stills", type=int, default=0, help="số ảnh mỗi cảnh; 0 = dựng đủ khung và ghép video")
+    ap.add_argument("--at", nargs="*", default=[], help="khung chụp từng cảnh, đi với --stills: C02:14,30 C05:8")
     ap.add_argument("--scale", type=int, default=35)
     ap.add_argument("--samples", type=int, default=8)
     a = ap.parse_args()
@@ -32,6 +33,7 @@ def main():
     sb, tl = load_json(os.path.join(proj, "storyboard.json")), load_json(os.path.join(proj, "work", "timeline.json"))
     segs, words = {s["sid"]: s for s in tl["segments"]}, wordsync.locked_marks(os.path.join(proj, "work"))
     home, batch = os.path.join("qa", "_fit", a.slug), []
+    given = {q.partition(":")[0]: [int(f) for f in q.partition(":")[2].split(",")] for q in a.at}
     for sh in sb["shots"]:
         sid = sh["id"]
         if a.shots and sid not in a.shots:
@@ -53,7 +55,7 @@ def main():
                 work=os.path.join(home, sid),
             )
         )
-        todo = pick(p, n, a.stills) if a.stills else list(range(n))
+        todo = given.get(sid) or (pick(p, n, a.stills) if a.stills else list(range(n)))
         batch.append((job, os.path.join(home, sid, "frames"), [f for f in todo if f < n]))
     sec = bridge.render(batch, scale=a.scale, samples=a.samples, fresh=True)
     print(f"{sum(len(b[2]) for b in batch)} khung · {sec:.0f}s")

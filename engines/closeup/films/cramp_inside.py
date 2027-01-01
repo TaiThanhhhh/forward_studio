@@ -1,325 +1,238 @@
-"""Các sân khấu bên trong cơ thể (`cramp_inside`): C08gate, C09, C10*, C11, C14vein, C14throat."""
+"""Bên trong cơ thể của phim chuột rút: dây thần kinh bị phong bế, tuỷ sống, neuron vận động, bản vận động, thoi cơ, cơ quan gân Golgi, máu.
+
+Màu nhất quán cả phim: cam = "go", xanh = "stop"."""
 import math
 
+import body_kit as BK
 import moves
+import neuro_kit as NK
 import numpy as np
-import places
-import props as Q
-import rig as R
-from cramp_kit import MARCUS_LAB, pulse_wave, ramp01
-from mathutils import Euler, Matrix, Vector
+from cramp_kit import MARCUS_LAB, ramp01
+from mathutils import Matrix, Vector
+
+FPS = 30
+DARK = (0.012, 0.0055, 0.0060)
 
 
-def _dark_bio_world(S, tint=(0.018, 0.010, 0.014), exposure=0.25):
-    places.begin(S, far=100.0, exposure=exposure)
-    S.sky(tint, 0.6)
+def ramp(g, a, b):
+    return ramp01((g - a) / max(1e-6, b - a))
 
 
-def _bio_mats():
-    return {
-        "nerve": Q.col("bio_nerve", (0.76, 0.70, 0.56), rough=0.38, coat=0.45),
-        "bone": Q.col("bio_bone", (0.64, 0.58, 0.48), rough=0.58),
-        "red_sig": Q.col("bio_red", (1.0, 0.14, 0.02), glow=4.5),
-        "blue_sig": Q.col("bio_blue", (0.04, 0.50, 1.0), glow=4.5),
-        "calm_cell": Q.col("bio_cell", (0.28, 0.38, 0.62), rough=0.28, coat=0.55, glow=0.55),
-        "muscle": Q.grain("bio_muscle", (0.28, 0.032, 0.022), (0.52, 0.09, 0.06), scale=18, bump=0.48, dist=0.008, rough=0.38, coat=0.35),
-        "dull_muscle": Q.grain("bio_dull", (0.18, 0.05, 0.045), (0.30, 0.10, 0.08), scale=18, bump=0.55, dist=0.010, rough=0.62),
-        "tendon": Q.grain("bio_tendon", (0.62, 0.60, 0.56), (0.84, 0.82, 0.78), scale=28, bump=0.38, dist=0.005, rough=0.28, coat=0.45),
-        "tissue": Q.col("bio_tissue", (0.14, 0.028, 0.032), rough=0.55),
-    }
-
-
-def _star_neuron(name, pos, mat, scale=1.0):
-    k = Q.Kit()
-    k.ball((0, 0, 0), 0.13 * scale, mat, 22, (1.0, 0.88, 1.08))
-    # Star-shaped branching dendrites & main descending axon
-    dirs = [(-0.8, -0.1, 0.6), (0.85, -0.1, 0.55), (-0.65, 0.25, -0.55), (0.72, 0.2, -0.50), (0.0, 0.35, 0.92), (-0.35, -0.35, 0.85), (0.4, -0.3, 0.78)]
-    for dx, dy, dz in dirs:
-        d = Vector((dx, dy, dz)).normalized() * scale
-        k.tube([d * 0.08, d * 0.32, d * 0.54 + Vector((0.03 * math.sin(dx * 5), 0.02, 0.04))], 0.024 * scale, mat, n=10)
-        k.tube([d * 0.32, d * 0.48 + Vector((0.08 * scale, 0.05 * scale, 0.10 * scale))], 0.011 * scale, mat, n=7)
-    # Main axon down -Z
-    k.tube([(0, 0, -0.10 * scale), (0.02 * scale, -0.02 * scale, -0.55 * scale), (0.0, 0.0, -1.05 * scale)], 0.030 * scale, mat, n=12)
-    ob = k.ob(name)
-    ob.location = Vector(pos)
-    return ob
+def _lights(at=(0, 0, 0), key=60, rim=52, warm=(1.0, 0.86, 0.72), cool=(0.50, 0.70, 1.0)):
+    x, y, z = at
+    BK.lamp((x - 0.95, y - 1.45, z + 0.95), at, key, warm, 0.9)
+    BK.lamp((x + 1.15, y + 0.35, z + 0.75), at, rim, cool, 0.9)
+    return BK.lamp((x + 0.75, y - 1.35, z - 0.70), at, 12, (1.0, 0.52, 0.38), 1.0)
 
 
 def c08gate(S):
-    """Inside leg behind knee: clear drop spreads around nerve, cold blue gate ring blocks rising red pulses."""
-    f0, block_f = S.f("C08", 0), S.f("C08", "blocked")
+    """Dây thần kinh ở chân: thuốc tê loang quanh dây, xung từ bàn chân đi lên tới đó thì tắt."""
+    f0, f_b = S.f("C08", 0), S.f("C08", "blocked")
     if S.ghost:
         return
-    _dark_bio_world(S, (0.014, 0.018, 0.028), 0.28)
-    M = _bio_mats()
-    k = Q.Kit()
-    # Nerve trunk horizontal/angled gently along X? No, along Z so rising signals move upward from foot!
-    k.tube([(0.0, 0.0, -1.4), (0.02, 0.01, -0.5), (-0.01, 0.0, 0.5), (0.0, 0.0, 1.4)], 0.082, M["nerve"], n=22)
-    # Outer fascicle wraps & surrounding dark soft tissue wall
-    for a in np.linspace(0, math.tau, 8, endpoint=False):
-        k.tube([(0.42 * math.cos(a), 0.42 * math.sin(a) + 0.16, -1.6), (0.46 * math.cos(a), 0.46 * math.sin(a) + 0.16, 1.6)], 0.055, M["tissue"], n=10)
-    k.ob("nerve_corridor_c08")
-
-    # Shimmering clear drop envelope spreading around the nerve
-    drop_m = Q.col("block_drop", (0.52, 0.84, 1.0), rough=0.04, coat=1.0, alpha=0.38, glow=0.7)
-    drop_ob = Q.Kit().ball((0, 0, 0), 0.16, drop_m, 22, (1.15, 1.15, 0.72)).ob("block_drop")
-    S.move(drop_ob, lambda g: Matrix.Scale(0.25 + 1.15 * ramp01((g - f0 - 2) / 14.0), 4), scale=True)
-
-    # Cold blue gate ring closing across the nerve
-    gate_m = Q.col("block_gate", (0.08, 0.56, 1.0), glow=6.5)
-    gate_ob = Q.Kit().tube([(0.24 * math.cos(a), 0.24 * math.sin(a), 0.0) for a in np.linspace(0, math.tau, 32)], 0.018, gate_m, n=10).ob("blue_gate")
-    S.move(gate_ob, lambda g: Matrix.Scale(1.65 - 0.90 * ramp01((g - block_f + 3) / 10.0), 4), scale=True)
-    S.value(Q.glow(gate_m), "default_value", lambda g: 2.5 + 6.5 * ramp01((g - block_f + 3) / 8.0))
-
-    # Red flashes rising from bottom (-1.1) and stopping dead at gate (z = -0.04)
-    for i in range(6):
-        orb = Q.Kit().ball((0, 0, 0), 0.036, M["red_sig"], 14).ob(f"blocked_red_{i}")
-        def rpos(g, i=i):
-            u = ((g - f0 + i * 7) % 28) / 28.0
-            z = -1.05 + u * 1.01
-            stop = ramp01((g - block_f + 2) / 8.0)
-            z = min(z, -0.05) if stop > 0.3 else -1.05 + u * 2.0
-            s = 0.01 if (stop > 0.3 and z > -0.09) else 1.0
-            return Matrix.Translation((0.0, -0.085, z)) @ Matrix.Scale(s, 4)
-        S.move(orb, rpos, scale=True)
-
-    places.soft((0.7, -1.1, 0.6), (0, 0, 0), 45, (0.65, 0.85, 1.0), 1.4)
-    places.soft((-0.6, -0.8, -0.5), (0, 0, 0), 32, (1.0, 0.48, 0.28), 1.1)
+    BK.dark(S, DARK, exposure=0.1)
+    NK.blocked_nerve(S, lambda _g: 7.0, lambda g: ramp(g, f0 + 2, f_b + 12))
+    BK.bed(S, y=0.85, z=(-1.9, 1.9), wide=1.7, seed=8, fat=8, webs=0)
+    _lights((0, 0, 0))
 
 
-def c09(S):
-    """Ride up nerve into bony spinal canal with star-shaped motor neuron -> fires pulse down -> muscle fibers squeeze."""
-    _f0, tell_f, sq_f = S.f("C09", 0), S.f("C09", "tell"), S.f("C09", "squeeze")
-    S.track("neuron9", lambda _g: Vector((0.0, 0.0, 0.28)))
-    S.track("fiber9", lambda _g: Vector((0.0, 0.0, -0.95)))
+def c09cord(S):
+    """Đốt sống cắt ngang: tuỷ sống với cánh bướm chất xám; sừng trước sáng lên, đó là ổ neuron vận động."""
+    f_cell = S.f("C09", "nerve")
     if S.ghost:
         return
-    _dark_bio_world(S, (0.015, 0.014, 0.022), 0.28)
-    M = _bio_mats()
+    BK.dark(S, DARK, exposure=0.1)
+    NK.cord(S, size=12.0, fire=lambda g: 3.4 * ramp(g, f_cell - 16, f_cell + 6) * (0.75 + 0.25 * math.sin(g * 0.5)))
+    BK.lamp((-0.9, -0.8, 1.6), (0, 0, 0), 58, (1.0, 0.88, 0.74), 0.8)
+    BK.lamp((1.1, 0.9, 0.9), (0, 0, 0), 46, (0.52, 0.72, 1.0), 0.8)
 
-    # Bony spinal vertebrae rings around top section
-    kb = Q.Kit()
-    for zz in (0.05, 0.34, 0.62, -0.25):
-        kb.tube([(0.56 * math.cos(a), 0.52 * math.sin(a) + 0.14, zz) for a in np.linspace(-0.2, math.pi + 0.2, 20)], 0.095, M["bone"], n=12)
-    kb.ob("spinal_canal")
 
-    # Star-shaped hero motor neuron
-    soma_m = Q.col("soma_c09", (0.24, 0.46, 0.94), rough=0.24, glow=1.1)
-    _star_neuron("motor_neuron_c09", (0.0, 0.0, 0.28), soma_m, scale=1.05)
-    S.value(Q.glow(soma_m), "default_value", lambda g: 1.0 + 4.8 * pulse_wave(g - tell_f, 9.0))
+def _cell(S, name, fire, axon_beat, amp, *, go=None, stop=None, shake=None):
+    """Một neuron vận động giữa các neuron mờ phía sau, sợi "go" tới từ bên trái, sợi "stop" từ bên phải."""
+    skin = NK.soma_mat(S, f"{name}_soma", fire)
+    axon = [(0.02, -0.02, -0.55), (-0.05, -0.04, -0.95), (0.03, 0.0, -1.5), (0.0, 0.05, -2.4)]
+    root, _spots, _tips = NK.neuron(S, name, (0, 0, 0), skin, seed=4, axon=axon, axon_mat=BK.nerve_mat(S, f"{name}_ax", beat=axon_beat, amp=amp, spread=0.9, tail=9.0))
+    if shake:
+        S.move(root, lambda g: Matrix.Translation((0.004 * shake(g) * math.sin(g * 0.92), 0, 0.003 * shake(g) * math.cos(g * 0.71))))
+    far = NK.soma_mat(S, f"{name}_far", None, dark=(0.10, 0.09, 0.17), light=(0.28, 0.24, 0.32))
+    for i, (p, sz) in enumerate((((-0.95, 1.25, 0.55), 1.0), ((0.90, 1.05, -0.25), 0.85), ((0.35, 1.7, 1.05), 1.0))):
+        NK.neuron(S, f"{name}_n{i}", p, far, size=sz, seed=11 + i, arms=7)
+    for side, spec, col in ((-1, go, NK.GO), (1, stop, NK.STOP)):
+        if not spec:
+            continue
+        beat, power = spec
+        m = BK.nerve_mat(S, f"{name}_in{side}", col, beat=beat, amp=power, spread=1.15, tail=7.0, idle=0.0)
+        rows = []
+        for i in range(7):
+            a, b = -1.05 + 0.36 * i, (-0.75, 0.15, -0.30, 0.45, -0.60, 0.05, -0.35)[i]
+            d = np.array([side * math.cos(a) * math.cos(b), math.sin(b) - 0.20, math.sin(a)])
+            d /= np.linalg.norm(d)
+            rows.append((d * np.array([0.150, 0.138, 0.168]), d))
+        NK.inputs(S, f"{name}_go" if side < 0 else f"{name}_stop", rows, (side * 1.7, -0.15, 0.35), m, r=0.0105, seed=5 + side)
+    _lights((0, 0, 0.05), 46, 60)
 
-    # Neighboring smaller neurons in background
-    for i, (nx, ny, nz) in enumerate(((-0.46, 0.36, 0.44), (0.48, 0.38, 0.18), (-0.38, 0.42, -0.05))):
-        _star_neuron(f"nb_neuron_{i}", (nx, ny, nz), M["calm_cell"], scale=0.45)
 
-    # Descending pulse racing down axon twigs toward fibers
-    p_orb = Q.Kit().ball((0, 0, 0), 0.048, M["red_sig"], 16).ob("desc_pulse")
-    S.move(p_orb, lambda g: Matrix.Translation((0.0, -0.04, 0.24 - 1.15 * ramp01((g - tell_f) / max(1.0, sq_f - tell_f)))))
+def c09cell(S):
+    """Neuron vận động bắn xung xuống sợi trục."""
+    f_tell = S.f("C09", "tell")
+    if S.ghost:
+        return
+    BK.dark(S, (0.007, 0.0065, 0.014), exposure=0.1)
+    n = lambda g: (g - f_tell) / FPS * 1.7   # noqa: E731
+    _cell(S, "motor", lambda g: 0.15 + 0.95 * math.exp(-((n(g) + 0.06) % 1.0) * 5.0), n, lambda _g: 7.5)
 
-    # Lower muscle fiber bundle sliding together like interlocking fingers on "squeeze"
-    kf_l, kf_r = Q.Kit(), Q.Kit()
-    thin_m = Q.col("actin_thin", (0.94, 0.62, 0.38), rough=0.32, glow=0.8)
-    thick_m = Q.col("myosin_thick", (0.72, 0.08, 0.06), rough=0.30, coat=0.4)
-    for row in range(-2, 3):
-        yy = row * 0.075
-        for col in range(-1, 2):
-            xx = col * 0.095
-            kf_l.tube([(xx - 0.56, yy, -0.95), (xx - 0.04, yy, -0.95)], 0.020, thin_m, n=10)
-            kf_r.tube([(xx + 0.04, yy, -0.95), (xx + 0.56, yy, -0.95)], 0.024, thick_m, n=10)
-    fl = kf_l.ob("filaments_L")
-    fr = kf_r.ob("filaments_R")
-    S.move(fl, lambda g: Matrix.Translation((0.18 * ramp01((g - sq_f + 4) / 14.0), 0.0, 0.0)))
-    S.move(fr, lambda g: Matrix.Translation((-0.18 * ramp01((g - sq_f + 4) / 14.0), 0.0, 0.0)))
 
-    places.soft((0.8, -1.3, 0.6), (0, 0, 0.1), 42, (1.0, 0.85, 0.68), 1.6)
-    places.soft((-0.8, -1.1, -0.8), (0, 0, -0.8), 34, (0.55, 0.74, 1.0), 1.4)
+def c09fibre(S):
+    """Bản vận động: xung tới, sóng điện lan dọc sợi cơ, cả bó co ngắn lại và phình to đúng từ "squeeze"."""
+    f_when, f_sq = S.f("C09", "when"), S.f("C09", "squeeze")
+    if S.ghost:
+        return
+    BK.dark(S, DARK, exposure=0.1)
+    sq = lambda g: ramp(g, f_sq - 4, f_sq + 12)   # noqa: E731
+    m = NK.fibre_mat(S, "fibre9", pitch=0.036, flash=lambda g: -0.4 + 2.4 * ramp(g, f_when + 4, f_sq + 6))
+    back = NK.fibre_mat(S, "fibre9b", pitch=0.036, dark=(0.15, 0.013, 0.011), light=(0.42, 0.10, 0.070))
+    NK.fibre(S, "hero", (0, 0, 0), 0.200, m, half=2.0, axis="X", squeeze=sq, seed=3, nuclei=12, bend=0.0)
+    for i, (y, z) in enumerate(((0.10, 0.43), (0.12, -0.44), (0.42, 0.20), (0.44, -0.22), (0.36, 0.66), (0.38, -0.68), (0.80, 0.0), (0.75, 0.46), (0.76, -0.46))):
+        NK.fibre(S, f"mate{i}", (0, y, z), 0.205, back, half=2.0, axis="X", squeeze=sq, seed=20 + i, nuclei=5 if i < 4 else 0)
+    nm = BK.nerve_mat(S, "plate", NK.GO, beat=lambda g: (g - f_when) / FPS * 1.6 + 0.55, amp=lambda _g: 8.0, spread=1.0, tail=8.0)
+    NK.endplate(S, "endplate", (0, 0, 0), nm, r=0.2, frm=(-0.45, -0.75, 1.25))
+    _lights((0, -0.1, 0))
 
 
 def c10spindle(S):
-    """Muscle spindle: spring-shaped coil wrapped round a red fibre stretching & sending red 'go' sparks."""
+    """Thoi cơ: cơ bị kéo, vòng dây quanh sợi nội thoi giãn ra và bắn xung "go"."""
     f0 = S.f("C10", 0)
     if S.ghost:
         return
-    _dark_bio_world(S, (0.022, 0.010, 0.010), 0.28)
-    M = _bio_mats()
-    k = Q.Kit()
-    k.tube([(0.0, 0.0, -0.9), (0.0, 0.0, 0.9)], 0.056, M["muscle"], n=18)
-    for ox, oy in ((-0.24, 0.20), (0.25, 0.22), (-0.18, -0.24), (0.22, -0.26)):
-        k.tube([(ox, oy, -1.2), (ox, oy, 1.2)], 0.048, M["muscle"], n=12)
-    k.ob("spindle_core")
-
-    coil_m = Q.col("spindle_coil", (1.0, 0.24, 0.04), rough=0.24, glow=1.9)
-    pts = [(0.088 * math.cos(t), 0.088 * math.sin(t), -0.34 + 0.68 * (t / (6.5 * math.tau))) for t in np.linspace(0, 6.5 * math.tau, 130)]
-    coil = Q.Kit().tube(pts, 0.012, coil_m, n=8).ob("spindle_spring")
-    S.move(coil, lambda g: Matrix.Diagonal((1.0, 1.0, 1.0 + 0.22 * math.sin((g - f0) * 0.18), 1.0)), scale=True)
-
-    for i in range(8):
-        orb = Q.Kit().ball((0, 0, 0), 0.020, M["red_sig"], 12).ob(f"go_spark_{i}")
-        S.move(orb, lambda g, i=i: Matrix.Translation((0.095 * math.cos(i * 0.9), -0.095, -0.28 + (((g - f0 + i * 5) % 30) / 30.0) * 0.95)))
-    places.soft((0.7, -1.1, 0.4), (0, 0, 0), 40, (1.0, 0.65, 0.42), 1.4)
-    places.soft((-0.6, -0.9, -0.3), (0, 0, 0), 22, (0.55, 0.72, 1.0), 1.2)
+    BK.dark(S, DARK, exposure=0.1)
+    pull = lambda g: 0.5 - 0.5 * math.cos((g - f0) / FPS * 2 * math.pi / 1.5)   # noqa: E731
+    n = BK.count(lambda g: 95 + 130 * pull(g), f0 - 6)
+    NK.spindle(S, BK.nerve_mat(S, "ia", NK.GO, beat=n, amp=lambda g: 5.0 + 3.0 * pull(g), spread=2.2, tail=8.0), stretch=pull)
+    m = NK.fibre_mat(S, "around", pitch=0.036, dark=(0.17, 0.015, 0.012), light=(0.46, 0.115, 0.080))
+    NK.pack_of(S, "big", m, [(-0.46, 0.16), (0.50, 0.22), (-0.20, 0.50), (0.24, 0.54), (-0.74, 0.50), (0.76, 0.58), (0.0, 0.86)], 0.185, half=2.0, nuclei=6)
+    _lights((0, 0, 0.05))
 
 
 def c10tendon(S):
-    """Achilles white tendon cord woven with fine blue nerve twigs sending cool blue 'stop' sparks."""
+    """Cơ quan gân Golgi: nhánh dây luồn giữa sợi collagen, bị kéo thì bắn xung "stop"."""
     f0 = S.f("C10", "and")
     if S.ghost:
         return
-    _dark_bio_world(S, (0.012, 0.018, 0.028), 0.28)
-    M = _bio_mats()
-    k = Q.Kit()
-    # Glossy twisted white tendon strands merging from red muscle top
-    for i in range(7):
-        a = i * math.tau / 7.0
-        pts = [(0.068 * math.cos(a + 0.4 * z), 0.068 * math.sin(a + 0.4 * z), z) for z in np.linspace(-0.9, 0.9, 28)]
-        k.tube(pts, 0.028, M["tendon"] if i % 2 == 0 else M["muscle"], n=10)
-    k.ob("tendon_strands")
-
-    twig_m = Q.col("golgi_twig", (0.04, 0.54, 1.0), glow=1.9)
-    kt = Q.Kit()
-    for i in range(4):
-        a = i * math.tau / 4.0 + 0.3
-        kt.tube([(0.095 * math.cos(a), 0.095 * math.sin(a), -0.35), (0.095 * math.cos(a + 0.8), 0.095 * math.sin(a + 0.8), 0.0), (0.095 * math.cos(a + 0.3), 0.095 * math.sin(a + 0.3), 0.42)], 0.010, twig_m, n=8)
-    kt.ob("golgi_twigs")
-
-    for i in range(8):
-        orb = Q.Kit().ball((0, 0, 0), 0.020, M["blue_sig"], 12).ob(f"stop_spark_{i}")
-        S.move(orb, lambda g, i=i: Matrix.Translation((0.08 * math.sin(i * 1.4), -0.105, -0.35 + (((g - f0 + i * 5) % 28) / 28.0) * 1.0)))
-    places.soft((0.7, -1.1, 0.4), (0, 0, 0), 40, (0.68, 0.86, 1.0), 1.4)
+    BK.dark(S, (0.007, 0.0065, 0.012), exposure=0.1)
+    pull = lambda g: 0.5 - 0.5 * math.cos((g - f0) / FPS * 2 * math.pi / 1.5)   # noqa: E731
+    n = BK.count(lambda g: 85 + 90 * pull(g), f0 - 6)
+    NK.golgi(S, BK.nerve_mat(S, "ib", NK.STOP, beat=n, amp=lambda g: 5.5 + 3.0 * pull(g), spread=2.2, tail=8.0), pull=pull)
+    BK.bed(S, y=1.15, z=(-1.9, 2.4), wide=1.9, seed=9, fat=6, webs=0)
+    _lights((0, 0, 0.1))
 
 
 def c10cell(S):
-    """Spinal motor neuron humming calmly as alternating RED (go) and BLUE (stop) sparks arrive."""
-    f0 = S.f("C10", "say", nth=2)
+    """Hai luồng tin cùng tới một neuron: "go" bên trái, "stop" bên phải; neuron đứng yên, cân bằng."""
+    f_stop = S.f("C10", "stop")
     if S.ghost:
         return
-    _dark_bio_world(S, (0.014, 0.014, 0.024), 0.28)
-    M = _bio_mats()
-    _star_neuron("neuron_c10", (0.0, 0.0, 0.0), M["calm_cell"], scale=1.0)
-    for i in range(6):
-        is_red = i % 2 == 0
-        m = M["red_sig"] if is_red else M["blue_sig"]
-        orb = Q.Kit().ball((0, 0, 0), 0.024, m, 12).ob(f"arr_orb_{i}")
-        sx = -0.62 if is_red else 0.62
-        S.move(orb, lambda g, i=i, sx=sx: Matrix.Translation((sx * (1.0 - (((g - f0 + i * 6) % 24) / 24.0)), -0.05, 0.14 * math.sin(i * 1.8))))
-    places.soft((0.7, -1.1, 0.5), (0, 0, 0), 38, (0.95, 0.90, 0.88), 1.4)
+    BK.dark(S, (0.007, 0.0065, 0.014), exposure=0.1)
+    n = lambda g: g / FPS * 1.5   # noqa: E731
+    calm = lambda g: 1 - ramp(g, f_stop - 4, f_stop + 12)   # noqa: E731
+    _cell(S, "balance", lambda g: 0.10 + 0.8 * calm(g) * math.exp(-(n(g) % 1.0) * 4.0), n, lambda g: 6.0 * calm(g), go=(lambda g: n(g) + 0.3, lambda _g: 4.5), stop=(lambda g: n(g) * 1.2, lambda g: 5.0 + 5.0 * (1 - calm(g))))
 
 
-def c11(S):
-    """Fatigue: trembling dull fibers -> screaming red spindle storm -> red-flooded shaking motor neuron."""
-    f0, go_f, stop_f = S.f("C11", 0), S.f("C11", "go"), S.f("C11", "stop")
-    S.track("neuron11", lambda _g: Vector((0.0, 0.0, 0.85)))
+def c11fibres(S):
+    """Cơ mỏi: sợi xỉn màu, run lẩy bẩy từng nhịp không đều."""
     if S.ghost:
         return
-    _dark_bio_world(S, (0.024, 0.008, 0.008), 0.30)
-    M = _bio_mats()
-    # Lower trembling dull fibers
-    kf = Q.Kit()
-    for i in range(6):
-        ox = -0.25 + i * 0.10
-        kf.tube([(ox, 0.12 * (i % 2), -0.95), (ox, 0.12 * (i % 2), -0.05)], 0.036, M["dull_muscle"], n=10)
-    fib = kf.ob("tired_fibers")
-    S.move(fib, lambda g: Matrix.Translation((0.014 * math.sin((g - f0) * 1.9), 0.0, 0.0)))
+    BK.dark(S, DARK, exposure=0.1)
+    m = NK.fibre_mat(S, "tired", pitch=0.036, tired=0.42, dark=(0.20, 0.030, 0.026), light=(0.50, 0.17, 0.13))
+    spots = [(0.0, 0.0), (-0.40, 0.10), (0.41, 0.09), (-0.20, 0.36), (0.22, 0.38), (-0.66, 0.40), (0.68, 0.42), (0.0, 0.72), (-0.45, 0.72), (0.46, 0.74)]
+    for i, (x, y) in enumerate(spots):
+        jit = lambda g, i=i: max(0.0, 0.30 + 0.22 * math.sin(g * 0.95 + i * 1.7) * math.sin(g * 0.23 + i) + 0.10 * math.sin(g * 1.9 + 2.3 * i))   # noqa: E731
+        NK.fibre(S, f"tired{i}", (x, y, 0), 0.198, m, half=2.0, squeeze=jit, seed=40 + i, nuclei=8 if i < 5 else 3)
+    _lights((0, 0, 0))
 
-    # Mid screaming coiled spindle
-    coil_m = Q.col("coil_hot_11", (1.0, 0.14, 0.02), glow=3.2)
-    pts = [(0.088 * math.cos(t), 0.088 * math.sin(t), -0.26 + 0.52 * (t / (6.5 * math.tau))) for t in np.linspace(0, 6.5 * math.tau, 120)]
-    Q.Kit().tube(pts, 0.013, coil_m, n=8).ob("scream_coil")
-    for i in range(14):
-        orb = Q.Kit().ball((0, 0, 0), 0.022, M["red_sig"], 10).ob(f"storm_red_{i}")
-        S.move(orb, lambda g, i=i: Matrix.Translation((0.095 * math.sin(i * 2.1), -0.09, -0.22 + (((g - go_f + i * 2.3) % 16) / 16.0) * 1.15)))
 
-    # Sparse dying blue spark
-    b_orb = Q.Kit().ball((0, 0, 0), 0.016, M["blue_sig"], 10).ob("fading_blue")
-    S.move(b_orb, lambda g: Matrix.Translation((0.36 * (1.0 - (((g - f0) % 42) / 42.0)), -0.05, 0.85)))
-    S.value(Q.glow(M["blue_sig"]), "default_value", lambda g: max(0.8, 5.5 * (1.0 - ramp01((g - stop_f) / 36.0))))
+def c11spindle(S):
+    """Thoi cơ gào to hơn: xung dày và sáng dần từ "louder"."""
+    f_go, f_loud = S.f("C11", "go"), S.f("C11", "louder")
+    if S.ghost:
+        return
+    BK.dark(S, DARK, exposure=0.1)
+    up = lambda g: ramp(g, f_go - 4, f_loud + 14)   # noqa: E731
+    n = BK.count(lambda g: 110 + 260 * up(g), f_go - 10)
+    NK.spindle(S, BK.nerve_mat(S, "ia_hot", (1.0, 0.24, 0.03), beat=n, amp=lambda g: 4.0 + 8.0 * up(g), spread=2.2, tail=5.0), stretch=lambda g: 0.5 + 0.5 * math.sin(g * 0.8) * up(g))
+    m = NK.fibre_mat(S, "around11", pitch=0.036, tired=0.35, dark=(0.17, 0.015, 0.012), light=(0.46, 0.115, 0.080))
+    NK.pack_of(S, "big", m, [(-0.46, 0.16), (0.50, 0.22), (-0.20, 0.50), (0.24, 0.54), (-0.74, 0.50), (0.76, 0.58), (0.0, 0.86)], 0.185, half=2.0, nuclei=6)
+    _lights((0, 0, 0.05))
 
-    # Upper motor neuron turning hot crimson and visibly vibrating!
-    hot_m = Q.col("soma_hot_11", (1.0, 0.10, 0.02), glow=2.6)
-    nr = _star_neuron("neuron_c11", (0.0, 0.0, 0.85), hot_m, scale=0.95)
-    S.move(nr, lambda g: Matrix.Translation((0.016 * math.sin(g * 2.7) * ramp01((g - stop_f + 12) / 16.0), 0.0, 0.85 + 0.012 * math.cos(g * 3.1) * ramp01((g - stop_f + 12) / 16.0))))
-    places.soft((0.7, -1.1, 0.7), (0, 0, 0.4), 40, (1.0, 0.42, 0.22), 1.5)
+
+def c11cell(S):
+    """Neuron mất cân bằng: "stop" tắt dần, "go" dồn dập, neuron bắn liên tục."""
+    f_stop, f_weak = S.f("C11", "stop"), S.f("C11", "weaker")
+    if S.ghost:
+        return
+    BK.dark(S, (0.010, 0.0060, 0.010), exposure=0.1)
+    hot = lambda g: ramp(g, f_stop + 4, f_weak + 14)   # noqa: E731
+    n = BK.count(lambda g: 100 + 300 * hot(g), f_stop - 10)
+    _cell(S, "storm", lambda g: 0.18 + (0.45 + 1.05 * hot(g)) * math.exp(-(n(g) % 1.0) * 2.2), n, lambda g: 5.0 + 5.0 * hot(g), go=(lambda g: n(g) + 0.4, lambda g: 5.0 + 5.0 * hot(g)),
+          stop=(lambda g: g / FPS * lerp_(1.8, 0.8, hot(g)), lambda g: 8.0 * (1 - hot(g)) ** 1.5), shake=hot)
+
+
+def lerp_(a, b, u):
+    return a + (b - a) * u
 
 
 def c14vein(S):
-    """Inside blood vein: glossy red blood cells flowing smoothly with sparse unchanged white salt crystals."""
+    """Trong lòng mạch: hồng cầu trôi trong huyết tương, muối hoà tan (chấm sáng nhỏ li ti) vẫn thưa đều như cũ."""
     f0 = S.f("C14", 0)
     if S.ghost:
         return
-    _dark_bio_world(S, (0.045, 0.006, 0.008), 0.30)
-    wall_m = Q.grain("vein_wall", (0.18, 0.016, 0.018), (0.34, 0.036, 0.034), scale=8, bump=0.4, rough=0.35, coat=0.6)
-    rbc_m = Q.col("rbc_red", (0.64, 0.032, 0.025), rough=0.20, coat=0.8)
-    crys_m = Q.col("vein_salt", (0.95, 0.97, 1.0), rough=0.12, glow=3.2)
-
-    # Vessel tube along Y
-    k = Q.Kit()
-    ys = np.linspace(-2.4, 4.4, 22)
-    angs = np.linspace(0, math.tau, 24)
-    k.grid([[(0.72 * math.cos(a), y, 0.72 * math.sin(a)) for a in angs] for y in ys], wall_m)
-    k.ob("vein_tunnel")
-
-    rn = R.rng(14)
-    for i in range(26):
-        rx, rz = rn.uniform(-0.46, 0.46), rn.uniform(-0.42, 0.42)
-        y0 = rn.uniform(-1.6, 3.8)
-        ob = Q.Kit().ball((0, 0, 0), 0.088, rbc_m, 16, (1.0, 0.34, 1.0)).ob(f"rbc_{i}")
-        def rbc_pos(g, rx=rx, rz=rz, y0=y0, i=i):
-            yy = ((y0 + (g - f0) * 0.045 + 1.6) % 5.4) - 1.6
-            return Matrix.Translation((rx, yy, rz)) @ Euler((g * 0.03 + i, g * 0.02, 0.4 * i), "XYZ").to_matrix().to_4x4()
-        S.move(ob, rbc_pos)
-
-    for i in range(18):
-        cx, cz = rn.uniform(-0.42, 0.42), rn.uniform(-0.36, 0.36)
-        y0 = rn.uniform(-1.4, 3.6)
-        cr = Q.Kit().box((0.024, 0.024, 0.024), (0, 0, 0), crys_m, 0.002).ob(f"salt_crys_{i}")
-        S.move(cr, lambda g, cx=cx, cz=cz, y0=y0, i=i: Matrix.Translation((cx, ((y0 + (g - f0) * 0.042 + 1.4) % 5.0) - 1.4, cz)) @ Euler((g * 0.05 + i, g * 0.04, 0), "XYZ").to_matrix().to_4x4())
-    places.soft((0.0, -1.6, 0.2), (0, 1.0, 0), 130, (1.0, 0.65, 0.55), 1.6)
+    BK.dark(S, (0.030, 0.008, 0.006), exposure=0.0)
+    ys = np.linspace(-2.6, 5.0, 90)
+    pts = np.stack([0.10 * np.sin(0.7 * ys), ys, 0.08 * np.cos(0.6 * ys)], -1)
+    BK.wall("wall14", pts, 0.78, BK.lumen_mat("endo14", (0.30, 0.034, 0.030), (0.66, 0.17, 0.12)))
+    BK.blood(S, pts, 0.74, lambda g: (g - f0) / FPS * 1.15, n=120, r=0.095, fill=0.86, pale=0)
+    import props as Q  # noqa: PLC0415
+    import rig as R  # noqa: PLC0415
+    ion = R.solid(Q.tagged("ion"), (0.95, 0.97, 1.0), rough=0.1, glow=1.5)
+    rnd = np.random.RandomState(4)
+    for i in range(70):
+        q, a, y0, r = math.sqrt(rnd.rand()) * 0.62, rnd.uniform(0, 6.283), rnd.uniform(0, 5.6), rnd.uniform(0.0035, 0.006)
+        ob = R.ball((0, 0, 0), r, ion, 10)
+        S.move(ob, lambda g, q=q, a=a, y0=y0, i=i: Matrix.Translation((math.cos(a) * q + 0.02 * math.sin(g * 0.07 + i), (y0 + (g - f0) / FPS * 1.0 * (1 - q)) % 5.6 - 1.2, math.sin(a) * q + 0.02 * math.cos(g * 0.06 + i))))
+    BK.lamp((0.15, -1.7, 0.30), (0, 0.6, 0), 11, (1.0, 0.86, 0.74), 0.5)
+    BK.lamp((-0.30, 0.9, 0.35), (0, 2.2, 0), 9, (1.0, 0.62, 0.48), 0.5)
+    BK.glow_end((0, 4.4, 0), (0, 0, 0), 16, 0.9)
 
 
 def c14throat(S):
-    """Side cutaway of Marcus's head & neck: sour green juice touches throat, blue reflex races to spine & calms red cell."""
-    f0, calm_f = S.f("C14", "so"), S.f("C14", "calmed")
-    mv = moves.stand("relaxed", seed=7, at=(0.0, 0.0, 0.0), yaw=0.0, face="surprise", look=(0.0, -1.5, 1.42))
-    look = {
-        **MARCUS_LAB,
-        "xray": {
-            "at": ["head", "neck"],
-            "r": 0.15,
-            "amount": [(S.l("C14", "so"), 0.88), (S.l("C14", 1), 0.88)],
-            "show": ["bone", "nerve"],
-            "glass": 0.52,
-        },
-    }
-    S.person("hero", look=look, seed=7, keys=[
-        (f0, moves.mood("pain", 0.6), 5),
-        (calm_f, {**moves.mood("relief", 0.95), "brow": 0.10, "smile": 0.35}, 8),
-    ], **mv)
+    """Vị chua chạm họng: tín hiệu chạy theo dây từ thành họng lên thân não rồi xuống tuỷ sống."""
+    f0 = S.f("C14", "so")
+    mv = moves.stand("relaxed", seed=7, at=(0.0, 0.0, 0.0), yaw=0.0, face="surprise", look=(0.0, -1.5, 1.52))
+    look = {**MARCUS_LAB, "xray": {"at": ["head", "neck"], "r": 0.17, "amount": [(S.l("C14", "so"), 0.9), (S.l("C14", 1), 0.9)], "show": ["bone", "brain", "nerve"], "glass": 0.55}}
+    S.person("hero", look=look, seed=7, keys=[(f0, moves.mood("pain", 0.55), 5), (f0 + 34, {**moves.mood("relief", 0.9), "smile": 0.3}, 8)], **mv)
     if S.ghost:
         return
-    _dark_bio_world(S, (0.014, 0.018, 0.028), 0.24)
-    M = _bio_mats()
-    # Sour green drop touching back of throat (shifted slightly +x toward side camera for clear cutaway read)
-    gr_m = Q.col("throat_green", (0.44, 0.92, 0.12), glow=4.5)
-    gr = Q.Kit().ball((0, 0, 0), 0.026, gr_m, 16).ob("sour_drop")
-    S.move(gr, lambda g: Matrix.Translation((0.082, -0.02 - 0.05 * (1 - ramp01((g - f0) / 14.0)), 1.49 - 0.04 * ramp01((g - f0) / 14.0))))
+    BK.dark(S, (0.014, 0.012, 0.020), exposure=0.15)
+    n = lambda g: (g - f0) / FPS * 1.5   # noqa: E731
+    m = BK.nerve_mat(S, "reflex", NK.STOP, beat=n, amp=lambda g: 8.0 * ramp(g, f0, f0 + 8), spread=1.0, tail=6.0, idle=0.12)
+    way = [(0.012, -0.070, 1.505), (0.014, -0.055, 1.525), (0.010, -0.036, 1.552), (0.004, -0.024, 1.575), (0.0, -0.012, 1.560), (0.0, 0.004, 1.50), (0.0, 0.010, 1.40), (0.0, 0.016, 1.28)]
+    BK.cable("reflex", way, 0.0040, m, u0=0.0, u1=1.0)
+    for i in range(7):                                                             # đầu dây toả trên thành sau họng
+        a = i / 6 * 2 - 1
+        NK.T.pipe(f"twig{i}", NK.smooth_path([(0.012, -0.070, 1.505), (0.012 * a, -0.076, 1.500 - 0.010 * abs(a)), (0.017 * a, -0.079, 1.485 - 0.018 * (i % 3) / 2)], 24, 4), lambda u, _a: 0.0016 * (1 - 0.45 * u), m, ring=8, u0=0.02, u1=0.0)
+    BK.lamp((1.3, -0.9, 1.75), (0, 0, 1.5), 60, (1.0, 0.88, 0.74), 1.0)
+    BK.lamp((-0.7, 0.9, 1.9), (0, 0, 1.5), 60, (0.55, 0.75, 1.0), 1.0)
 
-    # Luminous blue reflex arc racing from throat down cervical spine to red neuron
-    pts = [Vector((0.082, -0.01, 1.45)), Vector((0.085, 0.055, 1.42)), Vector((0.088, 0.09, 1.33)), Vector((0.088, 0.09, 1.21))]
-    Q.Kit().tube(pts, 0.0085, M["blue_sig"], n=10).ob("reflex_path")
-    for i in range(5):
-        orb = Q.Kit().ball((0, 0, 0), 0.016, M["blue_sig"], 12).ob(f"calming_orb_{i}")
-        def bpos(g, i=i):
-            u = ramp01(((g - f0 - 6 - i * 4) % 24) / 24.0)
-            p = pts[0].lerp(pts[2], min(1.0, u * 1.4)) if u < 0.7 else pts[2].lerp(pts[3], (u - 0.7) / 0.3)
-            return Matrix.Translation(p)
-        S.move(orb, bpos)
 
-    # Shouting spinal cell calming from hot red to serene blue-white
-    nr_m = Q.col("neck_cell_c14", (1.0, 0.16, 0.04), glow=4.2)
-    Q.Kit().ball((0.088, 0.09, 1.21), 0.036, nr_m, 18).ob("neck_neuron")
-    S.value(Q.glow(nr_m), "default_value", lambda g: 4.8 - 2.6 * ramp01((g - calm_f) / 14.0))
-    S.value(nr_m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"], "default_value", lambda g: 1.0 - 0.8 * ramp01((g - calm_f) / 14.0), index=0)
-    S.value(nr_m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"], "default_value", lambda g: 0.22 + 0.56 * ramp01((g - calm_f) / 14.0), index=1)
-    S.value(nr_m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"], "default_value", lambda g: 0.08 + 0.90 * ramp01((g - calm_f) / 14.0), index=2)
-    places.soft((1.4, -0.8, 1.6), (0, 0, 1.4), 115, (0.76, 0.88, 1.0), 1.4)
-    places.soft((-0.6, -1.2, 1.5), (0, 0, 1.4), 80, (1.0, 0.88, 0.72), 1.2)
+def c14calm(S):
+    """Neuron đang bắn loạn dịu lại: thân tối dần, sợi trục im."""
+    f_calm, f_n = S.f("C14", "calmed"), S.f("C14", "nerve")
+    if S.ghost:
+        return
+    BK.dark(S, (0.007, 0.0065, 0.014), exposure=0.1)
+    hot = lambda g: 1 - ramp(g, f_calm - 2, f_n + 12)   # noqa: E731
+    n = BK.count(lambda g: 60 + 320 * hot(g), f_calm - 12)
+    _cell(S, "calming", lambda g: 0.08 + 1.3 * hot(g) * math.exp(-(n(g) % 1.0) * 2.2), n, lambda g: 9.0 * hot(g), stop=(lambda g: g / FPS * 1.9, lambda g: 5.0 + 5.0 * (1 - hot(g))), shake=hot)
+
+
+STAGES = {f.__name__: f for f in (c08gate, c09cord, c09cell, c09fibre, c10spindle, c10tendon, c10cell, c11fibres, c11spindle, c11cell, c14vein, c14throat, c14calm)}
+__all__ = ["STAGES", "Vector"]

@@ -399,9 +399,9 @@ def main():
         with open(shot["grab"], encoding="utf-8") as fh:
             d = json.load(fh)
         bpy.app.handlers.frame_change_post.clear()
-        film = shoot.Set(d["frames"], shot["spec"], man["samples"]) if shot["spec"].get("cams") else Scene(d, shot["spec"], man["samples"])
+        film = shoot.Set(d["frames"], shot["spec"], shot.get("samples") or man["samples"]) if shot["spec"].get("cams") else Scene(d, shot["spec"], man["samples"])
         sc = film.build()
-        sc.render.resolution_percentage = man["scale"]
+        sc.render.resolution_percentage = shot.get("scale") or man["scale"]
         os.makedirs(shot["out"], exist_ok=True)
         print(f"DUNG {shot['id']} {time.time() - t0:.1f}s {len(bpy.data.objects)} vật", flush=True)
         for f in shot["frames"]:

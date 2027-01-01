@@ -11,8 +11,20 @@ import places
 import props as Q
 import rig as R
 from arms_kit import (
-    FPS, MILA_1, MILA_2, MILA_BOOT, PARTNER, RUNNER_W, THEO, THEO_PARK,
-    baby_arms, bone_pt, child_move, hands_on_head_run, ramp,
+    FPS,
+    MILA_1,
+    MILA_2,
+    MILA_BOOT,
+    PARTNER,
+    RUNNER_W,
+    THEO,
+    THEO_PARK,
+    baby_arms,
+    bone_pt,
+    calm,
+    child_move,
+    hands_on_head_run,
+    ramp,
 )
 from mathutils import Matrix, Vector
 
@@ -56,16 +68,16 @@ def baby_home(S):
     kid_m = kid_m.plus({
         "+pelr": lambda f: (1.0, (7.0, 3.0 * math.sin(f * 0.25), 5.5 * math.sin(f * 0.22))),
     })
-    kid_m = child_move(kid_m, at=(0.0, 0.72, 0.016), yaw=0.0, size=0.48)
+    kid_m = child_move(kid_m, at=(0.0, 0.72, 0.016), yaw=0.0, size=0.455, wide=1.24)
 
-    S.person("mila", look=MILA_1, seed=4, size=0.48,
+    S.person("mila", look=MILA_1, seed=4, size=0.455,
              keys=[
                  (f0, {"look": (0.0, -1.8, 0.65), **moves.mood("curious", 0.7)}, 6),
                  (f_walk, {"look": (0.0, -1.5, 0.55), **moves.mood("joy", 0.85)}, 8),
                  (f_high - 4, {"look": (0.2, -1.4, 0.70), **moves.mood("joy", 1.0)}, 8),
                  (f_end, {"look": (0.0, -1.2, 0.60), **moves.mood("joy", 1.0)}, 6),
              ], **kid_m)
-    S.track("mila", lambda g: bone_pt(S, "mila", "chest", "chest", g))
+    S.track("mila", calm(lambda g: bone_pt(S, "mila", "chest", "chest", g)))
     S.track("mila_feet", lambda g: Vector((0.0, kid_m["root"](g).translation.y, 0.08)))
 
     # Bạn gái quỳ mở vòng tay đón ở phía trước bên trái, cười rạng rỡ
@@ -160,15 +172,15 @@ def baby_hall(S):
         level_fn=lambda f: 0.95 * (1.0 - ramp((f - f0) / max(1, f_yr - f0 - 6))),
         swing_fn=lambda f: ramp((f - (f_yr - 4)) / 18.0),
     )
-    kid_m = child_move(kid_m, at=(0.25, 2.2, 0.0), yaw=0.0, size=0.60)
-    S.person("mila", look=MILA_BOOT, seed=7, size=0.60,
+    kid_m = child_move(kid_m, at=(0.25, 2.2, 0.0), yaw=0.0, size=0.53, wide=1.16)
+    S.person("mila", look=MILA_BOOT, seed=7, size=0.53,
              keys=[
                  (f0, {"look": (0.0, -4.0, 0.8), **moves.mood("curious", 0.7)}, 6),
                  (f_yr, {"look": (-0.3, -2.0, 0.6), **moves.mood("focus", 0.5)}, 8),
                  (f_sw - 4, {"look": (-0.45, -0.35, 0.45), **moves.mood("surprise", 0.8)}, 7),
                  (f1, {"look": (-0.25, -0.6, 0.55), **moves.mood("joy", 0.95)}, 8),
              ], **kid_m)
-    S.track("mila", lambda g: bone_pt(S, "mila", "chest", "chest", g))
+    S.track("mila", calm(lambda g: bone_pt(S, "mila", "chest", "chest", g)))
     if S.ghost:
         return
     _hallway(S)
@@ -187,8 +199,8 @@ def park_headrun(S):
                  (f_cost, {"look": (0.0, -8.0, 1.4), **moves.mood("strain", 0.95), "jaw": 0.25}, 7),
                  (f1, {"look": (0.0, -8.0, 1.4), **moves.mood("tired", 0.85)}, 6),
              ], **theo_m)
-    S.track("theo", lambda g: bone_pt(S, "theo", "chest", "chest", g))
-    S.track("theo_eye", lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.05)))
+    S.track("theo", calm(lambda g: bone_pt(S, "theo", "chest", "chest", g)))
+    S.track("theo_eye", calm(lambda g: bone_pt(S, "theo", "head", "head", g, (0, -0.05, 0.05))))
 
     # Nữ chạy bộ lướt qua dễ dàng bên phải với tay vung tự nhiên
     w_m = moves.run(3.15, frm=(0.82, -4.2, 0.0), to=(0.82, 14.5, 0.0), at_f=f0,
@@ -214,7 +226,7 @@ def park_loop(S):
                  (f_help, {"look": (0.6, -1.2, 0.90), **moves.mood("joy", 0.9)}, 6),
                  (f1, {"look": (0.0, -8.0, 1.45), **moves.mood("joy", 0.85)}, 8),
              ], **theo_m)
-    S.track("theo", lambda g: bone_pt(S, "theo", "chest", "chest", g))
+    S.track("theo", calm(lambda g: bone_pt(S, "theo", "chest", "chest", g)))
 
     kid_raw = moves.walk(1.65, cadence=112, frm=(0.0, 0.0, 0.0), to=(0.0, 8.8, 0.0), at_f=f0,
                          arms="hold", sole=0.022, width=0.13, face="joy", seed=8)
@@ -252,13 +264,11 @@ def park_loop(S):
     if S.ghost:
         return
     places.park(S, time="evening", people=True, benches=True, shafts=True)
-    # Rễ cây nhỏ ngay chỗ Mila vấp nhẹ
-    p = places.park
-    del p
+    # Viên đá lát bị kênh một góc ngay chỗ Mila vấp nhẹ
     rt = Q.Kit()
-    bark = Q.col("root_bark", (0.20, 0.14, 0.09), rough=0.88)
+    slab = Q.col("loose_slab", (0.40, 0.37, 0.33), rough=0.88)
     y_trip = 0.0 + (f_help - f0) / FPS * 1.12
-    rt.tube([(0.85, y_trip + 0.12, 0.012), (0.56, y_trip + 0.02, 0.026), (0.30, y_trip - 0.05, 0.008)], 0.024, bark, n=8)
-    rt.ob("park_root")
+    rt.box((0.44, 0.30, 0.05), (0.50, y_trip + 0.12, 0.004), slab, 0.006, (-0.10, 0.03, 0.02))
+    rt.ob("park_slab")
     # Khung ấm nhẹ cho mặt khi ngược nắng vàng
     places.soft((0.8, 4.2, 2.1), (0.0, 1.8, 1.1), 85, (1.0, 0.84, 0.62), 2.2)

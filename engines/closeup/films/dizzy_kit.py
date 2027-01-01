@@ -1,6 +1,7 @@
 """D-057 — đồ nghề riêng cho phim dizzy: nhân vật, đèn, máu/mạch phát sáng, chó nằm thảm, TV, cửa kính, bát bỏng ngô."""
 import math
 
+import bpy
 import moves
 import places
 import props as Q
@@ -251,37 +252,12 @@ def make_pint_glass(S, at=(1.12, -0.22, 0.36), level_fn=None, name="pint"):
     prof = [(0.0, 0.0), (0.032, 0.0), (0.035, 0.012), (0.043, 0.145), (0.041, 0.148), (0.039, 0.145), (0.031, 0.014), (0.0, 0.014)]
     k.lathe(prof, Q.clear_glass(f"{name}_g", (0.94, 0.96, 0.97)), n=36)
     k.ob(f"{name}_cup", root)
-    liq_m = col(f"{name}_red", (0.85, 0.04, 0.03), rough=0.10, coat=0.9, glow=2.0)
+    liq_m = col(f"{name}_red", (0.36, 0.010, 0.008), rough=0.08, coat=1.0)
     lk = Kit().lathe([(0.0, 0.0), (0.030, 0.0), (0.038, 0.13), (0.0, 0.13)], liq_m, n=32)
     liq = lk.ob(f"{name}_liq", root, (0.0, 0.0, 0.014))
     fn = level_fn or (lambda _g: 0.72)
     S.move(liq, lambda g: Matrix.Translation((0.0, 0.0, 0.014)) @ Matrix.Diagonal((1.0, 1.0, max(0.02, fn(g)), 1.0)), scale=True)
     return root
-
-
-def make_dog(S, at=(-0.45, -0.18, 0.016), yaw=0.35, breathing=True, name="dog"):
-    """Chú chó nằm ngủ cuộn ấm áp trên thảm (hoặc trên chân Ben) — tai rủ, mõm tròn, đuôi cuộn."""
-    fur = grain(f"{name}_fur", (0.44, 0.28, 0.14), (0.68, 0.48, 0.27), scale=28, bump=0.45, rough=0.82)
-    cream = grain(f"{name}_belly", (0.66, 0.54, 0.38), (0.82, 0.72, 0.56), scale=24, bump=0.35, rough=0.85)
-    dark = col(f"{name}_nose", (0.03, 0.025, 0.022), rough=0.22, coat=0.6)
-    collar_m = col(f"{name}_collar", (0.62, 0.14, 0.08), rough=0.48)
-    k = Kit()
-    k.ball((0.0, 0.0, 0.12), 0.145, fur, 18, (1.55, 1.02, 0.78))
-    k.ball((-0.14, -0.02, 0.14), 0.095, cream, 14, (1.1, 0.95, 0.88))
-    k.ball((-0.24, -0.05, 0.15), 0.078, fur, 16, (1.15, 0.95, 0.88))
-    k.ball((-0.32, -0.06, 0.125), 0.042, cream, 12, (1.25, 0.92, 0.78))
-    k.ball((-0.37, -0.065, 0.13), 0.016, dark, 10)
-    for s in (-1, 1):
-        k.ball((-0.22, -0.05 + s * 0.075, 0.115), 0.038, fur, 10, (0.75, 0.36, 1.35))
-        k.ball((-0.28, -0.05 + s * 0.034, 0.175), 0.009, dark, 8)
-        k.tube([(-0.18, s * 0.08, 0.06), (-0.31, s * 0.07, 0.032)], 0.028, fur, n=8, radii=[1.0, 0.85])
-    k.tube([(0.19, 0.04, 0.11), (0.27, 0.12, 0.09), (0.20, 0.18, 0.08)], 0.026, fur, n=8, res=3, radii=[1.2, 1.0, 0.6])
-    k.tube([(-0.17, -0.03, 0.14), (-0.17, -0.03, 0.142)], 0.085, collar_m, n=14)
-    ob = k.ob(name, at=at)
-    ob.rotation_euler = (0.0, 0.0, yaw)
-    if breathing:
-        S.move(ob, lambda g: xform(at, (0, 0, yaw), (1.0, 1.0 + 0.025 * math.sin(g / FPS * 2.1), 1.0 + 0.03 * math.sin(g / FPS * 2.1))), scale=True)
-    return ob
 
 
 def make_door_front(S, open_fn=None, doorbell_fn=None, at=(1.65, -4.38, 0.0)):
@@ -334,33 +310,38 @@ def make_pizza_box(at=(0, 0, 0), parent=None, steam_on=False, S=None, name="pizz
     return ob
 
 
-def make_blood_rig(S, who, level_fn, power_fn=None, width=1.0, name="bv"):
-    """Hệ thống mạch máu phát sáng đi bám theo xương của `who` (cổ, ngực, bụng, đùi, bắp chân).
-
-    level_fn(g) → độ cao z (tính theo tỉ lệ 0..1 từ cổ chân tới đỉnh đầu) của mực máu sáng."""
-    art_m = lit(f"{name}_art", RED, 3.0)
-    dim_m = lit(f"{name}_dim", RED_DIM, 0.25)
-
-    def make_seg(seg_name, bone, p0, p1, r, z_tag):
-        k = Kit().tube([p0, p1], r * width, art_m, n=10)
-        ob = k.ob(f"{name}_{seg_name}")
-        cling(S, ob, who, bone)
-        return ob
-
-    # Thân, bụng, cổ, chân trái/phải (đặt hơi nhô mặt trước để đọc rõ qua vỏ kính/áo)
-    make_seg("chest", "chest", (0.0, -0.118, 1.15), (0.0, -0.110, 1.38), 0.017, 0.72)
-    make_seg("belly", "spine", (0.0, -0.125, 0.90), (0.0, -0.118, 1.16), 0.023, 0.56)
-    make_seg("neck_R", "neck", (-0.036, -0.056, 1.40), (-0.038, -0.050, 1.54), 0.009, 0.84)
-    make_seg("neck_L", "neck", (0.036, -0.056, 1.40), (0.038, -0.050, 1.54), 0.009, 0.84)
-    for q, sx in (("R", -1), ("L", 1)):
-        make_seg(f"thigh_{q}", f"thigh{q}", (sx * 0.092, -0.088, 0.85), (sx * 0.096, -0.072, 0.48), 0.016, 0.38)
-        make_seg(f"calf_{q}", f"shin{q}", (sx * 0.096, -0.068, 0.48), (sx * 0.098, -0.058, 0.12), 0.014, 0.18)
-
-    # Tim phát sáng
-    hk = Kit().ball((-0.030, -0.118, 1.24), 0.048 * width, art_m, 14, (0.95, 0.85, 1.15))
-    h_ob = hk.ob(f"{name}_heart")
-    cling(S, h_ob, who, "chest")
-    # Các mạch nhánh mờ nền
-    glowing(S, art_m, power_fn or (lambda g: 2.2 + 1.6 * pulse(g / FPS, 74)))
-    S.value(Q.glow(dim_m), "default_value", lambda _g: 0.25)
-    return h_ob, art_m
+def drain(S, who, level, amp, band=0.16, only=("artery", "vein", "aorta", "cava")):
+    """Mạch máu thật của `who` ửng sáng quanh độ cao `level(khung)` mét (dáng đứng gốc) với độ sáng `amp(khung)`."""
+    import anatomy as A  # noqa: PLC0415
+    import body_kit as BK  # noqa: PLC0415
+    import inner  # noqa: PLC0415
+    m = R.flesh(Q.tagged(f"{who}_drain"), (0.55, 0.012, 0.010), (0.85, 0.05, 0.03), scale=60, bump=0.1, sss_scale=0.004, wet=0.7)
+    nt, p = m.node_tree, m.node_tree.nodes["Principled BSDF"]
+    d = BK.math_(nt, "DIVIDE", BK.math_(nt, "SUBTRACT", BK.attr(nt, "high"), BK.value(S, nt, level)), band)
+    bell = BK.math_(nt, "EXPONENT", BK.math_(nt, "MULTIPLY", BK.math_(nt, "MULTIPLY", d, d), -1.0))
+    nt.links.new(BK.math_(nt, "MULTIPLY", bell, BK.value(S, nt, amp)), p.inputs["Emission Strength"])
+    p.inputs["Emission Color"].default_value = (1.0, 0.035, 0.015, 1)
+    rows = []
+    for side in ("right", "left"):
+        q = side[0].upper()
+        rows += [(n, None, q) for n in inner.names(inner.ARTERY + "|" + inner.VEIN, side)]
+    rows += [(n, "spine", "") for n in ("aorta", "inferior vena cava", "superior vena cava") if n in A._table()]
+    for n, bone, q in rows:
+        if not any(w in n for w in only):
+            continue
+        ob = inner.light(A.weld(A.load(n, m, name=Q.tagged(n)), 0.0002), 5000)
+        co = inner.co_of(ob)
+        inner.write(ob, "high", co[:, 2])
+        cuts = [(bone, 0.9, 1.6)] if bone else [("neck", 1.36, 1.70), (f"thigh{q}", J[f"knee{q}"].z, 1.0), (f"shin{q}", J[f"ankle{q}"].z, J[f"knee{q}"].z)]
+        for b, lo, hi in cuts:
+            if b == "neck" and "carotid" not in n or b != "neck" and "carotid" in n or any(w in n for w in ("brachial", "antebrachial", "plantar", "dorsalis")):
+                continue
+            part = ob.copy()
+            part.data = ob.data.copy()
+            bpy.context.collection.objects.link(part)
+            A.keep(part, lambda c, lo=lo, hi=hi: lo <= c.z <= hi)
+            if len(part.data.vertices) < 8:
+                bpy.data.objects.remove(part)
+                continue
+            cling(S, part, who, b)
+        bpy.data.objects.remove(ob)

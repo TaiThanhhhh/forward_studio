@@ -120,7 +120,8 @@ def fall_y(g, g0, accel=9.81, vmax=32.2):
 
 
 def shake(g, amp=0.008, freq=22.0, seed=1):
-    t = g / FPS
+    """Buồng thang lắc nhẹ. Nhịp hạ còn ~1 giây một lần lắc: nhanh hơn thì ở 30 khung/giây nhìn ra giật hình, không ra rung."""
+    t = g / FPS * 0.32
     return Vector((
         amp * math.sin(t * freq * 1.13 + seed),
         amp * 0.7 * math.sin(t * freq * 0.91 + seed * 2.3),
@@ -333,27 +334,27 @@ def shaft_walls_moving(S, speed_fn, name="moving_shaft"):
     """Endless dark concrete shaft wall + glowing floor-crack strips flying upward outside glass."""
     conc = grain("mv_conc", (0.045, 0.048, 0.056), (0.11, 0.112, 0.125), scale=1.8, axis=(1, 1, 0.45), bump=0.45, dist=0.01, rough=0.90)
     steel = col("mv_rail", (0.34, 0.36, 0.40), rough=0.28, metal=1.0)
-    warm = col("mv_crack", (1.0, 0.66, 0.28), glow=14.0)
-    dark = col("mv_dark", (0.03, 0.032, 0.038), rough=0.5, metal=0.6)
+    warm = col("mv_crack", (1.0, 0.66, 0.28), glow=1.6)
+    dark = col("mv_dark", (0.060, 0.062, 0.070), rough=0.85)
     H = 3.3
     root = empty(name)
-    k = Kit()
-    for i in range(-4, 5):
+    k, lit = Kit(), Kit()
+    for i in range(-9, 5):                                                         # đủ dài cho cả cảnh: lặp vòng thì vân bê tông nhảy
         z = i * H
-        k.box((0.25, 4.6, H - 0.02), (1.42, 0.0, z), conc)
-        k.box((4.4, 0.25, H - 0.02), (0.0, 1.95, z), conc)
+        k.box((0.25, 4.6, H), (1.42, 0.0, z), conc)
+        k.box((4.4, 0.25, H), (0.0, 1.95, z), conc)
         k.box((0.08, 0.12, H), (1.22, 0.0, z), steel)
         k.box((0.08, 0.12, H), (-1.22, 0.0, z), steel)
-        k.box((0.05, 1.35, 0.08), (1.28, 0.0, z - 0.5), warm)
-        k.box((1.45, 0.06, 0.08), (0.0, 1.81, z - 0.5), warm)
+        lit.box((1.45, 0.06, 0.08), (0.0, 1.81, z - 0.5), warm)
         k.box((2.8, 0.16, 0.18), (0.0, 1.78, z - 1.1), dark)
-    ob = k.ob(f"{name}_tiles", root)
+    ob, seams = k.ob(f"{name}_tiles", root), lit.ob(f"{name}_seams", root)
+    seams.visible_glossy = False                                                   # khe sáng soi vào kính chỉ ra đốm nhiễu
 
     def fn(g):
-        d = speed_fn(g)
-        return Vector((0, 0, d % H))
+        return Vector((0, 0, speed_fn(g)))
 
     S.move(ob, fn)
+    S.move(seams, fn)
     return NS(root=root, ob=ob)
 
 

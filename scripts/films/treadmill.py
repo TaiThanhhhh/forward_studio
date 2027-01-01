@@ -9,8 +9,8 @@ ARCHETYPE = "editorial_clash"
 CAMS = [
     # C01 (0–75f): belt-level slide past Sam's shoes -> look past him through window at Priya fighting gusts
     cam("c01_gym",
-        ("C01", 0, (1.42, 0.48, 0.36), ("@sam_feet", 0.0, 0.0, 0.06), 32, {"fstop": 3.4}),
-        ("C01", "easier", (1.22, -0.88, 0.38), ("@sam_feet", 0.0, 0.0, 0.08), 34, {"fstop": 3.2})),
+        ("C01", 0, (2.02, 0.62, 0.42), ("@sam_feet", 0.0, 0.0, 0.10), 32, {"fstop": 3.4}),
+        ("C01", "easier", (1.78, -1.10, 0.44), ("@sam_feet", 0.0, 0.0, 0.12), 34, {"fstop": 3.2})),
     cam("c01_gym",
         ("C01", "easier", (-1.88, -3.58, 1.44), ("@pair_mid", 0.0, 0.15, -0.02), 24, {"fstop": 3.8}),
         ("C01", 1, (-1.62, -3.22, 1.42), ("@pair_mid", 0.0, 0.12, -0.02), 26, {"fstop": 3.8})),
@@ -18,55 +18,55 @@ CAMS = [
     # C02 (75–184f): neighbor points at Sam's belt -> side macro on calf/thigh pushing belt back
     cam("c02_belt",
         ("C02", 0, (-0.65, -3.65, 1.46), ("@two_gym", 0.0, 0.0, 0.04), 25, {"fstop": 3.6}),
-        ("C02", "but", (-0.55, -2.95, 1.38), ("@sam_belt", -0.22, 0.0, 0.25), 30, {"fstop": 3.4})),
+        ("C02", "but", (-0.55, -2.95, 1.38), ("@sam_belt", -0.22, 0.0, 0.25), 30, {"fstop": 3.4}), soft=20),
     cam("c02_belt",
-        ("C02", "but", (1.28, -0.22, 0.56), ("@sam_leg", 0.0, 0.0, -0.02), 42, {"fstop": 2.8}),
-        ("C02", 1, (1.10, -0.08, 0.48), ("@sam_leg", 0.0, 0.0, -0.04), 46, {"fstop": 2.8})),
+        ("C02", "but", (1.86, -0.42, 0.66), ("@sam_leg", 0.0, 0.0, 0.0), 38, {"fstop": 2.8}),
+        ("C02", 1, (1.68, -0.24, 0.60), ("@sam_leg", 0.0, 0.0, -0.02), 40, {"fstop": 2.8}), soft=36),
 
     # C03 (184–306f): match cut foot onto road strip -> locked hip profile as lane/leaf/toy car stream past
     cam("c03_road",
-        ("C03", 0, (1.22, -0.45, 0.34), ("@sam_feet", 0.0, 0.0, 0.05), 38, {"fstop": 3.2}),
-        ("C03", "road", (1.35, -0.62, 0.42), ("@sam_feet", 0.0, 0.0, 0.08), 36, {"fstop": 3.2})),
+        ("C03", 0, (3.05, -1.05, 0.62), ("@sam_feet", 0.0, 0.0, 0.62), 35, {"fstop": 3.4}),
+        ("C03", "road", (3.20, -1.35, 0.68), ("@sam_feet", 0.0, 0.0, 0.64), 35, {"fstop": 3.4})),
     cam("c03_road",
         ("C03", "road", (2.35, -0.65, 1.15), ("@sam_hip", 0.0, 0.0, 0.14), 32, {"fstop": 3.6}),
-        ("C03", 1, (2.15, -0.42, 1.18), ("@sam_hip", 0.0, 0.0, 0.16), 34, {"fstop": 3.6})),
+        ("C03", 1, (2.15, -0.42, 1.18), ("@sam_hip", 0.0, 0.0, 0.16), 34, {"fstop": 3.6}), soft=20),
 
     # C04 (306–483f, chip 8% OF ENERGY): palm feeling nothing -> outside glass with slapping leaves -> Priya's glowing thigh strands
     cam("c04_window",
         ("C04", 0, (0.72, -1.92, 1.48), ("@sam_palm", 0.0, 0.0, 0.04), 42, {"fstop": 2.8}),
-        ("C04", "invisible", (0.58, -1.65, 1.46), ("@sam_palm", 0.0, 0.0, 0.02), 46, {"fstop": 2.8})),
+        ("C04", "invisible", (0.58, -1.65, 1.46), ("@sam_palm", 0.0, 0.0, 0.02), 46, {"fstop": 2.8}), soft=20),
     cam("c04_window",
         ("C04", "invisible", (4.42, -1.95, 1.44), ("@glass_palm", -0.15, 0.05, 0.0), 32, {"fstop": 3.2}),
         ("C04", "eight", (4.25, -1.62, 1.40), ("@glass_palm", -0.10, 0.05, 0.0), 35, {"fstop": 3.0})),
     cam("c04_window",
         ("C04", "eight", (6.05, -1.25, 0.86), ("@priya_thigh", 0.0, 0.0, 0.02), 40, {"fstop": 3.0}),
         ("C04", 1, (5.82, -1.05, 0.88), ("@priya_thigh", 0.0, 0.0, 0.04), 44, {"fstop": 2.8}),
-        chip=[0.5, 0.16]),
+        chip=[0.5, 0.16], soft=20),
 
     # C05 (483–588f): frontal glide parting glowing mist bow wave -> elevated rear showing vortex swirls
     cam("c05_wind",
-        ("C05", 0, ("@sam_mid", 0.38, -2.95, 0.16), ("@sam_mid", 0.0, 0.0, 0.12), 34, {"fstop": 3.4}),
-        ("C05", "every", ("@sam_mid", 0.24, -2.35, 0.14), ("@sam_mid", 0.0, 0.0, 0.10), 38, {"fstop": 3.2})),
+        ("C05", 0, ("@sam_mid", 0.95, -2.55, 1.20), ("@sam_mid", 0.0, 0.10, -0.05), 30, {"fstop": 3.4}),
+        ("C05", "every", ("@sam_mid", 0.70, -2.10, 1.05), ("@sam_mid", 0.0, 0.10, -0.03), 30, {"fstop": 3.2})),
     cam("c05_wind",
-        ("C05", "every", ("@sam_mid", 1.85, 2.35, 1.95), ("@sam_mid", 0.0, 0.65, 0.05), 32, {"fstop": 4.0}),
-        ("C05", 1, ("@sam_mid", 1.65, 2.85, 1.82), ("@sam_mid", 0.0, 0.75, 0.04), 34, {"fstop": 4.0})),
+        ("C05", "every", ("@sam_mid", 0.95, 2.45, 2.55), ("@sam_mid", 0.0, 0.45, -0.10), 28, {"fstop": 4.0}),
+        ("C05", 1, ("@sam_mid", 0.55, 2.70, 2.40), ("@sam_mid", 0.0, 0.50, -0.10), 28, {"fstop": 4.0})),
 
     # C06 (588–725f, chip 4× THE COST): tunnel front-low toward fan -> researcher dial 1→2 -> side 1 ball vs 4 balls
     cam("c06_tunnel",
-        ("C06", 0, (-0.52, -3.25, 1.24), ("@tunnel_mid", 0.0, 0.45, 0.12), 30, {"fstop": 3.8}),
+        ("C06", 0, (-1.15, -2.95, 1.62), ("@tunnel_mid", 0.0, 0.45, 0.12), 30, {"fstop": 3.8}),
         ("C06", "double", (-0.42, -2.75, 1.28), ("@tunnel_mid", 0.0, 0.45, 0.14), 34, {"fstop": 3.5})),
     cam("c06_tunnel",
         ("C06", "double", (0.72, -2.42, 1.46), ("@dial_focus", 0.0, 0.0, 0.0), 34, {"fstop": 3.2}),
         ("C06", "four", (0.88, -2.12, 1.44), ("@dial_focus", 0.0, 0.0, 0.0), 36, {"fstop": 3.2})),
     cam("c06_tunnel",
-        ("C06", "four", (-1.52, -1.35, 1.26), ("@tunnel_chest", 0.0, -0.25, 0.0), 34, {"fstop": 3.4}),
-        ("C06", 1, (-1.45, -1.18, 1.28), ("@tunnel_chest", 0.0, -0.20, 0.02), 36, {"fstop": 3.4}),
+        ("C06", "four", (-1.30, -1.55, 2.25), ("@tunnel_chest", 0.05, 0.12, -0.08), 28, {"fstop": 3.4}),
+        ("C06", 1, (-1.15, -1.40, 2.15), ("@tunnel_chest", 0.05, 0.12, -0.06), 28, {"fstop": 3.4}),
         chip=[0.5, 0.16]),
 
     # C07 (725–869f, chip 1 METER BEHIND): elevated bow wave splitting around pair -> tight pocket with feather & Priya grinning
     cam("c07_draft",
-        ("C07", 0, ("@draft_mid", 1.75, -1.85, 2.25), ("@draft_mid", 0.0, 0.0, 0.0), 32, {"fstop": 4.0}),
-        ("C07", "the", ("@draft_mid", 1.45, -1.35, 1.95), ("@draft_mid", 0.0, 0.15, 0.02), 34, {"fstop": 3.8}),
+        ("C07", 0, ("@draft_mid", 1.35, -1.75, 2.45), ("@draft_mid", 0.0, 0.05, 0.0), 30, {"fstop": 4.0}),
+        ("C07", "the", ("@draft_mid", 1.55, -0.55, 2.35), ("@draft_mid", 0.0, 0.15, 0.0), 30, {"fstop": 3.8}),
         chip=[0.5, 0.16]),
     cam("c07_draft",
         ("C07", "the", ("@pocket", 1.15, -1.05, 0.14), ("@pocket", 0.04, 0.52, 0.02), 34, {"fstop": 3.0}),
@@ -77,8 +77,8 @@ CAMS = [
         ("C08", 0, ("@lead_pos", 1.65, 4.95, 2.85), ("@lead_pos", 0.0, -0.35, 0.25), 32, {"fstop": 4.0}),
         ("C08", "one", ("@lead_pos", 1.25, 4.15, 2.45), ("@lead_pos", 0.0, -0.45, 0.22), 34, {"fstop": 3.8})),
     cam("c08_pacers",
-        ("C08", "one", ("@lead_pos", 0.35, 3.05, 1.08), ("@lead_pos", 0.0, -0.40, 0.62), 34, {"fstop": 3.6}),
-        ("C08", 1, ("@lead_pos", 0.22, 2.55, 1.05), ("@lead_pos", 0.0, -0.60, 0.64), 36, {"fstop": 3.6})),
+        ("C08", "one", ("@lead_pos", 0.55, 3.15, 1.75), ("@lead_pos", 0.0, -0.40, 0.62), 34, {"fstop": 3.6}),
+        ("C08", 1, ("@lead_pos", 0.32, 2.75, 1.60), ("@lead_pos", 0.0, -0.60, 0.64), 36, {"fstop": 3.6})),
 
     # C09 (1000–1134f): wider quiet gym -> angled side-front glide clear of treadmill monitor
     cam("c09_still",
@@ -90,27 +90,27 @@ CAMS = [
 
     # C10 (1134–1224f): side-by-side comparison Road Sam vs Gym Sam -> angled push clear of console to Gym Sam smiling
     cam("c10_compare",
-        ("C10", 0, (0.0, -4.45, 1.24), ("@comp_mid", 0.0, 0.0, 0.08), 26, {"fstop": 3.6}),
-        ("C10", "disappears", (0.0, -3.95, 1.26), ("@comp_mid", 0.0, 0.0, 0.10), 28, {"fstop": 3.4})),
+        ("C10", 0, (0.0, -4.05, 2.35), ("@comp_mid", 0.0, 0.0, -0.05), 26, {"fstop": 3.6}),
+        ("C10", "disappears", (0.0, -3.70, 2.25), ("@comp_mid", 0.0, 0.0, -0.03), 26, {"fstop": 3.4})),
     cam("c10_compare",
-        ("C10", "disappears", (1.95, -1.85, 1.48), ("gym_sam.eyes", 0.0, 0.0, -0.04), 38, {"fstop": 2.8}),
-        ("C10", 1, (1.72, -1.58, 1.50), ("gym_sam.eyes", 0.0, 0.0, -0.02), 42, {"fstop": 2.8})),
+        ("C10", "disappears", (2.15, -2.10, 1.50), ("gym_sam.eyes", 0.0, 0.0, -0.10), 34, {"fstop": 2.8}),
+        ("C10", 1, (1.95, -1.85, 1.50), ("gym_sam.eyes", 0.0, 0.0, -0.08), 36, {"fstop": 2.8}), soft=20),
 
     # C11 (1224–1327f): macro wet sweating Sam forehead -> cut to Priya outside dried by breeze
     cam("c11_sweat",
-        ("C11", 0, (0.36, -1.18, 1.58), ("sam.eyes", 0.0, -0.02, 0.02), 52, {"fstop": 2.4}),
-        ("C11", "can't", (0.28, -1.04, 1.54), ("sam.eyes", 0.0, -0.02, 0.0), 56, {"fstop": 2.4})),
+        ("C11", 0, (0.36, -1.18, 1.58), ("sam.eyes", 0.0, -0.02, 0.0), 66, {"fstop": 2.4}),
+        ("C11", "can't", (0.28, -1.04, 1.54), ("sam.eyes", 0.0, -0.02, 0.0), 70, {"fstop": 2.4}), soft=25, stick=0.4),
     cam("c11_sweat",
         ("C11", "can't", (4.22, -1.35, 1.52), ("priya.eyes", 0.0, -0.02, 0.02), 50, {"fstop": 2.6}),
-        ("C11", 1, (4.30, -1.15, 1.52), ("priya.eyes", 0.0, -0.02, 0.02), 52, {"fstop": 2.6})),
+        ("C11", 1, (4.30, -1.15, 1.52), ("priya.eyes", 0.0, -0.02, 0.02), 52, {"fstop": 2.6}), soft=25, stick=0.4),
 
     # C12 (1327–1511f, chip 16% VS 4%): orange heat lab two cyclists -> glowing hearts -> fan cooling right cyclist
     cam("c12_heat",
         ("C12", 0, (-0.18, -3.55, 1.38), ("@bikes_mid", 0.0, 0.15, 0.05), 32, {"fstop": 3.5}),
         ("C12", "hearts", (0.02, -3.15, 1.36), ("@bikes_mid", 0.0, 0.12, 0.08), 34, {"fstop": 3.4})),
     cam("c12_heat",
-        ("C12", "hearts", (0.0, -3.68, 1.34), ("@hearts_mid", 0.0, 0.0, 0.02), 28, {"fstop": 3.0}),
-        ("C12", "four", (0.0, -3.45, 1.34), ("@hearts_mid", 0.0, 0.0, 0.02), 30, {"fstop": 3.0}),
+        ("C12", "hearts", (0.0, -3.68, 1.40), ("@hearts_mid", 0.0, 0.0, 0.22), 26, {"fstop": 3.0}),
+        ("C12", "four", (0.0, -3.50, 1.40), ("@hearts_mid", 0.0, 0.0, 0.24), 26, {"fstop": 3.0}),
         chip=[0.5, 0.16]),
     cam("c12_heat",
         ("C12", "four", (1.28, -2.95, 1.32), ("@cyc_right", -0.18, -0.08, 0.06), 34, {"fstop": 3.2}),
@@ -118,11 +118,11 @@ CAMS = [
 
     # C13 (1511–1623f, chip 1% TILT): Sam turns fan toward face -> macro under deck rising 1% beside coin -> sync with Priya
     cam("c13_tilt",
-        ("C13", 0, (-0.98, -2.25, 1.48), ("@fan_face", 0.0, 0.0, 0.04), 34, {"fstop": 3.2}),
-        ("C13", "tilt", (-0.82, -2.02, 1.48), ("@fan_face", 0.0, 0.0, 0.06), 38, {"fstop": 3.0})),
+        ("C13", 0, (1.15, -2.80, 1.56), ("@fan_face", -0.22, 0.0, -0.14), 24, {"fstop": 3.2}),
+        ("C13", "tilt", (1.02, -2.62, 1.54), ("@fan_face", -0.22, 0.0, -0.12), 24, {"fstop": 3.0})),
     cam("c13_tilt",
-        ("C13", "tilt", (1.18, -1.58, 0.28), ("@deck_front", 0.04, 0.0, -0.02), 36, {"fstop": 3.2}),
-        ("C13", "fast", (1.06, -1.48, 0.26), ("@deck_front", 0.04, 0.0, -0.02), 40, {"fstop": 3.2}),
+        ("C13", "tilt", (2.75, -0.62, 0.50), ("@deck_front", -0.32, 0.72, 0.42), 26, {"fstop": 3.2}),
+        ("C13", "fast", (2.55, -0.50, 0.44), ("@deck_front", -0.32, 0.72, 0.40), 26, {"fstop": 3.2}),
         chip=[0.5, 0.16]),
     cam("c13_tilt",
         ("C13", "fast", (-1.88, -3.58, 1.44), ("@pair_mid", 0.0, 0.15, -0.02), 24, {"fstop": 3.8}),
@@ -130,8 +130,8 @@ CAMS = [
 
     # C14 (1623–1720f): loop back to C01 belt-level shoes -> angled rise showing both Sam & Priya clearly
     cam("c14_loop",
-        ("C14", 0, (1.42, 0.48, 0.36), ("@sam_feet", 0.0, 0.0, 0.06), 32, {"fstop": 3.4}),
-        ("C14", "same", (1.22, -0.88, 0.42), ("@both_feet", 0.0, 0.0, 0.08), 32, {"fstop": 3.4, "nth": 2})),
+        ("C14", 0, (2.02, 0.62, 0.42), ("@sam_feet", 0.0, 0.0, 0.10), 32, {"fstop": 3.4}),
+        ("C14", "same", (1.78, -1.10, 0.48), ("@both_feet", 0.0, 0.0, 0.08), 32, {"fstop": 3.4, "nth": 2})),
     cam("c14_loop",
         ("C14", "same", (-1.68, -3.65, 1.46), ("@both_faces", 0.0, 0.0, -0.04), 26, {"fstop": 3.6, "nth": 2}),
         ("C14", 1, (-1.42, -3.35, 1.48), ("@both_faces", 0.0, 0.0, -0.02), 28, {"fstop": 3.6})),

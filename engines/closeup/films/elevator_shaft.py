@@ -2,6 +2,7 @@
 import math
 
 import elevator_kit as K
+import elevator_parts as EP
 import moves
 import places
 import props as Q
@@ -18,7 +19,8 @@ def shaft_fall(S):
     pl = places.lift_shaft(S, floors=22, cable=False)
 
     def car_z(g):
-        return -0.5 - K.fall_y(g, f0 - 6, accel=9.2, vmax=26.5)
+        # rơi thật tới lúc cắt cảnh, sau đó quay chậm 7 m/s: đi cùng thang ở 26 m/s thì đèn mỗi tầng chớp 9 lần/giây
+        return -0.5 - K.fall_y(min(g, f_72), f0 - 6, accel=9.2, vmax=26.5) - 7.0 * max(0.0, g - f_72) / K.FPS
 
     S.track("car", lambda g: Vector((0.0, 0.0, car_z(g))))
 
@@ -49,7 +51,7 @@ def shaft_fall(S):
 
 
 # ================================================================ C15
-def shaft_midair(S):
+def shaft_midair(S, pit=False):
     f0 = S.f("C15", 0)
     f_still = S.f("C15", "still")
 
@@ -117,12 +119,23 @@ def shaft_midair(S):
     li.parent = car
     li.visible_camera = li.visible_glossy = False
     R.area((0.8, -1.2, pit_z + 2.8), (0.0, 0.0, pit_z + 0.6), 120.0, (1.0, 0.78, 0.38), 2.0).visible_camera = False
-    # Downward ghost streaks behind Dan
-    ghost_m = col("ghost_trail", (0.95, 0.48, 0.18), glow=4.5)
-    gk = Kit()
-    for i in range(4):
-        gk.box((0.038, 0.038, 0.62), (-0.42 + 0.28 * i, 0.45, 0.85 + 0.42 * i), ghost_m, 0.01)
-    gk.ob("ghost_trail_c15", car).visible_shadow = False
+    if pit:                                                                        # góc nhìn từ đáy giếng: đóng kín bốn vách, gầm thang có dầm và guốc
+        k = Kit().box((2.8, 0.25, 36.0), (0.0, -1.42, -12.0), conc).box((0.25, 2.8, 36.0), (1.42, 0.0, -12.0), conc)
+        for z in range(-28, 6, 3):
+            k.box((0.9, 0.03, 0.05), (0, 1.20, float(z) + 0.4), col("pit_seam", (1.0, 0.76, 0.44), glow=7.0))
+        k.ob("pit_walls")
+        q, dark = Kit(), col("under_dark", (0.06, 0.062, 0.066), rough=0.5, metal=0.8)
+        for y in (-0.6, 0.0, 0.6):
+            q.box((2.05, 0.10, 0.16), (0, y, -0.14), dark, 0.006)
+        for x in (-0.52, 0.52):
+            q.box((0.34, 0.34, 0.05), (x, 0, -0.245), yel, 0.01).box((0.10, 1.85, 0.12), (x, 0, -0.12), dark, 0.006)
+        q.ob("under_car", car)
+        lo = R.area((0.0, 0.0, -0.9), (0.0, 0.0, 0.0), 26.0, (1.0, 0.86, 0.66), 1.2)
+        lo.parent, lo.visible_camera = car, False
+
+
+def shaft_pit(S):
+    return shaft_midair(S, pit=True)
 
 
 # ================================================================ C19
@@ -143,8 +156,8 @@ def shaft_brake(S):
 
     steel = grain("brk_steel", (0.36, 0.38, 0.40), (0.56, 0.58, 0.62), scale=40, bump=0.12, dist=0.001, rough=0.26, metal=1.0)
     dark = col("brk_housing", (0.08, 0.09, 0.10), rough=0.38, metal=0.85)
-    red = col("brk_lever", (0.82, 0.14, 0.05), rough=0.32, metal=0.35)
-    yel = col("brk_warn", (0.88, 0.56, 0.04), rough=0.40)
+    red = grain("brk_lever", (0.36, 0.035, 0.015), (0.52, 0.07, 0.03), scale=50, bump=0.25, dist=0.001, rough=0.42, metal=0.3)
+    yel = col("brk_warn", (0.62, 0.36, 0.02), rough=0.45)
     rail_x = pl.width / 2 - 0.115
 
     # Open-spoked modern governor sheave wheel at z = 4.05
@@ -209,7 +222,7 @@ def shaft_brake(S):
         S.move(ob, wfn)
 
     # Shower of hot sparks when wedges clamp rail
-    K.spark_burst(S, (rail_x, -0.06, -0.02), f_clamp - 2, f_clamp + 28, count=34, name="brake_sparks")
+    EP.sparks(S, (rail_x, -0.05, 0.0), f_clamp - 1, f_clamp + 34)
 
     # Crisp balanced lighting for wheel & brake macro readability
     R.area((0.85, -1.25, 4.4), (0.0, 0.0, 4.05), 42.0, (1.0, 0.90, 0.74), 1.1).visible_camera = False

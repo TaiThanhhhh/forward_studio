@@ -2,7 +2,6 @@
 import math
 
 import moves
-import numpy as np
 import places
 import props as Q
 import rig as R
@@ -11,20 +10,15 @@ from golf_kit import (
     MAYA_SZ,
     WALT,
     WALT_SZ,
-    animate_flow,
     dimpled_ball,
     face_fill,
-    flow_mat,
-    glow_mat,
     hold_in_hand,
     mixf,
     pond_duck,
     raise_hand_pose,
     ramp,
     ramp_ab,
-    ribbon_sheet,
     smooth_ball,
-    sphere_stream_curve,
     splash_crown,
     turn_m,
     water_rings,
@@ -111,8 +105,8 @@ def c02(S):
         (hit + 12, moves.mood("curious"), 6),
         (f_half - 2, {**moves.mood("surprise", 0.9), "look": (0, 20, 2.0)}, 6),
     ], **m)
-    wm = moves.stand("relaxed", seed=8, at=(2.35, 1.45, 0), yaw=135, size=WALT_SZ, face="joy", look=(0.0, 0.0, 1.3))
-    S.person("walt", look=WALT, size=WALT_SZ, seed=8, **wm)
+    wm = moves.stand("relaxed", seed=8, at=(2.35, 1.45, 0), yaw=135, size=WALT_SZ, face="joy")
+    S.person("walt", look=WALT, size=WALT_SZ, seed=8, keys=[(f0, {"look": wm.own((0.0, 14.0, 3.0))}, 1)], **wm)
     splash_f = f_half + 4
     p0 = m.p0
     land_pt = Vector((6.0, 52.0, -0.52))
@@ -139,7 +133,7 @@ def c02(S):
     S.move(sb, lambda g: Matrix.Translation(sball(g)) @ turn_m(-(g - hit) * 0.25, 0.0, 0.0))
     # Splash rings & crown on pond
     water_rings(S, "pond_ring", (land_pt.x, land_pt.y, -0.52), splash_f, max_r=5.2)
-    splash_crown(S, "pond_splash", (land_pt.x, land_pt.y, -0.52), splash_f, count=12)
+    splash_crown(S, "pond_splash", (land_pt.x, land_pt.y, -0.52), splash_f)
     # Offended duck paddling away from splash
     dk = pond_duck("duck")
     S.move(dk, lambda g: Matrix.Translation((
@@ -153,133 +147,22 @@ def c02(S):
 
 # ================================================================ C05: Walt hits dimpled ball + backspin lift ribbons
 def c05(S):
-    f0, f_bs, f_from = S.f("C05", 0), S.f("C05", "backspin"), S.f("C05", "from")
+    f0 = S.f("C05", 0)
     hit = f0 + 16
     m = moves.golf(hit, tee=0.050, speed=52.0, launch=15.0, at=(0, 0, 0), yaw=90.0, size=WALT_SZ, face="focus")
     S.person("walt", look=WALT, size=WALT_SZ, seed=8, **m)
     mm = moves.stand("curious", seed=3, at=(1.95, -0.55, 0), yaw=155, size=MAYA_SZ, face="curious", look=(0.0, 20.0, 2.2))
     S.person("maya", look=MAYA, size=MAYA_SZ, seed=3, **mm)
-    # Slow-mo hero flight ball hovering high over the pond with backspin air ribbons!
-    p0 = Vector((1.5, 42.0, 9.5))
-
-    def hero_pos(g):
-        u = ramp_ab(g, f_bs - 10, f0 + 135)
-        return p0 + Vector((0.0, u * 4.5, 2.2 * u + 0.25 * math.sin(u * math.pi)))
-
-    S.track("lift_ball", hero_pos)
     if S.ghost:
         return
     places.golf_course(S, time="morning", links=False, cart=True)
     _place_club(S, "walt", m, "driver", "walt_driver")
     t = Q.tee("walt_tee")
     S.move(t.root, lambda g: Vector((m.p0.x, m.p0.y, 0.0)))
-    # Scaled hero dimpled ball high over pond so backspin & air cushion are unmistakable on phone
-    r = 0.26
-    db = dimpled_ball(r, name="lift_dimpled", subdiv=7, depth=0.034)
-    # Backspin: top moves back toward golfer (-y), so rotation about +X is negative? Wait:
-    # Right-hand rule around +X: +Z goes to -Y for NEGATIVE angle around +X!
-    S.move(db, lambda g: Matrix.Translation(hero_pos(g)) @ turn_m(-(g - f0) * 0.22, 0.0, 0.0))
-    # Flowing morning mist ribbons: fast curved downwash behind (+y), slower packed golden cushion below!
-    top_m = flow_mat("lift_top", (0.78, 0.94, 1.0), power=3.6, stripes=3.2, duty=0.58, alpha=0.82)
-    bot_m = flow_mat("lift_bot", (1.0, 0.78, 0.34), power=3.8, stripes=2.6, duty=0.64, alpha=0.80)
-    animate_flow(S, top_m, speed=1.9)
-    animate_flow(S, bot_m, speed=0.85)
-    top_curves, bot_curves = [], []
-    for z0 in (0.12, 0.22, 0.33, 0.45):
-        pts = sphere_stream_curve(-1.15, 1.35, z0, r, n=48, curl_amp=0.015, curl_freq=9.0)
-        # Bend downward behind (+y) to show Magnus lift reaction!
-        pts = [Vector((p.x, p.y, p.z - 0.32 * ramp((p.y - 0.08) / 0.95) ** 1.2)) for p in pts]
-        top_curves.append(pts)
-    for z0 in (-0.12, -0.22, -0.33, -0.44):
-        pts = sphere_stream_curve(-1.15, 1.35, z0, r, n=48)
-        pts = [Vector((p.x, p.y, p.z - 0.24 * ramp((p.y - 0.02) / 0.95) ** 1.2)) for p in pts]
-        bot_curves.append(pts)
-    wrap_r = Q.empty("lift_ribbons")
-    S.move(wrap_r, lambda g: Matrix.Translation(hero_pos(g)))
-    ribbon_sheet("lift_top_rib", top_curves, width=0.042, mat=top_m, normal=(1, 0, 0), parent=wrap_r)
-    ribbon_sheet("lift_bot_rib", bot_curves, width=0.048, mat=bot_m, normal=(1, 0, 0), parent=wrap_r)
-    # Soft upward pressure glow disc below ball during "from below"
-    cushion_m = glow_mat("lift_cushion", (1.0, 0.72, 0.25), power=2.6, alpha=0.35)
-    cush = R.ball((0, 0, -r * 1.48), r * 0.85, cushion_m, seg=24)
-    cush.scale = (1.1, 1.35, 0.26)
-    cush.parent = wrap_r
-    cush.visible_shadow = False
-    S.value(cush, "scale", lambda g: 0.7 + 0.5 * ramp_ab(g, f_from - 12, f_from + 6), 0)
-    places.haze(S, 22, 420, 0.94)
-
-
-# ================================================================ C06: smooth vs dimpled lift comparison + tee reaction
-def c06(S):
-    f0, f_give = S.f("C06", 0), S.f("C06", "give")
-    # Pointing reaction shot on tee
-    base = moves.stand("curious", seed=3, at=(0, 0, 0), yaw=180, size=MAYA_SZ, face="joy", arms=False)
-    # Maya faces +y toward green (yaw=180), raising right arm forward to point up at the soaring ball!
-    m = raise_hand_pose(base, "R", lambda g: Vector((0.18, 0.42, 1.56)), had=(0.0, -0.78, 0.62), down=(0.15, -0.82, -0.52), curl=0.25)
-    m = raise_hand_pose(m, "L", lambda g: Vector((-0.20, 0.30, 1.46)), had=(-0.3, -0.75, 0.45), down=(-0.15, -0.82, -0.52), curl=0.4)
-    S.person("maya", look=MAYA, size=MAYA_SZ, seed=3, keys=[
-        (f_give - 4, {"look": (0.2, 20.0, 5.5), **moves.mood("joy", 0.9)}, 6),
-    ], **m)
-    wm = moves.stand("relaxed", seed=8, at=(-1.15, -0.35, 0), yaw=172, size=WALT_SZ, face="joy", look=(0.0, 20.0, 5.5))
-    S.person("walt", look=WALT, size=WALT_SZ, seed=8, keys=[
-        (f_give + 4, {"headr": (8, 0, 0)}, 6), (f_give + 14, {"headr": (-2, 0, 0)}, 7),
-    ], **wm)
-
-    # Dual balls high in morning sky
-    base_pt = Vector((0.0, 24.0, 6.2))
-    r = 0.24
-
-    def dim_pos(g):
-        u = ramp_ab(g, f0, f_give)
-        return base_pt + Vector((0.38, u * 4.0, 0.95 * u))
-
-    def sm_pos(g):
-        u = ramp_ab(g, f0, f_give)
-        return base_pt + Vector((-0.38, u * 3.8, -0.72 * u))
-
-    S.track("pair", lambda g: (dim_pos(g) + sm_pos(g)) * 0.5)
-    if S.ghost:
-        return
-    places.golf_course(S, time="morning", links=False, cart=True)
-    db = dimpled_ball(r, name="cmp_dimpled", subdiv=6, depth=0.034)
-    sb = smooth_ball(r, name="cmp_smooth", subdiv=5)
-    S.move(db, lambda g: Matrix.Translation(dim_pos(g)) @ turn_m(-(g - f0) * 0.22, 0, 0))
-    S.move(sb, lambda g: Matrix.Translation(sm_pos(g)) @ turn_m(-(g - f0) * 0.22, 0, 0))
-    # Subtle wake difference ribbons
-    dm_mat = flow_mat("cmp_dm_flow", (0.75, 0.95, 1.0), power=3.2, stripes=3.0, alpha=0.72)
-    animate_flow(S, dm_mat, speed=1.7)
-    dwrap = Q.empty("cmp_dwrap")
-    S.move(dwrap, lambda g: Matrix.Translation(dim_pos(g)))
-    ribbon_sheet("cmp_drib", [
-        [Vector((0, y, 0.28 - 0.36 * ramp((y + 0.05) / 0.85))) for y in np.linspace(-0.7, 0.95, 28)],
-        [Vector((0, y, -0.26 - 0.20 * ramp((y + 0.05) / 0.85))) for y in np.linspace(-0.7, 0.95, 28)],
-    ], width=0.036, mat=dm_mat, normal=(1, 0, 0), parent=dwrap)
-    face_fill(S, "maya", dist=1.2, side=-0.35, power=32.0)
-    places.haze(S, 22, 420, 0.94)
-
-
-# ================================================================ C06macro: air dipping into a spinning dimple
-def c06macro(S):
-    f0 = S.f("C06", "dimples")
-    r = 0.42
-    S.track("rim", lambda g: Vector((0.0, 0.0, 8.0 + r)))
-    if S.ghost:
-        return
-    places.golf_course(S, time="morning", links=False, cart=False)
-    db = dimpled_ball(r, name="c06_big_ball", subdiv=7, dimples=360, depth=0.042, rad=0.102)
-    S.move(db, lambda g: Matrix.Translation((0.0, 0.0, 8.0)) @ turn_m(-(g - f0) * 0.015, 0.0, 0.0))
-    am = flow_mat("c06_curl", (0.80, 0.96, 1.0), power=4.0, stripes=2.8, duty=0.62, alpha=0.88)
-    animate_flow(S, am, speed=1.8)
-    curves = []
-    for k, dz in enumerate((0.035, 0.075, 0.125)):
-        pts = []
-        for y in np.linspace(-0.75, 0.75, 48):
-            ang = y / r
-            dip = -0.024 * math.exp(-((y - 0.0) / 0.08) ** 2) if k == 0 else 0.0
-            curl = 0.020 * math.sin(y * 18.0) * ramp((y + 0.08) / 0.25)
-            z = 8.0 + r * math.cos(min(1.0, abs(ang)) * 0.88) + dz + dip + curl - 0.08 * ramp((y - 0.12) / 0.45)
-            pts.append(Vector(((k - 1) * 0.03, y, z)))
-        curves.append(pts)
-    ribbon_sheet("c06_mist", curves, width=0.028, mat=am, normal=(1, 0, 0))
+    p0 = m.p0
+    b = dimpled_ball(0.0214, name="walt_ball", subdiv=5)
+    S.move(b, lambda g: Matrix.Translation(Vector(p0) if g < hit else Vector(p0) + Vector((0.02 * (g - hit), 1.7 * (g - hit), 0.46 * (g - hit)))))
+    face_fill(S, "walt", power=16.0)
     places.haze(S, 22, 420, 0.94)
 
 
@@ -310,6 +193,7 @@ def c20(S):
         return Vector((x, y, z))
 
     S.track("ball", dball)
+    S.track("shot", lambda g: Vector(p0) + Vector((0.0, 7.0, 0.5)) * moves.st5((g - hit) / 20.0))    # máy lia theo hướng bóng bay, không giật theo quả bóng
     S.track("maya_head", lambda g: Vector((0.0, 0.0, 1.48)))
     if S.ghost:
         return
@@ -319,10 +203,6 @@ def c20(S):
     S.move(t.root, lambda g: Vector((p0.x, p0.y, 0.0)))
     db = dimpled_ball(0.032, name="c20_dimpled", subdiv=6, depth=0.034)
     S.move(db, lambda g: Matrix.Translation(dball(g)) @ turn_m(-(g - hit) * 0.30, 0, 0))
-    # Subtle glowing flight trail across the pond past the old splash ring
-    tr_m = glow_mat("c20_trail", (1.0, 0.92, 0.72), power=2.4, alpha=0.65)
-    pts_tr = [dball(f) for f in range(int(hit), int(f_as) + 1, 2)]
-    ribbon_sheet("c20_ribbon", [pts_tr], width=0.065, mat=tr_m, normal=(1, 0, 0))
     # Subtle pale ring where the smooth ball fell earlier
     water_rings(S, "old_ring", (6.0, 52.0, -0.52), f0 - 30, color=(0.70, 0.78, 0.84), max_r=3.6)
     face_fill(S, "maya", power=34.0)

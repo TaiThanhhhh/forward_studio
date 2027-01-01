@@ -6,7 +6,34 @@ import numpy as np
 import places
 import props as Q
 import rig as R
-from throwing_kit import (COOL, FPS, GRAV, MATES, UP, WARM, Kit, Matrix, Vector, act_move, along, col, dust, face_light, fire, iron, kayla, lens, lerp, light_mat, mood, one, ramp, streak, trace, turn)
+from throwing_kit import (
+    COOL,
+    FPS,
+    GRAV,
+    MATES,
+    UP,
+    WARM,
+    Kit,
+    Matrix,
+    Vector,
+    act_move,
+    along,
+    col,
+    dust,
+    face_light,
+    fire,
+    iron,
+    kayla,
+    lens,
+    lerp,
+    light_mat,
+    mood,
+    one,
+    ramp,
+    streak,
+    trace,
+    turn,
+)
 
 TEACH = {"build": "man", "skin": "#c89472", "hair": "#6f6a63", "hairdo": "short", "beard": "moustache", "glasses": "#1b1b1d", "top": "shirt_rolled:#b9cbd6", "tie": "#7a2f22", "bottom": "trousers:#4a4438", "shoes": "sneakers:#3a2c22"}
 PUPILS = [{"build": "teen", "skin": "#d8a583", "hair": "#6b4526", "hairdo": "long", "top": "sweater:#8a5a86", "bottom": "jeans"}, {"build": "teen", "skin": "#6b4028", "hair": "#120c08", "hairdo": "buzz", "top": "tee:#c9a23a", "bottom": "jeans"},
@@ -277,7 +304,7 @@ def c11bench(S):
     S.track("bar", lambda g: m.bar(g).translation)
     s = act_move([(f0 - 5, {"pel": (0, 0, 0.87), "ch": (12, 0, 0), "pelr": (10, 0, 0)}), (end, {"ch": (9, 0, 0)})], at=(1.55, 1.14, 0), yaw=0, seed=4)
     for q, x in (("R", -1), ("L", 1)):
-        s = s.but(q, **moves.hand_on(lambda g, x=x: m.bar(g).translation + Vector((x * 0.12, 0.05, -0.075)), q, had=(-x * 0.2, -1, 0.0), hap=(0, 0.05, 1), root=s["root"], body=s.pose, curl=0.45))
+        s = s.but(q, **moves.hand_on(lambda g, x=x: m.bar(g).translation + Vector((x * 0.12, 0.05, -0.075)), q, had=(-x * 0.12, -1, 0.10), hap=(0, 0.05, 1), root=s["root"], body=s.pose, curl=0.10))
     S.person("spot", look=MATES[1], keys=[(f0 - 20, {**mood("curious", 0.6, smile=0.4), "look": (0, -0.6, 0.9)}, 1)], **s)
     if S.ghost:
         return

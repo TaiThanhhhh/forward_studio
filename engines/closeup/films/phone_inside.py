@@ -1,474 +1,262 @@
-"""Các sân khấu bên trong pin Li-ion của phim phone: bat_xray, bat_warm, bat_power, bat_cold, bat_coat, bat_queue, bat_surge, bat_fail, bat_plate."""
+"""Bên trong điện thoại và viên pin của phim phone: máy mở nắp, ngăn pin lithium-ion ở cỡ phân tử (cell_kit), cụm máy ảnh chớp đèn, bản mạch bảo vệ."""
 import math
 
-import bpy
-import numpy as np
+import body_kit as BK
+import cell_kit as CK
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
-from phone_kit import emit_mat, frost_mat, glass_shell_mat, mix_val, s5
+from phone_kit import camera_phone, mix_val, pouch_cell, rime_mat, s5
 
 
-def _dark_world(S, bg=(0.012, 0.018, 0.032), exposure=0.25):
+def _studio(S, *, cold=0.0, exposure=0.0, at=(0, 0, 0), s=1.0, key=60):
+    """Bàn chụp đồ vật nền tối, đèn mềm lớn ba phía."""
     Q.tag(S.name)
-    w = bpy.data.worlds.new(f"{S.name}_world")
-    w.use_nodes = True
-    nt = w.node_tree
-    b = nt.nodes["Background"]
-    b.inputs[0].default_value = (*bg, 1.0)
-    b.inputs[1].default_value = 1.0
-    S.world = w
-    S.far = 60.0
-    S.near = 0.004
-    S.exposure = exposure
+    S.sky((0.012, 0.014, 0.020), 1.0)
+    S.far, S.near, S.exposure = 60.0, 0.004, exposure
+    c, a = Vector(at), tuple(p * (1 - cold) + q * cold for p, q in zip((1.0, 0.88, 0.74), (0.62, 0.80, 1.0), strict=True))
+    BK.lamp(c + Vector((-1.5, -1.5, 1.7)) * s, c, key * s * s, a, 1.5 * s)
+    BK.lamp(c + Vector((1.7, -0.5, 0.7)) * s, c, key * 0.55 * s * s, (0.74, 0.86, 1.0), 1.2 * s)
+    BK.lamp(c + Vector((0.2, 1.5, 1.4)) * s, c, key * 0.7 * s * s, (0.80, 0.88, 1.0), 1.2 * s)
 
 
-def _build_cell_chamber(S, cold=0.0):
-    """Dựng buồng điện hoá Li-ion tỉ lệ lớn (rộng x ∈ [-1.6, 1.6], sâu y ∈ [-2.4, 2.4], cao z ∈ [-1.2, 1.2]):
-    hai bức tường lớp than chì (trái x=-1.45) và oxit (phải x=+1.45), màng ngăn có lỗ tròn giữa x=0, thanh dẫn đồng bên ngoài.
-    """
-    k = Q.Kit()
-    an_col = (0.08, 0.11, 0.16) if cold > 0.4 else (0.11, 0.12, 0.14)
-    ca_col = (0.12, 0.18, 0.28) if cold > 0.4 else (0.20, 0.15, 0.12)
-    an_m = Q.grain("cell_anode", an_col, tuple(c + 0.09 for c in an_col), scale=12.0, bump=0.35, dist=0.008, rough=0.45, metal=0.45)
-    ca_m = Q.grain("cell_cathode", ca_col, tuple(c + 0.10 for c in ca_col), scale=10.0, bump=0.35, dist=0.008, rough=0.40, metal=0.55)
-    sep_m = Q.col("cell_sep", (0.58, 0.72, 0.84) if cold > 0.4 else (0.76, 0.82, 0.88), rough=0.35, coat=0.5)
-    sep_m.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.62
-    cu_m = Q.col("cell_copper", (0.82, 0.44, 0.20), rough=0.22, metal=0.98)
-    floor_m = Q.col("cell_floor", (0.018, 0.045, 0.082) if cold > 0.4 else (0.024, 0.055, 0.072), rough=0.18, coat=0.9)
-    # Sàn & trần phản quang nhẹ
-    k.box((4.4, 6.2, 0.08), (0, 0.2, -1.24), floor_m)
-    k.box((4.4, 6.2, 0.08), (0, 0.2, 1.24), floor_m)
-    # Hai bức tường nhiều lớp song song (graphene/oxide sheets)
-    for i in range(9):
-        z = -0.96 + i * 0.24
-        k.box((0.55, 5.2, 0.068), (-1.52, 0.2, z), an_m, 0.012)
-        k.box((0.55, 5.2, 0.068), (1.52, 0.2, z), ca_m, 0.012)
-    # Thanh góp dòng đồng dọc vách ngoài
-    k.box((0.08, 5.4, 2.35), (-1.86, 0.2, 0.0), cu_m, 0.012)
-    k.box((0.08, 5.4, 2.35), (1.86, 0.2, 0.0), cu_m, 0.012)
-    # Màng ngăn xốp ở giữa x=0 có 3 khe tròn rộng để máy đi xuyên qua
-    for y in (-1.75, -0.55, 0.65, 1.85):
-        k.box((0.04, 0.62, 2.35), (0.0, y, 0.0), sep_m, 0.008)
-    for z in (-0.98, 0.98):
-        k.box((0.04, 5.0, 0.36), (0.0, 0.2, z), sep_m, 0.008)
-    k.box((0.04, 5.0, 0.16), (0.0, 0.2, 0.0), sep_m, 0.006)
-    if cold > 0.25:
-        fm = frost_mat("cell_frost", (0.72, 0.88, 1.0), glow_s=0.18 * cold)
-        rnd = R.rng(53)
-        for _ in range(int(90 * cold)):
-            sx = rnd.choice((-1, 1))
-            k.ball((sx * rnd.uniform(1.18, 1.48), rnd.uniform(-2.0, 2.2), rnd.uniform(-1.05, 1.05)),
-                   rnd.uniform(0.05, 0.14), fm, 7, (0.7, 1.2, 0.8))
-    return k.ob("cell_chamber")
-
-
-def _ion_swarm(S, name, positions_fn, r=0.072, color=(1.0, 0.56, 0.12), glow=5.5, count=24):
-    m = emit_mat(f"{name}_mat", color, glow, rough=0.12)
-    obs = []
-    for i in range(count):
-        ob = Q.Kit().ball((0, 0, 0), r, m, 14).ob(f"{name}_{i}")
-        ob.visible_shadow = False
-        S.move(ob, lambda g, i=i: Matrix.Translation(positions_fn(i, g)))
-        obs.append(ob)
-    return obs
-
-
-def _spark_strip(S, name, x_pos=1.82, z_base=-1.0, count=14, speed=0.06, gap_fn=None, color=(0.24, 0.78, 1.0), glow=9.5):
-    m = emit_mat(f"{name}_mat", color, glow, rough=0.1)
-    for i in range(count):
-        ob = Q.Kit().ball((0, 0, 0), 0.055, m, 10, (0.65, 2.2, 0.65)).ob(f"{name}_{i}")
-        ob.visible_shadow = False
-
-        def move_sp(g, i=i):
-            u = ((i / count) + (g - S.film[0]) * speed / 30.0) % 1.0
-            y = -2.2 + 4.8 * u
-            z = z_base + 0.15 * math.sin(i * 1.9 + g * 0.08) + 0.9
-            vis = 1.0
-            if gap_fn is not None:
-                vis = gap_fn(i, g)
-            return Matrix.Translation((x_pos, y, z)) @ Matrix.Scale(vis, 4)
-        S.move(ob, move_sp, scale=True)
-
-
-def _cell_lights(cold=0.0):
-    c_main = (0.48, 0.74, 1.0) if cold > 0.4 else (1.0, 0.78, 0.46)
-    c_rim = (0.28, 0.56, 1.0) if cold > 0.4 else (0.36, 0.76, 1.0)
-    l1 = R.area((-0.6, -2.5, 0.95), (0.0, 0.5, 0.0), 42.0, c_main, 2.4)
-    l2 = R.area((1.0, 1.8, -0.6), (0.0, -0.2, 0.0), 34.0, c_rim, 2.2)
-    l1.visible_camera = l2.visible_camera = False
-
-
-# ================================================================ C03: Bay xuyên mặt kính vào viên pin còn đầy điện
+# ================================================================ C03: máy mở nắp, viên pin nằm giữa · trong cực âm vẫn đầy ion
 def bat_xray(S):
-    f0, f_ch = S.f("C03", 0), S.f("C03", "charge")
-    _dark_world(S, (0.015, 0.022, 0.036), exposure=0.22)
+    f0 = S.f("C03", 0)
+    _studio(S, cold=0.5, key=140)
+    al = Q.grain("xr_alu", (0.30, 0.31, 0.33), (0.52, 0.53, 0.55), scale=40, axis=(0.2, 1, 6), bump=0.12, dist=0.001, rough=0.30, metal=1.0)
+    pcb, mask = Q.col("xr_pcb", (0.008, 0.050, 0.034), rough=0.35, coat=0.5), Q.col("xr_black", (0.016, 0.017, 0.019), rough=0.45)
+    can = Q.grain("xr_can", (0.40, 0.41, 0.42), (0.66, 0.67, 0.68), scale=60, axis=(6, 1, 0.3), bump=0.10, dist=0.001, rough=0.32, metal=1.0)
+    flex, gold = Q.col("xr_flex", (0.36, 0.115, 0.020), rough=0.30, coat=0.5), Q.col("xr_gold", (0.85, 0.60, 0.24), rough=0.24, metal=1.0)
+    glass, steel = Q.col("xr_lens", (0.004, 0.005, 0.010), rough=0.03, coat=1.0), Q.col("xr_steel", (0.60, 0.60, 0.60), rough=0.26, metal=1.0)
     k = Q.Kit()
-    pcb = Q.col("xr_pcb", (0.03, 0.14, 0.09), rough=0.32, metal=0.25)
-    chip_m = Q.col("xr_chip", (0.06, 0.065, 0.075), rough=0.28, metal=0.35)
-    gold = Q.col("xr_gold", (0.85, 0.64, 0.22), rough=0.22, metal=0.98)
-    alu = Q.col("xr_alu", (0.28, 0.30, 0.34), rough=0.25, metal=0.95)
-    # Khung thân máy điện thoại đặt đứng trước máy quay
-    k.box((0.92, 0.08, 1.88), (0, 0.04, 0), alu, 0.045)
-    # Bo mạch chữ L bên phải & trên
-    k.box((0.28, 0.03, 1.68), (0.28, -0.01, 0), pcb, 0.008)
-    k.box((0.80, 0.03, 0.32), (0.0, -0.01, 0.68), pcb, 0.008)
-    for cz in (-0.52, -0.18, 0.18, 0.68):
-        k.box((0.16, 0.032, 0.18), (0.26 if cz < 0.6 else -0.16, -0.032, cz), chip_m, 0.006)
-    for i in range(6):
-        k.box((0.02, 0.008, 1.45), (0.14 + i * 0.03, -0.028, 0.0), gold)
-    k.ob("xr_chassis")
-
-    # Vỏ pin bạc bán trong suốt dần khi tới từ 'charge'
-    pouch_m = glass_shell_mat("xr_pouch", (0.64, 0.72, 0.80), alpha=0.55, rough=0.18)
-    pouch_ob = Q.Kit().box((0.52, 0.075, 1.24), (-0.14, -0.04, -0.14), pouch_m, 0.022).ob("xr_pouch_cover")
-    S.value(pouch_m.node_tree.nodes["Principled BSDF"].inputs["Alpha"], "default_value", lambda g: mix_val(0.92, 0.18, s5((g - f_ch + 6) / 14.0)))
-    del pouch_ob
-
-    # Hàng trăm hạt hổ phách sáng rực dày đặc bên trong nửa dưới pin (rõ ràng CHƯA hết pin!)
-    rnd = R.rng(71)
-    ion_m = emit_mat("xr_ion", (1.0, 0.58, 0.10), 4.2, rough=0.15)
-    ki = Q.Kit()
-    for _ in range(180):
-        ix = rnd.uniform(-0.36, 0.08)
-        iy = rnd.uniform(-0.06, -0.02)
-        iz = rnd.uniform(-0.70, 0.42)
-        ki.ball((ix, iy, iz), rnd.uniform(0.015, 0.024), ion_m, 8)
-    ions_ob = ki.ob("xr_ions")
-    ions_ob.visible_shadow = False
-    S.value(Q.glow(ion_m), "default_value", lambda g: 0.4 + 6.5 * s5((g - f_ch + 8) / 12.0))
-
-    # Vài tinh thể sương giá quanh viền khung
-    fm = frost_mat("xr_frost", (0.76, 0.90, 1.0), glow_s=0.14)
-    kf = Q.Kit()
-    for _ in range(42):
-        side = rnd.choice((-1, 1))
-        kf.ball((side * rnd.uniform(0.38, 0.48), -0.04, rnd.uniform(-0.92, 0.92)), rnd.uniform(0.018, 0.045), fm, 7)
-    kf.ob("xr_frost_rim")
-
-    l1 = R.area((-0.8, -1.6, 1.0), (-0.1, 0, -0.1), 24.0, (0.72, 0.86, 1.0), 1.4)
-    l2 = R.area((0.9, -1.1, -0.4), (-0.1, 0, -0.1), 16.0, (1.0, 0.70, 0.36), 1.2)
-    l1.visible_camera = l2.visible_camera = False
-    S.track("core", lambda g: Vector((-0.14, -0.04, -0.12)))
-    S.track("board", lambda g: Vector((0.20, -0.04, 0.35)))
+    k.box((0.94, 0.035, 1.94), (0, 0.055, 0), al, 0.012)                            # đáy khung
+    for x in (-0.462, 0.462):
+        k.box((0.030, 0.13, 1.96), (x, 0.0, 0), al, 0.012)
+    for z in (-0.966, 0.966):
+        k.box((0.94, 0.13, 0.030), (0, 0.0, z), al, 0.012)
+    k.box((0.255, 0.018, 1.20), (0.310, 0.010, 0.05), pcb, 0.004).box((0.86, 0.018, 0.40), (0.0, 0.010, 0.735), pcb, 0.004)
+    for x, z, w, h in ((0.310, 0.42, 0.20, 0.24), (0.310, 0.14, 0.20, 0.22), (0.310, -0.16, 0.20, 0.28), (0.250, 0.74, 0.30, 0.24)):
+        k.box((w, 0.030, h), (x, -0.012, z), can, 0.006)
+        for i in range(int(w / 0.03)):                                             # hàng tụ, điện trở quanh nắp chắn
+            k.box((0.014, 0.014, 0.008), (x - w / 2 + 0.016 + i * 0.030, 0.0, z - h / 2 - 0.016), gold if i % 3 else mask, 0.001)
+    k.box((0.36, 0.055, 0.36), (-0.22, -0.018, 0.735), mask, 0.018)                 # cụm máy ảnh
+    for x, z in ((-0.305, 0.82), (-0.305, 0.65), (-0.135, 0.735)):
+        k.lathe([(0, 0.0), (0.072, 0.0), (0.072, 0.030), (0, 0.030)], steel, (x, -0.074, z), "Y", 36)
+        k.lathe([(0, 0.0), (0.056, 0.002), (0.056, 0.02), (0, 0.02)], glass, (x, -0.0785, z), "Y", 36)
+    k.box((0.40, 0.050, 0.155), (-0.20, -0.004, -0.85), can, 0.010).box((0.38, 0.050, 0.155), (0.22, -0.004, -0.85), mask, 0.010)
+    for i in range(9):
+        k.ball((0.075 + i * 0.036, -0.030, -0.85), 0.009, glass, 8, (1, 0.4, 1))
+    k.tube([(0.02, -0.02, 0.49), (0.10, -0.045, 0.50), (0.16, -0.03, 0.40)], 1.0, flex, n=6, radii=[0.03] * 3)
+    k.box((0.060, 0.006, 0.86), (0.152, -0.004, -0.17), flex, 0.002).box((0.34, 0.006, 0.05), (0.0, -0.030, -0.735), flex, 0.002)
+    for x, z in ((-0.42, 0.93), (0.42, 0.93), (-0.42, -0.93), (0.42, -0.74), (0.42, 0.56), (-0.42, 0.50), (0.21, -0.60)):
+        k.lathe([(0, 0), (0.017, 0.001), (0.017, 0.010), (0, 0.010)], steel, (x, -0.018, z), "Y", 16)
+        k.box((0.020, 0.002, 0.003), (x, -0.0185, z), mask).box((0.003, 0.002, 0.020), (x, -0.0185, z), mask)
+    k.ob("xr_phone")
+    cell = pouch_cell("xr_cell", 0.0, (0.52, 0.075, 1.12))
+    cell.root.location = (-0.155, -0.010, -0.115)
+    Q.Kit().box((0.93, 0.001, 1.93), (0, -0.068, 0), rime_mat("xr_rime", (0.465, 0.965), 0.30)).ob("xr_rime")
+    S.track("core", lambda g: Vector((-0.155, -0.05, -0.12)))
+    S.track("board", lambda g: Vector((0.02, -0.04, 0.05)))
     del f0
 
 
-# ================================================================ C04: Pin ấm — ion lithium bơi nhanh qua chất lỏng trong suốt
+def bat_full(S):
+    """Cực âm than chì: ion lithium vẫn nằm đầy giữa các lớp, không đi đâu cả."""
+    CK.studio(S, cold=0.45)
+    CK.electrodes(S)
+    CK.separator()
+    CK.solvent(S, n=120, warm=0.15)
+    CK.stored(S, -1, share=0.97, warm=0.2)
+    S.track("full", lambda g: Vector((-1.12, -0.5, 0.0)))
+
+
+# ================================================================ C04, C05: pin ấm, ion bơi qua màng rồi chui vào cực dương; máy sáng lên
 def bat_warm(S):
     f0 = S.f("C04", 0)
-    _dark_world(S, (0.018, 0.036, 0.048), exposure=0.28)
-    _build_cell_chamber(S, cold=0.0)
-    _cell_lights(cold=0.0)
-    rnd = R.rng(104)
-    seeds = [(rnd.uniform(-0.9, 0.9), rnd.uniform(-0.75, 0.75), rnd.uniform(0, 1)) for _ in range(28)]
-
-    def pos(i, g):
-        py, pz, ph = seeds[i]
-        u = (ph + (g - f0) * 0.020) % 1.0
-        # Đi xuyên lỗ màng ngăn tại y = -1.15, 0.05, 1.25; x từ -1.25 → +1.25
-        y_gate = -1.15 + 1.20 * (i % 3)
-        y = mix_val(py + y_gate * 0.2, y_gate, math.exp(-((u - 0.5) / 0.22) ** 2))
-        x = -1.22 + 2.44 * u
-        z = pz + 0.07 * math.sin(g * 0.14 + i)
-        return Vector((x, y, z))
-
-    _ion_swarm(S, "w_ion", pos, r=0.076, color=(1.0, 0.58, 0.12), glow=5.8, count=28)
-    _spark_strip(S, "w_sp", x_pos=1.78, count=14, speed=0.82)
-    S.track("stream", lambda g: Vector((0.0, 0.05, 0.0)))
-    S.track("hero", lambda g: pos(1, g))
+    CK.cell(S, lambda g: (g - f0) * 0.0060, warm=1.0, n=30)
+    S.track("stream", lambda g: Vector((0.0, -0.30, 0.0)))
 
 
-# ================================================================ C05: Ion chảy đều → tia điện xanh bật màn hình sáng ấm
 def bat_power(S):
-    f0, f_pow = S.f("C05", 0), S.f("C05", "power")
-    _dark_world(S, (0.020, 0.032, 0.052), exposure=0.26)
-    _build_cell_chamber(S, cold=0.0)
-    _cell_lights(cold=0.0)
-    rnd = R.rng(105)
-    seeds = [(rnd.uniform(-0.8, 0.8), rnd.uniform(-0.7, 0.7), rnd.uniform(0, 1)) for _ in range(26)]
-
-    def pos(i, g):
-        py, pz, ph = seeds[i]
-        u = (ph + (g - f0) * 0.022) % 1.0
-        x = -1.18 + 2.36 * u
-        y = -0.55 + 1.20 * (i % 2) + 0.16 * py
-        z = pz + 0.06 * math.cos(g * 0.15 + i)
-        return Vector((x, y, z))
-
-    _ion_swarm(S, "p_ion", pos, r=0.075, color=(1.0, 0.60, 0.12), glow=6.0, count=26)
-    _spark_strip(S, "p_sp", x_pos=1.74, count=16, speed=1.05, color=(0.24, 0.84, 1.0), glow=11.0)
-    # Tấm màn hình rực sáng ấm ở phía cuối thanh dẫn đồng (+y), có viền tối để nhận ra rõ màn hình
-    bezel_m = Q.col("p_bezel", (0.04, 0.045, 0.055), rough=0.28, metal=0.8)
-    scr_m = emit_mat("p_screen", (1.0, 0.68, 0.28), 2.2)
-    Q.Kit().box((3.5, 0.12, 2.4), (0.3, 3.12, 0.1), bezel_m, 0.08).ob("p_screen_bezel")
-    Q.Kit().box((3.1, 0.10, 2.0), (0.3, 3.04, 0.1), scr_m, 0.04).ob("p_screen_back")
-    S.value(Q.glow(scr_m), "default_value", lambda g: 0.7 + 2.4 * s5((g - f_pow + 10) / 14.0))
-    S.track("strip", lambda g: Vector((1.55, 0.25, 0.05)))
-    S.track("screen", lambda g: Vector((0.45, 2.85, 0.10)))
+    f0 = S.f("C05", 0)
+    CK.cell(S, lambda g: 0.31 + (g - f0) * 0.0075, warm=1.1, n=34, crowd=120)
+    S.track("gate", lambda g: Vector((0.72, -0.35, 0.0)))
 
 
-# ================================================================ C06: Lạnh làm đặc chất lỏng — ion bò chậm rề rề
+def _stand(S, name, screen, *, frosty=0.0, pic="ivy", tilt=0.0):
+    """Điện thoại dựng đứng trên mặt bàn đen bóng, phóng to 10 lần cho dễ đặt đèn."""
+    ph = camera_phone(name, frosty=frosty, mode=pic, screen_fn=screen, S=S)
+    S.move(ph.root, lambda g: Matrix.Translation((0, 0, 0.80)) @ Matrix.Rotation(math.radians(-7), 4, "X") @ Matrix.Rotation(math.radians(tilt), 4, "Z") @ Matrix.Scale(10, 4), scale=True)
+    Q.Kit().box((9, 9, 0.05), (0, 2.0, -0.012), Q.grain("st_top", (0.018, 0.020, 0.024), (0.036, 0.039, 0.045), scale=3, bump=0.06, dist=0.002, rough=0.22, coat=0.5)).ob("st_table")
+    S.track("phone", lambda g: Vector((0, 0, 0.80)))
+
+
+def phone_on(S):
+    f_pow = S.f("C05", "phone")
+    _studio(S, at=(0, 0, 0.8), s=1.2, key=34)
+    _stand(S, "on_phone", lambda g: 1.15 * s5((g - f_pow + 4) / 7.0), tilt=-14)
+
+
+# ================================================================ C06: lạnh, chất lỏng đặc lại, ion bò
 def bat_cold(S):
     f0, f_th = S.f("C06", 0), S.f("C06", "thickens")
-    _dark_world(S, (0.010, 0.022, 0.048), exposure=0.26)
-    _build_cell_chamber(S, cold=0.85)
-    _cell_lights(cold=0.85)
-    # Dải gợn chất lỏng sánh đặc như mật ong lạnh giữa hai bức tường
-    syrup_m = glass_shell_mat("c_syrup", (0.28, 0.56, 0.88), alpha=0.42, rough=0.14)
-    ks = Q.Kit()
-    for j in range(4):
-        xs = np.linspace(-1.12, 1.12, 18)
-        ys = np.linspace(-2.0, 2.2, 20)
-        z0 = -0.58 + j * 0.38
-        grid = [[(x, y, z0 + 0.065 * math.sin(x * 3.1 + j) * math.cos(y * 1.9 + j)) for x in xs] for y in ys]
-        ks.grid(grid, syrup_m)
-    sob = ks.ob("c_syrup_waves")
-    sob.visible_shadow = False
 
-    rnd = R.rng(106)
-    seeds = [(rnd.uniform(-1.05, 0.55), rnd.uniform(-1.3, 1.4), rnd.uniform(-0.75, 0.75)) for _ in range(28)]
-
-    def pos(i, g):
-        px, py, pz = seeds[i]
-        # Rất chậm, giật nhẹ rồi đứng
-        creep = 0.0022 * max(0.0, g - f0) + 0.018 * math.sin((g - f0) * 0.14 + i)
-        x = min(0.95, px + creep * (0.6 if g > f_th else 1.4))
-        return Vector((x, py, pz + 0.012 * math.sin(g * 0.06 + i)))
-
-    _ion_swarm(S, "c_ion", pos, r=0.075, color=(1.0, 0.50, 0.10), glow=4.4, count=28)
-    _spark_strip(S, "c_sp", x_pos=1.78, count=6, speed=0.14,
-                 gap_fn=lambda i, g: 1.0 if (i % 3 == 0 and math.sin(g * 0.18 + i) > 0.2) else 0.0,
-                 color=(0.35, 0.68, 1.0), glow=6.5)
-    S.track("edge", lambda g: Vector((-1.15, -0.8, 0.25)))
-    S.track("stream", lambda g: Vector((-0.15, -0.1, 0.0)))
+    def phase(g):                                                                  # đang chạy thì khựng dần
+        t = g - f0
+        u = max(0.0, t - (f_th - f0))
+        return 0.0060 * min(t, f_th - f0) + 0.0060 * 16 * (1 - math.exp(-u / 16)) + 0.00055 * u
+    CK.cell(S, phase, warm=0.14, cold=1.0, n=34, crowd=260, share=0.9)
+    S.track("syrup", lambda g: Vector((-0.30, -0.42, 0.0)))
+    S.track("stream", lambda g: Vector((0.0, -0.30, 0.0)))
 
 
-# ================================================================ C07: Một ion đơn lẻ mặc "áo khoác" phân tử — cởi từng cái để chui vào khe
+# ================================================================ C07, C08: cởi áo trước cửa cực dương
+def _gate(S, cold):
+    CK.studio(S, cold=cold)
+    CK.electrodes(S)
+    CK.stored(S, 1, share=0.16, seed=9, warm=1 - cold)
+    CK.solvent(S, n=90, warm=1 - 0.88 * cold, x=(-1.3, 0.42), clear=lambda p: p[1] < 0.05 and abs(p[2]) < 0.62)
+
+
 def bat_coat(S):
     f0, f_take = S.f("C07", 0), S.f("C07", "take")
-    _dark_world(S, (0.014, 0.028, 0.046), exposure=0.30)
-    k = Q.Kit()
-    wall_m = Q.grain("ct_wall", (0.14, 0.18, 0.24), (0.28, 0.34, 0.42), scale=8.0, bump=0.3, dist=0.008, rough=0.40, metal=0.50)
-    # Hai phiến điện cực tạo thành khe hẹp vừa khít ion trần
-    k.box((1.35, 2.8, 0.34), (1.15, 0.0, -0.44), wall_m, 0.04)
-    k.box((1.35, 2.8, 0.34), (1.15, 0.0, 0.44), wall_m, 0.04)
-    k.ob("ct_gap_wall")
+    _gate(S, 0.0)
 
-    ion_m = emit_mat("ct_hero_ion", (1.0, 0.60, 0.12), 7.2, rough=0.12)
-    ion = Q.Kit().ball((0, 0, 0), 0.155, ion_m, 24).ob("ct_ion")
-    ion.visible_shadow = False
-
-    def ion_x(g):
-        u = s5((g - f0) / max(1.0, (f_take + 16) - f0))
-        return mix_val(-0.98, 0.78, u)
-
-    S.move(ion, lambda g: Matrix.Translation((ion_x(g), 0.0, 0.0)))
-
-    # 5 phân tử dung môi hình hạt đậu bám quanh ion, bật rời từng cái ở 'take off'
-    coat_m = glass_shell_mat("ct_coat", (0.36, 0.80, 1.0), alpha=0.58, rough=0.06)
-    coat_rim = emit_mat("ct_coat_rim", (0.36, 0.82, 1.0), 1.8, rough=0.15)
-    for i in range(5):
-        ang = i * math.tau / 5.0 + 0.35
-        kc = Q.Kit()
-        kc.ball((0, 0, 0), 0.095, coat_m, 16, (1.45, 0.85, 0.85))
-        kc.ball((0, 0, 0), 0.036, coat_rim, 10)
-        ob = kc.ob(f"ct_mol_{i}")
-        ob.visible_shadow = False
-
-        def mol_pos(g, i=i, ang=ang):
-            ix = ion_x(g)
-            pop_at = f_take - 8 + i * 5.0
-            d = s5((g - pop_at) / 9.0)
-            a_now = ang + (g - f0) * 0.025 * (1.0 - d)
-            rad = 0.255 + 0.85 * d
-            oy = math.cos(a_now) * rad * (1.0 + 0.25 * d)
-            oz = math.sin(a_now) * rad * (1.0 + 0.45 * d)
-            ox = ix - 0.55 * d
-            return Matrix.Translation((ox, oy, oz)) @ Matrix.Rotation(a_now, 4, "X")
-        S.move(ob, mol_pos)
-
-    l1 = R.area((-1.4, -1.8, 1.2), (0.0, 0.0, 0.0), 38.0, (0.95, 0.85, 0.72), 1.8)
-    l2 = R.area((0.8, 1.6, 0.6), (0.0, 0.0, 0.0), 32.0, (0.42, 0.78, 1.0), 1.6)
-    l1.visible_camera = l2.visible_camera = False
-    S.track("ion", lambda g: Vector((ion_x(g), 0.0, 0.0)))
-    S.track("gap", lambda g: Vector((0.45, 0.0, 0.0)))
+    def pos(g):
+        a = s5((g - f0) / (f_take - 6 - f0))
+        return Vector((mix_val(-0.55, 0.30, a) + 0.72 * s5((g - f_take - 13) / 20), -0.40, 0.012 * math.sin(g * 0.10) * (1 - s5((g - f_take) / 12))))
+    CK.undress(S, pos, lambda g, i: s5((g - f_take + 4 - i * 4.5) / 24))
+    S.track("ion", pos)
+    S.track("gap", lambda g: Vector((0.52, -0.40, 0.0)))
 
 
-# ================================================================ C08: Lạnh — áo bám cứng bật ngược lại, cả hàng dài xếp hàng ngoài khe
 def bat_queue(S):
-    f0, f_off, f_hard = S.f("C08", 0), S.f("C08", "off"), S.f("C08", "harder")
-    _dark_world(S, (0.008, 0.018, 0.042), exposure=0.28)
-    k = Q.Kit()
-    wall_m = Q.grain("cq_wall", (0.08, 0.14, 0.24), (0.18, 0.26, 0.40), scale=8.0, bump=0.35, dist=0.008, rough=0.38, metal=0.55)
-    fm = frost_mat("cq_frost", (0.72, 0.88, 1.0), glow_s=0.18)
-    for y in (-1.4, 0.0, 1.4):
-        k.box((1.2, 1.15, 0.30), (1.15, y, -0.44), wall_m, 0.04)
-        k.box((1.2, 1.15, 0.30), (1.15, y, 0.44), wall_m, 0.04)
-    rnd = R.rng(108)
-    for _ in range(48):
-        k.ball((rnd.uniform(0.54, 0.85), rnd.uniform(-1.9, 1.9), rnd.choice((-0.44, 0.44)) + rnd.uniform(-0.14, 0.14)),
-               rnd.uniform(0.04, 0.09), fm, 7)
-    k.ob("cq_wall")
+    f0, f_off = S.f("C08", 0), S.f("C08", "off")
+    _gate(S, 1.0)
 
-    ion_m = emit_mat("cq_ion", (1.0, 0.52, 0.10), 5.6, rough=0.15)
-    coat_m = glass_shell_mat("cq_coat", (0.42, 0.82, 1.0), alpha=0.66, rough=0.05)
+    def pos(g):                                                                    # chen tới, bị bật lại
+        t = max(0.0, g - f0)
+        return Vector((0.255 + 0.030 * math.sin(t * 0.17) + 0.045 * s5((g - f_off + 10) / 10) * (1 - s5((g - f_off - 6) / 8)), -0.40, 0.008 * math.sin(t * 0.09)))
 
-    def make_wrapped(name, pos_fn, stretch_fn=None):
-        ion = Q.Kit().ball((0, 0, 0), 0.135, ion_m, 18).ob(f"{name}_core")
-        ion.visible_shadow = False
-        S.move(ion, lambda g: Matrix.Translation(pos_fn(g)))
-        for j in range(5):
-            ang = j * math.tau / 5.0 + 0.25
-            ob = Q.Kit().ball((0, 0, 0), 0.082, coat_m, 12, (1.35, 0.85, 0.85)).ob(f"{name}_m{j}")
-            ob.visible_shadow = False
-
-            def mp(g, j=j, ang=ang):
-                p = pos_fn(g)
-                pull = stretch_fn(g, j) if stretch_fn else 0.0
-                r = 0.225 + pull
-                return Matrix.Translation((p.x - pull * 0.4, p.y + math.cos(ang) * r, p.z + math.sin(ang) * r))
-            S.move(ob, mp)
-
-    # Ion đầu hàng húc vào khe rồi bật ngược lại
-    def hero_pos(g):
-        u = math.sin(max(0.0, g - f0) * 0.16)
-        bump = 0.12 * max(0.0, u)
-        return Vector((0.18 + bump, 0.0, 0.0))
-
-    def snap_back(g, j):
-        if j != 0:
+    def tug(g, i):
+        if i != 1:
             return 0.0
-        # Căng ra gần đứt ở 'off' rồi bật giật trở lại
-        t = (g - (f_off - 12)) / 24.0
-        if 0.0 < t < 1.0:
-            return 0.22 * math.sin(t * math.pi) ** 1.4
-        return 0.0
-
-    make_wrapped("cq_hero", hero_pos, snap_back)
-    # Hàng dài phía sau chờ ngoài khe
-    for idx in range(1, 11):
-        row = idx % 3
-        col = idx // 3
-        bx = -0.35 - col * 0.52
-        by = (row - 1) * 0.62 + 0.08 * math.sin(idx * 1.7)
-        bz = 0.14 * math.cos(idx * 2.1)
-        make_wrapped(f"cq_q{idx}", lambda g, bx=bx, by=by, bz=bz, idx=idx: Vector((bx + 0.025 * math.sin(g * 0.12 + idx), by, bz)))
-
-    l1 = R.area((-1.5, -2.0, 1.0), (0.0, 0.0, 0.0), 36.0, (0.48, 0.74, 1.0), 2.0)
-    l2 = R.area((0.8, 1.6, 0.5), (0.0, 0.0, 0.0), 22.0, (1.0, 0.68, 0.36), 1.6)
-    l1.visible_camera = l2.visible_camera = False
-    S.track("hero", hero_pos)
-    S.track("queue", lambda g: Vector((-0.65, 0.0, 0.0)))
-    del f_hard
+        a, b = s5((g - f0 - 6) / 16) * (1 - s5((g - f0 - 24) / 5)), s5((g - f_off + 14) / 14) * (1 - s5((g - f_off - 4) / 5))
+        return 0.55 * a + 0.95 * b
+    CK.undress(S, pos, lambda g, i: 0.0, tug=tug, warm=0.35)
+    rows = [(-0.42, -0.42, 0.30), (-0.44, -0.36, -0.32), (-0.98, -0.44, 0.02), (-0.10, 0.34, 0.36), (-0.62, 0.28, 0.04), (0.12, 0.30, -0.34), (-1.12, 0.10, 0.44), (-1.10, 0.05, -0.46), (0.20, -0.36, 0.72), (0.18, -0.34, -0.74), (-0.42, -0.10, 0.86), (-0.46, -0.10, -0.90)]
+    for n, p in enumerate(rows):                                                   # hàng dài đứng chờ
+        CK.undress(S, lambda g, p=p, n=n: Vector(p) + Vector((0.022 * math.sin((g - f0) * 0.15 + n), 0.010 * math.sin(g * 0.11 + n * 2), 0.012 * math.cos(g * 0.09 + n))), lambda g, i: 0.0, warm=0.3, name=f"q{n}")
+    S.track("hero", lambda g: Vector((0.20, -0.40, 0.0)))
+    S.track("queue", lambda g: Vector((-0.28, -0.30, 0.0)))
 
 
-# ================================================================ C11 (Setup 2): Chip sáng rực kéo mạnh dòng điện từ pin lạnh
-def bat_surge(S):
-    f0, f_burst = S.f("C11", 0), S.f("C11", "burst")
-    _dark_world(S, (0.012, 0.020, 0.036), exposure=0.25)
+# ================================================================ C11: chạm nút chụp, đèn flash hút một luồng điện mạnh
+def phone_flash(S):
+    f_b = S.f("C11", "burst")
+    _studio(S, cold=0.6, at=(0, 0, 0), s=1.0, key=30)
+    back = Q.grain("fl_back", (0.030, 0.034, 0.042), (0.052, 0.058, 0.070), scale=70, bump=0.06, dist=0.0004, rough=0.42, metal=0.3, coat=0.25)
+    ring, black = Q.grain("fl_ring", (0.36, 0.37, 0.38), (0.62, 0.63, 0.64), scale=80, bump=0.08, dist=0.0005, rough=0.24, metal=1.0), Q.col("fl_black", (0.008, 0.008, 0.010), rough=0.45)
+    lens, dome = Q.col("fl_lens", (0.010, 0.012, 0.030), rough=0.04, coat=1.0), Q.clear_glass("fl_glass", (0.90, 0.93, 1.0))
+    coat = Q.col("fl_coat", (0.055, 0.020, 0.115), rough=0.08, metal=0.6, coat=1.0)
     k = Q.Kit()
-    pcb = Q.col("sg_pcb", (0.025, 0.12, 0.085), rough=0.30, metal=0.25)
-    cu = Q.col("sg_cu", (0.85, 0.46, 0.20), rough=0.22, metal=0.98)
-    chip_m = Q.col("sg_chip", (0.05, 0.06, 0.075), rough=0.25, metal=0.4)
-    core_m = emit_mat("sg_core", (1.0, 0.55, 0.12), 2.2)
-    k.box((2.4, 3.6, 0.08), (0, 0.2, 0.0), pcb, 0.01)
-    k.box((0.72, 0.72, 0.16), (0.0, 0.95, 0.12), chip_m, 0.02)
-    k.box((0.50, 0.50, 0.03), (0.0, 0.95, 0.205), core_m, 0.01)
-    for sx in (-0.28, -0.09, 0.09, 0.28):
-        k.box((0.055, 1.95, 0.032), (sx, -0.35, 0.056), cu, 0.006)
-    k.ob("sg_board")
+    k.box((3.2, 0.10, 4.2), (0.62, 0.060, -1.05), back, 0.05).box((1.62, 0.10, 1.62), (0, -0.020, 0), back, 0.05)
+    for x, z in ((-0.36, 0.36), (-0.36, -0.36), (0.36, 0.0)):
+        k.lathe([(0.30, 0.0), (0.315, 0.010), (0.315, 0.15), (0.30, 0.15)], ring, (x, -0.19, z), "Y", 72)
+        k.lathe([(0.300, 0.0), (0.262, 0.006), (0.250, 0.030)], ring, (x, -0.19, z), "Y", 72)
+        for i, (r, d) in enumerate(((0.250, 0.030), (0.205, 0.048), (0.165, 0.066), (0.130, 0.084))):   # vòng bậc trong ống kính
+            k.lathe([(r, d), (r - 0.012, d + 0.004), (r - 0.045, d + 0.010), (r - 0.045, d + 0.018)], black if i % 2 == 0 else coat, (x, -0.19, z), "Y", 72)
+        k.lathe([(0, 0.080), (0.045, 0.083), (0.088, 0.096), (0.088, 0.11)], lens, (x, -0.19, z), "Y", 48)
+        k.lathe([(0, 0.004), (0.255, 0.004)], dome, (x, -0.19, z), "Y", 48)
+    k.lathe([(0.105, 0.0), (0.112, 0.006), (0.112, 0.05), (0.105, 0.05)], ring, (0.40, -0.085, 0.52), "Y", 48)
+    k.ob("fl_phone")
+    led = Q.mat("fl_led", lambda n: R.solid(n, (0.62, 0.50, 0.20), rough=0.35, coat=0.6, glow=0.0))
+    p = led.node_tree.nodes["Principled BSDF"]
+    p.inputs["Emission Color"].default_value = (1.0, 0.93, 0.82, 1)
+    q = Q.Kit()
+    for i in range(6):                                                             # thấu kính Fresnel của đèn
+        q.lathe([(0.016 * i, 0.0), (0.016 * i + 0.013, 0.005), (0.016 * i + 0.016, 0.0)], led, (0.40, -0.080, 0.52), "Y", 40)
+    q.ob("fl_flash")
 
-    S.value(Q.glow(core_m), "default_value", lambda g: 1.5 + 14.0 * s5((g - f_burst + 10) / 8.0))
-    # Khối tia năng lượng bị hút từ pin (-y) về chip (+y)
-    sp_m = emit_mat("sg_spark", (0.30, 0.85, 1.0), 10.5)
-    for i in range(18):
-        ob = Q.Kit().ball((0, 0, 0), 0.048, sp_m, 10, (0.7, 2.8, 0.6)).ob(f"sg_sp_{i}")
-        ob.visible_shadow = False
-        lane = (-0.28, -0.09, 0.09, 0.28)[i % 4]
-        S.move(ob, lambda g, i=i, lane=lane: Matrix.Translation((lane, -1.2 + 2.0 * (((i / 18) + (g - f0) * 0.038) % 1.0), 0.095)))
-    l1 = R.area((-1.2, -1.5, 1.8), (0.0, 0.3, 0.1), 32.0, (0.62, 0.82, 1.0), 2.0)
-    l1.visible_camera = False
-    S.track("chip", lambda g: Vector((0.0, 0.92, 0.18)))
-    S.track("strip", lambda g: Vector((0.0, -0.35, 0.10)))
-
-
-# ================================================================ C12: Pin không kịp cấp → đèn bo mạch tắt theo hàng → công tắc ngắt bảo vệ
-def bat_fail(S):
-    f0, f_so, f_shut, f_prot = S.f("C12", 0), S.f("C12", "so"), S.f("C12", "shuts"), S.f("C12", "protect")
-    _dark_world(S, (0.008, 0.014, 0.028), exposure=0.26)
-    _build_cell_chamber(S, cold=0.80)
-    _cell_lights(cold=0.80)
-    rnd = R.rng(112)
-    seeds = [(rnd.uniform(-0.9, -0.15), rnd.uniform(-1.3, 1.3), rnd.uniform(-0.65, 0.65)) for _ in range(24)]
-
-    def ion_pos(i, g):
-        px, py, pz = seeds[i]
-        fast = i < 3
-        drift = (0.010 if fast else 0.0018) * max(0.0, g - f0)
-        return Vector((min(0.95, px + drift), py, pz + 0.018 * math.sin(g * 0.18 + i)))
-
-    _ion_swarm(S, "fl_ion", ion_pos, r=0.072, color=(1.0, 0.54, 0.10), glow=5.0, count=24)
-    _spark_strip(S, "fl_sp", x_pos=1.78, count=10, speed=0.32,
-                 gap_fn=lambda i, g: (1.0 - s5((g - f_shut) / 8.0)) if i % 2 == 0 else 0.0,
-                 color=(0.30, 0.78, 1.0), glow=8.0)
-
-    # Bảng mạch phía sau với 6 khối đèn LED tắt gọn gàng từng khối
-    pcb = Q.col("fl_pcb", (0.025, 0.10, 0.08), rough=0.32, metal=0.25)
-    Q.Kit().box((2.4, 0.10, 1.6), (0.0, 2.25, 0.0), pcb, 0.02).ob("fl_board")
-    for idx in range(6):
-        lm = emit_mat(f"fl_led_{idx}", (0.28, 0.90, 0.72), 6.0)
-        bx = -0.80 + (idx % 3) * 0.80
-        bz = 0.34 if idx < 3 else -0.34
-        Q.Kit().box((0.52, 0.045, 0.34), (bx, 2.18, bz), lm, 0.02).ob(f"fl_block_{idx}")
-        off_t = f_shut - 4 + idx * 4.2
-        S.value(Q.glow(lm), "default_value", lambda g, ot=off_t: 6.0 * (1.0 - s5((g - ot) / 5.0)))
-
-    # Công tắc bảo vệ đồng nhỏ mở dứt khoát tại 'protect'
-    sw_m = Q.col("fl_sw_metal", (0.86, 0.56, 0.24), rough=0.18, metal=0.98)
-    Q.Kit().box((0.18, 0.14, 0.14), (-0.42, 1.62, 0.0), sw_m, 0.02).box((0.18, 0.14, 0.14), (0.42, 1.62, 0.0), sw_m, 0.02).ob("fl_sw_pads")
-    arm = Q.Kit().box((0.76, 0.09, 0.055), (0.34, 0.0, 0.0), sw_m, 0.012).ob("fl_sw_arm")
-    S.move(arm, lambda g: Matrix.Translation((-0.36, 1.56, 0.0)) @ Matrix.Rotation(math.radians(-42.0 * s5((g - f_prot + 2) / 9.0)), 4, "Y"))
-
-    S.track("ions", lambda g: Vector((-0.35, -0.1, 0.0)))
-    S.track("board", lambda g: Vector((0.0, 2.15, 0.0)))
-    S.track("switch", lambda g: Vector((0.0, 1.56, 0.0)))
-    del f_so
+    def burst(g):
+        t = g - f_b
+        return 0.0 if t < 0 else min(1.0, t / 2.0) * math.exp(-max(0.0, t - 5) / 7.0)
+    S.value(Q.glow(led), "default_value", lambda g: 26.0 * burst(g))
+    li = BK.lamp((0.40, -0.55, 0.52), (0.0, 0.0, 0.0), 1.0, (1.0, 0.93, 0.84), 0.25)
+    S.value(li.data, "energy", lambda g: 0.01 + 26.0 * burst(g))
+    S.track("cams", lambda g: Vector((0.04, -0.10, 0.10)))
+    S.track("led", lambda g: Vector((0.30, -0.10, 0.36)))
 
 
-# ================================================================ C14 (Setup 2): Sạc lúc đóng băng → lớp lithium xám nhọn (dendrite) bám chết ngoài cực
+# ================================================================ C12: pin lạnh không kịp cấp · máy tắt · bản mạch bảo vệ ngắt
+def bat_jam(S):
+    f0 = S.f("C12", 0)
+    CK.cell(S, lambda g: 0.10 + (g - f0) * 0.0006, warm=0.12, cold=1.0, n=40, crowd=170, share=0.95)
+    S.track("jam", lambda g: Vector((0.05, -0.32, 0.0)))
+
+
+def phone_off(S):
+    f_shut = S.f("C12", "shuts")
+    _studio(S, cold=0.8, at=(0, 0, 0.8), s=1.2, key=30)
+    _stand(S, "off_phone", lambda g: 1.1 * (1 - s5((g - f_shut) / 4.0)), frosty=0.55, tilt=12)
+
+
+def bat_guard(S):
+    """Đầu viên pin: bản mạch bảo vệ. Dòng điện (vệt hổ phách trên đường đồng) dừng lại khi hai công tắc bán dẫn mở."""
+    f0, f_p = S.f("C12", "shuts"), S.f("C12", "protect")
+    _studio(S, cold=0.4, key=85)
+    pcb = Q.grain("gd_pcb", (0.006, 0.050, 0.030), (0.012, 0.085, 0.052), scale=30, bump=0.05, dist=0.0005, rough=0.34, coat=0.5)
+    cu, chip = Q.col("gd_cu", (0.80, 0.42, 0.16), rough=0.26, metal=1.0), Q.grain("gd_chip", (0.014, 0.015, 0.017), (0.032, 0.033, 0.036), scale=120, bump=0.2, dist=0.0005, rough=0.46)
+    tin, ink = Q.col("gd_tin", (0.62, 0.62, 0.60), rough=0.24, metal=1.0), Q.col("gd_ink", (0.55, 0.56, 0.56), rough=0.6)
+    ni, foil = Q.grain("gd_ni", (0.44, 0.43, 0.41), (0.70, 0.69, 0.66), scale=30, bump=0.2, dist=0.002, rough=0.30, metal=1.0), Q.grain("gd_foil", (0.018, 0.019, 0.022), (0.046, 0.048, 0.054), scale=16, bump=0.35, dist=0.006, rough=0.36, metal=0.55)
+    cap, res = Q.col("gd_cap", (0.40, 0.25, 0.13), rough=0.4), Q.col("gd_res", (0.020, 0.021, 0.024), rough=0.3, coat=0.5)
+    k = Q.Kit()
+    k.box((3.6, 2.6, 0.62), (0, 1.75, -0.12), foil, 0.12)                           # thân pin phía sau
+    k.box((3.1, 0.78, 0.05), (0, 0, 0), pcb, 0.008)
+    for s in (-1, 1):                                                              # tai cực hàn điểm
+        k.box((0.46, 0.95, 0.022), (s * 1.24, 0.34, 0.040), ni, 0.006)
+        for a in range(6):
+            k.ball((s * 1.24 + (a % 3 - 1) * 0.11, -0.02 + (a // 3) * 0.13, 0.052), 0.026, tin, 10, (1, 1, 0.25))
+    for y in (-0.10, 0.10):
+        k.box((2.06, 0.075, 0.006), (0, y, 0.028), cu, 0.002)
+    for x in (-0.40, 0.40):                                                        # hai MOSFET
+        k.box((0.44, 0.40, 0.115), (x, 0.0, 0.096), chip, 0.016).ball((x - 0.16, -0.14, 0.153), 0.018, ink, 10, (1, 1, 0.12))
+        for a in range(4):
+            for s in (-1, 1):
+                k.box((0.050, 0.10, 0.022), (x - 0.15 + a * 0.10, s * 0.235, 0.040), tin, 0.006)
+        for a in range(3):
+            k.box((0.18 - 0.05 * a, 0.018, 0.001), (x + 0.02, 0.06 - 0.06 * a, 0.1545), ink)
+    k.box((0.26, 0.22, 0.09), (0.0, -0.24, 0.074), chip, 0.012)
+    for a in range(5):
+        x = -0.92 + a * 0.46
+        k.box((0.10, 0.055, 0.05), (x, 0.31, 0.052), cap if a % 2 else res, 0.006)
+        for s in (-1, 1):
+            k.box((0.028, 0.060, 0.054), (x + s * 0.050, 0.31, 0.053), tin, 0.006)
+    k.ob("gd_board")
+    am = Q.mat("gd_flow", lambda n: R.solid(n, (1.0, 0.36, 0.05), rough=0.4, glow=2.4))
+    for i in range(16):                                                            # điện tích chạy trên đường đồng, đứng khựng rồi tắt
+        ob, y = Q.Kit().box((0.060, 0.022, 0.006), (0, 0, 0), am, 0.002).ob(f"gd_e{i}"), (-0.10, 0.10)[i % 2]
+
+        def at(g, i=i, y=y):
+            t = min(g, f_p) - f0
+            x = -1.02 + 2.04 * ((i / 16 + t * 0.011) % 1.0)
+            return Matrix.Translation((x, y, 0.034)) @ Matrix.Scale(max(0.001, 1 - s5((g - f_p - (x + 1.0) * 2.0) / 5)), 4)
+        S.move(ob, at, scale=True)
+    S.track("switch", lambda g: Vector((0.0, -0.02, 0.06)))
+
+
+# ================================================================ C14: sạc lúc đóng băng, lithium bám thành cành kim loại
 def bat_plate(S):
-    f0, f_ruin = S.f("C14", 0), S.f("C14", "ruin")
-    _dark_world(S, (0.010, 0.016, 0.032), exposure=0.26)
-    k = Q.Kit()
-    wall_m = Q.grain("pl_wall", (0.09, 0.14, 0.22), (0.18, 0.24, 0.34), scale=9.0, bump=0.35, dist=0.008, rough=0.40, metal=0.50)
-    for i in range(6):
-        z = -0.68 + i * 0.27
-        k.box((0.85, 3.6, 0.09), (1.05, 0.0, z), wall_m, 0.015)
-    k.ob("pl_wall")
-
-    # Gai kim loại xám lithium bám dày mọc ra từ mặt cực
-    crust_m = Q.grain("pl_crust", (0.42, 0.44, 0.48), (0.68, 0.70, 0.74), scale=16.0, bump=0.55, dist=0.012, rough=0.24, metal=0.96)
-    rnd = R.rng(114)
-    for i in range(28):
-        py = rnd.uniform(-1.35, 1.35)
-        pz = rnd.uniform(-0.72, 0.72)
-        h = rnd.uniform(0.32, 0.78)
-        ob = Q.Kit().lathe([(0.068, 0), (0.042, h * 0.45), (0.018, h * 0.85), (0, h)], crust_m, (0, 0, 0), "X", 8).ob(f"pl_spike_{i}")
-        grow_start = f_ruin - 16 + i * 0.6
-        S.move(ob, lambda g, py=py, pz=pz, gs=grow_start: Matrix.Translation((0.66, py, pz)) @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(max(0.01, s5((g - gs) / 14.0)), 4), scale=True)
-
-    # Ion bị ép lao tới đập thẳng vào lớp vỏ xám và kẹt lại
-    ion_m = emit_mat("pl_ion", (1.0, 0.56, 0.12), 5.2)
-    for i in range(20):
-        py = rnd.uniform(-1.2, 1.2)
-        pz = rnd.uniform(-0.6, 0.6)
-        ob = Q.Kit().ball((0, 0, 0), 0.068, ion_m, 12).ob(f"pl_ion_{i}")
-        ob.visible_shadow = False
-        start_x = -1.25 - 0.15 * (i % 5)
-        S.move(ob, lambda g, py=py, pz=pz, sx=start_x: Matrix.Translation((min(0.42, sx + 0.042 * max(0.0, g - f0 - 50)), py, pz)))
-
-    l1 = R.area((-1.6, -1.8, 1.0), (0.4, 0.0, 0.0), 38.0, (0.64, 0.82, 1.0), 2.0)
-    l2 = R.area((0.2, 1.6, -0.5), (0.4, 0.0, 0.0), 20.0, (1.0, 0.62, 0.34), 1.6)
-    l1.visible_camera = l2.visible_camera = False
-    S.track("crust", lambda g: Vector((0.36, 0.0, 0.0)))
+    f0 = S.f("C14", "that")
+    CK.studio(S, cold=0.7)
+    CK.electrodes(S)
+    CK.separator(y0=-0.35)
+    CK.stored(S, -1, share=0.35, warm=0.2)
+    CK.solvent(S, n=70, warm=0.2, x=(-0.10, 0.5))
+    CK.dendrites(S, lambda g: s5((g - f0 + 14) / 62))
+    rnd, me = R.rng(114), Q.shared("li", CK.ion_mesh)
+    for i in range(26):                                                            # ion đi ngược về than chì rồi bám ngoài mặt
+        y, z, d, end = rnd.uniform(-0.56, 0.4), rnd.uniform(-1.3, 1.3), rnd.uniform(-22, 34), rnd.uniform(-0.56, -0.30)
+        S.move(Q.put(f"pl_{i}", me), lambda g, y=y, z=z, d=d, end=end: Matrix.Translation((mix_val(0.75, end, s5((g - f0 - d + 14) / 40)), y, z + 0.02 * math.sin(g * 0.1 + z))) @ Matrix.Scale(max(0.001, 1 - s5((g - f0 - d - 26) / 10)), 4), scale=True)
+    S.track("crust", lambda g: Vector((-0.40, -0.35, 0.0)))

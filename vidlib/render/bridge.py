@@ -11,6 +11,7 @@ import io
 import json
 import math
 import os
+import queue
 import shutil
 import subprocess
 import threading
@@ -286,6 +287,12 @@ def quality(scale=None, samples=None):
     return scale or cfg.get("scale", 75), samples or cfg.get("samples", 10), int(cfg.get("workers", 2))
 
 
+def finer(spec, scale, samples, full):
+    """Phim bật `real` (D-068): bản thật vẽ đủ cỡ, nhiều mẫu hơn nên sợi tóc còn nguyên. Bản thử giữ nhanh."""
+    real = spec.get("real")
+    return (real.get("scale", 100), real.get("samples", 16)) if real is not None and full else (scale, samples)
+
+
 def render(batch, log=print, *, scale=None, samples=None, fresh=False):
     """batch = [(job.json, thư mục khung, [khung cần])] → số giây.
 
@@ -303,7 +310,8 @@ def render(batch, log=print, *, scale=None, samples=None, fresh=False):
             job, sid = load_json(job_path), os.path.basename(os.path.dirname(os.path.abspath(job_path)))
             home = os.path.join(os.path.dirname(os.path.abspath(job_path)), "blend")
             spec = spec_of(job["params"])
-            mark = stamp(job, spec, scale, samples)
+            size_, dots = finer(spec, scale, samples, full)
+            mark = stamp(job, spec, size_, dots)
             old = (load_json(os.path.join(home, "stamp.json"), {}) or {}).get("stamp")
             if fresh or old not in (mark, "keep"):  # "keep" = người làm bảo cảnh này không đổi (scripts/films/make.py redo)
                 shutil.rmtree(home, ignore_errors=True)
@@ -320,11 +328,14 @@ def render(batch, log=print, *, scale=None, samples=None, fresh=False):
                         "out": home,
                         "frames": todo,
                         "spec": spec,
+                        "scale": size_,
+                        "samples": dots,
                     }
                 )
     log(f"    lấy {len(batch)} cảnh từ three.js · {time.time() - t0:.1f}s")
     if shots:
-        _blend(split(shots, workers), scale, samples, log, "render" if full else "still")
+        parts = [[s] for s in sorted(shots, key=lambda s: -len(s["frames"]))] if full else split(shots, workers)
+        _blend(parts, scale, samples, log, "render" if full else "still", workers)
     for meta, home, out, frames, spec, size in seen.values():
         pics = {
             k: Image.open(io.BytesIO(base64.b64decode(u.split(",", 1)[1]))).convert("RGBA")
@@ -343,42 +354,91 @@ def render(batch, log=print, *, scale=None, samples=None, fresh=False):
     return time.time() - t0
 
 
-def _blend(parts, scale, samples, log, kind="render"):
+GENTLE = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)  # lượt thử nhường CPU cho bản thật
+GPU_FAULT = ("Illegal address in", "CUDA queue", "OPTIX_ERROR", "Launch exceeded timeout", "CUDA_ERROR")
+
+
+def missing(shots):
+    """Các cảnh còn khung chưa vẽ, chỉ giữ đúng những khung đó."""
+    left = [
+        {**q, "frames": [f for f in q["frames"] if not os.path.exists(os.path.join(q["out"], f"f{f:04d}.jpg"))]}
+        for q in shots
+    ]
+    return [q for q in left if q["frames"]]
+
+
+def _blend(parts, scale, samples, log, kind="render", workers=2):
+    """Mỗi phần một lần chạy Blender, `workers` cái cùng lúc; cái nào xong thì nhận phần kế."""
     total, done, tail, lock = sum(len(s["frames"]) for p in parts for s in p), [0], [], threading.Lock()
-    bad, live, stop = [], [], threading.Event()
+    bad, live, stop, warm = [], [], threading.Event(), threading.Event()
+    todo = queue.SimpleQueue()
+    for q in enumerate(parts):
+        todo.put(q)
     t0 = time.time()
 
     def watch(pr):
         for line in pr.stdout:
             if line.startswith("KHUNG "):
+                warm.set()
                 with lock:
                     done[0] += 1
                     if done[0] % 50 == 0 or done[0] == total:
                         log(f"    Blender {done[0]}/{total} khung · {(time.time() - t0) / done[0]:.1f}s mỗi khung")
+            elif "modifier.cc" in line:  # cảnh báo lúc sắp lại lớp lưới, từng che mất lỗi thật
+                continue
             elif "Error" in line or "error" in line or line.startswith("  File"):
                 tail.append(line.rstrip())
 
-    def run(i, p):
+    def run(i, p, env):
+        """Card đôi khi ngã giữa chừng (lỗi trình điều khiển): vẽ tiếp khung còn thiếu, tối đa 3 lượt."""
+        for turn in range(3):
+            code, said = once(i, p, env)
+            p = missing(p)
+            fault = any(w in line for line in said for w in GPU_FAULT)
+            if not code or not p or stop.is_set() or turn == 2 or not fault:
+                bad.append(code if p else 0)
+                return
+            log(f"    card ngã ở phần {i}, vẽ tiếp {sum(len(q['frames']) for q in p)} khung còn thiếu (lượt {turn + 2}/3)")
+            time.sleep(4)
+
+    def once(i, p, env):
         man = os.path.join(p[0]["out"], f"manifest{i}.json")
         save_json(man, {"scale": scale, "samples": samples, "shots": p})
-        with gpuslot.slot(kind) as env:
-            if stop.is_set():
-                return
-            pr = subprocess.Popen(
-                [blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", ENGINE, "--", man],
-                cwd=ROOT,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                env={**os.environ, **env},
-            )
-            live.append(pr)
-            watch(pr)
-            bad.append(pr.wait())
+        pr = subprocess.Popen(
+            [blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", ENGINE, "--", man],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, **env},
+            creationflags=0 if kind == "render" else GENTLE,
+        )
+        live.append(pr)
+        if stop.is_set():
+            pr.kill()
+        at = len(tail)
+        watch(pr)
+        code = pr.wait()
+        if code and not stop.is_set():
+            tail.append(f"Blender {i} thoát mã {code} (0x{code & 0xFFFFFFFF:08X}) lúc {time.strftime('%H:%M:%S')}")
+        warm.set()
+        return code, tail[at:]
 
-    ths = [threading.Thread(target=run, args=q, daemon=True) for q in enumerate(parts)]
+    def work(k):
+        if k:  # chờ Blender đầu dựng xong cảnh để đo RAM trống cho đúng
+            warm.wait(120)
+        with gpuslot.slot(kind) as env:
+            while not stop.is_set() and not any(bad):
+                try:
+                    i, p = todo.get_nowait()
+                except queue.Empty:
+                    return
+                gpuslot.room(kind)
+                run(i, p, env)
+
+    ths = [threading.Thread(target=work, args=(k,), daemon=True) for k in range(min(workers, len(parts)))]
     for th in ths:
         th.start()
     try:

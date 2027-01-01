@@ -1,0 +1,401 @@
+{
+  "key": "twitch",
+  "old_slug": "why-do-you-twitch-as-you-fall-asleep",
+  "template": "why-your-veins-pop-out-when-you-work-out",
+  "batch": "2027-01-08",
+  "slot": "10/01 07:00",
+  "length": "short",
+  "long_reason": "Hai giả thuyết phải đứng cạnh nhau thì mới trung thực; bỏ một cái thì phim nói quá sự thật.",
+  "topic": "Why your body jolts as you fall asleep",
+  "titles": [
+    "Why Do You Twitch as You Fall Asleep?",
+    "You're Almost Asleep. Then You Fall.",
+    "The Fall That Never Happened"
+  ],
+  "tags": [
+    "why do you twitch when falling asleep",
+    "hypnic jerk",
+    "sleep twitch",
+    "falling sensation sleep",
+    "sleep science",
+    "human body",
+    "brainstem",
+    "3d animation",
+    "science"
+  ],
+  "description": "That jolt as you drift off has a name: a hypnic jerk. Up to 70% of people get one at some point, and scientists still aren't sure why. Here are the two best guesses. If jerks keep you from sleeping, talk to a doctor. Educational content, not medical advice.\n\nSources: Sleep Foundation (2026); McGill Office for Science and Society (2017).",
+  "pinned_comment": "Do you fall off a step, a curb or a cliff in yours?",
+  "silent": "Người ngủ yên trên giường, rồi tấm nệm biến mất dưới lưng và người đó rơi vào bóng tối.",
+  "second": {
+    "shot": "C02",
+    "why": "Không hề rơi: người đó vẫn nằm trên giường, chỉ có chân vừa đá tung chăn."
+  },
+  "publish": {
+    "primary_keyword": "why do you twitch when falling asleep",
+    "hashtags": [
+      "Sleep",
+      "HumanBody",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "You were never falling.",
+      "hashtags": [
+        "sleep",
+        "humanbody",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why do you twitch when falling asleep",
+      "comment_hook": "What do you fall off in yours?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Sleep",
+      "HumanBody",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why do you twitch as you fall asleep?",
+    "wrong_guess": "You were already dreaming.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "slow grab"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "What just happened?"
+      },
+      {
+        "shot": "C03",
+        "question": "Is it only you?"
+      },
+      {
+        "shot": "C04",
+        "question": "What causes it?"
+      },
+      {
+        "shot": "C05",
+        "question": "What changes as you drift off?"
+      },
+      {
+        "shot": "C06",
+        "question": "Who runs the handover?"
+      },
+      {
+        "shot": "C07",
+        "question": "What could go wrong there?"
+      },
+      {
+        "shot": "C08",
+        "question": "How does that reach your leg?"
+      },
+      {
+        "shot": "C09",
+        "question": "Is there another guess?"
+      },
+      {
+        "shot": "C10",
+        "question": "What does your brain think?"
+      },
+      {
+        "shot": "C11",
+        "question": "Why would a brain do that?"
+      },
+      {
+        "shot": "C12",
+        "question": "What was at stake up there?"
+      },
+      {
+        "shot": "C13",
+        "question": "What brings it on?"
+      },
+      {
+        "shot": "C14",
+        "question": "Is it dangerous?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C14",
+    "text": "Hypnic jerks are a normal part of falling asleep.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "YOU'RE NOT FALLING",
+      "shot": "C01",
+      "why": "Người rơi khỏi giường vào khoảng tối."
+    },
+    {
+      "text": "7 IN 10",
+      "shot": "C03",
+      "why": "Cả dãy cửa sổ đêm cùng giật mình."
+    },
+    {
+      "text": "BLAME THE TREES",
+      "shot": "C11",
+      "why": "Người vượn bám cành trong đêm."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Hypnic Jerks",
+      "publisher": "Sleep Foundation",
+      "year": 2026,
+      "url": "https://www.sleepfoundation.org/sleep-faqs/hypnic-jerks",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "What are Hypnic Jerks",
+      "publisher": "McGill Office for Science and Society",
+      "year": 2017,
+      "url": "https://www.mcgill.ca/oss/article/did-you-know/hypnic-jerks",
+      "kind": "org"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Up to 70% of people experience hypnic jerks at some point.",
+      "source": "S1",
+      "status": "estimate",
+      "tier": "B"
+    },
+    {
+      "id": "CL2",
+      "text": "Researchers don't know for certain what causes hypnic jerks.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Doctors suspect a misfire between nerves in the reticular brainstem as you fall asleep.",
+      "source": "S1",
+      "status": "hypothetical",
+      "tier": "B"
+    },
+    {
+      "id": "CL4",
+      "text": "The brain may mistake relaxing muscles for falling and react by twitching them.",
+      "source": "S1",
+      "status": "hypothetical",
+      "tier": "B"
+    },
+    {
+      "id": "CL5",
+      "text": "Some scientists believe it is a by-product of evolution, linked with falling from a tree.",
+      "source": "S2",
+      "status": "hypothetical",
+      "tier": "B"
+    },
+    {
+      "id": "CL6",
+      "text": "Caffeine, stress, hard exercise near bedtime and lost sleep may make them more likely.",
+      "source": "S1",
+      "status": "estimate",
+      "tier": "B"
+    },
+    {
+      "id": "CL7",
+      "text": "Hypnic jerks are normal and usually harmless.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "You're almost asleep, but now you're falling.",
+      "claims": [],
+      "anchor_word": "falling",
+      "chip": null,
+      "place": "void",
+      "picture": "Từ trên nhìn xuống người ngủ nghiêng; tấm nệm rơi khỏi lưng, chăn bay lên, người chìm vào khoảng tối, tay chới với."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Your leg kicks, but you're still in bed.",
+      "claims": [],
+      "anchor_word": "kicks",
+      "chip": null,
+      "place": "bedroom",
+      "picture": "Cắt mạnh về phòng ngủ thật, ánh đèn đường qua rèm: chân đá tung chăn, người bật mở mắt, nệm vẫn nguyên."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "Up to seven in ten people have felt it.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "seven",
+      "chip": {
+        "text": "7 IN 10",
+        "word": "seven"
+      },
+      "place": "street",
+      "picture": "Mặt tiền chung cư ban đêm: từng ô cửa sổ có người đang ngủ lần lượt giật mình, đèn ngủ bật lên."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "It's called a hypnic jerk, and nobody knows for sure what causes it.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "nobody",
+      "chip": null,
+      "place": "lab",
+      "picture": "Phòng ngủ thí nghiệm: người ngủ gắn điện cực, kim máy đo điện cơ quật mạnh một vạch trên giấy."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "As you drift off, your muscles go loose.",
+      "claims": [],
+      "anchor_word": "muscles",
+      "chip": null,
+      "place": "muscle",
+      "picture": "Trong bắp chân: bó sợi cơ thật có vân ngang giãn dần, xung trên dây thần kinh thưa đi."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Deep in your brainstem, nerves hand you over to sleep.",
+      "claims": [],
+      "anchor_word": "brainstem",
+      "chip": null,
+      "place": "brain",
+      "picture": "Mặt cắt thân não: mạng neuron lưới, các xung chậm dần và cùng nhịp."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "Doctors suspect that some of them misfire.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "misfire",
+      "chip": null,
+      "place": "brain",
+      "picture": "Một neuron phát xung lệch nhịp, kéo cả cụm bên cạnh phát theo."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "If so, the signal shoots down your spine, and you kick.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "spine",
+      "chip": null,
+      "place": "spine",
+      "picture": "Bám theo xung lao dọc tuỷ sống, rẽ ra rễ thần kinh, sợi cơ co giật cứng lại."
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But the other guess is stranger.",
+      "claims": [],
+      "anchor_word": "stranger",
+      "chip": null,
+      "place": "bedroom",
+      "picture": "Người đó ngồi dậy trong bóng tối, nhìn xuống mép giường như nhìn vực sâu."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your brain may feel those loose muscles, and think you're falling.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "falling",
+      "chip": null,
+      "place": "void",
+      "picture": "Lặp lại hình rơi, lần này chậm: cơ thể mềm nhũn, khoảng tối dưới lưng hiện ra đúng lúc cơ thả lỏng."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Some scientists trace it to ancestors who slept in trees.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "trees",
+      "chip": null,
+      "place": "tree",
+      "picture": "Rừng đêm có trăng: người vượn ngủ trên chạc cây, bàn tay trượt khỏi cành."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Up there, a slow grab could be your last.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "grab",
+      "chip": null,
+      "place": "tree",
+      "picture": "Bàn tay chộp cành cây trong tích tắc, lá rơi xuống khoảng tối sâu bên dưới."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Coffee, stress, late workouts and lost sleep may all bring it on.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "coffee",
+      "chip": null,
+      "place": "kitchen",
+      "picture": "Bếp lúc nửa đêm: cốc cà phê bốc khói, giày chạy còn ướt, điện thoại sáng, đồng hồ quá mười hai giờ."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "But it's usually harmless, so let your heart slow down.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "harmless",
+      "chip": null,
+      "place": "bedroom",
+      "picture": "Người đó nằm xuống, thở chậm, tay kéo chăn, ngực lên xuống đều."
+    },
+    {
+      "id": "C15",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "Your body just made a perfect catch, in bed.",
+      "claims": [],
+      "anchor_word": "catch",
+      "chip": null,
+      "place": "bedroom",
+      "picture": "Nhìn từ trên xuống đúng góc khung đầu: người ngủ lại, tay vẫn nắm chặt mép nệm."
+    }
+  ]
+}

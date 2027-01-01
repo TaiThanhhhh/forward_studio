@@ -181,7 +181,7 @@ def thigh_xray(at, amount, fire_amount=None, *, side="R", r=0.115, fire_r=0.088,
     return cfg
 
 
-def torso_leg_xray(amount, *, r=0.17, color="#3bd4ff", power=2.2):
+def torso_leg_xray(amount, *, r=0.17, color="#3bd4ff", power=0.35):
     return {
         "at": ["chest", "pelvis", "hipR", "kneeR"],
         "r": r,

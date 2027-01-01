@@ -426,7 +426,7 @@ def lift_shaft(S, floors=16, cable=True):
 
 
 # ================================================================ đường ven sông, công viên tuyết
-def river_path(S, time="morning", bench=True, people=True):
+def river_path(S, time="morning", bench=True, people=True, oaks=True):
     """Đường dạo ven sông: lối lát gạch chạy dọc y, lan can thép và mặt nước rộng bên phải (+x), hàng cây và ghế bên trái, cầu dây văng, phố bên kia sông. Gốc: giữa lối đi.
 
     .bench = điểm ngồi (−1.75, 0.55, 0.45), ghế quay mặt ra sông (+x) — đổi bằng .seat_root. time = "dawn" | "morning" | "evening"."""
@@ -458,7 +458,8 @@ def river_path(S, time="morning", bench=True, people=True):
     plane("far_bank", 150, 500, -200, 900, lawn_mat(), -0.6)
     grass(S, "verge", (-9, -2.35, -7, 14), 60, 0.10, falloff=14, colors=((0.030, 0.075, 0.012), (0.125, 0.20, 0.038)), wind=4)
     rnd = R.rng(8)
-    trees(S, "row", [(-4.6 + rnd.uniform(-0.4, 0.4), -14 + 8.2 * i, 0, rnd.uniform(0.95, 1.2)) for i in range(18)] + [(-13 - rnd.uniform(0, 10), -10 + 9 * i, 0, rnd.uniform(1.0, 1.4)) for i in range(14)], "oak", variants=2)
+    if oaks:
+        trees(S, "row", [(-4.6 + rnd.uniform(-0.4, 0.4), -14 + 8.2 * i, 0, rnd.uniform(0.95, 1.2)) for i in range(18)] + [(-13 - rnd.uniform(0, 10), -10 + 9 * i, 0, rnd.uniform(1.0, 1.4)) for i in range(14)], "oak", variants=2)
     k = Kit()                                                                      # cầu dây văng
     y, white = 150, col("bridge_white", (0.60, 0.61, 0.62), rough=0.5)
     k.box((240, 12, 1.4), (75, y, 9.5), white)

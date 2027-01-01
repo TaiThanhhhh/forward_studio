@@ -3,6 +3,7 @@ import math
 
 import bike_kit as K
 import moves
+import places
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
@@ -12,32 +13,28 @@ from mathutils import Matrix, Vector
 def hall_models(S):
     f0, twelve = S.f("C04", 0), S.f("C04", "twelve")
     d_fast = lambda g: 3.4 * max(0.0, (g - f0) / K.FPS)
-    d_slow = lambda g: 1.2 * max(0.0, (g - f0) / K.FPS)
-    roll_fast = lambda g: -11.5 * K.pulse((g - twelve) / 38.0, 0.28, 0.32) + 4.0 * K.pulse((g - twelve) / 38.0, 0.74, 0.26)
-    roll_slow = lambda g: -78.0 * (K.sstep((g - f0 - 18) / 36.0) ** 1.6)
-    # Bắt đầu sâu trong nhà (y = 8.2 -> -4.0) để máy quay KHÔNG bao giờ xuyên tường nam (y = -12)
-    fast_root = lambda g: K.bike_matrix(0.0, 8.2 - d_fast(g), 0.0, roll_fast(g))
-    slow_root = lambda g: K.bike_matrix(-1.18, 6.2 - d_slow(g), 0.0, roll_slow(g), z=0.065 * (K.sstep((g - f0 - 18) / 36.0) ** 3.2))
+    d_slow = lambda g: 0.9 * (g - f0) / K.FPS
+    roll_fast = lambda g: -13.0 * K.pulse((g - twelve - 4) / 40.0, 0.28, 0.32) + 5.0 * K.pulse((g - twelve - 4) / 40.0, 0.74, 0.26)
+    fall = lambda g: K.sstep((g - f0 - 4) / max(18.0, twelve - f0 - 8))
+    roll_slow = lambda g: 5.0 * math.sin((g - f0) * 0.35) * (1.0 - fall(g)) + 81.0 * fall(g) ** 1.8
+    fast_root = lambda g: K.bike_matrix(-0.45, 8.4 - d_fast(g), 0.0, roll_fast(g))
+    slow_root = lambda g: K.bike_matrix(0.85, 4.4 - d_slow(g), 0.0, roll_slow(g), z=0.045 * fall(g) ** 3)
 
-    # Ruby và ông ngồi quan sát ở ghế cạnh sân (quay mặt về -x)
-    rb = moves.stand("curious", pose=moves.seat_pose(0.44), at=(2.75, 4.2, 0.0), yaw=-90.0, size=K.RUBY_SIZE, seed=4, face="curious")
+    # Ruby và ông đứng cuối sàn máy tính, nhìn hai chiếc xe mô phỏng chạy ra
+    rb = moves.stand("curious", at=(0.55, 9.6, 0.0), yaw=0.0, size=K.RUBY_SIZE, seed=4, look=(-0.3, -6.0, 0.4), face="curious")
     S.person("ruby", look=K.RUBY, size=K.RUBY_SIZE, seed=4, keys=[(twelve, moves.mood("surprise", 0.85), 6)], **rb)
-    gp = moves.stand("seated", pose=moves.seat_pose(0.44), at=(2.75, 5.0, 0.0), yaw=-90.0, size=K.GRANDPA_SIZE, seed=9, face="relief")
+    gp = moves.stand("relaxed", at=(1.25, 9.8, 0.0), yaw=0.0, size=K.GRANDPA_SIZE, seed=9, look=(-0.3, -6.0, 0.4), face="relief")
     S.person("grandpa", look=K.GRANDPA, size=K.GRANDPA_SIZE, seed=9, **gp)
     S.track("fast", lambda g: fast_root(g).translation)
-    S.track("mid", lambda g: fast_root(g).translation.lerp(slow_root(g).translation, 0.4))
+    S.track("slow", lambda g: Vector((0.85, 4.4 - d_slow(g), 0.0)))
     if S.ghost:
         return
     K.hall_set(S, students=True)
-    Q.bench("watch_bench").root.matrix_basis = Matrix.Translation((2.85, 4.6, 0.0)) @ Matrix.Rotation(-math.pi / 2, 4, "Z")
-    # Xe thật xanh đi cùng mô hình khung dây phát sáng
-    K.place_bike(S, K.BLUE_BIKE, d_fast, lambda g: roll_fast(g) * 1.1, fast_root, name="real_fast")
-    wf = K.wire_bike("wire_fast", (0.14, 0.88, 1.0), glow=7.5)
-    S.move(wf.root, lambda g: fast_root(g) @ Matrix.Translation((0.78, 0.0, 0.0)))
-    wf.ride(S, d_fast)
-    ws = K.wire_bike("wire_slow", (1.0, 0.36, 0.16), glow=5.5)
-    S.move(ws.root, slow_root)
-    ws.ride(S, d_slow)
+    K.led_stage((0.35, 2.6), 4.3, 14.0, 3.6)
+    for tag, root, dist, c, gl in (("fast", fast_root, d_fast, (0.14, 0.88, 1.0), 3.2), ("slow", slow_root, d_slow, (1.0, 0.36, 0.10), 3.0)):
+        w = K.wire_bike(f"wire_{tag}", c, glow=gl)
+        S.move(w.root, root)
+        w.ride(S, dist)
 
 
 # ================================================================ C05: Ga-ra — bánh xe rời quay tít, Ruby thử nghiêng bánh xe
@@ -62,7 +59,7 @@ def garage_wheel(S):
     # Ông đứng phía sau bên phải hơi nhướng mày
     gp_m = moves.stand("relaxed", at=(0.56, 0.56, 0.0), yaw=-26.0, seed=9, look=(-0.5, -0.8, 0.95), face="doubt")
     S.person("grandpa", look=K.GRANDPA, size=K.GRANDPA_SIZE, seed=9, **gp_m)
-    S.track("hub", hub_pt)
+    S.track("hub", lambda _g: Vector((-0.14, -0.36, 0.78)))
     if S.ghost:
         return
     K.garage_set(S)
@@ -76,9 +73,10 @@ def hall_cancel(S):
     tb_root = lambda _g: Matrix.Translation((0.0, 0.0, 0.0))
     spin_fn = lambda g: 0.42 * max(0.0, g - f0) * K.sstep((g - spin + 18) / 14)
 
-    # Nhà nghiên cứu quay lưng về phía máy quay (yaw = +165°), tay trái vươn thẳng phía trước quay bánh xe (KHÔNG xoắn tay, KHÔNG thấy mặt)
-    res = moves.stand("relaxed", at=(0.24, -0.88, 0.0), yaw=165.0, seed=61, face="calm")
-    res_hand = res.but("L", **moves.hand_on(lambda g: Vector((0.06, -0.44, 0.54 + 0.04 * math.sin((g - f0) * 0.14))), "L", root=res["root"], had=(-0.15, -0.92, -0.25), hap=(0.0, 0.1, -0.98), curl=0.35, body=res.pose, down=(-0.2, -0.85, -0.45), out=0.30))
+    # Nhà nghiên cứu ngồi xổm bên kia xe, tay phải vuốt mặt lốp bánh trên cho nó quay
+    res = moves.stand("curious", pose="CROUCH", at=(0.60, -0.46, 0.0), yaw=-90.0, seed=61, face="focus", look=(0.0, -0.60, 0.50))
+    stroke = lambda g: Vector((0.015, -0.42 + 0.075 * math.sin((g - f0) * 0.42), 0.675))
+    res_hand = res.but("R", **moves.hand_on(stroke, "R", root=res["root"], had=(-0.05, -0.97, -0.15), hap=(0.0, 0.12, -0.99), curl=0.22, body=res.pose, down=(-0.45, 0.2, -0.85), out=0.35, w=lambda g: 1.0 - K.sstep((g - spin - 6) / 10)))
     S.person("researcher", look=K.RESEARCHER, size=1.0, seed=61, **res_hand)
 
     # Ghế quay về phía trước (-y, hơi nghiêng trái về xe) để máy quay thấy thẳng mặt Ruby không bị lưng ghế che
@@ -95,12 +93,11 @@ def hall_cancel(S):
     tb = K.test_bike("tbike", transparent=False, glow_front=False, glow_back=False)
     S.move(tb.root, tb_root)
     tb.drive(S, lambda _g: 0.0, lambda _g: 0.0, spin_extra=spin_fn)
-    # Hai mũi tên ngược chiều phát sáng rồi mờ dần ở "cancel"
-    a_low = K.curved_arrow((-0.09, -0.44, 0.165), 0.21, -0.6, 1.35, color=(0.15, 0.86, 1.0), name="arr_low")
-    a_hi = K.curved_arrow((-0.09, -0.44, 0.495), 0.21, 1.35, -0.6, color=(1.0, 0.56, 0.12), name="arr_hi")
-    fade = lambda g: 1.0 - K.sstep((g - to - 10) / 14)
-    for a_ob, z0 in ((a_low, 0.0), (a_hi, 0.0)):
-        S.move(a_ob, lambda g, z0=z0: Matrix.Translation((0.0, 0.0, z0)) @ Matrix.Scale(max(0.01, fade(g)), 4), scale=True)
+    # Hai mũi tên ngược chiều ôm quanh trục từng bánh, thu nhỏ rồi mất ở "cancel"
+    grow = lambda g: K.sstep((g - spin + 4) / 8) * (1.0 - K.sstep((g - to - 4) / 12))
+    for tag, c, a0, a1, rgb in (("low", Vector((-0.088, -0.44, 0.165)), -0.5, 3.7, (0.02, 0.42, 0.85)), ("hi", Vector((-0.088, -0.44, 0.495)), 3.7, -0.5, (0.90, 0.10, 0.03))):
+        arr = K.curved_arrow(c, 0.102, a0, a1, color=rgb, name=f"arr_{tag}", thick=0.0085)
+        S.move(arr, lambda g, c=c: Matrix.Translation(c) @ Matrix.Scale(max(0.01, grow(g)), 4) @ Matrix.Translation(-c), scale=True)
 
 
 # ================================================================ C07: Đẩy đi về phía cửa sổ lớn và sinh viên (+y), gõ hông xe vẫn tự đứng thẳng
@@ -113,15 +110,17 @@ def hall_still(S):
     tb_root = lambda g: K.bike_matrix(*sample(g), roll_fn(g))
 
     # Nhà nghiên cứu đi dọc theo hướng +y ở bên trái xe (+x sau khi quay 180°), vung tay gõ hông đúng "still"
-    res = moves.walk(2.1, frm=(-0.68, -2.6, 0.0), to=(-0.68, 4.2, 0.0), start=f0 - 4, seed=62, face="focus")
+    res = moves.run(3.1, frm=(-0.62, -2.35, 0.0), yaw=180.0, at_f=f0, seed=62, face="focus", look=(0.6, -4.0, 0.8))   # chạy kèm ngay cạnh xe
 
-    def tap(m):
-        pt = lambda g: tb_root(g) @ Vector((0.09, 0.14, 0.56))
-        t = m.but("L", **moves.hand_on(pt, "L", root=m["root"], had=(-0.75, -0.55, -0.25), hap=(0.0, 0.0, -1.0), curl=0.18, body=m.pose, down=(-0.2, -0.85, -0.45), out=0.35))
-        return moves.blend(m, moves.blend(t, m, still + 5, still + 14), still - 8, still - 1)
+    def tap(m):                                                                     # cúi xuống, tay phải (phía xe) vỗ vào hộp trên khung rồi thu về
+        w = lambda g: K.sstep((g - still + 12) / 11) * (1.0 - K.sstep((g - still - 4) / 12))
+        m = m.plus({"pelr": lambda g: (w(g), (17, 0, 0)), "sp": lambda g: (w(g), (21, 0, -8)), "ch": lambda g: (w(g), (15, 0, -8))})
+        hit = tb_root(still)
+        pt = lambda g: (tb_root(g) if g < still else Matrix.Translation((0, tb_root(g).translation.y - hit.translation.y, 0)) @ hit) @ Vector((0.075, 0.20, 0.62)) + Vector((-0.10 * (1.0 - K.sstep((g - still + 6) / 6)), 0, 0.02))
+        return m.but("R", **moves.hand_on(pt, "R", root=m["root"], had=(0.45, -0.70, -0.55), hap=(0.85, 0.05, -0.45), curl=0.12, body=m.pose, down=(-0.4, 0.3, -0.85), out=0.35, w=w))
 
     S.person("researcher", look=K.RESEARCHER, size=1.0, seed=62, **tap(res))
-    rb = moves.jump(still + 14, height=0.22, at=(1.65, 2.2, 0.0), yaw=-45.0, size=K.RUBY_SIZE, face="joy")
+    rb = moves.jump(still + 14, height=0.22, at=(1.55, 6.4, 0.0), yaw=-20.0, size=K.RUBY_SIZE, face="joy")
     S.person("ruby", look=K.RUBY, size=K.RUBY_SIZE, seed=4, **rb)
     S.track("tbike", lambda g: tb_root(g).translation)
     if S.ghost:
@@ -136,14 +135,15 @@ def hall_still(S):
 def hall_locked(S):
     falls = S.f("C08", "it")
     # Chạy gọn hơn (1.9 m/s, bắt đầu y = 1.6) để CẢ HAI xe chạm nệm gọn trong khung hình ở cuối câu!
-    dist = lambda g: 1.9 * max(0.0, (g - falls + 4) / K.FPS) if g > falls - 4 else 0.0
+    down = falls + 30                                                              # chạm nệm thì trượt thêm một đoạn ngắn rồi nằm yên
+    dist = lambda g: 1.9 * max(0.0, min(g, down) - falls + 4) / K.FPS + 0.16 * (1.0 - math.exp(-max(0.0, g - down) / 2.6))
     fall_u = lambda g: K.sstep((g - falls - 2) / 28.0)
     roll_both = lambda g: -83.0 * (fall_u(g) ** 1.75)
 
     lock_root = lambda g: K.bike_matrix(-0.52, 1.55 - dist(g), 0.0, roll_both(g), z=0.07 + 0.065 * (fall_u(g) ** 3.2))
     park_root = lambda g: K.bike_matrix(0.72, -0.45, 0.0, roll_both(g), z=0.07 + 0.065 * (fall_u(g) ** 3.2))
 
-    S.track("strap", lambda g: lock_root(g) @ Vector((0.0, -0.36, 0.90)))
+    S.track("strap", lambda g: lock_root(min(g, falls - 6)) @ Vector((0.0, -0.36, 0.90)))
     S.track("pair", lambda g: Vector((-0.25, -0.45, 0.45)))
     if S.ghost:
         return
@@ -165,11 +165,11 @@ def hall_front(S):
     if S.ghost:
         return
     K.hall_set(S, students=True)
-    tb = K.test_bike("tbike", transparent=False, glow_front=True, glow_back=True)
+    tb = K.test_bike("tbike", transparent=False, glow_front=False, glow_back=False)
     S.move(tb.root, tb_root)
     tb.drive(S, lambda _g: 0.0, steer_fn)
     # Vòng sáng nhẹ bật quanh trục cổ lái đúng "swung"
-    ring = K.curved_arrow((0.0, -0.22, 0.53), 0.14, 0.2, 2.8, color=(1.0, 0.85, 0.25), name="joint_ring", plane="XY")
+    ring = K.curved_arrow((0.0, -0.22, 0.53), 0.14, 0.2, 2.8, color=(0.95, 0.72, 0.16), name="joint_ring", plane="XY")
     S.move(ring, lambda g: tb_root(g) @ Matrix.Scale(max(0.01, K.sstep((g - swung + 6) / 10)), 4), scale=True)
     R.area((1.8, -1.6, 2.2), (0, -0.2, 0.4), 24.0, (1.0, 0.82, 0.62), 1.6).visible_camera = False
 
@@ -211,6 +211,5 @@ def town_counter(S):
     K.town_set(S)
     K.place_bike(S, K.BLUE_BIKE, dist, steer_fn, b_root, name="blue_bike", gear=2.6)
     K.puddle_patch((1.65, 2.8, road_z + 0.004), 1.3, 0.85)
-    pts = [(float(xs[i]), float(ys[i])) for i in range(len(xs))]
-    # Dải 3D nổi nhẹ trên mặt nhựa đường để chắc chắn thấy rõ khấc bẻ phải rồi cong trái từ trên cao
-    K.tire_track(pts, width=0.10, z=road_z + 0.008, color=(0.05, 0.82, 1.0), glow=3.8, name="wet_kink_track", thick=0.016)
+    K.tread(S, "chalk_kink", xs, ys, dist, width=0.085, z=road_z + 0.006, color=(0.95, 0.40, 0.04))
+    places.soft((3.4, -3.0, 5.2), (1.4, -2.0, 0.3), 420, (1.0, 0.92, 0.80), 3.2)

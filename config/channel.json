@@ -552,7 +552,7 @@
     ],
     "title_keyword_chars": 40,
     "title_hashtags": {
-      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags theo thứ tự người viết, tag chung chung trong `generic` xuống cuối. Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = []. Vòng 27: `always` = hashtag luôn ở CUỐI mọi tiêu đề (mặc định #Shorts), không tính vào `count`, không bị `title_hashtags: []` tắt; thiếu chỗ thì bớt tag chủ đề trước. Vòng 27b: count 1 → tiêu đề = gốc + 1 tag chủ đề + #Shorts (người xem chê 3 hashtag).",
+      "_doc": "Vòng 26 (seo.title_hashtags): tiêu đề YouTube = tiêu đề gốc + `count` hashtag ở cuối, chọn từ publish.youtube_shorts.hashtags theo thứ tự người viết, tag chung chung trong `generic` xuống cuối. Hết chỗ (`max_total_chars`, trần API 100) thì bớt hashtag, không cắt tiêu đề. `display` = cách viết hoa khi hashtag viết thường. Tắt từng video: publish.youtube_shorts.title_hashtags = []. Vòng 27: `always` = hashtag luôn ở CUỐI mọi tiêu đề (mặc định #Shorts), không tính vào `count`, không bị `title_hashtags: []` tắt; thiếu chỗ thì bớt tag chủ đề trước. Vòng 27b: count 1 → tiêu đề = gốc + 1 tag chủ đề + #Shorts (người xem chê 3 hashtag). D-059: `always` để trống, tiêu đề không còn #Shorts (1of10, 916.086 Shorts: có #shorts thì ít bùng nổ hơn 9 %).",
       "enabled": true,
       "count": 1,
       "max_total_chars": 90,
@@ -598,9 +598,31 @@
         "fyp",
         "trending"
       ],
-      "always": [
-        "Shorts"
-      ]
+      "always": [],
+      "before_d059": {
+        "_doc": "Lô phim của lịch cũ (tới 07/01/2027) giữ nguyên tiêu đề có #Shorts, theo ý chủ kênh 30/12/2026.",
+        "always": ["Shorts"],
+        "slugs": [
+          "why-running-downhill-makes-your-legs-sore-3d",
+          "why-45-degrees-isnt-the-best-throwing-angle-3d",
+          "why-you-get-dizzy-when-you-stand-up-3d",
+          "how-figure-skaters-spin-so-fast-3d",
+          "what-if-you-jump-in-a-falling-elevator-3d",
+          "why-we-swing-our-arms-when-we-walk-3d",
+          "can-the-stronger-team-lose-at-tug-of-war-3d",
+          "how-do-bikes-stay-up-3d",
+          "why-you-should-run-in-the-rain-3d",
+          "why-do-muscles-cramp-3d",
+          "why-golf-balls-have-dimples-3d",
+          "why-your-veins-pop-out-when-you-work-out-3d",
+          "why-your-phone-dies-in-the-cold-3d",
+          "why-the-first-mile-is-the-hardest-3d",
+          "why-running-on-a-treadmill-is-easier-3d",
+          "how-fast-do-skydivers-fall-3d",
+          "why-do-phantom-traffic-jams-happen-3d",
+          "why-do-mosquito-bites-itch-3d"
+        ]
+      }
     },
     "tags_max_chars": 500,
     "category": {

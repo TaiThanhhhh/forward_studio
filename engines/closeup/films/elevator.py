@@ -8,9 +8,20 @@ Modules:
   elevator_history.py  Empire State 1945 & Crystal Palace 1854 Otis hoist (C10-C13, C16-C18)
 """
 from elevator_car import car_alarm, car_coffee, car_crouch, car_end, car_float, car_hook, car_jump
-from elevator_history import esb_car, esb_cushion, esb_shaft, ny_1945, otis_catch, otis_cut, palace_1854
+from elevator_history import (
+    esb_car,
+    esb_cushion,
+    esb_rescue,
+    esb_rope,
+    esb_shaft,
+    ny_1945,
+    ny_plane,
+    otis_catch,
+    otis_cut,
+    palace_1854,
+)
 from elevator_nasa import nasa_beads, nasa_drop, nasa_eggs, nasa_fall
-from elevator_shaft import shaft_brake, shaft_fall, shaft_midair
+from elevator_shaft import shaft_brake, shaft_fall, shaft_midair, shaft_pit
 
 STAGES = {
     fn.__name__: fn
@@ -25,11 +36,15 @@ STAGES = {
         nasa_beads,
         nasa_eggs,
         ny_1945,
+        ny_plane,
         esb_car,
+        esb_rope,
         esb_shaft,
+        esb_rescue,
         esb_cushion,
         car_jump,
         shaft_midair,
+        shaft_pit,
         palace_1854,
         otis_cut,
         otis_catch,

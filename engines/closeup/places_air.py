@@ -275,6 +275,7 @@ def _globe(S, r, at, spin=0.0, night=0.0, name="planet", fine=4.0):
     nt.links.new(add.outputs[0], out.inputs[0])
     air.cycles.emission_sampling, air["haze"] = "NONE", True
     halo = R.ball(at, r * 1.012, air, 256)
+    halo.name = f"{name}_air"
     halo.visible_shadow = halo.visible_diffuse = halo.visible_glossy = False
     return ob
 

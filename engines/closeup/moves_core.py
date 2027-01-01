@@ -3,6 +3,7 @@ import math
 from functools import lru_cache
 
 import act
+import arms
 import figure as F
 import numpy as np
 from bl_math import smoothstep
@@ -100,7 +101,8 @@ def arm_fk(c, q, flex=2.0, abd=9.0, elbow=15.0, inward=16.0, pro=22.0, wrist=6.0
     x, c3 = (-1 if q == "R" else 1), c.to_3x3()
     up = c3 @ rot(0, 0, -x * abd) @ rot(-flex)
     fore = up @ rot(0, -x * inward) @ rot(-max(13.5, elbow))
-    sh, u, w = c @ J[f"sh{q}"], up @ -ZUP, fore @ -ZUP
+    u, w = up @ -ZUP, fore @ -ZUP
+    sh = c @ act.girdle(q, c3.inverted() @ u, math.sqrt(max(0.0, 2 + 2 * u.dot(w))) / 2) @ J[f"sh{q}"]
     el = sh + u * A1
     wr = el + w * A2
     out = el - (sh + wr) / 2
@@ -164,6 +166,10 @@ class Move(dict):
         out.__dict__.update(self.__dict__)
         return out
 
+    def own(self, point, f=0):
+        """Điểm thế giới → hệ của người, để ghi `look`: "look": m.own((1.2, 4.0, 1.3)). Quên đổi hệ thì đầu vẹo hẳn sang bên."""
+        return tuple(self["root"](f).inverted() @ Vector(point))
+
     def plus(self, *layers):
         """Chồng thêm lớp cộng: m.plus(idle("tired", 3)). Hai lớp cùng kênh thì cộng lại."""
         out = Move(self["base"], self["drive"], self["root"])
@@ -179,6 +185,20 @@ class Move(dict):
         root = self["root"]
         out = self.but()
         out["root"] = lambda f: fn(f) @ root(f)
+        return out
+
+    def slow(self, k, at=0):
+        """Quay chậm: từ khung `at` mọi chuyển động (cả băng chạy) chỉ đi k phần tốc độ thật. Cận mặt người chạy: k ~0.4 thì hết rung, mặt nét."""
+        t = lambda f: at + (f - at) * k  # noqa: E731
+        out, root = self.but(), self["root"]
+        out["drive"] = {n: (lambda f, fn=fn: fn(t(f))) for n, fn in self["drive"].items()}
+        out["root"] = lambda f: root(t(f))
+        for n in ("belt", "dist"):
+            fn = getattr(self, n, None)
+            if callable(fn):
+                setattr(out, n, lambda f, fn=fn: fn(t(f)))
+        if callable(getattr(self, "steps", None)):
+            out.steps = lambda a, b: [(at + (f - at) / k, q) for f, q in self.steps(t(a), t(b))]
         return out
 
     def pose(self, f):
@@ -229,18 +249,32 @@ def through(rows, lag=None):
 
 
 # ---------------------------------------------------------------- nét mặt
-moods = {
+moods = {                                                                          # đầu ICT (D-064): cười thật có mắt cười, đau thật có mũi nhăn, sợ thật có mắt mở to
     "calm": {},
-    "curious": {"brow": 0.45, "skew": 0.55, "tilt": 0.25, "smile": 0.15, "lift": 0.10},
-    "strain": {"knit": 0.95, "squint": 0.75, "grin": 0.75, "lift": 0.45, "tilt": 0.15},
-    "surprise": {"brow": 1.0, "jaw": 0.55, "lift": 0.30, "shut": -0.10},
-    "relief": {"tilt": 0.35, "smile": 0.55, "shut": 0.25, "jaw": 0.12, "brow": 0.10},
-    "joy": {"smile": 0.95, "squint": 0.45, "grin": 0.35, "brow": 0.25},
-    "doubt": {"skew": 0.95, "knit": 0.35, "sad": 0.25, "squint": 0.20},
-    "pain": {"knit": 1.0, "tilt": 0.55, "squint": 0.95, "grin": 0.85, "lift": 0.60, "sad": 0.25},
-    "focus": {"knit": 0.55, "squint": 0.35},
-    "tired": {"tilt": 0.55, "shut": 0.30, "jaw": 0.32, "sad": 0.20, "knit": 0.15},
-    "fear": {"tilt": 0.95, "brow": 0.75, "jaw": 0.40, "grin": 0.35, "sad": 0.35, "shut": -0.12},
+    "curious": {"brow": 0.45, "skew": 0.45, "wide": 0.25, "smirk": 0.15, "jaw": 0.05},
+    "strain": {"knit": 0.95, "squint": 0.75, "grin": 0.70, "lift": 0.45, "tilt": 0.15, "stretch": 0.25},
+    "surprise": {"brow": 0.95, "wide": 0.85, "jaw": 0.60, "funnel": 0.15},
+    "relief": {"tilt": 0.30, "smile": 0.55, "shut": 0.35, "jaw": 0.10, "brow": 0.10, "funnel": 0.12},
+    "joy": {"smile": 0.90, "squint": 0.40, "grin": 0.25, "brow": 0.15, "jaw": 0.12},
+    "doubt": {"skew": 0.95, "sad": 0.30, "squint": 0.20, "press": 0.35, "jawx": 0.15},
+    "pain": {"knit": 1.0, "tilt": 0.40, "squint": 0.90, "grin": 0.75, "lift": 0.75, "stretch": 0.40, "shut": 0.25},
+    "focus": {"knit": 0.50, "squint": 0.35, "press": 0.40},
+    "tired": {"tilt": 0.50, "shut": 0.40, "jaw": 0.18, "sad": 0.25},
+    "fear": {"tilt": 0.90, "brow": 0.60, "wide": 1.0, "stretch": 0.65, "jaw": 0.30, "grin": 0.20},
+    "sad": {"tilt": 0.95, "sad": 0.75, "chin": 0.45, "shut": 0.18},
+    "laugh": {"smile": 1.0, "squint": 0.80, "grin": 0.45, "jaw": 0.50, "shut": 0.30, "brow": 0.20},
+    "smirk": {"smirk": 0.90, "skew": 0.35, "squint": 0.15},
+    "disgust": {"lift": 1.0, "sneer": 0.55, "knit": 0.55, "squint": 0.40, "sad": 0.35},
+    "awe": {"brow": 0.70, "wide": 0.55, "jaw": 0.32, "smile": 0.15},
+    "panic": {"tilt": 0.70, "brow": 0.80, "wide": 1.1, "jaw": 0.75, "stretch": 0.80, "grin": 0.35},
+    "wince": {"knit": 0.75, "shut": 0.85, "squint": 0.70, "stretch": 0.60, "lift": 0.35, "grin": 0.30, "skew": 0.15},
+    "worry": {"tilt": 0.80, "press": 0.45, "sad": 0.25, "wide": 0.15},
+    "sleepy": {"shut": 0.62, "jaw": 0.10, "brow": 0.15},
+    "think": {"skew": 0.40, "knit": 0.25, "pucker": 0.30, "jawx": 0.30, "squint": 0.15},
+    "effort": {"knit": 0.70, "puff": 0.55, "press": 0.55, "squint": 0.55},
+    "blow": {"puff": 0.35, "pucker": 0.85, "funnel": 0.25, "brow": 0.20},
+    "proud": {"smile": 0.45, "press": 0.25, "chin": 0.20, "brow": 0.15, "shut": 0.10},
+    "angry": {"knit": 1.0, "squint": 0.45, "press": 0.60, "lift": 0.35, "chin": 0.25},
 }
 
 
@@ -645,7 +679,10 @@ def _touch(kind, q, c, d, u, t):
     if kind == "clap":
         return c @ Vector((x * (0.016 + 0.085 * abs(math.sin(t * 9.4))), -0.370, 1.240)), c3 @ Vector((-x * 0.10, -0.62, 0.78)), c3 @ Vector((-x * 0.98, 0.1, 0.1)), 0.12, 0.5
     if kind == "phone":                                                            # cầm điện thoại một tay, màn hình quay về mặt
-        return c @ Vector((x * 0.075, -0.350, 1.175)), c3 @ Vector((-x * 0.38, -0.42, 0.82)), c3 @ Vector((-x * 0.12, 0.86, 0.50)), 0.62, 0.35
+        return c @ Vector((x * 0.115, -0.365, 1.210)), c3 @ Vector((-x * 0.85, -0.25, 0.45)), c3 @ Vector((-x * 0.12, 0.86, 0.50)), 0.24, 0.35
+    if kind == "snap":                                                             # giơ điện thoại ngang mặt để chụp, máy đứng thẳng dù người đang cúi
+        w3 = rot(0, math.degrees(math.atan2(c3[1][0], c3[0][0])))
+        return c @ Vector((x * 0.105, -0.400, 1.400)), w3 @ Vector((-x * 0.88, -0.10, 0.42)), w3 @ Vector((-x * 0.06, 0.96, 0.26)), 0.08, 0.55
     if kind == "photo":                                                            # hai tay giơ máy chụp
         return c @ Vector((x * 0.066, -0.430, 1.445)), c3 @ Vector((-x * 0.42, -0.10, 0.90)), c3 @ Vector((-x * 0.55, 0.83, 0.0)), 0.60, 0.45
     if kind == "cup":
@@ -662,11 +699,12 @@ def _touch(kind, q, c, d, u, t):
 
 
 GESTURES = ("wipe", "scratch", "chin", "face", "head", "brow", "watch", "hip", "rub", "hug", "wave", "point", "shrug", "flex", "eat", "cheer", "clap")
-CARRY = ("phone", "photo", "cup", "umbrella", "cover", "box", "pocket")
+CARRY = ("phone", "snap", "photo", "cup", "umbrella", "cover", "box", "pocket")
+TIED = ("rub", "clap", "photo", "cover", "box")                                       # hai tay cùng chạm một vật: phải tới cùng lúc
 BOTH = ("rub", "hug", "shrug", "cheer", "clap", "photo", "cover", "box", "pocket")
 
 
-def gesture(m, kind, f0, dur=36, side="R", *, up=11, back=13):
+def gesture(m, kind, f0, dur=36, side="R", *, up=None, back=None):
     """Chèn một cử chỉ tay vào động tác m từ khung f0: `up` khung đưa lên, giữ `dur` khung, `back` khung hạ xuống. rub, hug, shrug, cheer, clap dùng cả hai tay. kind: xem GESTURES. Trả về Move mới."""
     out, sides = m, "RL" if kind in BOTH and side != "one" else "R" if side == "one" else side
     pose = lru_cache(None)(m.pose)
@@ -681,27 +719,42 @@ def gesture(m, kind, f0, dur=36, side="R", *, up=11, back=13):
         return c, D["head"]
     head = lru_cache(None)(head)
 
-    def goal(q):
+    def goal(q, lag):
+        x, own = (-1 if q == "R" else 1), m["drive"].get(f"pol{q}")
+        reach = {"wipe": (0.0, 0.028), "head": (0.105, 0.022), "scratch": (0.150, 0.012), "chin": (0.115, 0.020), "face": (0.110, 0.022), "brow": (0.090, 0.018), "watch": (0.0, 0.0), "flex": (0.0, 0.0),
+                 "eat": (0.120, 0.015), "pocket": (0.050, 0.010)}.get(kind, (0.088, 0.030))
+
+        @lru_cache(None)
+        def start(f):
+            s = pose(f)
+            e = math.radians(float(act.flat(s.get(f"elb{q}", 15.0))[0]))
+            p = Vector((x * math.sin(e), 0.55, -math.cos(e))).normalized()
+            if own:
+                w, v = own(f)
+                p = p.lerp(Vector(act.flat(v)), w)
+            return {**{k: act.flat(s[f"{k}{q}"]) for k in ("ha", "had", "hap", "curl")}, "pol": p}
+
+        @lru_cache(None)
+        def there(f):
+            c, d = head(f)
+            f1 = f0 + lag + (run[0].up if run else 14)
+            u = min(1.0, max(0.0, (f - f1) / max(1, dur)))
+            at, had, hap, curl, out_ = (kind if callable(kind) else lambda *a: _touch(kind, *a))(q, c, d, u, f / FPS)
+            had, hap = Vector(had).normalized(), Vector(hap).normalized()
+            return {"ha": grip(at, had, hap, q, *reach), "had": had, "hap": hap, "curl": curl, "pol": fold(c, q, None, (0, 0.9 if kind == "pocket" else 0.1, -1), out_)}
+        run = []
+        run.append(arms.swing(q, lambda f: head(f)[0], start, there, wrist_turn, f0, dur, up=up, back=back, lag=lag))
+
         @lru_cache(None)
         def fn(f):
-            s = pose(f)
-            u = st5((f - f0) / up) * (1 - st5((f - f0 - up - dur) / back))
-            rest = {k: act.flat(s[f"{k}{q}"]) for k in ("ha", "had", "hap", "curl")}
-            if u <= 0:
-                return {**rest, "pol": None, "w": 0.0}
-            c, d = head(f)
-            at, had, hap, curl, out_ = _touch(kind, q, c, d, min(1.0, max(0.0, (f - f0 - up * 0.8) / max(1, dur))), f / FPS)
-            reach = {"wipe": (0.0, 0.028), "head": (0.105, 0.022), "scratch": (0.150, 0.012), "chin": (0.115, 0.020), "face": (0.110, 0.022), "brow": (0.090, 0.018), "watch": (0.0, 0.0), "flex": (0.0, 0.0), "eat": (0.120, 0.015), "pocket": (0.03, 0.0)}.get(kind, (0.09, 0.02))
-            w = grip(at, had, hap, q, *reach)
-            a = Vector(rest["ha"])
-            arc = c.to_3x3() @ Vector(((-1 if q == "R" else 1) * 0.05, -0.13, 0.0)) * (4 * u * (1 - u))
-            late = st5((f - f0 - 3) / up) * (1 - st5((f - f0 - up - dur + 2) / back))              # bàn tay, ngón tay tới sau cánh tay
-            hd, hp = wrist_turn(rest["had"], rest["hap"], had.normalized(), hap.normalized(), late)
-            return {"ha": a.lerp(w, u) + arc, "had": hd, "hap": hp, "curl": lerp(rest["curl"][0], curl, late), "pol": fold(c, q, None, (0, 0.9 if kind == "pocket" else 0.1, -1), out_), "w": u}
+            r = run[0](f)
+            if r is None:
+                return {**start(f), "w": 0.0}
+            return {**r, "curl": lerp(start(f)["curl"][0], there(f)["curl"], r["u"]), "w": 1.0}
         return fn
     more = {}
-    for q in sides:
-        g, own = goal(q), m["drive"].get(f"pol{q}")
+    for i, q in enumerate(sides):
+        g, own = goal(q, 2 * i if kind in BOTH and kind not in TIED else 0), m["drive"].get(f"pol{q}")
         for k in ("ha", "had", "hap", "curl"):
             src = m["drive"].get(f"{k}{q}")
             more[f"{k}{q}"] = lambda f, g=g, k=k, src=src: (1.0, g(f)[k]) if g(f)["w"] > 0 else (src(f) if src else (0.0, g(f)[k]))
@@ -713,6 +766,8 @@ def gesture(m, kind, f0, dur=36, side="R", *, up=11, back=13):
             a = Vector(own(f)[1])
             return 1.0, a if w <= 0 else a.normalized().lerp(p.normalized(), w)
         more[f"pol{q}"] = pol
+        if kind == "shrug":                                                        # nhún vai: chính vai phải nhô lên, trước bàn tay một nhịp
+            more[f"clv{q}"] = lambda f, g=g: (1.0, (17.0 * g(f + 3).get("u", 0.0), 3.0 * g(f + 3).get("u", 0.0)))
     return out.but(**more)
 
 
@@ -731,18 +786,18 @@ def carry(m, kind, side="R", *, f0=None, f1=None, up=13, back=13, look=None, til
         for q in ("RL" if both else q0):
             mid.append(Vector(s[f"ha{q}"]) + Vector(s[f"had{q}"]).normalized() * 0.09 + Vector(s[f"hap{q}"]).normalized() * 0.02)
         p, c3, x = sum(mid, Vector()) / len(mid), trunk(s)[2].to_3x3(), (-1 if q0 == "R" else 1)
-        if kind in ("phone", "photo"):
-            n = Vector(s[f"hap{q0}"]).normalized() if kind == "phone" else (c3 @ Vector((0, 1, 0.05))).normalized()
-            z = c3 @ Vector((-x * 0.08, -0.45, 0.9)) if kind == "phone" else c3 @ Vector((1, 0, 0))
+        if kind in ("phone", "snap", "photo"):
+            n = Vector(s[f"hap{q0}"]).normalized() if kind != "photo" else (c3 @ Vector((0, 1, 0.05))).normalized()
+            z = Vector((0, 0, 1)) if kind == "snap" else c3 @ Vector((-x * 0.08, -0.45, 0.9)) if kind == "phone" else c3 @ Vector((1, 0, 0))
             y = -n
             z = (z - y * z.dot(y)).normalized()
             m3 = Matrix((y.cross(z), y, z)).transposed()
-            return Matrix.Translation(p + n * 0.006) @ m3.to_4x4()
+            return Matrix.Translation(p + n * (0.006 if kind == "photo" else 0.020)) @ m3.to_4x4()
         yaw = math.degrees(math.atan2(c3[1][0], c3[0][0]))
         lean = {"umbrella": tilt + 1.5 * wob(f / FPS, 3), "cup": 0.0}.get(kind, 0.0)
         return Matrix.Translation(p + Vector((0, 0, {"cup": -0.055, "cover": 0.0, "box": 0.012}.get(kind, 0.0)))) @ (rot(0, yaw) @ rot(lean)).to_4x4()
     out.held = lambda f: out["root"](f) @ held(f)
-    if look is not False and kind in ("phone", "photo"):
+    if look is not False and kind in ("phone", "snap", "photo"):
         old = m["drive"].get("look")
         w = lru_cache(None)(lambda f: st5((f - a) / up) * (1 - (st5((f - f1) / back) if f1 is not None else 0.0)))
 
@@ -773,8 +828,9 @@ def _flat1(d):
     return {k: float(v[0]) if len(v) == 1 else tuple(v) for k, v in d.items()}
 
 
-def stand(kind="relaxed", *, seed=1, at=(0, 0, 0), yaw=0.0, size=1.0, sole=SHOE, look=(0, -4, 1.5), face=None, arms=True, pose=None):
+def stand(kind="relaxed", *, seed=1, at=(0, 0, 0), yaw=0.0, size=1.0, sole=SHOE, look=None, face=None, arms=True, pose=None):
     """Đứng yên mà vẫn sống: thở, đổi chân trụ, nhìn quanh. kind như idle(). pose = tên hoặc dict tư thế gốc (mặc định STAND)."""
+    look = look or (pose.get("look") if isinstance(pose, dict) else None) or (0, -4, 1.5)      # tư thế ngồi đã ghi hướng nhìn thì giữ
     base = {**(bases(sole)[pose] if isinstance(pose, str) else pose or bases(sole)["STAND"]), "look": look, **(mood(face) if face else {})}
     put = place(at, yaw, size)
     return Move(base, {}, lambda _f: put).plus(idle(kind, seed, arms=arms))

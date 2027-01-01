@@ -441,7 +441,8 @@ def platform_seo(sb):
     yt_pinned = (yt_raw.get("pinned_comment") or "").strip()
     from .. import seo as seomod  # noqa: PLC0415 — vòng 26: 1–2 hashtag cuối tiêu đề, ghép MỘT lần ở đây cho mọi nơi dùng
     yt_base_titles = yt_titles
-    yt_titles = [seomod.title_hashtags(t, yt_hashtags, yt_raw.get("title_hashtags"))[0] for t in yt_base_titles]
+    tail = seomod.title_always(sb.get("slug"))
+    yt_titles = [seomod.title_hashtags(t, yt_hashtags, yt_raw.get("title_hashtags"), tail)[0] for t in yt_base_titles]
 
     tt_cap = (tt_raw.get("caption") or base_cap or (base_titles[0] if base_titles else "")).strip()
     tt_tags_src = tt_raw.get("hashtags") if tt_raw.get("hashtags") is not None else base_tags

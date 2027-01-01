@@ -12,7 +12,7 @@ import places
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
-from moves_core import arm_fk, ARMS, trunk
+from moves_core import ARMS, arm_fk, trunk
 from places_kit import fbm
 from props import Kit
 
@@ -95,7 +95,7 @@ class Flat(Slope):
         return self.slope * np.asarray(y, float) + np.asarray(x, float) * 0
 
 
-def runner(land, *, y0, f0, clock=None, speed=3.3, cadence=164, dx=0.0, back=9.0, sink=0.050, wide=46.0, elbow=52.0, effort=0.0, gait="run", y1=-14.0, seed=2, look=(0, -7, 0.4), arms="wings", strike=None):
+def runner(land, *, y0, f0, clock=None, speed=3.3, cadence=164, dx=0.0, back=9.0, sink=0.050, wide=26.0, elbow=68.0, effort=0.0, gait="run", y1=-14.0, seed=2, look=(0, -7, 0.4), arms="wings", strike=None):
     """Chạy xuống dốc theo −y: tới y0 đúng khung chuyển động f0. back = độ ngả lưng thêm; sink = gối gập thêm (m) sau mỗi lần chạm đất: đùi trước dài ra dưới tải. strike = (khung chuyển động, chân) phải chạm đất.
 
     clock(g) = khung phim → khung chuyển động (quay chậm, chạy ngược, đứng hình). m.hits(a, b) = [(khung chuyển động, chân, điểm chạm)]; m.load(q)(g) = 0..1 đùi q đang phanh; m.at(g) = điểm đất dưới người."""
@@ -149,7 +149,7 @@ def runner(land, *, y0, f0, clock=None, speed=3.3, cadence=164, dx=0.0, back=9.0
             c, ph, t, out = trunk(body.pose(f))[2], g_.turn(f / FPS), f / FPS, {}
             for q, s in (("R", -1), ("L", 1)):
                 w = s * math.cos(ph - 0.35)
-                out |= arm_fk(c, q, flex=2 + 24 * w, abd=wide + 9 * math.sin(ph + 1.2 * s) + 5 * math.sin(t * 2.3 + 2 * s), elbow=elbow + 13 * s * math.cos(ph - 0.9), inward=6 + 10 * w, pro=62, wrist=-4 + 12 * math.cos(ph - 1.6))
+                out |= arm_fk(c, q, flex=2 + 24 * w, abd=wide + 5 * math.sin(ph + 1.2 * s) + 5 * math.sin(t * 2.3 + 2 * s), elbow=elbow + 13 * s * math.cos(ph - 0.9), inward=2 + 8 * w, pro=62, wrist=-4 + 12 * math.cos(ph - 1.6))
                 out[f"curl{q}"] = 0.22 + 0.10 * math.sin(t * 3 + s)
             return out
         m = m.but(**{k: (lambda f, k=k: (1.0, wing(f)[k])) for k in ARMS if not k.startswith("on")})
@@ -425,7 +425,8 @@ def glow(S, who, q, level, power=1.3, idle=0.05):
     a.attribute_name, b.attribute_name, t.attribute_name = "quad", "fib", "ten"
     thread = n.op("ADD", 0.34, n.op("MULTIPLY", n.step(R._noise(nt, b.outputs["Vector"], 210, 3, 0.55), 0.36, 0.66), 1.25))
     belly = n.op("SUBTRACT", 1.0, n.op("MULTIPLY", t.outputs["Fac"], 0.92))
-    p.inputs["Emission Color"].default_value = (*HOT, 1)
+    p.inputs["Emission Color"].default_value = (1.0, 0.13, 0.025, 1)                # cơ ghì ửng đỏ ấm, vẫn thấy rõ thớ thật
+    power *= 0.42
     nt.links.new(n.op("MULTIPLY", n.op("MULTIPLY", n.op("MULTIPLY", a.outputs["Fac"], v.outputs[0]), n.op("MULTIPLY", thread, belly)), power), p.inputs["Emission Strength"])
     return ob
 

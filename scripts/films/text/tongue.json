@@ -1,0 +1,433 @@
+{
+  "key": "tongue",
+  "old_slug": "why-does-your-tongue-stick-to-a-frozen-pole",
+  "template": "why-your-veins-pop-out-when-you-work-out",
+  "batch": "2027-01-08",
+  "slot": "14/01 07:00",
+  "length": "short",
+  "long_reason": "Vừa giải thích vừa chỉ cách gỡ an toàn: thiếu phần gỡ thì phim chỉ là trò vui.",
+  "topic": "Why a tongue freezes to cold metal, and how to get it off",
+  "titles": [
+    "Why Does Your Tongue Stick to a Frozen Pole?",
+    "113 Real Cases, and Almost All Were Kids",
+    "Stuck to a Frozen Railing? Don't Pull"
+  ],
+  "tags": [
+    "why does your tongue stick to a frozen pole",
+    "tongue stuck to pole",
+    "tundra tongue",
+    "tongue frozen to metal",
+    "thermal conductivity",
+    "winter",
+    "physics",
+    "human body",
+    "3d animation",
+    "science"
+  ],
+  "description": "Metal steals heat from your tongue so fast that your spit turns to ice. In 2026, researchers counted 113 real cases in old newspapers. If it happens: don't pull. Use warm water, not hot, and get help. Educational content, not medical advice.\n\nSources: News-Medical (Jarmund et al., International Journal of Pediatric Otorhinolaryngology) (2026); HyperPhysics, Georgia State University; MyHealth Alberta; Cornell University, eCommons; Discover Magazine.",
+  "pinned_comment": "Honest answers only: did you ever try it?",
+  "silent": "Đầu lưỡi một đứa trẻ cách lan can phủ băng chỉ một phân, hơi thở mờ trắng.",
+  "second": {
+    "shot": "C02",
+    "why": "Đã dính rồi: đứa trẻ giật ra, môi bị kéo theo."
+  },
+  "publish": {
+    "primary_keyword": "why does your tongue stick to a frozen pole",
+    "hashtags": [
+      "Winter",
+      "HumanBody",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "Don't lick the railing.",
+      "hashtags": [
+        "winter",
+        "humanbody",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why does your tongue stick to a frozen pole",
+      "comment_hook": "Did you ever try it?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Winter",
+      "HumanBody",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why does your tongue stick, and how do you free it?",
+    "wrong_guess": "The metal is sticky, like glue.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "warm water"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "What happens if you do?"
+      },
+      {
+        "shot": "C03",
+        "question": "Does this really happen?"
+      },
+      {
+        "shot": "C04",
+        "question": "Who gets stuck?"
+      },
+      {
+        "shot": "C05",
+        "question": "Why metal, and not wood?"
+      },
+      {
+        "shot": "C06",
+        "question": "What does your tongue bring?"
+      },
+      {
+        "shot": "C07",
+        "question": "What does the steel do?"
+      },
+      {
+        "shot": "C08",
+        "question": "Can your blood keep up?"
+      },
+      {
+        "shot": "C09",
+        "question": "What happens to the spit?"
+      },
+      {
+        "shot": "C10",
+        "question": "What is holding you now?"
+      },
+      {
+        "shot": "C11",
+        "question": "Can you just pull?"
+      },
+      {
+        "shot": "C12",
+        "question": "How do you get free?"
+      },
+      {
+        "shot": "C13",
+        "question": "What if there is no water?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C12",
+    "text": "Don't pull: pour warm, not hot, water where the tongue meets the metal.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "DON'T LICK IT",
+      "shot": "C01",
+      "why": "Đầu lưỡi cách lan can phủ băng một phân."
+    },
+    {
+      "text": "113 CASES",
+      "shot": "C03",
+      "why": "Chồng báo cũ với hình lan can."
+    },
+    {
+      "text": "SPIT TO ICE",
+      "shot": "C09",
+      "why": "Gai lưỡi phủ băng, siêu cận."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "The winter dare that leaves kids' tongues stuck to metal",
+      "publisher": "News-Medical (Jarmund et al., International Journal of Pediatric Otorhinolaryngology)",
+      "year": 2026,
+      "url": "https://www.news-medical.net/news/20260310/The-winter-dare-that-leaves-kidse28099-tongues-stuck-to-metal.aspx",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "Thermal Conductivity",
+      "publisher": "HyperPhysics, Georgia State University",
+      "year": null,
+      "url": "https://hyperphysics.gsu.edu/hbase/tables/thrcn.html",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Frozen or Stuck Tongue or Other Body Part",
+      "publisher": "MyHealth Alberta",
+      "year": null,
+      "url": "https://myhealth.alberta.ca/Health/pages/conditions.aspx?Hwid=abs1697",
+      "kind": "gov"
+    },
+    {
+      "id": "S4",
+      "title": "Accidental Freezing of the Tongue to Metal Poles",
+      "publisher": "Cornell University, eCommons",
+      "year": null,
+      "url": "https://ecommons.cornell.edu/entities/publication/0cbc9f24-324e-4036-b595-487f7f306da3",
+      "kind": "org"
+    },
+    {
+      "id": "S5",
+      "title": "Experiments Reveal the Real Danger of Tundra Tongue",
+      "publisher": "Discover Magazine",
+      "year": null,
+      "url": "https://www.discovermagazine.com/experiments-reveal-the-real-danger-of-tundra-tongue-tongues-frozen-to-metal-48778",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "A review of old newspaper reports found 113 cases.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "96% were children, median age 5.25 years.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Railings were the most common object, 40%.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Steel conducts about 50 W/mK, wood about 0.1: hundreds of times more.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Metal draws heat from the tongue faster than the body can replace it, so moisture on the tongue freezes, also in its pores.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Pulling can tear the tongue (in tests on pig tongues, more than half tore); pour warm water instead.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Use warm water, not hot; without water, cup your hands around the spot and breathe through the mouth.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "Don't lick it, not even for a second.",
+      "claims": [],
+      "anchor_word": "lick",
+      "chip": null,
+      "place": "yard",
+      "picture": "Siêu cận nghiêng: đầu lưỡi hồng cách lan can thép phủ sương muối một phân, hơi thở trắng, tuyết rơi phía sau."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Too late: she's stuck to the railing.",
+      "claims": [],
+      "anchor_word": "stuck",
+      "chip": null,
+      "place": "face",
+      "picture": "Đổi sang chính diện cận mặt: lưỡi dính, mắt mở to, hai tay găng len chống vào lan can."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "evidence",
+      "vo": "Scientists dug up a hundred and thirteen real cases in old newspapers.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "hundred",
+      "chip": {
+        "text": "113 CASES",
+        "word": "hundred"
+      },
+      "place": "archive",
+      "picture": "Kho lưu trữ: tay lật từng tờ báo ngả vàng, ảnh đen trắng của lan can và lính cứu hoả, chồng báo cao dần."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Most were kids around five, and railings were the top trap.",
+      "claims": [
+        "CL2",
+        "CL3"
+      ],
+      "anchor_word": "railings",
+      "chip": null,
+      "place": "archive",
+      "picture": "Cận bảng ghim của nhà nghiên cứu: ảnh lan can chiếm gần nửa bảng, cạnh vài hàng rào và cột đèn."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So why doesn't a wooden fence grab you?",
+      "claims": [],
+      "anchor_word": "wooden",
+      "chip": null,
+      "place": "yard",
+      "picture": "Bàn tay găng lướt từ hàng rào gỗ phủ tuyết sang lan can thép, găng dính nhẹ ở thép."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Your tongue is warm and wet.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "tongue",
+      "chip": null,
+      "place": "tongue",
+      "picture": "Mặt lưỡi cỡ macro: gai lưỡi như rừng san hô, màng nước bọt sóng sánh, mao mạch đỏ bên dưới."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Steel pulls heat out hundreds of times faster than wood.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "steel",
+      "chip": {
+        "text": "HUNDREDS OF TIMES",
+        "word": "hundreds"
+      },
+      "place": "metal",
+      "picture": "Hai thanh thép và gỗ cạnh nhau dưới ống nhắm máy ảnh nhiệt: vệt ấm chạy sâu vào thép, đứng yên trên gỗ."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Your blood can't bring it back in time.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "blood",
+      "chip": null,
+      "place": "tongue",
+      "picture": "Trong mao mạch lưỡi: hồng cầu chen nhau chạy tới, mô phía trên vẫn nhạt màu vì lạnh."
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "So your spit freezes, right down between the bumps.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "freezes",
+      "chip": null,
+      "place": "tongue",
+      "picture": "Tinh thể băng mọc từ mặt thép lan xuống khe giữa các gai lưỡi, màng nước đục dần."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Now the ice is holding you and the metal together.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "ice",
+      "chip": null,
+      "place": "metal",
+      "picture": "Mặt cắt ngang: thép ở trên, lưỡi ở dưới, lớp băng cài răng lược vào cả hai."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But if you pull, you can tear the skin.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "tear",
+      "chip": null,
+      "place": "face",
+      "picture": "Đứa trẻ định giật đầu ra; bàn tay người lớn đặt lên vai giữ lại, mặt lo lắng."
+    },
+    {
+      "id": "C12",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "So stay still, and have someone pour warm water, not hot.",
+      "claims": [
+        "CL6",
+        "CL7"
+      ],
+      "anchor_word": "warm",
+      "chip": null,
+      "place": "face",
+      "picture": "Cốc nước ấm bốc hơi nhẹ, dòng nước mảnh chảy đúng chỗ lưỡi chạm thép."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "If there's no water, cup your hands around it and breathe.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "breathe",
+      "chip": null,
+      "place": "face",
+      "picture": "Hai bàn tay khum quanh miệng và lan can, hơi thở ấm mờ trắng đọng lại bên trong."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The ice melts, and it lets you go.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "melts",
+      "chip": null,
+      "place": "tongue",
+      "picture": "Siêu cận: băng trong lại thành nước, lưỡi rời khỏi thép, một giọt nước rơi."
+    },
+    {
+      "id": "C15",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "The railing has never lost a dare.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "dare",
+      "chip": null,
+      "place": "yard",
+      "picture": "Đúng góc khung đầu: lan can phủ băng trống không, một đứa trẻ khác đang tò mò bước tới, mẹ kéo mũ áo lại."
+    }
+  ]
+}

@@ -242,6 +242,7 @@ def c10_faces(S):
     ana_sit = {**moves.seat_pose(0.43, lean=5.0, look=(-0.25, 0.45, 0.80), hands="thighs"), "elbR": 12.0, "elbL": 12.0}
     m_leo = moves.stand("seated", seed=12, at=(1.55, 0.40, 0.0), yaw=-82, size=1.0, pose=leo_sit, face="curious", arms=False)
     m_ana = moves.stand("seated", seed=22, at=(1.55, -0.14, 0.0), yaw=-98, size=0.94, pose=ana_sit, face="joy", arms=False)
+    m_ana = m_ana.but(base={"look": m_ana.own((1.15, 0.48, 0.78))})                    # nhìn xuống cẳng tay Leo
     S.person(
         "leo",
         look=LEO,
@@ -331,6 +332,7 @@ def c16_normal(S):
     }
     m_leo = moves.stand("seated", seed=16, at=(1.55, 0.42, 0.0), yaw=-84, size=1.0, pose=leo_sit, face="relief", arms=False)
     m_ana = moves.stand("seated", seed=26, at=(1.55, -0.14, 0.0), yaw=-96, size=0.94, pose=ana_sit, face="joy", arms=False)
+    m_ana = m_ana.but(base={"look": m_ana.own((1.15, 0.36, 1.15))})
     S.person(
         "leo",
         look=LEO,

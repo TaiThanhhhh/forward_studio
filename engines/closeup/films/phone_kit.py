@@ -1,11 +1,15 @@
 """Đồ nghề dùng chung cho phim phone: nhân vật, điện thoại màn hình động, người tuyết, nhiệt kế, cáp sạc, hơi thở, tuyết phủ."""
 import math
+import os
 from types import SimpleNamespace as NS
 
+import body_kit as BK
+import bpy
 import moves
 import numpy as np
 import props as Q
 import rig as R
+from clips_things import _text
 from mathutils import Matrix, Vector
 
 MARCUS = {
@@ -128,6 +132,68 @@ def glass_shell_mat(name, tint=(0.68, 0.86, 0.98), alpha=0.35, rough=0.04):
     return Q.mat(name, make)
 
 
+IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "img")
+
+
+def picture_mat(name, file):
+    """Kính tối, bên dưới là ảnh phát sáng (màn hình đang bật); độ sáng ở Q.glow(m)."""
+    m = R.solid(Q.tagged(name), (0.004, 0.005, 0.007), rough=0.10, coat=0.6)
+    nt = m.node_tree
+    p, tx = nt.nodes["Principled BSDF"], nt.nodes.new("ShaderNodeTexImage")
+    path = os.path.join(IMG, file)
+    if os.path.exists(path):
+        tx.image = bpy.data.images.load(path, check_existing=True)
+        nt.links.new(tx.outputs[0], p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = 1.0
+    return m
+
+
+def picture(name, m, w, h, r, at=(0, 0, 0)):
+    """Tấm ảnh bo góc quay mặt về −y, đủ toạ độ ảnh."""
+    v = []
+    for cx, cz, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        v += [(cx + r * math.cos(math.radians(a0 + q)), 0.0, cz + r * math.sin(math.radians(a0 + q))) for q in range(0, 91, 10)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(v, [], [tuple(range(len(v)))[::-1]])
+    uv = me.uv_layers.new(name="UVMap")
+    for lp in me.loops:
+        x, _, z = v[lp.vertex_index]
+        uv.data[lp.index].uv = (x / w + 0.5, z / h + 0.5)
+    me.materials.append(m)
+    me.update()
+    return Q.put(name, me, None, at)
+
+
+def rime_mat(name, half, amount=0.5, size=None):
+    """Lớp sương giá mờ: dày ở mép, tan dần vào giữa, viền lởm chởm như hoa băng. half = nửa rộng, nửa cao của tấm (mét)."""
+    m = R.solid(Q.tagged(name), (0.80, 0.87, 0.94), rough=0.75)
+    nt = m.node_tree
+    p, tc, sp = nt.nodes["Principled BSDF"], nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Object"], sp.inputs[0])
+    ex = BK.math_(nt, "ABSOLUTE", BK.math_(nt, "DIVIDE", sp.outputs[0], half[0]))
+    ez = BK.math_(nt, "ABSOLUTE", BK.math_(nt, "DIVIDE", sp.outputs[2], half[1]))
+    no, fine = nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeTexNoise")
+    k = size or 0.9 / min(half)
+    no.inputs["Scale"].default_value, no.inputs["Detail"].default_value, no.inputs["Distortion"].default_value = k, 6.0, 1.6
+    fine.inputs["Scale"].default_value, fine.inputs["Detail"].default_value = k * 16, 5.0
+    for q in (no, fine):
+        nt.links.new(tc.outputs["Object"], q.inputs["Vector"])
+    e = BK.math_(nt, "MAXIMUM", ex, ez)
+    a = BK.math_(nt, "ADD", e, BK.math_(nt, "MULTIPLY", BK.math_(nt, "SUBTRACT", no.outputs[0], 0.5), 1.5))
+    a = BK.math_(nt, "DIVIDE", BK.math_(nt, "SUBTRACT", a, 1.02 - 0.55 * amount), 0.42, clamp=True)
+    a = BK.math_(nt, "MULTIPLY", a, BK.math_(nt, "MULTIPLY_ADD", fine.outputs[0], 1.3, 0.10), clamp=True)
+    nt.links.new(a, p.inputs["Alpha"])
+    return m
+
+
+def snow_cap(name, kit_fn, voxel=0.004):
+    """Tuyết đọng thật: nhiều khối tròn hoà liền thành một mảng mềm. kit_fn(k, m) thả các khối."""
+    m = Q.grain(f"{name}_m", (0.62, 0.68, 0.76), (0.90, 0.93, 0.97), scale=60, bump=0.35, dist=0.002, rough=0.82)
+    k = Q.Kit()
+    kit_fn(k, m)
+    return BK.blend(name, k, m, voxel, 5)
+
+
 def hand_matrix(S, who, side="R", g=0, offset=(0.0, 0.0, 0.0), rot_xyz=(0.0, 0.0, 0.0)):
     """Ma trận bám đúng xương cổ tay (handR/handL) theo quy tắc chống trôi."""
     j = moves.J[f"ha{side}"]
@@ -160,65 +226,15 @@ def camera_phone(name="hero_phone", frosty=0.0, mode="ivy", screen_fn=None, flas
         k.lathe([(0.0058, 0), (0.0058, 0.0022), (0.0046, 0.0022), (0, 0.0014)], ring, (cx, 0.0056, cz), "Y", 18)
         k.lathe([(0.0042, 0.0020), (0, 0.0020)], glass, (cx, 0.0058, cz), "Y", 14)
 
-    # Màn hình: cảnh công viên tuyết + Ivy áo đỏ + người tuyết + nút chụp tròn trắng
     em_list = []
-
-    def scr(n, c, g):
-        m = emit_mat(f"{name}_{n}", c, g, rough=0.06, base=(0.004, 0.005, 0.008))
-        em_list.append((m, g))
-        return m
-
-    if mode != "black":
-        sky_m = scr("sky", (0.72, 0.56, 0.42) if mode == "ivy" else (0.98, 0.68, 0.34), 2.1)
-        snow_m = scr("snow", (0.82, 0.87, 0.96), 1.9)
-        suit_m = scr("suit", (0.92, 0.16, 0.18), 2.4)
-        hat_m = scr("hat", (0.96, 0.72, 0.16), 2.5)
-        skin_m = scr("skin", (0.96, 0.72, 0.56), 2.0)
-        snowman_m = scr("man", (0.95, 0.97, 1.0), 2.2)
-        carrot_m = scr("carrot", (1.0, 0.42, 0.06), 2.8)
-        ui_m = scr("ui", (0.98, 0.99, 1.0), 3.6)
-        dark_m = scr("dark", (0.05, 0.06, 0.08), 0.7)
-        bat_m = scr("bat_red", (1.0, 0.16, 0.12) if mode == "ivy" else (0.20, 0.95, 0.42), 3.2)
-
-        y0 = -0.0049
-        k.box((0.0650, 0.0002, 0.1415), (0, y0, 0), dark_m)
-        k.box((0.0630, 0.0002, 0.072), (0, y0 - 0.0001, 0.022), sky_m)
-        k.box((0.0630, 0.0002, 0.044), (0, y0 - 0.00015, -0.026), snow_m)
-        # Thanh pin góc trên phải
-        k.box((0.011, 0.0002, 0.0052), (-0.021, y0 - 0.00025, 0.063), ui_m)
-        k.box((0.0055 if mode == "ivy" else 0.0095, 0.0002, 0.0038), (-0.023 if mode == "ivy" else -0.021, y0 - 0.0003, 0.063), bat_m)
-        # Đĩa người tuyết
-        for cz, r in ((-0.020, 0.0135), (0.001, 0.0102), (0.017, 0.0074)):
-            a = np.linspace(0, math.tau, 24)
-            k.add([(-0.014, y0 - 0.00025, cz), *[(-0.014 + r * math.cos(t), y0 - 0.00025, cz + r * math.sin(t)) for t in a]],
-                  [(0, i + 1, i + 2) for i in range(23)], snowman_m, False)
-        k.box((0.008, 0.0002, 0.0022), (-0.008, y0 - 0.00035, 0.017), carrot_m)
-        # Ivy áo đỏ đứng cạnh người tuyết
-        k.box((0.014, 0.0002, 0.026), (0.012, y0 - 0.0003, -0.012), suit_m, 0.002)
-        k.ball((0.012, y0 - 0.00035, 0.008), 0.0068, skin_m, 14, (1.0, 0.15, 1.0))
-        k.ball((0.012, y0 - 0.00040, 0.014), 0.0072, hat_m, 14, (1.0, 0.15, 0.72))
-        k.box((0.009, 0.0002, 0.004), (0.001, y0 - 0.00035, 0.000), suit_m)
-        # Nút chụp tròn trắng ở dưới màn hình
-        a = np.linspace(0, math.tau, 32)
-        k.add([(0, y0 - 0.0003, -0.052), *[(0.0102 * math.cos(t), y0 - 0.0003, -0.052 + 0.0102 * math.sin(t)) for t in a]],
-              [(0, i + 1, i + 2) for i in range(31)], ui_m, False)
-        k.add([(0, y0 - 0.00038, -0.052), *[(0.0084 * math.cos(t), y0 - 0.00038, -0.052 + 0.0084 * math.sin(t)) for t in a]],
-              [(0, i + 1, i + 2) for i in range(31)], dark_m, False)
-        k.add([(0, y0 - 0.00044, -0.052), *[(0.0072 * math.cos(t), y0 - 0.00044, -0.052 + 0.0072 * math.sin(t)) for t in a]],
-              [(0, i + 1, i + 2) for i in range(31)], ui_m, False)
-
-    # Sương giá phủ cạnh nếu cần
-    if frosty > 0.0:
-        fm = frost_mat(f"{name}_frost", (0.78, 0.90, 1.0), glow_s=0.05)
-        rnd = R.rng(47)
-        for _ in range(int(70 * frosty)):
-            side = rnd.choice((-1, 1))
-            fx = side * rnd.uniform(0.025, 0.036)
-            fz = rnd.uniform(-0.072, 0.072)
-            fy = rnd.uniform(-0.0046, 0.0048)
-            k.ball((fx, fy, fz), rnd.uniform(0.0022, 0.0055), fm, 7, (1.1, 0.35, 1.4))
-
     root = Q.empty(name)
+    if mode != "black":
+        sm = picture_mat(f"{name}_pic", {"ivy": "finder.png", "warm": "photo.png"}.get(mode, mode))
+        em_list.append((sm, 1.0))
+        picture(f"{name}_screen", sm, 0.0676, 0.1456, 0.0033, (0, -0.00475, 0)).parent = root
+    if frosty > 0.0:
+        rm = rime_mat(f"{name}_rime", (0.0360, 0.0750), frosty)
+        Q.Kit().box((0.0722, 0.0002, 0.1500), (0, -0.0050, 0), rm, 0.0001).box((0.0722, 0.0002, 0.1500), (0, 0.0049, 0), rm, 0.0001).ob(f"{name}_rime", root)
     body = k.ob(f"{name}_body", root)
 
     flash_ob = None
@@ -306,52 +322,49 @@ def carrot_prop(name="carrot"):
     return NS(root=root, body=k.ob(f"{name}_body", root))
 
 
-def thermometer(at=(0, 0, 0), yaw=0.0, frost=0.8, name="thermo"):
-    """Nhiệt kế ống thuỷ tinh gắn gỗ ngoài công viên, cột cồn đỏ nằm ngay dưới vạch 32°F (đóng băng)."""
+def thermometer(at=(0, 0, 0), yaw=0.0, frost=0.8, name="thermo", temp=28.0):
+    """Nhiệt kế vườn tráng men: thang °F có số, vạch 32 xanh, cột cồn đỏ dừng ở `temp`; tuyết đọng trên đỉnh, sương giá bám mép."""
     k = Q.Kit()
-    wood = Q.grain("th_wood", (0.20, 0.12, 0.07), (0.36, 0.23, 0.13), scale=5.0, bump=0.35, dist=0.003, rough=0.78)
-    brass = Q.col("th_brass", (0.68, 0.50, 0.22), rough=0.28, metal=0.95)
-    red = Q.col("th_red", (0.86, 0.06, 0.04), rough=0.14, coat=1.0, glow=0.28)
-    glass = Q.clear_glass("th_glass", (0.92, 0.96, 1.0))
-    tick = Q.col("th_tick", (0.08, 0.09, 0.11), rough=0.5)
-    blue_tick = Q.col("th_freeze", (0.14, 0.48, 0.92), rough=0.3, glow=0.65)
-    plate = Q.col("th_plate", (0.86, 0.85, 0.80), rough=0.45)
+    wood = Q.grain("th_wood", (0.16, 0.085, 0.045), (0.30, 0.18, 0.10), scale=18.0, axis=(3, 3, 0.4), bump=0.35, dist=0.002, rough=0.70)
+    red = Q.col("th_red", (0.72, 0.025, 0.015), rough=0.14, coat=1.0)
+    glass = Q.clear_glass("th_glass", (0.94, 0.97, 1.0))
+    ink, blue = Q.col("th_ink", (0.020, 0.022, 0.028), rough=0.5), Q.col("th_blue", (0.015, 0.16, 0.62), rough=0.4)
+    plate, steel = Q.col("th_plate", (0.80, 0.78, 0.71), rough=0.30, coat=0.5), Q.col("th_steel", (0.55, 0.55, 0.54), rough=0.3, metal=1.0)
 
-    # Bảng gỗ + mặt sáng có vạch chia (không chữ để tuân luật hình)
-    k.box((0.082, 0.018, 0.310), (0, 0.012, 0), wood, 0.006)
-    k.box((0.066, 0.003, 0.275), (0, 0.002, 0), plate, 0.002)
-    # Ống thuỷ tinh & bầu cồn đỏ dưới đáy
-    k.lathe([(0.009, 0), (0.009, 0.215), (0, 0.222)], glass, (0, -0.008, -0.100), "Z", 20)
-    k.ball((0, -0.008, -0.105), 0.018, red, 18)
-    # Cột cồn đỏ dừng ngay dưới vạch băng (z = 0.008)
-    k.lathe([(0.0046, 0), (0.0046, 0.112), (0, 0.112)], red, (0, -0.008, -0.105), "Z", 14)
-    # Vòng kẹp đồng
-    for cz in (-0.065, 0.078):
-        k.box((0.032, 0.016, 0.008), (0, -0.006, cz), brass, 0.002)
-    # Các vạch chia nhiệt độ; vạch xanh lam đậm = điểm đóng băng 32°F
-    for i in range(15):
-        z = -0.065 + i * 0.0125
-        is_freeze = i == 6  # z = 0.010, ngay trên đỉnh cột đỏ!
-        w = 0.022 if is_freeze else (0.016 if i % 2 == 0 else 0.010)
-        h = 0.0036 if is_freeze else 0.0018
-        m = blue_tick if is_freeze else tick
-        for sx in (-1, 1):
-            k.box((w, 0.0014, h), (sx * (0.014 + w / 2), -0.0005, z), m)
-    # Tinh thể băng bám quanh ống và mép gỗ
-    if frost > 0.0:
-        fm = frost_mat("th_frost", (0.76, 0.90, 1.0), glow_s=0.14)
-        rnd = R.rng(19)
-        for _ in range(int(55 * frost)):
-            fx = rnd.uniform(-0.044, 0.044)
-            fz = rnd.uniform(-0.12, 0.145)
-            fy = rnd.uniform(-0.012, 0.004)
-            if abs(fx) > 0.011 or fz > 0.02:
-                k.ball((fx, fy, fz), rnd.uniform(0.0035, 0.009), fm, 7, (1.2, 0.45, 0.9))
-
+    def z_of(t):
+        return -0.082 + (t + 20) * 0.00155                                         # −20 → 120 °F
+    k.box((0.086, 0.016, 0.330), (0, 0.012, 0), wood, 0.005).box((0.070, 0.004, 0.300), (0, 0.003, 0), plate, 0.0018)
+    k.lathe([(0.0050, 0), (0.0050, z_of(120) + 0.112), (0.0035, z_of(120) + 0.117), (0, z_of(120) + 0.118)], glass, (0, -0.006, -0.106), "Z", 20)
+    k.ball((0, -0.006, -0.112), 0.0105, red, 24)
+    k.lathe([(0.0030, 0), (0.0030, z_of(temp) + 0.112), (0, z_of(temp) + 0.113)], red, (0, -0.006, -0.112), "Z", 14)
+    for cz in (-0.092, z_of(116)):
+        k.tube([(-0.011, 0.001, cz), (-0.007, -0.010, cz), (0.007, -0.010, cz), (0.011, 0.001, cz)], 0.0012, steel, n=6, res=4)
+    for cz in (-0.140, 0.140):
+        k.lathe([(0.0045, 0), (0.0040, 0.0015), (0, 0.0020)], steel, (0, 0.0005, cz), "Y", 16)
+    for t in range(-20, 121, 2):
+        w = 0.0095 if t % 20 == 0 else 0.0068 if t % 10 == 0 else 0.0042
+        k.box((w, 0.0006, 0.0008 if t % 10 else 0.0012), (0.0085 + w / 2, 0.0008, z_of(t)), ink)
+    k.box((0.030, 0.0007, 0.0018), (-0.0225, 0.0006, z_of(32)), blue).box((0.0135, 0.0008, 0.0018), (0.0152, 0.0006, z_of(32)), blue)
     root = Q.empty(name, at)
+    body = k.ob(f"{name}_body", root)
+    for t in range(-20, 121, 20):
+        _text(str(t).replace("-", "\u2212"), 0.0110, ink, (0.0258, 0.0005, z_of(t))).parent = root
+    _text("32", 0.0150, blue, (-0.0250, 0.0004, z_of(32) + 0.0092)).parent = root
+    _text("\u00b0F", 0.0150, ink, (-0.0225, 0.0004, z_of(108))).parent = root
+    if frost > 0.0:
+        Q.Kit().box((0.0705, 0.0002, 0.3005), (0, -0.00125, 0), rime_mat("th_rime", (0.0352, 0.150), 0.24 * frost)).ob(f"{name}_rime", root)
+
+        def lumps(q, m):
+            rnd = R.rng(19)
+            for i in range(26):
+                x = -0.044 + 0.088 * i / 25
+                q.ball((x, 0.010 + rnd.uniform(-0.004, 0.004), 0.166 + 0.006 * math.cos(x * 34)), rnd.uniform(0.010, 0.0145), m, 10, (1.2, 1.1, 0.72))
+            for i in range(9):
+                q.ball((-0.026 + i * 0.0065, 0.001, 0.151), rnd.uniform(0.004, 0.0065), m, 8, (1.3, 0.8, 0.6))
+        snow_cap("th_snow", lumps, 0.0018).parent = root
     root.rotation_mode = "XYZ"
     root.rotation_euler = (0, 0, math.radians(yaw))
-    return NS(root=root, body=k.ob(f"{name}_body", root))
+    return NS(root=root, body=body)
 
 
 def park_tree_trunk(at=(-0.56, -0.22, 0.0), r=0.22, h=3.2, name="thermo_tree"):
@@ -366,42 +379,55 @@ def park_tree_trunk(at=(-0.56, -0.22, 0.0), r=0.22, h=3.2, name="thermo_tree"):
     return k.ob(name)
 
 
-def pouch_cell(name="pouch_cell", frosty=0.0, size=(0.064, 0.0055, 0.095), glow_amber=0.0):
-    """Viên pin Li-ion túi bạc hiện đại có tai cực đồng/nhôm và lớp sương giá nếu lạnh."""
+def pouch_cell(name="pouch_cell", frosty=0.0, size=(0.064, 0.0055, 0.095)):
+    """Viên pin điện thoại thật: túi nhôm đen mờ, mép hàn gập hai bên, nhãn trắng, bản mạch bảo vệ nhỏ và tai cực trên đầu."""
     k = Q.Kit()
-    foil = Q.col(f"{name}_foil", (0.64, 0.67, 0.72), rough=0.26, metal=0.92)
-    tape = Q.col(f"{name}_tape", (0.88, 0.68, 0.16), rough=0.35)
-    tab_c = Q.col(f"{name}_tabc", (0.84, 0.48, 0.24), rough=0.22, metal=0.96)
-    tab_a = Q.col(f"{name}_taba", (0.76, 0.79, 0.83), rough=0.24, metal=0.96)
+    foil = Q.grain(f"{name}_foil", (0.022, 0.023, 0.026), (0.050, 0.052, 0.058), scale=90, bump=0.18, dist=0.0003, rough=0.36, metal=0.55)
+    seal = Q.grain(f"{name}_seal", (0.30, 0.31, 0.32), (0.58, 0.59, 0.60), scale=220, bump=0.5, dist=0.0002, rough=0.34, metal=1.0)
+    label, ink = Q.col(f"{name}_label", (0.72, 0.72, 0.70), rough=0.55), Q.col(f"{name}_ink", (0.03, 0.03, 0.035), rough=0.6)
+    pcb, chip = Q.col(f"{name}_pcb", (0.010, 0.075, 0.040), rough=0.35, coat=0.4), Q.col(f"{name}_chip", (0.018, 0.019, 0.021), rough=0.4)
+    nickel, gold = Q.col(f"{name}_ni", (0.62, 0.61, 0.58), rough=0.28, metal=1.0), Q.col(f"{name}_gold", (0.82, 0.56, 0.20), rough=0.25, metal=1.0)
     sx, sy, sz = size
-    k.box((sx, sy, sz), (0, 0, 0), foil, min(sx, sy) * 0.38)
-    k.box((sx * 0.82, sy + 0.0008, sz * 0.12), (0, 0, sz * 0.40), tape, 0.0006)
-    k.box((sx * 0.16, 0.0012, sz * 0.16), (-sx * 0.22, 0, sz * 0.56), tab_c, 0.0004)
-    k.box((sx * 0.16, 0.0012, sz * 0.16), (sx * 0.22, 0, sz * 0.56), tab_a, 0.0004)
-    if glow_amber > 0.0:
-        gm = emit_mat(f"{name}_warm", (1.0, 0.62, 0.18), glow_amber)
-        k.box((sx * 0.72, sy + 0.0010, sz * 0.66), (0, 0, -sz * 0.04), gm, 0.001)
-    if frosty > 0.0:
-        fm = frost_mat(f"{name}_fr", (0.76, 0.90, 1.0), glow_s=0.10)
-        rnd = R.rng(31)
-        for _ in range(int(85 * frosty)):
-            fx = rnd.uniform(-sx * 0.52, sx * 0.52)
-            fz = rnd.uniform(-sz * 0.52, sz * 0.52)
-            fy = rnd.choice((-1, 1)) * sy * 0.52
-            k.ball((fx, fy, fz), rnd.uniform(0.0025, 0.0068), fm, 7, (1.2, 0.5, 1.0))
+    k.box((sx, sy, sz), (0, 0, 0), foil, sy * 0.36)
+    for s in (-1, 1):
+        k.box((sy * 0.16, sy * 0.86, sz * 0.985), (s * (sx / 2 + sy * 0.07), 0, 0), seal, sy * 0.05)
+    k.box((sx * 0.74, sy * 0.012, sz * 0.40), (0, -sy * 0.503, -sz * 0.10), label, sy * 0.004)
+    rnd = R.rng(5)
+    for r in range(9):
+        z = -sz * 0.10 + sz * 0.105 - r * sz * 0.030
+        x = -sx * 0.33
+        while x < sx * (0.10 if r > 3 else 0.30):
+            w = rnd.uniform(0.02, 0.07) * sx
+            k.box((w, sy * 0.010, sz * 0.011), (x + w / 2, -sy * 0.512, z), ink)
+            x += w + sx * 0.014
+    for a in range(11):                                                            # mã vạch
+        k.box((sx * (0.006 + 0.007 * (a % 3)), sy * 0.010, sz * 0.090), (sx * (0.16 + a * 0.017), -sy * 0.512, -sz * 0.235), ink)
+    top = sz / 2
+    k.box((sx * 0.86, sy * 0.30, sz * 0.055), (0, 0, top + sz * 0.036), pcb, sy * 0.03)
+    for x in (-0.33, 0.33):
+        k.box((sx * 0.13, sy * 0.10, sz * 0.065), (sx * x, -sy * 0.20, top + sz * 0.016), nickel, sy * 0.02)
+    for x, w in ((-0.14, 0.11), (0.02, 0.11), (0.16, 0.06)):
+        k.box((sx * w, sy * 0.26, sz * 0.034), (sx * x, -sy * 0.27, top + sz * 0.038), chip, sy * 0.03)
+    for i in range(5):
+        k.box((sx * 0.016, sy * 0.12, sz * 0.012), (sx * (-0.05 + i * 0.030), -sy * 0.18, top + sz * 0.056), gold)
+    k.tube([(sx * 0.24, 0, top + sz * 0.05), (sx * 0.24, -sy * 0.2, top + sz * 0.11), (sx * 0.16, -sy * 0.5, top + sz * 0.15)], sy * 0.14, gold, n=8, res=5)
     root = Q.empty(name)
-    return NS(root=root, body=k.ob(f"{name}_body", root))
+    body = k.ob(f"{name}_body", root)
+    if frosty > 0.0:
+        Q.Kit().box((sx * 1.01, sy * 0.02, sz * 1.0), (0, -sy * 0.56, 0), rime_mat(f"{name}_rime", (sx / 2, sz / 2), frosty)).ob(f"{name}_rime", root)
+    return NS(root=root, body=body)
 
 
 def usb_cable_plug(name="usb_cable"):
-    """Đầu cáp sạc USB-C trắng hiện đại kèm dây cong mềm."""
+    """Đầu cáp sạc USB-C trắng, dây thõng xuống mặt quầy rồi chạy tới cục sạc (gốc = đầu cắm, mặt quầy thấp hơn 13 cm)."""
     k = Q.Kit()
     white = Q.col("usb_white", (0.86, 0.86, 0.84), rough=0.35, coat=0.4)
     tip = Q.col("usb_metal", (0.68, 0.70, 0.73), rough=0.22, metal=0.98)
     k.box((0.012, 0.032, 0.007), (0, 0, 0), white, 0.0025)
     k.box((0.0085, 0.0085, 0.0032), (0, -0.020, 0), tip, 0.001)
-    pts = [(0, 0.016, 0), (0, 0.055, -0.018), (0.015, 0.12, -0.055), (0.05, 0.22, -0.095), (0.09, 0.34, -0.10)]
-    k.tube(pts, 0.0030, white, n=8, res=5)
+    pts = [(0, 0.016, 0), (-0.004, 0.050, -0.004), (-0.030, 0.082, -0.050), (-0.055, 0.075, -0.112), (-0.085, 0.030, -0.128), (-0.135, 0.030, -0.128), (-0.165, 0.075, -0.125)]
+    k.tube(pts, 0.0026, white, n=10, res=8)
+    k.box((0.046, 0.046, 0.030), (-0.172, 0.098, -0.117), white, 0.006)
     root = Q.empty(name)
     return NS(root=root, body=k.ob(f"{name}_body", root))
 

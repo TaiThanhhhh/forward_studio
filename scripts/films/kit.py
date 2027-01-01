@@ -10,9 +10,10 @@ def at(shot, when, nth=1):
 
 
 def cam(stage, *keys, **kw):
-    """Một góc máy: cam("moon", (câu, từ|u, chỗ đặt máy, chỗ nhìn, ống kính mm[, {fstop, roll, focus, nth}]), …, chip=[x, y], hand=1.0).
+    """Một góc máy: cam("moon", (câu, từ|u, chỗ đặt máy, chỗ nhìn, ống kính mm[, {fstop, roll, focus, nth}]), …, chip=[x, y], hand=1.0, soft=0).
 
     Chỗ = (x, y, z) mét, hoặc ("hero.eyes", dx, dy, dz) = khớp của người, hoặc ("@ten", dx, dy, dz) = S.track.
+    soft=20: mốc theo người đang bước/chạy được lấy trung bình ±20 khung cho máy khỏi nhún; stick=0..1: phần nhún máy giữ lại (cao thì hậu cảnh rung, QA đỏ; cận mặt người chạy nên quay chậm m.slow(0.4, f0)).
     Máy lướt êm qua các mốc rồi cắt sang góc sau; góc sau bắt đầu ở mốc đầu tiên của nó, nên mốc cuối của góc trước chỉ để tính đường lướt."""
     rows = []
     for shot, when, pos, look, lens, *more in keys:

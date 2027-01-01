@@ -5,6 +5,7 @@ import moves
 import numpy as np
 import places
 import props as Q
+from arms_kit import calm
 from cramp_kit import (
     IRON_A,
     IRON_B,
@@ -73,6 +74,29 @@ def _build_coal_mine(S):
     places.dust(S, (3.2, 5.2, 2.0), 210, (0.015, 0.01, 0.02), (0.0, 0.2, 1.0), 0.0030, (1.0, 0.80, 0.50), 1.6)
 
 
+def _crates(at, w=0.46, d=0.42):
+    """Hai thùng gỗ đóng nan chồng lên nhau; mặt thùng trên cao đúng at.z, ly thiếc đặt trên đó."""
+    wood = [Q.grain(f"crate_{i}", (0.085 + 0.02 * i, 0.055 + 0.013 * i, 0.032 + 0.007 * i), (0.17 + 0.03 * i, 0.115 + 0.02 * i, 0.068 + 0.012 * i), scale=9, axis=(0.3, 0.3, 3) if i == 3 else (0.4, 3, 3), bump=0.5, dist=0.004, rough=0.86) for i in range(4)]
+    nail, k, h = Q.col("crate_nail", (0.10, 0.09, 0.08), rough=0.5, metal=0.8), Q.Kit(), at.z / 2
+    for lv in range(2):
+        z0, dx = lv * h, 0.018 * (1 - lv)
+        x, y = at.x + dx, at.y - dx
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                k.box((0.045, 0.045, h - 0.02), (x + sx * (w / 2 - 0.035), y + sy * (d / 2 - 0.035), z0 + h / 2), wood[3], 0.004)
+        for j in range(4):
+            z = z0 + 0.058 + j * (h - 0.02) / 4
+            for sy in (-1, 1):
+                k.box((w, 0.016, (h - 0.02) / 4 - 0.010), (x, y + sy * (d / 2 - 0.006), z), wood[(j + lv) % 3], 0.003)
+                for sx in (-1, 1):
+                    k.ball((x + sx * (w / 2 - 0.035), y + sy * (d / 2 + 0.003), z), 0.0045, nail, 8, (1, 0.5, 1))
+            for sx in (-1, 1):
+                k.box((0.016, d - 0.03, (h - 0.02) / 4 - 0.010), (x + sx * (w / 2 - 0.006), y, z), wood[(j + lv + 1) % 3], 0.003)
+        for j in range(4):
+            k.box((w + 0.012, d / 4 - 0.005, 0.018), (x, y - d / 2 + d / 8 + j * d / 4, z0 + h - 0.009), wood[j % 3], 0.003)
+    return k.ob("mine_crate")
+
+
 def c03(S):
     """1920s coal mine: miners seen from behind/silhouette ONLY; salt grains into tin cup; miner straightens & grabs shovel."""
     f0, salty_f, cut_f = S.f("C03", 0), S.f("C03", "salty"), S.f("C03", "cut")
@@ -114,21 +138,24 @@ def c03(S):
     # Track tin cup resting solidly on weathered mine crate in front of miner
     cup_world = Vector((-0.34, 0.56, 0.96))
     S.track("tincup", lambda _g: cup_world)
+    S.track("miner_chest", calm(lambda g: S.joint("miner", "chest", g), 22))
     if S.ghost:
         return
     _build_coal_mine(S)
-    Q.Kit().box((0.46, 0.42, 0.96), (cup_world.x, cup_world.y, 0.48), Q.grain("mine_crate", (0.14, 0.09, 0.05), (0.24, 0.16, 0.09), scale=9, bump=0.45, rough=0.84), 0.015).ob("mine_crate")
+    _crates(cup_world)
     cup = tin_cup("miner_tincup", fill=0.72)
     S.move(cup, lambda g: Matrix.Translation(cup_world) @ Matrix.Rotation(0.05 * math.sin((g - f0) * 0.10), 4, "Z"))
     # Fine sparkling salt grains dropping into tin cup during "salty drinks"
-    sg_mat = Q.col("mine_salt_grain", (0.96, 0.95, 0.90), rough=0.18, glow=0.85)
-    for i in range(14):
-        gr = Q.Kit().box((0.0022, 0.0022, 0.0022), (0, 0, 0), sg_mat, 0.0003).ob(f"salt_grain_{i}")
-        def gp(g, i=i):
-            t = ((g - salty_f + i * 3.1) % 20) / 20.0
-            rx = 0.016 * math.sin(i * 4.7)
-            ry = 0.016 * math.cos(i * 3.3)
-            return Matrix.Translation(cup_world + Vector((rx, ry, 0.22 - 0.19 * t * t)))
+    sg_mat = Q.col("mine_salt_grain", (0.96, 0.95, 0.90), rough=0.18)
+    rnd = np.random.RandomState(3)
+    for i in range(110):                                                           # muối hạt mịn rắc thành dòng, tan dần khi chạm nước
+        w = rnd.uniform(0.0006, 0.0012)
+        gr = Q.Kit().box((w, w, w), (0, 0, 0), sg_mat, 0).ob(f"salt_grain_{i}")
+        ph, rx, ry = rnd.uniform(0, 1), rnd.normal(0, 0.006), rnd.normal(0, 0.006)
+
+        def gp(g, ph=ph, rx=rx, ry=ry):
+            t = ((g - salty_f) / 13.0 + ph) % 1.0
+            return Matrix.Translation(cup_world + Vector((rx * (0.4 + t), ry * (0.4 + t), 0.26 - 0.185 * t * t))) @ Matrix.Rotation(9 * t + ph * 6, 4, "X")
         S.move(gr, gp)
 
     # Shovel blade resting solidly on tunnel floor z=0 beside miner until lifted
@@ -172,7 +199,7 @@ def c04(S):
         xx = -4.2 + (i % 6) * 1.65 + 0.35 * math.sin(i * 1.9)
         yy = 3.2 + (i // 6) * 1.85
         cap_c = ("#e04a26", "#f0c418", "#1ca6a0", "#e6e8ec")[i % 4]
-        mv = moves.run(2.4 + 0.1 * (i % 3), frm=(xx, yy), to=(xx, yy + 9.0), start=f0 - 40, seed=40 + i)
+        mv = moves.run(2.4 + 0.1 * (i % 3), frm=(xx, yy - 4.5), to=(xx, yy + 13.0), start=f0 - 10, seed=40 + i)
         S.person(f"swimmer{i}", extra=True, look={"build": "man" if i % 2 == 0 else "woman", "skin": "#9c6b4a", "top": "longsleeve:#14181e", "bottom": "leggings:#14181e", "shoes": "bare", "hat": f"beanie:{cap_c}"}, seed=40 + i, **mv)
     if S.ghost:
         return
@@ -254,7 +281,7 @@ def c05(S):
     tb = blood_tube("cmp_tube_b", (0.14, 0.48, 0.78), crystals=True)
     S.move(ta, lambda g: Matrix.Translation((S.bone("tech", "handR", g) @ moves.J["haR"]) + Vector((0.0, -0.025, 0.015))))
     S.move(tb, lambda g: Matrix.Translation((S.bone("tech", "handL", g) @ moves.J["haL"]) + Vector((0.0, -0.025, 0.015))))
-    places.soft((0.0, -0.15, 1.30), (0.0, -0.42, 1.24), 38, (1.0, 0.72, 0.42), 0.9)
+    places.soft((0.35, -1.75, 1.75), (0.0, -0.1, 1.35), 26, (1.0, 0.84, 0.66), 1.1)   # đèn trước mặt: đặt sau tay thì ống tay áo cháy thành vòng sáng
     places.haze(S)
 
 
@@ -263,7 +290,8 @@ def c06(S):
     f0 = S.f("C06", 0)
     fast_mv = moves.run(4.15, frm=(-5.0, -0.35), to=(14.0, -0.35), start=f0 - 40, seed=32, face="strain", effort=0.95)
     S.person("fast", look=IRON_A, seed=32, **fast_mv)
-    S.track("fast6", lambda g: fast_mv["root"](g).translation)
+    S.track("fast6", calm(lambda g: fast_mv["root"](g).translation, 22))
+    S.track("fast_eyes", calm(lambda g: S.joint("fast", "eyes", g), 22))
 
     # Relaxed athlete and three other runners being left behind
     slow_list = [
@@ -275,6 +303,7 @@ def c06(S):
     for nm, lk, x0, y0, spd, sd in slow_list:
         mv = moves.run(spd, frm=(x0, y0), to=(x0 + spd * 2.5, y0), start=f0 - 40, seed=sd)
         S.person(nm, extra=True, look=lk, seed=sd, **mv)
+    S.shutter = 0.18
     if S.ghost:
         return
     places.beach(S, time="day", weather="calm", promenade=True, crowd=False)

@@ -1,8 +1,9 @@
 """Phim kẹt xe ma: trong dây thần kinh, ba xa lộ, cầu kiến, về nhà (C06 giữa, C12, C14, C17)."""
 import math
 
+import body_kit as BK
 import bpy
-import inside
+import cramp_inside as CI
 import moves
 import numpy as np
 import places
@@ -10,59 +11,43 @@ import places_city
 import props as Q
 import rig as R
 from mathutils import Matrix, Vector
-from traffic_kit import Cars, DAN, DANIEL, FAMILY, FPS, Road, TAU, Y0, beams, cockpit, crew, ease, fill, fleet, flow, gut, highway, real_car, shoe_light, st, thin
+from traffic_kit import (
+    DAN,
+    DANIEL,
+    FAMILY,
+    FPS,
+    TAU,
+    Y0,
+    Cars,
+    Road,
+    beams,
+    cockpit,
+    crew,
+    ease,
+    fill,
+    fleet,
+    flow,
+    gut,
+    highway,
+    real_car,
+    shoe_light,
+    st,
+    thin,
+)
 
 
-# ================================================================ C06 giữa: xung sáng nhảy dọc bó sợi thần kinh
+# ================================================================ C06 giữa: một neuron thật trong não nhận tín hiệu từ mắt, gom đủ rồi mới bắn lệnh xuống chân
 def c06nerve(S):
-    """Bên trong dây thần kinh: xung nhảy từ eo này sang eo kia của bao myelin, máy bay theo giữa bó sợi."""
-    S.inside, S.near, S.far = True, 0.02, 60.0
-    f0 = S.f("C06", "about")
-    head = lambda g: 2.7 + (g - f0) / FPS * 8.0
-    S.track("spark", lambda g: Vector((0, head(g), 0)))
+    """Tín hiệu tới dồn dập ở các cúc synap, thân neuron sáng dần rồi bắn một xung xuống sợi trục: đó là chỗ mất thời gian."""
+    f0, f1 = S.f("C06", "about"), S.f("C06", "to")
+    fire = f0 + 0.62 * (f1 - f0)
+    S.track("cell", lambda _g: Vector((0, 0, 0)))
     if S.ghost:
         return
-    S.sky((0.050, 0.014, 0.010), 0.5)
-
-    def glow(n, base, hot, wide, peak, late):
-        m = R.flesh(n, tuple(c * 0.55 for c in base), base, scale=9, bump=0.35, dist=0.012, sss_scale=0.05, wet=0.8, glow=hot)
-        nt = m.node_tree
-        q = inside.Nodes(nt)
-        pos, sep, at = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeSeparateXYZ"), nt.nodes.new("ShaderNodeValue")
-        nt.links.new(pos.outputs["Position"], sep.inputs[0])
-        S.value(at.outputs[0], "default_value", lambda g: head(g) - late)
-        gap = q.op("SUBTRACT", sep.outputs["Y"], at.outputs[0])
-        wrap = q.op("ABSOLUTE", q.op("SUBTRACT", q.op("FRACT", q.op("ADD", q.op("DIVIDE", gap, 9.0), 100.5)), 0.5))
-        nt.links.new(q.op("MULTIPLY", q.op("SUBTRACT", 1.0, q.step(wrap, 0.0, wide), clamp=True), peak), nt.nodes["Principled BSDF"].inputs["Emission Strength"])
-        return m
-    rnd, tone = R.rng(8), [(0.42, 0.27, 0.23), (0.34, 0.19, 0.18), (0.46, 0.33, 0.27)]
-    mats = [(glow(f"sheath{v}", tone[v], (1.0, 0.22, 0.05), 0.055, 4.5, late), glow(f"node{v}", (0.90, 0.60, 0.40), (1.0, 0.50, 0.14), 0.075, 34.0, late)) for v, late in enumerate((0.0, 2.6, 5.4))]
-    spots = [(0.34 * math.cos(a), 0.34 * math.sin(a) - 0.05, 0.10) for a in (3.9, 5.5)]
-    for ring, n in ((0.72, 8), (1.10, 13), (1.52, 18)):
-        spots += [(ring * math.cos(q) * rnd.uniform(0.92, 1.08), ring * math.sin(q) * rnd.uniform(0.92, 1.08), rnd.uniform(0.11, 0.165)) for q in (math.tau * (j + rnd.uniform(-0.2, 0.2)) / n for j in range(n))]
-    kits = [Q.Kit() for _ in range(3)]
-    for j, (x, z, r) in enumerate(spots):
-        v, ph = (0 if j < 2 else j % 3), rnd.uniform(0, 6)
-        way = lambda y, x=x, z=z, ph=ph: Vector((x + 0.07 * math.sin(y * 0.8 + ph), y, z + 0.06 * math.cos(y * 0.65 + ph * 2)))
-        y, sheath, node = -3.0 + rnd.uniform(0, 2.0), mats[v][0], mats[v][1]
-        while y < 24:
-            ln = rnd.uniform(1.7, 2.2)
-            us = (0.0, 0.03, 0.08, 0.2, 0.4, 0.6, 0.8, 0.92, 0.97, 1.0)
-            kits[v].tube([way(y + ln * u) for u in us], 1.0, sheath, n=18, radii=[r * w for w in (0.42, 0.82, 0.97, 1.0, 1.0, 1.0, 1.0, 0.97, 0.82, 0.42)])
-            kits[v].tube([way(y + ln + e) for e in (-0.05, 0.05, 0.14, 0.22)], 1.0, node, n=12, radii=[r * 0.40] * 4)
-            y += ln + 0.17
-    for v, k in enumerate(kits):
-        k.ob(f"bundle{v}")
-    web = R.flesh("glia", (0.24, 0.07, 0.06), (0.52, 0.22, 0.17), scale=5, bump=0.4, dist=0.02, sss_scale=0.06, wet=0.7)
-    k = Q.Kit().grid([[((2.0 + 0.12 * math.sin(a * 5 + y)) * math.cos(a), y, (2.0 + 0.12 * math.sin(a * 5 + y)) * math.sin(a)) for a in np.linspace(0, math.tau, 48)] for y in np.arange(-3, 26, 0.5)], web)
-    for _ in range(70):
-        a, y, q = rnd.uniform(0, 6.28), rnd.uniform(0, 20), rnd.uniform(0.8, 1.6)
-        p = Vector((q * math.cos(a), y, q * math.sin(a)))
-        k.tube([p, p + Vector((rnd.uniform(-0.3, 0.3), 0.25, rnd.uniform(-0.3, 0.3))), p + Vector((rnd.uniform(-0.6, 0.6), rnd.uniform(0.3, 0.8), rnd.uniform(-0.6, 0.6)))], 0.012, web, n=6)
-    k.ob("glia")
-    li = bpy.data.lights.new("spark", "POINT")
-    li.energy, li.color, li.shadow_soft_size = 9, (1.0, 0.42, 0.14), 0.25
-    S.move(Q.put("spark", li), lambda g: Vector((0.05, head(g) + 0.3, -0.10)))
+    BK.dark(S, (0.007, 0.0065, 0.014), exposure=0.15)
+    seen = lambda g: (g - f0) / FPS * 2.6
+    glow = lambda g: 0.10 + 0.45 * st((g - f0) / (fire - f0)) + 1.1 * (g >= fire) * math.exp(-max(0.0, g - fire) / 7)
+    CI._cell(S, "decide", glow, lambda g: (g - fire) / FPS * 1.6, lambda g: 9.0 * st((g - fire + 1) / 2), go=(seen, lambda _g: 6.5))
 
 
 # ================================================================ C12: ba xa lộ, cùng một vệt đỏ

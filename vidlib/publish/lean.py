@@ -21,7 +21,8 @@ from ..common import channel, StudioError, load_json, save_text
 SMALL = 1_000_000                       # file trong work/ nhỏ hơn mức này được giữ (state, timeline, qa.json…)
 KEEP_ROOT = {"storyboard.json", "plan.json", "idea.txt", "idea.json", "script.md", "ideas.json", "out", "audio", "work",
              "clips", "refs", "frames"}          # clip/ảnh Flow là đồ trả tiền/người dùng đưa → không bao giờ xoá
-KEEP_OUT = {"final.mp4", "cover-9x16.jpg", "captions.srt", "post.md", "manifest.json", "rights.json"}
+KEEP_OUT = {"final.mp4", "cover-9x16.jpg", "captions.srt", "post.md", "manifest.json", "rights.json",
+            "youtube_upload.json"}                 # biên nhận lần đăng: mất nó là mất chốt chặn đăng trùng
 
 
 def enabled():

@@ -233,7 +233,41 @@ def _brake(rng, sr, d):
     return y
 
 
+def _splash(rng, sr, d):
+    """Thân người đập xuống nước: cú bốp phẳng, nước vỡ, rồi giọt rơi lại lộp độp."""
+    m = int(d * sr)
+    out = 0.9 * _pad(_drop_tone(sr, 130, 46, 0.35, 0.09), m) + 0.95 * _pad(_burst(rng, sr, 0.10, 700, 7500, 0.018, 0.001), m)
+    t = np.arange(m) / sr
+    broken = _unit(_band(rng.standard_normal(m), 380, 6200, sr, -0.3))
+    out += 0.75 * broken * np.minimum(1, t / 0.03) * np.exp(-t / (0.22 * d))
+    for at in rng.uniform(0.25, 0.92, int(46 * d)) * d:
+        g = 0.16 * rng.uniform(0.3, 1) * _tone([rng.uniform(600, 2400)], [1], [0.012], 0.05, sr)
+        i = int(at * sr)
+        out[i : i + len(g)] += g[: max(0, m - i)]
+    return out
+
+
+def _bubbles(rng, sr, d):
+    """Bọt khí nghe dưới nước: tiếng ùng ục trầm, tần số trượt lên khi bọt nổi."""
+    m = int(d * sr)
+    out = 0.35 * _swell(rng, sr, d, 90, 520, 0.25)
+    for at in np.sort(rng.uniform(0, 0.85, int(30 * d))) * d:
+        n = int(rng.uniform(0.03, 0.09) * sr)
+        t = np.arange(n) / sr
+        g = np.sin(2 * np.pi * rng.uniform(180, 720) * t * (1 + 2.6 * t)) * np.sin(np.pi * np.arange(n) / n)
+        g *= rng.uniform(0.15, 0.6) * (1 - at / d * 0.6)
+        i = int(at * sr)
+        out[i : i + n] += g[: max(0, m - i)]
+    return out
+
+
 SOUNDS = {
+    "splash": lambda r, sr, d: _splash(r, sr, d or 1.5),
+    "bubbles": lambda r, sr, d: _bubbles(r, sr, d or 1.6),
+    "thud": lambda r, sr, d: (
+        _pad(_drop_tone(sr, 150, 48, 0.4, 0.075), int(0.4 * sr))
+        + 0.3 * _pad(_burst(r, sr, 0.12, 180, 1500, 0.02), int(0.4 * sr))
+    ),
     "step_road": lambda r, sr, d: _step(r, sr, 1.0, 500, 3200, 0.28, 0.022),
     "step_wet": lambda r, sr, d: _step(r, sr, 0.7, 1100, 8000, 0.55, 0.06),
     "step_track": lambda r, sr, d: _step(r, sr, 0.9, 300, 1800, 0.3, 0.03),

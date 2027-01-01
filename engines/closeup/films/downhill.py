@@ -1,17 +1,40 @@
 """D-057 — phim downhill: Ben lao xuống dốc, hai ngày sau đùi mới đau. File này: mọi cảnh trên núi và ngọn đồi thoai thoải; nhà ở downhill_home, phòng thí nghiệm ở downhill_lab, trong cơ ở downhill_inside."""
 import math
 
+import act
+import body_kit as BK
 import bpy
 import downhill_home
 import downhill_inside
 import downhill_lab
 import downhill_walks
+import inner
 import moves
 import numpy as np
 import places
 import props as Q
 import rig as R
-from downhill_kit import (BEN, clocked, cloth, cloud, fill, Flat, FPS, ghostly, glow, Kit, puff_mat, ramp, runner, RUTH, shake, Slope, spray, squash, TAU, trail, warm, window)
+from downhill_kit import (
+    BEN,
+    FPS,
+    RUTH,
+    TAU,
+    Kit,
+    Slope,
+    clocked,
+    cloth,
+    cloud,
+    fill,
+    glow,
+    ramp,
+    runner,
+    shake,
+    spray,
+    squash,
+    trail,
+    warm,
+    window,
+)
 from mathutils import Matrix, Vector
 
 HILL = Slope()
@@ -63,7 +86,7 @@ def rush(S, f0, y0, *, xr=None, clock=None, strike=None, faces=(), hikers=True, 
     return m
 
 
-GRIN = {**moves.mood("joy", 0.85, jaw=0.30, grin=0.75, squint=0.2, brow=0.45), "look": (0, -7, 0.6)}
+GRIN = {**moves.mood("joy", 0.85, jaw=0.10, grin=0.55, squint=0.2, brow=0.45), "look": (0, -7, 0.6)}
 
 
 def c01(S):
@@ -103,12 +126,6 @@ def c02(S):
     S.track("ben", m.at)
     f, _q, p = min(m.hits(th - 3, th + 3), key=lambda h: abs(h[0] - th))
     S.track("hit", lambda _g: p)
-    flat = Flat(0.0)
-    w = runner(flat, y0=-0.4, f0=th, strike=(th, "R"), clock=clock, back=0, sink=0.0)
-    _f, _q2, p2 = min(w.hits(th - 3, th + 3), key=lambda h: abs(h[0] - th))
-    side = p + Vector((-0.30, 0.0, 0.030)) - p2
-    w = w.ride(lambda _g: Matrix.Translation(side))
-    S.person("flat", look={**BEN, "hat": None, "watch": None}, **w)
     if S.ghost:
         return
     trail(S, HILL, False)
@@ -116,55 +133,28 @@ def c02(S):
     squash(S, "ben", m, 1.5)
     shake(S, "ben", m)
     fill(S, m)
-    ghostly("flat")
-    on, gone = go + 2, S.f("C02", 1.0) + 30                                        # bóng mờ chỉ có mặt trong cú cận
-    for ob in [o for o in bpy.data.objects if o.name.startswith("flat:")]:
-        if ob.type == "MESH" and not ob.hide_render:
-            for g in (min(S.film), on):
-                ob.hide_render = g < on
-                ob.keyframe_insert("hide_render", frame=round(g) - S.start)
-    at2 = p + Vector((-0.30, 0.0, 0.030))
-    pale, k = R.ghost(Q.tagged("level"), (0.62, 0.80, 1.0), 0.35, 0.9), Kit()
-    k.lathe([(0.115, 0), (0.118, 0.0015), (0.121, 0)], Q.col("level_edge", (0.55, 0.78, 1.0), glow=1.6), n=60)
-    k.lathe([(0, 0), (0.115, 0)], pale, n=60)
-    plate = k.ob("levelplate")
-    plate.visible_shadow = False
-    S.move(plate, lambda g: Matrix.Translation(at2 + Vector((0, -0.05, -0.002))) @ Matrix.Diagonal((1.0, 1.75, 1.0, 1.0)) @ Matrix.Scale(max(1e-3, ramp(g, go, hit - 2)), 4), scale=True)
     spray(S, m, clock(min(S.film)), th - 4)
     spray(S, m, th - 1, th + 1, chips=46, puffs=0, seed=8, kick=1.0)
     ring(S, p + Vector((0, 0.05, 0)), f, clock, 17, 1.54, 0.105, tilt=HILL.slope, alpha=1.6)
-    ring(S, at2 + Vector((0, 0.05, 0)), f, clock, 13, 0.80, 0.055, tilt=0.0, name="ringflat", mat=puff_mat("puff_pale", (0.62, 0.78, 1.0), 0.75), seed=5, alpha=1.5)
-    del gone
 
 
 # ================================================================ C03, C04: cẳng chân kính, sóng va chạm đi lên · đùi mới là chỗ sáng
-def shock(S, who, m, q="R", glow_=6.0):
-    """Mỗi cú chạm đất gửi một vòng sáng trắng chạy từ cổ chân qua gối rồi tắt ở đùi dưới."""
-    mt = Q.col("shockring", (0.80, 0.92, 1.0), glow=glow_)
-    J = places_J()
-    for i, (r, late) in enumerate(((0.062, 0.0), (0.054, 0.9), (0.047, 1.8))):
-        ob = Kit().lathe([(1.0 + 0.045 * math.cos(a), 0.045 * math.sin(a)) for a in np.linspace(0, TAU, 9)], mt, n=48).ob(f"shock{q}{i}")
-        ob.visible_shadow = False
-
-        def at(g, r=r, late=late):
-            t = m.clock(g) / FPS
-            u = ((t - m.gait.land(m.gait.index(q, t))) * FPS - late) / 6.2
-            if not 0 < u < 1:
-                return Matrix.Translation(S.bone(who, f"shin{q}", g) @ J[f"ankle{q}"]) @ Matrix.Scale(1e-4, 4)
-            s = u * 1.45
-            if s < 1:
-                bone, a, b, v = f"shin{q}", J[f"ankle{q}"], J[f"knee{q}"], s
-            else:
-                bone, a, b, v = f"thigh{q}", J[f"knee{q}"], J[f"hip{q}"], s - 1
-            d = (b - a).normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
-            wide = r * (1.0 + 0.45 * v if s < 1 else 1.45 + 0.4 * v)
-            return S.bone(who, bone, g) @ Matrix.Translation(a.lerp(b, v)) @ d @ Matrix.Scale(wide, 4) @ Matrix.Diagonal((1, 1, max(0.15, 1 - u), 1))
-        S.move(ob, at, scale=True)
-
-
-def places_J():
-    import act  # noqa: PLC0415
-    return act.J
+def shock(S, who, m, q="R"):
+    """Mỗi cú chạm đất gửi một sóng sáng chạy dọc xương chày thật lên khớp gối rồi loé ở mặt khớp."""
+    knee = act.J[f"knee{q}"].z
+    when = lambda g: (m.clock(g) / FPS - m.gait.land(m.gait.index(q, m.clock(g) / FPS))) * FPS   # noqa: E731  số khung từ lúc chạm
+    for ob in [o for o in bpy.data.objects if o.name.startswith(f"{who}:bone_") and o.type == "MESH"]:
+        inner.write(ob, "high", inner.co_of(ob)[:, 2])
+        for slot in ob.material_slots:
+            mt = slot.material.copy()
+            slot.link = "OBJECT"
+            slot.material = mt
+            nt, p = mt.node_tree, mt.node_tree.nodes["Principled BSDF"]
+            bell = lambda at, w: BK.math_(nt, "EXPONENT", BK.math_(nt, "MULTIPLY", BK.math_(nt, "POWER", BK.math_(nt, "ABSOLUTE", BK.math_(nt, "DIVIDE", BK.math_(nt, "SUBTRACT", BK.attr(nt, "high"), at), w)), 2.0), -1.0))   # noqa: E731, B023
+            run = BK.math_(nt, "MULTIPLY", bell(BK.value(S, nt, lambda g: 0.05 + (knee - 0.05) * min(1.2, max(0.0, when(g)) / 5.0)), 0.040), BK.value(S, nt, lambda g: 2.2 if 0 <= when(g) < 5.5 else 0.0))
+            hit = BK.math_(nt, "MULTIPLY", bell(knee, 0.030), BK.value(S, nt, lambda g: 2.8 * math.exp(-((when(g) - 5.5) / 3.0) ** 2)))
+            nt.links.new(BK.math_(nt, "ADD", run, hit), p.inputs["Emission Strength"])
+            p.inputs["Emission Color"].default_value = (1.0, 0.55, 0.28, 1)
 
 
 def c03r(S):
@@ -266,8 +256,18 @@ def disc(S, bike, dist, hot):
     steel = R.solid(Q.tagged("rotor"), (0.42, 0.41, 0.40), rough=0.24, metal=1.0)
     n, p = steel.node_tree, steel.node_tree.nodes["Principled BSDF"]
     p.inputs["Emission Color"].default_value = (1.0, 0.085, 0.008, 1)
-    S.value(p.inputs["Emission Strength"], "default_value", lambda g: 0.85 * hot(g) ** 1.6)
     noise = R._noise(n, R._coords(n), 260, 3, 0.6)
+    sep = n.nodes.new("ShaderNodeSeparateXYZ")
+    n.links.new(n.nodes.new("ShaderNodeTexCoord").outputs["Object"], sep.inputs[0])
+    rad = BK.math_(n, "SQRT", BK.math_(n, "ADD", BK.math_(n, "POWER", sep.outputs[1], 2.0), BK.math_(n, "POWER", sep.outputs[2], 2.0)))
+    line = n.nodes.new("ShaderNodeTexNoise")                                       # vết xước vòng tròn do má phanh miết
+    line.noise_dimensions = "1D"
+    line.inputs["Scale"].default_value = 2600
+    n.links.new(rad, line.inputs["W"])
+    n.links.new(R._ramp(n, line.outputs["Fac"], [(0.35, (0.20, 0.19, 0.185)), (0.65, (0.56, 0.54, 0.52))]), p.inputs["Base Color"])
+    n.links.new(BK.math_(n, "ADD", 0.18, BK.math_(n, "MULTIPLY", line.outputs["Fac"], 0.28)), p.inputs["Roughness"])
+    band = BK.math_(n, "EXPONENT", BK.math_(n, "MULTIPLY", BK.math_(n, "POWER", BK.math_(n, "ABSOLUTE", BK.math_(n, "DIVIDE", BK.math_(n, "SUBTRACT", rad, 0.081), 0.0075)), 2.0), -1.0))
+    n.links.new(BK.math_(n, "MULTIPLY", BK.math_(n, "MULTIPLY", band, BK.math_(n, "ADD", 0.5, line.outputs["Fac"])), BK.value(S, n, lambda g: 0.42 * hot(g) ** 1.6)), p.inputs["Emission Strength"])
     R._bump(n, p, noise, 0.25, 0.0004)
     k, x0 = Kit(), -0.0335
     wave = lambda a, r: r + 0.0015 * math.cos(12 * a)

@@ -5,6 +5,7 @@ import bike_kit as K
 import moves
 import numpy as np
 import rig as R
+from arms_kit import calm
 from mathutils import Matrix, Vector
 
 
@@ -52,7 +53,7 @@ def park_hook(S):
             seed=30 + i,
         )
         S.person(f"teen{i}", extra=True, look=K.TEEN_LOOKS[i], seed=30 + i, **tm)
-    S.track("ruby", lambda g: ruby_m.bike(g).translation)
+    S.track("ruby", calm(lambda g: ruby_m.bike(g).translation, n=12))
     if S.ghost:
         return
     K.park_set(S, "morning")
@@ -74,24 +75,25 @@ def park_hook(S):
 
 # ================================================================ C02: Ông đẩy chiếc xe xanh không người lái, xe tự cân bằng
 def park_push(S):
-    f0, push_end, empty = S.f("C02", 0), S.f("C02", "an"), S.f("C02", "empty")
-    dist = lambda g: 4.9 * max(0.0, (g - f0) / K.FPS)
+    f0, empty = S.f("C02", 0), S.f("C02", "empty")
+    let_go, V, gx = empty + 2, 4.3, 0.92
+    # Ông chạy bên kia xe (phía +x) để máy quay thấy trọn người, xe và bàn tay đẩy ở yên; buông tay rồi ông mới hãm lại
+    gp_run = moves.run(V, frm=(gx, 9.0, 0.0), to=(gx, -1.6, 0.0), stop=let_go + 34, seed=10, face="focus", look=(-0.3, -4.0, 0.9))
+    y0 = gp_run["root"](f0).translation.y - 0.44                                       # xe luôn ở trước ông nửa bước
+    dist = lambda g: V * (g - f0) / K.FPS + 0.35 * K.sstep((g - let_go + 8) / 12)     # cú đẩy cuối: xe vọt lên
     roll_fn = lambda g: -7.5 * K.pulse((g - empty) / 36.0, 0.35, 0.35) + 4.5 * K.pulse((g - empty) / 36.0, 0.78, 0.28)
     steer_fn = lambda g: -8.2 * K.pulse((g - empty - 3) / 36.0, 0.35, 0.35) + 5.2 * K.pulse((g - empty - 3) / 36.0, 0.78, 0.28)
-    sample, _ = K.steer_path(dist, steer_fn, f0 - 5, S.film[-1] + 5, start=(0.45, 2.2))
+    sample, _ = K.steer_path(dist, steer_fn, f0 - 5, S.film[-1] + 5, start=(0.45, y0 + V * 5 / K.FPS))
     b_root = lambda g: K.bike_matrix(*sample(g), roll_fn(g))
 
-    # Ông chạy cạnh xe xanh, tay phải đặt lên yên tới push_end rồi buông
-    gp_run = moves.run(4.6, frm=(-0.12, 2.35, 0.0), to=(-0.18, -1.8, 0.0), start=f0 - 6, stop=push_end + 16, seed=10, face="focus")
-
     def gp_push(m):
-        sad_pt = lambda g: b_root(g) @ Vector((0.0, 0.20, 0.96))
-        hold = m.but("R", **moves.hand_on(sad_pt, "R", root=m["root"], had=(0.35, -0.82, -0.35), hap=(0.0, 0.25, -0.96), curl=0.72, body=m.pose, down=(0.15, -0.65, -0.65), out=0.4))
-        return moves.blend(hold, m, push_end - 2, push_end + 8)
+        sad_pt = lambda g: b_root(min(g, let_go + 1)) @ Vector((0.03, 0.27, 0.97))
+        hold = m.but("R", **moves.hand_on(sad_pt, "R", root=m["root"], had=(-0.25, -0.92, -0.20), hap=(-0.2, -0.3, -0.92), curl=0.55, body=m.pose, down=(-0.35, 0.35, -0.85), out=0.4))
+        return moves.blend(hold, m, let_go - 1, let_go + 7)
 
     S.person("grandpa", look=K.GRANDPA, size=K.GRANDPA_SIZE, seed=10, **gp_push(gp_run))
     # Ruby chạy theo sau ngạc nhiên (moves.run không nhận size=, world.py tự nhân size= ở S.person)
-    rb_run = moves.run(3.7, frm=(0.12, 4.4, 0.0), to=(0.08, -7.0, 0.0), start=f0 + 4, seed=4, face="surprise")
+    rb_run = moves.run(3.7, frm=(-0.15, y0 + 2.6, 0.0), to=(-0.20, -9.0, 0.0), start=f0 + 4, seed=4, face="surprise")
     S.person("ruby", look=K.RUBY, size=K.RUBY_SIZE, seed=4, **rb_run)
     S.track("bike", lambda g: b_root(g).translation)
     if S.ghost:
@@ -149,19 +151,19 @@ def park_tilt(S):
         return m.but("R", **moves.hand_on(sad_pt, "R", root=m["root"], had=(-0.05, -0.94, -0.32), hap=(0.0, 0.22, -0.97), curl=0.82, body=m.pose, down=(0.15, -0.78, -0.45), out=0.32))
 
     S.person("grandpa", look=K.GRANDPA, size=K.GRANDPA_SIZE, seed=9, **gp_hold(gp_base))
-    rb_base = moves.stand("curious", pose="CROUCH", at=(-0.62, -1.42, 0.0), yaw=150.0, size=K.RUBY_SIZE, seed=4, face="curious")
+    rb_base = moves.stand("curious", pose="CROUCH", at=(-1.00, -0.72, 0.0), yaw=95.0, size=K.RUBY_SIZE, seed=4, face="curious")
     S.person(
         "ruby",
         look=K.RUBY,
         size=K.RUBY_SIZE,
         seed=4,
         keys=[
-            (f0 + 10, {"look": (0.3, 0.8, 0.72), "headr": (0, 0, -10)}, 8),
-            (steer_w + 6, {"look": (-0.2, 0.8, 0.72), "headr": (0, 0, 12), **moves.mood("surprise", 0.7)}, 8),
+            (f0 + 10, {"look": (0.0, -1.0, 0.30), "headr": (0, 0, -10)}, 8),
+            (steer_w + 6, {"look": (0.1, -1.0, 0.35), "headr": (0, 0, 12), **moves.mood("surprise", 0.7)}, 8),
         ],
         **rb_base,
     )
-    S.track("head", lambda g: b_root(g) @ Vector((0.0, -0.43, 0.79)))
+    S.track("head", lambda _g: Vector((0.0, -0.43, 0.79)))                              # máy đứng yên để thấy xe nghiêng
     if S.ghost:
         return
     K.park_set(S, "morning")
@@ -181,12 +183,8 @@ def park_lean(S):
         return
     K.park_set(S, "morning")
     K.place_bike(S, K.BLUE_BIKE, dist, steer_fn, b_root, name="blue_bike", gear=2.6)
-    ball = K.weight_ball("com_ball", 0.11)
-    S.move(ball, lambda g: b_root(g) @ Matrix.Translation((0.0, 0.0, 0.94)))
-    plumb = K.plumb_line("plumb_line")
-    S.move(plumb, lambda g: Matrix.Translation(((b_root(g) @ Vector((0, 0, 0.94))).x, (b_root(g) @ Vector((0, 0, 0.94))).y, 0.0)) @ Matrix.Diagonal((1, 1, max(0.05, (b_root(g) @ Vector((0, 0, 0.94))).z), 1)), scale=True)
-    pts = [(float(xs[i]), float(ys[i])) for i in range(len(xs))]
-    K.tire_track(pts, width=0.052, z=0.006, color=(0.98, 0.56, 0.10), glow=2.4, name="lean_track")
+    K.plumb_rig(S, b_root)
+    K.tread(S, "lean_track", xs, ys, dist)
 
 
 # ================================================================ C12: Từ phía sau, hai lốp lăn cong chui trở lại dưới quả cầu trọng tâm
@@ -206,12 +204,8 @@ def park_under(S):
         return
     K.park_set(S, "morning")
     K.place_bike(S, K.BLUE_BIKE, dist, steer_fn, b_root, name="blue_bike", gear=2.6)
-    ball = K.weight_ball("com_ball", 0.11)
-    S.move(ball, lambda g: b_root(g) @ Matrix.Translation((0.0, 0.0, 0.94)))
-    plumb = K.plumb_line("plumb_line")
-    S.move(plumb, lambda g: Matrix.Translation(((b_root(g) @ Vector((0, 0, 0.94))).x, (b_root(g) @ Vector((0, 0, 0.94))).y, 0.0)) @ Matrix.Diagonal((1, 1, max(0.05, (b_root(g) @ Vector((0, 0, 0.94))).z), 1)), scale=True)
-    pts = [(float(xs[i]), float(ys[i])) for i in range(len(xs))]
-    K.tire_track(pts, width=0.052, z=0.006, color=(0.20, 0.85, 1.0), glow=2.4, name="under_track")
+    K.plumb_rig(S, b_root)
+    K.tread(S, "under_track", xs, ys, dist)
 
 
 # ================================================================ C13: Ruby giữ cây chổi ngược trên lòng bàn tay phải
@@ -324,9 +318,8 @@ def park_loop(S):
         return
     K.park_set(S, "morning")
     K.place_bike(S, K.RED_BIKE, dist, steer_fn, b_root, name="ruby_bike", scale=K.RUBY_SIZE, gear=1.9)
-    pts = [(float(xs[i]), float(ys[i])) for i in range(len(xs))]
-    K.tire_track(pts, width=0.044, z=0.006, color=(0.95, 0.72, 0.22), glow=1.6, name="ruby_wave")
+    K.tread(S, "ruby_wave", xs, ys, dist, width=0.040)
     for i, (td, ts, br_fn, bxs, bys) in enumerate(bg_data):
         K.place_bike(S, ((0.18, 0.42, 0.56), (0.62, 0.38, 0.12))[i], td, ts, br_fn, name=f"bg_bike{i}")
-        K.tire_track([(float(bxs[j]), float(bys[j])) for j in range(len(bxs))], width=0.036, z=0.005, color=(0.35, 0.78, 0.96), glow=1.2, name=f"bg_wave{i}")
+        K.tread(S, f"bg_wave{i}", bxs, bys, td, width=0.040, z=0.005)
     R.area((0.0, 0.0, 3.8), (0.0, -1.0, 0.3), 18.0, (1.0, 0.90, 0.76), 2.2).visible_camera = False

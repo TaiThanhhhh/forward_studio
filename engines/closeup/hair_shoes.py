@@ -43,7 +43,7 @@ from mathutils.kdtree import KDTree
 FOOT = [(0.012, -0.060, 0.010, -0.020), (0.004, -0.0615, 0.025, 0.000), (-0.010, -0.064, 0.034, 0.010), (-0.03, -0.0685, 0.0400, 0.020), (-0.05, -0.0755, 0.0440, 0.026), (-0.07, -0.0835, 0.0470, 0.030),
         (-0.09, -0.092, 0.0490, 0.031), (-0.11, -0.1005, 0.0510, 0.028), (-0.13, -0.1095, 0.0525, 0.013), (-0.15, -0.1160, 0.0540, -0.002), (-0.17, -0.1215, 0.0545, -0.016), (-0.19, -0.1250, 0.0540, -0.029),
         (-0.21, -0.1275, 0.0505, -0.039), (-0.23, -0.1275, 0.0430, -0.046), (-0.248, -0.1250, 0.0310, -0.053), (-0.262, -0.1225, 0.0130, -0.062)]
-LIFT = {"bare": 0.0, "socks": 0.002, "climbing": 0.006, "skates": 0.078}
+LIFT = {"bare": 0.0, "socks": 0.002, "kneesocks": 0.002, "climbing": 0.006, "skates": 0.078}
 SHOE = {"runners": dict(top=0.014, power=2.5, cloth="mesh"), "sneakers": dict(top=0.012, power=2.7, cloth="twill"), "boots": dict(top=0.120, power=2.6, cloth="twill"), "skates": dict(top=0.110, power=2.5, cloth="stretch"),
         "climbing": dict(top=0.004, power=2.4, cloth="stretch"), "moon": dict(top=0.10, power=2.6, cloth="suit")}
 
@@ -351,7 +351,7 @@ def hairline(skin, cap, n, rnd):
 
     def want(c, no):                                                               # khối tóc nền hụt quanh tai: bù phần trên và sau tai
         x, y, z = np.abs(c[:, 0]), c[:, 1], c[:, 2]
-        return (under(c, no) | ((x > 0.045) & (((z > 1.541) & (y > -0.112)) | ((y > -0.048) & (z > 1.462)))) | ((y > -0.040) & (z > 1.445))) & (z > 1.44)
+        return (under(c, no) | (z > 1.590 - 0.10 * np.clip(x - 0.030, 0, 1)) | ((x > 0.045) & (((z > 1.541) & (y > -0.112)) | ((y > -0.048) & (z > 1.462)))) | ((y > -0.040) & (z > 1.445))) & (z > 1.44)
     q, no = roots(skin, 26000, rnd, lambda c, _n: (c[:, 2] > 1.40) & (np.abs(c[:, 0]) < 0.11))
     bare = ~want(q, no)
     t = KDTree(int(bare.sum()))
@@ -363,6 +363,34 @@ def hairline(skin, cap, n, rnd):
     deep = np.array([t.find(c)[2] for c in p]) + wave
     keep = rnd.random(len(p)) < 0.10 + 0.90 * st((deep - 0.0005) / 0.011)
     return p[keep], nn[keep], np.maximum(deep[keep], 0), t
+
+
+def prune(ob, gone):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(gone)[0]], context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def crop(skin, cap, rnd, steps=9):
+    """Tóc nam ngắn: từng sợi mọc từ da đầu, hai bên và gáy cắt sát, đỉnh dài hơn rồi vuốt chéo ra trước → (sợi, cây viền chân tóc)."""
+    p, n, deep, edge = hairline(skin, cap, 64000, rnd)
+    m, top, front = len(p), st((p[:, 2] - 1.572) / 0.040), st((-0.115 - p[:, 1]) / 0.045)
+    ln = (0.0080 + 0.0300 * top) * rnd.uniform(0.72, 1.10, m) * (0.50 + 0.50 * st(deep / 0.014))
+    lock = noise(p * 60)[:, None]                                                  # từng mảng tóc ngả một hướng hơi khác nhau
+    over_ = np.c_[0.62 + 0.25 * lock[:, 0], -0.62 + 0.30 * lock[:, 0], 0.10 * np.ones(m)]
+    down = np.c_[np.zeros(m), 0.30 + 0.20 * lock[:, 0] - 0.45 * st((-0.095 - p[:, 1]) / 0.03), -np.ones(m)]
+    way = unit(over_ * top[:, None] + down * (1 - top)[:, None] + rnd.normal(0, 0.16, (m, 3)))
+    d, gap = unit(n * (0.35 + 0.55 * (top * front)[:, None]) + way * 0.70), 0.0012 + (0.0012 + 0.0055 * top + 0.0035 * top * front) * rnd.uniform(0.25, 1.0, m) * (0.4 + 0.6 * st(deep / 0.018))
+    P, q = [p - n * 0.0012], p.copy()
+    for i in range(1, steps):
+        t = i / (steps - 1)
+        d = unit(d * 0.66 + way * 0.40 - np.array((0, 0, 0.10)) * t)
+        q = clear_head(q + d * (ln / (steps - 1))[:, None], 0.0006 + gap * math.sin(math.pi * min(0.62, t * 0.62)))
+        P.append(q.copy())
+    return clump(np.stack(P, 1), rnd, 1500, 0.34), edge
 
 
 def wisps(rnd, sides=((-1, 13), (1, 18))):
@@ -394,15 +422,16 @@ def make_hair(kind, hat=None):
     if kind in ("short", "buzz"):
         scalp = _scalp(skin, cap)
         if kind == "short":
-            out = [got["hair"], cap]
-            got["hair"].data.materials.clear()
-            got["hair"].data.materials.append(hm)
+            P, edge = crop(skin, cap, rnd)
             if hat:
-                P = np.empty(len(got["hair"].data.points) * 3, np.float32)
-                got["hair"].data.points.foreach_get("position", P)
-                P = P.reshape(-1, 6, 3)
                 P = P[~over(P[:, 0])]
-                out = [strands(P, 0.00007, hm), cap]
+            on = BVHTree.FromPolygons([v.co for v in skin.data.vertices], [q.vertices for q in skin.data.polygons])
+            c = inner.co_of(cap)                                                   # nền sẫm sát da đầu, chỉ lộ thành khe tối giữa các sợi
+            far = np.array([edge.find(v)[2] for v in c])
+            hit = [on.find_nearest(Vector(v)) for v in c]
+            cap.data.vertices.foreach_set("co", np.array([h[0] + h[1] * 0.0012 for h in hit]).ravel())
+            prune(cap, far < 0.013)
+            out = [strands(P, 0.00013, hm, taper=0.6), cap]
         else:
             p, n = roots(skin, 30000, rnd, scalp)
             keep = ~over(p) if hat else slice(None)
@@ -462,12 +491,7 @@ def make_hair(kind, hat=None):
                 out.append(emit("hairtie", firm(band, "head"), [solid(("hairtie", (0.02, 0.02, 0.025), {"rough": 0.7}))], pose=None, sub=0))
         out += [strands(P, 0.00024 if kind in ("long", "bob") else (0.00020 if kind == "curly" else 0.00016), hm, taper=0.60 if kind in ("long", "bob") else (0.2 if kind == "curly" else 0.75)), cap]
         if kind in ("ponytail", "bun"):
-            bm = bmesh.new()
-            bm.from_mesh(cap.data)
-            bm.verts.ensure_lookup_table()
-            bmesh.ops.delete(bm, geom=[bm.verts[i] for i in np.nonzero(far < 0.011)[0]], context="VERTS")
-            bm.to_mesh(cap.data)
-            bm.free()
+            prune(cap, far < 0.011)
             baby = (deep < 0.010) & (rnd.random(len(p)) < 0.30)                    # tóc con ở viền
             b, bn = p[baby], n[baby]
             back = unit(unit(np.array(tie) - b) + bn * 0.45 + rnd.normal(0, 0.30, b.shape))

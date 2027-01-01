@@ -197,7 +197,7 @@ def _title_tags(sb):
     from .. import qareport  # noqa: PLC0415
     titles = qareport.platform_seo(sb)["youtube_shorts"]["titles"]
     from .. import seo  # noqa: PLC0415 — tag `always` (#Shorts) có ở mọi video, không tính là "cặp lặp"
-    keep = {str(a).lstrip("#").lower() for a in (seo._cfg().get("title_hashtags") or {}).get("always") or []}
+    keep = {str(a).lstrip("#").lower() for a in seo.title_always(sb.get("slug"))}
     return frozenset(t.lower() for t in TITLE_TAGS.findall(titles[0]) if t.lower() not in keep) if titles else frozenset()
 
 

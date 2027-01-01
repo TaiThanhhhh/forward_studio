@@ -35,19 +35,21 @@ LIMITS = {"osc_share": 0.08, "twos_share": 0.02, "spikes": 0}
 GRID = (6, 4)
 
 
-def frame_diffs(video_path, blocks=False):
+def frame_diffs(video_path, blocks=False, captions=True):
     """Chuỗi d[i] (d[0] = 0) trên toàn video. blocks: thêm chuỗi thứ hai = ô TRUNG VỊ trong lưới 6×4.
 
     Rung máy, phồng xẹp làm cả khung đổi nên ô trung vị cũng dao động; vạch kẻ đường lướt qua sát ống kính, bàn chân nhịp
-    pedal chỉ đổi vài ô nên ô trung vị đứng yên (phim kẹt xe 27/12/2026: vạch đường bị đếm 78 % rung)."""
+    pedal chỉ đổi vài ô nên ô trung vị đứng yên (phim kẹt xe 27/12/2026: vạch đường bị đếm 78 % rung).
+    captions=False: hình chưa có phụ đề (bản thử) thì đo trọn khung. Chân trời trượt ra vào dải chừa từng làm số đo nhảy
+    bậc, máy lướt êm bị đếm 27 % rung (tàu lượn C07, 01/01/2027)."""
     import cv2  # noqa: PLC0415
 
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         return np.zeros(0, np.float32)
     keep = np.ones((H, W), bool)
-    keep[int(H * CAPTION_BAND[0]):int(H * CAPTION_BAND[1])] = False
-    keep[int(H * TOP_CAPTION_BAND[0]):int(H * TOP_CAPTION_BAND[1])] = False
+    for a, b in (CAPTION_BAND, TOP_CAPTION_BAND) if captions else ():
+        keep[int(H * a):int(H * b)] = False
     out, prev, mid = [], None, []
     cells = [np.ix_(r, c) for r in np.array_split(np.arange(H), GRID[0]) for c in np.array_split(np.arange(W), GRID[1])]
     cells = [q for q in cells if keep[q].mean() > 0.5]

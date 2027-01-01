@@ -218,9 +218,9 @@ def clear_glass():
         nt = m.node_tree
         nt.nodes.clear()
         out, mix, tr, gl, lay = (nt.nodes.new(x) for x in ("ShaderNodeOutputMaterial", "ShaderNodeMixShader", "ShaderNodeBsdfTransparent", "ShaderNodeBsdfGlossy", "ShaderNodeLayerWeight"))
-        tr.inputs[0].default_value, gl.inputs["Roughness"].default_value, lay.inputs["Blend"].default_value = (0.88, 0.91, 0.90, 1), 0.03, 0.5
+        tr.inputs[0].default_value, gl.inputs["Roughness"].default_value, lay.inputs["Blend"].default_value = (0.76, 0.82, 0.80, 1), 0.015, 0.5
         q = inside.Nodes(nt)
-        nt.links.new(q.op("ADD", q.op("MULTIPLY", q.op("POWER", lay.outputs["Facing"], 5.0), 0.45), 0.025), mix.inputs[0])
+        nt.links.new(q.op("ADD", q.op("MULTIPLY", q.op("POWER", lay.outputs["Facing"], 3.2), 0.80), 0.085), mix.inputs[0])
         nt.links.new(tr.outputs[0], mix.inputs[1])
         nt.links.new(gl.outputs[0], mix.inputs[2])
         nt.links.new(mix.outputs[0], out.inputs[0])

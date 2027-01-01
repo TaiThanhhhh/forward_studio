@@ -8,7 +8,6 @@ from cramp_kit import (
     LAB_TECH,
     MARCUS_LAB,
     VOL_B,
-    hold_on,
     juice_cup,
     leg_xray,
     pickle_jar,
@@ -53,8 +52,8 @@ def c07(S):
     def marcus_lie(f):
         curl = ramp01((f - nerve_f + 4) / 10.0)
         return {
-            "ftrR": (24.0 + 34.0 * curl, -4.0, 0.0),
-            "mtpR": 28.0 * curl,
+            "ftrR": (4.0 + 22.0 * curl, -4.0, 0.0),
+            "mtpR": 34.0 * curl,
             "headr": (14.0 * curl, 0.0, 0.0),
         }
 
@@ -67,7 +66,7 @@ def c07(S):
             color="#ff5a1c",
             r=0.105,
             fire_r=0.075,
-            power=2.6,
+            power=0.35,
         ),
     }
     m_mv = moves.Move(lie_base, moves.drives(marcus_lie, ["ftrR", "mtpR", "headr"]), root=lambda _g: Matrix.Translation((0.0, 0.0, bed_h)))
@@ -109,7 +108,7 @@ def c08feet(S):
         # Curls briefly then drops open smoothly around "three seconds"
         c = ramp01((f - lab_f - 4) / 8.0) * (1.0 - ramp01((f - three_f) / 14.0))
         lift = ramp01((f - not_f + 4) / 14.0)
-        return {"ftrR": (22.0 + 34.0 * c, -4.0, 0.0), "mtpR": 30.0 * c, "headr": (26.0 * lift, 0.0, 0.0)}
+        return {"ftrR": (4.0 + 22.0 * c, -4.0, 0.0), "mtpR": 34.0 * c, "headr": (26.0 * lift, 0.0, 0.0)}
 
     m_mv = moves.Move(lie_base, moves.drives(real_foot, ["ftrR", "mtpR", "headr"]), root=lambda _g: Matrix.Translation((0.0, 0.0, bed_h)))
     S.person("hero", look=MARCUS_LAB, seed=7, keys=[
@@ -117,35 +116,27 @@ def c08feet(S):
         (not_f, {**moves.mood("surprise", 1.0), "brow": 0.65, "jaw": 0.25}, 6),
     ], **m_mv)
 
-    watch_pt = Vector((0.08, -0.84, bed_h + 0.30))
-    S.track("watch8", lambda _g: watch_pt)
+    # Giường bên: người không được phong bế, bàn chân vẫn co cứng và run
+    far = 0.92
+    held = lambda f: {"ftrR": (26.0 + 1.6 * math.sin(f * 0.85), -4.0, 0.0), "mtpR": 30.0 + 2.0 * math.sin(f * 0.72), "headr": (18.0, 0.0, 0.0)}   # noqa: E731
+    v_mv = moves.Move(lie_base, moves.drives(held, ["ftrR", "mtpR", "headr"]), root=lambda _g: Matrix.Translation((far, 0.0, bed_h)))
+    S.person("vol_b", look=VOL_B, seed=29, keys=[(lab_f, moves.mood("strain", 0.8), 6), (not_f, {**moves.mood("pain", 0.95), "brow": 0.8}, 6)], **v_mv)
+    S.track("foot8", lambda g: S.bone("hero", "footR", g) @ moves.J["ballR"])
+    S.track("foot8b", lambda g: S.bone("vol_b", "footR", g) @ moves.J["ballR"])
     if S.ghost:
         return
     places.sport_lab(S, time="evening", treadmill=None, bed=False, plates=False, people=False)
-    _exam_bed("exam_bed", 0.0, 0.0, bed_h)
-
-    # Analog stopwatch sweeping 0 -> 3s quickly, then leaping to ~56s, mounted on slim metal stand
-    def sec_fn(g):
-        if g < not_f:
-            return 3.0 * ramp01((g - lab_f) / max(1.0, not_f - lab_f))
-        return 3.0 + 53.0 * ramp01((g - not_f) / 36.0)
-    sw = Q.stopwatch(S, sec_fn, name="sw_c08")
-    sw.root.location = watch_pt
-    sw.root.scale = (1.50, 1.50, 1.50)
-    sw.root.rotation_mode, sw.root.rotation_euler = "XYZ", (math.radians(-26), 0.0, 0.0)
-    Q.Kit().tube([(watch_pt.x, watch_pt.y + 0.015, bed_h), (watch_pt.x, watch_pt.y + 0.015, watch_pt.z - 0.05)], 0.008, Q.col("sw_stand", (0.28, 0.30, 0.34), rough=0.35, metal=0.9), n=10).ob("sw_stand")
-
-    # Translucent glowing ghost foot beside the real foot showing the 56s curled cramp
-    gm = Q.col("ghost_cramp_foot", (1.0, 0.34, 0.12), rough=0.18, alpha=0.52, glow=1.6)
-    kg = Q.Kit()
-    kg.ball((0.0, 0.0, 0.0), 1.0, gm, 16, (0.048, 0.125, 0.042))
-    # Curled big toe & arch ball
-    kg.ball((0.030, -0.115, -0.025), 0.024, gm, 12, (0.9, 1.35, 0.8))
-    kg.tube([(0.0, 0.06, 0.02), (0.0, 0.11, 0.19)], 0.040, gm, n=12)
-    gf = kg.ob("ghost_foot_56s")
-    gf.location = (0.26, -0.84, bed_h + 0.14)
-    gf.rotation_mode, gf.rotation_euler = "XYZ", (math.radians(-42), 0.0, math.radians(-10))
-    places.soft((0.0, -1.25, bed_h + 0.70), watch_pt, 22, (1.0, 0.90, 0.78), 1.1)
+    foam = Q.col("wedge_foam", (0.10, 0.115, 0.13), rough=0.85)
+    for nm, x, secs in (("a", 0.0, lambda g: 3.0 * ramp01((g - lab_f) / max(1.0, three_f + 6 - lab_f))), ("b", far, lambda g: 3.0 * ramp01((g - lab_f) / max(1.0, three_f + 6 - lab_f)) + 53.0 * ramp01((g - three_f - 6) / max(1.0, not_f + 34 - three_f)))):
+        _exam_bed(f"exam_bed_{nm}", x, 0.0, bed_h)
+        # đồng hồ bấm giờ dựa trên nêm mút, đặt ngay giữa hai bàn chân: bên này dừng ở 3 giây, bên kia chạy tiếp tới 56
+        wedge = Matrix.Translation((x, -0.90, bed_h + 0.030)) @ Matrix.Rotation(math.radians(38), 4, "X")
+        Q.Kit().box((0.095, 0.105, 0.030), (0, 0, 0), foam, 0.008, mx=wedge).ob(f"wedge_{nm}")
+        sw = Q.stopwatch(S, secs, name=f"sw_c08_{nm}")
+        sw.root.scale = (1.25, 1.25, 1.25)
+        sw.root.rotation_mode, sw.root.rotation_euler = "XYZ", (math.radians(38 - 90), 0.0, 0.0)
+        sw.root.location = wedge @ Vector((0, 0, 0.026))
+    places.soft((0.45, -1.35, bed_h + 0.85), (0.45, -0.8, bed_h), 24, (1.0, 0.90, 0.78), 1.3)
     places.haze(S)
 
 
@@ -159,7 +150,7 @@ def c13(S):
         uncurl = ramp01((f - fast_f + 4) / 14.0)
         head_up = 1.0 - ramp01((f - juice_f - 18) / 14.0)
         return {
-            "ftrR": (54.0 - 30.0 * uncurl, -4.0, 0.0),
+            "ftrR": (26.0 - 22.0 * uncurl, -4.0, 0.0),
             "mtpR": 28.0 * (1.0 - uncurl),
             "headr": (28.0 * head_up, 0.0, 0.0),
         }
@@ -168,18 +159,18 @@ def c13(S):
     # Marcus brings right hand up to mouth holding tiny pickle juice cup!
     def cup_pt(g):
         u = ramp01((g - f0 - 4) / 10.0) * (1.0 - ramp01((g - juice_f - 10) / 12.0))
-        return Vector((-0.56 - 0.14 * (1 - u), 0.42 + 0.24 * u, bed_h + 0.26 + 0.18 * u))
-    hR = moves.hand_on(cup_pt, "R", root=m_mv["root"], had=(0.0, -0.5, 0.85), hap=(0.95, 0.0, 0.0), curl=0.82, down=(0.2, -0.85, -0.45), out=0.45, body=m_mv.pose)
+        return Vector((-0.84, 0.26, bed_h + 0.16)).lerp(Vector((-0.590, 0.549, bed_h + 0.268)), u)
+    hR = moves.hand_on(cup_pt, "R", root=m_mv["root"], had=(0.10, 0.45, -0.89), hap=(0.95, 0.0, 0.0), curl=0.82, down=(0.2, -0.85, -0.45), out=0.45, body=m_mv.pose)
     m_mv = m_mv.but("R", **hR)
     S.person("hero", look=MARCUS_LAB, seed=7, keys=[
-        (f0, moves.mood("curious", 0.7), 5),
+        (f0, {**moves.mood("calm", 1.0), "look": (0.25, 0.10, 1.6)}, 5),
         (juice_f - 2, {**moves.mood("pain", 1.0), "shut": 0.92, "brow": 0.95, "jaw": 0.35}, 4),
         (fast_f + 4, {**moves.mood("surprise", 0.95), "shut": 0.0, "brow": 0.55}, 6),
     ], **m_mv)
 
     # Second volunteer on right bed: water cup, toe stays curled, looks over jealous
     def vol_c13(f):
-        return {"ftrR": (56.0, -4.0, 0.0), "mtpR": 30.0, "headr": (20.0, -28.0 * ramp01((f - fast_f) / 12.0), 0.0)}
+        return {"ftrR": (26.0 + 1.4 * math.sin(f * 0.80), -4.0, 0.0), "mtpR": 34.0, "headr": (20.0, -28.0 * ramp01((f - fast_f) / 12.0), 0.0)}
     v_mv = moves.Move(lie_base, moves.drives(vol_c13, ["ftrR", "mtpR", "headr"]), root=lambda _g: Matrix.Translation((0.56, 0.0, bed_h)))
     S.person("vol_b", look=VOL_B, seed=29, keys=[
         (f0, moves.mood("strain", 0.75), 6),
@@ -201,7 +192,13 @@ def c13(S):
 
     # Tiny green pickle juice cup locked to Marcus's handR bone
     pcup = juice_cup("pickle_cup", cloudy_green=True)
-    S.move(pcup, hold_on(S, "hero", "handR", (0.0, -0.02, -0.02), (0, 0, 0)))
+    pcup.data.transform(Matrix.Scale(1.45, 4))
+
+    def cup_at(g):                                                                 # ly đứng thẳng trong tay, tới miệng thì nghiêng dần cho nước chảy vào
+        u = ramp01((g - f0 - 8) / 10.0) * (1.0 - ramp01((g - juice_f - 10) / 10.0))
+        c = cup_pt(g) + Vector((0.012, 0.0, 0.0))                                   # đúng điểm lòng bàn tay đang nắm
+        return Matrix.Translation(c) @ Matrix.Rotation(math.radians(-108 * u), 4, "X") @ Matrix.Translation((0, 0, -0.050))
+    S.move(pcup, cup_at)
 
     # Clear water cup resting near second volunteer's hand
     wcup = juice_cup("water_cup", cloudy_green=False)

@@ -153,7 +153,7 @@ def credits(sb):
     cfg, out = config(), []
     for take in ((sb or {}).get("takes") or {}).values():
         used = [((cfg.get("clips") or {}).get(c["clip"]) or {}).get("credit") for c in take.get("closeups") or []]
-        for key in used + (["bodyparts3d"] if take.get("blender") else []):
+        for key in used + (["bodyparts3d", *((take["blender"].get("credits")) or [])] if take.get("blender") else []):
             line = (cfg.get("credits") or {}).get(key)
             if line and line not in out:
                 out.append(line)

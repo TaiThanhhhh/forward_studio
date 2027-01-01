@@ -166,7 +166,7 @@ def collect(days=28, retention_min_views=30, log=print):
     sources = _safe(errors, "sources", lambda: query(ya, startDate=start_all, endDate=end,
                                                      dimensions="insightTrafficSourceType", metrics="views", sort="-views"))
     countries = _safe(errors, "countries", lambda: query(ya, startDate=start_all, endDate=end, dimensions="country",
-                                                         metrics="views", sort="-views", maxResults=10))
+                                                         metrics="views,engagedViews", sort="-views", maxResults=10))
     demo = _safe(errors, "demographics", lambda: query(ya, startDate=start_all, endDate=end,
                                                        dimensions="ageGroup,gender", metrics="viewerPercentage"))
     by_video = {r["video"]: r for r in per_video}
@@ -245,7 +245,7 @@ def analyze(d):
         dur = v.get("duration") or 0
         ret = v.get("retention") or []
         rows.append({
-            "id": v["id"], "title": v["title"], "published": v["published"][:10], "duration": dur,
+            "id": v["id"], "title": v["title"], "published": v["published"][:10], "at": v["published"], "duration": dur,
             "views": a["views"], "engaged": a.get("engagedViews"), "avg_pct": a.get("averageViewPercentage"),
             "avg_sec": a.get("averageViewDuration"),
             "subs": a.get("subscribersGained", 0) - a.get("subscribersLost", 0),
@@ -296,6 +296,25 @@ def relevant_terms(d):
 
 def _hook(r):
     return f" Câu mở: “{r['hook'][:80]}”." if r.get("hook") else ""
+
+
+def _stay(r):
+    """Tỉ lệ ở lại = engagedViews / views (gần với “Stayed to watch” của Studio, API không cho đúng số đó)."""
+    return r["engagedViews"] / r["views"] if r.get("views") and r.get("engagedViews") is not None else None
+
+
+def by_slot(rows, tz_hours=7):
+    """D-059: gom video theo khung giờ đăng (giờ VN) → {"07:00": {n, views, stay}} (trung vị)."""
+    g = {}
+    for r in rows:
+        at = str(r.get("at") or "")
+        if len(at) < 16 or not r.get("views"):
+            continue
+        t = datetime.fromisoformat(at.replace("Z", "+00:00")) + timedelta(hours=tz_hours)
+        g.setdefault(f"{t.hour:02d}:00", []).append(r)
+    return {k: {"n": len(x), "views": statistics.median(r["views"] for r in x),
+                "stay": statistics.median((r.get("engaged") or 0) / r["views"] for r in x)}
+            for k, x in sorted(g.items())}
 
 
 def advice(rows, groups, d):
@@ -370,6 +389,13 @@ def advice(rows, groups, d):
             out.append(f"{share:.0%} view đến từ {top['country']} trong khi kênh nói tiếng Anh — nếu một phần là bạn/người "
                        "quen xem thử thì số giữ chân bị lệch; đừng tự xem/chia sẻ trong nhóm người không phải khán giả "
                        "mục tiêu (YouTube học sai đối tượng để đề xuất).")
+    slots = {k: x for k, x in by_slot(rows).items() if x["n"] >= 4}
+    if len(slots) >= 2:
+        best, worst = max(slots.items(), key=lambda kv: kv[1]["views"]), min(slots.items(), key=lambda kv: kv[1]["views"])
+        out.append(f"Giờ đăng (giờ VN): {best[0]} có trung vị {best[1]['views']:,.0f} view ({best[1]['n']} video), "
+                   f"{worst[0]} có {worst[1]['views']:,.0f} ({worst[1]['n']} video). "
+                   "Video thứ hai trong ngày cũng nằm ở giờ muộn, nên "
+                   "chưa tách được giờ đăng với số video mỗi ngày.")
     conv = [r for r in rows if r["views"] >= 200]
     if len(conv) >= 3:
         best = max(conv, key=lambda r: r["subs_per_1k"])
@@ -439,7 +465,14 @@ def report_md(d, an):
         if skip:
             L.append(f"- _(+{skip} cụm không liên quan tới nội dung kênh — bỏ qua)_")
     if d.get("countries"):
-        L += ["", "## Quốc gia", "", ", ".join(f"{r['country']} {r['views']:,}" for r in d["countries"])]
+        L += ["", "## Quốc gia", "", ", ".join(
+            f"{r['country']} {r['views']:,}" + (f" (ở lại {_stay(r):.0%})" if _stay(r) is not None else "")
+            for r in d["countries"])]
+    slots = by_slot(an["rows"])
+    if slots:
+        L += ["", "## Theo giờ đăng (giờ VN)", "",
+              "| Giờ | Số video | View (trung vị) | Ở lại (trung vị) |", "|---|---|---|---|"]
+        L += [f"| {k} | {x['n']} | {x['views']:,.0f} | {x['stay']:.0%} |" for k, x in slots.items()]
     if d.get("demographics"):
         L += ["", "## Tuổi / giới", "", ", ".join(f"{r['ageGroup'].replace('age', '')} {r['gender'][0]} "
                                                     f"{r['viewerPercentage']:.0f}%" for r in d["demographics"]

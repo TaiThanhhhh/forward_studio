@@ -3,8 +3,10 @@ import math
 
 import bpy
 import moves
+import numpy as np
 import places
 import props as Q
+import smoke_kit as K
 from mathutils import Euler, Matrix, Vector
 from props import Kit, col
 from treadmill_kit import (
@@ -14,7 +16,6 @@ from treadmill_kit import (
     PACER,
     PRIYA_OUT,
     SAM,
-    mist_ribbons,
 )
 
 
@@ -56,20 +57,19 @@ def _moving_road_props(S, name, speed=2.9, y_span=6.0):
 
 def c03_road(S):
     """Match cut landing foot onto asphalt; road lane marks, leaf, and toy car stream past as Sam hops once onto same spot."""
-    f0, road_f, moves_f = S.f("C03", 0), S.f("C03", "road"), S.f("C03", "moves")
+    f0, road_f = S.f("C03", 0), S.f("C03", "road")
     run_mv = moves.run(2.85, in_place=True, frm=(0.0, 0.0, 0.0), yaw=0.0, effort=0.20, face="curious", seed=7)
-    hop_mv = moves.jump(moves_f - 4, height=0.24, at=(0.0, 0.0, 0.0), yaw=0.0)
-    hero_mv = moves.chain(run_mv, (moves_f - 4, hop_mv, 6))
     S.person(
         "sam", look=SAM, seed=7,
         keys=[
             (f0, {**moves.mood("curious", 0.65), "look": (0.0, -0.6, 0.25)}, 5),
             (road_f, {**moves.mood("surprise", 0.72), "look": (-0.35, -0.4, 0.15)}, 5),
         ],
-        **hero_mv,
+        **run_mv,
     )
     S.track("sam_feet", lambda g: Vector((0.0, 0.0, 0.14)))
     S.track("sam_hip", lambda g: S.joint("sam", "belly", g))
+    S.shutter = 0.18
     if S.ghost:
         return
 
@@ -100,24 +100,8 @@ def c05_wind(S):
 
     places.city_street(S, weather="dry", time="morning", on="road", style="shops", people=4, cars=False)
     places.soft((2.4, -3.5, 2.2), (0.0, 0.0, 1.2), 75, (1.0, 0.88, 0.74), 2.0)
-    # Bow wave anchored dynamically to Sam's chest moving down the avenue (delicate translucent ribbons!)
-    from treadmill_kit import _alpha_mat  # noqa: PLC0415
-    bow_m = _alpha_mat("c05_bow_m", (0.76, 0.90, 1.0), strength=1.05, rough=0.3)
-    bow_m.node_tree.nodes["alpha"].outputs[0].default_value = 0.16
-    for i in range(6):
-        zf = (i - 2.5) * 0.15
-        for side in (-1, 1):
-            pts = [
-                (side * (0.08 + 0.06 * s), -0.35 + 0.24 * s, zf)
-                if s < 2
-                else (side * (0.18 + 0.50 * ((s - 1) / 5.0) ** 0.78), -0.10 + 0.30 * (s - 1), zf + 0.03 * math.sin(s + i))
-                for s in range(7)
-            ]
-            ob = Kit().tube(pts, 0.007, bow_m, n=6).ob(f"c05_arc_{i}_{side}")
-            S.move(ob, lambda g, sam_mv=sam_mv: sam_mv["root"](g).translation + Vector((0.0, 0.0, 1.12)))
-    # Trailing mist ribbons swirling behind Sam
-    mist_ribbons(S, "c05_mist", count=18, color=(0.82, 0.92, 1.0), glow=0.85, alpha=0.12,
-                 length=2.8, width=0.007, speed=4.8, origin=(0.0, -3.5, 1.2), spread=(2.0, 1.4), part_x=0.45, seed=17)
+    chest = lambda g: sam_mv["root"](g).translation + Vector((0.0, 0.0, 1.14))  # noqa: E731
+    K.slab(S, "c05_air", K.Flow(**K.BODY), 0.25, chest, lines=np.linspace(-3.6, 3.6, 27), box=(-4.2, 9.0, -3.8, 3.8), px=95, alpha=0.85)
     # Pedestrian with scarf on sidewalk edge for background life
     S.person("scarf_ped", look=EXTRA_ROAD, seed=29, extra=True,
              **moves.walk(1.1, frm=(2.8, -1.5), to=(2.8, -5.5), start=f0 - 10, seed=29))
@@ -151,23 +135,9 @@ def c07_draft(S):
 
     places.city_street(S, weather="dry", time="morning", on="road", style="shops", people=3, cars=False)
     places.soft((2.6, -4.0, 2.2), (0.0, -2.0, 1.2), 75, (1.0, 0.90, 0.76), 2.0)
-    # Protective aerodynamic envelope wrapping BOTH runners from Sam's chest (clear of Priya's face!)
-    from treadmill_kit import _alpha_mat  # noqa: PLC0415
-    bow_m = _alpha_mat("c07_env", (0.68, 0.88, 1.0), strength=1.0, rough=0.3)
-    bow_m.node_tree.nodes["alpha"].outputs[0].default_value = 0.14
-    for i in range(5):
-        zf = (i - 2.0) * 0.13 - 0.10
-        for side in (-1, 1):
-            pts = [
-                (side * 0.12, -0.45, zf),
-                (side * 0.52, -0.05, zf),
-                (side * 0.68, 0.55, zf),
-                (side * 0.64, 1.25, zf),
-                (side * 0.42, 1.85, zf),
-                (side * 0.16, 2.25, zf),
-            ]
-            ob = Kit().tube(pts, 0.0065, bow_m, n=6).ob(f"c07_arc_{i}_{side}")
-            S.move(ob, lambda g, sam_mv=sam_mv: sam_mv["root"](g).translation + Vector((0.0, 0.0, 1.02)))
+    chest = lambda g: sam_mv["root"](g).translation + Vector((0.0, 0.0, 1.10))  # noqa: E731
+    K.slab(S, "c07_air", K.Flow(wide=1.28, sep=0.05, churn=0.55), 0.27, chest, lines=np.linspace(-3.4, 3.4, 27), box=(-4.0, 9.0, -3.6, 3.6), px=95, alpha=0.85)
+    places.soft((1.6, -9.0, 1.9), (0.0, -7.0, 1.4), 60, (1.0, 0.86, 0.72), 1.2)
     # Floating white feather hovering calmly inside the slipstream pocket between Sam & Priya!
     fe = Q.feather("draft_feather", length=0.22)
     S.move(
@@ -182,10 +152,10 @@ def c07_draft(S):
 
 def c08_pacers(S):
     """Arrow formation of dark-kit pacers shielding white-kit marathon lead runner — STRICTLY from behind, zero faces/logos!"""
-    f0, one_f = S.f("C08", 0), S.f("C08", "one")
+    f0 = S.f("C08", 0)
     spd = 3.85
     # Lead runner in white right inside the arrow tip (running toward -y into dawn light)
-    lead_mv = moves.run(spd, frm=(0.0, 2.0), to=(0.0, -14.0), start=f0 - 16, seed=11, face="focus", effort=0.22)
+    lead_mv = moves.run(spd, frm=(0.0, 56.0), to=(0.0, 40.0), start=f0 - 16, seed=11, face="focus", effort=0.22)
     S.person("lead", look=LEAD_RUNNER, seed=11, **lead_mv)
 
     # Classic V-arrow formation of 5 pacers shielding the lead runner from headwind
@@ -197,7 +167,7 @@ def c08_pacers(S):
         (1.45, 0.05),    # wing right
     ]
     for i, (ox, oy) in enumerate(pacer_offsets):
-        pmv = moves.run(spd, frm=(ox, 2.0 + oy), to=(ox, -14.0 + oy), start=f0 - 16, seed=30 + i, face="focus", effort=0.35)
+        pmv = moves.run(spd, frm=(ox, 56.0 + oy), to=(ox, 40.0 + oy), start=f0 - 16, seed=30 + i, face="focus", effort=0.35)
         S.person(f"pacer_{i}", look=PACER, seed=30 + i, extra=True, **pmv)
 
     S.track("lead_pos", lambda g: lead_mv["root"](g).translation + Vector((0.0, 0.0, 0.85)))
@@ -205,28 +175,8 @@ def c08_pacers(S):
         return
 
     places.city_street(S, weather="dry", time="dawn", on="road", style="shops", event="race", people=0, cars=False)
-    places.soft((0.0, -18.0, 4.5), (0.0, -2.0, 1.2), 180, (1.0, 0.72, 0.44), 3.6)
-    places.soft((1.5, 4.5, 2.6), (0.0, -1.0, 1.1), 85, (0.72, 0.86, 1.0), 2.4)
-    # Dawn mist arrow envelope wrapping the pacer pack and leaving a calm pocket around lead runner
-    from treadmill_kit import _alpha_mat  # noqa: PLC0415
-    env_m = _alpha_mat("c08_env", (0.98, 0.82, 0.62), strength=1.0, rough=0.35)
-    env_m.node_tree.nodes["alpha"].outputs[0].default_value = 0.15
-    for i in range(5):
-        zf = 0.55 + i * 0.24
-        for side in (-1, 1):
-            pts = [
-                (side * 0.12, -1.95, zf),
-                (side * 1.15, -1.15, zf),
-                (side * 1.85, -0.05, zf),
-                (side * 1.95, 1.05, zf),
-                (side * 1.45, 2.15, zf),
-            ]
-            ob = Kit().tube(pts, 0.008, env_m, n=6).ob(f"c08_wave_{i}_{side}")
-            S.move(ob, lambda g, lead_mv=lead_mv: lead_mv["root"](g).translation + Vector((0.0, 0.0, 0.0)))
-    # Subtle glow halo around white lead runner's calm pocket on "one man"
-    pocket_m = _alpha_mat("c08_pocket", (1.0, 0.86, 0.66), strength=0.95, rough=0.4)
-    pocket_m.node_tree.nodes["alpha"].outputs[0].default_value = 0.24
-    ring = Kit().lathe([(0.56, 0.0), (0.585, 0.0), (0.585, 0.025), (0.56, 0.025)], pocket_m, n=32).ob("c08_calm_ring")
-    S.move(ring, lambda g, lead_mv=lead_mv: lead_mv["root"](g).translation + Vector((0.0, 0.0, 0.04)))
-    S.value(ring, "hide_render", lambda g: g < one_f - 6)
+    places.soft((0.0, 36.0, 4.5), (0.0, 52.0, 1.2), 180, (1.0, 0.72, 0.44), 3.6)
+    places.soft((1.5, 58.5, 2.8), (0.0, 53.0, 1.1), 170, (0.72, 0.86, 1.0), 2.4)
+    pack = lambda g: lead_mv["root"](g).translation + Vector((0.0, -0.15, 1.05))  # noqa: E731
+    K.slab(S, "c08_air", K.Flow(wide=0.98, sep=0.35, churn=0.5, u=0.06), 1.80, pack, lines=np.linspace(-1.9, 1.9, 30), box=(-2.2, 3.0, -2.0, 2.0), px=230, alpha=0.8)
     places.haze(S)

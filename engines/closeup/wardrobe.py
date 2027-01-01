@@ -26,7 +26,9 @@ import json
 import math
 
 import bpy
+import drape
 import figure as F
+import ictface
 import inner
 import numpy as np
 import rig as R
@@ -179,7 +181,7 @@ def _far(ob, pts, name):
     return d
 
 
-HEAD = ("skin_w", "ear", "lip", "upperlid", "lowerlid", "blinkR", "blinkL", "lashR", "lashL", "brow", "tooth", "gum", "tongue", "cavity", *(f"{n}{q}" for n in ("socket", "sclera", "iris", "pupil") for q in "RL"))
+HEAD = ("skin_w", "lash", "brow", "tooth", "gum", "cavity", *(f"{n}{q}" for n in ("socket", "sclera") for q in "RL"))
 HATS = ("cap", "cap_back", "tophat", "flatcap", "hardhat", "beanie", "bike", "sky")
 
 
@@ -189,14 +191,14 @@ def hides(kind, u):
     return u * a if u <= 1 else a + (u - 1) * b
 
 
-def tuck(skin, sleeve, leg):
+def tuck(skin, sleeve, leg, neck=0.016):
     """Da trong ống tay, ống quần thụt nhẹ dần từ mép vải (sleeve, leg = vị trí mép): nhìn vào ống thấy da, không thấy khoảng đen, da không trồi qua vải. Da dưới đường viền cổ áo lún dần vào trong: xương đòn không trồi qua vải, nhìn từ trên xuống không thấy khoảng đen."""
     x, no = inner.co_of(skin), np.empty(len(skin.data.vertices) * 3, np.float32)
     skin.data.vertices.foreach_get("normal", no)
     arm = np.empty(len(x), np.float32)
     skin.data.attributes["arm"].data.foreach_get("value", arm)
     d = (x - np.array(NECK)) @ np.array(NECK_N)
-    deep = np.clip((0.012 - d) * 0.60, 0, 0.016) * ((arm < 0.5) & (x[:, 2] > 1.2))
+    deep = np.clip((0.012 - d) * 0.60 * neck / 0.016, 0, neck) * ((arm < 0.5) & (x[:, 2] > 1.2))
     for q, sg in (("R", -1), ("L", 1)):
         for kind, end, mine in (("arm", sleeve, arm > 0.5), ("leg", leg, (arm < 0.5) & (x[:, 2] < 0.7))):
             t1, t2, _th, _d = limb_at(x, kind, q, REST)
@@ -225,7 +227,8 @@ def undress(skin, sleeve=0.0, leg=0.0, ankle=-1.0, hands=False, neck=0.016):
         if hands:
             t1, t2, _th, _d = limb_at(x, "arm", q, REST)
             gone |= side & (arm > 0.5) & (t2 > L1["arm"][1] - 0.012)
-    gone |= ((arm < 0.5) & (x[:, 2] < ankle)) | ((arm < 0.5) & (x[:, 2] > 1.2) & ((x - np.array(NECK)) @ np.array(NECK_N) < -neck))
+    room = np.clip(neck - np.clip(np.abs(x[:, 0]) - 0.070, 0, None) * 1.8, min(neck, -0.008), neck)      # chỉ giữ da sát cổ; da cầu vai để lại là lòi qua áo khi nghiêng người
+    gone |= ((arm < 0.5) & (x[:, 2] < ankle)) | ((arm < 0.5) & (x[:, 2] > 1.2) & ((x - np.array(NECK)) @ np.array(NECK_N) < -room))
     drop(skin, gone)
 
 
@@ -276,7 +279,7 @@ def sewn(kind, v, build_):
 
     def make():
         s, mats = (make_top if kind == "top" else make_bottom)(n, build_)
-        return [emit(n, s, mats, cap=shoulder(n) if kind == "top" else None)]
+        return [drape.drape(emit(n, s, mats, cap=shoulder(n) if kind == "top" else None), n, kind == "bottom")]
     got = list(piece([kind, n, build_], make).values())
     paint(got, n, R.hexlin(c))
     paint(got, f"{n}_rib", R.hexlin(c2 or c))
@@ -299,10 +302,12 @@ def shod(v):
     def make():
         if n == "socks":
             return [from_skin("socks", lambda x, a: (a < 0.5) & (x[:, 2] < 0.19), 0.0014, [fabric("socks", (0.8, 0.8, 0.78), "wool")], 4, cuts=[((0, 0, 0.155), (0, 0, 1), 0)])]
+        if n == "kneesocks":                                                       # tất bó y khoa cao tới dưới gối
+            return [from_skin("socks", lambda x, a: (a < 0.5) & (x[:, 2] < 0.44), 0.0016, [fabric("kneesocks", (0.8, 0.8, 0.78), "jersey")], 4, cuts=[((0, 0, 0.405), (0, 0, 1), 0)])]
         s, mats = shoe(n)
         return [emit("shoeR", s, mats, pose=None, ease=0, keep_volume=False), emit("shoeL", mirror(s), mats, pose=None, ease=0, keep_volume=False)]
     got = list(piece(["shoes", n], make).values())
-    paint(got, "socks" if n == "socks" else f"shoe_{n}", R.hexlin(c))
+    paint(got, n if n in ("socks", "kneesocks") else f"shoe_{n}", R.hexlin(c))
     if c2:
         accent(got, f"shoe_{n}", c2)
     return got
@@ -358,6 +363,10 @@ def build(look=None):
         if isinstance(look.get("socks"), str):
             paint(g, "socks", R.hexlin(look["socks"]))
         worn += g
+    if not suit and (top_ == "dress_skate" or feet == "skates"):                   # váy trượt băng: bỏ phần quần tất nằm dưới váy và trong cổ giày, khỏi thò qua vải khi nhấc đùi, gập cổ chân
+        for ob in (o for o in worn if o.name.startswith(bot)):
+            z = inner.co_of(ob)[:, 2]
+            drop(ob, ((z > 0.655) & (top_ == "dress_skate")) | ((z < 0.092) & (feet == "skates") & (bot == "leggings")))
     if feet == "boots" and bot not in ("shorts", "leggings"):                      # ống quần phủ ngoài cổ giày
         for ob in (o for o in worn if o.name.startswith("shoe")):
             lace = {i for p in ob.data.polygons if p.material_index == 3 for i in p.vertices}
@@ -400,28 +409,23 @@ def build(look=None):
                 paint(g, m, R.hexlin(c))
             worn += g
     old = look.get("age") == "old"
-    skin, lid = F.skin_mat(tone), F.lid_mat(tone)
+    skin = F.skin_mat(tone)
+    ictface.person(got.values(), look)
     if old:
         wrinkle(skin)
-    for m in got["lip"].data.materials:                                            # môi theo màu da
-        for e, k in zip(next(n for n in m.node_tree.nodes if n.type == "VALTORGB").color_ramp.elements, ((0.56, 0.33, 0.33), (0.76, 0.52, 0.53)), strict=True):
-            e.color = (*(c * q for c, q in zip(tone, k, strict=True)), 1)
-    for n in ("skin_w", "ear"):
-        F.wear(got[n], skin)
-    for n in ("upperlid", "lowerlid", "blinkR", "blinkL"):
-        F.wear(got[n], lid)
+    F.wear(got["skin_w"], skin)
     paint([got["brow"]], "brow", tuple(c * 1.3 + 0.012 for c in shade))
     k_top, k_bot = TOP.get(top_), BOTTOM.get(bot)
     sleeve = hides("arm", SUITED[suit]["arm"]) - 0.022 if suit else hides("arm", k_top["arm"][-1][0]) - (0.048 if top_ in ("tee", "polo", "tank_covered") else 0.022)
     legs = hides("leg", SUITED[suit]["leg"]) - 0.022 if suit else hides("leg", k_bot["leg"][-1][0]) - (0.14 if bot == "shorts" else 0.022)
-    undress(got["skin_w"], sleeve, legs, {"bare": -1, "socks": 0.125, "climbing": -0.012, None: -1}.get(feet, 0.062), bool(look.get("gloves")) or suit == "astronaut", 0.042 if suit != "astronaut" else -0.012)
+    undress(got["skin_w"], sleeve, legs, {"bare": -1, "socks": 0.125, "kneesocks": 0.375, "climbing": -0.012, "skates": 0.100, None: -1}.get(feet, 0.062), bool(look.get("gloves")) or suit == "astronaut", 0.042 if suit != "astronaut" else -0.012)
     if suit != "astronaut":
-        tuck(got["skin_w"], *((hides("arm", SUITED[suit]["arm"]), hides("leg", SUITED[suit]["leg"])) if suit else (hides("arm", k_top["arm"][-1][0]), hides("leg", k_bot["leg"][-1][0]))))
+        tuck(got["skin_w"], *((hides("arm", SUITED[suit]["arm"]), hides("leg", SUITED[suit]["leg"])) if suit else (hides("arm", k_top["arm"][-1][0]), hides("leg", k_bot["leg"][-1][0]))), neck=look.get("tuck", 0.016))   # người nằm, đầu ngửa: "tuck" 0.034 để da vai không trồi qua cổ áo
     if kind != "man":
         inner.write(got["skin_w"], "beard", np.zeros(len(got["skin_w"].data.vertices)))
         gentle([ob for n, ob in got.items() if ob.type == "MESH" and n not in deep], kind)
     if kind == "kid":
-        arm.pose.bones["head"].scale = (1.16,) * 3
+        arm.pose.bones["head"].scale = look.get("head") or (1.16,) * 3              # head = (ngang, cao, sâu): em bé tập đi đầu to hơn trẻ lớn
     got["skin_w"].name = "skin"
     if suit == "astronaut" and look.get("visor", "down") == "down" and not seen:   # kính vàng đóng: không có khuôn mặt nào bên trong, nhìn góc nào cũng kín
         gone = [*(o for n, o in got.items() if n != "rig"), *hair]
@@ -537,7 +541,7 @@ def gentle(obs, kind):
                 kb.data.foreach_set("co", q)
             c[:, 2] += dz
             ob.data.vertices.foreach_set("co", c.ravel())
-        if ob.name.startswith(("sclera", "iris", "pupil", "socket", "lash", "blink")):
+        if ob.name.startswith(("sclera", "socket", "lash")):
             continue
         keys = ob.data.shape_keys.key_blocks if ob.data.shape_keys else []
         for kb in keys:
@@ -572,10 +576,10 @@ def extra(look=None, lod=1):
 
 
 def _extra(kind, hairdo, hat, top_, bot, feet, vox):
-    body = F.take(F.body(), lambda n: n in ("rig", "skin_w", "hairdo", "lip", "ear", "brow", "upperlid", "lowerlid"))
+    body = F.take(F.body(), lambda n: n in ("rig", "skin_w", "hairdo", "brow"))
     look = {"x_skin": 0.55, "x_lip": 0.5, "x_hair": 0.55, "x_top": 0.88, "x_bot": 0.85, "x_shoe": 0.6, "x_sole": 0.7, "x_eye": 0.2, "x_iris": 0.15, "x_hat": 0.8}
     mat = {n: R.solid(n, (0.5, 0.5, 0.5), rough=r) for n, r in look.items()}
-    for n, c in (("x_sole", (0.75, 0.75, 0.73)), ("x_eye", (0.62, 0.57, 0.53)), ("x_iris", (0.02, 0.012, 0.008))):
+    for n, c in (("x_sole", (0.030, 0.028, 0.027) if feet == "boots" else (0.75, 0.75, 0.73)), ("x_eye", (0.62, 0.57, 0.53)), ("x_iris", (0.02, 0.012, 0.008))):
         mat[n].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*c, 1)
     for n in ("x_skin", "x_top", "x_bot"):
         p = mat[n].node_tree.nodes["Principled BSDF"]
@@ -585,11 +589,11 @@ def _extra(kind, hairdo, hat, top_, bot, feet, vox):
             R._bump(mat[n].node_tree, p, R._noise(mat[n].node_tree, R._coords(mat[n].node_tree, (1, 1, 0.5), "rest"), 16, 2, 0.5), 0.5, 0.006)
     skin = body["skin_w"]
     skin.shape_key_clear()
-    undress(skin, hides("arm", TOP[top_]["arm"][-1][0]) - 0.03, hides("leg", BOTTOM[bot]["leg"][-1][0]) - 0.03, {"bare": -1, "socks": -1}.get(feet, 0.03))
+    undress(skin, hides("arm", TOP[top_]["arm"][-1][0]) - 0.03, hides("leg", BOTTOM[bot]["leg"][-1][0]) - 0.03, {"bare": -1, "socks": -1, "kneesocks": -1}.get(feet, 0.03))
     if kind != "man":
-        gentle([body[n] for n in ("skin_w", "lip", "ear", "upperlid", "lowerlid")], kind)
+        gentle([body["skin_w"]], kind)
     made = []
-    for n, lim, m in (("skin_w", 7500, "x_skin"), ("lip", 200, "x_lip"), ("ear", 500, "x_skin"), ("upperlid", 260, "x_skin"), ("lowerlid", 200, "x_skin"), ("brow", 900, "x_hair")):
+    for n, lim, m in (("skin_w", 9000, "x_skin"), ("brow", 900, "x_hair")):
         ob = body[n]
         if ob.data.shape_keys:
             ob.shape_key_clear()
@@ -607,7 +611,7 @@ def _extra(kind, hairdo, hat, top_, bot, feet, vox):
             made.append((emit("mane", firm(Sheet(v, f), "head"), [], pose=None, sub=0), "x_hair"))
     for s, m, pose in ((make_top(top_, kind, vox, False)[0], "x_top", POSE), (make_bottom(bot, kind, vox, False)[0], "x_bot", POSE)):
         made.append((emit("p", s, [], pose=pose, sub=0, ease=0, cap=shoulder(top_) if m == "x_top" else None), m))
-    if feet not in ("bare", "socks"):
+    if feet not in ("bare", "socks", "kneesocks"):
         s, _m = shoe(feet, 0.0105, False)
         for o in (s, mirror(s)):
             made.append((emit("p", o, [mat["x_shoe"], mat["x_sole"], mat["x_sole"], mat["x_sole"], mat["x_sole"]], pose=None, sub=0, ease=0), None))
@@ -617,14 +621,17 @@ def _extra(kind, hairdo, hat, top_, bot, feet, vox):
     for ob, m in made:
         if m:
             F.wear(ob, mat[m])
-            ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
+            red = ob.data.attributes.get("lips")
+            ob.data.polygons.foreach_set("material_index", [int(bool(red) and sum(red.data[i].value for i in p.vertices) > 0.5 * len(p.vertices)) for p in ob.data.polygons])
+            if red:
+                ob.data.materials.append(mat["x_lip"])
         for q in list(ob.modifiers):
             ob.modifiers.remove(q)
         ob.parent, ob.matrix_world = None, Matrix()
     for ob, _m in made:
         F.tag(ob) if "s" not in ob.data.attributes else None
     ob = inner.join([o for o, _m in made], "crowd")
-    for a in [a.name for a in ob.data.attributes if a.name in ("edge", "sa", "sb", "turn", "mark", "fade", "flush", "beard", "low", "arm", "s")]:
+    for a in [a.name for a in ob.data.attributes if a.name in ("edge", "sa", "sb", "turn", "mark", "fade", "flush", "beard", "lips", "ict", "free", "arm", "s")]:
         ob.data.attributes.remove(ob.data.attributes[a])
     count = lambda: sum(len(p.vertices) - 2 for p in ob.data.polygons)  # noqa: E731
     if count() > 24000:                                                            # gộp mặt phẳng nhất trước: vải thưa đi, mặt người giữ nét

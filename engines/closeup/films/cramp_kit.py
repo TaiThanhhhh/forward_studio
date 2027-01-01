@@ -137,7 +137,7 @@ def lump(k, at, rad, mat, power=0.5, seg=14):
     return k
 
 
-def leg_xray(at_pts, amount_pairs, fire_pairs=(), color="#ff4a1a", r=0.11, fire_r=0.085, power=2.2):
+def leg_xray(at_pts, amount_pairs, fire_pairs=(), color="#ff4a1a", r=0.11, fire_r=0.085, power=0.85):
     out = {
         "at": list(at_pts),
         "r": r,
@@ -344,7 +344,7 @@ def pickle_jar(name="pickle_jar"):
 def juice_cup(name="juice_cup", cloudy_green=True):
     k = Q.Kit()
     gls = Q.clear_glass("jcup_glass", (0.94, 0.96, 0.95))
-    liq = Q.col("jcup_green" if cloudy_green else "jcup_water", (0.50, 0.68, 0.18) if cloudy_green else (0.72, 0.86, 0.95), rough=0.08, alpha=0.72 if cloudy_green else 0.45, glow=0.14 if cloudy_green else 0.0)
+    liq = Q.col("jcup_green" if cloudy_green else "jcup_water", (0.42, 0.52, 0.10) if cloudy_green else (0.72, 0.86, 0.95), rough=0.08, alpha=0.72 if cloudy_green else 0.45, glow=0.0)
     k.lathe([(0, 0), (0.024, 0), (0.030, 0.068), (0.027, 0.068), (0.022, 0.006), (0, 0.006)], gls, n=24)
     k.lathe([(0, 0.008), (0.022, 0.008), (0.027, 0.052), (0, 0.052)], liq, n=20)
     return k.ob(name)

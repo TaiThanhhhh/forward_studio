@@ -3,12 +3,14 @@
 Trục z = dọc cơ (cơ đùi chạy dọc chân), đơn vị phóng đại: một mắt xích dài U = 0,30 m. Sợi nhỏ KHÔNG giãn: chỉ trượt so với nhau."""
 import math
 
+import body_kit as BK
 import bpy
 import inner
+import neuro_kit as NK
 import numpy as np
 import props as Q
 import rig as R
-from downhill_kit import along, bump, FPS, HOT, Kit, ramp, st, TAU
+from downhill_kit import FPS, HOT, TAU, Kit, along, bump, ramp, st
 from inside import Nodes
 from mathutils import Matrix, Vector
 from places_kit import fbm
@@ -139,61 +141,49 @@ def ghim(S):
     return level, stretch, jolt, hum
 
 
+def _bundle(S, name, level, stretch, jolt, hum, *, half=1.9, r=0.185):
+    """Bó sợi cơ có vân đứng dọc đùi. stretch(g) 0..1: đầu dưới bị gối gập kéo xuống, sợi dài ra 30% và thon lại, vân thưa ra."""
+    hero, mate = NK.fibre_mat(S, f"{name}_hero", pitch=0.042, pull=lambda g: 0.9 * level(g)), NK.fibre_mat(S, f"{name}_mate", pitch=0.042, pull=lambda g: 0.45 * level(g), dark=(0.16, 0.014, 0.012), light=(0.45, 0.110, 0.075))
+    spots = [(0.0, 0.0), (-0.375, 0.09), (0.380, 0.07), (-0.19, 0.34), (0.20, 0.36), (-0.57, 0.40), (0.59, 0.42), (0.0, 0.68), (-0.40, 0.72), (0.41, 0.74), (-0.80, 0.70), (0.82, 0.74)]
+    for i, (x, y) in enumerate(spots):
+        root = Q.empty(Q.tagged(f"{name}_r{i}"))
+        for ob in NK.fibre(S, f"{name}{i}", (x, y, 0), r, hero if i == 0 else mate, half=half, squeeze=stretch, short=-0.30, seed=60 + i, nuclei=9 if i < 5 else 3, ring=56 if i < 5 else 36):
+            ob.parent = root
+        a, ph = i * 2.4, (i * 0.37) % 1.6
+        S.move(root, lambda g, a=a, ph=ph, i=i: Vector((0.010 * math.cos(a) * jolt(g - ph) + 0.003 * hum(g + i), 0.010 * math.sin(a) * jolt(g - ph), -0.035 * jolt(g - ph) - half * 0.30 * stretch(g))))
+    rnd = np.random.RandomState(5)
+    red = R.flesh(Q.tagged("capil"), (0.46, 0.014, 0.012), (0.76, 0.055, 0.035), scale=40, bump=0.1, sss_scale=0.01, wet=0.85)
+    web = R.flesh(Q.tagged("webbing"), (0.55, 0.36, 0.26), (0.92, 0.74, 0.58), scale=60, bump=0.2, dist=0.001, sss_scale=0.006, wet=0.6)
+    k = Kit()
+    for x0, y0 in ((-0.185, -0.075), (0.195, -0.085)):                             # mao mạch bò trong khe giữa hai sợi
+        k.tube([(x0 + 0.030 * math.sin(3.1 * z + 9 * x0), y0 + 0.020 * math.cos(2.3 * z), z) for z in np.linspace(-2.4, 2.2, 60)], 0.0155, red, n=14, res=3)
+    for _ in range(46):                                                            # sợi mô liên kết giăng qua khe
+        x, z, d = rnd.choice((-0.187, 0.190)) + rnd.normal(0, 0.03), rnd.uniform(-1.8, 1.8), rnd.uniform(0.06, 0.13)
+        k.tube([(x - d, -0.10 + rnd.uniform(-0.03, 0.05), z), (x, -0.055 + rnd.uniform(-0.03, 0.03), z + rnd.uniform(-0.05, 0.05)), (x + d, -0.10 + rnd.uniform(-0.03, 0.05), z + rnd.uniform(-0.14, 0.14))], rnd.uniform(0.0012, 0.0028), web, n=6, res=6)
+    k.ob("between")
+    specks(S, 200, (0.6, 0.4, 1.4), (0, -0.25, 0))
+    BK.lamp((-0.95, -1.35, 0.95), (0, 0, 0.1), 52, (1.0, 0.84, 0.68), 0.8)
+    BK.lamp((1.15, 0.25, 0.75), (0, 0, 0), 46, (0.50, 0.68, 1.0), 0.8)
+    BK.lamp((0.55, -1.2, -1.2), (0, 0, -0.4), 14, (1.0, 0.52, 0.36), 0.8)
+
+
 def c11a(S):
-    """Bay dọc giữa các thớ cơ đứng như dây chão kéo co: giày chạm đất ở ngoài thì cả bó giật một cái, rồi vân ngang siết lại, sáng lên."""
-    level, _s, jolt, _h = ghim(S)
+    """Bó sợi cơ: chân chạm đất ở ngoài thì cả bó giật một cái, rồi "pull" các vân siết, ánh ấm hắt lên."""
+    level, _s, jolt, hum = ghim(S)
     S.track("core", lambda _g: Vector((0, 0, 0)))
     if S.ghost:
         return
-    deep(S)
-    mats = [rope_mat(S, f"rope{i}", lambda g, i=i: level(g - 1.5 * i) * (1.0, 0.75, 0.9)[i]) for i in range(3)]
-    rnd = R.rng(12)
-    for i, (x, y) in enumerate(lattice(0.200, 3, {(0, 0)})):
-        r = 0.093 * rnd.uniform(0.86, 1.05)
-        ob = rope(f"rope{i}", (x, y, 0), r, 2.4, mats[i % 3], 30 + i, ring=72 if math.hypot(x, y) < 0.3 else 40, rows=260 if math.hypot(x, y) < 0.3 else 120)
-        d, ph = Vector((math.cos(i * 2.4), math.sin(i * 2.4), 0)), rnd.uniform(0, 2)
-        S.move(ob, lambda g, x=x, y=y, d=d, ph=ph: Matrix.Translation(Vector((x, y, 0)) + d * 0.0085 * jolt(g - ph) + Vector((0, 0, -0.030 * jolt(g - ph)))))
-    sheath(5, 80, (0.09, 0.2))
-    specks(S, 380, (0.10, 0.10, 2.0))
-    R.area((0.25, -0.2, 2.2), (0, 0, 0.6), 5.0, (1.0, 0.46, 0.20), 0.7)              # nắng lọt qua da
-    R.area((-0.1, 0.1, -1.6), (0, 0, 0), 1.6, (0.55, 0.66, 1.0), 0.5)
-    for m in mats:
-        fog(m, 0.7, 1.5)
-
-
-SIDE = [(-0.150, 0.06), (0.155, 0.08), (0.01, 0.17), (-0.26, 0.24), (0.27, 0.27), (-0.12, 0.34), (0.13, 0.37), (-0.40, 0.40), (0.42, 0.44), (0.0, 0.52), (-0.28, 0.58), (0.30, 0.62), (-0.55, 0.62), (0.57, 0.66)]
+    BK.dark(S, (0.013, 0.0050, 0.0045), exposure=0.1)
+    _bundle(S, "pulling", level, lambda _g: 0.0, jolt, hum)
 
 
 def c11b(S):
-    """Nhìn ngang một thớ: đầu dưới bị gối gập kéo xuống, thớ dài ra trong khi vân sáng vẫn dồn vào giữa: đang kéo mà vẫn bị giãn."""
+    """Vẫn đang ghì mà bị kéo dài: đầu dưới trôi xuống, vân thưa ra, sợi thon lại và rung."""
     level, stretch, _j, hum = ghim(S)
     if S.ghost:
         return
-    deep(S)
-    main = rope_mat(S, "mainrope", lambda g: level(g) * 1.0, flow=1.9, power=1.5)
-    side = [rope_mat(S, f"side{i}", lambda g, i=i: level(g) * (0.55, 0.35)[i], flow=1.4, power=0.9) for i in range(2)]
-    half, top = 0.78, 0.72
-    put = lambda x, y, lag, k: (lambda g: Matrix.Translation((x + 0.0022 * hum(g + lag) * k, y, top - half * stretch(g - lag * 0.2) + 0.10 * (1 - 0))) @ Matrix.Diagonal((1 / math.sqrt(stretch(g - lag * 0.2)), 1 / math.sqrt(stretch(g - lag * 0.2)), stretch(g - lag * 0.2), 1)))
-    S.move(rope("mainrope", (0, 0, 0), 0.064, half, main, 3, ends=0.12, ring=110, rows=420), put(0.0, 0.0, 0, 1.0), scale=True)
-    tend = R.flesh(Q.tagged("tendon"), (0.60, 0.52, 0.42), (0.92, 0.86, 0.76), fiber=(18, 18, 1), scale=30, bump=0.4, dist=0.002, sss_scale=0.01, wet=0.8)
-    for i, (x, y) in enumerate(SIDE):
-        S.move(rope(f"siderope{i}", (0, 0, 0), 0.060, half, side[i % 2], 50 + i, ends=0.12, ring=52, rows=220), put(x, y, i * 1.7, 0.7), scale=True)
-    # hai dải gân: trên đứng yên, dưới bị kéo xuống theo gối
-    for s in (1, -1):
-        k = Kit()
-        for x, y in [(0, 0), *SIDE]:
-            for j in range(7):
-                a = TAU * j / 7
-                k.tube([(x + 0.012 * math.cos(a), y + 0.012 * math.sin(a), -s * 0.07), (x + 0.017 * math.cos(a), y + 0.017 * math.sin(a), s * 0.02), (x * 0.92 + 0.020 * math.cos(a + 0.3), y * 0.95 + 0.020 * math.sin(a + 0.3), s * 0.35), (x * 0.86 + 0.024 * math.cos(a + 0.5), y * 0.9 + 0.024 * math.sin(a + 0.5), s * 1.1)], 0.0085, tend, n=9, res=4)
-        ob = k.ob(f"tendon{s}")
-        S.move(ob, lambda g, s=s: Matrix.Translation((0, 0, top + 0.10 if s > 0 else top + 0.10 - 2 * half * stretch(g))))
-    sheath(9, 40, (0.16, 0.5), (-0.7, 0.8), 0, (0.5, 2.0))
-    specks(S, 260, (0.5, 0.4, 0.9), (0, -0.1, 0))
-    R.area((-0.7, -0.7, 0.9), (0, 0, 0), 5.5, (1.0, 0.62, 0.36), 0.5)
-    R.area((0.8, 0.9, 0.4), (0, 0.1, 0), 7.0, (1.0, 0.36, 0.14), 0.8)
-    R.area((0.5, -0.5, -0.9), (0, 0, -0.3), 1.6, (0.50, 0.66, 1.0), 0.4)
-    for m in (main, *side, tend):
-        fog(m, 1.0, 1.1)
+    BK.dark(S, (0.013, 0.0050, 0.0045), exposure=0.1)
+    _bundle(S, "stretched", level, lambda g: (stretch(g) - 1.0) / 0.30, lambda _g: 0.0, hum)
 
 
 # ================================================================ mắt xích: hai lược sợi mảnh trượt vào bó sợi dày
@@ -202,48 +192,60 @@ HEX = [(0.0, 0.0)] + [(0.0305, TAU * i / 6) for i in range(6)] + [(0.0505, TAU *
 
 
 def comb_mesh(n):
-    """Đĩa nối màu ngọc + sợi mảnh trắng ngà mọc về cả hai phía."""
-    k = Kit()
-    disc, thin = Q.col("zdisc", (0.10, 0.50, 0.50), rough=0.35, coat=0.6, glow=0.14), Q.col("thinrod", (0.86, 0.74, 0.54), rough=0.40, coat=0.4, glow=0.04)
-    k.lathe([(0, -0.0050), (R_ * 0.93, -0.0050), (R_, -0.0022), (R_, 0.0022), (R_ * 0.93, 0.0050), (0, 0.0050)], disc, n=40)
-    for i in range(6):                                                             # vân đan trên đĩa
-        a = TAU * i / 12
+    """Đĩa Z: lưới protein đan chéo dày đặc (không phải tấm đặc), từ đó sợi actin xoắn kép mọc về cả hai phía."""
+    k, rnd = Kit(), np.random.RandomState(8)
+    disc = R.flesh(Q.tagged("zdisc"), (0.20, 0.13, 0.26), (0.56, 0.42, 0.60), scale=260, bump=0.6, dist=0.0012, rough=0.42, wet=0.6, sss=0.4, sss_scale=0.006)
+    thin = R.flesh(Q.tagged("thinrod"), (0.56, 0.38, 0.20), (0.96, 0.80, 0.52), scale=420, bump=0.7, dist=0.0008, rough=0.40, wet=0.5, sss=0.5, sss_scale=0.004)
+    roots = [(0.0165, TAU * i / 6 + 0.52) for i in range(6)] + [(0.0410, TAU * i / 12) for i in range(12)]
+    pts = [(r * math.cos(a), r * math.sin(a)) for r, a in roots]
+    for i, p in enumerate(pts):                                                    # thanh nối chéo hình chữ Z giữa các gốc sợi
+        near = sorted(range(len(pts)), key=lambda j, p=p: math.dist(p, pts[j]))[1:6]
+        for j in near:
+            q, m = pts[j], rnd.uniform(-0.003, 0.003)
+            k.tube([(p[0], p[1], -0.0062), ((p[0] + q[0]) / 2 + m, (p[1] + q[1]) / 2 - m, rnd.uniform(-0.002, 0.002)), (q[0], q[1], 0.0062)], 0.0021, disc, n=8, res=4)
+        k.ball((*p, 0), 0.0052, disc, 14, (1, 1, 1.5))
+        del i
+    for r0 in (0.0290, 0.0525):
+        k.tube([((r0 + rnd.uniform(-0.0015, 0.0015)) * math.cos(a), (r0 + rnd.uniform(-0.0015, 0.0015)) * math.sin(a), rnd.uniform(-0.003, 0.003)) for a in np.linspace(0, TAU, 31)[:-1]], 0.0026, disc, n=8, close=True)
+    for x, y in pts:
         for s in (-1, 1):
-            k.tube([(R_ * 0.9 * math.cos(a), R_ * 0.9 * math.sin(a), s * 0.0055), (-R_ * 0.9 * math.cos(a), -R_ * 0.9 * math.sin(a), s * 0.0055)], 0.0016, thin, n=6)
-    for r, a in [(0.0165, TAU * i / 6 + 0.52) for i in range(6)] + [(0.0410, TAU * i / 12) for i in range(12)]:
-        x, y = r * math.cos(a), r * math.sin(a)
-        for s in (-1, 1):
-            k.tube([(x + 0.0010 * math.cos(9 * u + a), y + 0.0010 * math.sin(9 * u + a), s * (0.004 + u * (THIN - 0.004))) for u in np.linspace(0, 1, 9)], 0.0031, thin, n=7)
-            k.ball((x, y, s * THIN), 0.0033, thin, 8)
+            for h in (0, math.pi):                                                 # hai chuỗi xoắn vào nhau
+                zz = np.linspace(0.003, THIN, 40)
+                k.tube([(x + 0.0016 * math.cos(z * 210 + h), y + 0.0016 * math.sin(z * 210 + h), s * z) for z in zz], 0.0021, thin, n=8, res=2)
     return k.mesh(n)
 
 
 def thick_mesh(n):
-    """Bó sợi dày đỏ san hô ở giữa mắt xích, đầu nhỏ chìa ra để bám sợi mảnh, giữa có vòng giữ."""
+    """Sợi myosin: thân bện thon hai đầu, các cặp đầu hình giọt chìa ra theo đường xoắn ốc; đoạn giữa trơn có vòng giữ M."""
     k = Kit()
-    rod, headm = Q.col("thickrod", (0.62, 0.050, 0.045), rough=0.38, coat=0.5, glow=0.05), Q.col("thickhead", (0.80, 0.16, 0.08), rough=0.4, coat=0.5, glow=0.10)
+    rod = R.flesh(Q.tagged("thickrod"), (0.24, 0.018, 0.020), (0.58, 0.075, 0.060), scale=260, bump=0.6, dist=0.0010, rough=0.38, wet=0.6, sss=0.4, sss_scale=0.006)
+    headm = R.flesh(Q.tagged("thickhead"), (0.48, 0.060, 0.040), (0.86, 0.26, 0.15), scale=320, bump=0.6, dist=0.0010, rough=0.40, wet=0.6, sss=0.5, sss_scale=0.005)
     for r, a in HEX:
         x, y = r * math.cos(a), r * math.sin(a)
-        k.tube([(x, y, z) for z in np.linspace(-THICK, THICK, 5)], 0.0060 if r < 0.05 else 0.0052, rod, n=9, radii=[0.45, 1, 1, 1, 0.45])
-        for j in range(9):
-            z = THICK * (0.20 + 0.78 * j / 8)
+        zz = np.linspace(-THICK, THICK, 34)
+        for h in range(3):
+            k.tube([(x + 0.0024 * math.cos(z * 95 + h * TAU / 3), y + 0.0024 * math.sin(z * 95 + h * TAU / 3), z) for z in zz], 0.0034, rod, n=9, res=2, radii=[0.35 + 0.65 * min(1, (THICK - abs(z)) / 0.018) for z in zz])
+        for j in range(15):
+            z = THICK * (0.20 + 0.76 * j / 14)
             for s in (-1, 1):
-                b = a + 2.1 * j + s
-                k.ball((x + 0.0085 * math.cos(b), y + 0.0085 * math.sin(b), s * z), 0.0030, headm, 6)
+                b = a + 1.05 * j + s
+                for w in (-0.28, 0.28):
+                    o, t = Vector((x + 0.0045 * math.cos(b), y + 0.0045 * math.sin(b), s * z)), Vector((x + 0.0108 * math.cos(b + w), y + 0.0108 * math.sin(b + w), s * (z + 0.0052)))
+                    k.tube([o, o.lerp(t, 0.55), t], 0.0021, headm, n=7, res=3, radii=[0.45, 0.8, 1.35]).ball(t, 0.0029, headm, 10, (1, 1, 1.15))
     for r in (0.0305, 0.0505):
-        k.tube([(r * math.cos(a), r * math.sin(a), 0) for a in np.linspace(0, TAU, 25)[:-1]], 0.0026, rod, n=6, close=True)
+        k.tube([(r * math.cos(a), r * math.sin(a), 0.0015 * math.sin(6 * a)) for a in np.linspace(0, TAU, 37)[:-1]], 0.0021, rod, n=8, close=True)
     return k.mesh(n)
 
 
 def hot_mats(S, level, name):
     """Bản vật liệu riêng của một chuỗi, sáng cam theo level(g) khi đang kéo."""
     out = {}
-    for n, k in (("thickrod", 0.30), ("thickhead", 0.85)):
+    for n, k in (("thickrod", 0.05), ("thickhead", 0.24)):
         m = bpy.data.materials[Q.tagged(n)].copy()
         m.name = Q.tagged(f"{name}_{n}")
         p = m.node_tree.nodes["Principled BSDF"]
         p.inputs["Emission Color"].default_value = (*HOT, 1)
-        S.value(p.inputs["Emission Strength"], "default_value", lambda g, k=k: 0.03 + k * level(g))
+        S.value(p.inputs["Emission Strength"], "default_value", lambda g, k=k: k * level(g))
         out[Q.tagged(n)] = m
     return out
 
@@ -391,10 +393,10 @@ NERVE = [Vector(p) for p in ((0.62, 0.42, 1.30), (0.48, 0.26, 0.92), (0.33, 0.12
 TIP = NERVE[-1]
 
 
-def drops(S, start, arrive, n=34, seed=8):
+def drops(S, start, arrive, n=110, seed=8):
     """Giọt tín hiệu trong mờ rỉ ra từ mặt thớ cơ chỗ tổn thương, trôi lững lờ qua khe rồi bám vào các đầu mút dây thần kinh."""
     rnd = R.rng(seed)
-    m = R.solid(Q.tagged("signal"), (0.98, 0.70, 0.16), rough=0.15, coat=0.8, glow=0.55, alpha=0.80)
+    m = R.solid(Q.tagged("signal"), (0.98, 0.62, 0.20), rough=0.12, coat=1.0, glow=0.30, trans=0.35, ior=1.35)
     m.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.55, 0.08, 1)
     lead = None
     for i in range(n):
@@ -402,9 +404,9 @@ def drops(S, start, arrive, n=34, seed=8):
         f1 = arrive + rnd.uniform(-7, 12) if i else arrive - 2
         a = rnd.uniform(-0.9, 0.9)
         p0 = Vector((-0.30 + 0.182 * math.cos(a), 0.10 + 0.182 * math.sin(a) * -1, rnd.uniform(-0.16, 0.12)))
-        p1 = TIPS[i % len(TIPS)] + Vector([rnd.uniform(-0.012, 0.012) for _ in range(3)])
+        p1 = Vector(ENDS[i % len(ENDS)]) + Vector([rnd.uniform(-0.008, 0.008) for _ in range(3)])
         mid = (p0 + p1) / 2 + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.11, 0.02), rnd.uniform(-0.06, 0.07)))
-        r = rnd.uniform(0.0052, 0.0105) if i else 0.0115
+        r = rnd.uniform(0.0026, 0.0056) if i else 0.0060
 
         def at(g, f0=f0, f1=f1, p0=p0, p1=p1, mid=mid, i=i):
             u = min(1.0, max(0.0, (g - f0) / (f1 - f0)))
@@ -417,7 +419,36 @@ def drops(S, start, arrive, n=34, seed=8):
     return lead
 
 
-TIPS = [TIP + Vector(p) for p in ((-0.030, -0.030, -0.045), (0.018, -0.045, -0.050), (-0.058, 0.004, -0.012), (0.045, -0.018, -0.030), (-0.012, -0.055, -0.010), (-0.045, -0.025, 0.030))]
+def _twigs():
+    """Chùm nhánh của đầu dây đau trần toả về phía sợi cơ bị thương, nhánh lớn chẻ thêm nhánh con."""
+    rnd, out = np.random.RandomState(12), []
+    for i in range(9):
+        d = np.array([-0.75 + rnd.normal(0, 0.28), -0.10 + rnd.normal(0, 0.42), -0.62 + 1.25 * i / 8 + rnd.normal(0, 0.10)])
+        d /= np.linalg.norm(d)
+        p, pts = np.array(TIP) + np.array([0.010, 0.004, 0.030]), []
+        for _ in range(12):
+            pts.append(p.copy())
+            d = d + rnd.normal(0, 0.20, 3)
+            d /= np.linalg.norm(d)
+            p = p + d * 0.0165
+        out.append(NK.smooth_path(pts, 70, 4))
+    for i in range(12):
+        base = out[i % 9]
+        j = rnd.randint(22, 52)
+        d = base[j] - base[j - 3] + rnd.normal(0, 0.006, 3)
+        d /= np.linalg.norm(d)
+        pts, p = [], base[j].copy()
+        for _ in range(7):
+            pts.append(p.copy())
+            d = d + rnd.normal(0, 0.24, 3)
+            d /= np.linalg.norm(d)
+            p = p + d * 0.0140
+        out.append(NK.smooth_path(pts, 44, 3))
+    return out
+
+
+TWIGS = _twigs()
+ENDS = [tuple(t[-1]) for t in TWIGS]
 
 
 def c13i(S):
@@ -445,11 +476,10 @@ def c13i(S):
     for i, (x, y, r) in enumerate(((-0.62, 0.42, 0.17), (0.46, 0.34, 0.17), (0.02, 0.52, 0.18), (-0.72, 0.05, 0.16), (0.62, 0.0, 0.16), (-0.30, 0.85, 0.18), (0.38, 0.85, 0.18), (-0.40, -0.45, 0.16))):
         rope(f"nightrope{i}", (x, y, 0), r, 2.2, mats[i % 2], 70 + i, ring=90, rows=200)
     pale = rope_mat_nerve(S, lambda g: ramp(g, red - 6, red + 5), end)
-    k = Kit()
-    k.tube(NERVE, 0.0165, pale, n=20, res=8, radii=[1.3, 1.15, 1.0, 0.85, 0.7])
-    for i, q in enumerate(TIPS):
-        k.tube([NERVE[-2].lerp(TIP, 0.55 + 0.06 * i), TIP.lerp(q, 0.45) + Vector((0.004 * math.sin(i * 2), 0.004 * math.cos(i * 3), 0.006)), q], 0.0068, pale, n=12, res=6, radii=[1.1, 0.8, 0.55]).ball(q, 0.0098, pale, 18, (1, 1, 1.15))
-    nv = k.ob("nerve")
+    parts = [NK.T.pipe("ntrunk", NK.smooth_path(NERVE, 90, 14), lambda u, t: 0.0150 * (1 - 0.45 * u) * (0.95 + 0.07 * np.abs(np.sin(2.5 * t + 6 * u))), pale, ring=26)]
+    for i, line in enumerate(TWIGS):                                               # đầu dây trần: thon dần, nổi hạt đều đều như chuỗi cườm
+        parts.append(NK.T.pipe(f"ntwig{i}", line, lambda u, t, i=i: (0.0062 if i < 9 else 0.0040) * (1 - 0.55 * u) * (1 + 0.55 * np.sin(u * (9 + i % 4) * math.pi) ** 8 + 0.9 * np.exp(-((u - 0.985) / 0.03) ** 2)), pale, ring=12))
+    nv = inner.join(parts, Q.tagged("nerve"))
     co = inner.co_of(nv)
     far = np.linalg.norm(co - np.array(TIP)[None], axis=1)
     inner.write(nv, "reach", far)

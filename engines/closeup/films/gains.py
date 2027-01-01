@@ -14,9 +14,29 @@ import moves_core as MC
 import numpy as np
 import props as Q
 import rig as R
-from gains_kit import FPS, NEW_KG, OLD_KG, TESS, along, arm_nerve, baggy, bell, cooler, glass, gym, lifter, mood, muscles, st, tess, turn, wood_bench
+from gains_kit import (
+    FPS,
+    NEW_KG,
+    OLD_KG,
+    TESS,
+    along,
+    arm_nerve,
+    baggy,
+    bell,
+    cooler,
+    glass,
+    gym,
+    lifter,
+    mood,
+    muscles,
+    st,
+    tess,
+    turn,
+    wood_bench,
+)
 from mathutils import Matrix, Vector
 from props import Kit, col, grain
+
 
 # ================================================================ C01, C23: lần cuốn tạ mở và khép phim
 def c01(S):

@@ -5,10 +5,15 @@ Luật người thật:
 - Taiwan 1997 (C19–C20): đám đông nhìn từ xa/sau lưng, băng rôn không chữ, KHÔNG thương tích/máu."""
 import math
 
+import body_kit as BK
+import bpy
 import moves
+import numpy as np
 import places
 import props as Q
-import rig as R
+import tug_parts as P
+from arms_kit import calm
+from habit_beast import fingers
 from mathutils import Matrix, Vector
 from tug_kit import (
     AMERICAN_1908,
@@ -30,22 +35,6 @@ from tug_kit import (
 ROPE_1908 = 0.78
 
 
-def _dust_puff(S, center_fn, f_start, n=18, color=(0.30, 0.24, 0.18), name="cinder_dust"):
-    m = Q.col(f"{name}_mat", color, rough=0.95)
-    for i in range(n):
-        ang = i * 2.39996
-        sp = 0.55 + 0.55 * ((i * 5) % 9) / 9.0
-        vz = 0.45 + 0.45 * ((i * 3) % 7) / 7.0
-        ob = Q.Kit().ball((0, 0, 0), 0.025 + 0.015 * (i % 3), m, 6).ob(f"{name}_{i}")
-        def mv(g, ang=ang, sp=sp, vz=vz):
-            t = max(0.0, (g - f_start) / FPS)
-            c = Vector(center_fn(f_start))
-            s = max(0.001, (1.0 - t / 1.1) * (1.0 + t * 2.0)) if g >= f_start else 0.001
-            p = c + Vector((math.cos(ang) * sp * t, math.sin(ang) * sp * t * 0.5, vz * t - 0.5 * t * t))
-            return Matrix.Translation(p) @ Matrix.Scale(s, 4)
-        S.move(ob, mv, scale=True)
-
-
 def _straw_hat(S, f_start, p0):
     """Mũ rơm rơi lăn trên đường chạy xỉ than khi đội Mỹ ngã về trước."""
     m = Q.col("straw_hat", (0.68, 0.56, 0.34), rough=0.88)
@@ -59,33 +48,6 @@ def _straw_hat(S, f_start, p0):
         p = Vector(p0) + Vector((-1.4 * t, 0.35 * t, max(0.03, 0.55 * abs(math.sin(t * 5.0)) * math.exp(-t * 1.4))))
         return Matrix.Translation(p) @ Matrix.Rotation(t * 6.5, 4, "Y") @ Matrix.Rotation(0.35, 4, "X")
     S.move(ob, mv)
-
-
-def _police_boot_prop(name="inspect_boot", metal_rim=True):
-    """Đôi giày da cảnh sát 1908 mũi tròn dày, gót có vành sắt mảnh để quay cận/soi đế."""
-    lea = Q.grain("boot_leather", (0.018, 0.016, 0.015), (0.055, 0.048, 0.044), scale=40, bump=0.35, dist=0.001, rough=0.28, coat=0.45)
-    sole = Q.grain("leather_sole", (0.10, 0.065, 0.038), (0.18, 0.12, 0.07), scale=60, bump=0.45, dist=0.002, rough=0.82)
-    rim = Q.col("heel_iron", (0.48, 0.49, 0.51), rough=0.28, metal=1.0)
-    k = Q.Kit()
-    # Đế và gót dày
-    k.box((0.112, 0.295, 0.022), (0.0, -0.045, 0.014), sole, 0.008)
-    k.box((0.098, 0.088, 0.032), (0.0, 0.068, 0.018), sole, 0.006)
-    if metal_rim:
-        # Vành sắt mảnh quanh gót giày cảnh sát Liverpool 1908
-        k.tube([(-0.049, 0.032, 0.004), (-0.049, 0.106, 0.004), (0.049, 0.106, 0.004), (0.049, 0.032, 0.004)], 0.0045, rim, n=8)
-    # Thân giày da bo tròn, mũi gọn và cổ giày có viền da mượt (không giống ống lon khi lật ngược)
-    k.box((0.104, 0.268, 0.072), (0.0, -0.036, 0.056), lea, 0.032)
-    k.lathe([(0.052, 0.068), (0.050, 0.145), (0.053, 0.180), (0.048, 0.184)], lea, (0.0, 0.052, 0.0), n=28)
-    # Dây buộc và mắt đồng mảnh
-    lace = Q.col("boot_lace", (0.03, 0.025, 0.022), rough=0.8)
-    brass = Q.col("boot_eyelet", (0.58, 0.44, 0.20), rough=0.35, metal=0.9)
-    for i in range(5):
-        z_l = 0.098 + 0.017 * i
-        y_l = -0.022 + 0.015 * i
-        k.tube([(-0.034, y_l, z_l), (0.034, y_l, z_l)], 0.0028, lace, n=6)
-        for sx in (-1, 1):
-            k.ball((sx * 0.034, y_l, z_l), 0.004, brass, 8)
-    return k.ob(name)
 
 
 # ================================================================ C05: Olympic London 1908 — cảnh sát Liverpool kéo đội Mỹ qua vạch
@@ -106,72 +68,102 @@ def c05(S):
         return
     places.olympic_1908(S, people=True)
     build_tug_rope(S, pol_ms, usa_ms, pull, z_world=ROPE_1908, r=0.022, color=(0.50, 0.37, 0.21))
-    _dust_puff(S, lambda g: Vector((1.35 - pull(g), 0.0, 0.05)), f_pulled + 10, n=20)
+    P.crumbs(S, lambda g: Vector((1.30 - pull(g), 0.0, 0.03)), f_pulled + 10, n=110, color=(0.20, 0.155, 0.125), way=(-0.6, 0, 0.7), size=(0.004, 0.013))
     _straw_hat(S, f_once - 10, (1.8, -0.35, 0.45))
 
 
 # ================================================================ C06: Đội Mỹ không đổ lỗi cho tay, họ chỉ xuống đôi giày cảnh sát
+def _iron_heels(S, name):
+    """Vành sắt gót giày đi theo hai bàn chân của người đang đứng hoặc đang kéo."""
+    for q in "RL":
+        S.move(P.heel_iron(f"iron_{name}{q}"), lambda g, q=q: S.bone(name, f"foot{q}", g) @ Matrix.Diagonal((1 if q == "R" else -1, 1, 1, 1)), scale=True)
+
+
 def c06(S):
     f0, f_blamed = S.f("C06", 0), S.f("C06", "blamed")
-    # Vận động viên Mỹ quay lưng hẳn về phía máy (yaw=180? No: camera at -y looking +y -> yaw=180 faces +y, back to camera!)
     usa_m = moves.stand("waiting", seed=201, at=(-0.45, -0.10, 0.0), yaw=165, look=(0.45, 0.55, 0.20))
-    usa_m = moves.gesture(usa_m, "flex", f0 + 6, 36, side="R")
-    usa_m = moves.gesture(usa_m, "point", f_blamed - 6, 52, side="R")
-    pol_m = moves.stand("waiting", seed=101, at=(0.95, 0.85, 0.0), yaw=180, look=(0.0, 2.0, 1.0))
+    usa_m = moves.gesture(usa_m, "flex", f0 + 4, 20, side="R")
+    flexed = dict(usa_m["drive"])
+    aim = Vector((0.48, 0.44, -0.76)).normalized()                                 # từ vai xuống hai gót ủng của cảnh sát
+    here = usa_m["root"](f0).to_3x3().inverted()
+    up = lambda g: herm01((g - f_blamed + 12.0) / 14.0)  # noqa: E731
+    usa_m = usa_m.but("R", **moves.hand_on(lambda g: Vector((0.06, 0.27, 0.98)) + aim * 0.025 * math.sin(max(0.0, g - f_blamed) * 0.30), "R", had=here @ aim, hap=here @ Vector((-0.70, 0.20, -0.68)), root=usa_m["root"], body=usa_m.pose, w=up, curl=0.95, out=0.5, hold=False))
+    for k, (raised, point) in {k: (flexed.get(k), usa_m["drive"][k]) for k in list(usa_m["drive"]) if k[-1] == "R"}.items():
+        if raised:                                                                 # gồng bắp tay trước, hạ xuống rồi mới chỉ
+            usa_m["drive"][k] = lambda g, a=raised, b=point: b(g) if up(g) > 0 else a(g)
+    pol_m = moves.stand("waiting", seed=101, at=(0.62, 0.85, 0.0), yaw=180, look=(0.0, 2.0, 1.0))
     S.person("usa", look=AMERICAN_1908, seed=201, extra=True, **usa_m)
-    S.person("pol", look=POLICE_1908, seed=101, extra=True, **pol_m)
-    S.track("boot_focus", lambda _g: Vector((0.30, 0.05, 0.07)))
+    S.person("pol", look=POLICE_1908, seed=101, **pol_m)
+    S.track("heels", lambda g: (S.joint("pol", "ankleR", g) + S.joint("pol", "ankleL", g)) / 2)
     if S.ghost:
         return
     places.olympic_1908(S, people=True)
-    # Đặt chiếc giày cảnh sát chi tiết tách bạch bên cạnh trên mặt xỉ (không chồng lên chân ai)
-    boot = _police_boot_prop("c06_boot", metal_rim=True)
-    boot.location = (0.30, 0.05, 0.004)
-    boot.rotation_euler = (0.0, 0.0, -0.58)
-    # Vài vụn xỉ than rơi quanh gót giày
-    cinder = Q.col("cinder_crumb", (0.14, 0.11, 0.09), rough=0.95)
-    for i in range(12):
-        ob = Q.Kit().ball((0.30 + 0.15 * math.cos(i * 1.1), 0.05 + 0.15 * math.sin(i * 1.3), 0.015), 0.008 + 0.004 * (i % 3), cinder, 5).ob(f"crumb_{i}")
-        S.move(ob, lambda g, i=i: Vector((0.30 + 0.15 * math.cos(i * 1.1), 0.05 + 0.15 * math.sin(i * 1.3), max(0.01, 0.05 - 0.12 * max(0.0, (g - f_blamed) / FPS)))))
+    _iron_heels(S, "pol")
+    fingers(S, "usa", "R", lambda g: {1: 0.95 - 0.92 * up(g), 0: 0.75})              # ngón trỏ duỗi thẳng khi chỉ
+    BK.lamp((1.25, 0.10, 0.50), (0.62, 0.85, 0.05), 15, (1.0, 0.92, 0.82), 0.4)
+    BK.lamp((0.05, 0.62, 0.22), (0.62, 0.85, 0.03), 3, (0.86, 0.92, 1.0), 0.2)
 
 
-# ================================================================ C07: Trọng tài kiểm tra đế giày bằng bút chì, cho phép thi đấu
+# ================================================================ C07: trọng tài lật giày lên, gõ bút chì kiểm tra; rồi gót giày đang bấu xuống nền xỉ
 def c07(S):
     f0 = S.f("C07", 0)
-    # Chỉ dựng bàn tay và ống tay áo trọng tài (nhân vật lịch sử: KHÔNG lộ mặt!)
-    off_m = moves.stand("waiting", seed=302, at=(-0.55, 0.35, 0.0), yaw=145, look=(0.0, 0.0, 0.6))
-    S.person("off", look=OFFICIAL_1908, seed=302, extra=True, **off_m)
-    S.track("boot_hand", lambda _g: Vector((0.0, 0.0, 0.62)))
-    S.track("sole_seam", lambda _g: Vector((0.46, -0.26, 0.03)))
+    top = 0.800
+    tap = lambda g: 0.016 * abs(math.sin((g - f0) * 0.26))  # noqa: E731
+    pen = lambda g: Vector((-0.134 + 0.030 * herm01((g - f0) / 50.0), -0.110 - tap(g), top + 0.140))  # noqa: E731
+    off_m = moves.stand("waiting", seed=302, at=(-0.02, 0.44, 0.0), yaw=0, look=(0.0, -0.10, 0.95))
+    off_m = off_m.but("R", **moves.hand_on(pen, "R", had=(0.30, -0.86, -0.42), hap=(0.55, 0.05, -0.83), root=off_m["root"], body=off_m.pose, curl=0.82))
+    off_m = off_m.but("L", **moves.hand_on(lambda _g: Vector((0.115, -0.105, top + 0.125)), "L", had=(-0.45, -0.85, -0.25), hap=(-0.20, -0.15, -0.95), root=off_m["root"], body=off_m.pose, curl=0.55))
+    S.person("off", look=OFFICIAL_1908, seed=302, **off_m)
+    S.track("boot_hand", lambda _g: Vector((0.0, -0.05, top + 0.11)))
     if S.ghost:
         return
     places.olympic_1908(S, people=True)
-    # Bục gỗ kiểm tra vững chãi đỡ lấy chiếc giày lật ngược (tuyệt đối không lơ lửng giữa trời!)
-    wood = Q.grain("crate_wood", (0.20, 0.13, 0.07), (0.36, 0.24, 0.14), scale=8, bump=0.45, dist=0.004, rough=0.82)
-    crate = Q.Kit()
-    crate.box((0.56, 0.42, 0.46), (0.0, 0.0, 0.23), wood, 0.012)
-    crate.box((0.60, 0.46, 0.03), (0.0, 0.0, 0.475), wood, 0.008)
-    crate.ob("inspect_crate")
-    boot = _police_boot_prop("inspected_boot", metal_rim=True)
-    boot.location = (0.0, 0.0, 0.675)
-    boot.rotation_euler = (math.radians(176.0), 0.0, math.radians(-22.0))
-    # Bút chì gõ kiểm tra đế giày
-    pen_m = Q.col("pencil_wood", (0.78, 0.58, 0.16), rough=0.55)
-    tip_m = Q.col("pencil_tip", (0.14, 0.13, 0.12), rough=0.7)
-    k = Q.Kit().lathe([(0.0, -0.09), (0.004, -0.09), (0.004, 0.07), (0.0, 0.09)], pen_m, n=6, smooth=False)
-    k.lathe([(0.0012, 0.075), (0.0, 0.092)], tip_m, n=6)
-    pencil = k.ob("official_pencil")
-    S.move(pencil, lambda g: Matrix.Translation((0.03, -0.10 + 0.035 * abs(math.sin((g - f0) * 0.30)), 0.72 + 0.015 * abs(math.sin((g - f0) * 0.30)))) @ Matrix.Rotation(math.radians(65.0), 4, "X"))
-    # Chiếc giày thứ hai đặt tách hẳn cạnh bục gỗ trên nền xỉ than để máy chúi vào khe hở đế–mặt xỉ (không chui vào trong bục)
-    grounded = _police_boot_prop("ground_boot", metal_rim=True)
-    grounded.location = (0.46, -0.26, 0.004)
-    grounded.rotation_euler = (0.0, 0.0, 0.12)
-    # Đèn mềm ấm chiếu lên đế giày cho rõ vành kim loại
-    li = R.area((-0.8, -1.6, 1.3), (0.0, 0.0, 0.6), 90, (1.0, 0.90, 0.76), 1.6)
-    li.visible_camera = False
+    wood = Q.grain("crate_wood", (0.16, 0.10, 0.055), (0.34, 0.23, 0.13), scale=8, axis=(0.15, 1, 1), bump=0.45, dist=0.004, rough=0.82)
+    nail = Q.col("crate_nail", (0.20, 0.19, 0.18), rough=0.45, metal=0.9)
+    k = Q.Kit()
+    for h in range(2):                                                             # hai thùng gỗ đóng nan chồng lên nhau
+        z0 = h * top / 2
+        for i in range(3):
+            for y in (-0.24, 0.24):
+                k.box((0.66, 0.018, 0.118), (0, y, z0 + 0.066 + i * 0.130), wood, 0.004)
+            for x in (-0.325, 0.325):
+                k.box((0.018, 0.46, 0.118), (x, 0, z0 + 0.066 + i * 0.130), wood, 0.004)
+        for x in (-0.300, 0.300):
+            for y in (-0.254, 0.254):
+                k.box((0.050, 0.016, top / 2 - 0.004), (x, y, z0 + top / 4), wood, 0.004)
+                for i in range(3):
+                    k.ball((x, y - 0.009, z0 + 0.066 + i * 0.130), 0.0045, nail, 8, (1, 0.5, 1))
+    for i in range(5):
+        k.box((0.128, 0.50, 0.018), (-0.268 + i * 0.134, 0, top - 0.009), wood, 0.004)
+    k.ob("inspect_crate")
+    bt = P.boot("inspected")
+    ez = Vector((0.20, 0.98, 0.04)).normalized()                                   # ủng nằm nghiêng trên thùng, cả mặt đế quay về ống kính, mũi về bên phải
+    ey = -(Vector((1, 0, 0)) - ez * ez.x).normalized()
+    ex = ey.cross(ez)
+    bt.matrix_world = Matrix.Translation((0.0, -0.085, top + 0.056)) @ Matrix((ex, ey, ez)).transposed().to_4x4()
+    k = Q.Kit().lathe([(0.0, -0.125), (0.0036, -0.125), (0.0036, 0.036), (0.0010, 0.052), (0.0, 0.054)], Q.col("pencil_wood", (0.52, 0.30, 0.05), rough=0.5, coat=0.3), n=6, smooth=False)
+    k.lathe([(0.0011, 0.0505), (0.0, 0.0560)], Q.col("pencil_tip", (0.05, 0.05, 0.05), rough=0.6), n=6)
+    way = Vector((0.25, 0.45, -0.85)).to_track_quat("Z", "X").to_matrix().to_4x4()
+    S.move(k.ob("official_pencil"), lambda g: Matrix.Translation(pen(g) + Vector((0.012, -0.006, -0.030))) @ way)
+    BK.lamp((-0.9, -1.2, 1.9), (0.0, 0.0, top + 0.2), 42, (1.0, 0.92, 0.80), 0.9)
 
 
-# ================================================================ C13: Giải vô địch — cân đội trước khi kéo trên thảm cao su
+def c07_dig(S):
+    """Gót sắt của cảnh sát bấu xuống nền xỉ khi cả đội ghì lại."""
+    f0, f_pt = S.f("C07", "but"), S.f("C07", "point")
+    pull = lambda g: 0.045 * herm01((g - f0) / 60.0)                               # ghì tại chỗ: gót sắt bấu đất, không nhấc chân
+    ms = tug_team(S, ("pol0", "pol1", "pol2"), (POLICE_1908,) * 3, (0.0, -1.0, -2.0), side=-1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, z_world=ROPE_1908, hero_names={"pol0"}, seed0=100)
+    S.track("heel", calm(lambda g: S.joint("pol0", "ankleR", g), n=40))
+    if S.ghost:
+        return
+    places.olympic_1908(S, people=True)
+    _iron_heels(S, "pol0")
+    Q.rope(S, lambda g: [Vector((-4, 0, ROPE_1908 - 0.1)), *[p for m in reversed(ms) for p in reversed(m.rope(g))], Vector((5, 0, ROPE_1908))], r=0.020, color=(0.50, 0.37, 0.21), name="tug_rope")
+    P.crumbs(S, lambda g: S.joint("pol0", "ankleR", g) + Vector((-0.05, 0, -0.085)), f0 + 6, n=60, color=(0.10, 0.075, 0.060), way=(-0.7, 0, 0.8))
+    P.crumbs(S, lambda g: S.joint("pol0", "ankleL", g) + Vector((-0.05, 0, -0.085)), f_pt - 10, n=60, color=(0.12, 0.09, 0.070), way=(-0.7, 0, 0.8), seed=5)
+
+
+# ================================================================ C13: Giải vô địch kéo co hiện đại — phải cân nặng trước khi kéo
 def c13(S):
     f_before = S.f("C13", "before")
     # Đoạn 1: vận động viên bước lên cân sàn cạnh trọng tài; đoạn 2: 2 đội 4 người kéo đồng bộ
@@ -193,105 +185,105 @@ def c13(S):
     # Cân sàn hiện đại chi tiết — cột LED đặt BÊN HÔNG (-2.28) để không che người VĐV!
     st = Q.col("scale_steel", (0.42, 0.44, 0.46), rough=0.32, metal=0.9)
     pad = Q.col("scale_pad", (0.04, 0.05, 0.06), rough=0.55)
-    led = Q.col("scale_led", (0.20, 0.92, 0.65), glow=4.0)
-    led.cycles.emission_sampling = "NONE"
+    led = Q.col("scale_led", (1.0, 0.20, 0.04), glow=5.0)
+    P.digits("82.5", led, (-2.392, -3.0345, 1.105), 0.075, "scale_digits")
     k = Q.Kit()
     k.box((0.76, 0.76, 0.065), (-1.8, -3.0, 0.032), st, 0.012)
     k.box((0.68, 0.68, 0.012), (-1.8, -3.0, 0.068), pad, 0.004)
     k.box((0.05, 0.05, 1.12), (-2.30, -3.0, 0.56), st, 0.008)
     k.box((0.36, 0.06, 0.16), (-2.30, -3.0, 1.14), pad, 0.012)
-    k.box((0.28, 0.01, 0.08), (-2.30, -3.034, 1.14), led)
     k.ob("floor_scale")
     build_tug_rope(S, ms_a, ms_b, pull, z_world=Z_ROPE + 0.012, r=0.020)
 
 
 # ================================================================ C19–C20: Đài Loan 1997 — 1.600 người làm đứt dây nylon dày 2 inch
 def _taiwan_road(S):
-    places.river_path(S, time="morning", bench=False, people=False)
-    # Đường kéo co rộng chạy dọc trục X/Y bên bờ sông (lót thảm vạch đường không chữ)
-    asph = places.asphalt_mat("tw_asphalt")
+    """Bãi nhựa rộng dọc bờ sông: dây chạy song song bờ, hàng cây, lan can và mặt nước ở phía sau đoàn người."""
+    had = set(bpy.data.objects)
+    places.river_path(S, time="morning", bench=False, people=False, oaks=False)
+    turn = Q.empty("river_turn", (0.0, 11.0, 0.0))
+    turn.rotation_mode = "XYZ"
+    turn.rotation_euler = (0, 0, math.pi / 2)
+    for ob in set(bpy.data.objects) - had - {turn}:
+        if ob.parent is None:
+            ob.parent = turn
+    places.trees(S, "tw_row", [(-90 + 9.5 * i + 1.5 * math.sin(i * 2.1), 7.2 + math.sin(i * 1.7), 0, 0.85) for i in range(20)], "oak", variants=2)
+    line = Q.col("tw_line", (0.70, 0.69, 0.66), rough=0.75)
     k = Q.Kit()
-    k.box((120.0, 10.0, 0.06), (0.0, 0.0, -0.02), asph)
-    k.box((120.0, 0.14, 0.004), (0.0, 0.0, 0.012), Q.col("tw_center", (0.80, 0.72, 0.24), rough=0.7))
-    # Băng rôn treo xa dọc lan can không chữ
-    for i in range(8):
-        col = ((0.68, 0.18, 0.14), (0.14, 0.36, 0.58), (0.82, 0.76, 0.62))[i % 3]
-        k.box((3.2, 0.04, 0.75), (-18.0 + 5.2 * i, 2.52, 0.72), Q.fabric(f"tw_ban{i % 3}", col, 300))
+    k.box((230.0, 24.0, 0.08), (0.0, -7.4, -0.028), places.asphalt_mat("tw_asphalt"))
+    k.box((230.0, 0.12, 0.003), (0.0, 3.6, 0.0135), line).box((0.10, 5.0, 0.003), (0.0, 0.0, 0.0135), Q.col("tw_mid", (0.70, 0.08, 0.05), rough=0.75))
+    for x in range(-108, 109, 6):                                                  # cờ đuôi nheo trên cột dọc bãi
+        k.lathe([(0.022, 0), (0.018, 4.6)], Q.col("tw_pole", (0.55, 0.56, 0.57), rough=0.4, metal=0.8), (x, 4.1, 0), n=12)
+        c = ((0.62, 0.06, 0.04), (0.05, 0.20, 0.46), (0.86, 0.62, 0.06))[(x // 6) % 3]
+        k.grid([[(x + 0.02 + 0.8 * u, 4.1 + 0.07 * math.sin(u * 5 + x), 4.5 - v * (0.62 - 0.50 * u) - 0.25 * u) for u in np.linspace(0, 1, 9)] for v in np.linspace(0, 1, 5)], Q.fabric(f"tw_flag{(x // 6) % 3}", c, 300))
     k.ob("tw_road")
 
 
-def _taiwan_crowd(S, pull_fn, snap_f=None):
-    """Hai hàng kéo dài gồm người đội mũ trắng, nhìn từ xa / sau lưng."""
-    xs_l = tuple(-1.1 - 0.90 * i for i in range(12))
-    xs_r = tuple(1.1 + 0.90 * i for i in range(12))
-    ms_l = tug_team(S, tuple(f"twl{i}" for i in range(12)), (TW_A,) * 12, xs_l, side=-1, pull=pull_fn, f0=-40, f1=S.film[-1] + 20, ground="grip", z_world=0.74, extra=True, seed0=310)
-    ms_r = tug_team(S, tuple(f"twr{i}" for i in range(12)), (TW_B,) * 12, xs_r, side=1, pull=pull_fn, f0=-40, f1=S.film[-1] + 20, ground="grip", z_world=0.74, extra=True, seed0=410)
-    # Hàng thứ hai phía sau mờ cho cảm giác hàng trăm người
-    for side, s_x in ((-1, xs_l), (1, xs_r)):
-        for i in range(0, 12, 2):
-            m = moves.extras_cycle("stand", 0.13 * i, at=(s_x[i], 0.92 + 0.35 * (i % 3), 0.0), yaw=90 if side < 0 else -90)
-            S.person(f"twb_{side}_{i}", look=TW_A if side < 0 else TW_B, seed=500 + i + (100 if side > 0 else 0), extra=True, **m)
+def _taiwan_crowd(S, pull_l, pull_r=None):
+    """Mỗi bên dây hai hàng người kéo thật, chép dọc dây thành mấy trăm người: đúng một rừng người như ngày 25/10/1997."""
+    n, xs = 12, tuple(1.3 + 0.90 * i for i in range(12))
+    left, right = tuple(f"twl{i}" for i in range(n)), tuple(f"twr{i}" for i in range(n))
+    ms_l = tug_team(S, left, (TW_A,) * n, tuple(-x for x in xs), side=-1, pull=pull_l, f0=-40, f1=S.film[-1] + 20, ground="grip", z_world=0.74, extra=True, seed0=310)
+    ms_r = tug_team(S, right, (TW_B,) * n, xs, side=1, pull=pull_r or pull_l, f0=-40, f1=S.film[-1] + 20, ground="grip", z_world=0.74, extra=True, seed0=410)
+    if not S.ghost:
+        P.crowd_copies(left, -10.8, 8)
+        P.crowd_copies(right, 10.8, 8)
     return ms_l, ms_r
+
+
+def _long_rope(S, side, tip):
+    """Nửa dây nylon chạy hết hàng người; tip(g) = danh sách điểm cuối về phía giữa dây."""
+    return Q.rope(S, lambda g: [Vector((side * 98.0, 0, 0.70)), Vector((side * 50.0, 0, 0.74)), Vector((side * 20.0, 0, 0.74)), Vector((side * 6.0, 0, 0.74)), Vector((side * 2.6, 0, 0.74)), *tip(g)], r=0.0255, color=(0.74, 0.70, 0.60), name=f"nylon_run{side}")
 
 
 def c19(S):
     f_huge = S.f("C19", "huge")
     pull = lambda g: 0.05 * herm01((g - f_huge + 10.0) / 36.0)
-    ms_l, ms_r = _taiwan_crowd(S, pull)
+    _taiwan_crowd(S, pull)
     S.track("rope_run", lambda _g: Vector((0.0, 0.0, 0.74)))
     if S.ghost:
         return
     _taiwan_road(S)
-    build_tug_rope(S, ms_l, ms_r, pull, z_world=0.74, r=0.028, tail=18.0, color=(0.82, 0.79, 0.70), name="nylon_rope", ribbon=False)
+    for sg in (-1, 1):
+        _long_rope(S, sg, lambda _g: [Vector((0.0, 0.0, 0.74))])
+
+
+def _apart(S):
+    """Dây đứt: mỗi đội mất điểm tì, loạng choạng lùi về phía mình."""
+    f0, f_snap = S.f("C20", 0), S.f("C20", "snapped")
+    hold = lambda g: 0.035 * math.sin((g - f0) * 0.30) * (g < f_snap)  # noqa: E731
+    back = lambda g: 0.75 * quint01((g - f_snap - 1) / 24.0)  # noqa: E731
+    return f_snap, (lambda g: hold(g) + back(g)), (lambda g: hold(g) - back(g)), back
 
 
 def c20(S):
-    f0, f_tw, f_snap = S.f("C20", 0), S.f("C20", "Taiwan"), S.f("C20", "snapped")
-    # Trước khi đứt: căng dần hết cỡ; lúc đứt: hai đám đông giật ngã lùi về hai phía (không máu/thương tích!)
-    def pull_fn(g):
-        if g < f_snap:
-            return 0.04 * math.sin((g - f0) * 0.45) * herm01((g - f0) / 30.0)
-        return 0.0
-    ms_l, ms_r = _taiwan_crowd(S, pull_fn)
+    f_snap, pull_l, pull_r, back = _apart(S)
+    _taiwan_crowd(S, pull_l, pull_r)
     S.track("snap_mid", lambda _g: Vector((0.0, 0.0, 0.74)))
     if S.ghost:
         return
     _taiwan_road(S)
-    # Hai nửa dây nylon 2 inch: trước snap nối khít giữa; sau snap bật văng về hai phía như roi!
-    nylon_col = (0.84, 0.81, 0.72)
-    def left_pts(g):
+
+    def tip(g, sg):
         t = max(0.0, (g - f_snap) / FPS)
-        gap = 2.8 * (1.0 - math.exp(-t * 6.5)) if g >= f_snap else 0.0
-        whip = 0.65 * math.sin(t * 26.0) * math.exp(-t * 2.5) if g >= f_snap else 0.0
-        return [Vector((-24.0, 0.0, 0.72)), Vector((-12.0, 0.0, 0.74)), Vector((-4.0 - gap * 0.4, whip * 0.4, 0.74 + whip * 0.25)), Vector((-gap, whip, 0.74 - whip * 0.35))]
-    def right_pts(g):
-        t = max(0.0, (g - f_snap) / FPS)
-        gap = 2.8 * (1.0 - math.exp(-t * 6.5)) if g >= f_snap else 0.0
-        whip = -0.65 * math.sin(t * 26.0) * math.exp(-t * 2.5) if g >= f_snap else 0.0
-        return [Vector((gap, whip, 0.74 + whip * 0.35)), Vector((4.0 + gap * 0.4, whip * 0.4, 0.74 - whip * 0.25)), Vector((12.0, 0.0, 0.74)), Vector((24.0, 0.0, 0.72))]
-    Q.rope(S, left_pts, r=0.028, color=nylon_col, name="nylon_L")
-    Q.rope(S, right_pts, r=0.028, color=nylon_col, name="nylon_R")
-    # Sợi nylon trắng mảnh bung xoắn cong mềm trước lúc đứt ở điểm giữa
-    fib_m = Q.col("nylon_fiber", (0.94, 0.92, 0.86), rough=0.65)
-    for i in range(18):
-        ang = i * 2.39996
-        ln = 0.06 + 0.04 * (i % 3)
-        k = Q.Kit().tube([(0.0, 0.0, 0.0), (0.3 * ln * math.cos(ang), 0.3 * ln * math.sin(ang), 0.025), (0.65 * ln * math.cos(ang + 0.3), 0.65 * ln * math.sin(ang + 0.3), 0.045), (ln * math.cos(ang + 0.7), ln * math.sin(ang + 0.7), 0.015)], 0.0014, fib_m, n=4)
-        fo = k.ob(f"fiber_{i}")
-        def mv(g, i=i, ang=ang):
-            fray = herm01((g - f_tw) / max(12.0, f_snap - f_tw))
-            pop = max(0.0, (g - f_snap) / FPS)
-            s = max(0.001, (0.2 + 1.4 * fray) * (1.0 - min(1.0, pop * 1.8)))
-            return Matrix.Translation((0.02 * math.sin(i * 3), 0.03 * math.cos(ang) * fray, 0.74 + 0.03 * math.sin(ang) * fray + pop * 0.4)) @ Matrix.Scale(s, 4)
-        S.move(fo, mv, scale=True)
-    # Bụi sợi & vài chiếc mũ trắng bay lên khi dây đứt
-    _dust_puff(S, lambda _g: Vector((0.0, 0.0, 0.74)), f_snap, n=16, color=(0.90, 0.88, 0.82), name="snap_puff")
-    cap_m = Q.col("white_cap", (0.88, 0.87, 0.84), rough=0.7)
-    for i in range(8):
-        x0 = (-1 if i % 2 == 0 else 1) * (2.5 + 1.4 * (i // 2))
-        co = Q.Kit().ball((0, 0, 0), 0.10, cap_m, 10, (1.0, 1.15, 0.55)).ob(f"cap_fly_{i}")
-        def cmv(g, x0=x0, i=i):
-            t = max(0.0, (g - f_snap) / FPS)
-            p = Vector((x0 + (1 if x0 > 0 else -1) * 0.8 * t, 0.2 * math.sin(i), 1.45 + 1.6 * t - 2.6 * t * t))
-            return Matrix.Translation(Vector((p.x, p.y, max(0.08, p.z)))) @ Matrix.Rotation(t * 5.0 + i, 4, "X")
-        S.move(co, cmv)
+        gap = 1.9 * (1.0 - math.exp(-t * 7.0))
+        w, fall = 0.45 * math.sin(t * 20.0) * math.exp(-t * 3.2), max(0.03, 0.74 - 2.2 * t * t) if t > 0 else 0.74
+        b = sg * back(g)
+        return [Vector((sg * 1.9 + b, w * 0.2, 0.74 * 0.5 + fall * 0.5 + w * 0.2)), Vector((sg * (0.1 + gap * 0.8) + b, w * 0.7, fall + max(0, w) * 0.5)), Vector((sg * gap * 0.6 + b, w, fall))]
+    for sg in (-1, 1):
+        _long_rope(S, sg, lambda g, sg=sg: tip(g, sg))
+
+
+def c20_snap(S):
+    """Cận chỗ đứt: dây ba tao to bằng cổ tay, vài sợi bật ra rồi đứt phăng."""
+    f_snap, pull_l, pull_r, _back = _apart(S)
+    _taiwan_crowd(S, pull_l, pull_r)
+    S.track("snap_mid", lambda _g: Vector((0.0, 0.0, 0.74)))
+    if S.ghost:
+        return
+    _taiwan_road(S)
+    P.nylon_break(S, 0.74, f_snap)
+    for sg in (-1, 1):
+        _long_rope(S, sg, lambda _g, sg=sg: [Vector((sg * 1.85, 0.0, 0.74))])
+    P.crumbs(S, lambda _g: Vector((0, 0, 0.74)), f_snap, n=90, color=(0.80, 0.78, 0.70), way=(0, -0.2, 0.7), size=(0.0006, 0.0022), speed=2.2)
+    BK.lamp((-0.7, -1.0, 1.7), (0, 0, 0.74), 24, (1.0, 0.92, 0.82), 0.5)

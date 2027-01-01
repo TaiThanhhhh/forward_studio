@@ -1,0 +1,561 @@
+{
+  "key": "belly",
+  "old_slug": "why-does-a-belly-flop-hurt",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-08",
+  "slot": "08/01 07:00",
+  "length": "long",
+  "long_reason": "Có hai tầng: vì sao nước đánh trả, rồi vì sao chính cú tiếp nước bằng bụng lại cứu người nhảy vào 30 cm nước.",
+  "topic": "Why a belly flop hurts, and why one stuntman does it on purpose",
+  "titles": [
+    "Why Does a Belly Flop Hurt So Much?",
+    "He Jumps 37 Feet Into One Foot of Water",
+    "The Belly Flop That Saves a Man"
+  ],
+  "tags": [
+    "why does a belly flop hurt",
+    "belly flop",
+    "physics of diving",
+    "professor splash",
+    "shallow diving",
+    "water impact",
+    "physics",
+    "swimming",
+    "3d animation",
+    "science"
+  ],
+  "description": "Why does a belly flop hurt? Water has to get out of your way, and your belly asks a lot of it to move at once. Then meet the stuntman who belly flops from 37 feet on purpose. Never dive into shallow water. Educational content, not medical advice.\n\nSources: Brown University (2023); Cornell Chronicle (2022); Guinness World Records (2014); NBC News (2013); NASA Glenn Research Center; Wikipedia (2026).",
+  "pinned_comment": "Cannonball, pencil or belly flop: which one was your worst landing?",
+  "silent": "Tháp cao, một người đứng trên mép, dưới chân là cái bể phao trẻ con bé xíu. Ai cũng hiểu là điên rồ.",
+  "second": {
+    "shot": "C02",
+    "why": "Con số ngược đời: cao 37 foot mà nước chỉ sâu một foot."
+  },
+  "publish": {
+    "primary_keyword": "why does a belly flop hurt",
+    "hashtags": [
+      "Physics",
+      "Swimming",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "He belly flops from 37 feet. On purpose.",
+      "hashtags": [
+        "physics",
+        "swimming",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why does a belly flop hurt",
+      "comment_hook": "Worst landing you ever had?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "Swimming",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why would anyone belly flop on purpose?",
+    "wrong_guess": "He must have a trick that makes it painless.",
+    "answer_shot": "C17",
+    "answer_keywords": [
+      "big brake"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Why on purpose?"
+      },
+      {
+        "shot": "C03",
+        "question": "Why does it hurt you, then?"
+      },
+      {
+        "shot": "C04",
+        "question": "What makes water feel hard?"
+      },
+      {
+        "shot": "C05",
+        "question": "How does a diver give it time?"
+      },
+      {
+        "shot": "C06",
+        "question": "What happens under the hands?"
+      },
+      {
+        "shot": "C07",
+        "question": "What does a belly do instead?"
+      },
+      {
+        "shot": "C08",
+        "question": "Why can't the water keep up?"
+      },
+      {
+        "shot": "C09",
+        "question": "So what does the water do?"
+      },
+      {
+        "shot": "C10",
+        "question": "Where do you feel it?"
+      },
+      {
+        "shot": "C11",
+        "question": "Can you soften it?"
+      },
+      {
+        "shot": "C12",
+        "question": "Did anyone test that?"
+      },
+      {
+        "shot": "C13",
+        "question": "Which one hit harder?"
+      },
+      {
+        "shot": "C14",
+        "question": "Why did soft make it worse?"
+      },
+      {
+        "shot": "C15",
+        "question": "What about the man on the tower?"
+      },
+      {
+        "shot": "C16",
+        "question": "Why not dive in?"
+      },
+      {
+        "shot": "C17",
+        "question": "What does landing flat do for him?"
+      },
+      {
+        "shot": "C18",
+        "question": "Is that safe?"
+      },
+      {
+        "shot": "C20",
+        "question": "What should you do?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C20",
+    "text": "Enter hands first in deep water, so the water opens a little at a time.",
+    "source": "S2"
+  },
+  "thumbnails": [
+    {
+      "text": "ON PURPOSE",
+      "shot": "C01",
+      "why": "Tháp cao và bể nước nông trong một khung."
+    },
+    {
+      "text": "WATER HITS BACK",
+      "shot": "C09",
+      "why": "Mặt nước bật ngược vào bụng, quay chậm."
+    },
+    {
+      "text": "37 FEET UP",
+      "shot": "C02",
+      "why": "Dáng nằm ngang giữa không trung, bể nước bé xíu."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Belly flop mechanics",
+      "publisher": "Brown University",
+      "year": 2023,
+      "url": "https://www.brown.edu/news/2023-11-06/belly-flop-mechanics",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Look before you leap: Study provides safety guidelines for diving",
+      "publisher": "Cornell Chronicle",
+      "year": 2022,
+      "url": "https://news.cornell.edu/stories/2022/07/look-you-leap-study-provides-safety-guidelines-diving",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Highest shallow dive",
+      "publisher": "Guinness World Records",
+      "year": 2014,
+      "url": "https://www.guinnessworldrecords.com/world-records/74655-highest-shallow-dive",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "Why do belly flops hurt so much? Ask 'Professor Splash'",
+      "publisher": "NBC News",
+      "year": 2013,
+      "url": "https://www.nbcnews.com/healthmain/why-do-belly-flops-hurt-so-much-ask-professor-splash-6c10257575",
+      "kind": "news"
+    },
+    {
+      "id": "S5",
+      "title": "Bottle rocket: thrust question 2",
+      "publisher": "NASA Glenn Research Center",
+      "year": null,
+      "url": "https://www.grc.nasa.gov/WWW/k-12/rocket/BottleRocket/thrust_question2_a1.htm",
+      "kind": "gov"
+    },
+    {
+      "id": "S6",
+      "title": "Shallow diving",
+      "publisher": "Wikipedia",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Shallow_diving",
+      "kind": "encyclopedia"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Darren Taylor jumped 11.56 m (37 ft 11 in) into 30 cm (12 in) of water, 9 September 2014.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "He lands flat, in the layout position, on purpose.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Water must accelerate to catch up with the falling body, and that large reaction force is sent back to it.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Water is 1,000 kg/m3 and air 1.29 kg/m3: about 775 times denser.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A larger surface area hitting the water meets more resistance; curved, pointy and flat shapes meet different forces.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "In a drop test with a springy nose, the more flexible system sometimes raised the maximum impact force above a rigid one, because its vibration added to the slam.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "A horizontal landing spreads the impact and gives the longest time decelerating before reaching the bottom.",
+      "source": "S6",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Taylor reports eight concussions.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "He's about to belly flop, but on purpose.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "purpose",
+      "chip": null,
+      "place": "tower",
+      "picture": "Sau lưng người nhảy trên mép tháp, ngón chân thò ra ngoài; dưới sâu là bể phao trẻ con tròn, nước lấp lánh, khán giả bé như kiến."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "He's thirty-seven feet up, over one foot of water.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "one",
+      "chip": {
+        "text": "37 FEET UP",
+        "word": "thirty-seven"
+      },
+      "place": "air",
+      "picture": "Cắt gần, ngang người giữa không trung: thân nằm phẳng, tay trước mặt, áo rung vì gió, bể nước lao tới phía sau."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So why does yours hurt from the side of a pool?",
+      "claims": [],
+      "anchor_word": "pool",
+      "chip": null,
+      "place": "pool",
+      "picture": "Bể bơi mùa hè: một người thường trượt chân ở mép, ngã sấp; dừng hình ngay trước khi bụng chạm mặt nước."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Water is soft, as long as it has time to move.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "soft",
+      "chip": null,
+      "place": "pool",
+      "picture": "Cận bàn tay từ từ ấn vào mặt nước phẳng, nước rẽ ra quanh từng ngón, gợn sóng tròn."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "But a diver gives it time: fingertips, then arms, then head.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "fingertips",
+      "chip": null,
+      "place": "under",
+      "picture": "Dưới mặt nước nhìn lên, quay chậm: đầu ngón tay xuyên trước, rồi cánh tay, rồi đầu; khoang khí hẹp mở theo thân."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The water opens a little at a time.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "opens",
+      "chip": null,
+      "place": "under",
+      "picture": "Cùng góc dưới nước, khoang khí khép sau bàn chân thành một dải bọt mảnh."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Your belly asks for all of it at once.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "belly",
+      "chip": null,
+      "place": "under",
+      "picture": "Từ dưới nước nhìn lên: cả thân người rộng như mặt bàn áp xuống, bóng tối phủ hết khung."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "And water weighs almost eight hundred times more than air.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "eight",
+      "chip": {
+        "text": "ALMOST 800X",
+        "word": "eight"
+      },
+      "place": "lab",
+      "picture": "Bàn cân thật: một hộp trong suốt chứa không khí, một hộp cùng cỡ chứa nước; kim cân bên nước quật xuống."
+    },
+    {
+      "id": "C09",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "It can't jump aside that fast, so it shoves back.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "shoves",
+      "chip": null,
+      "place": "under",
+      "picture": "Khoảnh khắc chạm, quay rất chậm: mặt nước lõm xuống rồi dội ngược, tia nước bắn ngang hai bên sườn."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Every inch of skin gets slapped in the same instant.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "skin",
+      "chip": null,
+      "place": "skin",
+      "picture": "Cận da bụng: sóng nén chạy qua lớp da và lớp mỡ mỏng, đầu dây thần kinh dưới da cùng lúc bị ép."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So should you go floppy?",
+      "claims": [],
+      "anchor_word": "floppy",
+      "chip": null,
+      "place": "pool",
+      "picture": "Người ban nãy trên bờ, bụng đỏ, thử thả lỏng tay chân như búp bê vải, mặt nghi ngờ."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Engineers at Brown dropped a weight with a springy nose into a tank.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "springy",
+      "chip": null,
+      "place": "lab",
+      "picture": "Phòng thí nghiệm: ống trụ mũi mềm gắn lò xo thả thẳng xuống bể kính, máy quay tốc độ cao và đèn."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "Sometimes it took a harder hit than the solid one.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "harder",
+      "chip": null,
+      "place": "lab",
+      "picture": "Hai ống trụ cạnh nhau cùng chạm nước; đồng hồ lực có số của ống mềm vọt cao hơn ống cứng."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The nose bounced, and the bounce joined the slap.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "bounced",
+      "chip": null,
+      "place": "lab",
+      "picture": "Cận lò xo nén rồi bật ngược đúng lúc nước dội lên, quay chậm."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "Now back to our man, because here's the strange part.",
+      "claims": [],
+      "anchor_word": "strange",
+      "chip": null,
+      "place": "air",
+      "picture": "Trở lại giữa không trung, máy bay vòng quanh người đang nằm ngang, bể nước sát dưới."
+    },
+    {
+      "id": "C16",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Dive in, and he'd hit the bottom.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "bottom",
+      "chip": null,
+      "place": "tank",
+      "picture": "Mặt cắt bể: bóng mờ một người lao đầu, đầu ngón tay đã gần chạm đáy khi chân còn trên không; dừng hình trước khi chạm."
+    },
+    {
+      "id": "C17",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Flat, he uses all that water as one big brake.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "brake",
+      "chip": null,
+      "place": "tank",
+      "picture": "Mặt cắt bể: thân phẳng ép cả mặt nước tràn qua thành bể, người dừng lại cách đáy một gang tay."
+    },
+    {
+      "id": "C18",
+      "beat": "twist",
+      "story_beat": "evidence",
+      "vo": "The slap that hurts you is what saves him.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "saves",
+      "chip": null,
+      "place": "tank",
+      "picture": "Nước đổ như thác quanh bể; anh ấy chống tay ngồi dậy giữa bể gần cạn, khán giả bật dậy."
+    },
+    {
+      "id": "C19",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "It isn't free: he's counted eight concussions.",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "concussions",
+      "chip": null,
+      "place": "tank",
+      "picture": "Cận mặt anh ấy, tóc ướt, thở dốc, tay ôm gáy; người y tế đã đứng sẵn cạnh bể."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "So leave that to him, and find deep water.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "deep",
+      "chip": null,
+      "place": "pool",
+      "picture": "Bể sâu ban ngày, vạch số độ sâu trên thành; người thường ban nãy bước lên bục, chắp hai tay."
+    },
+    {
+      "id": "C21",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "Hands first, and let it open for you.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "hands",
+      "chip": null,
+      "place": "under",
+      "picture": "Dưới nước: cú vào nước gọn, dải bọt mảnh, người lướt qua ống kính."
+    },
+    {
+      "id": "C22",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "Knock with one finger, and water opens the door.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "finger",
+      "chip": null,
+      "place": "pool",
+      "picture": "Một đầu ngón tay chạm mặt nước phẳng lúc chiều, gợn sóng lan ra, khớp với khung đầu nhìn xuống bể tròn."
+    }
+  ]
+}

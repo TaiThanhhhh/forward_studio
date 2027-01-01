@@ -33,8 +33,13 @@ CAMS = [
     ),
     cam(
         "c03ear",
-        ("C03", "inner", (-0.42, -1.78, 0.26), ("@ear_mid", 0.05, 0, -0.02), 34, {"fstop": 4.0}),
-        ("C03", 1, (-0.12, -1.28, 0.14), ("@ampulla", 0.05, 0, -0.02), 42, {"fstop": 3.5}),
+        ("C03", "inner", (-0.35, -2.35, 0.34), ("@ear_mid", 0.06, 0, -0.04), 36, {"fstop": 5.6}),
+        ("C03", "to", (-0.10, -1.95, 0.22), ("@ear_mid", 0.06, 0, -0.03), 37, {"fstop": 5.6}),
+    ),
+    cam(
+        "c03cup",
+        ("C03", "to", (0.10, -1.95, 0.28), ("@cup", -0.10, 0, 0.02), 34, {"fstop": 5.6}),
+        ("C03", 1, (-0.08, -1.60, 0.12), ("@cup", -0.12, 0, 0.03), 35, {"fstop": 5.6}),
     ),
     # C04 (355–508, 5.10s): Rotating chair Maya calm in goggles · OTS researcher seeing dual eye-trace screens
     cam(
@@ -106,8 +111,8 @@ CAMS = [
     ),
     cam(
         "c10muscle",
-        ("C10", "because", (0.05, -2.35, 0.06), ("@muscle_mid", -0.08, 0, 0), 34, {"fstop": 4.0}),
-        ("C10", "want", (-0.12, -1.95, 0.02), ("@muscle_mid", -0.14, 0, 0), 36, {"fstop": 3.5}),
+        ("C10", "because", (0.55, -2.35, 0.45), (0.0, 0.0, 0.0), 36, {"fstop": 5.6}),
+        ("C10", "want", (0.15, -1.85, 0.18), (0.0, 0.0, 0.0), 38, {"fstop": 5.6}),
     ),
     cam(
         "c10",
@@ -179,7 +184,7 @@ CAMS = [
 ]
 
 COVERS = [
-    ("C06", 0.72, 1.0),  # "NO PUSH"
+    ("C01", 0.392, 1.0),  # "SPIN, NO PUSH?": khung nhìn thẳng mặt, tay đã thu
     ("C09", 0.68, 1.0),  # "SMALLER CIRCLE"
     ("C14", 0.76, 1.0),  # "STARS DO IT TOO"
 ]
@@ -227,6 +232,7 @@ SOUNDS = {
     "c02": "stadium",
     "c03": "rink",
     "c03ear": "body",
+    "c03cup": "body",
     "c04": "sportlab",
     "c05": "rink",
     "c06": "rink",

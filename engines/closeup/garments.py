@@ -18,7 +18,7 @@ from mathutils.kdtree import KDTree
 
 J = F.J
 _HERE, _H = os.path.dirname(os.path.abspath(__file__)), hashlib.sha1()
-for _n in ("garments.py", "hair_shoes.py", "suits.py", "wardrobe.py"):
+for _n in ("garments.py", "hair_shoes.py", "suits.py", "wardrobe.py", "drape.py"):
     with open(os.path.join(_HERE, _n), "rb") as _fh:
         _H.update(_fh.read())
 CODE = _H.hexdigest()[:10]                                # đọc một lần lúc nạp: file có bị sửa giữa chừng thì bản lưu vẫn đúng tên

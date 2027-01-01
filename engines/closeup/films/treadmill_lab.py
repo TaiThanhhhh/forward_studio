@@ -1,8 +1,9 @@
 """Các sân khấu phòng ống gió và phòng thí nghiệm nhiệt độ cao của phim `treadmill`."""
-import math
 
 import moves
+import numpy as np
 import places
+import smoke_kit as K
 from mathutils import Matrix, Vector
 from props import Kit, col
 from treadmill_kit import (
@@ -11,10 +12,9 @@ from treadmill_kit import (
     FPS,
     RESEARCHER,
     TUNNEL_RUNNER,
-    glowing_heart_orb,
+    board,
     gym_fan,
     mist_ribbons,
-    packed_mist_balls,
     ramp,
     spin_bike,
 )
@@ -35,26 +35,6 @@ def _oxygen_mask(S, head_fn):
     return ob
 
 
-def _speed_dial(S, name, at=(1.32, -1.05, 1.32), needle_fn=None):
-    """Clear 1→2 wind-speed dial beside observation window in wind tunnel."""
-    blk = col(f"{name}_blk", (0.03, 0.032, 0.036), rough=0.4, metal=0.5)
-    face = col(f"{name}_face", (0.90, 0.92, 0.94), rough=0.25, glow=0.4)
-    red = col(f"{name}_red", (0.92, 0.18, 0.08), rough=0.25, glow=1.6)
-    green = col(f"{name}_grn", (0.16, 0.72, 0.36), rough=0.3, glow=0.8)
-    k = Kit()
-    k.box((0.36, 0.08, 0.44), (0, 0, 0), blk, 0.02)
-    k.lathe([(0, -0.042), (0.13, -0.042), (0.13, -0.048), (0, -0.048)], face, (0, 0, 0.02), "Y", 32)
-    # Green zone (1x) left, Red zone (2x) right
-    k.box((0.055, 0.008, 0.022), (-0.058, -0.050, 0.095), green, 0.003, (0, 0.55, 0))
-    k.box((0.055, 0.008, 0.022), (0.058, -0.050, 0.095), red, 0.003, (0, -0.55, 0))
-    k.ob(f"{name}_body", None, at)
-    kn = Kit().box((0.012, 0.008, 0.105), (0, -0.056, 0.042), red, 0.002)
-    needle = kn.ob(f"{name}_needle", None, (at[0], at[1], at[2] + 0.02))
-    if needle_fn is not None:
-        S.move(needle, lambda g: Matrix.Translation((at[0], at[1], at[2] + 0.02)) @ Matrix.Rotation(math.radians(needle_fn(g)), 4, "Y"))
-    return needle
-
-
 def c06_tunnel(S):
     """Wind tunnel: fan ramps up, dial goes 1→2, packed mist balls hit chest 1x → 4x together!"""
     _f0, dbl_f, four_f = S.f("C06", 0), S.f("C06", "double"), S.f("C06", "four")
@@ -62,11 +42,11 @@ def c06_tunnel(S):
     S.person("runner", look=TUNNEL_RUNNER, seed=17, **runner_mv)
     # Researcher operating dial beside observation glass (cleanly to side of dial so face is visible!)
     res_mv = moves.stand("waiting", seed=23, at=(1.55, -0.45, 0.0), yaw=-38.0, face="focus")
-    res_mv.but("L", **moves.hand_on(lambda _g: Vector((1.18, -0.58, 1.24)), "L", root=res_mv["root"], body=res_mv.pose))
+    res_mv = res_mv.but("L", **moves.hand_on(lambda _g: Vector((1.18, -0.58, 1.24)), "L", root=res_mv["root"], body=res_mv.pose))
     S.person("researcher", look=RESEARCHER, seed=23, size=0.94, **res_mv)
 
     S.track("tunnel_mid", lambda g: Vector((0.0, 0.0, TOP + 1.12)))
-    S.track("dial_focus", lambda g: Vector((1.24, -0.56, 1.34)))
+    S.track("dial_focus", lambda g: Vector((1.17, -0.56, 1.34)))
     S.track("tunnel_chest", lambda g: Vector((0.0, -0.15, TOP + 1.16)))
     if S.ghost:
         return
@@ -75,18 +55,11 @@ def c06_tunnel(S):
     if ns.treadmill:
         ns.treadmill.run(S, runner_mv.belt)
     _oxygen_mask(S, lambda g: S.joint("runner", "eyes", g))
-    # Dial needle swings smoothly from 1 (-42°) to 2 (+42°) on "double"
-    _speed_dial(S, "wt_dial", at=(1.10, -0.58, 1.32), needle_fn=lambda g: -42.0 + 84.0 * ramp(g, dbl_f - 4, dbl_f + 12))
-    # Packed mist balls: 1 before "double", 4 hitting chest together on "four"!
-    packed_mist_balls(
-        S, "c06_balls",
-        count_fn=lambda g: 1.0 if g < four_f - 4 else 4.0,
-        origin=(0.0, -0.18, TOP + 1.18),
-        color=(0.74, 0.90, 1.0),
-        glow=3.6,
-    )
-    mist_ribbons(S, "c06_wind", count=18, color=(0.78, 0.92, 1.0), glow=0.85, alpha=0.12,
-                 length=3.2, width=0.007, speed=6.4, origin=(0.0, 0.0, 1.2), spread=(1.6, 1.5), part_x=0.42, seed=29)
+    # Bảng số: hàng trên tốc độ gió 10 → 20, hàng dưới lực cản 1 → 4 vạch
+    board(S, "c06_board", [((0.45, 0.86, 1.0), ["10", "20"], lambda g: int(g >= dbl_f + 4), None),
+                           ((1.0, 0.50, 0.16), ["1", "4"], lambda g: int(g >= four_f - 17), lambda g: 1 + int(min(3, max(0, (g - four_f + 25) // 4))))],
+          (1.06, -0.62, 1.42), yaw=8.0)
+    K.slab(S, "c06_air", K.Flow(**K.BODY, u=0.15), 0.25, lambda _g: Vector((0.0, 0.0, TOP + 1.14)), lines=np.linspace(-3.4, 3.4, 38), box=(-4.0, 7.5, -3.6, 3.6), px=95, alpha=0.8)
     places.soft((-1.4, -2.8, 2.2), (0.0, 0.0, 1.2), 75, (1.0, 0.90, 0.76), 1.8)
 
 
@@ -150,25 +123,12 @@ def c12_heat(S):
     spin_bike(S, "bike_left", at=(-0.72, 0.0, 0.0), accent=(0.82, 0.22, 0.12), pedal_fn=lambda g: (g / FPS) * 5.2)
     spin_bike(S, "bike_right", at=(0.72, 0.0, 0.0), accent=(0.14, 0.56, 0.72), pedal_fn=lambda g: (g / FPS) * 5.2)
 
-    # Glowing hearts pulsing at clearly different rates (16% faster racing red vs steady cool coral!)
-    h_left = glowing_heart_orb(
-        S, "left",
-        lambda g: S.joint("cyc_left", "chest", g),
-        lambda g: 92.0 + 58.0 * ramp(g, heart_f - 4, heart_f + 16),
-        color=(1.0, 0.18, 0.12), scale=0.072,
-    )
-    h_right = glowing_heart_orb(
-        S, "right",
-        lambda g: S.joint("cyc_right", "chest", g),
-        lambda _g: 88.0,
-        color=(1.0, 0.44, 0.28), scale=0.068,
-    )
-    S.value(h_left, "hide_render", lambda g: g < heart_f - 6)
-    S.value(h_right, "hide_render", lambda g: g < heart_f - 6)
-
+    for n, x, c, top in (("left", -0.72, (1.0, 0.24, 0.12), 162), ("right", 0.72, (0.40, 0.92, 1.0), 146)):                       # nhịp tim: 140 → +16 % và +4 %
+        vals = [str(v) for v in range(140, top + 1, 2)]
+        board(S, f"bpm_{n}", [(c, vals, lambda g, top=top, vals=vals: round((len(vals) - 1) * ramp(g, heart_f - 2, heart_f + 34)), None)], (x, 0.95, 2.02), w=0.50)
     # Cooling floor fan aimed at right cyclist!
     gym_fan(
-        S, "lab_fan", at=(1.42, -1.35, 0.0), yaw=32.0,
+        S, "lab_fan", at=(1.72, -0.95, 0.0), yaw=48.0,
         spin_fn=lambda g: (g / FPS) * (4.0 + 20.0 * ramp(g, fan_f - 6, fan_f + 6)),
     )
     mist_ribbons(S, "c12_fan_cool", count=14, color=(0.74, 0.94, 1.0), glow=0.9,

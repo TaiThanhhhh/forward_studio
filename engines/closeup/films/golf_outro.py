@@ -6,6 +6,7 @@ import numpy as np
 import places
 import props as Q
 import rig as R
+import smoke_kit as K
 from golf_kit import (
     ASTRO,
     ASTRO_SZ,
@@ -20,28 +21,24 @@ from golf_kit import (
     PITCHER,
     PLAYER_SZ,
     airliner_wing,
-    animate_flow,
     baseball,
     dimpled_ball,
     face_fill,
-    flow_mat,
-    glow_mat,
     hold_in_hand,
     mixf,
     raise_hand_pose,
-    ramp,
     ramp_ab,
-    ribbon_sheet,
     smooth_ball,
     soft_light,
     turn_m,
 )
 from mathutils import Matrix, Vector
+from phone_kit import breath_cloud
 
 
 # ================================================================ C15: Apollo 14 1971 — astronaut swings one-handed on Moon
 def c15(S):
-    f0, f_golf = S.f("C15", 0), S.f("C15", "golfed")
+    f_golf = S.f("C15", "golfed")
     hit = f_golf + 10
     # Full white Apollo suit with gold visor closed (no face visible — historical figure rule!)
     m = moves.golf(hit, tee=0.04, speed=26.0, launch=18.0, at=(0, 0, 0), yaw=90.0, size=ASTRO_SZ, face="calm")
@@ -49,12 +46,8 @@ def c15(S):
     p0 = Vector(m.p0)
 
     def moon_ball(g):
-        if g < f0 + 18:
-            return Vector((-0.34, 0.35, 0.92))
         if g < hit:
-            # Slow lunar drop (g = 1.62 m/s^2!)
-            t = (g - (f0 + 18)) / FPS
-            return Vector((mixf(-0.34, p0.x, min(1.0, t / 0.95)), mixf(0.35, p0.y, min(1.0, t / 0.95)), max(p0.z, 0.92 - 0.5 * G_MOON * t * t)))
+            return Vector(p0)                                                      # bóng nằm sẵn trên đất, trước đầu gậy
         t = (g - hit) / FPS
         return Vector((p0.x + 1.0 * t, p0.y + 18.0 * t, p0.z + 8.5 * t - 0.5 * G_MOON * t * t))
 
@@ -136,13 +129,7 @@ def c16earth(S):
     places.golf_course(S, time="morning", links=False, cart=False)
     db = dimpled_ball(0.028, name="earth_breath_ball", subdiv=6, depth=0.036)
     hold_in_hand(S, "maya", "R", db, offset=(0.0, -0.025, 0.016))
-    # Visible soft breath curl wrapping around the dimpled ball!
-    bm = glow_mat("breath_curl", (0.88, 0.94, 1.0), power=1.8, alpha=0.38)
-    curves = [[Vector((-0.08 + 0.03 * math.sin(u * 6 + i), -0.18 - u * 0.22, 1.48 - u * 0.05 + 0.018 * math.cos(u * 8 + i)))
-               for u in np.linspace(0, 1, 20)] for i in range(4)]
-    rb = ribbon_sheet("breath_rib", curves, width=0.022, mat=bm, normal=(1, 0, 0))
-    S.value(Q.glow(bm), "default_value", lambda g: 0.0 + 2.2 * ramp_ab(g, f_no - 2, f_no + 10))
-    _ = rb
+    breath_cloud(S, "maya", "golf_breath", f0=f_no + 2, period=60, strength=0.5)
     face_fill(S, "maya", power=34.0)
     places.haze(S, 22, 420, 0.94)
 
@@ -184,14 +171,18 @@ def c17(S):
     k.box((0.12, 4.4, 0.78), (wx, 0.0, 1.88), cab_m)
     k.box((0.12, 1.75, 0.70), (wx, -1.32, 1.16), cab_m)
     k.box((0.12, 1.75, 0.70), (wx, 1.32, 1.16), cab_m)
-    # Matching window bezel covering all 4 rectangular cutout edges cleanly
-    for by, bz, sx, sy, sz in (
-        (0.0, 0.83, 0.16, 0.96, 0.07),
-        (0.0, 1.49, 0.16, 0.96, 0.07),
-        (-0.44, 1.16, 0.16, 0.08, 0.72),
-        (0.44, 1.16, 0.16, 0.08, 0.72),
-    ):
-        k.box((sx, sy, sz), (wx - 0.02, by, bz), trim_m, 0.022)
+    # Tấm ốp quanh ô cửa: lỗ bo tròn 24 × 34 cm, thành lõm vào trong, viền nhựa
+    ya, za = 0.14, 1.16
+
+    def oval(a, sy, sz, e=3.4):
+        c_, s_ = math.cos(a), math.sin(a)
+        q = (abs(c_) ** e + abs(s_) ** e) ** (-1 / e)
+        return ya + sy * c_ * q, za + sz * s_ * q
+    an = np.linspace(0, math.tau, 72, endpoint=False)
+    rows = [[(wx - 0.062, *oval(a, 0.62, 0.42, 30)) for a in an], [(wx - 0.062, *oval(a, 0.150, 0.205)) for a in an], [(wx - 0.050, *oval(a, 0.138, 0.193)) for a in an],
+            [(wx + 0.035, *oval(a, 0.122, 0.177)) for a in an], [(wx + 0.040, *oval(a, 0.60, 0.42, 30)) for a in an]]
+    k.grid(rows, cab_m, wrap=True)
+    k.grid([[(wx - 0.064 - 0.006 * math.sin(math.pi * u), *oval(a, 0.150 + 0.014 * u, 0.205 + 0.014 * u)) for a in an] for u in np.linspace(0, 1, 5)], trim_m, wrap=True)
     # Modern contoured seats for Maya & Kid
     for sx, sy in ((0.0, 0.0), (-0.62, 0.16)):
         k.box((0.48, 0.50, 0.12), (sx, sy, 0.39), seat_m, 0.04)
@@ -204,21 +195,8 @@ def c17(S):
     db = dimpled_ball(0.024, name="plane_ball", subdiv=6, depth=0.034)
     hold_in_hand(S, "maya", "R", db, offset=(0.0, -0.024, 0.015))
     # Swept airliner wing + finger-long metal vortex generator fins OUTSIDE window!
-    wing, fins = airliner_wing("jet_wing")
+    wing, _fins = airliner_wing("jet_wing")
     wing.location = wing_root_pos
-    # Corkscrew cloud wisps spiraling right behind each tiny VG fin!
-    v_mat = flow_mat("vg_wisp", (0.92, 0.96, 1.0), power=2.8, stripes=4.0, duty=0.58, alpha=0.80)
-    animate_flow(S, v_mat, speed=3.2)
-    curves = []
-    for i, fp in enumerate(fins):
-        sgn = 1.0 if i % 2 == 0 else -1.0
-        pts = []
-        for u in np.linspace(0.0, 1.0, 32):
-            ang = sgn * u * 3.8 * math.tau
-            rad = 0.035 + 0.028 * u
-            pts.append(wing_root_pos + fp + Vector((rad * math.cos(ang), u * 1.45, rad * math.sin(ang) * 0.65 - 0.02 * u)))
-        curves.append(pts)
-    ribbon_sheet("vg_corkscrews", curves, width=0.020, mat=v_mat, normal=(1, 0, 0))
     soft_light((-0.5, -0.8, 1.8), (0.1, 0.0, 1.25), 22.0, (1.0, 0.86, 0.68), 1.0)
     face_fill(S, "maya", dist=0.95, power=16.0)
 
@@ -245,7 +223,7 @@ def _build_ballpark(S, bleachers=True):
 
 
 def c18(S):
-    f0, _f_st = S.f("C18", 0), S.f("C18", "stitches")
+    f0, f_st = S.f("C18", 0), S.f("C18", "stitches")
     # Pitcher winds up at mound (0, -7.5); catcher crouches at (0, 0.6)
     pm = moves.shot_put(f0 + 14, at=(0.0, -7.5, 0.16), yaw=180.0, size=PLAYER_SZ, face="focus")
     S.person("pitcher", look=PITCHER, size=PLAYER_SZ, seed=41, **pm)
@@ -264,14 +242,9 @@ def c18(S):
     # Scaled slightly larger (0.075m) in macro/tracking so red raised stitches read vividly on phone!
     bb = baseball(0.078, name="pitch_bb")
     S.move(bb, lambda g: Matrix.Translation(bb_pos(g)) @ turn_m(-(g - f0) * 0.34, 0.25, 0.12))
-    # Luminous air ribbon tripping over the raised red double stitches!
-    am = flow_mat("bb_trip", (0.78, 0.96, 1.0), power=4.0, stripes=4.0, duty=0.60, alpha=0.88)
-    animate_flow(S, am, speed=2.6)
-    wrap = Q.empty("bb_wrap")
-    S.move(wrap, lambda g: Matrix.Translation(bb_pos(g)))
-    curves = [[Vector((0.01 * k, y, 0.095 + 0.025 * k + 0.022 * math.sin(y * 28.0) * ramp((y + 0.02) / 0.12)))
-               for y in np.linspace(-0.28, 0.38, 36)] for k in range(3)]
-    ribbon_sheet("bb_air", curves, width=0.018, mat=am, normal=(1, 0, 0), parent=wrap)
+    sh = K.sheet(S, "bb_smoke", K.Flow(wide=0.62, sep=0.45, churn=0.6, skin=0.55), 0.078, lines=np.linspace(-2.2, 2.2, 28), box=(-2.6, 4.2, -2.4, 2.4), px=130, x=-0.008)
+    S.move(sh, lambda g: Matrix.Translation(bb_pos(g)) @ Matrix.Rotation(math.pi, 4, "Z"))
+    K.fade(S, sh, lambda g: 0.95 * ramp_ab(g, f_st + 1, f_st + 8))                    # khói chỉ hiện ở cận cảnh đường chỉ
     # Floodlight rim on stitches
     soft_light((-0.8, -4.0, 2.6), (0.0, -3.0, 1.3), 120.0, (1.0, 0.94, 0.84), 1.8)
 
@@ -291,7 +264,7 @@ def c19(S):
         (f_feel + 26, {**moves.mood("joy", 0.92), "shut": 0.0, "look": (0.42, 3.92, 1.02)}, 8),
     ], **mb)
     # Curious kid right beside her on the bleachers watching with huge eyes!
-    ksit = {**moves.seat_pose(0.36), "look": (-0.14, 3.84, 1.06), **moves.mood("surprise", 0.78)}
+    ksit = {**moves.seat_pose(0.36), "look": (-0.51, -0.81, 1.30), **moves.mood("surprise", 0.78)}
     S.person("kid", look=KID, size=KID_SZ, seed=33, base=ksit, at=(0.44, 4.18, 0.06), yaw=-28)
     S.track("bb", lambda g: S.bone("maya", "handL", g) @ (moves.J["haL"] + Vector((0.0, -0.024, 0.022))))
     S.track("both", lambda g: Vector((0.08, 4.02, 1.18)))
@@ -303,5 +276,5 @@ def c19(S):
     # Warm front-row evening light + soft ballpark floodlight bokeh behind (balanced exposure!)
     soft_light((-0.55, 2.85, 1.85), (-0.05, 4.0, 1.12), 32.0, (1.0, 0.86, 0.68), 1.3)
     soft_light((0.85, 5.2, 2.2), (0.0, 4.1, 1.2), 20.0, (0.68, 0.84, 1.0), 1.4)
-    face_fill(S, "maya", power=14.0)
-    face_fill(S, "kid", power=12.0)
+    face_fill(S, "maya", power=5.0)
+    face_fill(S, "kid", power=6.0)

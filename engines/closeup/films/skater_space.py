@@ -1,12 +1,11 @@
 """Deep space stages for `skater`:
-- c13: Dying giant orange star collapsing inward into a dense white core, shedding luminous outer shells.
-- c14city: City-scale neutron star hovering above a dark coastal night city grid for scale.
-- c14pulsar: Crab Nebula filaments + fast-spinning pulsar (30 turns/s) sweeping relativistic beams,
-  with the skater's spinning silhouette inside the core."""
+- c13: giant star with real granulation and limb darkening; the core falls in while the outer layers blow off as torn gas.
+- c14city: city-sized neutron star above a coastal city at night, for scale.
+- c14pulsar: the Crab pulsar in slow motion inside its gas filaments: tilted magnetic axis, two soft beams, field lines.
+  The real 30 turns a second would strobe on a 30 fps screen, so the label carries the number and the star turns slowly."""
 import math
 
 import bpy
-import moves
 import numpy as np
 import props as Q
 import rig as R
@@ -14,14 +13,11 @@ from mathutils import Matrix, Vector
 from props_kit import Kit, col, empty, mat, put
 from skater_kit import (
     FPS,
-    MAYA_ICE,
-    SKATE_SOLE,
     ease,
     ease5,
     ghost_mat,
     glow_mat,
     lerp,
-    soft_emission,
 )
 
 
@@ -53,126 +49,134 @@ def _starfield(name="stars", count=260, r_min=45.0, r_max=95.0, seed=13):
     return ob
 
 
-def _nebula_filaments(S, name="crab_filaments", radius=11.5, seed=14):
-    """Silky curved Crab Nebula filament threads (Catmull-Rom smoothed, layered cosmic tones)."""
-    rnd = R.rng(seed)
-    mats = [
-        glow_mat(f"{name}_teal", (0.10, 0.78, 0.78), strength=1.1, alpha=0.22),
-        glow_mat(f"{name}_mag", (0.86, 0.18, 0.48), strength=1.2, alpha=0.20),
-        glow_mat(f"{name}_gold", (1.0, 0.48, 0.16), strength=1.0, alpha=0.18),
-        glow_mat(f"{name}_blue", (0.20, 0.42, 0.95), strength=0.95, alpha=0.18),
-    ]
-    root = empty(name)
-    for i in range(30):
-        th = rnd.uniform(0, math.tau)
-        ph = rnd.uniform(-1.05, 1.05)
-        pts = []
-        r_base = radius * rnd.uniform(0.70, 1.30)
-        for j in range(10):
-            t = j / 9.0
-            a = th + (t - 0.5) * rnd.uniform(0.85, 1.65)
-            p_ang = ph + 0.42 * math.sin(t * math.pi * 2.0 + i)
-            rr = r_base * (0.80 + 0.30 * math.sin(t * math.pi + i * 0.7))
-            pts.append((rr * math.cos(p_ang) * math.cos(a), rr * math.cos(p_ang) * math.sin(a), rr * math.sin(p_ang)))
-        m = mats[i % len(mats)]
-        rads = [0.22 + 0.85 * math.sin(t * math.pi) for t in np.linspace(0, 1, 10)]
-        ob = Kit().tube(pts, rnd.uniform(0.09, 0.28), m, n=10, radii=rads, res=4).ob(f"{name}_{i}", root)
-        ob.visible_shadow = False
-    S.move(root, lambda g: Matrix.Rotation(0.03 * (g / FPS), 4, "Z"))
-    return root
-
-
-def _star_surface_mat(name="giant_star_mat"):
+def _noise_mat(name, stops, *, strength=1.2, scale=3.0, detail=9.0, ridged=False, limb=0.0, alpha=None, squash=(1, 1, 1)):
+    """Emission driven by noise in object space. limb = darkening at the rim; alpha = (from, to) noise range that turns opaque."""
     def make(n):
         m = bpy.data.materials.new(n)
         m.use_nodes = True
         nt = m.node_tree
         nt.nodes.clear()
-        out = nt.nodes.new("ShaderNodeOutputMaterial")
-        tc = nt.nodes.new("ShaderNodeTexCoord")
-        ns = nt.nodes.new("ShaderNodeTexNoise")
-        ns.inputs["Scale"].default_value = 3.2
-        ns.inputs["Detail"].default_value = 7.0
-        ns.inputs["Roughness"].default_value = 0.62
-        ramp = nt.nodes.new("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].position = 0.28
-        ramp.color_ramp.elements[0].color = (0.75, 0.14, 0.02, 1.0)
-        e1 = ramp.color_ramp.elements.new(0.56)
-        e1.color = (1.0, 0.44, 0.08, 1.0)
-        ramp.color_ramp.elements[2].position = 0.84
-        ramp.color_ramp.elements[2].color = (1.0, 0.86, 0.42, 1.0)
-        em = nt.nodes.new("ShaderNodeEmission")
-        em.inputs["Strength"].default_value = 2.0
-        nt.links.new(tc.outputs["Object"], ns.inputs["Vector"])
-        nt.links.new(ns.outputs["Fac"], ramp.inputs["Fac"])
-        nt.links.new(ramp.outputs["Color"], em.inputs["Color"])
-        nt.links.new(em.outputs[0], out.inputs[0])
+        new, link = nt.nodes.new, nt.links.new
+        out, em = new("ShaderNodeOutputMaterial"), new("ShaderNodeEmission")
+        tc, mp, ns, ramp = new("ShaderNodeTexCoord"), new("ShaderNodeMapping"), new("ShaderNodeTexNoise"), new("ShaderNodeValToRGB")
+        mp.inputs["Scale"].default_value = squash
+        for k, v in (("Scale", scale), ("Detail", detail), ("Roughness", 0.6), ("Distortion", 0.5)):
+            ns.inputs[k].default_value = v
+        cr = ramp.color_ramp
+        while len(cr.elements) < len(stops):
+            cr.elements.new(0.5)
+        for e, (at, c) in zip(cr.elements, stops, strict=True):
+            e.position, e.color = at, (*c, 1.0)
+        link(tc.outputs["Object"], mp.inputs[0])
+        link(mp.outputs[0], ns.inputs["Vector"])
+        fac = ns.outputs["Fac"]
+        if ridged:                                                   # threads run where the noise crosses 0.5; a broad noise makes them patchy
+            sub, ab, thin, patch, pr, mm = (new(x) for x in ("ShaderNodeMath", "ShaderNodeMath", "ShaderNodeMapRange", "ShaderNodeTexNoise", "ShaderNodeMapRange", "ShaderNodeMath"))
+            sub.operation, ab.operation, mm.operation = "SUBTRACT", "ABSOLUTE", "MULTIPLY"
+            sub.inputs[1].default_value = 0.5
+            thin.inputs["From Min"].default_value, thin.inputs["From Max"].default_value = 0.0, 0.075
+            thin.inputs["To Min"].default_value, thin.inputs["To Max"].default_value = 1.0, 0.0
+            patch.inputs["Scale"].default_value, patch.inputs["Detail"].default_value = scale * 0.45, 3.0
+            pr.inputs["From Min"].default_value, pr.inputs["From Max"].default_value = 0.36, 0.62
+            link(fac, sub.inputs[0])
+            link(sub.outputs[0], ab.inputs[0])
+            link(ab.outputs[0], thin.inputs[0])
+            link(mp.outputs[0], patch.inputs["Vector"])
+            link(patch.outputs["Fac"], pr.inputs[0])
+            link(thin.outputs[0], mm.inputs[0])
+            link(pr.outputs[0], mm.inputs[1])
+            fac = mm.outputs[0]
+        link(fac, ramp.inputs[0])
+        link(ramp.outputs[0], em.inputs[0])
+        em.inputs[1].default_value = strength
+        if limb:
+            lw, mr = new("ShaderNodeLayerWeight"), new("ShaderNodeMapRange")
+            lw.inputs["Blend"].default_value = 0.5
+            mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.15, 1.0
+            mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = strength, strength * (1.0 - limb)
+            link(lw.outputs["Facing"], mr.inputs[0])
+            link(mr.outputs[0], em.inputs[1])
+        last = em
+        if alpha:
+            tr, mix, ar, mul = new("ShaderNodeBsdfTransparent"), new("ShaderNodeMixShader"), new("ShaderNodeMapRange"), new("ShaderNodeMath")
+            ar.interpolation_type = "SMOOTHSTEP"
+            ar.inputs["From Min"].default_value, ar.inputs["From Max"].default_value = alpha
+            mul.operation, mul.name = "MULTIPLY", "fade"
+            mul.inputs[1].default_value = 1.0
+            link(fac, ar.inputs[0])
+            link(ar.outputs[0], mul.inputs[0])
+            link(mul.outputs[0], mix.inputs[0])
+            link(tr.outputs[0], mix.inputs[1])
+            link(em.outputs[0], mix.inputs[2])
+            last = mix
+        link(last.outputs[0], out.inputs[0])
         m.cycles.emission_sampling = "NONE"
         return m
     return mat(name, make)
 
 
-def c13(S):
-    """Dying giant star collapses inward all at once while blowing off a silent expanding ring of light."""
-    f0 = S.f("C13", 0.0)
-    f_dying = S.f("C13", "stars")
-    f_same = S.f("C13", "same")
-    f_end = S.f("C13", 1.0)
+def _beam_mat(name, color, strength, reach_m):
+    """Soft light cone: brightest at the star, gone before its far end, no hard edge at the sides."""
+    def make(n):
+        m = bpy.data.materials.new(n)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        new, link = nt.nodes.new, nt.links.new
+        out, em, tr, mix = new("ShaderNodeOutputMaterial"), new("ShaderNodeEmission"), new("ShaderNodeBsdfTransparent"), new("ShaderNodeMixShader")
+        tc, sep, far, lw, mul = new("ShaderNodeTexCoord"), new("ShaderNodeSeparateXYZ"), new("ShaderNodeMapRange"), new("ShaderNodeLayerWeight"), new("ShaderNodeMath")
+        em.inputs[0].default_value, em.inputs[1].default_value = (*color, 1.0), strength
+        far.interpolation_type = "SMOOTHSTEP"
+        far.inputs["From Min"].default_value, far.inputs["From Max"].default_value = 0.4, reach_m
+        far.inputs["To Min"].default_value, far.inputs["To Max"].default_value = 0.42, 0.0
+        lw.inputs["Blend"].default_value = 0.5
+        inv = new("ShaderNodeMath")
+        inv.operation, mul.operation = "SUBTRACT", "MULTIPLY"
+        inv.inputs[0].default_value = 1.0
+        link(tc.outputs["Object"], sep.inputs[0])
+        link(sep.outputs["Z"], far.inputs[0])
+        link(lw.outputs["Facing"], inv.inputs[1])
+        link(far.outputs[0], mul.inputs[0])
+        link(inv.outputs[0], mul.inputs[1])
+        link(mul.outputs[0], mix.inputs[0])
+        link(tr.outputs[0], mix.inputs[1])
+        link(em.outputs[0], mix.inputs[2])
+        link(mix.outputs[0], out.inputs[0])
+        m.cycles.emission_sampling = "NONE"
+        return m
+    return mat(name, make)
 
-    # Opening bridge: fading spinning wine-red skater silhouette centered identically to C12
-    spin_m = moves.spin(f0 - 40, tight=(f0 - 20, f0 - 4), slow=2.2, ratio=2.8, at=(0, 0, -1.0), size=0.93, sole=SKATE_SOLE)
-    S.person("skater", base=spin_m["base"], drive=spin_m["drive"], root=spin_m["root"], look=MAYA_ICE, size=0.93, seed=5)
+
+SUN = ((0.30, (0.16, 0.012, 0.001)), (0.48, (0.62, 0.075, 0.004)), (0.62, (1.0, 0.24, 0.018)), (0.80, (1.0, 0.55, 0.12)))
+BLUE = ((0.30, (0.06, 0.17, 0.52)), (0.50, (0.20, 0.46, 0.95)), (0.72, (0.70, 0.88, 1.0)))
+CRAB = ((0.25, (0.20, 0.02, 0.012)), (0.50, (0.75, 0.13, 0.03)), (0.70, (0.95, 0.42, 0.14)), (0.90, (0.40, 0.62, 0.60)))
+
+
+def c13(S):
+    """Giant star, then its core falls in while the outer layers tear away as gas."""
+    f0, f_same, f_end = S.f("C13", 0.0), S.f("C13", "same"), S.f("C13", 1.0)
     S.track("star", lambda _g: Vector((0, 0, 0)))
     if S.ghost:
         return
-
     Q.tag(S.name)
-    _space_world(S, exp=-0.45, far=320.0)
+    _space_world(S, exp=-0.10, far=320.0)
     _starfield("stars_c13", 300, 42.0, 95.0, seed=13)
+    fall = lambda g: ease5((g - f_same + 6) / max(1.0, f_end - f_same + 6))  # noqa: E731
 
-    # Giant boiling orange star
-    star_m = _star_surface_mat("giant_star")
-    star_ob = Kit().ball((0, 0, 0), 3.4, star_m, 36).ob("giant_star")
+    star_ob = Kit().ball((0, 0, 0), 3.4, _noise_mat("giant_star", SUN, strength=1.35, scale=1.5, limb=0.72), 96).ob("giant_star")
     star_ob.visible_shadow = False
-
-    def star_mx(g):
-        # Holds giant early, shivers around 'stars', collapses rapidly on 'same'
-        u_col = ease5((g - f_same + 6) / max(1.0, f_end - f_same + 6))
-        shiv = 0.05 * math.sin((g - f0) / FPS * 26.0) * ease((g - f_dying) / 10.0) * (1.0 - u_col)
-        sc = lerp(1.0, 0.14, u_col) + shiv
-        ang = 0.25 * ((g - f0) / FPS) + 6.0 * (u_col ** 2.2)
-        return Matrix.Rotation(ang, 4, "Z") @ Matrix.Scale(max(0.08, sc), 4)
-
-    S.move(star_ob, star_mx, scale=True)
-
-    # Bright white core emerging inside during collapse
-    core_m = glow_mat("collapse_core", (0.85, 0.94, 1.0), strength=14.0, alpha=0.95)
-    core_ob = Kit().ball((0, 0, 0), 0.42, core_m, 24).ob("core_c13")
+    S.move(star_ob, lambda g: Matrix.Rotation(0.10 * (g - f0) / FPS + 1.1 * fall(g) ** 2, 4, "Z") @ Matrix.Scale(lerp(1.0, 0.15, fall(g)), 4), scale=True)
+    # the small hot core that stays: same place, blue-white, shows once the star has shrunk onto it
+    core_ob = Kit().ball((0, 0, 0), 0.60, _noise_mat("collapse_core", BLUE, strength=2.2, scale=2.6, limb=0.45), 64).ob("core_c13")
     core_ob.visible_shadow = False
-    S.move(
-        core_ob,
-        lambda g: Matrix.Scale(lerp(0.1, 1.25, ease5((g - f_same + 4) / max(1.0, f_end - f_same + 4))), 4),
-        scale=True,
-    )
+    S.move(core_ob, lambda g: Matrix.Scale(lerp(0.2, 1.0, fall(g)), 4), scale=True)
 
-    # Expanding luminous shockwave ring blowing outer layers away (rich amber, translucent)
-    ring_m = ghost_mat("nova_shell", (1.0, 0.42, 0.14), strength=1.5)
-    shell_ob = Kit().ball((0, 0, 0), 1.0, ring_m, 32).ob("nova_shell")
-    shell_ob.visible_shadow = False
-    S.move(
-        shell_ob,
-        lambda g: Matrix.Scale(lerp(0.6, 8.2, ease((g - f_same + 2) / max(1.0, f_end - f_same + 2))), 4),
-        scale=True,
-    )
-    ring_pts = [(math.cos(a), math.sin(a), 0.0) for a in np.linspace(0, math.tau, 72, endpoint=False)]
-    eq_m = glow_mat("eq_ring", (1.0, 0.54, 0.18), strength=2.4, alpha=0.55)
-    eq_ob = Kit().tube(ring_pts, 0.045, eq_m, n=8, close=True).ob("eq_ring")
-    eq_ob.visible_shadow = False
-    S.move(
-        eq_ob,
-        lambda g: Matrix.Rotation(math.radians(16), 4, "X") @ Matrix.Scale(lerp(1.2, 9.6, ease((g - f_same + 2) / max(1.0, f_end - f_same + 2))), 4),
-        scale=True,
-    )
+    for i, (r1, a0, sc) in enumerate(((6.0, 0.05, 2.6), (8.0, 0.10, 3.4))):           # two torn gas shells flying outward
+        gas = _noise_mat(f"nova_gas{i}", CRAB, strength=1.0, scale=sc, detail=10.0, ridged=True, alpha=(a0, a0 + 0.70))
+        ob = Kit().ball((0, 0, 0), 1.0, gas, 80).ob(f"nova_gas{i}")
+        ob.visible_shadow = False
+        S.value(gas.node_tree.nodes["fade"].inputs[1], "default_value", lambda g: 0.70 * ease((g - f_same) / 10.0) * (1.0 - 0.60 * ease((g - f_same - 12) / 24.0)))
+        S.move(ob, lambda g, r1=r1, i=i: Matrix.Rotation(0.4 * i + 0.05 * (g - f0) / FPS, 4, "X") @ Matrix.Scale(lerp(0.6, r1, ease((g - f_same) / max(1.0, f_end - f_same + 4))), 4), scale=True)
 
 
 def c14city(S):
@@ -225,20 +229,17 @@ def c14city(S):
         k.box((0.09, 16, 0.02), (rx, -4.5, 0.05), road_m)
     k.ob("coastal_city")
 
-    # Compact pearl-white neutron star hovering over downtown for clear city-size scale
-    star_m = ghost_mat("pearl_core", (0.82, 0.94, 1.0), strength=4.2)
-    halo_m = ghost_mat("pearl_halo", (0.40, 0.76, 1.0), strength=1.8)
-    core_in_m = glow_mat("pearl_inner", (0.76, 0.90, 1.0), strength=2.4)
+    # Neutron star over downtown: a hot textured surface with a rim you can see, not a white lamp
+    halo_m = ghost_mat("pearl_halo", (0.30, 0.60, 1.0), strength=0.55)
     p_root = empty("neutron_lid")
-    Kit().ball((0, 0, 0), 2.05, core_in_m, 36).ob("pearl_inner", p_root).visible_shadow = False
-    Kit().ball((0, 0, 0), 2.12, star_m, 36).ob("pearl_ball", p_root).visible_shadow = False
-    Kit().ball((0, 0, 0), 2.65, halo_m, 32).ob("pearl_halo", p_root).visible_shadow = False
+    Kit().ball((0, 0, 0), 2.05, _noise_mat("neutron_skin", BLUE, strength=1.7, scale=1.7, limb=0.55), 96).ob("pearl_ball", p_root).visible_shadow = False
+    Kit().ball((0, 0, 0), 2.22, halo_m, 64).ob("pearl_halo", p_root).visible_shadow = False
 
     def core_mx(g):
         u_in = ease5((g - f0) / max(1.0, f_city - f0 + 10))
         u_out = ease5((g - f_city - 16) / max(1.0, f_and - f_city - 16))
         z = lerp(8.5, 4.2, u_in) + lerp(0.0, 2.2, u_out)
-        ang = 4.0 * ((g - f0) / FPS)
+        ang = 0.9 * ((g - f0) / FPS)
         return Matrix.Translation((0.0, -1.8, z)) @ Matrix.Rotation(ang, 4, "Z")
 
     S.move(p_root, core_mx)
@@ -250,54 +251,38 @@ def c14city(S):
 
 
 def c14pulsar(S):
-    """Setup 2: Crab Nebula pulsar spinning 30 times/s with two sweeping relativistic beams + skater silhouette inside."""
+    """The Crab pulsar in slow motion: spin axis up, magnetic axis tilted, so the two beams go round like a lighthouse."""
     f_and = S.f("C14", "and")
-    f_thirty = S.f("C14", "thirty")
-
-    # Skater silhouette spinning tight inside the pulsar pearl
-    spin_m = moves.spin(f_and - 30, tight=(f_and - 20, f_and - 5), slow=3.0, ratio=3.0, at=(0, 0, -0.92), size=0.93, sole=SKATE_SOLE)
-    S.person("skater", base=spin_m["base"], drive=spin_m["drive"], root=spin_m["root"], look=MAYA_ICE, size=0.93, seed=5)
     S.track("pulsar", lambda _g: Vector((0, 0, 0)))
     if S.ghost:
         return
-
     Q.tag(S.name)
-    _space_world(S, exp=0.14, far=260.0)
+    _space_world(S, exp=0.10, far=260.0)
     _starfield("stars_neb", 260, 38.0, 90.0, seed=142)
-    _nebula_filaments(S, "crab_filaments", radius=11.0, seed=14)
+    for i, (r, a0, sc) in enumerate(((30.0, 0.05, 4.2), (20.0, 0.12, 3.2))):          # the Crab's gas filaments, far behind and around
+        gas = _noise_mat(f"crab_gas{i}", CRAB, strength=0.42 - 0.12 * i, scale=sc, detail=11.0, ridged=True, alpha=(a0, a0 + 0.75), squash=(1.0, 1.0, 1.5))
+        ob = Kit().ball((0, 0, 0), 1.0, gas, 80).ob(f"crab_gas{i}")
+        ob.visible_shadow = False
+        S.move(ob, lambda g, r=r, i=i: Matrix.Rotation(0.02 * (g - f_and) / FPS + i, 4, "Z") @ Matrix.Scale(r, 4), scale=True)
 
-    # Make skater a crisp rose-crimson glowing silhouette standing clearly inside the translucent pearl core!
-    sil_m = ghost_mat("skater_sil", (1.0, 0.28, 0.42), strength=3.8)
-    for ob in bpy.data.objects:
-        if ob.name.startswith("skater:") and ob.type == "MESH":
-            ob.data.materials.clear()
-            ob.data.materials.append(sil_m)
-            ob.visible_shadow = False
-
-    # Translucent trembling pearl core + slim relativistic twin jets tilted ~24° so they sweep past the camera!
-    core_m = ghost_mat("pulsar_pearl", (0.58, 0.88, 1.0), strength=1.8)
-    beam_m = glow_mat("pulsar_beam", (0.44, 0.84, 1.0), strength=9.5, alpha=0.45)
-    soft_emission(beam_m, lambda g: lerp(5.5, 12.5, ease((g - f_thirty + 4) / 10.0)), S)
-
-    p_root = empty("pulsar")
-    Kit().ball((0, 0, 0), 1.38, core_m, 36).ob("pulsar_shell", p_root).visible_shadow = False
-    for sgn in (-1, 1):
-        # Conical sweeping light beam
-        bk = Kit()
-        bk.lathe([(0.06, 0.95), (0.18, 3.2), (0.52, 9.5), (0.82, 16.0), (0.0, 16.0)], beam_m, axis="Z", n=28)
-        b_ob = bk.ob(f"beam_{sgn}", p_root)
-        b_ob.rotation_euler = (math.radians(90 * sgn - 18), 0, 0) if sgn > 0 else (math.radians(-108), 0, 0)
-        b_ob.visible_shadow = False
-
-    # Fast spin! (30 Hz visual beat = rapid rhythmic flicker synced cleanly per frame without strobing solid off)
-    def pulsar_mx(g):
-        # Stepped fast angular speed (visual ~5-6 revolutions/sec with subtle phase offset so every frame sees sweeping beams)
-        t = (g - f_and) / FPS
-        ang = t * math.tau * lerp(2.2, 7.6, ease((g - f_thirty + 8) / 18.0))
-        return Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(math.radians(24), 4, "X")
-
-    S.move(p_root, pulsar_mx)
-
-    li = bpy.data.lights.new("pulsar_li", "POINT")
-    li.energy, li.color, li.shadow_soft_size = 240.0, (0.52, 0.85, 1.0), 0.8
-    put("pulsar_li", li, None, (0, -2.5, 0.5))
+    root = empty("pulsar")
+    Kit().ball((0, 0, 0), 0.80, _noise_mat("pulsar_skin", BLUE, strength=1.7, scale=2.4, limb=0.55), 96).ob("pulsar_ball", root).visible_shadow = False
+    tilt = Matrix.Rotation(math.radians(38), 4, "X")
+    beam_m = _beam_mat("pulsar_beam", (0.45, 0.72, 1.0), 2.4, 9.0)
+    line_m = glow_mat("field_line", (0.42, 0.66, 1.0), strength=0.9, alpha=0.32)
+    spot_m = glow_mat("polar_cap", (0.86, 0.94, 1.0), strength=2.6)
+    for flip in (0, 1):
+        turn = tilt @ Matrix.Rotation(math.pi * flip, 4, "X")
+        b = Kit().lathe([(0.05, 0.70), (0.16, 2.0), (0.42, 5.0), (0.78, 9.0)], beam_m, axis="Z", n=48).ob(f"beam_{flip}", root)
+        c = Kit().lathe([(0.0, 0.803), (0.10, 0.795), (0.17, 0.782)], spot_m, axis="Z", n=40).ob(f"cap_{flip}", root)
+        for ob in (b, c):
+            ob.matrix_local, ob.visible_shadow = turn, False
+    k = Kit()
+    for j in range(8):                                                                # dipole field: r = L sin^2(theta)
+        a = math.tau * j / 8
+        for big in (1.7, 2.6):
+            t0 = math.asin(math.sqrt(0.78 / big))
+            k.tube([(big * math.sin(t) ** 3 * math.cos(a), big * math.sin(t) ** 3 * math.sin(a), big * math.sin(t) ** 2 * math.cos(t)) for t in np.linspace(t0, math.pi - t0, 40)], 0.006, line_m, n=6)
+    lines = k.ob("field_lines", root)
+    lines.matrix_local, lines.visible_shadow = tilt, False
+    S.move(root, lambda g: Matrix.Rotation(math.tau * 0.45 * (g - f_and) / FPS, 4, "Z"))

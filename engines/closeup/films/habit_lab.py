@@ -6,9 +6,9 @@ import numpy as np
 import places
 import props as Q
 import rig as R
-from habit_beast import _mix, _stp, Beast, F, FPS, glowing, lit, ramp, S_curve, see_through, T, TAU, turn
+from habit_beast import FPS, TAU, Beast, F, S_curve, T, _mix, _stp, glowing, lit, ramp, see_through, turn
 from mathutils import Matrix, Vector
-from props import col, grain, Kit
+from props import Kit, col, grain
 
 
 # ================================================================ chuột phòng thí nghiệm, thân 13 cm

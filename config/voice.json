@@ -666,6 +666,8 @@
     "voice": "116d8cdc",
     "voice_name": "forward narrator",
     "reference": "assets/voice/forward_narrator.flac",
+    "live_reference": "assets/voice/forward_narrator_live.wav",
+    "_doc_live": "D-070: mẫu cùng giọng kênh nhưng lên xuống giọng gấp rưỡi (13,9 so với 8,4 nửa cung), do VoxCPM2 tự đọc (hạt 58). Chỉ dùng cho phim có `say` ở từng câu.",
     "reference_text": "Here is something strange about your body. You use it every single day, and most of it runs without asking you. So let's look inside, and see what is really going on.",
     "reference_prompt": "A man in his late thirties with a deep, calm, cinematic documentary voice. American accent, smooth, intimate, confident, steady medium pace, close to the microphone. (VoxCPM2, seed 11)",
     "speed": 1.0,

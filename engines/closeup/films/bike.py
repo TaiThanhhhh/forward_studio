@@ -1,11 +1,11 @@
 """Phim "How Do Bikes Stay Up Without a Rider?" (D-057)."""
 from bike_hall import (
+    garage_wheel,
     hall_cancel,
     hall_front,
     hall_locked,
     hall_models,
     hall_still,
-    garage_wheel,
     town_counter,
 )
 from bike_park import (

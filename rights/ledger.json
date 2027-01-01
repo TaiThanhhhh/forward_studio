@@ -242,6 +242,13 @@
       "commercial": "yes"
     },
     {
+      "id": "lib3d:polyhaven-more",
+      "path": "assets/lib/3d/polyhaven_more/",
+      "source": "Poly Haven (polyhaven.com/models), 61 mẫu, tải 31/12/2026",
+      "license": "CC0-1.0",
+      "commercial": "yes"
+    },
+    {
       "id": "libsvg:phosphor",
       "path": "assets/lib/svg/phosphor/",
       "source": "Phosphor Icons — phosphor-icons/core 2b75f3ad",
@@ -535,6 +542,30 @@
       "id": "mesh:bodyparts3d",
       "path": "assets/lib/3d/bodyparts3d/",
       "source": "BodyParts3D 4.0 — The Database Center for Life Science",
+      "license": "CC BY 4.0",
+      "commercial": "yes",
+      "attribution": true
+    },
+    {
+      "id": "mesh:ict-facekit",
+      "path": "assets/lib/ictface/",
+      "source": "ICT-FaceKit — USC Institute for Creative Technologies",
+      "license": "MIT",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "mocap:cmu",
+      "path": "assets/lib/mocap/cmu/",
+      "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, NSF EIA-0196217)",
+      "license": "CMU mocap: free for all uses, no resale of the data",
+      "commercial": "yes",
+      "attribution": false
+    },
+    {
+      "id": "mocap:100style",
+      "path": "assets/lib/mocap/100style/",
+      "source": "The 100STYLE Dataset — Ian Mason",
       "license": "CC BY 4.0",
       "commercial": "yes",
       "attribution": true

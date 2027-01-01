@@ -7,7 +7,7 @@ import places
 import places_kit as P
 import props as Q
 import rig as R
-from downhill_kit import BEN, cloth, fill, FPS, Kit, ramp, runner, RUTH, Slope, spray, squash, STEEP, TAU, warm
+from downhill_kit import BEN, FPS, RUTH, STEEP, TAU, Kit, Slope, cloth, fill, ramp, runner, spray, squash, warm
 from mathutils import Matrix, Vector
 
 

@@ -6,9 +6,9 @@ import moves
 import places
 import props as Q
 import rig as R
-from habit_beast import feel, fingers, fist, FPS, MIA, ramp, st, T, TAU
+from habit_beast import FPS, MIA, TAU, T, feel, fingers, fist, ramp, st
 from mathutils import Matrix, Vector
-from props import col, grain, Kit
+from props import Kit, col, grain
 
 PITCH, ROW, RISE, SEAT = 0.64, 1.10, 0.36, 0.47
 BUCKET = Vector((0.0, -0.335, 0.632))                                              # đáy xô, tựa trên đùi

@@ -19,8 +19,25 @@ def _lit(at, look, power, color, size, size_y=None, shape=None):
     return li
 
 
+def mattress(k, x, y, top, w, d, mat, h=0.20):
+    """Nệm bọc ga: cạnh bo tròn, ga chun nhăn quanh mép và lún nhẹ chỗ người nằm."""
+    a, s = np.linspace(0, math.tau, 220, endpoint=False), np.concatenate([np.linspace(0, 1, 26), np.linspace(1, 2, 14)[1:]])
+    A, U = np.meshgrid(a, s, indexing="ij")
+    r = 9.0                                                                        # hình chữ nhật bo góc
+    c, q = np.cos(A), np.sin(A)
+    k_ = (np.abs(c) ** r + np.abs(q) ** r) ** (-1 / r)
+    side = np.clip(U - 1, 0, 1)
+    edge = np.clip((U - 0.90) / 0.10, 0, 1)
+    X, Y = c * k_ * np.minimum(U, 1) * w / 2, q * k_ * np.minimum(U, 1) * d / 2
+    n = fbm(X * 2.2 + 3, Y * 2.2, 5, 21) - 0.5
+    puck = np.sin(A * 46 + 3 * np.sin(A * 5)) * 0.004
+    Z = top - 0.030 * edge ** 2.4 * (side <= 0) + 0.008 * n * (1 - edge) + puck * edge * (side <= 0) - np.where(side > 0, 0.030 + side * (h - 0.03), 0)
+    push = np.where(side > 0, 0.014 * np.sin(np.clip(side, 0, 1) * np.pi) + puck * (1 - side), 0)
+    k.grid(np.stack([x + X * (1 + push / (w / 2)), y + Y * (1 + push / (d / 2)), Z], 2).transpose(1, 0, 2)[::-1], mat, wrap=True)
+
+
 # ================================================================ phòng ngủ
-def bedroom(S, time="morning"):
+def bedroom(S, time="morning", made=True):
     """Phòng ngủ hiện đại: giường đệm vải với chăn nhàu ở bên trái sau gốc, tủ ngăn kéo và gương lớn ở bên phải sau (người đứng ở gốc quay mặt về +y sẽ thấy mình trong gương), cửa sổ lớn bên trái.
 
     time = "morning" | "night" | "evening". .bed = mép giường để ngồi (cao 0.50), .pillow, .mirror = tâm gương (mặt hướng −y), .dresser = mặt tủ (cao 0.80), .night = mặt tủ đầu giường."""
@@ -37,17 +54,21 @@ def bedroom(S, time="morning"):
     k.box((1.66, 2.08, 0.24), (bx, 1.36, 0.20), cloth, 0.05).box((1.72, 0.12, 1.05), (bx, 2.36, 0.62), cloth, 0.05)
     for i in range(5):
         k.box((0.33, 0.05, 0.62), (bx - 0.67 + 0.335 * i, 2.29, 0.78), cloth, 0.024)
-    k.box((1.60, 2.00, 0.20), (bx, 1.34, 0.40), sheet, 0.06)
-    nx, ny = 90, 100                                                               # chăn nhàu: rủ hai bên, hất góc về phía người vừa dậy
+    if made:
+        k.box((1.60, 2.00, 0.20), (bx, 1.34, 0.40), sheet, 0.06)
+    else:
+        mattress(k, bx, 1.34, 0.50, 1.60, 2.00, sheet)
+    nx, ny = 90, 100                                                               # chăn nhàu: rủ hai bên, hất góc về phía người vừa dậy (made=False: có người nằm, chăn do blanket.py thả)
     us, vs = np.linspace(-1.12, 1.12, nx), np.linspace(0, 1, ny)
     X, V = np.meshgrid(us, vs)
     y = 0.24 + V * 1.42
     fold = 0.34 * np.clip(X - 0.15, 0, 1) * np.clip(V * 1.8 - 0.9, 0, 1)
     z = 0.545 + 0.055 * (fbm(X * 2.6, V * 4.0, 5, 5) - 0.5) * 2 + 0.022 * np.sin(X * 9 + V * 13 + 5 * fbm(X * 1.4, V * 1.6, 9, 3)) - 0.42 * np.clip(np.abs(X) - 0.86, 0, 1) ** 0.8 * 1.2
     z = np.where(V < 0.06, z - 0.33 * (1 - V / 0.06) ** 2, z)
-    k.grid(np.stack([bx + np.clip(X, -0.93, 0.93) * 0.93 + 0.05 * (X - np.clip(X, -0.93, 0.93)), y - fold, z + fold * 0.25], 2), duvet)
-    k.grid(np.stack([bx + np.clip(X, -0.93, 0.93) * 0.93 + 0.05 * (X - np.clip(X, -0.93, 0.93)), y - fold, z + fold * 0.25 - 0.045], 2)[:, ::-1], sheet)
-    for x, a, m in ((-0.40, 0.10, sheet), (0.40, -0.06, sheet), (-0.34, 0.0, linen("cush_rust", (0.38, 0.135, 0.055)))):
+    if made:
+        k.grid(np.stack([bx + np.clip(X, -0.93, 0.93) * 0.93 + 0.05 * (X - np.clip(X, -0.93, 0.93)), y - fold, z + fold * 0.25], 2), duvet)
+        k.grid(np.stack([bx + np.clip(X, -0.93, 0.93) * 0.93 + 0.05 * (X - np.clip(X, -0.93, 0.93)), y - fold, z + fold * 0.25 - 0.045], 2)[:, ::-1], sheet)
+    for x, a, m in ((-0.40, 0.10, sheet), (0.40, -0.06, sheet), (-0.34, 0.0, linen("cush_rust", (0.38, 0.135, 0.055))))[:3 if made else 0]:
         _cushion(k, (bx + x, 2.06 - (0.20 if m is not sheet else 0), 0.62), (0.66 if m is sheet else 0.42, 0.17, 0.42 if m is sheet else 0.30), m, tilt=-0.72 + a * 0.2)
     k.box((0.42, 0.38, 0.42), (-0.16, 2.12, 0.27), wood, 0.008).box((0.40, 0.004, 0.17), (-0.16, 1.927, 0.36), wood, 0.002).tube([(-0.20, 1.915, 0.36), (-0.12, 1.915, 0.36)], 0.005, blk)
     k.lathe([(0, 0), (0.055, 0), (0.060, 0.012), (0.045, 0.10), (0.012, 0.135), (0.010, 0.20)], col("stone_dark", (0.10, 0.12, 0.13), rough=0.4, coat=0.3), (-0.22, 2.18, 0.48), n=32).lathe([(0.075, 0.17), (0.11, 0.17), (0.085, 0.34), (0.083, 0.34), (0.107, 0.172)], col("lamp_cloth", (0.80, 0.70, 0.53), rough=0.9, glow=1.5 if dark else 0.0), (-0.22, 2.18, 0.48), n=40)

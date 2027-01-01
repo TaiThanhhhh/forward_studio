@@ -1,545 +1,468 @@
-"""Inside-body biological stages for `veins`: artery, muscle crush, capillary, fluid leak, vein compare, valves, layers, shove, return."""
+"""Phim `veins` — mọi cảnh cận cẳng tay và bên trong cơ thể, dựng từ lưới người thật (`veins_real`) và đồ nghề `body_kit`, `neuro_kit`.
+
+Đơn vị: cẳng tay và lát cắt tính bằng mét (đứng dọc, khuỷu ở trên); cảnh trong mạch và khối mô tính theo đơn vị cảnh."""
 import math
 
+import body_kit as BK
+import neuro_kit as NK
 import numpy as np
-import places
 import props as Q
 import rig as R
-from mathutils import Euler, Matrix, Vector
-from veins_kit import TAU, bio_mats, clamp, lerp, make_rbc_mesh, pulse_bump, spawn_rbc_instances, st
+import tunnel as T
+import veins_real as VR
+from mathutils import Matrix, Vector
+from veins_kit import ANA, LEO, st
+
+FPS = 30
+DARK = (0.012, 0.0055, 0.0060)
+NAVY = (0.010, 0.012, 0.018)
 
 
-def _bio_world(S, tint=(0.032, 0.010, 0.012), exposure=0.28):
-    places.begin(S, far=80.0, exposure=exposure)
-    S.sky(tint, 0.6)
+def _lights(at=(0, 0, 0), key=52, rim=50):
+    x, y, z = at
+    BK.lamp((x - 0.95, y - 1.45, z + 0.95), at, key, (1.0, 0.86, 0.72), 0.9)
+    BK.lamp((x + 1.15, y + 0.35, z + 0.75), at, rim, (0.50, 0.70, 1.0), 0.9)
+    BK.lamp((x + 0.75, y - 1.35, z - 0.70), at, 12, (1.0, 0.52, 0.38), 1.0)
 
 
-def _artery_stage(S, tag, *, fast=True, shot="C02", word="blood"):
-    """Inside an elastic red artery along +Y. Fast/high-pressure for C02 vs calm/low-pressure for C03."""
-    f0 = S.f(shot, 0)
+# ================================================================ cẳng tay cận cảnh
+def _arm(S, name, **kw):
+    BK.dark(S, NAVY, exposure=0.05)
+    a = VR.forearm(S, name, LEO["skin"], **kw)
+    VR.lights()
+    return a
+
+
+def c01_macro(S):
+    """Cẳng tay thật: cơ phồng lên, rồi gân xanh nổi thành gờ dưới da."""
+    f0, v, p = S.f("C01", 0), S.f("C01", "veins"), S.f("C01", "pop")
     if S.ghost:
         return
-    _bio_world(S, (0.048, 0.008, 0.008) if fast else (0.026, 0.008, 0.010), 0.32)
-    M = bio_mats(tag)
+    _arm(S, "arm1", swell=lambda g: st((g - f0) / max(1, p - f0)), veins=lambda g: 0.12 + 0.88 * st((g - v + 4) / 14.0))
 
-    # Smooth elastic artery tunnel along Y
-    k = Q.Kit()
-    ys = np.linspace(-2.6, 5.2, 28)
-    angs = np.linspace(0.0, TAU, 32)
-    k.grid([[(0.78 * math.cos(a), y, 0.78 * math.sin(a)) for a in angs] for y in ys], M["artery_in"])
-    tube = k.ob(f"artery_{tag}")
 
-    # Outer muscular ring pulse: dramatic straining surge when fast, barely moving at rest
-    def wall_scale(g):
-        ph = ((g - f0) * (0.28 if fast else 0.11)) % TAU
-        beat = math.exp(-((ph - 1.2) / 0.65) ** 2)
-        s = (1.0 + 0.16 * beat) if fast else (1.0 + 0.02 * beat)
-        return Matrix.Diagonal((s, 1.0, s, 1.0))
+def c17_loop(S):
+    """Khung cuối: gân còn phẳng, cơ phồng trước, gân nổi sau; khớp về khung đầu phim."""
+    m, p = S.f("C17", "muscle"), S.f("C17", "pushed")
+    if S.ghost:
+        return
+    _arm(S, "arm17", swell=lambda g: st((g - m + 4) / 14.0), veins=lambda g: 0.10 + 0.90 * st((g - p + 2) / 13.0))
 
-    S.move(tube, wall_scale, scale=True)
 
-    # Packed racing red blood cells vs sparse gently drifting cells
-    rbc_me = make_rbc_mesh(f"rbc_me_{tag}", M["rbc"])
-    count = 68 if fast else 22
-    rn = R.rng(102 if fast else 103)
-    for i, ob in enumerate(spawn_rbc_instances(f"rbc_{tag}", count, rbc_me)):
-        rad = math.sqrt(rn.random()) * (0.56 if fast else 0.52)
-        ang = rn.random() * TAU
-        rx, rz = rad * math.cos(ang), rad * math.sin(ang)
-        y0 = rn.uniform(-2.0, 4.8)
-        sc = rn.uniform(0.095, 0.125)
-        e0 = (rn.uniform(0, TAU), rn.uniform(0, TAU), rn.uniform(0, TAU))
-        speed = (0.145 if fast else 0.032) * (1.15 - 0.55 * (rad / 0.6) ** 2)
+def c14_macro(S):
+    """Từ bên ngoài: gờ tĩnh mạch đội da lên đúng lúc "against your skin"."""
+    a = S.f("C14", "against")
+    if S.ghost:
+        return
+    _arm(S, "arm14", swell=lambda g: 0.4 + 0.6 * st((g - a + 6) / 14.0), veins=lambda g: 0.25 + 0.80 * st((g - a + 2) / 14.0))
 
-        def move_cell(g, rx=rx, rz=rz, y0=y0, sc=sc, e0=e0, speed=speed, i=i):
-            yy = ((y0 + (g - f0) * speed + 2.0) % 6.8) - 2.0
-            rot = Euler((e0[0] + g * (0.09 if fast else 0.025), e0[1] + g * 0.04, e0[2] + i * 0.2), "XYZ")
-            return Matrix.Translation((rx, yy, rz)) @ rot.to_matrix().to_4x4() @ Matrix.Scale(sc, 4)
 
-        S.move(ob, move_cell, scale=True)
+def _wipe(S, name, press, go, stop, color, *, cuff=None, arm=None, enter=None):
+    """Ngón này đè giữ gần cổ tay, ngón kia vuốt lên phía khuỷu: đoạn gân giữa hai ngón xẹp và cứ xẹp."""
+    prog = lambda g: st((g - go) / max(1.0, stop - go))   # noqa: E731
+    a = arm(prog)
+    hold, slide = VR.pointing(S, f"{name}_hold", color, "L", cuff=cuff), VR.pointing(S, f"{name}_slide", color, "R", cuff=cuff)
 
-    # Warm internal illumination so walls read glossy & dimensional without blowing out RBCs
-    for y, pwr, col in ((-0.8, 36, (1.0, 0.68, 0.52)), (1.6, 58, (1.0, 0.38, 0.24)), (3.8, 52, (1.0, 0.24, 0.16))):
-        li = R.area((0.0, y, 0.35), (0.0, y + 1.2, 0.0), pwr * (1.12 if fast else 0.85), col, 0.85)
-        li.visible_camera = False
+    def at_hold(g):
+        p, n = a["on"](-0.02, 0.030 * (1 - st((g - press + 6) / 8.0)) - 0.0012)
+        return VR.aim(p, n, (-1.0, -0.10, -0.42), 0.50)
+
+    def at_slide(g):
+        u = prog(g)
+        off = 1 - st((g - go + 9) / 8.0) + st((g - stop - 5) / 10.0)
+        p, n = a["on"](0.06 + 0.98 * u, 0.045 * off - 0.0012)
+        return VR.aim(p, n, (1.0, -0.10, -0.30), 0.55)
+    gone = Matrix.Translation((0, 0, -5))                                          # enter = khung hai bàn tay mới vào hình (trước đó góc máy khác)
+    show = lambda fn: fn if enter is None else (lambda g: fn(g) if g >= enter else gone)   # noqa: E731
+    S.move(hold, show(at_hold))
+    S.move(slide, show(at_slide))
+    return a
+
+
+def c10_wipe(S):
+    """Thí nghiệm tự làm: đè một ngón, vuốt về phía khuỷu, gân nằm phẳng."""
+    if S.ghost:
+        return
+    _wipe(S, "ana", S.f("C10", "press"), S.f("C10", "wipe") + 3, S.f("C10", "elbow") + 6, ANA["skin"], arm=lambda prog: _arm(S, "arm10", swell=lambda _g: 0.7, veins=lambda _g: 1.0, wipe=prog))
+
+
+# ================================================================ trong động mạch
+def _artery(S, shot, word, speed, *, squeeze, n, pulse=0.05):
+    f0 = S.f(shot, word)
+    beat = lambda g: math.exp(-(((g - f0) / FPS * (2.6 if speed > 2 else 1.1)) % 1.0) * 4.0)   # noqa: E731
+    pts = [(0.10 * math.sin(0.9 * y), y, 0.08 * math.cos(0.7 * y) - 0.08) for y in np.linspace(-2.6, 6.5, 90)]
+    w = BK.wall(Q.tagged("artery"), pts, 0.86, BK.lumen_mat("artery_in", (0.30, 0.026, 0.020), (0.66, 0.150, 0.095), cell=15, bump=0.6), folds=0.030)
+    co = np.array([v.co for v in w.data.vertices])
+    mid = np.repeat(np.array(pts), len(co) // len(pts), 0)
+    BK.shape(S, w, "pulse", mid + (co - mid) * (1 + pulse), beat)
+    trip = BK.count(lambda g: speed * (0.55 + 1.1 * beat(g)) * 60, f0 - 8)          # máu xô theo từng nhịp tim
+    BK.blood(S, pts, 0.80, trip, n=n, r=0.105, fill=0.88, pale=0, clear=0.42)
+    BK.lamp((0.2, -1.2, 0.45), (0, 1.8, 0), 15, (1.0, 0.86, 0.76), 0.35)
+    BK.lamp((-0.35, 1.3, 0.30), (0, 3.2, 0), 10, (1.0, 0.72, 0.60), 0.35)
+    BK.glow_end((0, 5.6, 0), (0, 0, 0), 16 + 10 * squeeze, 0.9)
 
 
 def c02_artery(S):
-    _artery_stage(S, "c02a", fast=True, shot="C02", word="blood")
+    """Động mạch lúc rướn hết sức: máu lao đi thành từng đợt dồn."""
+    if S.ghost:
+        return
+    BK.dark(S, (0.030, 0.008, 0.006), exposure=0.0)
+    _artery(S, "C02", "blood", 3.0, squeeze=1.0, n=210, pulse=0.075)
 
 
 def c03_artery(S):
-    _artery_stage(S, "c03a", fast=False, shot="C03", word="still")
+    """Cùng động mạch đó lúc ngồi yên: máu trôi thong thả."""
+    if S.ghost:
+        return
+    BK.dark(S, (0.030, 0.008, 0.006), exposure=0.0)
+    _artery(S, "C03", "still", 0.75, squeeze=0.2, n=120, pulse=0.03)
 
 
 def c04_crush(S):
-    """Two thick red striated muscle bundles close inward, crushing a red artery flat; RBCs pile up upstream."""
-    f0 = S.f("C04", 0)
-    crush_f = S.f("C04", "crush")
-    climb_f = S.f("C04", "climbs")
+    """Bó sợi cơ siết lại, phình ngang và ép dẹt động mạch chạy giữa chúng."""
+    m, c, v = S.f("C04", "muscles"), S.f("C04", "crush"), S.f("C04", "vessels")
     if S.ghost:
         return
-    _bio_world(S, (0.036, 0.008, 0.010), 0.30)
-    M = bio_mats("c04")
+    BK.dark(S, DARK, exposure=0.1)
+    sq = lambda g: 0.30 * st((g - m) / 10.0) + 0.70 * st((g - c + 3) / (v - c + 8.0))   # noqa: E731
+    mat = NK.fibre_mat(S, "crush", pitch=0.036)
+    k = 0
+    for s in (-1, 1):
+        for x, y, r in ((0.40, 0.02, 0.215), (0.62, -0.30, 0.20), (0.80, 0.12, 0.215), (0.56, 0.42, 0.21), (1.02, -0.22, 0.20), (1.20, 0.25, 0.22), (0.98, 0.55, 0.22)):
+            k += 1
+            obs = NK.fibre(S, f"b{k}", (0, 0, 0), r, mat, half=2.1, squeeze=sq, short=0.26, seed=k, nuclei=5 if y < 0.2 else 0)
+            root = Q.empty(Q.tagged(f"b{k}_root"))
+            S.move(root, lambda g, s=s, x=x, y=y: Matrix.Translation((s * (x - 0.105 * sq(g) * (1.0 if x < 0.5 else 0.8)), y, 0)))
+            for ob in obs:
+                ob.parent = root
+    for i, x in enumerate((-0.50, -0.05, 0.42)):
+        NK.fibre(S, f"back{i}", (x, 0.88, 0), 0.24, mat, half=2.1, squeeze=sq, short=0.2, seed=40 + i, nuclei=0)
+    zs = np.linspace(-1.9, 1.9, 120)
+    c_ = np.stack([0.02 * np.sin(1.6 * zs), 0.03 * np.cos(1.3 * zs) - 0.02, zs], -1)
+    wall = R.flesh(Q.tagged("artery"), (0.40, 0.045, 0.034), (0.76, 0.20, 0.145), scale=13, bump=0.5, dist=0.006, rough=0.32, wet=0.7, sss_scale=0.03)
+    ob = T.pipe(Q.tagged("artery"), c_, lambda u, a: 0.185 * T.bumps(R.rng(4), 0.05)(u, a), wall, ring=56)
+    co = np.array([q.co for q in ob.data.vertices])
+    mid = np.repeat(c_, 56, 0)
+    grip = np.exp(-(co[:, 2] / 0.85) ** 6)[:, None]
+    d = co - mid
+    flat = np.concatenate([d[:, :1] * (1 - 0.66 * grip), d[:, 1:2] * (1 + 0.22 * grip), d[:, 2:]], 1)
+    BK.shape(S, ob, "crush", mid + flat, sq)
+    red = R.flesh(Q.tagged("vasa"), (0.50, 0.012, 0.010), (0.80, 0.05, 0.035), scale=60, bump=0.1, sss_scale=0.01, wet=0.8)
+    rows = BK.tree_on(ob, (0.05, -0.20, 1.2), (0.0, -0.2, 0.2), seed=8, twigs=5, thick=0.0060, lift=0.002)
+    vasa = BK.nerves("vasa", rows, red, tips=False)
+    q = np.array([p.co for p in vasa.data.vertices])
+    g_ = np.exp(-(q[:, 2] / 0.85) ** 6)[:, None]
+    cx = np.interp(q[:, 2], zs, c_[:, 0])[:, None]
+    BK.shape(S, vasa, "crush", np.concatenate([cx + (q[:, :1] - cx) * (1 - 0.66 * g_), q[:, 1:2] * (1 + 0.22 * g_), q[:, 2:]], 1), sq)
+    _lights()
 
-    # Left and right thick muscle bundles running along Y, wide gap opening clearly for camera!
-    for side, sgn in (("L", -1.0), ("R", 1.0)):
-        km = Q.Kit()
-        for row in (-1, 0, 1):
-            for col_i in (0, 1):
-                ox = sgn * (0.64 + 0.16 * col_i + 0.04 * abs(row))
-                oz = row * 0.20
-                pts = [(ox + 0.02 * math.sin(y * 1.4), y, oz) for y in np.linspace(-2.2, 2.2, 16)]
-                km.tube(pts, 0.135, M["muscle"], n=14)
-        mb = km.ob(f"muscle_{side}")
 
-        def m_move(g, sgn=sgn):
-            squeeze = st((g - crush_f + 10) / 18.0)
-            swell = 1.0 + 0.18 * squeeze
-            shift = -sgn * 0.20 * squeeze
-            return Matrix.Translation((shift, 0.0, 0.0)) @ Matrix.Diagonal((swell, 0.94, swell, 1.0))
+# ================================================================ mao mạch
+R_CAP = 0.120
 
-        S.move(mb, m_move, scale=True)
 
-    # Elastic red artery running vertically/along Y between them, pinched in the middle (-0.3..+0.3)
-    k = Q.Kit()
-    ys = np.linspace(-2.0, 2.0, 36)
-    angs = np.linspace(0.0, TAU, 28)
-    k.grid([[(0.18 * math.cos(a), y, 0.18 * math.sin(a)) for a in angs] for y in ys], M["artery"])
-    art = k.ob("pinched_artery")
-    art.shape_key_add(name="Basis")
-    sk_p = art.shape_key_add(name="pinched")
-    co = np.empty(len(art.data.vertices) * 3, dtype=np.float32)
-    art.data.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
-    pinched = co.copy()
-    for i, (x, y, z) in enumerate(co):
-        pinch = math.exp(-(y / 0.48) ** 2)
-        up_bulge = math.exp(-((y + 0.85) / 0.55) ** 2)
-        pinched[i, 0] = x * (1.0 - 0.68 * pinch + 0.34 * up_bulge)
-        pinched[i, 2] = z * (1.0 + 0.28 * pinch + 0.26 * up_bulge)
-    sk_p.data.foreach_set("co", pinched.ravel().astype(np.float32))
-    S.value(sk_p, "value", lambda g: st((g - crush_f + 8) / 18.0) * (1.0 + 0.14 * math.sin((g - climb_f) * 0.45) * st((g - climb_f) / 8.0)))
+def _capillary(S, flow, *, name="cap", n=15, swell=None, half=2.0, cell=0.118):
+    """Mao mạch xẻ dọc giữa các sợi cơ: thành chỉ một lớp tế bào nội mô, nhân phồng vào lòng; hồng cầu gập lại đi hàng một. flow(khung) = quãng đường đã đi."""
+    wall_in = BK.lumen_mat(f"{name}_in", (0.60, 0.170, 0.130), (0.90, 0.46, 0.36), cell=9, bump=0.5, dist=0.004)
+    rim = R.flesh(Q.tagged(f"{name}_rim"), (0.74, 0.40, 0.33), (0.97, 0.74, 0.62), scale=26, bump=0.2, dist=0.002, wet=0.95, rough=0.2, sss=0.8, sss_scale=0.03, radius=(1, 0.5, 0.35))
+    BK.split_vein(name, lambda z: R_CAP * (1 + 0.05 * math.sin(3.1 * z)), -half, half, wall_in, rim, rim, thick=0.016, open_=0.12, n=200, ring=64)
+    nuc = R.flesh(Q.tagged(f"{name}_nuc"), (0.22, 0.085, 0.24), (0.48, 0.25, 0.46), scale=40, bump=0.2, dist=0.002, rough=0.35, wet=0.8, sss_scale=0.01)
+    rnd = np.random.RandomState(7)
+    for i in range(11):
+        z, a = -half + 0.2 + i * (2 * half - 0.3) / 11 + rnd.uniform(-0.05, 0.05), rnd.uniform(0.15, math.pi - 0.15)
+        k = Q.Kit().ball((0, 0, 0), 0.030, nuc, 20, (1.2, 0.42, 2.7)).ob(Q.tagged(f"{name}_n"))
+        k.matrix_world = Matrix.Translation((math.cos(a) * R_CAP * 0.97, math.sin(a) * R_CAP * 0.97, z)) @ Matrix.Rotation(a + math.pi / 2, 4, "Z")
+    # hồng cầu ép qua lòng mạch hẹp: đĩa cong thành hình dù, mặt lồi đi trước
+    me = BK.rbc(Q.tagged(f"{name}_cell"), BK.red_mat(f"{name}_red", (0.46, 0.010, 0.010), (0.78, 0.060, 0.034)), 1.0, 40)
+    co = np.array([v.co for v in me.vertices])
+    r2 = np.hypot(co[:, 0], co[:, 1])
+    co[:, 2] = co[:, 2] * 1.15 - 0.62 * r2 ** 2.2 + 0.25
+    co[:, :2] *= (1 - 0.10 * r2 ** 2)[:, None]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    gap = 2 * half / n
+    for i in range(n):
+        ob = Q.put(f"{name}_c{i}", me)
+        j, w = rnd.uniform(-0.05, 0.05), rnd.uniform(0, 6)
 
-    # Translucent outer cue + piling red blood cells upstream (y < -0.1)
-    rbc_me = make_rbc_mesh("rbc_me_c04", M["rbc"])
-    rn = R.rng(44)
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c04", 26, rbc_me)):
-        rx = rn.uniform(-0.08, 0.08)
-        rz = rn.uniform(-0.08, 0.08)
-        y0 = rn.uniform(-1.7, 0.9)
+        def ride(g, i=i, j=j, w=w):
+            z = (i * gap + j + flow(g)) % (2 * half) - half
+            wob = 0.05 * math.sin(flow(g) * 5 + w)
+            fade = BK.s1(half - abs(z), 0.0, 0.12)
+            return Matrix.Translation((0.006 * math.sin(w), 0.012, z)) @ Matrix.Rotation(wob * 2, 4, "X") @ Matrix.Rotation(wob, 4, "Y") @ Matrix.Rotation(w, 4, "Z") @ Matrix.Scale(max(1e-4, cell * 0.92 * fade), 4)
+        S.move(ob, ride, scale=True)
+    fm = NK.fibre_mat(S, f"{name}_fib", pitch=0.034, dark=(0.19, 0.017, 0.014), light=(0.52, 0.130, 0.090))
+    grow = swell or (lambda _g: 0.0)
+    for i, (x, y, r) in enumerate(((-0.40, 0.10, 0.23), (0.41, 0.13, 0.235), (0.0, 0.42, 0.235), (-0.62, 0.52, 0.24), (0.60, 0.55, 0.24), (-0.90, 0.05, 0.24), (0.92, 0.08, 0.24), (0.0, 0.92, 0.25))):
+        obs = NK.fibre(S, f"{name}_f{i}", (0, 0, 0), r, fm, half=half + 0.1, seed=60 + i, nuclei=5 if i < 3 else 0)
+        root = Q.empty(Q.tagged(f"{name}_f{i}_root"))
+        push = np.array([x, y]) / math.hypot(x, y)
+        S.move(root, lambda g, x=x, y=y, r=r, push=push: Matrix.Translation((x + push[0] * 0.10 * r / 0.23 * grow(g), y + push[1] * 0.10 * grow(g), 0)) @ Matrix.Diagonal((1 + 0.22 * grow(g), 1 + 0.22 * grow(g), 1, 1)), scale=True)
+        for ob in obs:
+            ob.parent = root
 
-        def cell_fn(g, rx=rx, rz=rz, y0=y0, i=i):
-            sq = st((g - crush_f + 8) / 18.0)
-            # Upstream cells crowd behind y = -0.35 as the pinch narrows
-            yy = ((y0 + (g - f0) * 0.042 * (1.0 - 0.72 * sq) + 1.8) % 2.9) - 1.8
-            if sq > 0.45 and -0.45 < yy < 0.35:
-                yy = -0.48 - 0.04 * (i % 7)
-            return Matrix.Translation((rx * (1.0 + 0.4 * sq), yy, rz + 0.03 * math.sin(g * 0.08 + i))) @ Euler((g * 0.04 + i, 0.3 * i, 0.2), "XYZ").to_matrix().to_4x4() @ Matrix.Scale(0.055, 4)
 
-        S.move(ob, cell_fn, scale=True)
+def _fluid(S, start, back, *, n=150, name="plasma", seed=3):
+    """Huyết tương trong lọt qua khe giữa các tế bào nội mô: giọt nhỏ, trong, ánh vàng rất nhạt. back = True: từ mô chảy ngược vào mạch."""
+    water = R.solid(Q.tagged(name), (1.0, 0.93, 0.74), rough=0.03, trans=0.92, ior=1.34, coat=1.0)
+    rnd = np.random.RandomState(seed)
+    me = {}
+    for i in range(n):
+        a = rnd.choice([rnd.uniform(-0.14, 0.35), rnd.uniform(math.pi - 0.35, math.pi + 0.14)])   # hai mép xẻ: chỗ khán giả thấy rõ dịch chui ra
+        z, size, far = rnd.uniform(-1.2, 1.2), rnd.uniform(0.0055, 0.0140), rnd.uniform(0.12, 0.34)
+        key = i % 5
+        if key not in me:
+            b = R.ball((0, 0, 0), 1.0, water, 20)
+            me[key] = b.data
+            import bpy  # noqa: PLC0415
+            bpy.data.objects.remove(b)
+        ob = Q.put(f"{name}{i}", me[key])
+        ob.visible_shadow = False
+        ph, w, dz = rnd.uniform(0, 1), rnd.uniform(0, 6), rnd.uniform(-0.12, 0.12)
 
-    places.soft((0.4, -1.8, 1.4), (0, 0, 0), 95, (1.0, 0.84, 0.68), 1.8)
-    places.soft((0.0, -2.4, 0.4), (0, 0.2, 0), 60, (1.0, 0.72, 0.56), 1.6)
-    places.soft((-0.8, 1.4, 1.1), (0, 0, 0), 65, (0.56, 0.76, 1.0), 1.5)
+        def go(g, a=a, z=z, size=size, far=far, ph=ph, w=w, dz=dz):
+            t = (g - start(g) if callable(start) else g - start) / 46.0 + ph
+            on = 0.0 if t - ph < 0 else BK.s1(t - ph, 0, 0.25)
+            t %= 1.0
+            u = 1 - t if back else t
+            r = R_CAP * 0.86 + (far + 0.03) * u ** 0.8
+            aa = a + 0.10 * math.sin(3 * u + w)
+            y = math.sin(aa) * r * 0.55 - 0.055 * math.sin(math.pi * min(1, u * 1.2))
+            squeeze = 1 - 0.55 * math.exp(-((r - R_CAP * 1.05) / 0.020) ** 2)          # đang lách qua khe: thắt nhỏ lại
+            fade = BK.s1(t, 0.0, 0.10) * (1 - BK.s1(t, 0.86, 1.0)) * on
+            return Matrix.Translation((math.cos(aa) * r, y, z + dz * u)) @ Matrix.Diagonal((1, 1, squeeze, 1)) @ Matrix.Scale(max(1e-4, size * fade * (0.6 + 0.4 * squeeze)), 4)
+        S.move(ob, go, scale=True)
 
 
 def c05_capillary(S):
-    """Branching arterial tree narrowing into a translucent single-cell-thick capillary with folding RBCs."""
+    """Lách theo hàng hồng cầu trong mao mạch chỉ vừa một tế bào."""
     f0 = S.f("C05", 0)
-    barely = S.f("C05", "barely")
-    S.track("cap_cell", lambda g: Vector((0.0, clamp(0.85 + (g - barely) * 0.018, 0.3, 2.5), 0.0)))
+    flow = lambda g: (g - f0) / FPS * 0.42   # noqa: E731
+    S.track("cap_cell", lambda g: Vector((0, 0, -0.75 + flow(g))))
     if S.ghost:
         return
-    _bio_world(S, (0.042, 0.012, 0.014), 0.32)
-    M = bio_mats("c05")
-
-    # Background striated muscle columns placed cleanly behind (+X = 1.15) so camera on -X never clips them
-    km = Q.Kit()
-    for i in range(6):
-        oy = -0.4 + i * 0.72
-        km.tube([(1.15, oy, -0.95), (1.15, oy + 0.06, 0.95)], 0.14, M["muscle"], n=12)
-    km.ob("bg_muscle_c05")
-
-    # Branching vessel tree (Y from -2.2 trunk -> forks around -0.4 -> narrow capillary y=0.6..3.6)
-    kt = Q.Kit()
-    ys_w = np.linspace(-2.4, -0.2, 16)
-    angs = np.linspace(0.0, TAU, 28)
-    kt.grid([[(lerp(0.56, 0.26, st((y + 2.4) / 2.2)) * math.cos(a), y, lerp(0.56, 0.26, st((y + 2.4) / 2.2)) * math.sin(a)) for a in angs] for y in ys_w], M["artery_in"])
-    # Side branch peeling off to the right
-    kt.tube([(0.12, -0.35, 0.0), (0.48, 0.35, 0.12), (0.85, 1.15, 0.22)], 0.14, M["artery"], n=16)
-    kt.ob("tree_trunk_c05")
-
-    # Hero translucent single-cell-wide capillary (radius ~0.185, folded RBCs ~0.105 -> snug fit with zero wall poke-through)
-    kc = Q.Kit()
-    ys_c = np.linspace(-0.25, 3.8, 30)
-    kc.grid([[(lerp(0.26, 0.185, st((y + 0.25) / 0.85)) * math.cos(a), y, lerp(0.26, 0.185, st((y + 0.25) / 0.85)) * math.sin(a)) for a in angs] for y in ys_c], M["cap_wall"])
-    kc.ob("narrow_capillary_c05")
-
-    # Single-file red blood cells folding like little discs/parachutes as they squeeze down the capillary
-    rbc_me = make_rbc_mesh("rbc_me_c05", M["rbc"])
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c05", 16, rbc_me)):
-        def move_file(g, i=i):
-            yy = ((i * 0.42 + (g - f0) * 0.048) % 6.2) - 2.3
-            in_cap = st((yy + 0.15) / 0.7)
-            rx = (0.08 * math.sin(i * 2.1)) * (1.0 - in_cap)
-            rz = (0.06 * math.cos(i * 1.7)) * (1.0 - in_cap)
-            # Fold/elongate slightly along Y inside narrow capillary so rims stay neatly inside the wall
-            sc_x = lerp(0.140, 0.105, in_cap)
-            sc_y = lerp(0.140, 0.160, in_cap)
-            sc_z = lerp(0.140, 0.105, in_cap)
-            pitch = lerp(0.6 * math.sin(i), 1.52, in_cap)
-            return Matrix.Translation((rx, yy, rz)) @ Euler((pitch, 0.20 * math.sin(g * 0.08 + i), 0.3 * i), "XYZ").to_matrix().to_4x4() @ Matrix.Diagonal((sc_x, sc_y, sc_z, 1.0))
-
-        S.move(ob, move_file, scale=True)
-
-    places.soft((0.45, -1.2, 0.4), (0, 0.5, 0), 48, (1.0, 0.80, 0.60), 1.1)
-    places.soft((-0.6, 2.4, 0.5), (0, 1.8, 0), 65, (1.0, 0.54, 0.38), 1.4)
+    BK.dark(S, DARK, exposure=0.1)
+    _capillary(S, flow, name="cap5")
+    _lights((0, 0, 0), 40, 44)
 
 
 def c06_leak(S):
-    """Clear straw-yellow plasma droplets squeeze out through capillary wall gaps while red cells stay inside."""
-    f0 = S.f("C06", 0)
-    forces = S.f("C06", "forces")
-    swells = S.f("C06", "and")
+    """Áp lực ép dịch trong chui qua thành mạch ra ngoài; các sợi cơ quanh đó căng phồng."""
+    f0, f_cl, f_m = S.f("C06", 0), S.f("C06", "forces"), S.f("C06", "muscle")
     if S.ghost:
         return
-    _bio_world(S, (0.032, 0.012, 0.014), 0.32)
-    M = bio_mats("c06")
-
-    # Translucent capillary running along X on lower-left half
-    kc = Q.Kit()
-    xs = np.linspace(-2.2, 2.2, 28)
-    angs = np.linspace(0.0, TAU, 28)
-    kc.grid([[(x, 0.34 * math.cos(a), 0.34 * math.sin(a)) for a in angs] for x in xs], M["cap_wall"])
-    kc.ob("cap_leak_c06")
-
-    # Thin glowing gap rings showing endothelial seams where droplets escape
-    kg = Q.Kit()
-    seam_m = Q.col("seam_c06", (0.98, 0.88, 0.56), glow=1.6)
-    for sx in (-0.95, -0.25, 0.45, 1.15):
-        kg.tube([(sx, 0.345 * math.cos(a), 0.345 * math.sin(a)) for a in np.linspace(0, TAU, 28)], 0.008, seam_m, n=6)
-    kg.ob("cap_seams_c06")
-
-    # Red blood cells trapped strictly INSIDE the capillary
-    rbc_me = make_rbc_mesh("rbc_me_c06", M["rbc"])
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c06", 14, rbc_me)):
-        def in_cell(g, i=i):
-            xx = ((i * 0.38 + (g - f0) * 0.032) % 4.0) - 2.0
-            return Matrix.Translation((xx, 0.06 * math.sin(i * 1.9), 0.06 * math.cos(i * 1.3))) @ Euler((1.1, 0.3 * i + g * 0.03, 0.4), "XYZ").to_matrix().to_4x4() @ Matrix.Scale(0.11, 4)
-
-        S.move(ob, in_cell, scale=True)
-
-    # Clear pale-yellow plasma droplets pushing out through the seams and beading outward
-    rn = R.rng(66)
-    for i in range(28):
-        seam_x = (-0.95, -0.25, 0.45, 1.15)[i % 4] + rn.uniform(-0.04, 0.04)
-        ang = rn.uniform(-0.55 * math.pi, 0.55 * math.pi)
-        dr = Q.Kit().ball((0, 0, 0), 0.032 + 0.014 * rn.random(), M["fluid"], 14).ob(f"drop_{i}")
-        delay = (i % 7) * 5.0
-
-        def move_drop(g, sx=seam_x, ang=ang, delay=delay, i=i):
-            u = clamp((g - forces - delay) / 34.0)
-            dist = 0.33 + 0.56 * st(u)
-            sc = 0.15 + 1.05 * st(u * 2.2) * (1.0 - 0.12 * u)
-            yy = -math.cos(ang) * dist
-            zz = math.sin(ang) * dist
-            return Matrix.Translation((sx + 0.08 * math.sin(i + u * 2.0), yy, zz)) @ Matrix.Scale(sc, 4)
-
-        S.move(dr, move_drop, scale=True)
-
-    # Surrounding red muscle fiber bundles that visibly swell outward on "and the muscle swells"
-    for i, (by, bz) in enumerate(((0.55, 0.48), (-0.15, 0.88), (0.82, -0.28), (-0.52, 0.72), (0.35, -0.78))):
-        kf = Q.Kit()
-        kf.tube([(-2.2, by, bz), (0.0, by, bz), (2.2, by, bz)], 0.19, M["muscle"], n=16)
-        fib = kf.ob(f"swell_fib_{i}")
-        S.move(
-            fib,
-            lambda g, by=by, bz=bz: Matrix.Translation((0.0, by * 0.04 * st((g - swells) / 18.0), bz * 0.04 * st((g - swells) / 18.0)))
-            @ Matrix.Diagonal((1.0, 1.0 + 0.36 * st((g - swells) / 22.0), 1.0 + 0.36 * st((g - swells) / 22.0), 1.0)),
-            scale=True,
-        )
-
-    places.soft((0.2, -1.6, 0.6), (0, 0, 0), 58, (1.0, 0.88, 0.68), 1.4)
-    places.soft((-1.1, 1.2, 0.9), (0, 0, 0), 42, (0.58, 0.78, 1.0), 1.3)
-
-
-def c09_compare(S):
-    """Side-by-side resting (left) vs lifted (right) arm cross-sections: muscle fatter, blue vein EXACT same size! Also vein flow homeward."""
-    f0 = S.f("C09", 0)
-    home_f = S.f("C09", "they're")
-    if S.ghost:
-        return
-    _bio_world(S, (0.020, 0.022, 0.032), 0.28)
-    M = bio_mats("c09")
-
-    # Two side-by-side cross-sections on clean dark studio floor/back at y = 0
-    for label, cx, m_scale in (("rest", -0.46, 0.82), ("lift", 0.46, 1.16)):
-        k = Q.Kit()
-        # Outer thin skin ring
-        k.lathe(
-            [(0.31 * m_scale, -0.055), (0.31 * m_scale, 0.055), (0.295 * m_scale, 0.055), (0.295 * m_scale, -0.055)],
-            M["skin_under"],
-            (cx, 0.0, 0.0),
-            "Y",
-            36,
-        )
-        # Yellow fat rim
-        k.lathe(
-            [(0.292 * m_scale, -0.050), (0.292 * m_scale, 0.050), (0.268 * m_scale, 0.050), (0.268 * m_scale, -0.050)],
-            M["fat"],
-            (cx, 0.0, 0.0),
-            "Y",
-            36,
-        )
-        # Red muscle disc
-        k.lathe(
-            [(0.0, -0.052), (0.266 * m_scale, -0.052), (0.266 * m_scale, 0.052), (0.0, 0.052)],
-            M["muscle"],
-            (cx, 0.0, 0.0),
-            "Y",
-            36,
-        )
-        # Bones (radius/ulna) in center
-        for bx in (-0.075, 0.075):
-            k.lathe([(0.0, -0.062), (0.042, -0.062), (0.042, 0.062), (0.0, 0.062)], M["bone"], (cx + bx, 0.0, -0.03), "Y", 18)
-        # Blue vein sitting on TOP of the muscle — IDENTICAL 0.044 radius in BOTH slices!
-        vz = 0.258 * m_scale + (0.022 if label == "lift" else -0.008)
-        k.lathe([(0.0, -0.075), (0.046, -0.075), (0.046, 0.075), (0.0, 0.075)], M["vein"], (cx, 0.0, vz), "Y", 24)
-        k.ob(f"slice_{label}")
-
-    # Dedicated homeward-flow vein corridor offset at x = 4.0 so cam 19 cuts cleanly!
-    kv = Q.Kit()
-    ys = np.linspace(-2.2, 3.8, 24)
-    angs = np.linspace(0.0, TAU, 28)
-    kv.grid([[(4.0 + 0.62 * math.cos(a), y, 0.62 * math.sin(a)) for a in angs] for y in ys], M["vein_in"])
-    kv.ob("vein_home_c09")
-
-    rbc_me = make_rbc_mesh("rbc_me_c09", M["rbc_dark"])
-    rn = R.rng(99)
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c09", 26, rbc_me)):
-        rx = 4.0 + rn.uniform(-0.34, 0.34)
-        rz = rn.uniform(-0.34, 0.34)
-        y0 = rn.uniform(-1.6, 3.2)
-
-        def drift_home(g, rx=rx, rz=rz, y0=y0, i=i):
-            yy = ((y0 + (g - max(f0, home_f - 10)) * 0.055 + 1.6) % 4.8) - 1.6
-            return Matrix.Translation((rx, yy, rz)) @ Euler((g * 0.03 + i, 0.4 * i, 0.2), "XYZ").to_matrix().to_4x4() @ Matrix.Scale(0.115, 4)
-
-        S.move(ob, drift_home, scale=True)
-
-    places.soft((0.0, -2.2, 0.9), (0, 0, 0), 80, (1.0, 0.90, 0.78), 2.2)
-    places.soft((4.0, -1.2, 0.3), (4.0, 1.5, 0.0), 75, (0.68, 0.84, 1.0), 1.2)
-
-
-def c11_valve(S):
-    """Inside a blue vein: two translucent half-moon cusps open for blood going home, then snap shut to block backflow."""
-    f0 = S.f("C11", 0)
-    wont = S.f("C11", "won't")
-    if S.ghost:
-        return
-    _bio_world(S, (0.018, 0.028, 0.055), 0.32)
-    M = bio_mats("c11")
-
-    # Blue vein tunnel along +Y
-    kv = Q.Kit()
-    ys = np.linspace(-2.4, 4.2, 26)
-    angs = np.linspace(0.0, TAU, 32)
-    kv.grid([[(0.70 * math.cos(a), y, 0.70 * math.sin(a)) for a in angs] for y in ys], M["vein_in"])
-    kv.ob("vein_valve_c11")
-
-    # Two half-moon cusp leaflets hinged at x = ±0.66, y = 0.0
-    for side, sgn in (("L", -1.0), ("R", 1.0)):
-        kc = Q.Kit()
-        rows = []
-        for u in np.linspace(0.0, 1.0, 12):
-            row = []
-            for v in np.linspace(-1.0, 1.0, 14):
-                w = math.sqrt(max(0.02, 1.0 - v * v))
-                px = -sgn * 0.62 * u * w
-                py = 0.42 * u * (1.0 - 0.35 * v * v)
-                pz = 0.64 * v
-                row.append((px, py, pz))
-            rows.append(row)
-        kc.grid(rows, M["valve"])
-        cusp = kc.ob(f"cusp_{side}")
-
-        def move_cusp(g, sgn=sgn):
-            # Open wide downstream (+Y) before "won't", meet cleanly at center after "won't"
-            close_k = st((g - wont + 2) / 9.0)
-            ang = lerp(-sgn * 0.95, 0.0, close_k)
-            return Matrix.Translation((sgn * 0.66, 0.0, 0.0)) @ Matrix.Rotation(ang, 4, "Z")
-
-        S.move(cusp, move_cusp)
-
-    # Dark red blood cells: last wave goes forward (+Y) past y=0 before "won't", then tries sliding back (-Y) and stops cleanly at y > +0.34!
-    rbc_me = make_rbc_mesh("rbc_me_c11", M["rbc_dark"])
-    rn = R.rng(111)
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c11", 24, rbc_me)):
-        rx = rn.uniform(-0.34, 0.34)
-        rz = rn.uniform(-0.36, 0.36)
-        base_y = -0.65 + (i % 8) * 0.24
-
-        def move_valve_cell(g, rx=rx, rz=rz, base_y=base_y, i=i):
-            if g < wont:
-                u = clamp((g - f0) / max(1.0, wont - f0))
-                yy = base_y + 1.45 * u
-            else:
-                back = st((g - wont) / 22.0)
-                top_y = base_y + 1.45
-                yy = max(0.36 + 0.06 * (i % 4), top_y - 0.55 * back)
-            return Matrix.Translation((rx, yy, rz)) @ Euler((g * 0.03 + i, 0.5 * i, 0.2), "XYZ").to_matrix().to_4x4() @ Matrix.Scale(0.11, 4)
-
-        S.move(ob, move_valve_cell, scale=True)
-
-    places.soft((0.0, -1.6, 0.35), (0, 0.4, 0), 34, (0.68, 0.85, 1.0), 1.4)
-    places.soft((0.0, 2.2, 0.25), (0, 0.0, 0), 42, (1.0, 0.62, 0.50), 1.4)
-
-
-def _forearm_sandwich(S, tag, *, shove=False, shot="C13"):
-    """Cutaway corridor of forearm: red muscle floor below, blue vein in middle, fat pads, skin ceiling above."""
-    f0 = S.f(shot, 0)
-    rise_f = S.f("C14", "swollen") if shove else S.f("C13", "skin")
-    shove_f = S.f("C14", "shoves") if shove else S.f("C13", 0.92)
-    if S.ghost:
-        return
-    _bio_world(S, (0.030, 0.014, 0.018), 0.30)
-    M = bio_mats(tag)
-
-    # Muscle floor (thick striated red bundle below)
-    km = Q.Kit()
-    xs = np.linspace(-2.6, 2.6, 24)
-    ys = np.linspace(-1.1, 1.1, 16)
-    km.grid([[(x, y, -0.34 - 0.04 * math.cos(y * 2.2)) for y in ys] for x in xs], M["muscle"])
-    floor = km.ob(f"mus_floor_{tag}")
-    floor.shape_key_add(name="Basis")
-    sk_mf = floor.shape_key_add(name="bulge")
-    co = np.empty(len(floor.data.vertices) * 3, dtype=np.float32)
-    floor.data.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
-    bulged = co.copy()
-    for i, (x, y, z) in enumerate(co):
-        dome = math.exp(-(x / 1.35) ** 2) * math.exp(-(y / 0.85) ** 2)
-        bulged[i, 2] = z + (0.28 if shove else 0.14) * dome
-    sk_mf.data.foreach_set("co", bulged.ravel().astype(np.float32))
-    S.value(sk_mf, "value", lambda g: st((g - rise_f) / 22.0) if shove else st((g - shove_f) / 18.0) * 0.55)
-
-    # Thin yellow fat pads on left and right flanking the vein
-    kf = Q.Kit()
-    for sgn in (-1.0, 1.0):
-        kf.box((4.8, 0.42, 0.12), (0.0, sgn * 0.62, 0.22), M["fat"], 0.035)
-    kf.ob(f"fat_pads_{tag}")
-
-    # Plump blue vein running along X right between muscle floor and skin ceiling
-    kv = Q.Kit()
-    angs = np.linspace(0.0, TAU, 28)
-    kv.grid([[(x, 0.19 * math.cos(a), 0.15 * math.sin(a)) for a in angs] for x in xs], M["vein"])
-    vein = kv.ob(f"mid_vein_{tag}")
-
-    def move_vein(g):
-        k = st((g - shove_f + 4) / 16.0) if shove else 0.22 * st((g - shove_f) / 18.0)
-        return Matrix.Translation((0.0, 0.0, 0.19 * k)) @ Matrix.Diagonal((1.0, 1.0 + 0.18 * k, 1.0 - 0.22 * k, 1.0))
-
-    S.move(vein, move_vein, scale=True)
-
-    # Dark crimson RBCs drifting slowly inside the blue vein
-    rbc_me = make_rbc_mesh(f"rbc_me_{tag}", M["rbc_dark"])
-    for i, ob in enumerate(spawn_rbc_instances(f"rbc_{tag}", 12, rbc_me)):
-        def v_cell(g, i=i):
-            k = st((g - shove_f + 4) / 16.0) if shove else 0.22 * st((g - shove_f) / 18.0)
-            xx = ((i * 0.45 + (g - f0) * 0.032) % 4.6) - 2.3
-            return Matrix.Translation((xx, 0.05 * math.sin(i * 2.1), 0.19 * k)) @ Euler((0.2 * i, 1.1, g * 0.03), "XYZ").to_matrix().to_4x4() @ Matrix.Scale(0.068, 4)
-
-        S.move(ob, v_cell, scale=True)
-
-    # Skin ceiling above — visibly bends upward into a ridge when shoved!
-    ks = Q.Kit()
-    ks.grid([[(x, y, 0.34) for y in ys] for x in xs], M["skin_under"])
-    ceil = ks.ob(f"skin_ceil_{tag}")
-    ceil.shape_key_add(name="Basis")
-    sk_c = ceil.shape_key_add(name="ridge")
-    co2 = np.empty(len(ceil.data.vertices) * 3, dtype=np.float32)
-    ceil.data.vertices.foreach_get("co", co2)
-    co2 = co2.reshape(-1, 3)
-    ridge = co2.copy()
-    for i, (x, y, z) in enumerate(co2):
-        r_h = math.exp(-(y / 0.28) ** 2) * math.exp(-(x / 1.8) ** 2)
-        ridge[i, 2] = z + (0.20 if shove else 0.04) * r_h
-    sk_c.data.foreach_set("co", ridge.ravel().astype(np.float32))
-    S.value(sk_c, "value", lambda g: st((g - shove_f + 2) / 15.0))
-
-    # Sweeping light highlight on muscle / skin for C13
-    key_m = R.area((0.0, -1.6, -0.18), (0.0, 0.0, -0.25), 55, (1.0, 0.56, 0.42), 2.4)
-    key_m.visible_camera = False
-    key_s = R.area((0.0, -1.5, 0.28), (0.0, 0.0, 0.35), 48, (1.0, 0.90, 0.76), 2.2)
-    key_s.visible_camera = False
-    places.soft((0.8, -1.2, 0.06), (0.0, 0.0, 0.04), 38, (0.48, 0.72, 1.0), 1.2)
-    if not shove:
-        mus_w = S.f("C13", "muscle")
-        skin_w = S.f("C13", "skin")
-        S.value(key_m.data, "energy", lambda g: 45.0 + 70.0 * pulse_bump(g, mus_w, 10.0))
-        S.value(key_s.data, "energy", lambda g: 42.0 + 68.0 * pulse_bump(g, skin_w, 10.0))
-
-
-def c13_layers(S):
-    _forearm_sandwich(S, "c13", shove=False, shot="C13")
-
-
-def c14_shove(S):
-    _forearm_sandwich(S, "c14", shove=True, shot="C14")
+    BK.dark(S, DARK, exposure=0.1)
+    _capillary(S, lambda g: (g - f0) / FPS * 0.34 + 0.4, name="cap6", swell=lambda g: st((g - f_m + 8) / 30.0))
+    _fluid(S, f_cl, False)
+    _lights((0, 0, 0), 40, 46)
 
 
 def c15_return(S):
-    """Reverse of c06: clear pale-yellow droplets slip gently back INTO the capillary while muscle fibers relax/slim."""
-    slips_f = S.f("C15", "slips")
+    """Nghỉ rồi: dịch lách trở lại vào mao mạch, sợi cơ xẹp về cỡ cũ."""
+    f0, f_b = S.f("C15", "the"), S.f("C15", "back")
     if S.ghost:
         return
-    _bio_world(S, (0.022, 0.020, 0.028), 0.30)
-    M = bio_mats("c15")
+    BK.dark(S, DARK, exposure=0.1)
+    _capillary(S, lambda g: (g - f0) / FPS * 0.20 + 0.9, name="cap15", swell=lambda g: 1 - st((g - f_b + 10) / 40.0))
+    _fluid(S, f0 - 40, True, seed=9)
+    _lights((0, 0, 0), 40, 46)
 
-    kc = Q.Kit()
-    xs = np.linspace(-2.2, 2.2, 26)
-    angs = np.linspace(0.0, TAU, 28)
-    kc.grid([[(x, 0.34 * math.cos(a), 0.34 * math.sin(a)) for a in angs] for x in xs], M["cap_wall"])
-    kc.ob("cap_ret_c15")
 
-    # Slow calm RBCs inside
-    rbc_me = make_rbc_mesh("rbc_me_c15", M["rbc"])
-    for i, ob in enumerate(spawn_rbc_instances("rbc_c15", 10, rbc_me)):
-        S.move(
-            ob,
-            lambda g, i=i: Matrix.Translation((((i * 0.48 + (g - slips_f) * 0.022) % 4.0) - 2.0, 0.06 * math.sin(i * 1.9), 0.05 * math.cos(i * 1.3)))
-            @ Euler((1.1, 0.3 * i + g * 0.02, 0.4), "XYZ").to_matrix().to_4x4()
-            @ Matrix.Scale(0.11, 4),
-            scale=True,
-        )
+# ================================================================ lát cắt cẳng tay, trong tĩnh mạch, van
+Z_CUT = 0.955
 
-    # Clear droplets drifting BACK IN toward the capillary seams
-    rn = R.rng(155)
-    for i in range(24):
-        sx = (-0.95, -0.25, 0.45, 1.15)[i % 4] + rn.uniform(-0.04, 0.04)
-        ang = rn.uniform(-0.55 * math.pi, 0.55 * math.pi)
-        dr = Q.Kit().ball((0, 0, 0), 0.032 + 0.012 * rn.random(), M["fluid"], 14).ob(f"ret_drop_{i}")
-        delay = (i % 6) * 5.0
 
-        def move_in(g, sx=sx, ang=ang, delay=delay):
-            u = clamp((g - slips_f + 10 - delay) / 36.0)
-            dist = lerp(0.86, 0.16, st(u))
-            sc = lerp(1.05, 0.12, st(u * 1.15))
-            return Matrix.Translation((sx, -math.cos(ang) * dist, math.sin(ang) * dist)) @ Matrix.Scale(sc, 4)
+def c09_compare(S):
+    """Hai khúc cẳng tay thật cắt ngang, lúc nghỉ và lúc bơm cơ: cơ dày hơn, tĩnh mạch vẫn đúng cỡ đó."""
+    if S.ghost:
+        return
+    BK.dark(S, NAVY, exposure=0.1)
+    root, spots = VR.stump(S, "rest", (-0.058, 0, 0), Z_CUT)
+    _r, spots2 = VR.stump(S, "pump", (0.062, 0, 0), Z_CUT, swell=0.16)
+    f = S.f("C09", 0)
+    lv = Q.Kit()
+    ring = R.solid(Q.tagged("mark"), (0.45, 0.72, 1.0), rough=0.3, glow=3.0)
+    for c in (spots[0], spots2[0]):                                                 # cùng một tĩnh mạch ở hai lát: hai vòng đánh dấu bằng nhau
+        lv.tube([c + Vector((0.0056 * math.cos(a), 0.0056 * math.sin(a), 0.0024)) for a in np.linspace(0, math.tau, 40)], 0.00035, ring, n=8)
+    ob = lv.ob(Q.tagged("marks"))
+    S.move(ob, lambda g: Matrix.Translation((0, 0, 0 if g > f + 6 else -9)))
+    BK.lamp((-0.30, -0.35, 0.42), (0, 0, 0), 4.2, (1.0, 0.90, 0.78), 0.25)
+    BK.lamp((0.38, 0.30, 0.30), (0, 0, 0), 4.4, (0.60, 0.78, 1.0), 0.25)
+    BK.lamp((0.0, -0.60, 0.05), (0, 0, -0.05), 1.6, (1.0, 0.80, 0.66), 0.4)
 
-        S.move(dr, move_in, scale=True)
 
-    # Flanking red fibers slimming down gently as fluid leaves
-    for i, (by, bz) in enumerate(((0.62, 0.52), (-0.18, 0.90), (0.85, -0.30), (-0.54, 0.72))):
-        kf = Q.Kit()
-        kf.tube([(-2.2, by, bz), (2.2, by, bz)], 0.22, M["muscle"], n=14)
-        fib = kf.ob(f"relax_fib_{i}")
-        S.move(
-            fib,
-            lambda g: Matrix.Diagonal((1.0, lerp(1.22, 0.90, st((g - slips_f + 6) / 36.0)), lerp(1.22, 0.90, st((g - slips_f + 6) / 36.0)), 1.0)),
-            scale=True,
-        )
+def c09_vein(S):
+    """Trong lòng tĩnh mạch: máu sẫm trôi đều về tim."""
+    f0 = S.f("C09", "they're")
+    if S.ghost:
+        return
+    BK.dark(S, (0.016, 0.010, 0.022), exposure=0.0)
+    pts = [(0.16 * math.sin(0.8 * y), y, 0.12 * math.cos(0.6 * y) - 0.12) for y in np.linspace(-2.6, 6.5, 90)]
+    BK.wall(Q.tagged("vein"), pts, 0.98, BK.lumen_mat("vein_in", (0.17, 0.030, 0.060), (0.46, 0.145, 0.190), cell=13, bump=0.5), folds=0.045)
+    BK.blood(S, pts, 0.90, lambda g: (g - f0) / FPS * 1.0, n=170, r=0.105, fill=0.88, pale=0, clear=0.42, mat=BK.red_mat("dark_red", (0.20, 0.006, 0.018), (0.42, 0.026, 0.040)))
+    BK.lamp((0.2, -1.2, 0.45), (0, 1.8, 0), 15, (1.0, 0.88, 0.84), 0.35)
+    BK.lamp((-0.35, 1.3, 0.30), (0, 3.2, 0), 10, (0.80, 0.74, 1.0), 0.35)
+    BK.glow_end((0, 5.6, 0), (0, 0, 0), 16, 0.9, (0.75, 0.30, 0.42))
 
-    places.soft((0.2, -1.6, 0.6), (0, 0, 0), 54, (0.95, 0.90, 0.80), 1.4)
-    places.soft((-1.1, 1.2, 0.9), (0, 0, 0), 42, (0.55, 0.76, 1.0), 1.3)
+
+def c11_valve(S):
+    """Tĩnh mạch xẻ dọc: van hai lá mở cho máu đi lên, máu vừa tụt lại là hai lá đóng sập."""
+    f0, w, b = S.f("C11", 0), S.f("C11", "won't"), S.f("C11", "back")
+    if S.ghost:
+        return
+    BK.dark(S, (0.016, 0.009, 0.016), exposure=0.1)
+    shut = lambda g: st((g - w + 1) / 8.0)   # noqa: E731
+    open_ = lambda g: max(0.0, (0.90 + 0.08 * math.sin(g * 0.35)) * (1 - shut(g)) + 0.03 * math.sin(max(0, g - w) * 0.9) * math.exp(-max(0, g - w) / 8.0) * shut(g))   # noqa: E731
+    rad = lambda z: 0.40 * (1 + 0.24 * math.exp(-((z - 0.30) / 0.26) ** 2) - 0.03 * math.exp(-((z + 0.05) / 0.10) ** 2))   # noqa: E731  xoang phình ngay sau van
+    lum = BK.lumen_mat("v11_in", (0.24, 0.045, 0.075), (0.58, 0.20, 0.23), cell=13, bump=0.5)
+    rim = R.flesh(Q.tagged("v11_rim"), (0.60, 0.30, 0.30), (0.90, 0.66, 0.62), scale=26, bump=0.25, dist=0.003, wet=0.9, rough=0.24, sss_scale=0.03)
+    out = R.flesh(Q.tagged("v11_out"), (0.10, 0.11, 0.28), (0.26, 0.28, 0.50), scale=18, bump=0.35, dist=0.005, wet=0.7, rough=0.34, sss_scale=0.03, radius=(0.5, 0.6, 1.0))
+    BK.split_vein("v11", rad, -1.9, 1.9, lum, rim, out, thick=0.055)
+    BK.valve(S, -0.05, 0.40, open_, name="v11_valve", front=-0.06)
+    back_ = lambda g: -0.16 * math.sin(math.pi * min(1.0, max(0.0, (g - w + 6) / 14.0)))   # noqa: E731
+    go = BK.count(lambda g: 0.95 * (1 - shut(g)) * 60, f0 - 6)
+    up = lambda g: go(g) + back_(g)   # noqa: E731
+    pts = [(0, 0.06, z) for z in np.linspace(-1.85, 1.85, 40)]
+
+    def lane(c, g):
+        near = math.exp(-((c[2] - 0.42) / 0.26) ** 2)
+        return 1 - near * (0.42 + 0.50 * shut(g))
+    BK.blood(S, pts, lambda u: 0.34, up, n=150, r=0.052, fill=0.92, pale=0, lane=lane, clear=0.2, mat=BK.red_mat("v11_red", (0.24, 0.007, 0.018), (0.50, 0.032, 0.040)))
+    BK.bed(S, y=0.75, z=(-1.9, 1.9), wide=1.7, seed=11, fat=16, webs=0)
+    _lights((0, 0, 0.2), 40, 46)
+    _ = b
+
+
+def c08_scan(S):
+    """Ảnh cộng hưởng từ thật của đùi trên màn hình phòng chụp: trước tập và sau tập, cơ đùi trước dày thêm một phần mười."""
+    import places  # noqa: PLC0415
+    ten = S.f("C08", "ten")
+    if S.ghost:
+        return
+    places.begin(S, far=60.0, exposure=0.15)
+    S.sky((0.020, 0.026, 0.034), 0.6)
+    frame, desk = Q.col("mon_frame", (0.022, 0.024, 0.028), rough=0.35), Q.col("mon_desk", (0.20, 0.21, 0.22), rough=0.5)
+    k = Q.Kit().box((0.74, 0.035, 1.12), (0, 0.030, 0.0), frame, 0.012).box((0.70, 0.004, 1.08), (0, 0.011, 0.0), R.solid(Q.tagged("mon_black"), (0.004, 0.005, 0.006), rough=0.15, coat=0.5), 0.002)
+    k.box((2.6, 0.9, 0.04), (0, -0.05, -0.80), desk, 0.008).box((0.10, 0.10, 0.24), (0, 0.10, -0.68), frame, 0.01).box((3.6, 0.05, 3.0), (0, 1.3, 0.2), Q.col("mri_wall2", (0.10, 0.14, 0.17), rough=0.8))
+    k.ob("monitor")
+    z = 0.700
+    glow = lambda nm, v, grain_=0.10: _grey(nm, v, grain_)   # noqa: E731
+    mats = {"muscle": glow("mr_muscle", 0.30), "fat": glow("mr_fat", 0.88), "bone": glow("mr_bone", 0.03, 0.02), "marrow": glow("mr_marrow", 0.70), "skin": glow("mr_skin", 0.45), "ves": glow("mr_ves", 0.05, 0.02)}
+    edge = R.solid(Q.tagged("mr_edge"), (1.0, 0.50, 0.12), rough=0.5, glow=2.6)
+    muscles = [q.strip() for q in VR.LEG_M.split("|")]
+    front = {"right rectus femoris", "right vastus lateralis", "right vastus medialis", "right vastus intermedius"}
+    femur = VR.cap(VR.load("right femur", mats["bone"]), z, mats["bone"])
+    c0 = np.array([v.co for v in femur.data.vertices]).mean(0)
+    sk = VR._skin(mats["fat"], lambda c: -0.200 < c.x < -0.012 and z - 0.03 < c.z < z + 0.03, sub=0)
+    co = np.array([v.co for v in sk.data.vertices])
+    import bpy  # noqa: PLC0415
+    bpy.data.objects.remove(sk)
+    co = co[(np.abs(co[:, 2] - z) < 0.013) & (co[:, 0] > -0.200)]               # bỏ bàn tay buông cạnh đùi
+    th = np.linspace(-math.pi, math.pi, 200, endpoint=False)
+    d = co[:, :2] - c0[:2]
+    a, rr = np.arctan2(d[:, 1], d[:, 0]), np.linalg.norm(d, axis=1)
+    rad = np.array([np.max(rr[np.abs(np.angle(np.exp(1j * (a - t)))) < 0.08], initial=0.0) for t in th])
+    rad = np.interp(th, th[rad > 0], rad[rad > 0], period=math.tau)
+    for _ in range(8):
+        rad = (np.roll(rad, 1) + 2 * rad + np.roll(rad, -1)) / 4
+    size, faces = 2.75, {}
+    rim = np.stack([np.cos(th) * rad, np.sin(th) * rad], -1)
+    c1 = (rim.max(0) + rim.min(0)) / 2                                             # tâm tiết diện đùi nằm giữa màn hình
+
+    def grow(p, k_):
+        """Cơ đùi trước dày thêm k_ (diện tích): giãn ra quanh xương đùi, chỉ ở nửa trước."""
+        an = np.arctan2(p[:, 1], p[:, 0])
+        w = np.exp(-(np.abs(np.angle(np.exp(1j * (an + math.pi / 2 + 0.25)))) / 1.55) ** 6)
+        return p * (1 + (math.sqrt(1 + k_) - 1) * w * BK.sm(np.linalg.norm(p, axis=1), 0.010, 0.022) * 1.35)[:, None]
+
+    def put(ob_co, faces_, mat, cx, cz, dy, k_=0.0, anim=None, nm="mr"):
+        """Tiết diện (x, y cơ thể) → mặt phẳng màn hình (x ngang, z lên = phía trước đùi)."""
+        flat = lambda p: np.stack([cx + (p[:, 0] - c1[0]) * size, np.full(len(p), dy), cz - (p[:, 1] - c1[1]) * size], -1)   # noqa: E731
+        ob = BK.mesh(Q.tagged(nm), flat(ob_co), faces_, mat)
+        ob.visible_shadow = False
+        if anim:
+            BK.shape(S, ob, "grow", flat(grow(ob_co, k_)), anim)
+        return ob
+    rows = [("bone", femur)]
+    for q in muscles:
+        ob = VR.load(q, mats["muscle"], lambda c: z - 0.03 < c.z < z + 0.03)
+        ob = ob and VR.cap(ob, z, mats["muscle"])
+        if ob:
+            rows.append((q, ob))
+    for q in ("right femoral artery", "right femoral vein", "right great saphenous vein", "right deep femoral artery"):
+        ob = VR.load(q, mats["ves"], lambda c: z - 0.03 < c.z < z + 0.03)
+        ob = ob and VR.cap(ob, z, mats["ves"])
+        if ob:
+            rows.append(("ves", ob))
+    for nm, ob in rows:
+        faces[ob.name] = (nm, np.array([v.co for v in ob.data.vertices])[:, :2] - c0[:2], [tuple(p.vertices) for p in ob.data.polygons])
+        bpy.data.objects.remove(ob)
+    on = lambda g: st((g - ten + 8) / 18.0)   # noqa: E731
+    circ = lambda r_: np.stack([np.cos(th) * r_, np.sin(th) * r_], -1)   # noqa: E731
+    fan = lambda n: [(j, (j + 1) % n, n) for j in range(n)]   # noqa: E731
+    for cz, anim in ((0.27, None), (-0.27, on)):
+        for r_, mat, dy in ((rad, mats["skin"], 0.0080), (rad - 0.0022, mats["fat"], 0.0076)):
+            put(np.concatenate([circ(r_), [[0, 0]]]), fan(200), mat, 0, cz, dy, 0.10, anim)
+        for i, (nm, p, f) in enumerate(faces.values()):
+            mat = mats["muscle"] if nm not in ("bone", "ves") else mats[nm]
+            put(p, f, mat, 0, cz, 0.0070 - 0.00002 * i, 0.10, anim if nm not in ("bone",) else None)
+        r_b = np.linalg.norm(faces[next(iter(faces))][1], axis=1).max()
+        put(np.concatenate([circ(np.full(200, r_b * 0.55)), [[0, 0]]]), fan(200), mats["marrow"], 0, cz, 0.0060)
+    lead = [p for nm, p, _f in faces.values() if nm in front]                       # đường cam: viền nhóm cơ đùi trước lúc TRƯỚC tập, đặt y nguyên lên ảnh SAU tập
+    q = np.concatenate(lead)
+    an = np.arctan2(q[:, 1], q[:, 0])
+    span = np.linspace(-math.pi + 0.05, -0.05, 90) - 0.25
+    line = np.array([np.max(np.linalg.norm(q[np.abs(np.angle(np.exp(1j * (an - t)))) < 0.07], axis=1), initial=0.0) for t in span])
+    good = line > 0.02
+    span, line = span[good], line[good]
+    for _ in range(4):
+        line[1:-1] = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
+    for cz in (0.27, -0.27):
+        Q.Kit().tube([((math.cos(t) * r_ - c1[0]) * size, 0.004, cz - (math.sin(t) * r_ - c1[1]) * size) for t, r_ in zip(span, line, strict=True)], 0.0016, edge, n=6).ob(Q.tagged("mr_line"))
+    BK.lamp((-0.9, -1.2, 0.9), (0, 0, 0), 9, (0.72, 0.85, 1.0), 0.8)
+    BK.lamp((1.1, -0.4, 0.5), (0, 0.2, 0), 7, (1.0, 0.84, 0.66), 0.6)
+
+
+def _grey(name, v, grain_):
+    """Điểm ảnh cộng hưởng từ: tự sáng, xám, có hạt nhiễu."""
+    m, nt, p = R._nodes(Q.tagged(name))
+    c = R._coords(nt)
+    no = BK.math_(nt, "ADD", BK.math_(nt, "MULTIPLY", R._noise(nt, c, 420, 2, 0.5), 0.6), BK.math_(nt, "MULTIPLY", R._noise(nt, c, 60, 4, 0.6), 0.4))
+    s = BK.math_(nt, "MULTIPLY", BK.math_(nt, "ADD", 1.0, BK.math_(nt, "MULTIPLY", BK.math_(nt, "SUBTRACT", no, 0.5), grain_ * 9)), v * 0.62)
+    p.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    p.inputs["Emission Color"].default_value = (0.92, 0.97, 1.0, 1)
+    p.inputs["Roughness"].default_value = 0.3
+    nt.links.new(s, p.inputs["Emission Strength"])
+    return m
+
+
+# ================================================================ khối mô: cơ đẩy tĩnh mạch lên da
+def _block(S, shove, *, flow):
+    BK.dark(S, (0.016, 0.018, 0.024), exposure=0.1)
+    root, path, r = VR.layers(S, shove)
+    f0 = S.start if hasattr(S, "start") else 0
+    pts = path[2:]
+    got = BK.blood(S, pts, r * 0.92, lambda g: (g - f0) / FPS * flow, n=46, r=0.034, fill=0.9, pale=0, clear=0.05, mat=BK.red_mat("blk_red", (0.24, 0.007, 0.018), (0.50, 0.032, 0.040)), name="blk")
+    for ob in got:
+        ob.parent = root
+    BK.lamp((-1.6, -2.0, 1.7), (0, 0, 0), 62, (1.0, 0.88, 0.76), 0.9)
+    BK.lamp((1.9, 0.6, 1.5), (0, 0.3, 0.3), 70, (0.58, 0.76, 1.0), 0.8)
+    BK.lamp((0.9, -2.2, -0.9), (0, 0, -0.6), 14, (1.0, 0.70, 0.55), 1.0)
+
+
+def c13_layers(S):
+    """Khối mô cắt ra: da, mỡ, tĩnh mạch nằm kẹp giữa, cơ ở dưới."""
+    if S.ghost:
+        return
+    _block(S, lambda _g: 0.0, flow=0.7)
+
+
+def c14_shove(S):
+    """Cơ phồng lên từ dưới, đẩy tĩnh mạch áp sát da, da đội thành gờ."""
+    a, b = S.f("C14", "swollen"), S.f("C14", "up")
+    if S.ghost:
+        return
+    _block(S, lambda g: 0.25 * st((g - a + 4) / 14.0) + 0.75 * st((g - b + 16) / 26.0), flow=0.7)
+
+
+STAGES = {f.__name__: f for f in (c01_macro, c17_loop, c14_macro, c10_wipe, c02_artery, c03_artery, c04_crush, c05_capillary, c06_leak, c15_return, c09_compare, c09_vein, c11_valve, c08_scan, c13_layers, c14_shove)}

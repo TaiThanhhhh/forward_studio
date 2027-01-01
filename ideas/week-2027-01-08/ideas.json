@@ -1,0 +1,75 @@
+{
+ "theme": "D-062: 08/01 - 20/01/2027, 2 ngày 1 phim, 07:00 giờ VN",
+ "ideas": [
+  {
+   "title": "Why Does a Belly Flop Hurt So Much?",
+   "length": "long",
+   "slot": "08/01",
+   "truth_note": "Nước phải tăng tốc kịp người rơi nên đẩy ngược lại; mềm chưa chắc êm hơn",
+   "source": "https://www.brown.edu/news/2023-11-06/belly-flop-mechanics"
+  },
+  {
+   "title": "Why Do You Twitch as You Fall Asleep?",
+   "length": "short",
+   "slot": "10/01",
+   "truth_note": "Cơ chế CHƯA chắc chắn: phải nói là giả thuyết; 60-70 % là ước tính",
+   "source": "https://www.sleepfoundation.org/sleep-faqs/hypnic-jerks"
+  },
+  {
+   "title": "Could a Mouse Survive Any Fall?",
+   "length": "long",
+   "slot": "12/01",
+   "truth_note": "Haldane 1926: hầm mỏ ~900 m, nền đất mềm; không quay cảnh con vật bị thương",
+   "source": "https://www.marxists.org/archive/haldane/works/1920s/right-size.htm"
+  },
+  {
+   "title": "Why Does Your Tongue Stick to a Frozen Pole?",
+   "length": "short",
+   "slot": "14/01",
+   "truth_note": "Cơ chế từ Cornell; con số 400 lần cần nguồn tốt hơn; cách gỡ: nước ấm",
+   "source": "https://www.livescience.com/32237-will-your-tongue-really-stick-to-a-frozen-flagpole.html"
+  },
+  {
+   "title": "Why Does Your Stomach Drop on a Roller Coaster?",
+   "length": "long",
+   "slot": "16/01",
+   "truth_note": "Nội tạng treo lỏng; vì sao rõ nhất ở bụng thì chưa chắc",
+   "source": "https://perimeterinstitute.ca/news/pi-kids-asking-stomach-drop-youre-roller-coaster"
+  },
+  {
+   "title": "Why Does Hitting Your Funny Bone Hurt?",
+   "length": "short",
+   "slot": "18/01",
+   "truth_note": "Dây thần kinh trụ, tê ngón út và nửa ngón áp út",
+   "source": "https://my.clevelandclinic.org/health/diseases/21997-cubital-tunnel-syndrome"
+  },
+  {
+   "title": "How Can People Walk on Hot Coals?",
+   "length": "long",
+   "slot": "20/01",
+   "truth_note": "Than dẫn nhiệt kém, chạm ngắn; có cảnh báo đừng thử",
+   "source": "https://sites.pitt.edu/~dwilley/Fire/FireTxt/fire.html"
+  },
+  {
+   "title": "Why Can't You Lift Your Ring Finger?",
+   "length": "short",
+   "slot": "dự phòng",
+   "truth_note": "Dải gân nối các ngón; một phần do thần kinh, tỉ lệ chưa rõ",
+   "source": "https://pubmed.ncbi.nlm.nih.gov/11210972"
+  },
+  {
+   "title": "What Makes a Whip Crack?",
+   "length": "short",
+   "slot": "dự phòng",
+   "truth_note": "Vòng cuộn vượt tốc độ âm thanh; 2002 là mô hình lý thuyết",
+   "source": "https://www.eurekalert.org/news-releases/510158"
+  },
+  {
+   "title": "Why Should You Walk Like a Penguin on Ice?",
+   "length": "short",
+   "slot": "dự phòng",
+   "truth_note": "Bước ngắn cần ít ma sát hơn; chưa có thí nghiệm riêng cho dáng cánh cụt",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4487864"
+  }
+ ]
+}

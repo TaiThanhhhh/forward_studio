@@ -7,10 +7,10 @@ import numpy as np
 import places
 import props as Q
 import rig as R
-from habit_beast import cling, feel, fingers, fist, glowing, lit, ramp, T, TAU, turn, upright
+from habit_beast import TAU, T, cling, feel, fingers, fist, glowing, lit, ramp, turn, upright
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
-from props import col, Kit
+from props import Kit, col
 
 SEAT = Vector((0.12, -1.18, 0))                                                    # ghế bệnh nhân, mặt quay về bác sĩ (+y)
 FACE = Vector((0.13, -0.985, 1.195))                                               # sống mũi bệnh nhân lúc ngồi

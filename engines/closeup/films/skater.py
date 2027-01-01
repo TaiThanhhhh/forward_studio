@@ -10,6 +10,7 @@ STAGES = {
     "c02": skater_rink.c02,
     "c03": skater_rink.c03,
     "c03ear": skater_inside.c03ear,
+    "c03cup": skater_inside.c03cup,
     "c04": skater_lab.c04,
     "c05": skater_rink.c05,
     "c06": skater_rink.c06,

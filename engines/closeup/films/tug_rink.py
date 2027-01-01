@@ -5,6 +5,7 @@ import moves
 import numpy as np
 import places
 import props as Q
+import tug_parts as P
 from mathutils import Vector
 from tug_kit import (
     DADS_LOOK,
@@ -75,7 +76,7 @@ def c02(S):
     for i, (nm, lk, x0) in enumerate(zip(("dad", "dad2", "dad3"), DADS_LOOK, DAD_XS)):
         m = moves.stand("waiting", seed=20 + i, at=(x0, 0.16, 0.0), yaw=-90, look=(-1.5, -2.5, 1.1), face="joy" if i == 0 else "calm")
         if i == 0:
-            m = moves.gesture(m, "flex", f0 + 6, 36, side="R")
+            m = moves.gesture(m, "flex", f0 + 2, 36, side="L")
         elif i == 1:
             m = moves.gesture(m, "rub", f0 + 10, 42)
         else:
@@ -121,8 +122,8 @@ def c03(S):
     build_tug_rope(S, kid_ms, dad_ms, pull, z_world=Z_ROPE, sag_fn=sag)
     puff_frost(S, lambda _g: Vector((0.0, 0.0, Z_ROPE)), f0 + 14, n=16, name="rope_frost")
     # Hai mũi tên lực bằng hệt nhau hướng ra hai đội từ dải ruy băng đỏ
-    arr_l = force_arrow("force_left", color=(1.0, 0.68, 0.14), glow=5.0, shaft_r=0.018, head_r=0.050, head_l=0.13)
-    arr_r = force_arrow("force_right", color=(0.24, 0.78, 1.0), glow=5.0, shaft_r=0.018, head_r=0.050, head_l=0.13)
+    arr_l = force_arrow("force_left", color=(1.0, 0.68, 0.14))
+    arr_r = force_arrow("force_right", color=(0.24, 0.78, 1.0))
     grow = lambda g: 0.85 * quint01((g - f_pulls) / max(12.0, f_eq - f_pulls))
     animate_arrow(S, arr_l, lambda g: Vector((-pull(g) - 0.06, -0.05, Z_ROPE + 0.14)), lambda _g: Vector((-1.0, 0.0, 0.0)), grow)
     animate_arrow(S, arr_r, lambda g: Vector((-pull(g) + 0.06, -0.05, Z_ROPE + 0.14)), lambda _g: Vector((1.0, 0.0, 0.0)), grow)
@@ -141,6 +142,19 @@ def c04(S):
     _setup_rink(S)
     _add_fair_spectators(S)
     build_tug_rope(S, kid_ms, dad_ms, pull, z_world=Z_ROPE)
+
+
+def c08_feet(S):
+    """C08, mở đầu: giày bố trượt trên mặt băng, cận đế giày."""
+    f0 = S.f("C08", 0)
+    pull = lambda g: 0.05 + 0.34 * herm01((g - f0 + 4) / 44.0)  # noqa: E731
+    dad_ms = tug_team(S, ("dad", "dad2", "dad3"), DADS_LOOK, DAD_XS, side=1, pull=pull, f0=f0 - 40, f1=S.film[-1] + 20, ground="ice", z_floor=0.0, hero_names={"dad"}, seed0=20)
+    S.track("shoe", lambda g: S.joint("dad", "ankleR", g) + Vector((-0.04, 0, -0.03)))
+    if S.ghost:
+        return
+    _setup_rink(S)
+    build_tug_rope(S, [], dad_ms, pull, z_world=Z_ROPE, tail=3.0)
+    P.crumbs(S, lambda g: S.joint("dad", "ankleR", g) + Vector((-0.10, 0, -0.095)), f0 + 4, n=70, color=(0.80, 0.86, 0.92), way=(-0.8, -0.1, 0.45), size=(0.0010, 0.0035), speed=0.9)
 
 
 # ================================================================ C10: Người lớn trên băng trượt thẳng về phía trẻ con
@@ -164,10 +178,10 @@ def c23(S):
     f0, f_but = S.f("C23", 0), S.f("C23", "but")
     # Phần đầu: bố đứng gồng bắp tay cười khoe trước khi kéo
     pull_end = lambda g: 0.08 * herm01((g - f_but) / 50.0)
-    dad_flex = moves.stand("relaxed", seed=20, at=(DAD_XS[0], 0.10, 0.0), yaw=-90, look=(-1.5, -2.5, 1.25), face="joy")
-    dad_flex = moves.gesture(dad_flex, "flex", f0 + 4, 34, side="R")
+    dad_flex = moves.stand("relaxed", seed=20, at=(DAD_XS[0], 0.34, 0.0), yaw=-90, look=(-1.5, -2.5, 1.25), face="joy")
+    dad_flex = moves.gesture(dad_flex, "flex", f0 + 2, 40, side="L")
     dad_tug = moves.tug(lambda g: -pull_end(g), f0=f_but - 10, f1=S.film[-1] + 20, ground="ice", phase=0.11, z=Z_ROPE - SOLE, at=(DAD_XS[0], 0.0, 0.0), yaw=-90, sole=SOLE, face="surprise")
-    S.person("dad", look=DADS_LOOK[0], seed=20, **moves.blend(dad_flex, dad_tug, f_but - 12, f_but + 4))
+    S.person("dad", look=DADS_LOOK[0], seed=20, **moves.blend(dad_flex, dad_tug, f_but - 1, f_but))
     dad_ms = [dad_tug]
     for i in (1, 2):
         m = moves.tug(lambda g: -pull_end(g), f0=f_but - 10, f1=S.film[-1] + 20, ground="ice", phase=0.11 + 0.27 * i, z=Z_ROPE - SOLE, at=(DAD_XS[i], 0.0, 0.0), yaw=-90, sole=SOLE, face="focus")

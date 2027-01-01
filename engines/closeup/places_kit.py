@@ -1,6 +1,7 @@
 """Dụng cụ dựng nơi chốn (D-057): trời, nắng, sương, địa hình, mưa tuyết, cây cỏ, nền đất, phố, khán đài. Dùng qua `places`."""
 import math
 import os
+import re
 from types import SimpleNamespace as NS
 
 import bpy
@@ -300,6 +301,8 @@ def stream(S, name, m, box, n, vel, shape="flake", r=0.005, wobble=0.0, seed=1, 
                 k.add([p + Vector(e) * q for e in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], m)
     ob = k.ob(name)
     ob.visible_shadow = False
+    if shape == "flake" and not name.startswith("snow"):                                      # tuyết nhoè trước ống kính là đẹp; bụi, tàn lửa thì không (lens.py)
+        ob["grain"] = 1
     c = Vector(center)
     return S.move(ob, lambda g: c + v * ((sp * g / 30 - base) / sp) + Vector((math.sin(g / 30 * 0.9 + seed), math.sin(g / 30 * 0.7 + seed * 2), 0)) * wobble)
 
@@ -335,6 +338,42 @@ def _leafmat(name, dark, light):
         nt.links.new(mix.outputs[0], out.inputs[0])
         return m
     return Q.mat(name, make)
+
+
+def leafy(tag="oak_summer"):
+    """Lá của cây ở gần vốn chỉ là hình thoi phẳng: đổi thành phiến lá bầu, gập nhẹ theo gân giữa, có mũi nhọn. Gọi sau khi đã đặt cây; tag = "<loại>_<mùa>", vd "oak_autumn"."""
+    for me in [q for q in bpy.data.meshes if f"tree_{tag}" in q.name and q.name.split(".")[0].endswith("l")]:
+        n = len(me.vertices) // 4
+        co = np.empty(n * 12, np.float32)
+        me.vertices.foreach_get("co", co)
+        c = co.reshape(n, 4, 3).astype(float)
+        a, b, t, d = c[:, 0], c[:, 1], c[:, 2], c[:, 3]                                # cuống, mép phải, mũi, mép trái
+        mid, half_b, half_d = (a + t) / 2, b - (a + t) / 2, d - (a + t) / 2
+        rows = [(-0.72, 0.52), (-0.36, 0.90), (0.0, 1.0), (0.36, 0.80), (0.70, 0.42)]
+        ax = (t - a) / 2
+        rnd = np.random.default_rng(3)
+        droop = -np.linalg.norm(ax, axis=1) * rnd.uniform(0.10, 0.45, n)
+        bend = lambda u, s=droop: np.stack([0 * s, 0 * s, s * (u + 1) ** 2 / 4], 1)  # noqa: E731
+        pts = [a, *(mid + ax * u + bend(u) for u, _w in rows), t + bend(1.0), *(mid + ax * u + half_b * w * 1.15 + bend(u) for u, w in rows), *(mid + ax * u + half_d * w * 1.15 + bend(u) for u, w in rows)]
+        v = np.stack(pts, 1)                                                       # 17 điểm: 0 cuống, 1–5 gân, 6 mũi, 7–11 phải, 12–16 trái
+        fs = [(0, 7, 1, 1), (0, 1, 12, 12)] + [(i, 6 + i, 7 + i, i + 1) for i in range(1, 5)] + [(i, i + 1, 12 + i, 11 + i) for i in range(1, 5)] + [(5, 11, 6, 6), (5, 6, 16, 16)]
+        tri = np.array([f for f in fs if f[2] == f[3]])[:, :3]
+        quad = np.array([f for f in fs if f[2] != f[3]])
+        base = np.arange(n)[:, None, None] * 17
+        loops = np.concatenate([(tri[None] + base).reshape(-1), (quad[None] + base).reshape(-1)])
+        nt, nq = n * len(tri), n * len(quad)
+        mats = list(me.materials)
+        me.clear_geometry()
+        me.vertices.add(n * 17)
+        me.vertices.foreach_set("co", v.astype(np.float32).ravel())
+        me.loops.add(len(loops))
+        me.loops.foreach_set("vertex_index", loops)
+        me.polygons.add(nt + nq)
+        me.polygons.foreach_set("loop_start", np.concatenate([np.arange(nt) * 3, nt * 3 + np.arange(nq) * 4]))
+        me.polygons.foreach_set("use_smooth", np.ones(nt + nq, bool))
+        me.update(calc_edges=True)
+        for m in mats if not me.materials else ():
+            me.materials.append(m)
 
 
 LEAF = {"summer": ((0.022, 0.060, 0.010), (0.085, 0.17, 0.028)), "autumn": ((0.24, 0.045, 0.008), (0.62, 0.27, 0.025)), "spring": ((0.045, 0.10, 0.015), (0.15, 0.26, 0.04)), "pine": ((0.008, 0.026, 0.014), (0.030, 0.070, 0.026)),
@@ -545,15 +584,25 @@ def hills(name, m, y=260, height=38, width=900, seed=3, scale=0.012, depth=120, 
     return field(name, xs, ys, base + height * np.sin(math.pi * np.clip((Y - y) / depth, 0, 1) * 0.62) * (0.25 + 1.1 * n), m)
 
 
-def imported(name, size=None, at=(0, 0, 0), yaw=0.0, parent=None):
-    """Mẫu quét thật của Poly Haven (có sẵn trong máy): chỉ dùng đồ không lỗi thời (quả, cây, chậu, tô, đá). size = cạnh lớn nhất (m). Gốc: đáy, giữa vật."""
-    full = Q.tagged(f"ph_{name}")
+def imported(name, size=None, at=(0, 0, 0), yaw=0.0, parent=None, part=None, lay=None):
+    """Mẫu quét thật của Poly Haven (có sẵn trong máy): chỉ dùng đồ không lỗi thời (quả, cây, chậu, tô, đá). size = cạnh lớn nhất (m). Gốc: đáy, giữa vật.
+    Bộ rời nhiều mảnh: part = biểu thức tên mảnh cần lấy (thiếu là bày cả khay mẫu). lay = (độ X, độ Y): đặt nằm, dựa. Xem hình từng món: scratch/review/do.jpg."""
+    full = Q.tagged(f"ph_{name}{part or ''}{lay or ''}"[:50])
     me = bpy.data.meshes.get(full)
     if not me:
         had, mats = set(bpy.data.objects), set(bpy.data.materials)
-        bpy.ops.import_scene.gltf(filepath=os.path.join(LIB, f"{name}.gltf"))
+        path = os.path.join(LIB, f"{name}.gltf")
+        bpy.ops.import_scene.gltf(filepath=path if os.path.exists(path) else os.path.join(f"{LIB}_more", name, f"{name}.gltf"))
         kids = [o for o in bpy.data.objects if o not in had and o.type == "MESH"]
+        if part:
+            kids = [o for o in kids if re.search(part, o.name)]
+            assert kids, f"{name}: không có mảnh nào khớp {part!r}"
         bpy.context.view_layer.update()
+        if lay:
+            tip = Matrix.Rotation(math.radians(lay[0]), 4, "X") @ Matrix.Rotation(math.radians(lay[1]), 4, "Y")
+            for o in kids:
+                o.parent, o.matrix_world = None, tip @ o.matrix_world
+            bpy.context.view_layer.update()
         lo, hi = R.bounds(kids)
         c = Matrix.Translation(-Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z)))
         for o in kids:

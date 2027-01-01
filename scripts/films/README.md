@@ -58,6 +58,8 @@ STAGES = {"moon": moon}
    **Mặt phải đọc được trên điện thoại:** cảnh ngược sáng vẫn cần một nguồn ấm, mềm hắt lên mặt. Không lấy hông hay thân làm tâm khung, không cắt mất đầu trừ khi quay chân, tay hoặc vật.
 7. **Khung dọc 9:16:** chủ thể ở giữa, mặt nằm trong 15–62 % chiều cao; phụ đề nằm quanh 70–80 % nên đừng để điều quan trọng ở đó. Nhãn (`chip=[x, y]`, mặc định [0.5, 0.18]) không được đè mặt.
 8. **Khung đầu** đã có người hoặc vật đang chuyển động; **khung cuối** khớp khung đầu để phim lặp.
+   **Giây 0–3 và 4–7 (D-059, phim đăng từ 08/01/2027):** khung đầu phải thấy ngay điều lạ, tắt tiếng vẫn hiểu. Giây 4–7 là chỗ mất khách nhiều nhất: đổi hẳn nơi chốn và cỡ cảnh, cho một hình trái với điều vừa đoán rồi mới giải thích.
+   **Bớt cảnh người đứng giữa khung quay ngang bụng:** ưu tiên cận cảnh vật, trong cơ thể, so sánh kích thước; toàn thân chỉ khi có hành động.
 9. **Cấm:** thân trên hay hông trần, tư thế gợi cảm, máu me, thương hiệu, người thật có thể nhận ra.
 10. **Nhẹ:** một sân khấu dưới ~2,5 triệu tam giác, dưới 3 giây mỗi khung ở bản thật. Người nền dùng `S.person(..., extra=True)`.
 

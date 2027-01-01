@@ -27,6 +27,13 @@ class CoverSubjectTest(unittest.TestCase):
             self.assertEqual(g["head"][1], 420)
             self.assertIsNone(thumbs._box_geom(d, "C09", 0, (1080, 1920)))
 
+    def test_blender_face_box_leaves_room_for_hair(self):
+        rows = [{"f": 0, "box": [500, 400, 600, 500], "parts": [[500, 400, 600, 500]], "solid": True}]
+        with tempfile.TemporaryDirectory() as d:
+            g = thumbs._box_geom(self._proj(d, rows), "C01", 0, (1080, 1920))
+        self.assertEqual(g["box"], [500, 400, 600, 500])
+        self.assertAlmostEqual(g["head"][1], 345)
+
     def test_head_lands_below_the_words(self):
         geom = {"box": [380, 420, 700, 1700], "head": [540, 420], "zmax": 1.12}
         _img, mp, z = thumbs._vertical_place(Image.new("RGB", (1080, 1920)), {}, (1080, 1920), geom, 620)

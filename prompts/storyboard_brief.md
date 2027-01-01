@@ -12,12 +12,13 @@ Return ONLY one valid JSON object (no prose, no ```) matching the schema below.
   3. Close 1 micro-answer and open a new question every 5–8 s (visual pivot on each).
   4. Hold `answer_shot` until 65–85%; keep `answer_keywords` hidden and `accent` off before it; on-screen text ≤ 6 words.
   5. After the answer, 1 bonus line ≤ 16 words, then loop back to Frame 0. Optional `clue` planted neutral in Shot 1.
-- **5 Viral Screenwriting Laws:**
-  1. **Cold-Open Paradox (0–2 s):** zero greetings/preamble; start mid-action with an opening SFX (`sub_drop` ≤ 0.5 s).
-  2. **"But / Therefore" Causal Chain:** ban "And then…" lists; pivot every cut via causality or contradiction.
-  3. **Mid-Video Re-Hook (12–16 s):** deliberate reversal + engine/visual shift (`iris_match`, `tape_stop`, `whip_match`).
-  4. **Visual Craft Diversity:** ≥ 40% high-craft scenes (`dossier`, `xray_cutaway`, `hero_stat`, 3D `stage` with varied `frame.preset`, multi-actor `scene`). Never > 2 flat single-icon cards in a row; use `story_hud` when rising telemetry sharpens tension.
-  5. **Literal Visual Law:** every on-screen object literally represents the VO so mute viewers grasp it in 2 s; no abstract filler clipart (`sparkle`, `wand`).
+- **6 Viral Screenwriting Laws:**
+  1. **Cold-Open Paradox (0–2 s):** zero greetings/preamble; start mid-action with an opening SFX (`sub_drop` ≤ 0.5 s). The odd thing must be visible in frame 1 and make sense on mute to someone who barely reads English.
+  2. **Second Surprise (4–7 s, D-059):** viewers leave most at 5–6 s, when explaining starts. Put a second reveal there: new place and shot size plus one number or detail that contradicts the obvious guess. Explain only after it.
+  3. **"But / Therefore" Causal Chain:** ban "And then…" lists; pivot every cut via causality or contradiction.
+  4. **Mid-Video Re-Hook (12–16 s):** deliberate reversal + engine/visual shift (`iris_match`, `tape_stop`, `whip_match`).
+  5. **Visual Craft Diversity:** ≥ 40% high-craft scenes (`dossier`, `xray_cutaway`, `hero_stat`, 3D `stage` with varied `frame.preset`, multi-actor `scene`). Never > 2 flat single-icon cards in a row; use `story_hud` when rising telemetry sharpens tension.
+  6. **Literal Visual Law:** every on-screen object literally represents the VO so mute viewers grasp it in 2 s; no abstract filler clipart (`sparkle`, `wand`).
 - **Retention Gate:** Shot 1 VO ≤ 16 words with curiosity gap; ≥ 1 mid-video re-hook; final line ≤ 16 words or seamless loop; NEVER beg for likes/subscribes/comments; payoff must fulfill hook truthfully.
 - **Fact Discipline (`claims` + `sources`):** every number/claim goes in top-level `claims` (`id`, `text`, `value`, `unit`, `source`, `status: established|estimate|disputed|hypothetical`) and shot `claims[]`. Cite primary sources (`gov|journal|org|dataset`) you actually opened; hedge `disputed`/`hypothetical` claims in VO; match on-screen numbers to claim values; keep real proportions (or mark `scale_free: true`). Health topics inform, never prescribe.
 

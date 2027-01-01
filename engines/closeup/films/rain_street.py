@@ -18,9 +18,11 @@ from rain_kit import (
     box_from_hands,
     bus_stop,
     cake_box,
+    calm,
     clamp,
     cyclist_pass,
     flower_shop_buckets,
+    follow,
     macro_drop,
     mix_val,
     puddle,
@@ -41,7 +43,7 @@ def _hold_cake(S, who="june", *, open_fn=None, spots=0.0):
 
 
 def _june_track(S, m, name="june"):
-    S.track(name, lambda g: m["root"](g).translation)
+    follow(S, m, name)
 
 
 # ================================================================ C01: lao ra mưa từ dưới mái bạt
@@ -64,13 +66,15 @@ def c01(S):
     if S.ghost:
         return
     street_setup(S, weather="rain", time="evening", extras=True)
-    puddle("c01_puddle", (-0.85, 1.05, 0.004), rx=0.62, ry=0.48)
-    splash_crown(S, (-0.85, 1.05, 0.005), hit_f=f_run + 2, scale=1.15)
+    hit = f_run + 12                                                               # vũng nước nằm đúng chỗ cô chạy qua
+    at = m["root"](hit).translation
+    puddle("c01_puddle", (at.x, at.y - 0.10, 0.004), rx=0.62, ry=0.48)
+    splash_crown(S, (at.x + 0.06, at.y - 0.12, 0.005), hit_f=hit, scale=1.25)
     _hold_cake(S, "june", spots=0.0)
     cyclist_pass(S, "cyc01", x=4.1, y0=9.5, vy=-3.8)
     yellow_door(S, (-2.52, -3.4, 0.0))
     # Đèn ấm hắt lên mặt June để nổi bật trong mưa tối
-    key = R.area((-0.6, -2.5, 2.3), (-0.8, 1.0, 1.2), 140, (1.0, 0.86, 0.68), 1.4)
+    key = R.area((0.5, -6.2, 2.9), (-0.9, 0.6, 1.2), 210, (1.0, 0.86, 0.68), 1.8)
     key.visible_camera = False
 
 
@@ -87,22 +91,17 @@ def c02(S):
              ], **m_mix)
     _june_track(S, m_mix)
 
-    # Người đàn ông đứng yên ở nhà chờ xe buýt bên phải (x = 1.45, y = 0.2)
-    still_m = moves.stand("waiting", seed=8, at=(1.40, 0.20, 0.0), yaw=-15.0, size=0.99, look=(-0.5, -2.5, 1.45), face="calm")
-    S.person("still", look=STILL_MAN, size=0.99, seed=8, **still_m)
-    S.track("still", lambda _g: Vector((1.40, 0.20, 0.0)))
     if S.ghost:
         return
     street_setup(S, weather="rain", time="evening", extras=False, keep_default_rain=False)
-    bus_stop((2.08, 0.25, 0.0))
     _hold_cake(S, "june", spots=0.15)
     # Khi góc nhìn từ June: mưa nghiêng dần về +y (vào mặt cô) theo tốc độ chạy
-    vy_fn = lambda g: mix_val(0.5, 7.6, ramp((g - f0) / max(1, f_slant - f0))) if g < f_slant else 0.0
+    vy_fn = lambda g: mix_val(0.5, 7.6, ramp((g - f0) / max(1, f_slant - f0)))
     slanted_rain(S, "c02_rain", box=(6.5, 7.0, 5.2), n=900, speed=9.8,
                  vx_fn=0.0, vy_fn=vy_fn,
-                 center_fn=lambda g: m_mix["root"](g).translation + Vector((0.0, -0.4, 2.2)) if g < f_slant else Vector((1.2, 0.0, 2.2)),
+                 center_fn=lambda g: m_mix["root"](g).translation + Vector((0.0, -0.4, 2.2)),
                  r=0.0018, length=0.25, seed=11)
-    key = R.area((0.8, -3.2, 2.2), (0.0, 0.0, 1.3), 130, (1.0, 0.88, 0.72), 1.6)
+    key = R.area((1.7, -4.6, 2.5), (0.0, 0.0, 1.3), 42, (1.0, 0.88, 0.72), 2.0)
     key.visible_camera = False
 
 
@@ -149,14 +148,14 @@ def c04(S):
                  (f0, moves.mood("focus", 0.8), 6),
                  (f_side, {**moves.mood("surprise", 0.85), "look": (-0.6, -2.0, 1.48)}, 5),
              ], **m)
-    _june_track(S, m)
+    follow(S, m, n=24)                                                             # chạy 3,1 m/s: lấy trung bình dài hơn cho cận mặt khỏi nhún
 
     # Máy chạy ngang lúc đầu rồi dừng lại để khán giả thấy mưa dựng thẳng đứng trở lại
     f_stop = f0 + int((f_side - f0) * 0.58)
     def cam_pos(g):
         jy = m["root"](min(g, f_stop)).translation.y
         return Vector((-2.10, jy - 0.65, 1.38))
-    S.track("cam4", cam_pos)
+    S.track("cam4", calm(cam_pos, 12))
 
     still_m = moves.stand("waiting", seed=8, at=(1.35, 0.25, 0.0), yaw=-20.0, size=0.99, look=(-0.6, -1.5, 1.48), face="calm")
     S.person("still", look=STILL_MAN, size=0.99, seed=8, **still_m)
@@ -171,6 +170,8 @@ def c04(S):
                  vx_fn=0.0, vy_fn=vy_fn,
                  center_fn=lambda g: m["root"](g).translation + Vector((0.0, 0.0, 2.2)),
                  r=0.0017, length=0.24, seed=17)
+    key = R.area((-2.2, -3.6, 2.1), (-0.25, -0.6, 1.45), 60, (1.0, 0.88, 0.74), 1.6)   # đèn cửa hàng hắt lên mặt lúc cận má
+    key.visible_camera = False
     # Một giọt chạm má cận cảnh ở đoạn cuối (đặt gọn ở má trái không chắn mũi/miệng)
     cd = macro_drop("c04_cheek_drop", r=0.009)
     S.move(cd, lambda g: Matrix.Translation(S.joint("june", "eyes", g) + Vector((-0.056, -0.025 - 0.14 * max(0.0, (f1 - 16 - g) / 14.0), 0.12 * max(0.0, (f1 - 16 - g) / 14.0) - 0.022))))
@@ -243,7 +244,10 @@ def c12(S):
     _hold_cake(S, "june", spots=0.72)
 
     d = macro_drop("c12_drop", r=0.028)
-    S.move(d, lambda g: Matrix.Translation(d12_pos(g)))
+    S.move(d, lambda g: Matrix.Translation(d12_pos(g)) @ Matrix.Scale(1.0 if g < f_every else 0.0001, 4), scale=True)   # chạm tóc là vỡ, không treo lại trên đầu
+    splash_crown(S, tuple(S.joint("june", "eyes", f_every) + Vector((0.0, 0.06, 0.155))), hit_f=f_every, name="c12_hit", scale=0.42)
+    key = R.area((1.5, 12.0, 3.0), (0.30, 14.2, 1.35), 120, (1.0, 0.88, 0.72), 1.8)
+    key.visible_camera = False
     # Đèn giao thông đỏ hiện đại phía sau bên mép đường
     tk = Q.Kit()
     pole_m = Q.col("tl_pole", (0.12, 0.13, 0.14), rough=0.35, metal=0.8)
@@ -280,21 +284,16 @@ def c17(S):
     S.move(cb_r.root, lambda g: box_from_hands(S, "june_r", g, size=JUNE_SIZE))
     cb_w = cake_box(S, name="cb_w", spots=0.85, size=JUNE_SIZE)
     S.move(cb_w.root, lambda g: box_from_hands(S, "june_w", g, size=JUNE_SIZE))
-    # Cột đèn mảnh đặt đúng giữa hai người, ẩn khỏi góc top-view tránh chắn ống kính
-    lk = Q.Kit()
-    lk.tube([(-0.30, -1.9, 0.0), (-0.30, -1.9, 4.4)], 0.048, Q.col("split_pole", (0.10, 0.11, 0.12), rough=0.35, metal=0.85), n=14)
-    pob = lk.ob("split_lamp")
-    S.move(pob, lambda g: Matrix.Translation((0, 0, -20.0 if g >= f_saves - 1 else 0.0)))
 
 
 # ================================================================ C19: ngày không gió — nghiêng người tới trước và chạy nhanh
 def c19(S):
     f_lean, f_go = S.f("C19", "lean"), S.f("C19", "go")
-    stand_m = moves.stand("waiting", seed=3, at=(-0.15, 3.20, 0.0), yaw=0.0, size=1.0, look=(0.0, -5.0, 1.40), face="focus")
-    run_m = moves.run(3.6, frm=(-0.15, 3.20), to=(-0.15, -3.40), start=f_go - 8, effort=0.65)
-    lean_add = lambda g: (1.0, (14.0 * ramp((g - f_lean) / 14.0), 0.0, 0.0))
-    sp_add = lambda g: (1.0, (10.0 * ramp((g - f_lean) / 14.0), 0.0, 0.0))
-    m = moves.blend(stand_m, run_m, f_go - 8, f_go + 4).plus({"+pelr": lean_add, "+sp": sp_add})
+    # Chạy sẵn, tới chữ "lean" thì cả thân đổ tới trước (đứng yên mà đổ người thì thành dáng ngồi xuống)
+    run_m = moves.run(3.4, frm=(-0.15, 9.60), to=(-0.15, -6.0), start=S.f("C19", 0) - 24)
+    lean_add = lambda g: (1.0, (6.0 * ramp((g - f_lean) / 14.0), 0.0, 0.0))
+    sp_add = lambda g: (1.0, (9.0 * ramp((g - f_lean) / 14.0), 0.0, 0.0))
+    m = run_m.plus({"+pelr": lean_add, "+sp": sp_add})
     m = moves.carry(m, "box")
     S.person("june", look=JUNE, size=JUNE_SIZE, seed=3,
              keys=[(f_lean, moves.mood("focus", 0.9), 6), (f_go, moves.mood("joy", 0.55), 6)], **m)
@@ -310,8 +309,9 @@ def c19(S):
     wet_shirt(S, "june", top_fn=lambda _g: 0.40, front_fn=lambda _g: 0.82)
     _hold_cake(S, "june", spots=0.62)
     yellow_door(S, (-2.52, -3.8, 0.0))
-    puddle("c19_pud", (-0.15, 1.1, 0.004), rx=0.65, ry=0.55)
-    splash_crown(S, (-0.15, 1.1, 0.005), hit_f=f_go + 8, name="c19_sp", scale=1.2)
+    wet_y = m["root"](f_go + 8).translation.y                                      # vũng nước đúng chỗ bàn chân đáp ở chữ "go"
+    puddle("c19_pud", (-0.15, wet_y, 0.004), rx=0.65, ry=0.55)
+    splash_crown(S, (-0.15, wet_y, 0.005), hit_f=f_go + 8, name="c19_sp", scale=1.2)
 
 
 # ================================================================ C20: đừng nghiêng khi đi bộ — lưng thành mục tiêu lớn
@@ -343,16 +343,16 @@ def c21(S):
     S.person("june", look=JUNE, size=JUNE_SIZE, seed=3,
              keys=[
                  (f0, {**moves.mood("relief", 0.9), "smile": 0.7}, 6),
-                 (f_just, {**moves.mood("joy", 1.0), "smile": 0.95}, 6),
+                 (f_just, {**moves.mood("joy", 1.0), "smile": 0.95, "look": (-0.2, -3.2, 1.52)}, 6),
              ], **june_m)
     _june_track(S, june_m)
 
     # Bố 70 tuổi và gia đình đội mũ tiệc đứng quây quần
-    dad_m = moves.stand("relaxed", seed=20, at=(0.48, -0.28, 0.0), yaw=52.0, size=0.99, look=(-0.10, -0.35, 1.40), face="joy")
+    dad_m = moves.stand("relaxed", seed=20, at=(0.68, 0.22, 0.0), yaw=36.0, size=0.99, look=(-0.10, -0.70, 1.52), face="joy")
     S.person("dad", look=DAD, size=0.99, seed=20, **dad_m)
-    mom_m = moves.stand("relaxed", seed=21, at=(-0.72, 0.08, 0.0), yaw=-40.0, size=0.93, look=(-0.10, -0.35, 1.28), face="joy")
+    mom_m = moves.stand("relaxed", seed=21, at=(-0.80, 0.24, 0.0), yaw=-34.0, size=0.93, look=(-0.10, -0.70, 1.48), face="joy")
     S.person("mom", look=MOM, size=0.93, seed=21, extra=True, **mom_m)
-    sis_m = moves.gesture(moves.stand("relaxed", seed=22, at=(0.88, 0.45, 0.0), yaw=35.0, size=0.94, look=(-0.10, -0.35, 1.40), face="joy"), "cheer", f0, 60)
+    sis_m = moves.gesture(moves.stand("relaxed", seed=22, at=(1.18, 0.82, 0.0), yaw=30.0, size=0.94, look=(-0.10, -0.70, 1.50), face="joy"), "cheer", f0, 60)
     S.person("sis", look=SIS, size=0.94, seed=22, extra=True, **sis_m)
 
     # Người khác đứng dưới mái bạt ngoài cửa chờ lao ra (khớp tư thế C01!)
@@ -362,7 +362,7 @@ def c21(S):
 
     cb = None
     if not S.ghost:
-        places.begin(S, far=120.0, exposure=0.25)
+        places.begin(S, far=120.0, exposure=0.0)
         S.sky((0.18, 0.24, 0.36), 0.7)
         wall = Q.grain("hall_wall", (0.68, 0.56, 0.42), (0.78, 0.66, 0.52), scale=6, bump=0.06, rough=0.78)
         floor = Q.grain("hall_wood", (0.34, 0.20, 0.10), (0.48, 0.30, 0.16), scale=8, bump=0.12, rough=0.45)
@@ -403,7 +403,7 @@ def c21(S):
             S.move(pob, lambda g, w=who: S.bone(w, "head", g) @ Matrix.Translation((0, -0.04, 1.62)))
 
         # Đèn ấm trong hành lang, ánh xanh mưa ngoài cửa
-        wli = R.area((0.0, -1.2, 2.55), (0.0, 0.0, 1.1), 165, (1.0, 0.82, 0.56), 1.8)
+        wli = R.area((0.0, -1.2, 2.55), (0.0, 0.0, 1.1), 85, (1.0, 0.84, 0.62), 1.8)
         wli.visible_camera = False
         oli = R.area((0.0, 4.2, 2.8), (0.0, 3.4, 1.0), 120, (0.58, 0.74, 1.0), 2.4)
         oli.visible_camera = False

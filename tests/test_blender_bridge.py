@@ -29,6 +29,8 @@ class SpecTest(unittest.TestCase):
     def test_blender_films_credit_the_body_model(self):
         self.assertIn("BodyParts3D", assets3d.cc_by_credits_block({"takes": {"T1": {"blender": {"set": "living_room"}}}}))
         self.assertEqual(closeups.credits({"takes": {"T1": {}}}), [])
+        both = closeups.credits({"takes": {"T1": {"blender": {"film": "x", "credits": ["100style"]}}}})
+        self.assertEqual([c.split()[0] for c in both], ["BodyParts3D,", "Motion:"])
 
     def test_word_marks_become_local_frames(self):
         params = {
@@ -68,6 +70,41 @@ class SpecTest(unittest.TestCase):
         self.assertEqual(bridge.chip_at(spec, 49), [0.5, 0.18])  # khung 109 của phim: vẫn góc máy đầu
         self.assertEqual(bridge.chip_at(spec, 50), [0.5, 0.3])
         self.assertIsNone(bridge.chip_at({"start": 0}, 5))
+
+    def test_only_a_film_that_asks_is_drawn_finer(self):
+        self.assertEqual(bridge.finer({}, 75, 10, True), (75, 10))
+        self.assertEqual(bridge.finer({"real": {}}, 75, 10, True), (100, 16))   # `REAL = {}` là bật với số mặc định
+        self.assertEqual(bridge.finer({"real": {"samples": 24}}, 75, 10, True), (100, 24))
+        self.assertEqual(bridge.finer({"real": {"samples": 24}}, 35, 8, False), (35, 8))   # bản thử vẫn nhanh
+
+    def test_dust_near_the_lens_is_too_big_and_far_dust_is_not(self):
+        import importlib.util  # noqa: PLC0415
+        spec = importlib.util.spec_from_file_location("lens", os.path.join(ROOT, "engines", "closeup", "lens.py"))
+        lens = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lens)
+        size = [float(lens.blur_px(d, 35, 5, 3.0, 0.0014)) for d in (0.3, 0.6, 2.0, 3.0)]
+        self.assertEqual(size, sorted(size, reverse=True))
+        self.assertGreater(size[1], lens.LIMIT)
+        self.assertLess(size[2], lens.LIMIT)
+
+    def test_rounded_box_keeps_its_size_and_faces_outwards(self):
+        import ast  # noqa: PLC0415
+        import math  # noqa: PLC0415
+
+        import numpy as np  # noqa: PLC0415
+        with open(os.path.join(ROOT, "engines", "closeup", "props_kit.py"), encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        env = {"np": np, "math": math}
+        only = [q for q in tree.body if getattr(q, "name", "") == "round_box"]   # file này cần Blender: chỉ lấy đúng hàm
+        exec(compile(ast.Module(only, []), "round_box", "exec"), env)
+        for n in (1, 2, 3):
+            v, f, nr = env["round_box"]((0.25, 0.06, 0.05), 0.03, n)
+            v, nr = np.array(v), np.array(nr)
+            np.testing.assert_allclose(np.abs(v).max(0), (0.25, 0.06, 0.05), atol=1e-9)
+            np.testing.assert_allclose(np.linalg.norm(nr, axis=1), 1, atol=1e-9)
+            for q in f:
+                up = np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])
+                self.assertGreater(float(up @ nr[list(q)].mean(0)), 0)
 
     def test_fixing_one_sentence_leaves_the_others_alone(self):
         def spec(x):
@@ -239,6 +276,51 @@ class GlideTest(unittest.TestCase):
         for a, b in zip(got["at"], [0, 2, 1, 3], strict=True):
             self.assertAlmostEqual(a, b, places=6)
         self.assertLess(got["jump"], 0.002)  # vận tốc không gãy ở mốc
+
+
+class GpuFault(unittest.TestCase):
+    """Card ngã giữa chừng: tự vẽ tiếp đúng khung còn thiếu; lỗi khác thì dừng ngay."""
+
+    def render(self, says, faults):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        runs = []
+
+        class Fake:
+            def __init__(self, cmd, **_kw):
+                with open(cmd[-1], encoding="utf-8") as fh:
+                    shot = json.load(fh)["shots"][0]
+                runs.append(shot["frames"])
+                dies = len(runs) <= faults
+                draw = shot["frames"][:2] if dies else shot["frames"]
+                for f in draw:
+                    open(os.path.join(out, f"f{f:04d}.jpg"), "w").close()
+                self.stdout = [f"KHUNG C01 {f} 0.1s\n" for f in draw] + ([says + "\n"] if dies else [])
+                self.code = int(dies)
+
+            def wait(self):
+                return self.code
+
+            def poll(self):
+                return self.code
+
+        with (
+            mock.patch.object(bridge.subprocess, "Popen", Fake),
+            mock.patch.object(bridge.gpuslot, "slot", lambda _k: mock.MagicMock(__enter__=lambda _s: {})),
+            mock.patch.object(bridge.gpuslot, "room", lambda _k: None),
+            mock.patch.object(bridge, "blender", lambda: "blender"),
+            mock.patch.object(bridge.time, "sleep", lambda _s: None),
+        ):
+            bridge._blend([[{"id": "C01", "out": out, "frames": [0, 1, 2, 3, 4]}]], 10, 1, lambda _t: None, workers=1)
+        return runs
+
+    def test_card_fault_continues_with_missing_frames(self):
+        runs = self.render("RuntimeError: Error: Illegal address in CUDA queue synchronize", 1)
+        self.assertEqual(runs, [[0, 1, 2, 3, 4], [2, 3, 4]])
+
+    def test_scene_error_stops_at_once(self):
+        with self.assertRaises(bridge.StudioError):
+            self.render("KeyError: 'noa'", 1)
 
 
 if __name__ == "__main__":

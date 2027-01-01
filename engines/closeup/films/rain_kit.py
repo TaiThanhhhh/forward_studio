@@ -8,6 +8,7 @@ import numpy as np
 import places
 import props as Q
 import rig as R
+from arms_kit import calm
 from mathutils import Matrix, Vector
 
 FPS = 30.0
@@ -262,8 +263,8 @@ def cake_box(S=None, *, name="cake_box", open_fn=None, spots=0.0, size=JUNE_SIZE
     return NS(root=root, hinge=hinge, spots=spot_ob)
 
 
-def slanted_rain(S, name="srain", *, box=(8, 8, 6), n=950, speed=9.8, vx_fn=None, vy_fn=None, center_fn=None, r=0.0028, seed=7, length=0.22):
-    """Mưa động mà góc nghiêng thực sự đổi theo vận tốc tương đối (vx_fn(g), vy_fn(g), -speed)."""
+def slanted_rain(S, name="srain", *, box=(8, 8, 6), n=950, speed=9.8, vx_fn=None, vy_fn=None, center_fn=None, r=0.0028, seed=7, length=0.22, near=-99.0):
+    """Mưa động mà góc nghiêng thực sự đổi theo vận tốc tương đối (vx_fn(g), vy_fn(g), -speed). near: bỏ giọt có y (so với tâm) nhỏ hơn, để không vệt nào sát ống kính."""
     vx_f = vx_fn if callable(vx_fn) else (lambda _g, v=float(vx_fn or 0.0): v)
     vy_f = vy_fn if callable(vy_fn) else (lambda _g, v=float(vy_fn or 0.0): v)
     c_base = Vector((0, 0, 2.8)) if center_fn is None else Vector(center_fn) if not callable(center_fn) else None
@@ -276,6 +277,8 @@ def slanted_rain(S, name="srain", *, box=(8, 8, 6), n=950, speed=9.8, vx_fn=None
         p = Vector((rnd.uniform(-0.5, 0.5) * box[0], rnd.uniform(-0.5, 0.5) * box[1], rnd.uniform(-0.5, 0.5) * box[2]))
         rr = min(r, 0.0022) * rnd.uniform(0.60, 1.15)
         ln = length * rnd.uniform(0.65, 1.30)
+        if p.y < near:
+            continue
         k.add([
             p + Vector((0, 0, -ln * 0.6)),
             p + Vector((rr, 0, 0)),
@@ -300,6 +303,27 @@ def slanted_rain(S, name="srain", *, box=(8, 8, 6), n=950, speed=9.8, vx_fn=None
     return ob
 
 
+def hollow(name, keep):
+    """Áo quần thật đang treo: giữ lại đúng các mảnh vải (`keep` = đầu tên), giấu người bên trong."""
+    for ob in bpy.data.objects:
+        if ob.name.startswith(f"{name}:") and ob.type != "ARMATURE" and not ob.name.split(":", 1)[1].startswith(tuple(keep)):
+            ob.hide_render = True
+
+
+def hanger(k, at, m, w=0.20):
+    """Móc áo thép: móc cong trên thanh, hai vai xuôi."""
+    x, y, z = at
+    k.tube([(x, y, z), (x, y, z + 0.055), (x + 0.018, y, z + 0.078), (x + 0.036, y, z + 0.060), (x + 0.032, y, z + 0.046)], 0.0028, m, n=8, res=5)
+    k.tube([(x, y, z), (x - w * 0.5, y, z - 0.035), (x - w, y, z - 0.085), (x - w * 0.5, y, z - 0.088), (x + w * 0.5, y, z - 0.088), (x + w, y, z - 0.085), (x + w * 0.5, y, z - 0.035), (x, y, z)], 0.0034, m, n=8, res=4)
+
+
+def follow(S, m, name="june", n=16):
+    """Mốc cho máy quay: đường đi, mắt, ngực của người, trung bình qua trọn hai bước nên máy trôi êm, không nảy theo đầu."""
+    S.track(name, calm(lambda g: m["root"](g).translation, n))
+    for part in ("eyes", "chest"):
+        S.track(f"{name}_{part}", calm(lambda g, part=part: S.joint(name, part, g), n))
+
+
 def macro_drop(name="macro_drop", r=0.045, glass_tint=(0.86, 0.94, 1.0)):
     """Giọt mưa to cận cảnh: hơi dẹt đáy như cái bánh bao, vật liệu nước trong suốt phản chiếu phố."""
     mat = Q.mat(f"drop_mat_{name}", lambda n: R.solid(n, glass_tint, rough=0.015, coat=1.0))
@@ -310,12 +334,12 @@ def macro_drop(name="macro_drop", r=0.045, glass_tint=(0.86, 0.94, 1.0)):
 
     k = Q.Kit()
     rings = []
-    for i in range(18):
-        th = -math.pi * 0.48 + math.pi * 0.96 * (i / 17.0)
+    for i in range(28):
+        th = -math.pi * 0.499 + math.pi * 0.998 * (i / 27.0)
         z = math.sin(th)
         # Đáy dẹt (bun shape) do lực cản không khí từ dưới đẩy lên
-        rad = math.cos(th) * (1.16 if z < 0 else 1.0)
-        z_flat = (z * 0.52) if z < 0 else (z * 0.84)
+        rad = 1.08 * math.cos(th) ** (0.66 if z < 0 else 1.0)                     # hai nửa gặp nhau trơn ở chỗ phình nhất, không có vành
+        z_flat = (z * 0.46) if z < 0 else (z * 0.86)
         rings.append([(r * rad * math.cos(a), r * rad * math.sin(a), r * z_flat) for a in np.linspace(0, math.tau, 32, endpoint=False)])
     k.grid(rings, mat, wrap=True)
     ob = k.ob(name)
@@ -339,24 +363,18 @@ def puddle(name="puddle", at=(-0.75, 1.05, 0.004), rx=0.68, ry=0.52):
 
 
 def splash_crown(S, at=(-0.75, 1.05, 0.005), hit_f=15, name="splash_crown", scale=1.0):
-    """Vương miện nước tung lên từ vũng nước đúng lúc bàn chân đáp xuống."""
-    m = Q.col(f"crown_{name}", (0.82, 0.89, 0.96), rough=0.03, coat=1.0, glow=0.35, alpha=0.68)
-    k = Q.Kit()
-    n_seg = 24
-    rings = []
-    for j, (r, z) in enumerate(((0.03, 0.0), (0.075, 0.035), (0.115, 0.095), (0.135, 0.155))):
-        row = []
-        for i in range(n_seg):
-            a = i * math.tau / n_seg
-            spike = 1.0 + (0.45 * abs(math.sin(a * 6)) if j >= 2 else 0.0)
-            row.append((r * math.cos(a), r * math.sin(a), z * spike))
-        rings.append(row)
-    k.grid(rings, m, wrap=True)
-    for i in range(16):
-        a = i * math.tau / 16 + 0.15
-        rr = 0.14 + 0.06 * (i % 3)
-        zz = 0.16 + 0.09 * ((i * 3) % 4) / 3.0
-        k.ball((rr * math.cos(a), rr * math.sin(a), zz), 0.0085 + 0.003 * (i % 2), m, 7)
+    """Nước bắn lên đúng lúc bàn chân đáp: các tia mảnh toả thấp ra quanh, đầu tia đứt thành giọt."""
+    m = Q.mat(f"crown_{name}", lambda n: R.solid(n, (0.84, 0.91, 0.97), rough=0.03, coat=1.0))
+    p = m.node_tree.nodes["Principled BSDF"]
+    p.inputs["Transmission Weight"].default_value, p.inputs["IOR"].default_value = 0.75, 1.333
+    k, rn = Q.Kit(), np.random.default_rng(int(abs(at[0]) * 100) + 7)
+    for i in range(46):
+        a, lift, far = i * 2.39996, rn.uniform(0.25, 1.15), rn.uniform(0.09, 0.24)
+        way = Vector((math.cos(a) * math.cos(lift), math.sin(a) * math.cos(lift), math.sin(lift)))
+        p0, p1 = way * far * 0.55, way * far
+        k.tube([p0, p0.lerp(p1, 0.5) + Vector((0, 0, 0.006)), p1], 1.0, m, n=6, radii=[0.0010, 0.0026, 0.0014])
+        for q in range(2):
+            k.ball(tuple(way * far * (1.16 + 0.2 * q) + Vector((0, 0, -0.012 * q))), rn.uniform(0.0022, 0.0050), m, 7)
     ob = k.ob(name, None, at)
     ob.visible_shadow = False
 
@@ -366,7 +384,7 @@ def splash_crown(S, at=(-0.75, 1.05, 0.005), hit_f=15, name="splash_crown", scal
             return Matrix.Translation(at) @ Matrix.Scale(0.001, 4)
         u = clamp(dt / 14.0)
         xy = scale * (0.25 + 1.45 * (u ** 0.72))
-        zz = scale * (1.25 * math.sin(u * math.pi) if u < 1.0 else 0.001)
+        zz = scale * (1.35 * math.sin(u * math.pi) if u < 1.0 else 0.001)
         return Matrix.Translation(at) @ Matrix.Diagonal((xy, xy, max(0.01, zz), 1.0))
 
     S.move(ob, sc, scale=True)

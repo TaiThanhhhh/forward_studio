@@ -5,7 +5,30 @@ import bpy
 import moves
 import props as Q
 import rig as R
-from hammer_kit import FPS, G, HAFT, HERE, NORA, QUILL, TAU, WALT, belt, bend, clone, dent, drop_hammer, evening, fist, flatten, flutter, st, threads, tool, turn, walt_sits
+from hammer_kit import (
+    FPS,
+    HAFT,
+    HERE,
+    NORA,
+    QUILL,
+    TAU,
+    WALT,
+    G,
+    belt,
+    bend,
+    clone,
+    dent,
+    drop_hammer,
+    evening,
+    fist,
+    flatten,
+    flutter,
+    st,
+    threads,
+    tool,
+    turn,
+    walt_sits,
+)
 from mathutils import Matrix, Vector
 from moves_core import _pose
 from props import Kit, col, grain

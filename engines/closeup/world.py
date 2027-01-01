@@ -48,6 +48,9 @@ class Stage:
         self.film = [f + self.start for f in self.frames]
         self.people, self.tracks, self.solved, self.crowd = {}, {}, {}, set()
         self.world, self.exposure, self.far, self.near, self.hand, self.inside = None, 0.0, 400.0, 0.01, 1.0, False
+        self.shutter = 0.45                                                        # phần khung hình màn trập mở; người chạy thì 0.18 cho rõ mặt
+        self.unit = 1.0                                                            # số đơn vị cho "một mét của máy quay": sân khấu 1 đơn vị = 1 mm đặt 40 thì rung tay, độ nhoè ăn theo cỡ đó
+        self.me, self.me_scale = None, 1.0                                         # thân của chính người xem (look POV): đi theo mắt máy; góc máy đặt me=False thì ẩn
 
     # ---------------------------------------------------------------- thời gian
     def f(self, shot, when=0.0, nth=1):
@@ -79,9 +82,12 @@ class Stage:
         if self.ghost:
             man = Pose(None, base, ks, self.total, seed=seed, dangle=dangle, drive=drive, root=where)
         else:
+            import shoulders  # noqa: PLC0415
             import wardrobe  # noqa: PLC0415
             had = set(bpy.data.objects)
             arm = (wardrobe.extra if extra else wardrobe.build)(look or {})
+            for ob in [q for q in set(bpy.data.objects) - had if q.type == "MESH" and q.vertex_groups]:
+                shoulders.follow(ob)
             man = act.Actor(arm, base, ks, self.total, seed=seed, dangle=dangle, drive=drive, root=where)
             man.bake(self.frames, self.start)
             for ob in set(bpy.data.objects) - had:                                 # người sau không đụng tên, vật liệu của người trước

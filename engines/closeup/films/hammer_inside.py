@@ -6,9 +6,30 @@ import moves
 import places
 import props as Q
 import rig as R
-from hammer_kit import streams, FPS, G, HAFT, NORA, QUILL, TAU, belt, bend, clone, drop_hammer, evening, fist, flatten, flutter, st, threads, tool, turn
+from hammer_kit import (
+    FPS,
+    HAFT,
+    NORA,
+    QUILL,
+    TAU,
+    G,
+    belt,
+    bend,
+    clone,
+    drop_hammer,
+    evening,
+    fist,
+    flatten,
+    flutter,
+    st,
+    streams,
+    threads,
+    tool,
+    turn,
+)
 from mathutils import Matrix, Vector
 from props import Kit, col, grain
+
 
 def atom_mat(name, body, core, fog, near=6.0, far=30.0, glow=0.55):
     """Quả cầu men mờ có lõi sáng ấm, xa dần tan vào màu nền (chiều sâu vô tận)."""

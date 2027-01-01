@@ -1,5 +1,7 @@
 """D-057 — phim Blender có sân khấu riêng: mốc từ, nền tiếng theo góc máy, khoá card, giữ khung cũ."""
+import ast
 import copy
+import glob
 import os
 import tempfile
 import unittest
@@ -14,6 +16,7 @@ from vidlib.qa.checks import jitter
 from vidlib.render import bridge, gpuslot, shotcomp, shotstore
 from vidlib.render.subject_map import SubjectMap
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = [{"id": "C01", "vo": "Why did it fall?"}, {"id": "C02", "vo": "It fell, and it fell fast."}]
 CAMS = [kit.cam("moon", ("C01", 0, (0, -2, 1), ("hero.eyes", 0, 0, 0), 50), ("C01", "fall", (0, -1, 1), (0, 0, 1), 50)),
         kit.cam("lab", ("C02", "fell", (0, -2, 1), (0, 0, 1), 35, {"nth": 2, "fstop": 4}))]  # fmt: skip
@@ -70,16 +73,36 @@ class Films(unittest.TestCase):
         plenty = mock.patch.object(gpuslot, "free_ram", return_value=20.0)
         with plenty, mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
             self.assertEqual(env, {})
-            with gpuslot.slot("still") as second, gpuslot.slot("render"), gpuslot.slot("still") as third:
+            with gpuslot.slot("still") as second, gpuslot.slot("still") as third:  # rảnh: ba ảnh thử
+                self.assertEqual((second, third), ({}, {}))
+            with gpuslot.slot("still") as second, gpuslot.slot("render"):  # hết chỗ thì xếp hàng
                 self.assertEqual(second, {})
-                self.assertEqual(third.get("CLOSEUP_DEVICE"), "CPU")
+                self.assertEqual(gpuslot.still_names(), ["gpu2", "gpu1"])
+                self.assertIsNone(gpuslot._try("gpu2") or gpuslot._try("gpu1"))
+            with mock.patch.dict(os.environ, {"FILM_CPU": "1"}):
+                self.assertIn("cpu0", gpuslot.still_names())
 
     def test_jobs_wait_until_there_is_enough_memory(self):
         with mock.patch.object(gpuslot, "free_ram", side_effect=[1.0, 2.0, 9.0]) as ram:
-            gpuslot._room("still", every=0)
+            gpuslot.room("still", every=0)
         self.assertEqual(ram.call_count, 3)
         with mock.patch.object(gpuslot, "free_ram", return_value=0.5):
-            gpuslot._room("still", limit=0)   # không kẹt mãi
+            gpuslot.room("still", limit=0)   # không kẹt mãi
+
+    def test_every_added_action_reaches_the_person(self):
+        """moves.gesture, m.but… trả về động tác MỚI: gọi mà không gán thì động tác đó không bao giờ hiện trên hình."""
+        lost, made = [], ("gesture", "carry", "blend", "chain")
+        for path in glob.glob(os.path.join(ROOT, "engines", "closeup", "films", "*.py")):
+            with open(path, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            for n in ast.walk(tree):
+                fn = n.value.func if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) else None
+                if not isinstance(fn, ast.Attribute):
+                    continue
+                core = isinstance(fn.value, ast.Name) and fn.value.id == "moves" and fn.attr in made
+                if core or fn.attr in ("but", "plus", "own"):
+                    lost.append(f"{os.path.basename(path)}:{n.lineno}")
+        self.assertEqual(lost, [])
 
     def test_old_films_keep_their_blender_frames(self):
         with tempfile.TemporaryDirectory() as home:

@@ -8,9 +8,9 @@ import numpy as np
 import places
 import props as Q
 import rig as R
-from downhill_kit import along, BEN, bump, FPS, glow, Kit, ramp, st, warm, window
+from downhill_kit import BEN, FPS, Kit, along, bump, glow, ramp, st, warm, window
 from mathutils import Matrix, Vector
-from moves_core import arm_fk, plant, reach_z, STAND_Z, trunk
+from moves_core import STAND_Z, arm_fk, plant, reach_z, trunk
 from places_in import linen, oak, outside, shell
 from places_kit import begin, dust, fbm, planks, plaster, soft, sunlight, trees
 
@@ -307,16 +307,16 @@ def sweep(S, sunob, sky, day):
         u, up = sun(g)
         return aim(math.radians(-128 + 76 * min(1, max(0, (u - 0.25) * 2))), math.radians(8 + 30 * max(0.0, up)))
     S.move(sunob, place)
-    S.value(sunob.data, "energy", lambda g: 1.2 + 3.6 * max(0.0, sun(g)[1]) ** 0.8)
+    S.value(sunob.data, "energy", lambda g: 4.8 * ramp(sun(g)[1], -0.05, 0.75))          # đêm thì mặt trời tắt hẳn, chỗ nó quay về hướng đông không lộ ra
     for i in range(3):
         S.value(sunob.data, "color", lambda g, i=i: ((1.0, 1.0, 1.0)[i] * (1, 0.90, 0.74)[i] * max(0.0, sun(g)[1]) + (1.0, 0.52, 0.22)[i] * (1 - max(0.0, sun(g)[1]))), i)
-        S.value(sky.data, "color", lambda g, i=i: (0.86, 0.93, 1.0)[i] * ramp(sun(g)[1], -0.2, 0.3) + (0.25, 0.42, 1.0)[i] * (1 - ramp(sun(g)[1], -0.2, 0.3)), i)
-    S.value(sky.data, "energy", lambda g: 56 + 34 * ramp(sun(g)[1], -0.25, 0.5))
+        S.value(sky.data, "color", lambda g, i=i: (0.86, 0.93, 1.0)[i] * ramp(sun(g)[1], -0.7, 0.6) + (0.25, 0.42, 1.0)[i] * (1 - ramp(sun(g)[1], -0.7, 0.6)), i)
+    S.value(sky.data, "energy", lambda g: 66 + 24 * ramp(sun(g)[1], -0.7, 0.7))
     if S.world:
         for nd in S.world.node_tree.nodes:
             if nd.type == "BACKGROUND" and not nd.inputs[1].is_linked:
                 k = nd.inputs[1].default_value
-                S.value(nd.inputs[1], "default_value", lambda g, k=k: k * (0.55 + 0.45 * ramp(sun(g)[1], -0.25, 0.35)))
+                S.value(nd.inputs[1], "default_value", lambda g, k=k: k * (0.68 + 0.32 * ramp(sun(g)[1], -0.7, 0.7)))
 
 
 def noodles(name="noodles"):
@@ -368,7 +368,7 @@ def c05h(S):
     sunob, sky, birch = entry(S)
     for ob in birch["autumn"]:
         ob.hide_render = True
-    day = along([(eat - 2, 0.16), (end - 2, 2.0)])
+    day = along([(eat - 2, 0.10), (end - 2, 1.04)])                                 # một đêm trôi qua, đổi sáng mềm: hai đêm trong một giây là nhấp nháy
     sweep(S, sunob, sky, lambda g: day(g))
     ob = cap()
     S.move(ob, capat)
@@ -426,7 +426,7 @@ def c07h(S):
     draw = lambda g: 0.25 + 0.75 * ramp(g, a - 2, done)
     q0 = Vector((-3 * 0.039 + 0.039 * (cell % 7), -0.0040, -0.016 - 0.180 - 0.039 * (cell // 7 + 0.5)))
     tip = lambda g: pen_tip(draw(g), q0).lerp(Vector((0.16, WALL - 0.24, 1.20)), ramp(g, done + 2, done + 14))
-    lean = Vector((-0.42, -0.08, 0.90)).normalized()                               # thân bút ngả về phía tay
+    lean = Vector((0.71, -0.58, 0.39)).normalized()                               # thân bút ngả về phía tay
     gone = lambda g: 0.0 if g < on else 6.0
     m = moves.stand("relaxed", seed=5, at=(0.20, 0.36, 0), yaw=-128, look=(0.1, -0.6, 1.45))
     base = m["root"]
@@ -438,7 +438,7 @@ def c07h(S):
     if S.ghost:
         return
     sunob, sky, birch = entry(S)
-    day = along([(on, 0.15), (end - 1, 1.85)])
+    day = along([(on, 0.10), (end - 1, 1.04)])
     sweep(S, sunob, sky, lambda g: day(g))
     calendar(S, cell, lambda g: 10 + 25 * ramp(g, on, end - 2) if g >= on else 9.0, draw)
     turn = on + (end - on) * 0.45

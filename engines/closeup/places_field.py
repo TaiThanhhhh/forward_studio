@@ -106,10 +106,10 @@ def mountain_trail(S, sun=(-46, 34), slope=0.20, people=True, town=True):
     return NS(z=one, way=lambda y: float(way(y)), slope=slope)
 
 
-def meadow(S, time="day", road=False, wind=True, fence=True, family=True):
+def meadow(S, time="day", road=False, wind=True, fence=True, family=True, mown=None):
     """Đồng cỏ hạ cánh (road=False) hoặc đường quê giữa ruộng lúa mì (road=True, chạy dọc y, lúa nghiêng theo gió ngược +y).
 
-    time = "day" | "evening". Đường: rộng 3.6 m, tim x = 0. Có hàng cây, trang trại đỏ, cuộn rơm, đồi xa."""
+    mown(x, y) → True ở chỗ cỏ đã cắt sát (máy đặt thấp, cỏ không che vật chính). time = "day" | "evening". Đường: rộng 3.6 m, tim x = 0. Có hàng cây, trang trại đỏ, cuộn rơm, đồi xa."""
     begin(S, far=5000.0, exposure=0.15 if time == "day" else 0.32)
     even = time == "evening"
     sun = (-50, 7) if even else (-55, 40)
@@ -147,7 +147,7 @@ def meadow(S, time="day", road=False, wind=True, fence=True, family=True):
         for s in (-1, 1):
             plane(f"wheatfar{s}", s * 16, s * 120, -120, 260, far_wheat, 0.72)
     else:
-        grass(S, "grass", (-11, 11, -9, 18), 70, 0.13, falloff=9, z=z, colors=((0.035, 0.080, 0.014), (0.16, 0.22, 0.045)), wind=8)
+        grass(S, "grass", (-11, 11, -9, 18), 70, 0.13, (lambda x, y: ~mown(x, y)) if mown else None, falloff=9, z=z, colors=((0.035, 0.080, 0.014), (0.16, 0.22, 0.045)), wind=8)
     rnd = R.rng(31)
     trees(S, "line", [(x, y, one(x, y) - 0.1, rnd.uniform(0.9, 1.5)) for x, y in [(-60 + 5.5 * i + rnd.uniform(-1, 1), 74 + rnd.uniform(-3, 9)) for i in range(24)] + [(-40 - rnd.uniform(0, 30), rnd.uniform(-70, 60)) for _ in range(20)] + [(-70 + 7 * i, -85 + rnd.uniform(-5, 5)) for i in range(20)] if not road or abs(x) > 6], "oak", variants=2)
     k, red, white, roof = Kit(), grain("barn_red", (0.19, 0.030, 0.022), (0.30, 0.055, 0.038), scale=3, axis=(8, 8, 0.4), bump=0.4, dist=0.008, rough=0.8), col("trim_white", (0.66, 0.65, 0.61), rough=0.6), grain("barn_roof", (0.11, 0.115, 0.12), (0.20, 0.205, 0.21), scale=2, axis=(8, 0.3, 0.3), bump=0.4, dist=0.02, rough=0.55, metal=0.4)

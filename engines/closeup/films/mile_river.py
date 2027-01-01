@@ -5,6 +5,7 @@ import act
 import moves
 import places
 import props as Q
+from golf_kit import face_fill
 from mathutils import Matrix, Vector
 from mile_kit import (
     CLUB_LEADER,
@@ -40,7 +41,7 @@ def _river_setup(S, time="morning", *, bench=True, boats=True):
 def c08_bench(S):
     """Nina dropped onto river bench facing river (+x), body still, only shoulders/chest pumping."""
     f0, puff_f = S.f("C08", 0), S.f("C08", "puffing")
-    base = moves.seat_pose(seat=0.46, lean=16.0, look=(1.5, 0.55, 0.85), hands="thighs")
+    base = moves.seat_pose(seat=0.46, lean=16.0, look=(0.0, -2.2, 0.75), hands="thighs")
     mv = moves.stand("tired", seed=7, at=(-1.74, 0.55, 0.0), yaw=90.0, face="tired")
     def heave(f):
         b = math.sin((f - f0) * 0.42)
@@ -60,6 +61,7 @@ def c08_bench(S):
     S.track("bench_face", lambda g: S.joint("hero", "head", g))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=True, boats=True)
     breath_puffs(S, "c08_breath", lambda g: S.joint("hero", "eyes", g) + Vector((0.02, 0.0, -0.06)), f0 + 2, period=16, dir_vec=(1.0, 0.0, 0.14), alpha=0.26)
     places.haze(S)
@@ -87,14 +89,15 @@ def c09_lace(S):
         }
     nina_mv = moves.Move(base, moves.drives(reach_lace, ["pelr", "sp", "ch", "haR", "hadR", "hapR", "curlR", "haL", "hadL", "hapL", "curlL"]), root=mv_root)
     S.person("hero", look=NINA, seed=7, keys=[
-        (f0, {**moves.mood("doubt", 0.90), "look": (-1.2, 0.55, 0.10)}, 6),
-        (unfit_f - 4, {**moves.mood("surprise", 0.85), "look": (-0.25, 0.65, 1.48)}, 5),
-        (unfit_f + 12, {**moves.mood("joy", 0.78), "look": (-0.25, 0.65, 1.48)}, 6),
+        (f0, {**moves.mood("doubt", 0.90), "look": nina_mv.own((-1.2, 0.55, 0.10))}, 6),
+        (unfit_f - 4, {**moves.mood("surprise", 0.85), "look": nina_mv.own((-0.25, 0.80, 1.55))}, 5),
+        (unfit_f + 12, {**moves.mood("joy", 0.78), "look": nina_mv.own((-0.25, 0.80, 1.55))}, 6),
     ], **nina_mv)
 
     # Older woman runner slows right in front/side of Nina (x=-0.35, y=0.95) facing Nina
     ow_in = moves.run(2.1, frm=(-0.25, 3.1), to=(-0.25, 0.88), start=f0 - 18, stop=mean_f - 2, seed=55, face="joy", effort=0.10)
-    ow_stand = moves.stand("relaxed", seed=55, at=(-0.25, 0.88, 0.0), yaw=-105.0, face="joy", look=(-1.74, 0.55, 1.05))
+    ow_stand = moves.stand("relaxed", seed=55, at=(-0.25, 0.88, 0.0), yaw=-105.0, face="joy")
+    ow_stand = ow_stand.but(base={"look": ow_stand.own((-1.62, 0.55, 1.20))})
     # Kind outstretched right hand toward Nina (widened natural clearance, no chest clip)
     offer = moves.hand_on(lambda g: Vector((-0.92, 0.72, 1.02)), "R", root=ow_stand["root"], had=(-0.75, -0.45, -0.15), hap=(0, 0, 1), curl=0.18, down=(0.0, 0.0, -1.0), out=0.35, body=ow_stand.pose)
     ow_stand = moves.blend(ow_stand, ow_stand.but("R", **offer), mean_f, mean_f + 10)
@@ -109,6 +112,7 @@ def c09_lace(S):
     S.track("two_faces", lambda g: mix_v(S.joint("hero", "eyes", g), S.joint("older_woman", "eyes", g), 0.5))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=True, boats=True)
     places.haze(S)
 
@@ -145,13 +149,14 @@ def c10_start(S):
     S.person("older_woman", look=OLDER_WOMAN, seed=55, **ow_mv)
 
     # Coach standing cleanly off the path left side (x=-1.95, y=1.35) holding stopwatch rigidly in handR
-    coach_mv = moves.stand("waiting", seed=77, at=(-1.95, 1.35, 0.0), yaw=-82.0, face="focus", look=(0.0, 1.5, 1.2))
+    coach_mv = moves.stand("waiting", seed=77, at=(-1.95, 1.35, 0.0), yaw=-82.0, face="focus", look=(1.9, -1.2, 1.3))
     hold_sw = moves.hand_on(lambda g: Vector((-1.52, 1.28, 1.28)), "R", root=coach_mv["root"], had=(0.75, -0.5, 0.1), hap=(0, 0, 1), curl=0.75, down=(0, 0, -1), out=0.35, body=coach_mv.pose)
     coach_mv = coach_mv.but("R", **hold_sw)
     S.person("coach", look=COACH, seed=77, **coach_mv)
     S.track("club_front", lambda g: Vector((0.0, 1.55 - 3.35 * max(0.0, g - f0 - 4) / 30.0, 0.95)))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=False, boats=True)
     chalk_line("chalk_line", y=1.55, x0=-2.1, x1=2.1)
     sw = Q.stopwatch("coach_watch")
@@ -161,34 +166,16 @@ def c10_start(S):
 
 def c10_thigh(S):
     """Side-by-side see-through thighs: trained club leader fills fast while Nina's is about half full."""
-    f0, gap_f = S.f("C10", "but"), S.f("C10", "sixty")
+    f0, _gap_f = S.f("C10", "but"), S.f("C10", "sixty")
     leader_mv = moves.run(3.15, frm=(0.55, 2.0), to=(0.55, -5.0), start=f0 - 20, seed=61, face="relief", effort=0.20)
     nina_mv = moves.run(3.15, frm=(-0.45, 2.0), to=(-0.45, -5.0), start=f0 - 20, seed=7, face="strain", effort=0.75)
-    S.person("leader", look={**CLUB_LEADER, "xray": thigh_xray(["hipR", "kneeR"], [(S.l("C10", "but") - 4, 0.95), (S.l("C10", 1), 0.95)], [(S.l("C10", "but"), 0.9)], color="#3ce8ff", power=2.8)}, seed=61, **leader_mv)
-    S.person("hero", look={**NINA, "xray": thigh_xray(["hipR", "kneeR"], [(S.l("C10", "but") - 4, 0.95), (S.l("C10", 1), 0.95)], [(S.l("C10", "but"), 0.35)], color="#ff722a", power=1.6)}, seed=7, **nina_mv)
+    S.person("leader", look={**CLUB_LEADER, "xray": thigh_xray(["hipR", "kneeR"], [(S.l("C10", "but") - 4, 0.95), (S.l("C10", 1), 0.95)], [(S.l("C10", "but"), 0.9)], color="#ff6e26", power=0.5)}, seed=61, **leader_mv)
+    S.person("hero", look={**NINA, "xray": thigh_xray(["hipR", "kneeR"], [(S.l("C10", "but") - 4, 0.95), (S.l("C10", 1), 0.95)], [(S.l("C10", "but"), 0.35)], color="#ff6e26", power=0.25)}, seed=7, **nina_mv)
     S.track("two_thighs", lambda g: mix_v(S.joint("leader", "thighR", g), S.joint("hero", "thighR", g), 0.5))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=False, boats=True)
-    # Dense bright blue-white beads filling leader's thigh rapidly; fewer sparse beads in Nina's thigh
-    bm_fast = Q.col("o2_fast_c10", (0.28, 0.94, 1.0), glow=6.5)
-    bm_slow = Q.col("o2_slow_c10", (0.28, 0.80, 1.0), glow=4.2)
-    for i in range(12):
-        ob = Q.Kit().ball((0, 0, 0), 0.022, bm_fast, 10).ob(f"o2_ldr_{i}")
-        def p_l(g, i=i):
-            u = ((g - f0 + i * 2.5) % 30.0) / 30.0
-            a = S.bone("leader", "thighR", g) @ act.J["hipR"] + Vector((0.0, -0.03, 0.0))
-            b = S.joint("leader", "kneeR", g) + Vector((0.0, -0.03, 0.04))
-            return Matrix.Translation(mix_v(a, b, u))
-        S.move(ob, p_l)
-    for i in range(4):
-        ob = Q.Kit().ball((0, 0, 0), 0.020, bm_slow, 10).ob(f"o2_nina_{i}")
-        def p_n(g, i=i):
-            u = ((g - f0 + i * 11.0) % 44.0) / 44.0
-            a = S.bone("hero", "thighR", g) @ act.J["hipR"] + Vector((0.0, -0.03, 0.0))
-            b = S.joint("hero", "kneeR", g) + Vector((0.0, -0.03, 0.04))
-            return Matrix.Translation(mix_v(a, b, u * (0.55 + 0.35 * ramp01((g - gap_f) / 20.0))))
-        S.move(ob, p_n)
     places.haze(S)
 
 
@@ -197,11 +184,12 @@ def c10_faces(S):
     f0 = S.f("C10", "percent") - 6
     leader_mv = moves.run(3.15, frm=(0.55, 1.5), to=(0.55, -4.5), start=f0 - 20, seed=61, face="joy", effort=0.10)
     nina_mv = moves.run(3.15, frm=(-0.45, 1.5), to=(-0.45, -4.5), start=f0 - 20, seed=7, face="tired", effort=0.78)
-    S.person("leader", look=CLUB_LEADER, seed=61, keys=[(f0, {**moves.mood("joy", 0.90), "look": (-0.45, 0.5, 1.48), "jaw": 0.22}, 5)], **leader_mv)
+    S.person("leader", look=CLUB_LEADER, seed=61, keys=[(f0, {**moves.mood("joy", 0.90), "look": (-1.0, -0.75, 1.48), "jaw": 0.22}, 5)], **leader_mv)
     S.person("hero", look=NINA, seed=7, keys=[(f0, {**moves.mood("tired", 0.92), "jaw": 0.52, "brow": 0.65}, 5)], **nina_mv)
     S.track("two_heads", lambda g: mix_v(S.joint("leader", "eyes", g), S.joint("hero", "eyes", g), 0.5))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=False, boats=True)
     breath_puffs(S, "c10_puff", lambda g: S.joint("hero", "eyes", g) + Vector((0, -0.02, -0.06)), f0, period=16, alpha=0.22)
     places.haze(S)
@@ -221,6 +209,7 @@ def c13_out(S):
     S.track("nina_feet", lambda g: Vector((run_mv["root"](g).translation.x, run_mv["root"](g).translation.y, 0.14)))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=False, boats=True)
     places.haze(S)
 
@@ -229,31 +218,33 @@ def c14_click(S):
     """Flowing side glide passing dad with stroller, two students, older runner -> landing on Nina laughing at her watch."""
     f0, click_f, ten_f = S.f("C14", 0), S.f("C14", "click"), S.f("C14", "ten")
     # Spread runners cleanly along Y so the camera glides from y=+9 down to y=-1 without overlap
-    dad_mv = moves.run(2.2, frm=(-0.5, 9.2), to=(-0.5, 4.5), start=f0 - 16, seed=81, arms="locked", face="relief", effort=0.10)
+    dad_mv = moves.run(2.2, frm=(-0.5, 9.2), to=(-0.5, -6.0), start=f0 - 16, seed=81, arms="locked", face="relief", effort=0.10)
     dad_hold_r = moves.hand_on(lambda g: Vector((dad_mv["root"](g).translation.x + 0.20, dad_mv["root"](g).translation.y - 0.56, 0.96)), "R", root=dad_mv["root"], had=(0, -1, -0.1), hap=(0, 0, -1), curl=0.75, down=(0, 0, -1), out=0.25, body=dad_mv.pose)
     dad_hold_l = moves.hand_on(lambda g: Vector((dad_mv["root"](g).translation.x - 0.20, dad_mv["root"](g).translation.y - 0.56, 0.96)), "L", root=dad_mv["root"], had=(0, -1, -0.1), hap=(0, 0, -1), curl=0.75, down=(0, 0, -1), out=0.25, body=dad_mv.pose)
     dad_mv = dad_mv.but("R", **dad_hold_r).but("L", **dad_hold_l)
     S.person("dad", look=DAD_STROLLER, seed=81, keys=[(click_f - 10, moves.mood("joy", 0.85), 6)], **dad_mv)
 
-    st_a = moves.run(2.4, frm=(-0.85, 5.2), to=(-0.85, -1.0), start=f0 - 16, seed=82, face="joy", effort=0.10)
-    st_b = moves.run(2.4, frm=(0.05, 5.35), to=(0.05, -0.85), start=f0 - 16, seed=83, face="joy", effort=0.10)
-    old_m = moves.run(2.25, frm=(0.85, 2.8), to=(0.85, -3.5), start=f0 - 16, seed=84, face="relief", effort=0.08)
+    st_a = moves.run(2.4, frm=(-0.85, 5.2), to=(-0.85, -9.0), start=f0 - 16, seed=82, face="joy", effort=0.10)
+    st_b = moves.run(2.4, frm=(0.05, 5.35), to=(0.05, -9.0), start=f0 - 16, seed=83, face="joy", effort=0.10)
+    old_m = moves.run(2.25, frm=(0.85, 2.8), to=(0.85, -10.0), start=f0 - 16, seed=84, face="relief", effort=0.08)
     S.person("student_a", look=STUDENT_A, seed=82, **st_a)
     S.person("student_b", look=STUDENT_B, seed=83, extra=True, **st_b)
     S.person("old_runner", look=OLD_RUNNER_M, seed=84, extra=True, **old_m)
 
-    nina_mv = moves.run(2.45, frm=(-0.25, 0.2), to=(-0.25, -5.8), start=f0 - 16, seed=7, face="joy", effort=0.05)
+    nina_mv = moves.run(2.45, frm=(-0.25, 0.2), to=(-0.25, -14.0), start=f0 - 16, seed=7, face="joy", effort=0.05)
     # On "ten to fifteen", Nina raises left wrist cleanly to glance at her watch and laughs
-    moves.gesture(nina_mv, "watch", ten_f - 6, 40, "L")
+    nina_mv = moves.gesture(nina_mv, "watch", ten_f - 6, 40, "L")
     S.person("hero", look=NINA, seed=7, keys=[
         (f0, moves.mood("focus", 0.55), 6),
         (click_f, moves.mood("relief", 0.88), 6),
-        (ten_f, {**moves.mood("joy", 1.0), "look": (-0.25, -0.6, 1.18), "jaw": 0.26}, 6),
+        (ten_f, {**moves.mood("joy", 1.0), "look": (0.05, -0.55, 1.22), "jaw": 0.26}, 6),
     ], **nina_mv)
     S.track("nina_watch", lambda g: S.joint("hero", "handL", g) + Vector((0, 0, 0.04)))
     S.track("glide_anchor", lambda g: Vector((-0.25, 7.6 - 10.6 * ramp01((g - f0) / max(1.0, ten_f - f0 + 18)), 1.25)))
     if S.ghost:
         return
+    S.shutter = 0.18
     _river_setup(S, "morning", bench=False, boats=True)
     stroller_prop(S, "stroller", lambda g: Matrix.Translation(dad_mv["root"](g).translation + Vector((0.0, -1.0, 0.0))))
+    face_fill(S, "hero", power=20.0)                                              # nắng sau lưng, cúi nhìn đồng hồ thì mặt tối
     places.haze(S)

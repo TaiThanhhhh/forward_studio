@@ -10,8 +10,8 @@ import props as Q
 import skydive_kit as K
 from mathutils import Matrix, Vector
 from moves import mood
-from props import col, Kit
-from skydive_kit import AVA, ease, lerp, path, SIZE
+from props import Kit, col
+from skydive_kit import AVA, SIZE, ease, lerp, path
 
 SUIT = {"build": "man", "suit": "astronaut", "visor": "down"}
 G0 = 9.7                                                                           # gia tốc rơi ở 39 km, gần như chân không

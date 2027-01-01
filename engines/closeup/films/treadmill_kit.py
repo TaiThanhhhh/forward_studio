@@ -1,12 +1,15 @@
 """Đồ nghề dùng chung cho phim `treadmill` (Why Is Running on a Treadmill Easier?, D-057)."""
 import math
 
+import bpy
 import moves
 import numpy as np
 import places
 import props as Q
 import rig as R
+import tug_parts as P
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from props import Kit, col, empty, grain, mat, put
 
 FPS = 30.0
@@ -361,93 +364,24 @@ def gym_fan(S, name="gym_fan", at=(-0.95, -1.25, 0.0), yaw=0.0, spin_fn=None, he
 def mist_ribbons(S, name, *, count=18, color=(0.82, 0.92, 1.0), glow=0.85, alpha=0.11,
                  length=2.4, width=0.008, speed=2.6, origin=(0, 0, 1.15), spread=(1.2, 1.4),
                  part_x=0.0, alpha_fn=None, seed=7):
-    """Thin luminous airflow ribbons — NEVER white dot snow! Moves along +y by default."""
+    """Vệt gió: sợi rất mảnh, vút tắt ở hai đầu, chạy thẳng theo +y, chỉ thoáng thấy."""
     rn = np.random.default_rng(seed)
     m = _alpha_mat(f"mist_{name}", color, strength=glow, rough=0.4)
     if alpha_fn is not None:
-        _set_alpha(m, S, alpha_fn)
+        _set_alpha(m, S, lambda g: 2.2 * alpha_fn(g))
     else:
-        m.node_tree.nodes["alpha"].outputs[0].default_value = alpha
-    obs = []
-    ox, oy, oz = origin
-    sx, sz = spread
+        m.node_tree.nodes["alpha"].outputs[0].default_value = 2.2 * alpha
+    obs, (ox, oy, oz), (sx, sz) = [], origin, spread
+    us = np.linspace(0, 1, 14)
     for i in range(count):
-        rx = float(rn.uniform(-sx, sx))
-        if part_x > 0 and abs(rx) < 0.08:
-            rx = 0.08 if rx >= 0 else -0.08
-        rz = float(rn.uniform(-sz * 0.5, sz * 0.5))
-        phase = float(rn.uniform(0.0, 4.8))
-        pts = []
-        for s in range(10):
-            u = s / 9.0
-            y = (u - 0.5) * length
-            curve = part_x * math.exp(-((y * 1.4) ** 2)) * (1.0 if rx >= 0 else -1.0) / (0.35 + abs(rx))
-            pts.append((rx + curve, y, rz + 0.03 * math.sin(u * TAU + i)))
-        ob = R.tube(f"{name}_{i}", pts, width * float(rn.uniform(0.65, 1.35)), m, res=4, bevel=3)
-        ob.location = (ox, oy, oz)
-        S.move(
-            ob,
-            lambda g, p=phase, ox=ox, oy=oy, oz=oz: Vector(
-                (ox, oy + (((g / FPS) * speed + p) % 4.8) - 2.4, oz)
-            ),
-        )
+        rx, rz, ph, ln = float(rn.uniform(-sx, sx)), float(rn.uniform(-sz * 0.5, sz * 0.5)), float(rn.uniform(0, 4.8)), length * float(rn.uniform(0.10, 0.34))
+        a, b = rn.uniform(-0.012, 0.012, 2)
+        ob = Kit().tube([(rx + a * math.sin(2.4 * u), (u - 0.5) * ln, rz + b * math.sin(3.0 * u)) for u in us], width * 0.20, m, n=5, radii=[0.05 + math.sin(math.pi * u) for u in us]).ob(f"{name}_{i}")
+        ob.visible_shadow = False
+        v0 = speed * float(rn.uniform(0.85, 1.2))
+        S.move(ob, lambda g, p=ph, v=v0: Vector((ox, oy + (((g / FPS) * v + p) % 4.8) - 2.4, oz)))
         obs.append(ob)
     return obs
-
-
-def bow_wave_arcs(S, name, *, at=(0, -0.35, 1.15), color=(0.76, 0.90, 1.0), glow=1.1, alpha=0.16,
-                  alpha_fn=None, spread=0.52, count=6, width=0.007, pulse_speed=3.5):
-    """Curved translucent air-parting ribbons bowing smoothly left/right around a runner's chest."""
-    m = _alpha_mat(f"bow_{name}", color, strength=glow, rough=0.35)
-    if alpha_fn is not None:
-        _set_alpha(m, S, alpha_fn)
-    else:
-        m.node_tree.nodes["alpha"].outputs[0].default_value = alpha
-    obs = []
-    ax, ay, az = at
-    for i in range(count):
-        zf = (i - (count - 1) / 2.0) * 0.14
-        for side in (-1, 1):
-            pts = [
-                (side * (0.04 + 0.05 * s), -0.36 + 0.22 * s, zf)
-                if s < 2
-                else (side * (0.14 + spread * ((s - 1) / 6.0) ** 0.78), -0.14 + 0.28 * (s - 1), zf + 0.03 * math.sin(s + i))
-                for s in range(8)
-            ]
-            ob = R.tube(f"{name}_{i}_{'R' if side < 0 else 'L'}", pts, width, m, res=5, bevel=3)
-            ob.location = (ax, ay, az)
-            if pulse_speed > 0:
-                S.move(
-                    ob,
-                    lambda g, i=i, ax=ax, ay=ay, az=az: Vector(
-                        (ax, ay + 0.12 * math.sin(g / FPS * pulse_speed + i * 0.6), az)
-                    ),
-                )
-            obs.append(ob)
-    return obs
-
-
-def packed_mist_balls(S, name, *, count_fn, origin=(0, -0.35, 1.18), color=(0.76, 0.90, 1.0), glow=1.8):
-    """Luminous packed mist spheres launched into runner's chest in wind tunnel (1x vs 4x cost!)."""
-    m = _alpha_mat(f"pball_{name}", color, strength=glow, rough=0.2)
-    m.node_tree.nodes["alpha"].outputs[0].default_value = 0.22
-    balls = []
-    ox, oy, oz = origin
-    for i in range(4):
-        ob = R.ball((ox, oy - 1.5, oz), 0.072, m, 20)
-        def loc(g, i=i):
-            active = i < int(round(count_fn(g)))
-            if not active:
-                return Matrix.Translation((ox, oy, -5.0)) @ Matrix.Scale(0.01, 4)
-            u = ((g / FPS) * 1.45 + i * 0.25) % 1.0
-            y = oy - 1.65 + 1.55 * u
-            spread_x = (i - 1.5) * 0.14 if count_fn(g) > 1.5 else 0.0
-            spread_z = ((i % 2) - 0.5) * 0.13 if count_fn(g) > 1.5 else 0.0
-            sc = 0.72 + 0.48 * math.sin(u * math.pi)
-            return Matrix.Translation((ox + spread_x, y, oz + spread_z)) @ Matrix.Scale(sc, 4)
-        S.move(ob, loc, scale=True)
-        balls.append(ob)
-    return balls
 
 
 def blowing_leaves(S, name, *, window_x=3.25, count=14, at_y=0.0, gust_fn=None, seed=9):
@@ -458,7 +392,12 @@ def blowing_leaves(S, name, *, window_x=3.25, count=14, at_y=0.0, gust_fn=None, 
     for i in range(count):
         k = Kit()
         c_ = leaf_cols[i % len(leaf_cols)]
-        k.grid([[(-0.04 + 0.08 * u, 0.025 * math.sin(u * math.pi) * v, 0.004 * math.sin(u * math.pi)) for v in (-1, 0, 1)] for u in np.linspace(0, 1, 5)], col(f"{name}_lc{i % 3}", c_, rough=0.6))
+        rows = []
+        for u in np.linspace(0, 1, 9):                                             # phiến lá nhọn đầu, gập theo gân giữa, có cuống
+            wd = 0.030 * math.sin(math.pi * min(1.0, u ** 0.62)) + 0.0004
+            rows.append([(-0.045 + 0.085 * u, x_ * wd, 0.30 * abs(x_) * wd + 0.010 * math.sin(3 * u)) for x_ in np.linspace(-1, 1, 7)])
+        lm = col(f"{name}_lc{i % 3}", c_, rough=0.6)
+        k.grid(rows, lm).tube([(-0.045, 0, 0), (-0.068, 0.002, 0.004)], 0.0012, lm, n=5)
         ob = k.ob(f"{name}_leaf{i}")
         y0 = float(rn.uniform(at_y - 1.5, at_y + 1.5))
         z0 = float(rn.uniform(0.65, 2.05))
@@ -494,44 +433,86 @@ def coin_prop(name="coin", at=(0.45, -0.82, 0.002)):
     return k.ob(name, None, at)
 
 
-def sweat_beads(S, name, head_fn, *, drop_f=None, count=8, dry=False):
-    """Glistening sweat droplets seated tight on forehead/chin + optional evaporation wisps."""
-    m = col(f"{name}_water", (0.62, 0.74, 0.84), rough=0.05, coat=1.0, glow=0.08)
-    offsets = [
-        (-0.036, -0.024, 0.056), (0.028, -0.026, 0.060), (-0.010, -0.028, 0.048),
-        (0.044, -0.018, 0.038), (-0.046, -0.018, 0.028), (0.016, -0.027, 0.054),
-        (-0.024, -0.026, 0.042), (0.004, -0.029, 0.062),
-    ]
-    obs = []
-    for i in range(min(count, len(offsets))):
-        ox, oy, oz = offsets[i]
-        ob = R.ball((0, 0, 0), 0.0028, m, 12)
-        def loc(g, ox=ox, oy=oy, oz=oz, i=i):
-            p = head_fn(g)
-            t = g / FPS
-            slide = 0.014 * ((t * 0.6 + i * 0.2) % 1.0) if not dry else 0.0
-            sc = 1.0 if not dry else max(0.25, 1.0 - 0.7 * ((t * 0.9 + i * 0.3) % 1.0))
-            return Matrix.Translation(p + Vector((ox, oy, oz - slide))) @ Matrix.Scale(sc, 4)
+def sweat_beads(S, name, who, *, count=46, seed=5, run=5, wet=0.0):
+    """Mồ hôi thật: giọt nước trong, dẹt, ép sát da mặt (bắn tia vào lưới da lúc đứng gốc), dày ở trán và môi trên; vài giọt chảy xuống để lại vệt ướt."""
+    head, trees = who, []
+    for ob in [o for o in bpy.data.objects if o.name.startswith(f"{who}:") and o.type == "MESH"]:
+        v = [q.co for q in ob.data.vertices]
+        fs = [tuple(q.vertices) for q in ob.data.polygons if 1.40 < v[q.vertices[0]].z < 1.68 and v[q.vertices[0]].y < -0.02]
+        if fs and "bone" not in ob.name and "flesh" not in ob.name:
+            trees.append(BVHTree.FromPolygons(v, fs))
+            for m in {q.material for q in ob.material_slots if wet and q.material and "skin" in q.material.name}:   # da ướt bóng: thứ làm người xem thấy "đẫm mồ hôi" trước cả giọt nước
+                for p in [q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"]:
+                    p.inputs["Coat Weight"].default_value, p.inputs["Coat Roughness"].default_value = wet, 0.16
+
+    def skin(x, z):
+        hit = [h for h in (t.ray_cast(Vector((x, -0.6, z)), Vector((0, 1, 0)), 0.62) for t in trees) if h[0]]
+        return min(hit, key=lambda h: h[0].y) if hit else None
+    rn, water = np.random.default_rng(seed), col(f"{name}_water", (0.93, 0.88, 0.85), rough=0.01, coat=1.0)
+    eye = float(moves.J["eyes"][2]) if "eyes" in moves.J else 1.545
+    nt = water.node_tree                                                           # giọt nước nhỏ trên da: thấy da xuyên qua, đốm sáng phía đèn, lưỡi liềm sáng phía đối diện; thuỷ tinh thật thì ánh sáng không lọt tới da, giọt đen như vảy
+    clear, lit, add, geo = (nt.nodes.new(f"ShaderNode{q}") for q in ("BsdfTransparent", "Emission", "AddShader", "NewGeometry"))
+
+    def facing(way, lo, hi, a, b):
+        dot, ramp_ = nt.nodes.new("ShaderNodeVectorMath"), nt.nodes.new("ShaderNodeMapRange")
+        dot.operation, dot.inputs[1].default_value, ramp_.interpolation_type = "DOT_PRODUCT", Vector(way).normalized(), "SMOOTHSTEP"
+        for k, x in enumerate((lo, hi, a, b)):
+            ramp_.inputs[k + 1].default_value = x
+        nt.links.new(geo.outputs["Normal"], dot.inputs[0])
+        nt.links.new(dot.outputs["Value"], ramp_.inputs[0])
+        return ramp_.outputs[0]
+    glow = nt.nodes.new("ShaderNodeMath")
+    nt.links.new(facing((-0.42, -0.78, 0.46), 0.955, 0.985, 0.0, 3.2), glow.inputs[0])
+    nt.links.new(facing((0.40, -0.40, -0.82), 0.70, 0.97, 0.0, 0.30), glow.inputs[1])
+    nt.links.new(facing((-0.42, -0.45, 0.80), 0.55, 1.0, 1.0, 0.80), clear.inputs["Color"])
+    lit.inputs["Color"].default_value = (1.0, 0.95, 0.90, 1)
+    for a, b in ((glow.outputs[0], lit.inputs["Strength"]), (clear.outputs[0], add.inputs[0]), (lit.outputs[0], add.inputs[1]), (add.outputs[0], next(q for q in nt.nodes if q.type == "OUTPUT_MATERIAL").inputs[0])):
+        nt.links.new(a, b)
+    done = 0
+    while done < count:
+        u = rn.uniform()
+        if u < 0.62:                                                               # trán, thái dương
+            x, z = rn.uniform(-0.050, 0.050), eye + rn.uniform(0.022, 0.043)
+        elif u < 0.80:                                                             # môi trên, cằm
+            x, z = rn.uniform(-0.022, 0.022), eye - rn.uniform(0.048, 0.056)
+        else:                                                                      # gò má, cạnh cổ
+            x, z = rn.choice((-1, 1)) * rn.uniform(0.036, 0.056), eye - rn.uniform(0.020, 0.070)
+        done += 1
+        rr, slide = 0.0014 + 0.0019 * rn.uniform() ** 2, done <= run
+        if slide:
+            x, z, rr = float(rn.uniform(-0.046, 0.046)), eye + 0.042, 0.0029
+        ob = R.ball((0, 0, 0), rr, water, 14)
+        ob.name, ob.visible_shadow = f"{name}_{done}", False
+        t0, v = rn.uniform(0, 2.0), rn.uniform(0.010, 0.022)
+
+        def loc(g, x=float(x), z=float(z), slide=slide, t0=t0, v=v):
+            q = z - (v * max(0.0, (g - S.film[0]) / FPS - t0 * 0.6) if slide else 0.0)
+            h = skin(x, q)
+            if h is None:
+                return Matrix.Scale(0.0001, 4)
+            n = h[1] if h[1].y < 0 else -h[1]
+            m3 = Vector((0, 0, 1)).rotation_difference(n).to_matrix().to_4x4()
+            return S.bone(head, "head", g) @ Matrix.Translation(h[0]) @ m3 @ Matrix.Diagonal((1.0, 1.45 if slide else 1.0, 0.60, 1.0))
         S.move(ob, loc, scale=True)
-        obs.append(ob)
-    if drop_f is not None:
-        drop = R.ball((0, 0, 0), 0.0055, m, 14)
-        def dloc(g):
-            p = head_fn(g)
-            dt = (g - drop_f) / FPS
-            if dt < 0:
-                return Matrix.Translation(p + Vector((0.0, -0.03, -0.088))) @ Matrix.Scale(0.9, 4)
-            z = p.z - 0.088 - 4.9 * dt * dt
-            if z < 0.85:
-                return Matrix.Translation((0, 0, -5)) @ Matrix.Scale(0.01, 4)
-            return Matrix.Translation((p.x, p.y - 0.04, z)) @ Matrix.Scale(1.1, 4)
-        S.move(drop, dloc, scale=True)
-        obs.append(drop)
-    if dry:
-        p0 = head_fn(S.film[0])
-        mist_ribbons(S, f"{name}_evap", count=10, color=(0.86, 0.95, 1.0), glow=0.75, alpha=0.11,
-                     length=0.55, width=0.004, speed=1.9, origin=(p0.x, p0.y, p0.z + 0.04), spread=(0.14, 0.12), seed=19)
-    return obs
+
+
+def board(S, name, rows, at, yaw=0.0, *, w=0.62):
+    """Bảng số trong phòng thí nghiệm. rows = [(màu, [chuỗi số], step(g), [vạch đang sáng](g) hoặc None)]."""
+    face = Matrix.Translation(at) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+    h = 0.20 * len(rows) + 0.08
+    k = Kit().box((w, 0.03, h), (0, 0.018, 0), col("brd_face", (0.010, 0.012, 0.015), rough=0.25, coat=0.6), 0.012)
+    k.box((w + 0.025, 0.03, h + 0.025), (0, 0.024, 0), col("brd_edge", (0.30, 0.31, 0.32), rough=0.3, metal=0.9), 0.014)
+    k.ob(f"{name}_case").matrix_world = face
+    for j, (c, texts, step, bars) in enumerate(rows):
+        z, led = h / 2 - 0.14 - 0.20 * j, col(f"{name}_led{j}", c, glow=2.4)
+        for i, t in enumerate(texts):
+            ob = P.digits(t, led, (0, 0, 0), 0.115, f"{name}_{j}_{i}")
+            wide = len(t) * 0.115 * 0.76
+            S.move(ob, lambda g, i=i, z=z, wide=wide, step=step, bars=bars: face @ Matrix.Translation((-wide / 2 if bars is None else -w / 2 + 0.05, -0.002, z - 0.055)) @ Matrix.Scale(1.0 if step(g) == i else 0.0001, 4), scale=True)
+        if bars is not None:
+            for i in range(4):
+                ob = Kit().box((0.070, 0.004, 0.115), (0, 0, 0), led, 0.006).ob(f"{name}_bar{j}{i}")
+                S.move(ob, lambda g, i=i, z=z, bars=bars: face @ Matrix.Translation((-w / 2 + 0.23 + 0.092 * i, -0.002, z)) @ Matrix.Scale(1.0 if i < bars(g) else 0.0001, 4), scale=True)
 
 
 def spin_bike(S, name="spin_bike", at=(0, 0, 0), yaw=0.0, accent=(0.85, 0.25, 0.12), pedal_fn=None):
@@ -567,14 +548,3 @@ def spin_bike(S, name="spin_bike", at=(0, 0, 0), yaw=0.0, accent=(0.85, 0.25, 0.
     return {"root": root, "flywheel": fw}
 
 
-def glowing_heart_orb(S, name, chest_fn, bpm_fn, *, color=(1.0, 0.22, 0.16), scale=0.072):
-    """Soft glowing pulsing heart indicator seen through translucent shirt window in heat lab."""
-    m = _glow_mat(f"heart_{name}", color, strength=5.0, rough=0.2)
-    ob = R.ball((0, 0, 0), scale, m, 24)
-    def loc(g):
-        t = g / FPS
-        ph = t * (bpm_fn(g) / 60.0) * TAU
-        beat = 1.0 + 0.28 * max(0.0, math.sin(ph)) ** 4 + 0.12 * max(0.0, math.sin(ph - 0.8)) ** 6
-        return Matrix.Translation(chest_fn(g) + Vector((0.0, -0.148, 0.02))) @ Matrix.Scale(beat, 4)
-    S.move(ob, loc, scale=True)
-    return ob

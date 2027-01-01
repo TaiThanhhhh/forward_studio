@@ -401,12 +401,13 @@ def kick(f0, reps=1, *, seat=0.62, up=7, hold=5, rest=26, side="R", effort=0.8, 
     return m.plus(idle("seated", 7, arms=False, shift=False))
 
 
-def tug(pull, f0=0, f1=300, *, ground="grip", phase=0.0, z=0.88, at=(0, 0, 0), yaw=0.0, size=1.0, sole=SHOE, look=(-0.2, -6, 1.1), face="strain"):
+def tug(pull, f0=0, f1=300, *, ground="grip", phase=0.0, z=0.88, at=(0, 0, 0), yaw=0.0, size=1.0, sole=SHOE, look=(-0.2, -6, 1.1), face="strain", curl=1.0, palm=0.030, slip=None):
     """Kéo co: dây chạy dọc trục y của người ngay trên at, người đứng bên trái dây, đối thủ ở phía −y. pull(khung) = mét dây đã chạy về phía sau lưng người này (đội kia dùng −pull).
     ground = "grip" (đế bám, bước lùi từng bước) | "ice" (chân trượt theo dây, giày không bám). f0 = khung dây căng. phase 0..1 lệch nhịp giữa người cùng đội (cách nhau ≥ 0,9 m).
-    m.rope(f) = [điểm tay trước, điểm tay sau] để dựng dây."""
+    slip = khung giày bung khỏi đất (chỉ với ground="ice"): hai chân vọt ra trước, người ngã ngồi phịch xuống. m.rope(f) = [điểm tay trước, điểm tay sau] để dựng dây."""
     foot0 = {"L": (0.29, -0.30, -8), "R": (0.13, 0.12, -52)}
     tight = lambda f: st5((f - f0 + 4) / 12)  # noqa: E731
+    low = lambda f: (z + sole - 0.50) * min(1.0, max(0.0, f - slip) / (0.40 * FPS)) ** 1.8 if slip is not None else 0.0  # noqa: E731  — ngã thì tay kéo dây xuống theo
     rows, spot, busy = [], {"R": 0.0, "L": 0.0}, -1e9
     if ground == "grip":
         for f in range(int(f0), int(f1)):                                          # chân nào bị bỏ lại nhiều hơn thì bước
@@ -433,20 +434,30 @@ def tug(pull, f0=0, f1=300, *, ground="grip", phase=0.0, z=0.88, at=(0, 0, 0), y
                 x, y, a = foot0[q]
                 jit = 0.022 * sk * math.sin(t * 23 + (2 if q == "R" else 0))
                 s |= plant(q, x + jit, y + d - 0.05 * sk * (q == "L"), a + 160 * jit, 0.0, sole)
+            if slip is not None and f > slip:
+                u, out = min(1.0, (f - slip) / (0.40 * FPS)) ** 1.8, st5((f - slip) / (0.34 * FPS))
+                back = settle((f - slip) / FPS - 0.40, 2.2, 0.16)                      # chạm đất thì nảy nhẹ
+                hx, hy, hz = s["pel"]
+                s["pel"] = Vector((lerp(hx, 0.02, u), hy + 0.16 * u, lerp(hz, 0.115 + sole, u) + 0.020 * max(0.0, back)))
+                s["pelr"] = euler(rot(0, lerp(-12, -4, u)) @ rot(lerp(-20, -16, u) - 5 * back, 0, lerp(5, 0, u)))
+                s["sp"], s["ch"] = (lerp(s["sp"][0], 10, u) + 4 * back, -3, 0), (lerp(s["ch"][0], 14, u) + 4 * back, -3, 0)
+                for q, lx, ly in (("L", 0.17, -0.62), ("R", -0.13, -0.50)):
+                    x, y, a = foot0[q]
+                    s |= plant(q, lerp(x, lx, out), lerp(y, ly, out) + d, lerp(a, 14 if q == "L" else -18, out), -20 * out, sole, z=0.10 * math.sin(math.pi * min(1.0, (f - slip) / (0.44 * FPS))))
         else:
             s |= step(f)
-        reach_z(s, sole, legs=step.planted(f) if ground == "grip" else "RL")
+        reach_z(s, sole, legs=step.planted(f) if ground == "grip" else "" if slip is not None and f > slip else "RL")
         tether(s)
         c = trunk(s)[2]
         for q, y in (("L", -0.08), ("R", 0.11)):
             had, hap = Vector((-0.95, -0.25, -0.12)), Vector((-0.10, 0.45, 0.80)) if q == "L" else Vector((0.02, 0.45, -0.88))
             hap = (hap - had * hap.dot(had) / had.length_squared).normalized()
-            s |= {f"ha{q}": grip((0, y + d, z + sole), had, hap, q), f"had{q}": had, f"hap{q}": hap, f"pol{q}": fold(c, q, None, (0, 0.6, -1), 0.45), f"curl{q}": 1.0, f"on{q}": 0.0, f"elb{q}": 15.0}
+            s |= {f"ha{q}": grip((0, y + d, z + sole - low(f)), had, hap, q, palm=palm), f"had{q}": had, f"hap{q}": hap, f"pol{q}": fold(c, q, None, (0, 0.6, -1), 1.15 if q == "R" else 0.45), f"curl{q}": curl, f"on{q}": 0.0, f"elb{q}": 15.0}
         return s
     base = {**bases(sole)["LEAN"], "look": look, **mood("focus")}
     m = _act(base, state, at, yaw, size, steps=[(b, q) for _a, b, q, *_r in rows])
     m["drive"] = {**m["drive"], **{k: (lambda f, k=k: (tight(f), mood(face)[k])) for k in act.FACE}}
-    m.rope = lambda f: [m.put @ Vector((0, y + pull(f), z + sole)) for y in (-0.08, 0.11)]
+    m.rope = lambda f: [m.put @ Vector((0, y + pull(f), z + sole - low(f))) for y in (-0.08, 0.11)]
     return m.plus(idle("tired", int(phase * 10) + 1, arms=False, shift=False, look=False, k=0.5))
 
 

@@ -36,8 +36,8 @@ class VoiceStages:
             self.notes.append("Không có lời đọc: thiếu ELEVENLABS_API_KEY và chưa có audio/vo.*.")
             self.log("  ⚠ không có ELEVENLABS_API_KEY và chưa có audio/vo.* → dựng không có lời đọc")
             return
-        ap = tts.synthesize(self.proj, [{"text": ln["raw"], "beat": ln["beat"]} for ln in lines], log=self.log,
-                            force=self.tts_force, voice=self.csb.get("voice_resolved"),
+        said = [{"text": ln["raw"], "beat": ln["beat"], "say": ln.get("say")} for ln in lines]
+        ap = tts.synthesize(self.proj, said, log=self.log, force=self.tts_force, voice=self.csb.get("voice_resolved"),
                             rate_delta=voices.vo_cfg(self.csb).get("edge_rate_delta", 0))
         a = load_json(ap, {})
         who = (f"Edge Neural TTS {a.get('provider_voice')} (dự phòng, thay giọng {voices.short(a.get('voice') or {})})"

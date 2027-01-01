@@ -1,0 +1,465 @@
+{
+  "key": "mosquito",
+  "old_slug": "why-do-mosquito-bites-itch",
+  "template": "why-your-veins-pop-out-when-you-work-out",
+  "length": "short",
+  "long_reason": "Một chuỗi nguyên nhân liền mạch, bỏ khâu nào cũng đứt: tìm thấy da, cắt da, tìm mạch, nhổ nước bọt chống đông, uống, bay đi; nước bọt ở lại, cơ thể phản ứng, da sưng và ngứa.",
+  "topic": "Why mosquito bites itch, seen by the mosquito",
+  "titles": [
+    "Why Do Mosquito Bites Itch? You're the Mosquito",
+    "This Isn't a Planet. It's Your Arm.",
+    "What a Mosquito Leaves Inside You"
+  ],
+  "tags": [
+    "why do mosquito bites itch",
+    "mosquito bite",
+    "mosquito pov",
+    "mosquito",
+    "human body",
+    "skin",
+    "histamine",
+    "pov",
+    "3d animation",
+    "science"
+  ],
+  "description": "Why do mosquito bites itch? Land on your own arm as a mosquito and find out. She finds you by your heat, cuts in with six needles, and spits into your blood so it won't clot. When she leaves, the spit stays. Your body reacts to it with histamine, the skin swells, and that's the itch. Educational content, not medical advice.\n\nSources: University of Pittsburgh Immunology (2026); UC Santa Barbara, Nature (2024); NPR / KQED Deep Look (2016); UC Berkeley News (2017); PLOS ONE 7:e50464 (2012); CDC (2024).",
+  "pinned_comment": "Where should we land on you next: scalp, eyelid or the bottom of your foot?",
+  "publish": {
+    "primary_keyword": "why do mosquito bites itch",
+    "hashtags": [
+      "HumanBody",
+      "Mosquito",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "You just landed on your own arm. As a mosquito.",
+      "hashtags": [
+        "mosquito",
+        "humanbody",
+        "pov",
+        "learnontiktok"
+      ],
+      "search_query": "why do mosquito bites itch",
+      "comment_hook": "Where do we land next?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type, told from the side nobody shows.",
+    "hashtags": [
+      "HumanBody",
+      "Mosquito",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Why do mosquito bites itch?",
+    "wrong_guess": "The needle hurts the skin.",
+    "answer_shot": "C14",
+    "answer_keywords": [
+      "swells",
+      "ground"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Whose arm is it?"
+      },
+      {
+        "shot": "C03",
+        "question": "How did you find it?"
+      },
+      {
+        "shot": "C04",
+        "question": "How do you get in?"
+      },
+      {
+        "shot": "C05",
+        "question": "How does it cut?"
+      },
+      {
+        "shot": "C06",
+        "question": "Where is the blood?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why doesn't it clot?"
+      },
+      {
+        "shot": "C08",
+        "question": "How much can you take?"
+      },
+      {
+        "shot": "C09",
+        "question": "Won't they notice?"
+      },
+      {
+        "shot": "C10",
+        "question": "What if they do?"
+      },
+      {
+        "shot": "C11",
+        "question": "Did you get away with it?"
+      },
+      {
+        "shot": "C12",
+        "question": "Who finds the spit?"
+      },
+      {
+        "shot": "C13",
+        "question": "What does histamine do?"
+      },
+      {
+        "shot": "C14",
+        "question": "So was it the bite?"
+      },
+      {
+        "shot": "C15",
+        "question": "Is it over?"
+      },
+      {
+        "shot": "C16",
+        "question": "What lands next?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C15",
+    "text": "The itch is your body reacting to mosquito saliva, not to the cut.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "YOU'RE A MOSQUITO",
+      "shot": "C01",
+      "why": "Trông như hành tinh lạ nhưng là cánh tay người."
+    },
+    {
+      "text": "6 NEEDLES",
+      "shot": "C05",
+      "why": "Vòi muỗi tách thành sáu mũi kim, cỡ macro."
+    },
+    {
+      "text": "SKY WENT DARK",
+      "shot": "C11",
+      "why": "Bàn tay khổng lồ che kín trời."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Ask an Immunologist: Why Does a Mosquito Bite Itch?",
+      "publisher": "University of Pittsburgh, Department of Immunology",
+      "year": 2026,
+      "url": "https://www.immunology.pitt.edu/news/ask-immunologist-why-does-mosquito-bite-itch",
+      "kind": "org"
+    },
+    {
+      "id": "S2",
+      "title": "Mosquitoes sense infrared from body heat to help track humans down",
+      "publisher": "University of California, Santa Barbara",
+      "year": 2024,
+      "url": "https://www.eurekalert.org/news-releases/1055464",
+      "kind": "org"
+    },
+    {
+      "id": "S3",
+      "title": "Watch: Mosquitoes Use 6 Needles To Suck Your Blood",
+      "publisher": "NPR / KQED Deep Look",
+      "year": 2016,
+      "url": "https://www.mprnews.org/story/2016/06/07/npr-how-mosquitoes-suck-your-blood",
+      "kind": "org"
+    },
+    {
+      "id": "S4",
+      "title": "A mosquito's secret weapon: a light touch and strong wings",
+      "publisher": "UC Berkeley News",
+      "year": 2017,
+      "url": "https://news.berkeley.edu/2017/10/18/a-mosquitos-secret-weapon-a-light-touch-and-strong-wings/",
+      "kind": "org"
+    },
+    {
+      "id": "S5",
+      "title": "Life Cycle of Aedes Mosquitoes",
+      "publisher": "CDC",
+      "year": 2024,
+      "url": "https://www.cdc.gov/mosquitoes/about/life-cycle-of-aedes-mosquitoes.html",
+      "kind": "gov"
+    },
+    {
+      "id": "S6",
+      "title": "Visualizing Non Infectious and Infectious Anopheles gambiae Blood Feedings in Naive and Saliva-Immunized Mice",
+      "publisher": "PLOS ONE",
+      "year": 2012,
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0050464",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "Proteins in mosquito saliva trigger an immune response that releases histamine; each bite is a small, localized allergic reaction that swells and itches.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Aedes aegypti uses thermal infrared from skin, effective up to about 70 cm (2.5 feet), together with CO2 and odor.",
+      "value": 2.5,
+      "unit": "feet",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "The mouthparts hold six needles (stylets); two of them, the maxillae, have tiny teeth and saw through the skin.",
+      "value": 6,
+      "unit": "needles",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "One needle, the labrum, uses receptors on its tip to find a blood vessel and serves as the straw.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Mosquito saliva contains anticoagulant proteins that let blood flow freely while they feed.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "A blood meal nearly doubles a mosquito's weight.",
+      "value": 2,
+      "unit": "x",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Blood-fed mosquitoes take off mostly with their wings and push off very lightly with their legs, so the host does not feel it.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "This isn't a planet, it's your arm.",
+      "claims": [],
+      "anchor_word": "arm",
+      "chip": null,
+      "place": "skin",
+      "picture": "Bay thấp trên một 'hành tinh' da lúc bình minh, rừng lông tay, chân trời cong. Tới 'arm' máy giật lùi ra cỡ người: cánh tay một người ngồi ngoài sân."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "And you're a mosquito, so it's dinner.",
+      "claims": [],
+      "anchor_word": "mosquito",
+      "chip": null,
+      "place": "yard",
+      "picture": "Thấy chân, vòi của chính mình; lao về phía cánh tay."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So why will your bite itch?",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "itch",
+      "chip": null,
+      "place": "skin",
+      "picture": "Đáp xuống giữa rừng lông, nhìn xuống mặt da."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "You found it by its heat, from two and a half feet away.",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "heat",
+      "chip": {
+        "text": "2.5 FEET",
+        "word": "two"
+      },
+      "place": "heat",
+      "picture": "Mắt nhiệt: người sáng rực trên nền xanh tối."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Your mouth isn't one needle, it's six.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "six",
+      "chip": {
+        "text": "6 NEEDLES",
+        "word": "six"
+      },
+      "place": "skin",
+      "picture": "Vỏ vòi gập lại, sáu mũi kim tách ra."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Two have teeth, and they saw through the skin.",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "teeth",
+      "chip": null,
+      "place": "skin",
+      "picture": "Hai lưỡi có răng cưa xen kẽ lên xuống."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Another one bends, feeling for a river of blood.",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "bends",
+      "chip": null,
+      "place": "under",
+      "picture": "Dưới lòng đất: mũi kim uốn cong giữa rừng sợi, tìm sông máu."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "But blood clots, so you spit in it.",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "spit",
+      "chip": null,
+      "place": "under",
+      "picture": "Nước bọt xanh sáng tràn vào dòng hồng cầu."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Now drink, till you nearly double your weight.",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "double",
+      "chip": {
+        "text": "NEARLY 2X",
+        "word": "double"
+      },
+      "place": "belly",
+      "picture": "Ngoái lại: bụng mình trong suốt đang đầy máu."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Take off with your wings, and they won't feel it.",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "wings",
+      "chip": null,
+      "place": "skin",
+      "picture": "Chân rời mặt da rất nhẹ, bay lên trên ngọn lông."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "Then the sky goes dark.",
+      "claims": [],
+      "anchor_word": "dark",
+      "chip": null,
+      "place": "slap",
+      "picture": "Nhật thực: bàn tay khổng lồ che trời rồi đập xuống."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "escalate",
+      "vo": "You're gone, but your spit is still down there.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "spit",
+      "chip": null,
+      "place": "under",
+      "picture": "Lỗ kim khép lại, vũng xanh còn ở dưới."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "mechanism",
+      "vo": "The body attacks it, and lets out histamine.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "histamine",
+      "chip": null,
+      "place": "under",
+      "picture": "Tế bào vỡ hạt cam, tràn khắp nơi."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "answer",
+      "vo": "So the ground swells up, and that's the itch.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "itch",
+      "chip": null,
+      "place": "hill",
+      "picture": "Mặt đất phồng thành quả núi đỏ giữa rừng lông."
+    },
+    {
+      "id": "C15",
+      "beat": "twist",
+      "story_beat": "takeaway",
+      "vo": "It was never the bite, it was the spit.",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "spit",
+      "chip": null,
+      "place": "yard",
+      "picture": "Cỡ người: người đó gãi vết sưng, mặt khó chịu."
+    },
+    {
+      "id": "C16",
+      "beat": "twist",
+      "story_beat": "loop",
+      "vo": "And somewhere on you, something just landed.",
+      "claims": [],
+      "anchor_word": "landed",
+      "chip": null,
+      "place": "skin",
+      "picture": "Lại là hành tinh lúc bình minh, khớp khung đầu."
+    }
+  ]
+}

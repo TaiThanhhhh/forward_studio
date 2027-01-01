@@ -47,7 +47,7 @@ def _radial_mask(w, h):
 
 
 def _scale_center(img, scale):
-    """Phóng/thu tất định quanh tâm khung (scale >= 1: crop-zoom subpixel; scale < 1: thu + edge-pad không viền đen)."""
+    """Phóng/thu tất định quanh tâm khung (scale >= 1: crop-zoom subpixel; < 1: thu + soi gương phần mép)."""
     if abs(scale - 1.0) < 1e-4:
         return img
     w, h = img.size
@@ -63,7 +63,7 @@ def _scale_center(img, scale):
     pad_r = w - nw - pad_l
     pad_t = (h - nh) // 2
     pad_b = h - nh - pad_t
-    return Image.fromarray(np.pad(small, ((pad_t, pad_b), (pad_l, pad_r), (0, 0)), mode="edge"))
+    return Image.fromarray(np.pad(small, ((pad_t, pad_b), (pad_l, pad_r), (0, 0)), mode="symmetric"))
 
 
 def _add_radial_lift(img, strength):

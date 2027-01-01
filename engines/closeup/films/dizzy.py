@@ -1,6 +1,19 @@
 """D-057 — sân khấu của phim "Why do you get dizzy when you stand up?" (dizzy)."""
 from dizzy_home import catchup, couch, drop, hall, hook, knees_home, loop_end, neck_cue
-from dizzy_inside import brain_foot, calf_pump, carotid_off, carotid_on, heart_low, rescue, thigh_open, vein_valve
+from dizzy_inside import (
+    arm_vein,
+    brain_foot,
+    calf_pump,
+    carotid_off,
+    carotid_on,
+    heart_low,
+    low_vein,
+    muscle_open,
+    rescue,
+    squeeze,
+    thigh_open,
+    vein_valve,
+)
 from dizzy_world import landing, savanna_drink, savanna_press, savanna_skin, space_station, study_graph, study_knees
 
 STAGES = {
@@ -10,6 +23,7 @@ STAGES = {
     "calf_pump": calf_pump,
     "couch": couch,
     "heart_low": heart_low,
+    "low_vein": low_vein,
     "brain_foot": brain_foot,
     "savanna_drink": savanna_drink,
     "savanna_press": savanna_press,
@@ -18,10 +32,13 @@ STAGES = {
     "carotid_on": carotid_on,
     "carotid_off": carotid_off,
     "rescue": rescue,
+    "squeeze": squeeze,
+    "muscle_open": muscle_open,
     "thigh_open": thigh_open,
     "hall": hall,
     "catchup": catchup,
     "space_station": space_station,
+    "arm_vein": arm_vein,
     "landing": landing,
     "study_knees": study_knees,
     "study_graph": study_graph,

@@ -18,6 +18,7 @@ from golf_kit import (
     glow_mat,
     hickory_club,
     hold_in_hand,
+    old_hammer,
     mixf,
     raise_hand_pose,
     ramp,
@@ -39,8 +40,9 @@ def c03(S):
         (f_far + 2, {**moves.mood("surprise", 1.0), "look": (0.0, 22.0, 4.0)}, 6),
     ], **mb)
     # Scot A watches beside him with open mouth
-    ma = moves.stand("waiting", seed=14, at=(-1.45, -0.45, 0), yaw=165, size=SCOT_SZ, face="curious", look=(0.0, 18.0, 2.5))
+    ma = moves.stand("waiting", seed=14, at=(-1.45, -0.45, 0), yaw=165, size=SCOT_SZ, face="curious")
     S.person("scot_a", look=SCOT_A, size=SCOT_SZ, seed=14, keys=[
+        (0, {"look": ma.own((0.0, 18.0, 2.5))}, 1),
         (f_far + 4, {**moves.mood("surprise", 0.95), "jaw": 0.45}, 6),
     ], **ma)
     # Caddie boy runs slightly forward to chase the long ball after impact
@@ -73,11 +75,6 @@ def c03(S):
     S.move(sc, lambda g: Matrix.Translation(scarred_pos(g)) @ turn_m(-(g - hit_b) * 0.25, 0.15, 0.0))
     sm = smooth_ball(0.030, color=(0.42, 0.29, 0.17), name="gutta_smooth", subdiv=5, rough=0.32, coat=0.45)
     S.move(sm, lambda g: Matrix.Translation(smooth_pos))
-    # Subtle pale flight arc showing only AFTER hit_b (never on the grass before swing!)
-    tr_m = glow_mat("c03_trail", (0.94, 0.91, 0.82), power=1.5, alpha=0.42)
-    pts_tr = [scarred_pos(f) for f in range(int(hit_b + 2), int(f0 + 146), 3)]
-    arc = ribbon_sheet("c03_arc", [pts_tr], width=0.045, mat=tr_m, normal=(1, 0, 0))
-    S.move(arc, lambda g: Matrix.Scale(1.0 if g >= hit_b + 3 else 0.0001, 4), scale=True)
     face_fill(S, "scot_b", power=14.0, color=(0.95, 0.92, 0.86))
     places.haze(S, 22, 650, 0.94)
 
@@ -90,22 +87,29 @@ def c04(S):
     # Craftsman stands behind bench at y = +0.26 facing -y toward camera/bench
     base_s = moves.stand("relaxed", seed=21, at=(0.0, 0.26, 0), yaw=0, size=SMITH_SZ, face="focus", arms=False)
 
-    # Hammer tap motion in right hand (strictly forward y <= -0.24!)
-    def tap_phase(g):
-        cyc = ((g - f0) % 14.0) / 14.0
-        # Raise slowly, strike down sharply
-        if cyc < 0.65:
-            return ramp(cyc / 0.65)
-        return 1.0 - ramp((cyc - 0.65) / 0.22)
+    # Búa đặt trước, tay nắm theo búa: mặt búa chạm đúng đỉnh bóng rồi nhấc lên
+    top, d0, k_h = cup_pos + Vector((0.0, 0.0, 0.0355)), Vector((0.80, -0.60, 0.0)), 0.80
+    beat = 17.0
 
-    def r_hand(g):
-        h = tap_phase(g)
-        return cup_pos + Vector((-0.095, -0.02, 0.028 + 0.115 * h))
+    def lift(g):
+        c = ((g - f0 + 3) % beat) / beat                                          # chạm bóng ở đầu mỗi nhịp, nhấc chậm, giáng nhanh
+        return ramp(c / 0.62) if c < 0.62 else 1.0 - ((c - 0.62) / 0.38) ** 2.2
+
+    def hammer_at(g):
+        a = math.radians(34) * lift(g)
+        d = (d0 * math.cos(a) + Vector((0, 0, 1)) * math.sin(a)).normalized()
+        x = (Vector((0, 0, 1)) * math.cos(a) - d0 * math.sin(a)).normalized()
+        y = d.cross(x)
+        rest = top + Vector((0, 0, 1)) * (0.062 * k_h) - d0 * (0.212 * k_h)
+        return Matrix.Translation(rest + Vector((0, 0, 0.022 * lift(g)))) @ Matrix((x, y, d)).transposed().to_4x4()
+
+    r_hand = lambda g: hammer_at(g).translation  # noqa: E731
+    side = d0.cross(Vector((0, 0, 1))).normalized()
 
     def l_hand(g):
         return cup_pos + Vector((0.056, -0.020, -0.026))
 
-    ms = raise_hand_pose(base_s, "R", r_hand, had=(0.35, -0.78, -0.32), hap=(0.65, -0.25, -0.65), down=(-0.22, -0.62, -0.75), curl=0.92)
+    ms = raise_hand_pose(base_s, "R", r_hand, had=side, hap=lambda g: -(hammer_at(g).to_3x3() @ Vector((1, 0, 0))), down=(-0.6, 0.2, -0.75), curl=0.95)
     ms = raise_hand_pose(ms, "L", l_hand, had=(-0.38, -0.76, -0.25), hap=(-0.75, -0.25, -0.45), down=(0.22, -0.62, -0.75), curl=0.68)
     S.person("smith", look=SMITH, size=SMITH_SZ, seed=21, keys=[
         (f0, {"look": cup_pos, **moves.mood("focus")}, 6),
@@ -173,8 +177,7 @@ def c04(S):
     next_b = smooth_ball(0.028, color=(0.50, 0.36, 0.22), name="next_smooth", subdiv=5, rough=0.30, coat=0.45)
     hold_in_hand(S, "scot_b", "R", next_b, offset=(0.0, -0.026, 0.016))
     # Small sharp hammer strictly attached to smith's right hand!
-    hm = Q.hammer("smith_hammer", kind="claw")
-    hold_in_hand(S, "smith", "R", hm.root, offset=(0.0, -0.01, 0.02), rot=(0.15, -1.35, 0.0), scale=0.72)
+    S.move(old_hammer("smith_hammer"), lambda g: hammer_at(g) @ Matrix.Scale(k_h, 4), scale=True)
     # Warm hanging lamp + stove bounce + cool grey window rim (balanced exposure!)
     soft_light((0.05, -0.58, 1.85), (0.05, -0.25, bench_z), 16.0, (1.0, 0.78, 0.48), 0.75, gloss=True)
     soft_light((-1.5, 0.8, 0.7), (0.0, 0.1, 1.1), 18.0, (1.0, 0.48, 0.16), 0.9)

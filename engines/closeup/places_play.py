@@ -1,5 +1,6 @@
 """Nơi chốn thể thao, phòng thử (D-057): sân băng, sân golf, phòng thí nghiệm thể thao, ống gió, thành cổ có đại bác. Dùng qua `places`."""
 import math
+import os
 from types import SimpleNamespace as NS
 
 import numpy as np
@@ -8,7 +9,7 @@ import rig as R
 from mathutils import Matrix, Vector
 from places_air import streaks
 from places_in import oak, outside, shell
-from places_kit import begin, dome, dust, fbm, field, grass, haze, hills, _leafmat, lawn_mat, plane, plaster, scatter, skyline, soft, spread, stands, sunlight, tiles, TOWN, trees
+from places_kit import begin, dome, dust, fbm, field, grass, haze, hills, imported, _leafmat, lawn_mat, plane, plaster, scatter, skyline, soft, spread, stands, sunlight, tiles, TOWN, trees
 from props import col, fabric, grain, Kit, put
 
 
@@ -323,17 +324,21 @@ def _mix2(nt, fac, a, b):
 
 # ================================================================ phòng thí nghiệm thể thao
 def _graph(k, t, w, h, seed, tone=0):
-    """Màn hình đồ thị trơn, không chữ: vài đường sóng, cột, ô màu. t = ma trận tâm màn (x sang phải người xem, mặt −y)."""
-    rnd = R.rng(seed)
-    k.box((w + 0.03, 0.028, h + 0.03), (0, 0.016, 0), col("frame_black", (0.022, 0.023, 0.025), rough=0.4), 0.004, mx=t).box((w, 0.002, h), (0, 0, 0), col("scr_dark", (0.010, 0.022, 0.032), glow=1.0, rough=0.2), mx=t)
-    cs = [col(f"scr_line{i}", c, glow=2.6) for i, c in enumerate(((0.15, 0.85, 0.70), (1.0, 0.45, 0.12), (0.30, 0.62, 1.0)))]
-    for i in range(3):
-        z0, f, a = h * (0.27 - 0.27 * i), rnd.uniform(2, 5), rnd.uniform(0.05, 0.10) * h
-        k.tube([(-w * 0.45 + w * 0.62 * u, -0.0018, z0 + a * math.sin(u * f * math.tau) * (0.5 + 0.5 * math.sin(u * 9 + seed)) + a * 0.5 * math.sin(u * f * 12.5)) for u in np.linspace(0, 1, 70)], 0.0016 * max(1, w), cs[(i + tone) % 3], n=4, mx=t)
-    for i in range(6):
-        q = h * rnd.uniform(0.10, 0.42)
-        k.box((w * 0.030, 0.001, q), (w * (0.24 + 0.045 * i), -0.0015, -h * 0.40 + q / 2), cs[(i // 2 + tone) % 3], mx=t)
-    k.box((w * 0.26, 0.001, h * 0.22), (w * 0.345, -0.0015, h * 0.30), col("scr_panel", (0.05, 0.10, 0.14), glow=1.0), mx=t)
+    """Màn hình phần mềm đo (ảnh của scripts/films/screens.py: lưới, trục số, đơn vị). t = ma trận tâm màn (x sang phải người xem, mặt −y)."""
+    import bpy  # noqa: PLC0415
+    k.box((w + 0.03, 0.028, h + 0.03), (0, 0.016, 0), col("frame_black", (0.022, 0.023, 0.025), rough=0.4), 0.004, mx=t)
+    n = (seed + tone) % 3
+    m = bpy.data.materials.get(f"lab_screen{n}")
+    if not m:
+        m = R.solid(f"lab_screen{n}", (0.01, 0.01, 0.012), rough=0.25)
+        nt = m.node_tree
+        p, tx = nt.nodes["Principled BSDF"], nt.nodes.new("ShaderNodeTexImage")
+        tx.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "screens", f"screen_{n}.png"), check_existing=True)
+        nt.links.new(tx.outputs["Color"], p.inputs["Emission Color"])
+        p.inputs["Emission Strength"].default_value = 1.3
+    ob = R.mesh_from(f"screen{seed}", [tuple(t @ Vector((x * w / 2, -0.0008, z * h / 2))) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(0, 1, 2, 3)], m)
+    uv = ob.data.uv_layers.new(name="UVMap")
+    uv.data.foreach_set("uv", (0, 0, 1, 0, 1, 1, 0, 1))
 
 
 def sport_lab(S, time="day", treadmill="center", bed=False, plates=True, people=True):
@@ -394,6 +399,12 @@ def sport_lab(S, time="day", treadmill="center", bed=False, plates=True, people=
             k.box((0.05, 0.05, 0.56), (bx - 0.26, by + sy * 0.78, 0.30), st, 0.004).box((0.05, 0.05, 0.56), (bx + 0.26, by + sy * 0.78, 0.30), st, 0.004).box((0.57, 0.04, 0.04), (bx, by + sy * 0.78, 0.16), st)
         bedat = Vector((bx, by, 0.72))
     k.ob("lab")
+    top, by = 0.768, y1 - 0.50                                                      # đồ quét thật trên bàn dài: kính hiển vi, chai lọ, giấy bút
+    imported("industrial_microscope", 0.50, (2.02, by, top), 0.35)
+    imported("chemistry_set", None, (0.36, by + 0.10, top), 0.0)
+    imported("office_notepads", None, (-0.95, by - 0.18, top), 0.3, part="yellow_pad")
+    imported("office_notepads", None, (1.72, by - 0.20, top), -0.2, part="a4_stack")
+    imported("stationery_supplies", None, (-0.96, by + 0.08, top), 0.0, part="pencilcup")
     lap = Q.laptop("trolley_laptop")
     lap.root.location, lap.root.rotation_mode, lap.root.rotation_euler = (-2.55, 2.55, 0.856), "XYZ", (0, 0, 0.5)
     tm = None

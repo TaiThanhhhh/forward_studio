@@ -1,26 +1,23 @@
 """Sports lab & historical 1628 Harvey study stages for `veins`: C02 lab/pen, C07 squats/tubes, C08 MRI/slice, C12 Harvey."""
 import math
 
+import body_kit as BK
 import moves
 import numpy as np
 import places
 import props as Q
 import rig as R
-from mathutils import Euler, Matrix, Vector
+import veins_real as VR
+from mathutils import Matrix, Vector
+from veins_inside import _wipe
 from veins_kit import (
-    ANA,
     DOC_A,
     DOC_B,
-    LEO,
     LIFTER80,
     TAU,
     VOL_A,
     VOL_B,
     attach_barbell,
-    build_forearm_macro,
-    clamp,
-    face_mood,
-    finger_mesh,
     lerp,
     st,
 )
@@ -45,12 +42,16 @@ def _lab80_room(S):
     st_m = Q.col("lp_steel", (0.56, 0.56, 0.58), rough=0.24, metal=1.0)
     # Angled seat & backrest
     k.box((0.56, 0.85, 0.09), (0.0, -0.35, 0.42), red, 0.03)
-    k.box((0.56, 0.12, 0.72), (0.0, -0.78, 0.74), red, 0.03, (math.radians(-22), 0, 0))
+    k.box((0.50, 0.11, 0.86), (0.0, -0.735, 0.745), red, 0.03, (math.radians(45), 0, 0))
+    k.box((0.10, 0.10, 0.62), (0.0, -0.80, 0.31), blk, 0.01).box((0.10, 1.10, 0.08), (0.0, -0.40, 0.04), blk, 0.01)
+    for sx in (-0.335, 0.335):
+        k.tube([(sx, -0.42, 0.46), (sx, -0.30, 0.545), (sx, -0.16, 0.48)], 0.014, st_m, n=10)
     # Angled guide rails climbing toward +Y/+Z
     for sx in (-0.42, 0.42):
-        k.tube([(sx, -0.05, 0.32), (sx, 1.45, 1.88)], 0.032, st_m, n=12)
+        k.tube([(sx, -0.02, 0.60), (sx, 1.26, 1.88)], 0.032, st_m, n=12)
+        k.box((0.08, 0.08, 0.62), (sx, 0.02, 0.31), blk, 0.01)
         k.box((0.08, 1.6, 0.12), (sx, 0.72, 0.06), blk, 0.01)
-        k.box((0.08, 0.08, 1.85), (sx, 1.45, 0.93), blk, 0.01)
+        k.box((0.08, 0.08, 1.85), (sx, 1.26, 0.93), blk, 0.01)
     # Desk for chart recorder at (-1.45, 1.55)
     k.box((1.35, 0.72, 0.04), (-1.45, 1.55, 0.78), wood, 0.008)
     for sx in (-0.60, 0.60):
@@ -65,15 +66,20 @@ def c02_lab80(S):
     """1980s sports lab: strong lifter (face turned away) drives a loaded leg-press sled upward with thin sensor line at elbow."""
     f0 = S.f("C02", 0)
     cut = S.f("C02", "blood")
-    # Strong lifter seated facing AWAY (+Y, yaw=180) with feet planted squarely on the angled leg-press sled
-    sit = {
-        **moves.seat_pose(0.45, lean=-18.0, look=(0.0, 2.5, 1.8), hands="thighs"),
-        "ftR": (-0.16, -0.62, 0.78),
-        "ftL": (0.16, -0.62, 0.78),
-        "ftrR": (46, 0, 0),
-        "ftrL": (46, 0, 0),
-    }
-    m_lift = moves.stand("seated", seed=8, at=(0.0, -0.35, 0.0), yaw=180, size=1.0, pose=sit, face="strain")
+    # Máy ép chân 45 độ: lưng ngả trên tựa, hai bàn chân áp phẳng vào bàn đạp, chân duỗi thì bàn đạp trượt lên ray
+    way, hip = Vector((0.0, -0.7071, 0.7071)), Vector((0.0, 0.0, 0.553))
+
+    def reach(g):
+        return lerp(0.47, 0.755, st((g - f0) / max(1.0, cut - f0 + 10)))
+
+    def drive(f):
+        d, out = reach(f), {"pel": hip, "pelr": (-44.0, 0, 0), "sp": (-2.0, 0, 0), "ch": (4.0, 0, 0), "headr": (22.0, 0, 0)}
+        for q, x in (("R", -1), ("L", 1)):
+            out |= {f"ft{q}": hip + way * d + Vector((x * 0.15, 0, 0)), f"ftr{q}": (-135.0, 0, 0), f"on{q}": 0.0, f"curl{q}": 0.95,
+                    f"ha{q}": Vector((x * 0.335, -0.10, 0.60)), f"had{q}": (0.0, -0.75, -0.66), f"hap{q}": (-x * 1.0, 0, 0), f"pol{q}": (x * 0.35, 0.80, -0.30)}
+        return out
+    base = {**moves.seat_pose(0.45, look=(0.0, -2.5, 2.4), hands="hang"), **moves.mood("strain")}
+    m_lift = moves.Move(base, moves.drives(drive, list(drive(f0))), root=lambda _g: Matrix.Translation((0.0, -0.35, 0.0)) @ Matrix.Rotation(math.pi, 4, "Z"))
     S.person("lifter", look=LIFTER80, seed=8, size=1.0, **m_lift)
     # Two researchers in white lab coats watching the recorder cleanly off to the side
     m_d1 = moves.stand("waiting", seed=18, at=(-1.85, 1.95, 0.0), yaw=-28, size=1.0, face="focus")
@@ -87,7 +93,7 @@ def c02_lab80(S):
     ks = Q.Kit()
     blk = Q.col("sled_blk", (0.032, 0.035, 0.040), rough=0.42, metal=0.5)
     st_m = Q.col("sled_st", (0.56, 0.56, 0.58), rough=0.24, metal=1.0)
-    ks.box((0.92, 0.08, 0.58), (0.0, 0.0, 0.0), blk, 0.015, (math.radians(-45), 0, 0))
+    ks.box((0.92, 0.05, 0.62), (0.0, 0.0, 0.0), blk, 0.012, (math.radians(45), 0, 0))
     for sgn in (-1, 1):
         ks.tube([(sgn * 0.48, 0.0, 0.0), (sgn * 0.78, 0.0, 0.0)], 0.025, st_m, n=10)
         for j in range(3):
@@ -95,13 +101,13 @@ def c02_lab80(S):
     sled = ks.ob("legpress_sled")
 
     def sled_pos(g):
-        u = st((g - f0) / max(1.0, cut - f0 + 10))
-        return Matrix.Translation((0.0, lerp(0.36, 0.72, u), lerp(0.84, 1.20, u)))
+        d = reach(g) + moves.SOLE + moves.SHOE + 0.025
+        return Matrix.Translation((0.0, -0.35 + 0.7071 * d - 0.05, hip.z + 0.7071 * d + 0.05))
 
     S.move(sled, sled_pos)
     # Thin sensor line dropped cleanly from lifter's elbow down along the floor to the chart recorder desk
     kl = Q.Kit()
-    kl.tube([(-0.34, -0.25, 0.72), (-0.42, 0.15, 0.08), (-1.20, 1.15, 0.04), (-1.45, 1.48, 0.76)], 0.0045, Q.col("sensor_line", (0.75, 0.75, 0.72), rough=0.45), n=6)
+    kl.tube([(-0.34, -0.62, 0.72), (-0.52, -0.30, 0.06), (-1.20, 1.15, 0.04), (-1.45, 1.48, 0.76)], 0.0045, Q.col("sensor_line", (0.75, 0.75, 0.72), rough=0.45), n=6)
     kl.ob("sensor_wire")
 
 
@@ -161,13 +167,13 @@ def c02_pen(S):
 def c07_squat(S):
     """Brighter 1990s university sports lab: two volunteers squat in sync under loaded barbells, spotters behind."""
     f0 = S.f("C07", 0)
-    m1 = moves.lift("squat", f0 - 18, reps=2, down=22, up=20, rest=8, effort=0.65, at=(-0.95, 0.15, 0.0), yaw=-18, size=1.0, face="strain")
-    m2 = moves.lift("squat", f0 - 16, reps=2, down=22, up=20, rest=8, effort=0.65, at=(0.95, 0.35, 0.0), yaw=18, size=0.94, face="strain")
+    m1 = moves.lift("squat", f0 - 18, reps=2, down=22, up=20, rest=8, effort=0.65, at=(-0.36, -0.15, 0.0), yaw=-16, size=1.0, face="strain")
+    m2 = moves.lift("squat", f0 - 16, reps=2, down=22, up=20, rest=8, effort=0.65, at=(0.62, 1.35, 0.0), yaw=16, size=0.94, face="strain")
     S.person("vol_a", look=VOL_A, seed=31, size=1.0, **m1)
     S.person("vol_b", look=VOL_B, seed=32, size=0.94, **m2)
     # Spotters standing cleanly behind them (no clipping into barbells!)
-    ms1 = moves.stand("waiting", seed=41, at=(-1.12, 1.12, 0.0), yaw=-15, size=1.0)
-    ms2 = moves.stand("waiting", seed=42, at=(1.12, 1.28, 0.0), yaw=15, size=0.94)
+    ms1 = moves.stand("waiting", seed=41, at=(-1.10, 1.00, 0.0), yaw=-15, size=1.0)
+    ms2 = moves.stand("waiting", seed=42, at=(0.95, 2.25, 0.0), yaw=15, size=0.94)
     S.person("spot_a", extra=True, look=DOC_A, seed=41, size=1.0, **ms1)
     S.person("spot_b", extra=True, look=DOC_B, seed=42, size=0.94, **ms2)
     if S.ghost:
@@ -186,11 +192,11 @@ def c07_tubes(S):
     places.begin(S, far=60.0, exposure=0.22)
     places.outside(S, "city", "day", 2, (0, 1))
     # Bright clean window daylight behind
-    places.soft((0.0, 1.4, 0.3), (0.0, 0.0, 0.0), 180, (0.95, 0.97, 1.0), 2.8)
+    places.soft((0.0, 1.4, 0.3), (0.0, 0.0, 0.0), 45, (0.95, 0.97, 1.0), 2.8)
     # Rack bar base + two crystal-clear spun glass tubes
     glass_m = Q.clear_glass("tube_glass", (0.95, 0.98, 0.99))
-    rbc_m = Q.col("spun_rbc", (0.34, 0.015, 0.015), rough=0.18, coat=0.7)
-    plas_m = Q.col("spun_plasma", (0.96, 0.84, 0.42), rough=0.06, coat=1.0, alpha=0.72, glow=0.42)
+    rbc_m = Q.col("spun_rbc", (0.20, 0.008, 0.008), rough=0.30, coat=0.3)
+    plas_m = Q.col("spun_plasma", (0.80, 0.56, 0.14), rough=0.10, coat=0.6, alpha=0.80)
     cap_m = Q.col("tube_cap", (0.14, 0.34, 0.46), rough=0.4)
     steel_m = Q.col("rack_st", (0.58, 0.60, 0.62), rough=0.25, metal=1.0)
     k = Q.Kit()
@@ -203,11 +209,11 @@ def c07_tubes(S):
         k.lathe([(0.0, -0.192 + rbc_h), (0.028, -0.192 + rbc_h), (0.028, -0.192 + rbc_h + plas_h), (0.0, -0.192 + rbc_h + plas_h)], plas_m, (cx, 0.0, 0.0), "Z", 24)
         k.lathe([(0.0, 0.225), (0.036, 0.225), (0.036, 0.255), (0.0, 0.255)], cap_m, (cx, 0.0, 0.0), "Z", 24)
     # Subtle glowing horizontal reference line showing the exact drop (-22%)
-    line_m = Q.col("ref_line", (1.0, 0.42, 0.14), glow=3.2)
+    line_m = Q.col("ref_line", (1.0, 0.42, 0.14), glow=1.2)
     k.box((0.28, 0.004, 0.003), (0.0, -0.038, -0.192 + 0.17 + 0.22), line_m)
-    k.box((0.12, 0.004, 0.003), (0.095, -0.038, -0.192 + 0.17 + 0.171), Q.col("ref_low", (0.20, 0.85, 1.0), glow=3.0))
+    k.box((0.12, 0.004, 0.003), (0.095, -0.038, -0.192 + 0.17 + 0.171), Q.col("ref_low", (0.20, 0.85, 1.0), glow=1.2))
     k.ob("hematocrit_tubes")
-    places.soft((-0.4, -0.9, 0.25), (0.0, 0.0, 0.04), 52, (1.0, 0.92, 0.80), 0.9)
+    places.soft((-0.4, -0.9, 0.25), (0.0, 0.0, 0.04), 14, (1.0, 0.92, 0.80), 0.9)
     _ = f0
 
 
@@ -220,7 +226,7 @@ def c08_mri(S):
         "look": (0.0, -0.4, 2.2),
     }
     m = moves.stand("lying", seed=51, at=(0.0, 0.0, 0.0), yaw=0, size=1.0, pose=lie, face="calm")
-    m_slide = m.ride(lambda g: Matrix.Translation((0.0, lerp(-0.85, 0.55, st((g - f0) / max(1.0, cut - f0 + 18))), 0.80)))
+    m_slide = m.ride(lambda g: Matrix.Translation((0.0, lerp(-0.85, 0.55, st((g - f0) / max(1.0, cut - f0 + 18))), 0.80)) @ Matrix.Rotation(math.pi, 4, "Z"))     # chụp đùi: chân vào trước
     S.person("vol", look=VOL_A, seed=51, size=1.0, **m_slide)
     if S.ghost:
         return
@@ -232,7 +238,7 @@ def c08_mri(S):
     # Sculpted curved MRI gantry ring at y = 1.05
     k = Q.Kit()
     k.lathe(
-        [(0.48, -0.72), (0.52, -0.66), (0.52, 0.66), (0.48, 0.72), (1.12, 0.72), (1.20, 0.62), (1.20, -0.62), (1.12, -0.72)],
+        [(0.48, -0.72), (0.52, -0.66), (0.52, 0.66), (0.48, 0.72), (1.12, 0.72), (1.20, 0.62), (1.20, -0.62), (1.12, -0.72), (0.56, -0.735), (0.48, -0.72)],
         white,
         (0.0, 1.05, 1.02),
         "Y",
@@ -292,83 +298,85 @@ def c08_slice(S):
     places.soft((0.0, -1.8, 0.8), (0.0, 0.0, 0.0), 75, (0.90, 0.96, 1.0), 1.8)
 
 
+def _cuff(root, c, r):
+    """Cổ tay áo ren trắng xếp ly và ống tay len sẫm."""
+    lace, wool = Q.col("lace1628", (0.80, 0.76, 0.66), rough=0.85), Q.fabric("wool1628", (0.030, 0.026, 0.030), 700)
+    th = np.linspace(0, TAU, 120, endpoint=False)
+
+    def tube(rows, mat, name):
+        co = np.array([[(c.x + math.cos(t) * (q + w * math.sin(k * t)), c.y + math.sin(t) * (q + w * math.sin(k * t)), c.z + z) for t in th] for q, z, w, k in rows])
+        ob = BK.mesh(Q.tagged(name), co, BK.grid_faces(len(rows), 120), mat)
+        ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.0012
+        ob.parent = root
+    tube([(r * 1.62, -0.052, 0.0050, 22), (r * 1.50, -0.040, 0.0042, 22), (r * 1.30, -0.022, 0.0026, 22), (r * 1.14, -0.006, 0.0008, 22), (r * 1.12, 0.010, 0.0, 22)], lace, "lace")
+    tube([(r * 1.20, -0.012, 0.0, 5), (r * 1.30, 0.004, 0.0010, 5), (r * 1.42, 0.060, 0.0022, 5), (r * 1.70, 0.150, 0.0030, 5), (r * 2.0, 0.300, 0.0040, 5)], wool, "sleeve")
+
+
 def c12_harvey(S):
-    """London 1628 candlelit study: strictly hands ONLY (no face of Harvey!). Open book drawing + arm tied with band + lace-cuffed finger wiping vein flat."""
-    showed_f = S.f("C12", "showed")
-    end_f = S.f("C12", 1)
+    """London 1628, đèn nến: cẳng tay người thử buộc băng trên khuỷu nằm trên bàn, hai bàn tay William Harvey (chỉ thấy tay) đè và vuốt gân. Quyển sách mở hình vẽ đúng thí nghiệm đó."""
+    showed, end = S.f("C12", "showed"), S.f("C12", 1)
     if S.ghost:
         return
-    places.begin(S, far=60.0, exposure=0.22)
+    places.begin(S, far=60.0, exposure=0.30)
     S.sky((0.014, 0.018, 0.032), 0.5)
-    oak = Q.grain("oak1628", (0.12, 0.068, 0.032), (0.24, 0.14, 0.072), scale=2.8, axis=(1.0, 8.0, 8.0), bump=0.35, dist=0.005, rough=0.62)
+    oak = Q.grain("oak1628", (0.10, 0.055, 0.026), (0.22, 0.125, 0.062), scale=2.8, axis=(8.0, 1.0, 8.0), bump=0.35, dist=0.003, rough=0.50, coat=0.15)
     stone = Q.col("stone1628", (0.12, 0.11, 0.10), rough=0.88)
     places.shell(S, -3.2, 3.2, -3.2, 2.8, 2.8, stone, oak, ceiling=oak)
-
-    # Heavy oak study table centered at y=0, tabletop z = 0.0
-    k = Q.Kit()
-    k.box((2.2, 1.2, 0.08), (0.0, 0.0, -0.04), oak, 0.012)
-    # Open leather-bound anatomical book on the left (-0.36, -0.08)
-    leather = Q.col("book_leather", (0.18, 0.06, 0.035), rough=0.65)
-    parch = Q.col("parchment", (0.76, 0.66, 0.46), rough=0.85)
-    ink = Q.col("ink1628", (0.09, 0.06, 0.04), rough=0.8)
-    k.box((0.46, 0.34, 0.024), (-0.38, -0.08, 0.012), leather, 0.004, (0, 0, math.radians(-12)))
-    for sgn in (-1, 1):
-        k.box((0.20, 0.31, 0.016), (-0.38 + sgn * 0.105, -0.08, 0.028), parch, 0.002, (0, -sgn * 0.06, math.radians(-12)))
-    # Drawn anatomical arm & branching veins ink sketch on the right page (NO text!)
-    sk_base = Matrix.Translation((-0.28, -0.08, 0.038)) @ Matrix.Rotation(math.radians(-12), 4, "Z")
-    k.tube([sk_base @ Vector((0.0, -0.11, 0.0)), sk_base @ Vector((0.0, 0.11, 0.0))], 0.016, ink, n=6)
-    k.tube([sk_base @ Vector((-0.025, -0.09, 0.002)), sk_base @ Vector((-0.01, 0.0, 0.002)), sk_base @ Vector((-0.022, 0.09, 0.002))], 0.0032, ink, n=5)
-    k.tube([sk_base @ Vector((0.018, -0.08, 0.002)), sk_base @ Vector((0.012, 0.02, 0.002)), sk_base @ Vector((0.025, 0.09, 0.002))], 0.0030, ink, n=5)
-    # Small-paned rainy window behind table at y = 1.4
-    lead = Q.col("lead_pane", (0.04, 0.04, 0.045), rough=0.5, metal=0.6)
-    moon_pane = Q.col("moon_pane", (0.20, 0.32, 0.56), glow=1.6)
-    k.box((1.2, 0.02, 1.1), (0.35, 1.45, 0.85), moon_pane)
-    for gx in np.linspace(-0.25, 0.95, 5):
-        k.box((0.02, 0.04, 1.1), (gx, 1.43, 0.85), lead)
-    for gz in np.linspace(0.30, 1.40, 5):
-        k.box((1.2, 0.04, 0.02), (0.35, 1.43, gz), lead)
-    # Tallow candle in brass holder
-    brass = Q.col("brass1628", (0.62, 0.44, 0.16), rough=0.28, metal=1.0)
-    wax = Q.col("wax1628", (0.86, 0.80, 0.64), rough=0.55)
-    flame = Q.col("flame1628", (1.0, 0.68, 0.24), glow=24.0)
-    k.lathe([(0.0, 0.0), (0.068, 0.0), (0.060, 0.018), (0.018, 0.045), (0.024, 0.06)], brass, (-0.12, 0.26, 0.0), "Z", 20)
-    k.lathe([(0.0, 0.058), (0.018, 0.058), (0.016, 0.22), (0.0, 0.22)], wax, (-0.12, 0.26, 0.0), "Z", 18)
-    k.ball((-0.12, 0.26, 0.248), 0.016, flame, 12, (0.7, 0.7, 1.9))
-    # Wooden staff gripped by subject at wrist end
-    staff_m = Q.grain("staff1628", (0.14, 0.08, 0.04), (0.28, 0.16, 0.08), scale=6, bump=0.35, rough=0.7)
-    k.tube([(0.02, -0.18, 0.04), (0.02, 0.16, 0.10)], 0.018, staff_m, n=12)
-    # Cloth tourniquet band tied above the elbow
-    band_m = Q.col("linen_band", (0.72, 0.66, 0.56), rough=0.9)
-    k.lathe([(0.048, 0.26), (0.056, 0.26), (0.056, 0.305), (0.048, 0.305)], band_m, (0.04, -0.02, 0.075), "X", 28)
+    k = Q.Kit().box((2.2, 1.5, 0.08), (0.0, 0.10, -0.04), oak, 0.012)
+    leather, parch, ink = Q.col("book_leather", (0.16, 0.055, 0.030), rough=0.60, coat=0.1), Q.grain("parchment", (0.66, 0.55, 0.36), (0.80, 0.70, 0.50), scale=14, bump=0.08, rough=0.85), Q.col("ink1628", (0.085, 0.050, 0.030), rough=0.8)
+    # sách mở: hai chồng trang cong về gáy, trang phải vẽ cánh tay buộc băng với các dây tĩnh mạch
+    bk = Matrix.Translation((-0.30, 0.12, 0.0)) @ Matrix.Rotation(math.radians(8), 4, "Z")
+    k.box((0.42, 0.29, 0.007), (0, 0, 0.0035), leather, 0.002, mx=bk)
+    page = lambda x: 0.010 + 0.024 * math.sin(min(1.0, abs(x) / 0.10) * math.pi / 2) - 0.012 * max(0.0, abs(x) - 0.10) / 0.10   # noqa: E731
+    for s in (-1, 1):
+        xs = np.linspace(0.002, 0.198, 26) * s
+        k.grid([[bk @ Vector((x, y, page(x))) for y in np.linspace(-0.138, 0.138, 4)] for x in xs], parch)
+        for j in range(5):
+            k.tube([bk @ Vector((s * 0.198, -0.138, 0.008 + 0.004 * j)), bk @ Vector((s * 0.198, 0.138, 0.008 + 0.004 * j))], 0.0007, ink if j % 2 else parch, n=4)
+    draw = lambda pts, w=0.0007: k.tube([bk @ Vector((x, y, page(x) + 0.0008)) for x, y in pts], w, ink, n=5, res=4)   # noqa: E731
+    t = np.linspace(0, 1, 16)
+    for y0 in (-0.062, 0.066):                                                      # hai hình vẽ: trước và sau khi vuốt
+        draw([(0.030 + 0.150 * u, y0 + 0.021 + 0.008 * math.sin(3 * u)) for u in t], 0.0009)
+        draw([(0.030 + 0.150 * u, y0 - 0.021 - 0.010 * math.sin(2.6 * u + 0.4)) for u in t], 0.0009)
+        for q, a_ in ((0.004, 0.0), (-0.010, 1.4), (0.013, 2.5)):
+            draw([(0.040 + 0.128 * u, y0 + q + 0.006 * math.sin(5 * u + a_)) for u in t if not (y0 > 0 and q == 0.004 and 0.35 < u < 0.7)], 0.0008)
+        for dx in (0.158, 0.163, 0.168):
+            draw([(dx, y0 - 0.026), (dx + 0.002, y0), (dx, y0 + 0.028)], 0.0007)
+        for i in range(4):
+            draw([(0.030, y0 - 0.016 + 0.010 * i), (0.014, y0 - 0.018 + 0.011 * i), (0.006, y0 - 0.017 + 0.011 * i)], 0.0008)
+        for u in np.linspace(0.05, 0.95, 26):
+            draw([(0.030 + 0.150 * u, y0 - 0.022 - 0.010 * math.sin(2.6 * u + 0.4)), (0.034 + 0.150 * u, y0 - 0.013 - 0.008 * math.sin(2.6 * u + 0.4))], 0.00035)
+    rnd = np.random.RandomState(2)
+    for i in range(24):                                                            # dòng chữ chép tay ở trang trái, chỉ là nét gợn
+        y, x1 = 0.118 - i * 0.0102, -0.030 + rnd.uniform(-0.012, 0.004)
+        draw([(x, y + 0.0014 * math.sin(x * 900 + i) * (0.6 + 0.4 * math.sin(x * 210 + i))) for x in np.arange(-0.180, x1, 0.0016)], 0.00035)
+    # nến mỡ trên đế đồng, bút lông và lọ mực
+    brass, wax, flame = Q.col("brass1628", (0.62, 0.44, 0.16), rough=0.28, metal=1.0), Q.col("wax1628", (0.86, 0.80, 0.64), rough=0.45), Q.col("flame1628", (1.0, 0.60, 0.20), glow=26.0)
+    cx, cy = -0.21, 0.42
+    k.lathe([(0.0, 0.0), (0.068, 0.0), (0.070, 0.006), (0.052, 0.010), (0.016, 0.026), (0.020, 0.045), (0.022, 0.060), (0.0, 0.060)], brass, (cx, cy, 0.0), n=36)
+    k.lathe([(0.0, 0.055), (0.0155, 0.055), (0.0150, 0.170), (0.0135, 0.182), (0.0085, 0.178), (0.0, 0.176)], wax, (cx, cy, 0.0), n=26)
+    for a_, ln in ((0.4, 0.045), (2.2, 0.070), (4.1, 0.030)):
+        k.tube([(cx + 0.0150 * math.cos(a_), cy + 0.0150 * math.sin(a_), 0.180), (cx + 0.0165 * math.cos(a_), cy + 0.0165 * math.sin(a_), 0.180 - ln)], 0.0026, wax, n=8, radii=[0.8, 1.2])
+    k.tube([(cx, cy, 0.176), (cx + 0.001, cy, 0.188)], 0.0009, ink, n=6)
+    k.lathe([(0, 0), (0.024, 0), (0.026, 0.020), (0.014, 0.036), (0.016, 0.042), (0.011, 0.042), (0.0, 0.030)], Q.col("inkwell", (0.05, 0.055, 0.06), rough=0.3, metal=0.6), (-0.06, 0.40, 0), n=26)
     k.ob("harvey_study")
+    fl = Q.Kit().lathe([(0, 0), (0.0040, 0.004), (0.0052, 0.011), (0.0034, 0.022), (0.0008, 0.036), (0, 0.038)], flame, n=18).ob("flame")
+    S.move(fl, lambda g: Matrix.Translation((cx, cy, 0.182)) @ Matrix.Rotation(0.07 * math.sin(g * 0.42) + 0.04 * math.sin(g * 0.97), 4, "Y") @ Matrix.Diagonal((1, 1, 1 + 0.10 * math.sin(g * 0.7), 1)), scale=True)
+    # cẳng tay nằm ngửa trên bàn: khuỷu phía xa, bàn tay về phía máy
+    z_ = VR.FRONT
+    y_ = Vector((0, 0, 1))
+    turn = Matrix((y_.cross(z_), y_, z_)).to_4x4()                                 # hàng = trục đích: FRONT → lên trên, dọc tay → +y
+    lay = Matrix.Translation((0.10, 0.06, 0.050)) @ Matrix.Rotation(math.radians(-9), 4, "Z") @ turn
+    linen = Q.fabric("linen1628", (0.62, 0.57, 0.46), 900)
 
-    # Forearm resting on oak table
-    arm = build_forearm_macro(
-        S,
-        "c12m",
-        skin_hex=LEO["skin"],
-        muscle_fn=lambda _g: 0.72,
-        vein_fn=lambda _g: 1.0,
-        wipe_fn=lambda g: st((g - showed_f) / max(1.0, end_f - showed_f - 10)),
-        wet=0.14,
-        at=(0.04, -0.02, 0.075),
-        rot_xyz=(math.radians(-16), 0.0, 0.0),
-    )
-    # Harvey's hand/finger emerging from a crisp white lace cuff & dark wool sleeve (NO face anywhere!)
-    doc_finger = finger_mesh("harvey_finger", skin_hex="#d4a486", lace_cuff=True)
-    tip_rot = Euler((math.radians(78), 0.0, 0.0), "XYZ").to_matrix().to_4x4()
-
-    def h_pos(g):
-        u_prog = st((g - showed_f) / max(1.0, end_f - showed_f - 12))
-        u = lerp(0.20, 0.58, u_prog)
-        lift = 0.026 * (1.0 - st((g - showed_f + 8) / 8.0))
-        return Matrix.Translation(arm["main_pt"](u, lift=lift + 0.005)) @ tip_rot
-
-    S.move(doc_finger, h_pos)
-    # Flickering warm candle key + cool moonlight window rim
-    candle_li = R.area((-0.12, 0.26, 0.29), (0.14, -0.02, 0.08), 18, (1.0, 0.68, 0.34), 0.14)
-    candle_li.visible_camera = False
-    S.value(candle_li.data, "energy", lambda g: 18.0 + 3.2 * math.sin(g * 0.42) + 1.8 * math.sin(g * 0.91))
-    places.soft((-0.45, -0.75, 0.52), (0.02, -0.02, 0.06), 24, (1.0, 0.78, 0.52), 0.7)
-    places.soft((0.35, 1.15, 0.75), (0.12, -0.02, 0.08), 22, (0.42, 0.64, 1.0), 0.8)
-    _ = (ANA, face_mood, clamp)
+    def arm(prog):
+        a = VR.forearm(S, "arm12", "#cf9a78", swell=lambda _g: 0.35, veins=lambda _g: 1.05, wipe=prog, at=lay)
+        VR.band(a, 0.128, 0.150, 0.0030, Q.fabric("tourniquet", (0.42, 0.11, 0.075), 900), "tourniquet", folds=0.0003)
+        VR.band(a, 0.172, 0.232, 0.0100, linen, "rolled_sleeve", rows=22, folds=0.0011, flare=0.006)
+        return a
+    _wipe(S, "harvey", showed - 6, showed + 8, end - 16, "#d9ac8c", cuff=_cuff, arm=arm, enter=showed)
+    li = R.area((cx, cy, 0.215), (0.10, 0.06, 0.04), 3.2, (1.0, 0.62, 0.28), 0.05)
+    li.visible_camera = False
+    S.value(li.data, "energy", lambda g: 3.2 + 0.35 * math.sin(g * 0.42) + 0.20 * math.sin(g * 0.91))
+    places.soft((-0.55, -0.30, 0.50), (0.05, 0.05, 0.04), 5.0, (1.0, 0.78, 0.52), 0.35)
+    places.soft((0.75, 0.75, 0.75), (0.10, 0.06, 0.04), 7.5, (0.46, 0.66, 1.0), 0.5)

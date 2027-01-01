@@ -7,6 +7,7 @@ import numpy as np
 import places
 import props as Q
 import rig as R
+import tug_parts as P
 from mathutils import Matrix, Vector
 from props import Kit, col
 
@@ -167,7 +168,7 @@ def dial(S, who, speed):
     for i in range(41):
         a, big = span(i / 40), i % 5 == 0
         k.box((0.0011 if big else 0.0006, 0.0055 if big else 0.0030, 0.0004), (0, 0, 0), ink if i < 30 else warm, 0, mx=Matrix.Rotation(-a, 4, "Z") @ Matrix.Translation((0, 0.0245 if big else 0.0258, 0.0025)))
-    k.tube([(0.0205 * math.sin(span(u)), 0.0205 * math.cos(span(u)), 0.0024) for u in np.linspace(0.75, 1.0, 14)], 0.0008, warm, n=5)
+    k.tube([(0.0280 * math.sin(span(u)), 0.0280 * math.cos(span(u)), 0.0024) for u in np.linspace(0.75, 1.0, 14)], 0.0006, warm, n=5)   # sát viền, ngoài vạch: trong nữa là đè lên số 160, 200
     k.grid([[(math.cos(a) * 0.037, w, -0.053 + math.sin(a) * 0.041) for a in np.linspace(math.radians(142), math.radians(398), 40)] for w in (-0.013, 0.013)], rub)
     for s in (-1, 1):
         k.box((0.012, 0.026, 0.008), (s * 0.031, 0, -0.017), rub, 0.003, (0, s * 0.7, 0))
@@ -177,8 +178,14 @@ def dial(S, who, speed):
 
     def frame(g):
         p, z, y = dial_at(S, who, g)
-        y = (y - z * y.dot(z)).normalized()
+        y = -(y - z * y.dot(z)).normalized()                                        # số 100 quay về phía bàn tay: máy quay nhìn từ đó đọc xuôi
         return Matrix.Translation(p) @ Matrix((y.cross(z), y, z)).transposed().to_4x4()
+    flat = Matrix.Rotation(-math.pi / 2, 4, "X")                                    # số dặm một giờ: 0 … 200, vạch 120 nằm đúng chỗ kim dừng
+    for i, t in enumerate(("0", "40", "80", "120", "160", "200")):
+        a, h = span(i / 5), 0.0047
+        d = P.digits(t, ink, (0, 0, 0), h, f"{who}_d{t}")
+        spot = Matrix.Translation((0.0178 * math.sin(a) - 0.38 * h * len(t), 0.0178 * math.cos(a) - h / 2, 0.0026)) @ flat
+        S.move(d, lambda g, spot=spot: frame(g) @ spot)
     S.move(ob, frame)
     S.move(n, lambda g: frame(g) @ Matrix.Translation((0, 0, 0.0036)) @ Matrix.Rotation(-span(speed(g)), 4, "Z"))
     return ob
@@ -210,19 +217,22 @@ def _veil(name, color, power, attr=None, edge=1.8, core=0.05):
     return m, val.outputs[0]
 
 
-def parcels(S, name, rows, r=0.012, color=(0.62, 0.86, 1.0), power=1.5):
-    """Những túi khí tròn trong như bong bóng (không đuôi: có đuôi trông như nòng nọc). rows = [hàm(khung) → (vị trí, vận tốc m/khung, cỡ 0..1)]."""
-    m, _on = _veil(f"{name}_air", color, power)
-    kit = Kit().ball((0, 0, 0), r, m, 20)
-    me = kit.mesh(name)
+def parcels(S, name, rows, r=0.012, color=(0.86, 0.93, 1.0), power=0.85):
+    """Hạt băng, bụi nước li ti trong không khí, nhoè thành vệt ngắn theo chiều gió như máy quay thật thu được (không còn là bong bóng).
+
+    rows = [hàm(khung) → (vị trí, vận tốc m/khung, cỡ 0..1)]."""
+    m, _on = _veil(f"{name}_air", color, power, edge=0.35, core=0.30)
+    me = Kit().tube([(0, 0, -0.5), (0, 0, -0.2), (0, 0, 0.2), (0, 0, 0.5)], 1.0, m, n=8, radii=[0.04, 0.8, 1.0, 0.06], res=4).mesh(name)
+    slim = min(0.0034, 0.11 * r + 0.0006)
 
     def put(fn):
         def at(g):
             p, v, s = fn(g)
             v = Vector(v)
             q = UP.rotation_difference(v).to_matrix().to_4x4() if v.length > 1e-6 else Matrix()
-            ln = min(1.35, 0.95 + v.length * 2.5)
-            return Matrix.Translation(p) @ q @ Matrix.Diagonal((max(1e-4, s), max(1e-4, s), max(1e-4, s * ln), 1))
+            ln = max(4.0 * slim, min(0.26, v.length * 1.15))
+            w = max(1e-4, slim * min(1.2, s))
+            return Matrix.Translation(p) @ q @ Matrix.Diagonal((w, w, max(1e-4, ln * min(1.0, s)), 1))
         return at
     out = []
     for i, fn in enumerate(rows):
@@ -267,7 +277,7 @@ def ribbons(S, name, lines, run, *, on=None, w=0.004, gap=0.9, fill=0.12, color=
         d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
         u, off = d / d[-1], rnd.uniform(0, gap)
         f = np.clip(np.minimum(u, 1 - u) / fade, 0, 1)
-        kit.tube(p, w, m, n=5, radii=0.25 + 0.75 * f)
+        kit.tube(p, 0.42 * w, m, n=5, radii=0.15 + 0.85 * f)
         ss += list(np.repeat(d + off, 5))
         ff += list(np.repeat(f, 5))
     ob = kit.ob(name)
@@ -330,9 +340,10 @@ def rush(lines, n, dist, *, on=None, size=1.0, seed=4):
     return out
 
 
-def arrow(S, name, base, length, up=True, *, r=0.045, color=(0.55, 0.85, 1.0), power=1.6, on=None):
+def arrow(S, name, base, length, up=True, *, r=0.045, color=(0.55, 0.85, 1.0), power=1.0, on=None):
     """Mũi tên lực trong mờ: base(khung) = chỗ gắn (đầu mũi tên chỉ lên chạm vào đó, hoặc gốc mũi tên chỉ xuống); length(khung) = mét."""
-    m, val = _veil(name, color, power, edge=0.9, core=0.30)
+    m, val = _veil(name, color, 0.75 * power, edge=0.6, core=0.55)
+    r *= 0.42
     if on:
         S.value(val, "default_value", on)
     head = r * 3.6

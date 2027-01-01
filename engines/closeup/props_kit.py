@@ -121,9 +121,35 @@ def pchip(xs, ys):
     return f
 
 
+SOFT = False   # True: cạnh hộp bo tròn thật (D-068), chỉ phim có `REAL` bật; phim cũ giữ nguyên lưới
+
+
+def round_box(half, b, n):
+    """Hộp bo tròn: (đỉnh, mặt, pháp tuyến). n = số nhịp trên mỗi nửa cung 45°. Mặt phẳng vẫn phẳng, cạnh chuyển sáng mềm."""
+    half = np.asarray(half, float)
+    v, f, nr = [], [], []
+    for a in range(3):
+        u, w = (a + 1) % 3, (a + 2) % 3
+        off = b * np.tan(np.arange(n + 1) * math.pi / 4 / n)
+        gu, gw = (np.concatenate([-(half[q] - b) - off[::-1], half[q] - b + off]) for q in (u, w))
+        for s in (-1, 1):
+            p = np.zeros((len(gu), len(gw), 3))
+            p[..., a], p[..., u], p[..., w] = s * half[a], gu[:, None], gw[None, :]
+            core = np.clip(p, -(half - b), half - b)
+            d = p - core
+            d /= np.linalg.norm(d, axis=2, keepdims=True)
+            k, c = len(v), len(gw)
+            v += list((core + b * d).reshape(-1, 3))
+            nr += list(d.reshape(-1, 3))
+            q = [(k + i * c + j, k + (i + 1) * c + j, k + (i + 1) * c + j + 1, k + i * c + j + 1) for i in range(len(gu) - 1) for j in range(c - 1)]
+            f += q if s > 0 else [t[::-1] for t in q]
+    return v, f, nr
+
+
 class Kit:
     def __init__(self):
         self.v, self.f, self.m, self.s, self.mats = [], [], [], [], []
+        self.n = {}                                                                          # đỉnh → pháp tuyến đặt sẵn (hộp bo tròn)
 
     def slot(self, m):
         if m not in self.mats:
@@ -139,6 +165,12 @@ class Kit:
         self.s += [smooth] * len(f)
         return self
 
+    def keep(self, me, n, mx=None):
+        """Chép pháp tuyến hộp bo tròn của lưới có sẵn `me`, đỉnh đầu nằm ở số `n`."""
+        if "soft_n" in me.attributes:
+            turn = (mx or Matrix.Identity(4)).to_3x3().inverted_safe().transposed()
+            self.n.update({n + i: tuple((turn @ q.vector).normalized()) for i, q in enumerate(me.attributes["soft_n"].data) if q.vector.length > 0.5})
+
     def box(self, size, at, m, bevel=0.0, rot=(0, 0, 0), mx=None):
         x, y, z = (s / 2 for s in size)
         b = min(bevel, x * 0.98, y * 0.98, z * 0.98)
@@ -147,6 +179,11 @@ class Kit:
         if b <= 0:
             v = [(i * x, j * y, k * z) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
             return self.add(v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], m, False, t)
+        if SOFT:
+            v, f, nr = round_box((x, y, z), b, 1 if b < 0.006 else 2 if b < 0.025 else 3)
+            turn, k = t.to_3x3().inverted_safe().transposed(), len(self.v)
+            self.n.update({k + i: tuple((turn @ Vector(q)).normalized()) for i, q in enumerate(nr)})
+            return self.add(v, f, m, True, t)
         v, at_ = [], {}
         for i in (-1, 1):
             for j in (-1, 1):
@@ -228,6 +265,15 @@ class Kit:
         me.polygons.foreach_set("material_index", self.m)
         me.polygons.foreach_set("use_smooth", self.s)
         me.update()
+        if self.n:
+            soft = np.zeros((len(self.v), 3), np.float32)
+            soft[list(self.n)] = list(self.n.values())
+            me.attributes.new("soft_n", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", soft.ravel())   # `fuse` đọc lại khi gộp
+            who, now = np.empty(len(me.loops), np.int32), np.empty(len(me.loops) * 3, np.float32)
+            me.loops.foreach_get("vertex_index", who)
+            me.corner_normals.foreach_get("vector", now)
+            mine = soft[who]
+            me.normals_split_custom_set(np.where(np.any(mine, axis=1, keepdims=True), mine, now.reshape(-1, 3)).tolist())
         return me
 
     def ob(self, name, parent=None, at=(0, 0, 0)):
@@ -270,6 +316,7 @@ def fuse(root, name, mx=None):
         ms = [q.material for q in o.material_slots] or [col("plain", (0.5, 0.5, 0.5))]
         n = len(kit.v)
         kit.v += [tuple(m @ q.co) for q in me.vertices]
+        kit.keep(me, n, m)
         kit.f += [tuple(i + n for i in q.vertices) for q in me.polygons]
         kit.m += [kit.slot(ms[min(q.material_index, len(ms) - 1)]) for q in me.polygons]
         kit.s += [q.use_smooth for q in me.polygons]

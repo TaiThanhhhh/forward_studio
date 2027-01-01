@@ -298,7 +298,7 @@ def cut_ball(r=0.12, name="cut_ball"):
     k = Q.Kit()
     shell_m = Q.col("cut_shell", (0.90, 0.89, 0.85), rough=0.35)
     mantle_m = Q.col("cut_mantle", (0.72, 0.78, 0.82), rough=0.45)
-    core_m = Q.col("cut_core", (0.82, 0.24, 0.16), rough=0.55)
+    core_m = Q.grain("cut_core", (0.30, 0.050, 0.030), (0.46, 0.095, 0.050), scale=160, rough=0.62)   # cao su lõi: đỏ gạch, lấm tấm hạt độn
     for rad_c, yy, m in ((r * 0.96, -0.001, shell_m), (r * 0.84, -0.002, mantle_m), (r * 0.68, -0.003, core_m)):
         pts = [(rad_c * math.cos(a), yy, rad_c * math.sin(a)) for a in np.linspace(0, math.tau, 64, endpoint=False)]
         k.add([(0, yy, 0), *pts], [(0, 1 + i, 1 + (i + 1) % 64) for i in range(64)], m, False)
@@ -476,7 +476,7 @@ def airliner_wing(name="wing"):
     root = Q.empty(name)
     skin = Q.grain("wing_skin", (0.64, 0.67, 0.70), (0.76, 0.79, 0.82), scale=3, bump=0.05, rough=0.22, metal=0.65, coat=0.6)
     lead = Q.col("wing_lead", (0.58, 0.61, 0.64), rough=0.14, metal=0.95)
-    fin_m = Q.col("vg_fin", (0.18, 0.20, 0.24), rough=0.28, metal=0.85)
+    fin_m = Q.col("vg_fin", (0.52, 0.54, 0.56), rough=0.26, metal=0.95)
     accent = Q.col("wing_tip", (0.12, 0.34, 0.56), rough=0.25, coat=0.8)
     k = Q.Kit()
     xs = np.linspace(0.0, 12.0, 14)
@@ -499,18 +499,36 @@ def airliner_wing(name="wing"):
     k.grid(rows, lambda c, _i, j: lead if (j < 4 or j > 28) else skin, wrap=True)
     # Winglet
     k.box((0.12, 0.9, 1.35), (12.05, 3.05, 1.12), accent, 0.04, (-0.18, 0.22, 0.0))
-    # Neat row of finger-long metal vortex generator fins on top of the wing!
-    fins = []
-    for i in range(11):
-        fx = 1.6 + i * 0.62
+    def skin_z(f, t):                                                              # mặt trên cánh ở vị trí t (0 = mép trước, 1 = mép sau)
+        chord, thick = mixf(4.6, 1.5, f), mixf(0.46, 0.14, f)
+        u = math.acos(max(-1.0, min(1.0, 1 - 2 * t)))
+        return -0.5 * chord * math.cos(u) + f * 2.8, 0.5 * thick * math.sin(u) * (1.15 - 0.55 * t) + 0.09 * math.sin(t * math.pi) + f * 0.55
+
+    seam, rivet = Q.col("wing_seam", (0.20, 0.21, 0.225), rough=0.5), Q.col("wing_rivet", (0.46, 0.48, 0.50), rough=0.35, metal=0.9)
+    fs = np.linspace(0.02, 0.95, 60)
+    for t in (0.13, 0.46, 0.72):                                                   # đường nối dọc sải cánh và hàng đinh tán hai bên
+        k.tube([(f * 12.0, *(lambda q: (q[0], q[1] + 0.0004))(skin_z(f, t))) for f in fs], 0.0032, seam, n=5)
+        for f in np.linspace(0.10, 0.55, 118):
+            for d in (-0.010, 0.010):
+                y, z = skin_z(f, t + d)
+                k.ball((f * 12.0, y, z), 0.0042, rivet, 6)
+    for f in np.linspace(0.08, 0.92, 15):                                          # đường nối dọc theo chiều gió
+        k.tube([(f * 12.0, *skin_z(f, t)) for t in np.linspace(0.13, 0.72, 14)], 0.0026, seam, n=5)
+    fins = []                                                                      # hàng vây tạo xoáy: tấm nhôm hình thang vát, đế bắt đinh, xoay từng cặp
+    for i in range(22):
+        fx, x_ = 1.6 + i * 0.31, 1 if i % 2 else -1
         f = fx / 12.0
-        chord = mixf(4.6, 1.5, f)
-        thick = mixf(0.46, 0.14, f)
-        fy = -0.22 * chord + f * 2.8
-        fz = 0.5 * thick * 0.98 + 0.075 + f * 0.55
-        yaw = 0.28 if i % 2 == 0 else -0.28
-        k.box((0.012, 0.18, 0.068), (fx, fy, fz + 0.025), fin_m, 0.004, (0.0, 0.0, yaw))
-        fins.append(Vector((fx, fy, fz + 0.03)))
+        y, z = skin_z(f, 0.24)
+        y2, z2 = skin_z(f, 0.28)
+        tilt = math.atan2(z2 - z, y2 - y)
+        mx = Matrix.Translation((fx, y, z)) @ Matrix.Rotation(tilt, 4, "X") @ Matrix.Rotation(0.27 * x_, 4, "Z")
+        side = [(-0.080, 0.0), (0.075, 0.0), (0.075, 0.062), (0.030, 0.066)]
+        vs = [mx @ Vector((s_ * 0.0016, a, b)) for s_ in (-1, 1) for a, b in side]
+        k.add(vs, [(3, 2, 1, 0), (4, 5, 6, 7), *[(j, (j + 1) % 4, 4 + (j + 1) % 4, 4 + j) for j in range(4)]], fin_m, False)
+        k.add([mx @ Vector((a, b, 0.0022)) for a, b in ((-0.016, -0.088), (0.016, -0.088), (0.016, 0.083), (-0.016, 0.083))], [(0, 1, 2, 3)], fin_m, False)
+        for b in (-0.06, 0.0, 0.055):
+            k.ball(mx @ Vector((0.010, b, 0.003)), 0.0034, rivet, 6).ball(mx @ Vector((-0.010, b, 0.003)), 0.0034, rivet, 6)
+        fins.append(Vector((fx, y, z + 0.03)))
     k.ob(f"{name}_body", root)
     return root, fins
 
@@ -534,13 +552,13 @@ def ball_flight(p0, v0, f0, *, g=G_EARTH, drag=0.0, lift=0.0, f_end=None):
 
 def water_rings(S, name, center, f_hit, color=(0.82, 0.88, 0.92), max_r=4.2):
     """Expanding concentric splash rings on the pond surface."""
-    m = glow_mat(f"{name}_m", color, power=1.1, alpha=0.58)
+    m = Q.col(f"{name}_m", tuple(0.62 * c for c in color), rough=0.08, alpha=0.34, coat=1.0)
     objs = []
     cx, cy, cz = center
     for i in range(4):
         k = Q.Kit()
         angs = np.linspace(0, math.tau, 49)
-        rows = [[(math.cos(a), math.sin(a), 0.0), (math.cos(a) * 1.07, math.sin(a) * 1.07, 0.0)] for a in angs]
+        rows = [[(math.cos(a), math.sin(a), 0.0), (math.cos(a) * 1.014, math.sin(a) * 1.014, 0.005), (math.cos(a) * 1.030, math.sin(a) * 1.030, 0.0)] for a in angs]
         k.grid(rows, m, wrap=False)
         ob = k.ob(f"{name}_{i}")
         delay = i * 5.0
@@ -550,19 +568,69 @@ def water_rings(S, name, center, f_hit, color=(0.82, 0.88, 0.92), max_r=4.2):
     return objs
 
 
-def splash_crown(S, name, center, f_hit, count=14):
-    """Crisp small water droplets rising from pond impact."""
-    m = Q.glass(f"{name}_m", (0.88, 0.94, 0.98))
-    cx, cy, cz = center
+def splash_crown(S, name, center, f_hit, count=90):
+    """Bóng rơi xuống nước: vành nước mỏng hất lên, giọt toé theo đường ném xiên, rồi cột nước dựng lên giữa và sụp xuống."""
+    m = Q.mat(f"{name}_m", lambda n: R.solid(n, (0.80, 0.88, 0.93), rough=0.10, coat=1.0))
+    p = m.node_tree.nodes["Principled BSDF"].inputs
+    p["Transmission Weight"].default_value, p["IOR"].default_value = 0.45, 1.33
+    at, rnd = Vector(center), R.rng(61)
+    t_of = lambda g: (g - f_hit) / FPS   # noqa: E731
+    n = 96
+    wave = [1.0 + 0.16 * math.sin(7 * a) + 0.12 * math.sin(13 * a + 1.0) + 0.08 * math.sin(23 * a) for a in np.linspace(0, math.tau, n, endpoint=False)]
+    rows = [[(math.cos(math.tau * i / n) * (0.10 + 0.15 * u ** 1.6 + w), math.sin(math.tau * i / n) * (0.10 + 0.15 * u ** 1.6 + w), 0.30 * u * wave[i]) for i in range(n)]
+            for u, w in ((0, 0.012), (0.3, 0.008), (0.6, 0.005), (0.85, 0.003), (1.0, 0.0), (0.85, -0.003), (0.6, -0.005), (0.3, -0.008), (0, -0.012))]
+    crown = Q.Kit().grid(rows, m, wrap=True).ob(f"{name}_crown")
+
+    def rim(g):
+        u = t_of(g) / 0.36
+        if not 0 < u < 1:
+            return Matrix.Translation(at) @ Matrix.Scale(0.0001, 4)
+        return Matrix.Translation(at) @ Matrix.Diagonal((0.5 + 1.5 * u ** 0.6, 0.5 + 1.5 * u ** 0.6, max(0.01, math.sin(math.pi * u ** 0.7)), 1.0))
+    S.move(crown, rim, scale=True)
+    zs = np.linspace(0, 1, 26)
+    jet = Q.Kit().tube([(0.012 * math.sin(5 * z), 0.010 * math.cos(4 * z), z) for z in zs], 1.0, m, n=16,
+                       radii=[0.075 * (1 - z) ** 1.7 + 0.018 + 0.007 * math.sin(26 * z) * z for z in zs]).ball((0.0, 0.0, 1.03), 0.030, m, 14).ob(f"{name}_jet")
+
+    def column(g):
+        u = (t_of(g) - 0.16) / 0.62
+        return Matrix.Translation(at) @ (Matrix.Diagonal((1.0, 1.0, max(0.01, 0.78 * math.sin(math.pi * u)), 1.0)) if 0 < u < 1 else Matrix.Scale(0.0001, 4))
+    S.move(jet, column, scale=True)
     for i in range(count):
-        ang = i * math.tau / count + 0.15
-        spd = 1.4 + 0.9 * abs(math.sin(i * 2.1))
-        vz = 3.2 + 1.4 * abs(math.cos(i * 1.7))
-        ob = R.ball((0, 0, 0), 0.028, m, seg=8)
-        ob.name = f"{name}_{i}"
+        mid = i % 5 == 0
+        a, (v, up) = i * 2.399 + rnd.uniform(-0.2, 0.2), (rnd.uniform(0.05, 0.4), rnd.uniform(3.2, 4.6)) if mid else (rnd.uniform(0.7, 2.2), rnd.uniform(1.6, 3.4))
+        ob = R.ball((0, 0, 0), rnd.uniform(0.005, 0.010) if i % 3 else rnd.uniform(0.010, 0.020), m, seg=10)
+        ob.name, ob.visible_shadow = f"{name}_{i}", False
+
+        def fly(g, a=a, v=v, up=up):
+            t = t_of(g)
+            z = up * t - 4.9 * t * t
+            if t < 0 or z < 0:
+                return Matrix.Translation(at) @ Matrix.Scale(0.0001, 4)
+            way = Vector((math.cos(a) * v, math.sin(a) * v, up - 9.8 * t))          # giọt đang bay kéo dài theo hướng bay
+            return Matrix.Translation(at + Vector((math.cos(a) * (0.10 + v * t), math.sin(a) * (0.10 + v * t), z))) @ Vector((0, 0, 1)).rotation_difference(way).to_matrix().to_4x4() @ Matrix.Diagonal((0.9, 0.9, 1.0 + 0.25 * way.length, 1.0))
+        S.move(ob, fly, scale=True)
+
+
+def old_hammer(name="old_hammer"):
+    """Búa thợ thế kỷ 19: cán gỗ tần bì bầu ở tay nắm, đầu sắt rèn một mặt tròn, một mặt dẹt. Gốc và hướng như Q.hammer (đầu ở +z, mặt đập hướng −x)."""
+    ash = Q.grain("ash_handle", (0.20, 0.115, 0.055), (0.36, 0.225, 0.115), scale=34, axis=(3, 3, 0.25), bump=0.25, dist=0.0008, rough=0.58)
+    iron = Q.grain("old_iron", (0.075, 0.072, 0.070), (0.19, 0.18, 0.175), scale=60, bump=0.4, dist=0.0007, rough=0.46, metal=1.0)
+    zs = np.linspace(-0.115, 0.232, 34)
+    wide = np.interp(zs, [-0.115, -0.105, -0.06, 0.0, 0.07, 0.15, 0.232], [0.013, 0.0165, 0.0155, 0.0170, 0.0125, 0.0105, 0.0120])
+    k = Q.Kit().grid([[(w * 1.15 * math.cos(a), w * 0.80 * math.sin(a), z) for a in np.linspace(0, math.tau, 20, endpoint=False)] for z, w in zip(zs, wide, strict=True)], ash, wrap=True)
+    k.ball((0, 0, -0.115), 0.0135, ash, 14, (1.1, 0.78, 0.35)).ball((0, 0, 0.232), 0.0122, ash, 12, (1.1, 0.78, 0.2))
+    h = 0.212
+    k.box((0.036, 0.030, 0.032), (0, 0, h), iron, 0.005)
+    k.lathe([(0, -0.062), (0.0150, -0.062), (0.0165, -0.060), (0.0160, -0.048), (0.0115, -0.036), (0.0120, -0.016)], iron, (0, 0, h), "X", 28)
+    sec = lambda x, a, b: [(x, -a, h - b), (x, a, h - b), (x, a, h + b), (x, -a, h + b)]   # noqa: E731
+    k.grid([sec(0.016, 0.0140, 0.0145), sec(0.040, 0.0150, 0.0090), sec(0.062, 0.0155, 0.0022)], iron, smooth=False, wrap=True)
+    return k.ob(name)
+
+
+def tracer(S, name, fn, f0, f1, mat, r=0.02, step=2):
+    """Vệt đường bay mảnh kiểu truyền hình: chỉ hiện tới chỗ bóng đã bay qua."""
+    fs = list(range(int(f0), int(f1) + 1, step))
+    for i in range(len(fs) - 1):
+        ob = Q.Kit().tube([fn(fs[i]), fn((fs[i] + fs[i + 1]) / 2), fn(fs[i + 1])], r, mat, n=6).ob(f"{name}_{i}")
         ob.visible_shadow = False
-        S.move(ob, lambda g, a=ang, s=spd, vz=vz: Matrix.Translation((
-            cx + math.cos(a) * s * max(0.0, (g - f_hit) / FPS),
-            cy + math.sin(a) * s * max(0.0, (g - f_hit) / FPS),
-            cz + vz * max(0.0, (g - f_hit) / FPS) - 4.9 * max(0.0, (g - f_hit) / FPS) ** 2,
-        )) @ Matrix.Scale(1.0 if f_hit <= g <= f_hit + 24 else 0.0001, 4), scale=True)
+        S.move(ob, lambda g, f=fs[i + 1]: Matrix.Scale(1.0 if g >= f else 0.0001, 4), scale=True)
