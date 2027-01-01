@@ -340,7 +340,7 @@
       ],
       "anchor_word": "spare",
       "chip": {
-        "text": "1 EXTRA CORD",
+        "text": "A SPARE CORD",
         "word": "spare"
       },
       "place": "inside",
@@ -494,5 +494,6 @@
     "hero": "một bàn tay",
     "mid": "C11",
     "loop": "Năm ngón gõ nhịp, rồi ngón giữa gập xuống dưới: đúng khung đầu."
-  }
+  },
+  "long_reason": "Cơ chế có bốn bước: cơ nằm ở cẳng tay, ngón trỏ và út có gân riêng, gân áp út bị dải mô buộc vào ngón bên, não cũng điều khiển các ngón theo nhóm (D-056)."
 }

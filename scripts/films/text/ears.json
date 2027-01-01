@@ -129,7 +129,7 @@
   },
   "thumbnails": [
     {
-      "text": "YOUR EARDRUM BENDS",
+      "text": "EARDRUM BENT IN",
       "shot": "C02",
       "why": "Màng nhĩ lõm vào."
     },
@@ -556,5 +556,6 @@
     "hero": "một cái tai",
     "mid": "C10",
     "loop": "Tiếng ồn ùa vào, cô gái ngẩng lên nhìn một máy bay đang hạ cánh; máy bay lên tới cửa sổ có người ôm tai: đúng khung đầu."
-  }
+  },
+  "long_reason": "Cơ chế có bốn bước: khoang tai giữa kín, ống tai thường đóng, lúc lên khí tự đẩy ra, lúc xuống phải nuốt để mở; cuối phim là cách làm theo (D-056)."
 }

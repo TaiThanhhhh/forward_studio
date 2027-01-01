@@ -402,7 +402,7 @@
     {
       "id": "C07",
       "beat": "escalate",
-      "story_beat": "takeaway",
+      "story_beat": "rehook",
       "vo": "So for the first minute, only breathe.",
       "say": "calm and close, slow breathing coach",
       "claims": [
@@ -410,7 +410,7 @@
       ],
       "anchor_word": "breathe",
       "chip": {
-        "text": "1 MINUTE",
+        "text": "FIRST MINUTE",
         "word": "minute"
       },
       "place": "lake",
@@ -469,7 +469,7 @@
     {
       "id": "C10",
       "beat": "escalate",
-      "story_beat": "takeaway",
+      "story_beat": "rehook",
       "vo": "Turn around, because the ice behind you held you once.",
       "say": "clear order, steady",
       "claims": [

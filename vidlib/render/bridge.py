@@ -18,7 +18,7 @@ import threading
 import time
 
 from ..common import ROOT, StudioError, load_json, save_json
-from . import gpuslot
+from . import bigwords, gpuslot
 
 ENGINE = os.path.join(ROOT, "engines", "closeup", "film.py")
 CHIP_H, CHIP_W = 0.062, 0.62  # nhãn của phim nhiều góc máy: cao, rộng nhất theo phần khung
@@ -133,6 +133,7 @@ def own_part(spec, n):
     out = {**spec, "frames": n, "cams": [c for i, c in enumerate(cams) if i >= first and c["keys"][0]["f"] <= b + 1]}
     for c in range(len(out["cams"])):
         out["cams"][c] = {k: v for k, v in out["cams"][c].items() if k != "chip"}
+    out.pop("bigs", None)  # chữ dán sau: đổi chữ thì khung Blender vẫn dùng được
     if spec.get("act"):
         out["act"] = {**spec["act"], "keys": [k for k in spec["act"]["keys"] if k[0] <= b + 2]}
     if spec.get("film"):
@@ -194,7 +195,7 @@ def chip_at(spec, f):
     if not spec.get("cams"):
         return None
     on = [c for c in spec["cams"] if c["keys"][0]["f"] <= f + spec["start"] + 0.01]
-    return (on[-1] if on else spec["cams"][0]).get("chip") or [0.5, 0.18]
+    return (on[-1] if on else spec["cams"][0]).get("chip") or [0.5, 0.29 if spec.get("bigs") else 0.18]
 
 
 def grab(job_path, frames, dst, browser):
@@ -271,6 +272,7 @@ def faces(job_path, rows):
             w = min(1080 * CHIP_W, h * (x1 - x0) / max(1, y1 - y0))
             cx, cy = 1080 * at[0], 1920 * at[1]
             labels.append({"text": t["text"], "box": [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]})
+        labels += bigwords.boxes(spec, f + spec["start"])
         out.append({"f": f, "box": box, "parts": [box], "labels": labels, "solid": True})
     return out
 
@@ -348,7 +350,8 @@ def render(batch, log=print, *, scale=None, samples=None, fresh=False):
                 im = raw.convert("RGB")
                 if full and im.size != size:
                     im = im.resize(size, Image.LANCZOS)
-                label(im, meta["tags"].get(f) or [], pics, chip_at(spec, f)).save(
+                label(im, meta["tags"].get(f) or [], pics, chip_at(spec, f))
+                bigwords.draw(im, spec, f + int(spec.get("start") or 0)).save(
                     os.path.join(out, f"f{f:04d}.jpg"), quality=95, subsampling=0
                 )
     return time.time() - t0

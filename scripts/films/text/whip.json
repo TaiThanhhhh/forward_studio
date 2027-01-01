@@ -454,7 +454,7 @@
       ],
       "anchor_word": "twice",
       "chip": {
-        "text": "2x SOUND",
+        "text": "TWICE THE SPEED",
         "word": "twice"
       },
       "place": "lab",
@@ -512,5 +512,6 @@
     "hero": "một sợi roi",
     "mid": "C09",
     "loop": "Vòng roi của cô bé lăn về phía ống kính, kín khung, mở ra thành cú vung của chàng cao bồi."
-  }
+  },
+  "long_reason": "Cơ chế có bốn bước: vòng roi lăn, roi thon dần, tốc độ tăng dần, không khí dồn lại thành sóng; thêm một tầng lật lại chỗ phát ra tiếng nổ (D-056)."
 }

@@ -94,6 +94,14 @@ def orbit(shots, cams):
     return out
 
 
+def bigs(t):
+    """D-071: thang đo xuyên phim và chữ lớn hai dòng, dán lên khung ở `vidlib/render/bigwords.py`."""
+    if not t.get("hold"):
+        return {}
+    rows = {s["id"]: {"big": s["big"], "gauge": s.get("gauge"), "at": s.get("anchor_word")} for s in t["shots"] if s.get("big")}
+    return {"bigs": {"thread": t["hold"]["thread"], "rows": rows}}
+
+
 def _pos_xyz(p):
     if isinstance(p, (list, tuple)) and len(p) == 4 and isinstance(p[0], str):
         return p[0], float(p[1]), float(p[2]), float(p[3])
@@ -367,7 +375,7 @@ def board(key):
     if cams:
         beds = getattr(f, "SOUNDS", {})
         take["beds"] = [{**{k: v for k, v in c["keys"][0].items() if k in ("shot", "word", "nth", "u")}, "place": beds.get(c["stage"], "default")} for c in cams]
-        take["blender"] = {"film": key, "credits": ["100style"], "marks": marks(shots), "cams": copy.deepcopy(cams), **({"exposure": f.EXPOSURE} if hasattr(f, "EXPOSURE") else {}), **({"real": f.REAL} if hasattr(f, "REAL") else {})}
+        take["blender"] = {"film": key, "credits": ["100style"], "marks": marks(shots), "cams": copy.deepcopy(cams), **({"exposure": f.EXPOSURE} if hasattr(f, "EXPOSURE") else {}), **({"real": f.REAL} if hasattr(f, "REAL") else {}), **bigs(t)}
     sb["takes"] = {"T1": take}
     path = os.path.join(ROOT, "projects", sb["slug"], "storyboard.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
