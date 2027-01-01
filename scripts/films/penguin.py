@@ -40,13 +40,13 @@ CAMS = [
     cam("belly", ("C11", "with", ("@belly", 0.20, -0.52, -0.070), ("@belly", 0, 0, -0.03), 36, {"fstop": 6}), ("C11", 1, ("@belly", 0.05, -0.50, -0.075), ("@belly", 0, 0, -0.02), 36, {"fstop": 6}), soft=14),
     # C12: bàn chân ép tuyết xuống thẳng, vết in nguyên
     cam("press", ("C12", 0, (0.24, -0.46, 0.17), ("@foot", 0, 0, 0.05), 40, {"fstop": 7}), ("C12", "handle", (0.17, -0.34, 0.15), ("@foot", 0, 0, 0.0), 42, {"fstop": 7})),
-    cam("press", ("C12", "handle", (0.12, -0.26, 0.20), ("@print", 0, 0.01, 0), 42, {"fstop": 8}), ("C12", 1, (0.08, -0.20, 0.23), ("@print", 0, 0.01, 0), 42, {"fstop": 8})),
+    cam("prints", ("C12", "handle", (0.30, -0.95, 0.34), ("@print", 0, 0.10, 0), 36, {"fstop": 7}), ("C12", 1, (0.20, -0.86, 0.40), ("@print", 0, 0.16, 0), 36, {"fstop": 7})),
     # C13: người và chim cùng nhịp -> đế giày đặt phẳng -> hai tay rời túi áo
     cam("copy", ("C13", 0, ("@pair", 0.75, -2.75, 0.30), ("@pair", 0.02, 0, 0.14), 30, {"fstop": 6}), ("C13", "flat", ("@pair", 0.55, -2.45, 0.24), ("@pair", 0.02, 0, 0.12), 30, {"fstop": 6}), soft=16),
     cam("copy", ("C13", "flat", ("@feet", 0.55, -0.95, 0.10), ("@feet", -0.10, 0, 0.06), 34, {"fstop": 6}), ("C13", "hands", ("@feet", 0.45, -0.92, 0.10), ("@feet", -0.08, 0, 0.16), 34, {"fstop": 6}), soft=16),
     cam("copy", ("C13", "hands", ("@her", 0.55, -1.45, 0.20), ("@her", 0, 0, 0.18), 32, {"fstop": 5}), ("C13", 1, ("@her", 0.45, -1.55, 0.18), ("@her", 0, 0, 0.18), 32, {"fstop": 5}), soft=16),
     # C14: từ trong nhà ấm nhìn ra -> trở lại góc đầu, người khác sải bước tới vũng băng
-    cam("home", ("C14", 0, (-1.28, 0.95, 1.62), (-1.38, -1.2, 1.28), 28, {"fstop": 6}), ("C14", "front", (-1.34, 0.60, 1.58), (-1.40, -1.4, 1.30), 28, {"fstop": 6})),
+    cam("home", ("C14", 0, (-1.48, 0.95, 1.60), (-1.60, -1.2, 1.36), 28, {"fstop": 6}), ("C14", "front", (-1.55, 0.66, 1.56), (-1.72, -1.4, 1.38), 28, {"fstop": 6})),
     cam("again", ("C14", "front", (1.12, -3.60, 0.48), ("@her", 0, 0, -0.08), 34, {"fstop": 5}), ("C14", 1, *OPEN), soft=10),
 ]
 
@@ -77,4 +77,4 @@ FOLEY = [
     sound("C14", "silly", "cheer", -17),
     rhythm(("C14", "front"), ("C14", 1), "step_snow", 0.5, -14),
 ]
-SOUNDS = {**dict.fromkeys(("slip_open", "stroll", "line_up", "shoot", "caught", "shrink", "belly", "press", "copy", "again"), "street_snow"), **dict.fromkeys(("step", "heel", "home"), "home"), "ready": "sportlab", "gait": "sportlab"}
+SOUNDS = {**dict.fromkeys(("slip_open", "stroll", "line_up", "shoot", "caught", "shrink", "belly", "press", "prints", "copy", "again"), "street_snow"), **dict.fromkeys(("step", "heel", "home"), "home"), "ready": "sportlab", "gait": "sportlab"}

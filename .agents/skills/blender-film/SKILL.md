@@ -171,3 +171,12 @@ Họ dựng 3D thô hơn mình nhưng giữ người xem giỏi hơn. Áp dụng
 9. **Gần như không có người.** Cần cơ thể người thì họ dùng bàn tay X-quang. Mình cũng chỉ đưa người vào khi chính người đó là câu chuyện.
 
 Trong kịch bản, chín điều này là các ô bắt buộc và `textcheck.py` chặn nếu thiếu: cả phim có `hold` (`thread` thang đo, `hero`, `mid` câu mồi lại ở 45–72 %, `loop`), mỗi cảnh có `big` (dòng trắng, dòng vàng, lấy từ lời đọc), `gauge` 0..1, `join` (through, object, match, cut; cắt khô tối đa một phần tư), cảnh vào cơ thể có `enter` (vào đâu, sâu bao nhiêu, dừng ở đâu).
+
+## Học khi dựng phim chim cánh cụt (01/01/2027)
+1. **Lint sớm.** Chạy `make.py board <key>` rồi `python studio.py sb check <slug>-3d` cho cả lô trước khi đọc giọng; phim dài quá 45 giây phải có `long_reason` trong file lời, thiếu thì bước giọng bị chặn.
+2. **Chưa có giọng vẫn thử được sân khấu:** ước khung từng từ vào `scratch/review/marks_<key>.json`, chụp vài khung nhỏ. Có giọng thật thì phải soi lại, vì mốc từ đổi.
+3. **Người ngã trên băng:** `penguin_people.slip(m, khung, chân, rate=, catch=, tame=)`. Gót vọt ra trước, thân ngả sau, tay quờ lệch nhịp. Người đứng sát bên thì `tame` tay phía đó, không thì bàn tay đập vào mặt họ.
+4. **Dấu chân phải do chân để lại:** lấy đúng chỗ chân đã đứng từ hàm bước đi, khoét vào lưới tuyết; đừng cho hố hiện ra trước khi chân chạm.
+5. **Hai mặt trùng cao độ thì ra mảng đen** (nệm trên bệ, thanh khung cửa giao nhau). Cho lệch ít nhất 3 mm.
+6. **Cảnh nhìn qua cửa sổ:** xoá tuyết, mưa của phố rồi rải lại chỉ ở phía ngoài kính. Trẻ con cần bệ để đứng.
+7. **VoiceStudio mở cửa trước khi sẵn sàng:** đợi `GET http://127.0.0.1:3900/health` trả `"ok"` rồi mới đọc, trang chủ trả lời chưa đủ.

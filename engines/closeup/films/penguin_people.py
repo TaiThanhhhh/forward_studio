@@ -16,10 +16,10 @@ def heel(m, near, span=14):
     return min(m.steps(near - span, near + span), key=lambda s: abs(s[0] - near))
 
 
-def slip(m, f0, q, *, rate=1.0, far=1.0, catch=None):
+def slip(m, f0, q, *, rate=1.0, far=1.0, catch=None, tame=""):
     """Đang đi thì gót chân trước `q` chạm băng ở khung f0 và vọt đi: thân ngả ra sau, tay quờ lên rồi chống ra sau, ngã ngồi.
 
-    rate = quay chậm (0.4 = chậm 2,5 lần) kể từ f0. catch = giây (đời thật) được bạn giữ lại: từ đó không rơi tiếp."""
+    rate = quay chậm (0.4 = chậm 2,5 lần) kể từ f0. catch = giây (đời thật) được bạn giữ lại: từ đó không rơi tiếp. tame = tay chỉ nhấc ngang hông ("L", "R"), chỗ có người đứng sát bên."""
     o, p = ("L" if q == "R" else "R"), m.pose(f0)
     here, x = m["root"](f0), {"R": -1, "L": 1}
     inv = here.inverted()
@@ -39,7 +39,8 @@ def slip(m, f0, q, *, rate=1.0, far=1.0, catch=None):
     rows += [body(0.10, -0.10, pz - 0.015, -5, -3, -2), body(0.24, -0.20, pz - 0.10, -20, -8, -5), body(0.40, -0.27, pz - 0.36, -36, -4, 4), body(0.56, -0.30, 0.165, -34, 10, 12), body(0.64, -0.31, 0.150, -28, 14, 14), body(0.80, -0.31, 0.155, -22, 12, 12)]
     for k in "RL":                                                                 # tay quờ lên lệch nhịp, rồi chống ra sau
         late, s = (0.0 if k == o else 0.05), x[k]
-        grab = lambda u, v, had, hap, k=k, late=late: (t(u + late), {f"ha{k}": Vector(v), f"had{k}": Vector(had), f"hap{k}": Vector(hap)})  # noqa: E731
+        near_ = (lambda v, s=s: Vector((s * (0.30 + 0.25 * (abs(v[0]) - 0.30)), v[1] - 0.05, 1.02 + 0.10 * (v[2] - 1.02)))) if k in tame else Vector
+        grab = lambda u, v, had, hap, k=k, late=late, near_=near_: (t(u + late), {f"ha{k}": near_(v), f"had{k}": Vector(had), f"hap{k}": Vector(hap)})  # noqa: E731
         rows += [grab(0.12, (s * 0.44, py - 0.26, 1.16), (s * 0.55, -0.80, 0.25), (0, -0.2, -1)), grab(0.26, (s * 0.60, py - 0.20, 1.44), (s * 0.70, -0.35, 0.62), (0, -0.75, -0.5)),
                  grab(0.40, (s * 0.56, py + 0.08, 1.16), (s * 0.80, 0.20, 0.45), (0, -0.3, -0.95)), grab(0.55, (s * 0.42, py + 0.22, 0.34), (s * 0.45, 0.75, -0.40), (0, -0.15, -1)), grab(0.72, (s * 0.38, py + 0.20, 0.120), (s * 0.55, 0.80, -0.10), (0, 0.05, -1))]
     path = through(rows)

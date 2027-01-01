@@ -103,15 +103,26 @@ def belly(S):
     events.puff(S, "powder", ev, (0.88, 0.92, 0.97), n=160, r=(0.0003, 0.0013), wide=0.035, up=0.25, floor=one(0, 0.1))
 
 
+def print_(X, Y, cx, cy, a, deep):
+    """Dấu bàn chân ba ngón có màng: lún thẳng xuống, gờ tuyết đều quanh mép, không có vệt kéo."""
+    u, v = (X - cx) * math.cos(a) + (Y - cy) * math.sin(a), -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
+    fwd = np.clip((0.030 - v) / 0.085, 0, 1)
+    half = 0.011 + 0.029 * fwd
+    toes = 0.011 * (0.5 + 0.5 * np.cos(np.clip(u / np.maximum(half, 1e-4), -1, 1) * 2 * math.pi))
+    d = np.maximum(np.maximum(abs(u) - half, v - 0.030), -0.050 - toes - v)
+    near = np.exp(-((d - 0.0050) / 0.0042) ** 2)
+    return -deep / (1 + np.exp(np.clip(d / 0.0014, -40, 40))) + 0.0026 * near
+
+
 # ================================================================ C12: bàn chân ép tuyết xuống thẳng, vết in nguyên
 def press(S):
-    down, lift = S.f("C12", "down"), S.f("C12", "handle")
+    down = S.f("C12", "down")
     z0, here = 0.0, Vector((0.043, 0.0))
     land = down - 5
     yaw = 0.14
 
     def pose(g):
-        u, off = moves.act.ease((g - land + 20) / 20), moves.act.ease((g - lift + 4) / 24)
+        u, off = moves.act.ease((g - land + 20) / 20), 0.0
         arc = 0.050 * math.sin(math.pi * u) * (1 - u * 0.4) + 0.075 * math.sin(math.pi * min(1, off) * 0.5)
         sink = 0.016 * moves.act.ease((g - land) / 10)
         load = moves.act.ease((g - land + 2) / 12) * (1 - off)
@@ -134,14 +145,7 @@ def press(S):
     edge = np.clip((np.maximum(abs(X), abs(Y)) - 0.28) / 0.17, 0, 1)
     flat = 0.0045 * (P.fbm(X * 14, Y * 22, 5, 5) - 0.5) + height(X, Y) * edge
 
-    def hole(cx, cy, a, deep):
-        """Dấu bàn chân ba ngón có màng: lún thẳng xuống, gờ tuyết đều quanh mép."""
-        u, v = (X - cx) * math.cos(a) + (Y - cy) * math.sin(a), -(X - cx) * math.sin(a) + (Y - cy) * math.cos(a)
-        fwd = np.clip((0.030 - v) / 0.085, 0, 1)
-        half = 0.012 + 0.030 * fwd
-        toe = 0.006 * np.cos(np.clip(u / np.maximum(half, 1e-4), -1, 1) * 2 * math.pi) * (fwd > 0.7)
-        d = np.maximum(np.maximum(abs(u) - half, v - 0.030), -0.056 - toe - v)
-        return -deep * (1 - 1 / (1 + np.exp(-d / 0.0011))) + 0.0032 * np.exp(-((d - 0.0045) / 0.0036) ** 2)
+    hole = lambda *q: print_(X, Y, *q)  # noqa: E731
     old = hole(-0.045, 0.02, -yaw, 0.011) + hole(0.047, 0.165, yaw, 0.014) + hole(-0.046, 0.26, -yaw, 0.014)
     ob = P.field("fresh", xs, ys, flat + old, snow_mat())
     ob.shape_key_add(name="base")
@@ -158,4 +162,34 @@ def press(S):
     events.puff(S, "powder", ev, (0.90, 0.93, 0.98), n=130, r=(0.0002, 0.0009), wide=0.045, up=0.16, floor=0.002)
 
 
-STAGES = {"line_up": line_up, "belly": belly, "press": press}
+# ================================================================ C12 (đoạn sau): chim đi xa dần, để lại hàng vết chân nguyên vẹn
+def prints(S):
+    f0 = S.f("C12", "handle")
+    speed, back = 0.36, 1.05
+    w = K.waddle(lambda s: (0.02 * math.sin(s * 3), -0.62 + s), lambda g: back + speed * (g - f0) / 30)
+    S.track("bird", lambda g: w(g)["root"].to_translation() + Vector((0, 0, 0.20)))
+    S.track("print", lambda _g: Vector((0.02, -0.15, 0.0)))
+    if S.ghost:
+        return
+    shore(S, 0.5)
+    for ob in [q for q in bpy.data.objects if q.name.startswith("snowfield")]:
+        for v in ob.data.vertices:
+            if abs(v.co.x) < 0.50 and -0.90 < v.co.y < 1.0:
+                v.co.z -= 0.07
+    xs, ys = np.linspace(-0.56, 0.56, 300), np.linspace(-0.96, 1.06, 540)
+    X, Y = np.meshgrid(xs, ys)
+    edge = np.clip(np.maximum((abs(X) - 0.36) / 0.18, np.maximum((Y - 0.86) / 0.18, (-0.76 - Y) / 0.18)), 0, 1)
+    Z = 0.0045 * (P.fbm(X * 14, Y * 22, 5, 5) - 0.5) + height(X, Y) * edge
+    seen = set()
+    for g in np.linspace(f0 - 30 * back / speed, f0, 260):                          # mọi chỗ chân đã đứng trước khi vào cảnh
+        for q, (kind, at, turn) in w(float(g))["foot"].items():
+            key = (q, round(at.x, 3), round(at.y, 3))
+            if kind == "W" and abs(at.z) < 1e-4 and key not in seen:
+                seen.add(key)
+                if abs(at.x) < 0.3 and -0.72 < at.y < 0.80:
+                    Z = Z + print_(X, Y, at.x, at.y, turn[2], 0.016)
+    P.field("fresh", xs, ys, Z, snow_mat())
+    K.bird(S, "bird", w, hairs=70000)
+
+
+STAGES = {"line_up": line_up, "belly": belly, "press": press, "prints": prints}

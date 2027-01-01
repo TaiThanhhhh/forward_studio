@@ -151,7 +151,10 @@ def shoot(S):
     ice("ice", 0.10, at.y - 0.5, 0.95, 1.6)
     water = events.puff(S, "melt", ev, (0.62, 0.72, 0.80), n=420, r=(0.0006, 0.0042), wide=0.045, up=0.75, rate=0.24 / 30, floor=0.009, push=(0, -1.9, 0.15))
     water.data.materials[0] = Q.col("melt_drop", (0.70, 0.80, 0.88), rough=0.04, coat=1.0)
-    long = Q.Kit().grid([[(at.x + sx * 0.022 * (1 - 0.3 * v) + 0.004 * math.sin(v * 23 + sx), at.y - 0.02 - 1.0 * v, 0.0078) for sx in (-1, -0.4, 0.4, 1)] for v in np.linspace(0, 1, 50)], Q.col("streak", (0.72, 0.80, 0.86), rough=0.35)).ob("streak")
+    k = Q.Kit()
+    for j, off in enumerate((-0.021, -0.008, 0.006, 0.019)):                        # gót cày thành mấy vết xước mảnh trên băng
+        k.tube([(at.x + off + 0.0016 * math.sin(v * 31 + j), at.y - 0.02 - (1.0 - 0.06 * j) * v, 0.0068) for v in np.linspace(0, 1, 40)], 0.0011, Q.col("scrape", (0.66, 0.74, 0.80), rough=0.6), n=5)
+    long = k.ob("streak")
     S.move(long, lambda g: Matrix.Translation((0, at.y, 0)) @ Matrix.Diagonal((1, max(0.001, min(1.0, at.y - Vector(m.world(f"ft{q}", g)).y)), 1, 1)) @ Matrix.Translation((0, -at.y, 0)), scale=True)
     ev.done |= {"body", "witness"}                                                 # khung chỉ thấy giày: cả người nằm ngoài khung hình
     P.soft((0.9, at.y - 1.4, 0.7), tuple(at), 14, (1.0, 0.90, 0.78), 0.7)
@@ -159,16 +162,18 @@ def shoot(S):
 
 # ================================================================ C07: ngả ra sau, bạn chụp được khuỷu tay
 def caught(S):
-    f0, grab = S.f("C07", 0), S.f("C07", "catch")
+    f0, grab = S.f("C07", 0), S.f("C07", "because")
     w = moves.walk(1.25, frm=(0, 0.35, 0), to=(0, -6, 0), at_f=f0, seed=3)
     hit, q = H.heel(w, f0 + 5, 14)
     rate = 0.34 * 30 / max(20.0, grab - hit)
-    m = H.slip(w, hit, q, rate=rate, catch=0.36)
+    m = H.slip(w, hit, q, rate=rate, catch=0.36, tame="L")
     pal = moves.walk(1.15, frm=(0.80, 0.52, 0), to=(0.80, -6, 0), at_f=f0, seed=9).slow(0.45, f0)
-    still = pal["root"](grab - 16)
+    late = m["root"](hit).translation.y + 0.06 - pal["root"](grab - 27).translation.y       # tới ngang cô gái đúng lúc chụp tay
+    pal = pal.ride(lambda _g: Matrix.Translation((0, late, 0)))
+    still = pal["root"](grab - 27)
     u = lambda g: moves.act.ease((g - grab + 30) / 30)  # noqa: E731
     from moves_core import _pose  # noqa: PLC0415
-    brace = moves.Move(_pose((-0.10, 0.03, 0.80), (12, 0, 24), (8, 0, 14), (6, 0, 14), feet={"R": (-0.24, -0.10, 30, 0), "L": (0.12, 0.26, 6, 20)}, look=(-0.8, -0.6, 0.9)), {}, lambda _g: still)
+    brace = moves.Move(_pose((-0.10, 0.03, 0.80), (13, 30, 0), (8, 10, 0), (6, 12, 0), feet={"R": (-0.17, -0.20, 34, 0), "L": (0.14, 0.18, 12, 0)}, look=(-0.8, -0.6, 0.9)), {}, lambda _g: still)
     pal = moves.chain(pal, (grab - 40, brace, 26))
     S.track("her", lambda g: m.world("pel", g) + Vector((0, 0, 0.25)))
     S.track("boot", lambda g: Vector(m.world(f"ft{q}", g)))
@@ -226,7 +231,7 @@ def copy(S):
 
 
 # ================================================================ C14: từ cửa sổ ấm nhìn ra, cô gái lạch bạch lên thềm
-KIDS = (({"build": "kid", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "curly", "top": "sweater:#d9a13b", "bottom": "joggers:#3b4454", "shoes": "socks"}, 0.66, -1.62), ({"build": "kid", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "bob", "top": "sweater:#3f6f73", "bottom": "joggers:#6b3b3b", "shoes": "socks"}, 0.60, -1.12))
+KIDS = (({"build": "kid", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "curly", "top": "sweater:#d9a13b", "bottom": "joggers:#3b4454", "shoes": "socks"}, 0.66, -1.42), ({"build": "kid", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "bob", "top": "sweater:#3f6f73", "bottom": "joggers:#6b3b3b", "shoes": "socks"}, 0.60, -1.06))
 DOOR = -2.45
 
 
@@ -241,9 +246,9 @@ def home(S):
     S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": m.own((-2.0, DOOR, 0.3)), **moves.mood("focus", 0.6)}, 6), (silly, {"look": m.own((-1.4, -0.2, 1.4)), **moves.mood("joy", 0.9)}, 12)], **m)
     pane = DOOR + 1.55
     for i, (look, size, kx) in enumerate(KIDS):
-        side = 1 if i == 0 else -1
+        side = 1 if i == 0 else -1                                              # hai đứa quay sang nhau cười
         s = moves.stand(seed=20 + i, arms=False)
-        s = s.ride(lambda g, kx=kx, i=i, size=size: Matrix.Translation((kx, pane + 0.24, 0.50 + 0.014 * abs(math.sin((g - silly) * 0.42 + i)) * moves.act.ease((g - silly) / 8))) @ Matrix.Scale(size, 4))
+        s = s.ride(lambda g, kx=kx, i=i, size=size: Matrix.Translation((kx, pane + 0.27, 0.508 + 0.014 * abs(math.sin((g - silly) * 0.42 + i)) * moves.act.ease((g - silly) / 8))) @ Matrix.Scale(size, 4))
         for k, sd in (("R", -1), ("L", 1)):
             s = s.but(**moves.hand_on(lambda _g, kx=kx, sd=sd, size=size, i=i: Vector((kx + sd * 0.13, pane + 0.055, 0.50 + 1.22 * size + 0.02 * i)), k, had=(0, -0.12, 0.99), hap=(0, -1, 0), root=s["root"], curl=0.05, hold=False))
         S.person(f"kid{i}", look=look, seed=20 + i, keys=[(f0, {"look": s.own((-0.9, DOOR, 0.8)), **moves.mood("curious")}, 4), (silly - 4, {"look": s.own((kx + side * 1.0, pane + 0.15, 1.20)), **moves.mood("laugh", 1.0)}, 9), (warm, {"look": s.own((-1.4, DOOR, 1.0)), **moves.mood("joy")}, 12)], **s)
@@ -254,12 +259,20 @@ def home(S):
     k = Q.Kit()
     mx = PI.wall(k, (1.4, pane - 0.14), (-4.6, pane - 0.14), 3.2, wall, [(2.30, 3.62, 1.02, 2.25)])
     PI.window(k, mx, (2.30, 3.62, 1.02, 2.25), trim, 2, 1)
-    k.box((1.55, 0.30, 0.035), (-1.56, pane + 0.13, 1.00), trim, 0.008)
+    k.box((1.50, 0.11, 0.035), (-1.56, pane + 0.045, 1.00), trim, 0.008)
+    for x in (2.3225, 2.96, 3.5975):                                               # mối nối khung: miếng ốp che chỗ hai thanh trùng mặt
+        for z in (1.0425, 1.635, 2.2275):
+            k.box((0.050, 0.082, 0.050), (x, 0.084, z), trim, 0.003, mx=mx)
+    k.box((1.75, 0.50, 0.07), (-1.56, pane + 0.33, 0.465), trim, 0.01).box((1.70, 0.46, 0.43), (-1.56, pane + 0.33, 0.215), wall, 0.004)     # bệ ngồi cạnh cửa sổ cho bọn trẻ đứng
+    k.box((1.66, 0.46, 0.05), (-1.56, pane + 0.33, 0.482), Q.fabric("den_pad", (0.34, 0.42, 0.40), 380), 0.02)
+    for q in [q for q in bpy.data.objects if q.name.startswith("snow") and q.type == "MESH" and "shadow" not in q.name]:
+        bpy.data.objects.remove(q)                                                  # tuyết chỉ rơi ngoài cửa sổ
+    P.snow(S, (7, 7, 7), 620, center=(-1.0, pane - 4.3, 3), layers=1)
     red = Q.fabric("den_curtain", (0.45, 0.10, 0.07), 500)
     for a, b in ((-2.62, -2.20), (-0.92, -0.50)):
         k.grid([[(a + (b - a) * u, pane + 0.10 + 0.035 * math.sin(u * 5 * math.tau), z) for u in np.linspace(0, 1, 60)] for z in (2.42, 1.7, 0.6)], red)
     k.tube([(-2.75, pane + 0.10, 2.44), (-0.38, pane + 0.10, 2.44)], 0.013, Q.col("brass", (0.55, 0.36, 0.12), rough=0.25, metal=1.0))
-    k.lathe([(0, 0), (0.030, 0), (0.040, 0.09), (0.038, 0.09), (0.034, 0.012)], Q.col("den_mug", (0.16, 0.34, 0.36), rough=0.3, coat=0.5), (-0.98, pane + 0.12, 1.018), n=24)
+    k.lathe([(0, 0), (0.030, 0), (0.040, 0.09), (0.038, 0.09), (0.034, 0.012)], Q.col("den_mug", (0.16, 0.34, 0.36), rough=0.3, coat=0.5), (-0.94, pane + 0.055, 1.018), n=24)
     k.ob("den")
     P.soft((-0.5, pane + 1.3, 2.0), (-1.4, pane, 1.3), 16, (1.0, 0.66, 0.36), 0.8)
     P.soft((-2.6, pane + 1.1, 1.3), (-1.4, pane, 1.2), 7, (1.0, 0.55, 0.28), 0.5)
