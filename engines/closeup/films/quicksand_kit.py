@@ -13,9 +13,9 @@ import rig as R
 from mathutils import Matrix, Vector
 
 SUN = (-34, 11)
-MAN = {"build": "man", "skin": "#c99470", "hair": "#2a1a10", "hairdo": "short", "beard": "stubble", "top": "jacket:#c4581c", "bottom": "trousers:#3d4238", "shoes": "boots:#2e2620", "backpack": "#24424a"}
-ANA = {"build": "woman", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "ponytail", "top": "raincoat:#2c6a86", "bottom": "leggings:#23262c", "shoes": "boots:#33302c"}
-BEN = {"build": "man", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "curly", "top": "sweater:#5b7a4a", "bottom": "jeans:#2f3f55", "shoes": "boots:#2e2620", "hat": "beanie:#8a3b2c"}
+MAN = {"build": "man", "skin": "#c99470", "hair": "#2a1a10", "hairdo": "short", "beard": "stubble", "top": "jacket:#c4581c", "bottom": "jeans:#3c5f80", "shoes": "boots:#6b4a2c", "backpack": "#24424a"}
+ANA = {"build": "woman", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "ponytail", "top": "halfzip:#2c6a86", "bottom": "leggings:#23262c", "shoes": "boots:#33302c"}
+BEN = {"build": "man", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "curly", "top": "longsleeve:#5b7a4a", "bottom": "trousers:#4a4234", "shoes": "boots:#2e2620", "hat": "beanie:#8a3b2c"}
 LOWER = ("trouser", "jean", "legging", "boot", "shoe", "bottom")
 WAIST = 0.97                                                                       # lún tới đây thì nổi (mét từ gót)
 

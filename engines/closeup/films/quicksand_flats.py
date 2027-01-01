@@ -69,7 +69,7 @@ def trap(S):
 # ================================================================ C16: hai người bạn kéo dây, người mắc kẹt đau, ra hiệu dừng
 def drag(S):
     a, go, out, hurt = S.f("C16", 0), S.f("C16", "friends"), S.f("C16", "drag"), S.f("C16", "hurt")
-    tug = lambda g: 0.05 * beats.ease((g - go) / 14) + 0.07 * beats.ease((g - out) / 12) - 0.16 * beats.ease((g - hurt - 5) / 16)  # noqa: E731
+    tug = lambda g: 0.05 * beats.ease((g - go) / 14) + 0.07 * beats.ease((g - out) / 12) - 0.10 * beats.ease((g - hurt - 5) / 16)  # noqa: E731
     lean = lambda g: 3 + 130 * max(0.0, tug(g))  # noqa: E731
     depth = lambda g: K.WAIST - 0.02 - 0.12 * max(0.0, tug(g))  # noqa: E731
     m = K.stuck(depth, seed=6, lively=0.35, tilt=lean, reach=0.44, high=1.18)
@@ -79,13 +79,13 @@ def drag(S):
     S.track("man", lambda g: Vector((0, -0.25 * max(0.0, tug(g)) * 3, 1.32 - depth(g))))
     S.person("man", look=K.MAN, seed=3, keys=[(a, {"look": (0.3, -3, 1.2), **moves.mood("focus", 0.5)}, 4), (out, {"look": (0.2, -2.0, 0.9), **moves.mood("pain", 0.9)}, 8), (hurt + 4, {"look": (0.5, -3, 1.45), **moves.mood("pain", 0.6)}, 8)], **m)
     crew = []
-    for who, look, at, yaw, ph in (("ana", K.ANA, (0.42, -2.25, 0), 180 + 8, 0.0), ("ben", K.BEN, (0.66, -3.30, 0), 180 + 9, 0.45)):
-        t = moves.tug(tug, a - 20, S.f("C16", 1.0) + 20, at=at, yaw=yaw, phase=ph, look=(0, -3, 0.75))
+    for who, look, at, yaw, ph in (("ana", K.ANA, (0.40, -1.90, 0), 180 + 9, 0.0), ("ben", K.BEN, (0.60, -2.84, 0), 180 + 11, 0.45)):
+        t = moves.tug(tug, a - 20, S.f("C16", 1.0) + 20, at=at, yaw=yaw, phase=ph, look=(0, -3, 0.75), z=0.97 if who == "ana" else 1.04)
         size = 0.94 if who == "ana" else 1.0
         S.person(who, look=look, seed=4 if who == "ana" else 9, keys=[(a, moves.mood("strain", 0.8), 4), (hurt + 8, moves.mood("worry", 0.9), 10)], **t)
         crew.append((t, size))
     S.track("rope", lambda g: crew[0][0].rope(g)[0])
-    S.track("pair", lambda _g: Vector((0.5, -2.7, 0.95)))
+    S.track("pair", lambda _g: Vector((0.5, -2.3, 0.95)))
     if S.ghost:
         return
     K.flats(S, near=1.5, wave=K.jelly([(go, 0.4), (out, 0.6), (hurt + 6, 0.5)]))
@@ -120,7 +120,7 @@ def lifted(S):
     S.track("shins", lambda g: root(g) @ Vector((0, -0.05, 0.35)))
     S.person("man", look={**K.MAN, "backpack": None}, seed=3, keys=[(a, {"look": (0, -2, 2.2), **moves.mood("strain", 0.5)}, 4), (sand, {"look": (0, -1.2, 2.4), **moves.mood("relief", 1.0)}, 14)], **m)
     for who, look, x, yaw in (("ana", K.ANA, -0.60, 48), ("ben", K.BEN, 0.62, -48)):
-        k = moves.stand("curious", pose="KNEEL", at=(x, 1.05, 0.0), yaw=yaw, seed=4 if x < 0 else 9, look=(0, -0.6, 0.3))
+        k = moves.stand("curious", pose="KNEEL", at=(x, 0.92, 0.0), yaw=yaw, seed=4 if x < 0 else 9, look=(0, -0.6, 0.3)).plus({"+pelr": lambda _g: (1.0, (24, 0, 0)), "+sp": lambda _g: (1.0, (15, 0, 0)), "+ch": lambda _g: (1.0, (10, 0, 0))})
         q = "R" if x > 0 else "L"
         k = k.but(q, **moves.hand_on(lambda g, x=x: root(g) @ Vector((0.22 * (1 if x > 0 else -1), 0.02, 1.43)), q, had=(0, -0.8, -0.6), hap=(0, 0.3, -1), root=k["root"], body=k.pose, curl=0.5))
         S.person(who, look=look, seed=4 if x < 0 else 9, keys=[(a, moves.mood("focus", 0.7), 4), (go, moves.mood("relief", 0.9), 12)], **k)
@@ -154,7 +154,7 @@ def tide_sheet(S, edge, name="tide_water"):
 def incoming(S):
     """C19: ba người còn ngồi thở trên ván, sau lưng họ vệt nước bạc bò vào."""
     a, sea = S.f("C19", 0), S.f("C19", "sea")
-    edge = lambda g: 5.2 - 1.9 * beats.ease((g - a) / max(30, sea - a + 20)) - 0.12 * math.sin((g - a) * 0.10)  # noqa: E731
+    edge = lambda g: 4.9 - 2.5 * beats.ease((g - a) / max(30, sea - a + 40)) - 0.12 * math.sin((g - a) * 0.10)  # noqa: E731
     S.track("edge", lambda g: Vector((0.3, edge(g), 0.02)))
     for who, look, at, yaw, seed in (("man", {**K.MAN, "backpack": None}, (0.0, -0.1, 0), 12, 3), ("ana", K.ANA, (-0.85, 0.25, 0), 38, 4), ("ben", K.BEN, (0.90, 0.30, 0), -30, 9)):
         k = moves.stand("tired" if who == "man" else "curious", pose="KNEEL", at=at, yaw=yaw, seed=seed, look=(0, -2, 1.0))
@@ -176,11 +176,11 @@ def incoming(S):
 def hole(S):
     a, cant, tide, can = S.f("C20", 0), S.f("C20", "swallow"), S.f("C20", "tide"), S.f("C20", 1.0)
     edge = lambda g: 1.5 - 2.3 * beats.ease((g - a) / max(30, tide - a + 26))  # noqa: E731
-    fill = lambda g: beats.ease((g - tide + 4) / 22)  # noqa: E731
+    fill = lambda g: beats.ease((g - tide + 20) / 20)  # noqa: E731
     S.track("hole", lambda _g: Vector((0, 0, 0)))
     S.track("edge", lambda g: Vector((0, edge(g), 0.02)))
-    for who, look, at, yaw, seed in (("man", K.MAN, (0.10, -6.4, 0), 180, 3), ("ana", K.ANA, (0.85, -6.8, 0), 172, 4), ("ben", K.BEN, (-0.70, -6.7, 0), 187, 9)):
-        m = moves.stand("tired", pose="STAND_RELAXED", at=at, yaw=yaw, seed=seed) if who == "man" else moves.real("arms_folded" if who == "ana" else "hands_on_hips", a - 30, at=at, yaw=yaw, head=False)
+    for who, look, at, yaw, seed in (("man", K.MAN, (-0.75, -5.6, 0), 180, 3), ("ana", K.ANA, (-0.02, -5.9, 0), 172, 4), ("ben", K.BEN, (-1.50, -5.9, 0), 187, 9)):
+        m = moves.stand("tired", pose="STAND_RELAXED", at=at, yaw=yaw, seed=seed) if who == "man" else moves.real("idle2" if who == "ana" else "idle", a - 30, at=at, yaw=yaw, head=False)
         S.person(who, look=look, seed=seed, keys=[(a, {"look": (0, -6.5, 0.1), **moves.mood("fear", 0.3)}, 4)], **m)
     if S.ghost:
         return
@@ -191,7 +191,7 @@ def hole(S):
         legs = np.minimum(np.hypot((X - 0.11) / 0.13, Y / 0.16), np.hypot((X + 0.11) / 0.13, Y / 0.16))
         r = np.hypot(X, Y)
         d = -0.34 * np.clip(1.25 - legs, 0, 1) ** 0.5 * (1 - 0.96 * fill(g)) - 0.05 * np.clip(1 - r / 0.42, 0, 1) * (1 - fill(g))
-        return d + 0.022 * np.exp(-((r - 0.42) / 0.10) ** 2) * (1 - 0.8 * fill(g))
+        return d + 0.022 * np.exp(-((r - 0.42) / 0.10) ** 2) * (1 - fill(g))
     K.flats(S, near=1.5, wave=pit)
     tide_sheet(S, edge)
     P.soft((1.6, -3.6, 2.6), (0, -6.5, 1.2), 42, (1.0, 0.84, 0.66), 2.0)

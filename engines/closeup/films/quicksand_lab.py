@@ -59,7 +59,7 @@ def mixing(S):
     rise = lambda g: 0.004 + sum(h * beats.ease((g - f) / span) for _n, f, _s, _c, h in pours)  # noqa: E731
     stir = lambda g: beats.ease((g - water - 8) / 12)  # noqa: E731
     swirl = lambda X, Y, g: 0.006 * np.sin(3 * np.arctan2(Y, X) + 26 * np.hypot(X, Y) / rb - g * 0.5) * np.hypot(X, Y) / rb * stir(g) - 0.016 * stir(g) * (1 - np.hypot(X, Y) / rb) + 0.010 * (1 - stir(g)) * (1 - (np.hypot(X, Y) / rb) ** 2) * min(1, max(0, (g - sand) / 12))  # noqa: E731
-    m = slurry("mix_slurry")
+    m = slurry("mix_slurry", (0.036, 0.028, 0.020), (0.088, 0.070, 0.050))
     body = cylinder(S, rb, zb, rise, swirl, m, "mix_body")
     S.move(body, lambda _g: Vector((0, 0, 0)))
     rnd = np.random.default_rng(4)
@@ -190,7 +190,7 @@ def shaker(S):
     xs0, top = (-0.105, -0.035, 0.040, 0.110), DESK + 0.085 + 0.150
     r = 0.021
     sink = lambda i, g: r * (1.0 - 1.02 * beats.ease((g - bead - 4 * i) / 34)) + 0.0025 * math.sin(g * 0.9 + i) * beats.ease((g - bead) / 20)  # noqa: E731
-    S.track("beads", lambda g: Vector((shake(g), CY - 0.03, top)))
+    S.track("beads", lambda _g: Vector((0, CY - 0.03, top)))
     S.person("sci", look=L.SCI, seed=12, keys=[(a, {"look": (0, -0.6, 1.05), **moves.mood("focus", 0.7)}, 4), (never, {"look": (0, -0.6, 1.05), **moves.mood("joy", 0.5)}, 12)], **moves.stand("curious", at=(0.05, CY + 0.95, 0), seed=12, look=(0, -0.6, 1.05), pose="STAND_RELAXED"))
     if S.ghost:
         return
@@ -237,7 +237,7 @@ def cork(S):
     a, word = S.f("C11", 0), S.f("C11", "bob")
     z0 = DESK + 0.075
     bob = lambda g: 0.011 * math.sin((g - a) * 0.21)  # noqa: E731  — cùng nhịp với người ở cảnh sau
-    S.track("cork", lambda g: Vector((0, CY, z0 + 0.010 + bob(g))))
+    S.track("cork", lambda _g: Vector((0, CY, z0 + 0.010)))
     if S.ghost:
         return
     L.desk(S)

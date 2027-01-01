@@ -73,7 +73,7 @@ def stall(S):
     a, step, soup = S.f("C07", 0), S.f("C07", "step"), S.f("C07", "falls")
     hit = step + 4
     S.track("stack", lambda _g: Vector((0, 0, 0.62)))
-    S.track("gap", lambda _g: Vector((0.0, -0.118, 0.58 + 0.114)))
+    S.track("gap", lambda _g: Vector((0.0382, -0.118, 0.45 + 0.0763 * 3)))
     foot = beats.stroke(hit, up=11, hold=200, down=10, wind=0.18)
     S.track("foot", lambda g: Vector((-0.62, -0.10, 0.05 + 0.30 * (1 - min(1.0, foot(g))))))
     m = moves.stand("relaxed", seed=5, at=(-0.66, 0.02, 0.0), yaw=52, look=(0, -1, 0.5))
@@ -93,10 +93,12 @@ def stall(S):
     for i, (x, y) in enumerate(((1.05, 0.25), (1.95, 0.35), (-1.25, 0.75), (-2.15, 0.85), (0.2, 2.5), (1.5, 2.6))):
         k.box((0.72, 0.52, 0.44), (x, y, 0.22), dark, 0.006, (0, 0, 0.1 * (i % 3 - 1))).box((0.68, 0.48, 0.10), (x, y, 0.49), wood, 0.004, (0, 0, 0.1 * (i % 3 - 1)))
     awn = Q.fabric("awning", (0.10, 0.24, 0.20), 90)
-    k.grid([[(x, 1.5 + 1.7 * v, 2.55 - 0.45 * (1 - v) + 0.02 * math.sin(x * 5)) for x in np.linspace(-3, 3, 40)] for v in np.linspace(0, 1, 6)], awn)
-    for x in (-2.9, 2.9):
+    k.grid([[(x, 1.5 + 1.7 * v, 2.55 - 0.45 * (1 - v) + 0.02 * math.sin(x * 5)) for x in np.linspace(0.4, 3.4, 40)] for v in np.linspace(0, 1, 6)], awn)
+    for x in (0.5, 3.3):
         k.tube([(x, 1.55, 0), (x, 1.55, 2.15)], 0.022, col("steel", (0.50, 0.50, 0.505), rough=0.3, metal=1.0), n=10)
     k.ob("market")
+    for i, (x, c, st) in enumerate(((0.0, (0.36, 0.22, 0.16), "flat"), (15.5, (0.44, 0.40, 0.33), "flat"))):        # dãy phố sau chợ
+        Q.put(f"market_side{i}", P.tower(70 + i, 5, 2, 9, 0.12, c, st, 3.0, shop=True), None, (x, 13.0, 0), (0, 0, 0))
     path, base = tumble("orange"), Vector((0, 0, 0.45))
     one = PSt.orange("orange_one")
     for i in range(path.shape[1]):
@@ -112,7 +114,7 @@ def stall(S):
     events.puff(S, "market_dust", ev, (0.30, 0.27, 0.23), n=200, r=(0.0001, 0.0008), wide=0.10, up=0.5, floor=0.0)
     P.haze(S, 10, 120)
     P.sunlight((-50, 32), 3.4, (1.0, 0.88, 0.72), 0.6)
-    P.soft((-0.9, -1.8, 1.7), (0, 0, 0.6), 30, (1.0, 0.92, 0.82), 1.2)
+    P.soft((-0.9, -1.8, 1.7), (0, 0, 0.6), 64, (1.0, 0.92, 0.82), 1.2)
     del a, soup
 
 
@@ -182,7 +184,7 @@ def grains(S):
 
 
 # ================================================================ mặt cắt bãi cát: đôi chân trong cát
-def cut_sand(S, loose):
+def cut_sand(S, loose, depth):
     """Vách cát cắt đứng ngay sau đôi chân: loose(khung) = 1 thì cát quanh chân nhão sẫm đầy nước, 0 thì hạt đã ép chặt, nhạt và ráp."""
     def make(n):
         m, nt, p = R._nodes(n)
@@ -191,7 +193,8 @@ def cut_sand(S, loose):
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
         nt.links.new(v, sep.inputs[0])
         near = k("MULTIPLY_ADD", k("ADD", k("ABSOLUTE", sep.outputs["X"]), k("MULTIPLY", R._noise(nt, v, 5, 5, 0.6), 0.16)), -6.0, 2.5, clamp=True)
-        soup = k("MULTIPLY", near, BK.value(S, nt, loose))
+        foot = k("MULTIPLY_ADD", k("ADD", k("ADD", sep.outputs["Z"], BK.value(S, nt, depth)), k("MULTIPLY", R._noise(nt, v, 9, 4, 0.6), 0.10)), 9.0, 0.3, clamp=True)      # chỉ nhão tới gót chân
+        soup = k("MULTIPLY", k("MULTIPLY", near, foot), BK.value(S, nt, loose))
         layer = R._noise(nt, R._coords(nt, (0.5, 1, 7.0)), 3.0, 6, 0.6)
         dry = R._ramp(nt, layer, [(0.30, (0.145, 0.108, 0.070)), (0.52, (0.270, 0.205, 0.135)), (0.72, (0.200, 0.150, 0.098))])
         fine = R._ramp(nt, R._noise(nt, v, 240, 3, 0.7), [(0.30, (0.55, 0.55, 0.55)), (0.72, (1.25, 1.22, 1.15))])
@@ -228,12 +231,14 @@ def cut_sand(S, loose):
     sheet.visible_shadow = False
 
 
-def swarm(S, name, loose, legs, n=5600, seed=5):
+def swarm(S, name, loose, legs, n=6400, seed=5):
     """Hạt cát phóng to quanh chân: lỏng thì rời nhau, lơ lửng; chặt thì khít vào ống quần. legs(khung) = [(đỉnh, mũi)] trục từng cẳng chân."""
     rnd = np.random.default_rng(seed)
-    side, h, ang = rnd.integers(0, 2, n), rnd.uniform(-1.0, 1.28, n), rnd.uniform(-0.15, math.pi + 0.15, n)
+    side, h, ang = rnd.integers(0, 2, n), rnd.uniform(-1.0, 1.30, n), rnd.uniform(-0.15, math.pi + 0.15, n)
+    rim = np.where(rnd.uniform(0, 1, n) < 0.5, rnd.normal(0.0, 0.34, n), math.pi - rnd.normal(0.0, 0.34, n))      # mặt cắt mở phía trước: hạt viền hai bên chân, chỉ lác đác đằng trước
+    ang = np.where((rnd.uniform(0, 1, n) < 0.955) & (h < 1.06), rim, ang)
     lay = rnd.uniform(0, 1, n) ** 1.5
-    big, ph = rnd.uniform(0.0046, 0.0100, n), rnd.uniform(0, 6.28, n)
+    big, ph = rnd.uniform(0.0036, 0.0082, n), rnd.uniform(0, 6.28, n)
     tone = rnd.integers(0, 3, n)
 
     def at(g):
@@ -267,9 +272,8 @@ def below(S, shot, depth, loose, *, turn=None, mood="strain", extra=None):
     if S.ghost:
         return None
     K.flats(S, cut=True)
-    cut_sand(S, loose)
-    K.soaked(S, lambda _g: 2.0)
-    P.soft((-0.9, -2.2, 0.5), (0, 0, -0.5), 27, (1.0, 0.88, 0.72), 1.1)
+    cut_sand(S, loose, depth)
+    P.soft((-0.9, -2.2, 0.5), (0, 0, -0.5), 34, (1.0, 0.88, 0.72), 1.1)
     P.soft((1.3, -1.8, -0.2), (0, 0, -0.55), 13, (0.72, 0.86, 1.0), 1.0)
     K.face_light((0, 0, 0.45), 34)
     return legs, root

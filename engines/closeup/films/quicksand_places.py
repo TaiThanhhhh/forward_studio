@@ -28,6 +28,7 @@ def cinema(S):
         m = moves.stand("relaxed", seed=seed, at=(x, 0, 0), pose=moves.seat_pose(HC.SEAT, look=(0, -6, 2.4)))
         m = HC.eater(HC.holds(m), f0 + seed, until=swallow - 6)
         S.person(who, look=look, seed=seed, keys=[(a, {"look": (0.1, -6, 2.3), **moves.mood("curious", 0.6)}, 4), (swallow, {"look": (0.1, -6, 2.2), **moves.mood("fear", 0.9)}, 8)], **m)
+    HC.CROWD[:] = [(-3, 0), (2, 0), (-3, 1), (1, 1), (2, 1), (-2, 2), (1, 2)]                # chừa lối cho máy quay nhìn giữa hai mái đầu hàng trước
     spots = HC.audience(S, f0)
     sink = lambda g: 0.62 * beats.ease((g - a) / max(40, movies - a + 24))  # noqa: E731
     o = Vector((0.0, -8.6, 1.50))                                                    # bãi cát trong phim, nằm sau khung màn ảnh
@@ -45,6 +46,17 @@ def cinema(S):
     if S.ghost:
         return
     HC.hall(S, [(0, 0, 0), (-HC.PITCH, 0, 0), *spots])
+    for m in {q.material for ob in bpy.data.objects if "/actor:" in ob.name for q in ob.material_slots if q.material}:       # người trong phim đen trắng: bỏ hết màu
+        p = m.node_tree and m.node_tree.nodes.get("Principled BSDF")
+        if not p:
+            continue
+        grey, sock = m.node_tree.nodes.new("ShaderNodeRGBToBW"), p.inputs["Base Color"]
+        if sock.links:
+            m.node_tree.links.new(sock.links[0].from_socket, grey.inputs[0])
+        else:
+            grey.inputs[0].default_value = sock.default_value
+        m.node_tree.links.new(grey.outputs[0], sock)
+        p.inputs["Subsurface Weight"].default_value = 0.0
     blk = col("masking", (0.006, 0.006, 0.007), rough=0.95)
     for ob in [q for q in bpy.data.objects if q.name.split("/")[-1].startswith("beam")]:
         ob.visible_camera = False                                                   # nhìn từ giữa luồng sáng thì các lớp nón lộ viền
@@ -60,7 +72,7 @@ def cinema(S):
     r = np.hypot(X - o.x, Y - o.y)
     P.field("film_sand", xs, ys, o.z + 0.13 * (o.y - Y) - 0.12 * np.clip(Y + 7.6, 0, 1) + 0.05 * np.sin(Y * 7 + X) + 0.07 * np.exp(-((r - 0.75) / 0.2) ** 2) - 0.10 * np.exp(-(r / 0.5) ** 2), sand)
     sky, rnd = Kit(), np.random.default_rng(4)
-    sky.box((11, 0.05, 7), (0, -13.4, 3.5), col("film_sky", (0.34, 0.34, 0.34), rough=1.0, glow=0.16))
+    sky.box((11, 0.05, 7), (0, -13.4, 3.5), col("film_sky", (0.34, 0.34, 0.34), rough=1.0, glow=0.30))
     bark, leaf = Q.grain("film_trunk", (0.012, 0.012, 0.012), (0.07, 0.07, 0.07), scale=7, axis=(4, 4, 0.5), bump=0.8, dist=0.02, rough=0.95), col("film_leaf", (0.035, 0.035, 0.035), rough=0.8)
     for i in range(9):                                                              # rừng rậm trong phim: thân cây, dây leo rủ, tán lá
         x, y = -3.5 + 0.86 * i + rnd.uniform(-0.2, 0.2), -12.6 + 1.1 * (i % 3) * 0.6
@@ -73,8 +85,8 @@ def cinema(S):
             q = Vector((-u.z, 0.3, u.x)).normalized() * 0.07
             sky.add([c, c + u * 0.45 + q, c + u, c + u * 0.45 - q], [(0, 1, 2, 3)], leaf, False)
     sky.ob("film_sky")
-    lamp = P.soft((1.6, -6.9, 4.9), (0, -8.6, 2.1), 62, (1.0, 1.0, 1.0), 0.8)
-    S.value(lamp.data, "energy", lambda g: 62 * (0.90 + 0.10 * math.sin(g * 1.7) * math.sin(g * 0.63)))
+    lamp = P.soft((1.6, -6.9, 4.9), (0, -8.6, 2.1), 110, (1.0, 1.0, 1.0), 0.8)
+    S.value(lamp.data, "energy", lambda g: 110 * (0.90 + 0.10 * math.sin(g * 1.7) * math.sin(g * 0.63)))
 
 
 # ================================================================ C04: hồ muối, xúc cát ướt vào lọ dưa
@@ -99,13 +111,13 @@ def lake(S):
     lift = lambda g: beats.ease((g - home + 2) / 22)  # noqa: E731
     m = moves.stand("curious", pose="KNEEL", at=(0, 0, 0), yaw=0, seed=7, look=(0, -0.6, 0.1), arms=False)
     low = lambda g: beats.ease((g - a + 14) / 16) * (1 - beats.ease((g - home + 4) / 20))  # noqa: E731  — cúi hẳn người xuống mới với tới cát
-    m = m.plus({"+pelr": lambda g: (1.0, (33 * low(g), 0, -6 * max(0.0, dig(g)))), "+sp": lambda g: (1.0, (22 * low(g), 0, 0)), "+ch": lambda g: (1.0, (17 * low(g), 7 * max(0.0, dig(g)), 0)), "+pel": lambda g: (1.0, (0, -0.05 * low(g), -0.075 * low(g)))})
+    m = m.plus({"+pelr": lambda g: (1.0, (37 * low(g), 0, -6 * max(0.0, dig(g)))), "+sp": lambda g: (1.0, (22 * low(g), 0, 0)), "+ch": lambda g: (1.0, (17 * low(g), 7 * max(0.0, dig(g)), 0)), "+pel": lambda g: (1.0, (0, -0.05 * low(g), -0.030 * low(g)))})
     hold = lambda g: jar0.lerp(Vector((-0.13, -0.42, 0.86)), lift(g)) + Vector((0, 0, 0.065))  # noqa: E731
-    hand = lambda g: Vector((0.24, -0.46, 0.30)).lerp(pit + Vector((0, 0, 0.03)), max(0.0, dig(g))).lerp(jar0 + Vector((0.015, 0.0, 0.235)), max(0.0, pour(g)))  # noqa: E731
+    hand = lambda g: Vector((0.30, -0.36, 0.24)).lerp(pit + Vector((0.01, 0.05, 0.19)), max(0.0, dig(g))).lerp(jar0 + Vector((0.07, 0.05, 0.36)), max(0.0, pour(g)))  # noqa: E731
     over = lambda g: beats.ease((g - pick + 12) / 14)  # noqa: E731
     lidded = lambda g: hand(g).lerp(hold(g) + Vector((0.01, 0.0, 0.115)), over(g))  # noqa: E731
-    m = m.but("R", **moves.hand_on(lambda g: hold(g), "R", had=(0.75, -0.62, 0.05), hap=(0.55, -0.15, 0.1), root=m["root"], body=m.pose, curl=0.62))
-    m = m.but("L", **moves.hand_on(lidded, "L", had=(-0.45, -0.75, -0.35), hap=lambda g: (-0.1, 0.1, 1 - 2 * over(g)), root=m["root"], body=m.pose, curl=0.55))
+    m = m.but("R", **moves.hand_on(lambda g: hold(g) + Vector((-0.032, 0.008, 0.0)), "R", had=(0.75, -0.62, 0.05), hap=(0.55, -0.15, 0.1), root=m["root"], body=m.pose, curl=0.62))
+    m = m.but("L", **moves.hand_on(lidded, "L", had=lambda g: (-0.15 - 0.30 * over(g), -0.55 - 0.20 * over(g), -0.80 + 0.45 * over(g)), hap=lambda g: (-0.9 + 0.8 * over(g), 0.1, -0.2 - 0.8 * over(g)), root=m["root"], body=m.pose, curl=0.55))
     S.person("geo", look=GEO, seed=7, keys=[(a, {"look": (0.1, -0.6, 0.05), **moves.mood("curious", 0.8)}, 4), (scoop + 26, {"look": tuple(jar0), **moves.mood("focus", 0.5)}, 8), (home + 4, {"look": (-0.13, -0.50, 0.98), **moves.mood("joy", 0.8)}, 14)], **m)
     S.track("pit", lambda _g: pit)
     S.track("jar", lambda g: hold(g))
@@ -131,12 +143,22 @@ def lake(S):
     S.move(fill, lambda g: Matrix.Translation((0, 0, 0.010)) @ Matrix.Diagonal((1, 1, full(g), 1)), scale=True)
     lid = Kit().lathe([(0, 0.018), (0.045, 0.018), (0.047, 0.015), (0.047, 0.0), (0.045, 0.0), (0.045, 0.014), (0, 0.015)], Q.col("pjar_lid", (0.68, 0.50, 0.14), rough=0.32, metal=0.88), n=56).ob("jar_lid")
     S.move(lid, lambda g: Matrix.Translation(Vector((-0.42, -0.30, 0.014)).lerp(jar(g) @ Vector((0, 0, 0.138)) + Vector((0, 0, 0.07 * (1 - over(g)))), beats.ease((g - pick + 24) / 12))) @ Matrix.Rotation(-0.16 * max(0.0, min(30.0, g - pick)), 4, "Z"))
+    down_at = scoop + 62
+    grip = lambda g: S.joint("geo", "handL", g)  # noqa: E731
+    tilt = lambda g: Matrix.Rotation(0.75 * beats.ease((g - scoop - 28) / 8) * (1 - beats.ease((g - scoop - 46) / 10)), 4, "Y")  # noqa: E731
+
+    def spade(g):                                                                  # xẻng nhỏ theo tay; xong việc thì cắm xuống cát
+        u = beats.ease((g - down_at) / 9)
+        return Matrix.Translation(grip(min(g, down_at + 2)).lerp(Vector((0.34, -0.34, 0.145)), u)) @ tilt(g)
+    tool = Kit().tube([(0, 0.012, 0.055), (0, 0, -0.050)], 0.0115, places.oak("spade_handle", (0.16, 0.06, 0.03), (0.30, 0.13, 0.06), "Z"), n=16).tube([(0, 0, -0.050), (0, -0.012, -0.085), (0, -0.034, -0.105)], 0.0045, col("spade_steel", (0.48, 0.49, 0.50), rough=0.3, metal=1.0), n=10)
+    tool.grid([[(0.030 * w * math.cos(0.5 * t) ** 0.3 * (1 - 0.75 * t ** 3), -0.034 - 0.030 * t + 0.007 * w * w, -0.100 - 0.085 * t) for w in np.linspace(-1, 1, 11)] for t in np.linspace(0, 1, 12)], col("spade_steel", (0.48, 0.49, 0.50), rough=0.3, metal=1.0))
+    S.move(tool.ob("spade"), spade)
     clump, rnd, mud = Kit(), np.random.default_rng(9), Q.grain("scoop_mud", (0.050, 0.038, 0.026), (0.125, 0.096, 0.064), scale=90, bump=1.0, dist=0.003, rough=0.62)
     for _ in range(26):                                                             # vốc cát ướt: nhiều cục dính nhau, mép vỡ
         clump.ball((rnd.normal() * 0.017, rnd.normal() * 0.020, rnd.normal() * 0.006), rnd.uniform(0.008, 0.019), mud, 14, (1.0, 1.1, 0.75))
     clump = clump.ob("scooped_mud")
     wet = lambda g: beats.ease((g - scoop) / 3) * (1 - beats.ease((g - scoop - 33) / 8))  # noqa: E731
-    S.move(clump, lambda g: Matrix.Translation(S.joint("geo", "handL", g) + Vector((-0.01, -0.02, 0.012 - 0.13 * beats.ease((g - scoop - 32) / 9)))) @ Matrix.Scale(max(1e-3, wet(g)), 4), scale=True)
+    S.move(clump, lambda g: Matrix.Translation(spade(g) @ Vector((0, -0.052, -0.160)) + Vector((0, 0, 0.012 - 0.13 * beats.ease((g - scoop - 32) / 9)))) @ Matrix.Scale(max(1e-3, wet(g)), 4), scale=True)
     P.sunlight((-48, 34), 3.6, (1.0, 0.90, 0.76), 0.6)
     P.soft((-1.2, -1.8, 1.3), (0, -0.2, 0.9), 26, (1.0, 0.92, 0.82), 1.2)
 
