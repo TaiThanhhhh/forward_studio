@@ -5,7 +5,7 @@ description: Luật an toàn kênh YouTube, TikTok và bản quyền khi đăng 
 
 # Luật vùng code: `vidlib/publish/` (An toàn kênh — BẮT BUỘC)
 
-- **Nhịp đăng chuẩn (D-058):** **2 video / ngày** lúc **`07:00`** và **`20:00` giờ VN (`+07:00`)** (= `00:00Z` / `13:00Z` UTC); ưu tiên phim dài `07:00`, phim ngắn `20:00`.
+- **Nhịp đăng (D-069, từ 08/01/2027; tới hết 07/01/2027 vẫn theo lịch cũ 07:00 và 20:00 (D-058)):** **mỗi ngày 1 video**, không để trống ngày, lúc **07:00 giờ VN (`+07:00`)** (= `00:00Z`); xen kẽ phim dài và phim ngắn.
 - **Upload mặc định riêng tư:** YouTube upload mặc định `private`; TikTok API đăng `SELF_ONLY`. Không bao giờ tự đăng công khai hay gửi thật khi chủ kênh chưa xác nhận.
 - **`--dry-run` bắt buộc cho mọi lệnh ghi:** mọi lệnh gọi API ghi (`upload-yt`, `retitle-yt`, `comment-yt`, `tiktok-post`) phải hỗ trợ `--dry-run`, in rõ số đơn vị quota dự kiến / payload sẽ gửi, và hỏi xác nhận trước khi gửi thật.
 - **Cấm sửa hàng loạt:** không viết lệnh sửa hàng loạt nhiều video cùng lúc (chỉ được đọc hàng loạt như `analytics` hoặc chuẩn bị kit offline).

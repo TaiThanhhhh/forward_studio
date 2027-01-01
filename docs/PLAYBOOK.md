@@ -10,7 +10,10 @@ Nguồn: `reports/analytics-2026-12-25.json`, 39 video công khai.
 - Trong 11 video có từ 60 lượt xem (mẫu nhỏ, chỉ là giả thuyết), tỉ lệ xem trung bình đi cùng: **cảnh ngắn** (rho −0,66),
   **câu mở ngắn** (−0,57), nói liền mạch hơn (+0,54), con số xuất hiện **sau** câu mở (+0,57). Độ khó đọc: chưa thấy rõ.
 - Video giữ chân tốt nhất (108 %, 25 giây): lớp 3,3 · 7,2 từ mỗi câu · câu mở 4 từ, rồi phủ định ngay niềm tin quen.
-- Hai video trong một ngày thì cả hai đều thấp → mỗi ngày một video. *(Cập nhật **D-058, 27/12/2026**: chủ kênh chốt đăng **2 video / ngày lúc `07:00` và `20:00` giờ VN**, cách nhau 11–13 giờ để tách hai múi giờ khán giả, ưu tiên xen kẽ phim dài `07:00` và phim ngắn `20:00`.)*
+- **Mỗi ngày một video, 07:00 giờ VN (D-069, từ 08/01/2027; thay D-062).** Từ 14/11 tới 28/12/2026: cả 6 phim đăng 20:00 đều dưới 216 lượt xem, 13 trên 35 phim đăng 07:00 vượt 400 (trung vị 90 so với 52). Phim 20:00 luôn là phim thứ hai trong ngày nên chưa tách được hai nguyên nhân; phim kẹt xe đăng 20:00 ngày 30/12 lại được 1.268.
+- **Phim nào cũng chỉ sống 1–3 ngày rồi dừng ở khoảng 1.000–1.400 lượt (đo 31/12/2026).** Mức giữ người xem so với phim cùng độ dài trên YouTube là 0,35–0,64 (0,5 = mức giữa), tức là trung bình. Chỗ rơi mạnh nhất vẫn là giây 5–10.
+- **Người xem ở Việt Nam ở lại 27 %, nước khác khoảng 50 %** (engagedViews / views); Việt Nam chiếm khoảng một nửa lượt xem → 3 giây đầu phải hiểu được khi không nghe rõ tiếng Anh.
+- Khoảng 1.000–1.300 lượt xem là mức giữa của kênh Shorts mới, không phải bị phạt ([vidIQ, 367.243 kênh: trung vị 1.344](https://vidiq.com/research/youtube-first-10-videos-study/)). Trong 40 phim của kênh, lượt xem không đi theo tỉ lệ giữ chân hay độ dài.
 
 ## 2. Kênh cùng thể loại nói gì [đo]
 `python scripts/peers.py` — 869 Short (≤ 62 giây, đăng trước 11/12/2026) của 12 kênh khoa học, so với **trung vị của chính kênh đó**.
@@ -30,9 +33,11 @@ số bài, bài ≤ 40 giây 13 % (chênh −1…+11 điểm): chưa đủ chắ
 bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề nêu tên hiệu ứng hay thuật ngữ, và bài quảng bá.
 
 ## 3. Kịch bản
-- **Phim dài và ngắn xen kẽ, 2 video / ngày (D-056 + D-058).** Nhịp đăng chuẩn của kênh là **2 video / ngày lúc `07:00` và `20:00` giờ VN (`+07:00`)**, ưu tiên ghép 1 phim dài (`07:00`, 70–85 s) + 1 phim ngắn (`20:00`, 45–55 s). Chỉ chọn đề tài có đủ chất liệu, rồi dựng theo năm chặng: câu hỏi (0–3 s) → cơ chế (tới ~20 s) → **câu "vì sao" thứ hai**
+- **Phim dài và ngắn xen kẽ, mỗi ngày 1 video (D-056 + D-069).** Lúc `07:00` giờ VN, một phim dài (70–85 s) rồi tới một phim ngắn (45–55 s). Chỉ chọn đề tài có đủ chất liệu, rồi dựng theo năm chặng: câu hỏi (0–3 s) → cơ chế (tới ~20 s) → **câu "vì sao" thứ hai**
   (~20–35 s) → **cú lật** hoặc trường hợp cực đoan (~35–50 s) → việc làm được ngay, rồi câu kết nối về câu đầu. Móc giữ người xem ở ~20 s và ~48 s; mỗi chặng một nơi chốn khác.
   Phép thử: bỏ một chặng mà phim vẫn đủ nghĩa thì đề tài đó chỉ đáng 30–40 giây.
+- **Hai chỗ mất khách (D-059).** *Giây 0–3:* điều lạ phải thấy bằng mắt ngay khung đầu, tắt tiếng vẫn hiểu; không mở bằng cảnh giới thiệu nơi chốn. *Giây 4–7:* cú bất ngờ thứ hai, khác hẳn cỡ cảnh và nơi chốn, có một con số hoặc một chi tiết trái với điều vừa đoán; **chưa giải thích ở đây**.
+- **Không ép độ dài.** So trong cùng kênh, phim 46–60 giây bùng nổ nhiều hơn 15 % so với phim 21–30 giây, phim 31–45 giây như nhau ([1of10](https://1of10.com/research/youtube-shorts-length)); lời khuyên “cắt còn 15–25 giây” và “lặp vô tận để được đẩy” chưa có số liệu.
 - Viết **câu cuối trước**, rồi câu mở, rồi thân bài; nối bằng *but / therefore*, không *and then*; kết ngay khi trả xong lời hứa;
   viết ở mức lớp 5 trở xuống. [kinh nghiệm: Jenny Hoyos, kênh chuyên Shorts](https://creatorscience.com/podcast/jenny-hoyos/)
 - Để người xem **đoán trước** khi thấy đáp án làm họ tò mò hơn, và tò mò cao thì nhớ tốt hơn.
@@ -60,7 +65,7 @@ bài yếu là quy trình xa đời sống ("cách họ làm X"), tiêu đề n�
 | Tắt hết | `takes.T1.cinema: false` | |
 
 ## 5. Phân phối và bìa [chính thức]
-- `#Shorts` trong tiêu đề hoặc mô tả giúp hệ thống nhận ra Short ([trợ giúp](https://support.google.com/youtube/answer/10059070));
+- **Không để `#Shorts` trong tiêu đề (D-059):** trong 916.086 Shorts tiếng Anh năm 2026, tiêu đề có nó bùng nổ ít hơn 9 % so với phim cùng kênh ([1of10](https://1of10.com/research/youtube-shorts-length)). Để trong mô tả thì được;
   quá 60 hashtag thì YouTube bỏ qua tất cả ([trợ giúp](https://support.google.com/youtube/answer/6390658)).
 - Lượt xem Short tính mỗi lần bắt đầu hoặc phát lại, còn kiếm tiền tính theo *engaged views*
   ([trợ giúp](https://support.google.com/youtube/answer/12220281)) → khép vòng là để kể chuyện, không phải mẹo tăng tiền.

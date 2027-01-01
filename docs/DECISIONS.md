@@ -641,3 +641,103 @@ Chủ kênh chốt lại nhịp đăng chuẩn của kênh (áp dụng ngay cho 
 2. **Ghép cặp dài/ngắn:** khi còn đủ cả hai nhóm, ưu tiên xếp phim dài (70–85 s, D-056) vào slot `07:00` và phim ngắn (45–55 s) vào slot `20:00`.
 3. **Thay thế nhận định cũ** "mỗi ngày một video" trong `docs/PLAYBOOK.md`: hai slot cách nhau 11–13 giờ để tách múi giờ khán giả và giữ đều hai lượt xuất hiện mỗi ngày.
 4. **Hỗ trợ giờ từng dòng trong `WEEK_*.md`:** `vidlib/publish/ytupload.py → parse_week` cho phép ghi `DD/MM HH:MM` trực tiếp trên từng dòng bảng lịch (dòng không ghi giờ vẫn dùng `--time` mặc định như cũ).
+
+## D-059: Một video mỗi ngày lúc 07:00, sửa 7 giây đầu, bỏ #Shorts khỏi tiêu đề (2026-12-30)
+Chủ kênh muốn vượt mốc khoảng 1.000 lượt xem và đồng ý thử hai tuần (**08/01 – 21/01/2027**). **Lô 18 phim của lịch cũ giữ nguyên lịch, tiêu đề và kịch bản** (chủ kênh, cùng ngày); danh sách ở `seo.title_hashtags.before_d059`. Thay mục 1–3 của D-058, thay D-027-2 và mục 4 của bảng luật cũ về `#Shorts`.
+1. **Một video mỗi ngày, `07:00` giờ VN.** Cả 6 phim đăng 20:00 (đều là phim thứ hai trong ngày) dưới 216 lượt xem; 13 trên 35 phim đăng 07:00 vượt 400 (trung vị 90 so với 52). Mẫu nhỏ, chưa tách được giờ đăng với số phim. YouTube nói tăng trưởng không đi theo khoảng cách giữa các lần đăng ([trợ giúp](https://support.google.com/youtube/answer/141805?hl=en)).
+2. **Tiêu đề không có `#Shorts`** (`seo.title_hashtags.always = []`), giữ một hashtag chủ đề.
+3. **Giây 0–3 hiểu được khi tắt tiếng; giây 4–7 có cú bất ngờ thứ hai** rồi mới giải thích. Lý do: người xem rời nhiều nhất ở giây 5–6; người xem Việt Nam ở lại 27 %, nước khác khoảng 50 %.
+4. **Độ dài vẫn theo nội dung (D-050, D-056).** Số liệu ngoài không ủng hộ việc ép phim còn 15–25 giây.
+5. **Thử nhanh trước khi dựng thật:** `python scripts/films/precheck.py <key>` bắt chớp, rung, khung trống và in dải 7 giây đầu.
+6. **Đo lại ngày 22/01/2027** (`studio.py analytics`, bảng giờ đăng và quốc gia): so lượt xem trung vị và tỉ lệ ở lại với giai đoạn trước. Không khá hơn thì bàn lại với chủ kênh.
+
+## D-060: Dựng Blender nhanh hơn mà không đổi hình (2026-12-30)
+- **Số đo:** một Blender để card RTX 4070 rảnh khoảng 70 % thời gian, CPU chỉ dùng 2 nhân. Cảnh hai người tốn khoảng 3 giây/khung nhưng vẽ thật chỉ 0,35 giây; phần còn lại là tính lại lưới. Nhoè chuyển động bắt tính lại vài lần mỗi khung, lớp làm mịn (`SUBSURF`) nặng nhất.
+- **Làm:** `rig.settle` làm mịn sẵn một lần lưới của người và quần áo lúc dựng xong cảnh. Bản thật chạy 2 Blender cùng lúc, mỗi cảnh một lượt, xong thì nhận cảnh kế (`bridge._blend`, `gpuslot`).
+- **Kết quả:** C13 3,22 → 1,73 giây/khung, C06 2,35 → 1,16; hai Blender cùng lúc 0,94 giây/khung chung. Hình lệch 0,02–0,22 % điểm ảnh, soi phóng to chỉ thấy mép vải xê dịch vài điểm.
+- **Đã thử và bỏ:** 3 Blender cùng lúc (1,21 giây, chậm hơn 2), đổi mốc nhoè sang giữa khung, bỏ mặt giới hạn, nối bản sao cây cỏ thành một lưới (không nhanh thêm, vân vỏ cây bị đổi).
+- **Giữ Blender 4.5 LTS** tới hết lô phim 07/01/2027, sau đó mới thử 5.2 LTS cạnh bản cũ.
+
+## D-061: Bài học dựng phim Blender ghi vào một skill dùng chung (2026-12-31)
+
+- Luật soi lỗi, máy quay, ánh sáng, bìa của phim Blender nằm ở `.agents/skills/blender-film/SKILL.md`; Claude Code và Antigravity cùng đọc. Gặp lỗi mới thì thêm một dòng ở đó.
+- `cam(..., soft=20)`: mốc ngắm lấy trung bình ±20 khung để máy không nhún theo bước chân. Mặc định tắt nên phim cũ không đổi hình.
+- `python scripts/films/aim.py <slug>-3d` đo độ nhún từng góc trước khi dựng thật.
+
+## D-062: Hai ngày một video từ 08/01/2027 (2026-12-31)
+
+- Chủ kênh chốt **2 ngày 1 video, 07:00 giờ VN**, bắt đầu 08/01/2027. Thay mục 1 của D-059; các mục khác (không `#Shorts` trong tiêu đề, 7 giây đầu, thử nhanh) giữ nguyên. 15 phim đã hẹn tới 07/01/2027 không đổi giờ.
+- **Số đo 31/12/2026:** mỗi phim chỉ có lượt xem trong 1–3 ngày đầu rồi dừng quanh 1.000–1.400. Mức giữ người xem so với phim cùng độ dài trên YouTube là 0,35–0,64 (0,5 = mức giữa). Người xem Việt Nam ở lại 27 %, Mỹ 52 %, Ấn Độ 55 %.
+- Bớt số phim không tự làm tăng lượt xem; phần thời gian dư dành cho 10 giây đầu của từng phim.
+- **Đo lại 22/01/2027:** 7 phim (08/01 – 20/01) so với giai đoạn trước. Mẫu nhỏ, chỉ kết luận khi chênh lệch lớn.
+
+## D-063: Lỗi lặp lại thành cổng chặn, ngay từ kịch bản (2026-12-31)
+
+- Chủ kênh muốn đợt sau không lặp lại lỗi đợt trước. Hai chỗ tốn nhất của lô 12/2026: lời mở na ná nhau, và phim dựng thật vài giờ rồi mới bị cổng QA chặn vì rung.
+- `scripts/films/textcheck.py` chấm kịch bản có trường `batch`: câu mở, cú bất ngờ thứ hai, câu kết lặp kiểu, độ dài, số liệu thiếu nguồn, điều chưa chắc nói như thật, hình trong cơ thể dùng đồ giả. `make.py voice` từ chối đọc khi còn ⛔.
+- `make.py final` từ chối dựng thật khi `precheck.py` chưa chạy sạch cho cả phim với mã mới nhất (`make.tried`).
+- Phim cũ không có `batch` thì không đổi.
+
+## D-064: Người trong phim dùng dữ liệu người thật (2026-12-31)
+
+- Chủ kênh chê người "nhựa", chuyển động sai, hay lún vào đồ vật, ít cảm xúc. Áp dụng từ lô 08/01/2027; phim đã hẹn giờ giữ nguyên.
+- **Mặt:** ICT-FaceKit (USC, MIT) gắn lên thân BodyParts3D (`ictface.py`), mỗi nhân vật một khuôn mặt riêng, 25 nét mặt.
+- **Chuyển động:** ghi từ người thật, CMU và 100STYLE (`moves_real.py`), khoá chân trụ xuống sàn. 17 clip bắt đầu lúc nằm hỏng gốc hông nên bị cấm.
+- **Vải:** thả rủ một lần bằng mô phỏng của Blender (`drape.py`), không tốn thêm giờ dựng.
+- **Lún:** `scripts/films/touch.py` đo người lún vào đồ vật và tay lún vào thân mình; `precheck.py` tự chạy.
+- 100STYLE là CC BY 4.0: phim nào dùng thì ghi nguồn trong mô tả.
+
+## D-065: Đồ vật quét thật, chăn mô phỏng, tự vẽ tiếp khi card lỗi (2026-12-31)
+
+- Chủ kênh chê đồ vật "như tự vẽ". Đồ dùng hằng ngày lấy mẫu quét của Poly Haven (CC0, 61 món đã tải khi chủ kênh đồng ý) qua `places_kit.imported`; chỉ tự dựng khi không có mẫu.
+- Lá cây đặt gần ống kính gọi `places_kit.leafy()` để đổi lá hình thoi thành lá cong. Chăn dùng mô phỏng vải (`blanket.cover`), cổ áo người nằm ngửa dùng `"tuck"` trong look.
+- Card đồ hoạ thỉnh thoảng lỗi giữa chừng (`Illegal address in CUDA queue`, trình điều khiển 610.78), không do cảnh. `bridge.py` tự vẽ lại đúng khung còn thiếu, tối đa 3 lượt.
+- Chủ kênh cho thêm 2 trợ lý chạy song song trong lô 08/01/2027. Mỗi trợ lý chỉ sửa file phim của mình và chạy tối đa một Blender, vì CPU là chỗ nghẽn.
+
+## D-066: Câu mở đầu vừa mốc, bìa sạch số cũ, phép thử nhường máy cho bản thật (2026-12-31)
+
+- `vo.fit_hook` (cờ `hook_fit` trong storyboard, `make.py` tự bật): câu đầu nói quá 2,5 giây thì rút chỗ nghỉ giữa câu và đọc nhanh hơn, không vượt trần `vo.speed_max`; các câu sau giữ nguyên mốc.
+- Bìa phim mượn khung không mang `number` và kiểu bìa của phim cũ. Thiếu chỗ phía trên thì soi gương mép ảnh, không kéo dài thành vệt sọc.
+- `question_arc` của lô 08/01/2027 ghi lại cho đủ mọi cảnh, lời đọc không đổi.
+- Lượt thử chạy ưu tiên thấp (`bridge.GENTLE`), số Blender đo dáng tự tính theo RAM trống (`gpuslot.jobs`), ảnh thử cạnh bản thật chờ đủ 8 GB trống; thiếu RAM thì lượt thử bị ngắt trước. Hết chỗ trên card thì ảnh thử xếp hàng, không vẽ bằng CPU nữa (`gpuslot.still_names`).
+
+## D-067: Động tác theo tư thế mốc, cơ thể lệch nhịp, duyệt dáng trước khi vẽ (2027-01-01)
+Chủ kênh hỏi có áp dụng keyframe được không và đồng ý nâng cấp. `keys` của đạo diễn vốn đã qua lò xo (`act.Actor`), nhưng tay chạm vật và hướng nhìn tính bằng công thức thì đi thẳng tới đích, và mắt, đầu, ngực xoay cùng một lúc.
+1. **`engines/closeup/beats.py`** (file mới, không sửa hàm cũ nên phim đã dựng không phải vẽ lại): `stroke` cho đủ bốn mốc lấy đà → chạm đúng khung của từ → lố nhẹ hoặc giữ → về; `reach` cho tay đi đường cong; `alive` cho mắt tới trước 4 khung, ngực theo sau 4 khung, hông sau 8 khung.
+2. **Vật cứng thì `over=0`:** lố qua đích sẽ làm tay chìm vào vật.
+3. **`scripts/films/poses.py <key>`** chụp đúng các khung mốc mà mã phim dùng (đọc mã bằng `ast`), để duyệt dáng trước khi vẽ bản thử.
+4. Chủ kênh duyệt sau khi xem đoạn so sánh cũ/mới (01/01/2027) và yêu cầu dùng cho mọi chuyển động: tay, quay người, ngồi đứng, đồ vật, kim đồng hồ, cơ và van trong cơ thể (bảng trong skill `blender-film`). Máy quay thì vẫn trượt êm.
+5. `precheck.py` nhắc ⚠ khi một file phim của lô mới điều khiển tay mà chưa dùng `beats`.
+6. Áp dụng từ lô phim sau 20/01/2027. Bảy phim đang làm giữ nguyên.
+Kèm theo: chuyển cảnh `iris_match` soi gương phần mép thay vì kéo sọc điểm ảnh; phép đo lún hiểu nhầm vật soi gương bằng ma trận, nên soi lưới rồi `flip_normals`.
+
+## D-068: Bớt nhựa cho người, đo trước rồi mới sửa (2027-01-01)
+Chủ kênh nói người trong phim trông nhựa. Thử một khung của phim than hồng ở 6 mức vẽ (scratch, 01/01/2027):
+1. **Vẽ kỹ hơn chỉ cứu được tóc.** 100 % cỡ hình thấy rõ từng sợi; da và áo vẫn phẳng ở 256 mẫu, không khử nhiễu. Bản đăng trước giờ vẽ 75 %, 10 mẫu.
+2. **Nhựa nằm ở chất liệu và đèn.** `engines/closeup/real.py`: `skin` (lỗ chân lông đặt ở lớp dầu vì tán xạ dưới da xoá mất, da loang màu, trán và mũi bóng hơn), `cloth` (nếp rủ và nếp dồn vẽ bằng hàm mượt, không cắt ngưỡng), `seams` (bỏ vạch may gãy ở vai), `brow` (mày bớt đen).
+3. **`mood`** giữ đèn mạnh nhất lên mặt, hạ đèn khác còn 35 %. Đây là bước đổi rõ nhất; mặt người trong phim rạp thường lệch 2–3 khẩu hai bên.
+   Kèm `loose` + `scalp` cho tóc dài: tóc con ở viền trán, sợi tơ trước má, bỏ mảng nền da đầu lộ thành ô đen ở thái dương (mặt từng bị đóng khung chữ nhật). Đo 10 khung liền: nhấp nháy 1,25 so với 1,19 khi chưa bật.
+4. Công tắc theo phim: file `scripts/films/<key>.py` ghi `REAL = {}` hoặc `REAL = {"samples": 24, "cloth": {"deep": 0.8}}`. Có `REAL` thì bản thật vẽ 100 %, 16 mẫu. Không ghi thì hình và dấu khung y như cũ.
+5. Áp dụng cho lô sau 20/01/2027; bảy phim đang làm giữ nguyên trừ khi chủ kênh muốn dựng lại.
+6. Đo rung ở bản nháp nay tính trọn khung (`frame_diffs(captions=False)`) vì nháp chưa có phụ đề: chân trời trượt qua dải chừa từng bị báo nhầm 27 % rung. Cổng bản thật không đổi.
+7. **Đồ vật cũng nhựa vì khối hộp gấp cạnh phẳng.** `Kit.box` cũ vát một nhát rồi tô phẳng, gần 2.000 món dùng chung hàm này. `props_kit.SOFT` (tự bật khi phim có `REAL`) dựng cạnh bo tròn thật bằng `round_box`, pháp tuyến đặt sẵn nên mặt phẳng vẫn phẳng; `fuse` và xe nền giữ được pháp tuyến đó. Tốn khoảng 0,7 giây cho 500 hộp. Phim không có `REAL` giữ nguyên lưới; riêng cảnh cân C02 của phim tàu lượn và C04 của phim giật mình bật tay.
+8. **Hạt sát ống kính** (`engines/closeup/lens.py`, mọi phim): hạt bụi 1 mm bay cách máy nửa mét nở thành đĩa trắng rộng tới 138 điểm ảnh, tàn lửa thành cục vàng dán trên mặt người. `lens.clear` tính vết nhoè theo tiêu cự, khẩu độ, điểm lấy nét rồi bỏ hạt nào quá 13 điểm ảnh ở phía trước chủ thể; tuyết và nhoè nền giữ nguyên. Đếm bảy phim của lô: than hồng 4 cảnh, giật mình 1 cảnh, năm phim kia dưới 20 điểm ảnh.
+9. **Soi bản thật ở cỡ lớn trước khi gửi.** Lưới ảnh 200 điểm ảnh một khung đã giấu năm lỗi: thanh cân xuyên mặt số, thắt lưng lòi qua vạt áo, quai xô vắt ngang bắp chân, vòng màu đè lên số đồng hồ, tàn lửa trên mặt. Dùng `python scripts/films/closelook.py <key>`: mỗi cảnh một khung rộng 400, mỗi tờ 12 khung.
+10. **Người đâm vào ống kính.** Phim than hồng C03: người đi trên than bước xuyên qua máy quay, hình tối đen 8 khung ngay giữa câu mà cổng QA vẫn xanh (khung còn phụ đề nên không tính là trống). `scripts/films/touch.py` nay báo ⛔ khi tim đầu hoặc tim ngực của ai đó cách ống kính dưới 38 cm lúc máy đang lấy nét xa hơn gấp đôi; đã bắt đúng khung lỗi (18 cm). Cận cảnh cố ý không bị tính.
+11. **Đồ vật hiện lệch khung cắt.** Cùng phim, C18: kẹp sắt giấu bằng cách hạ xuống 4 m hiện lại sớm 9 khung, lơ lửng trước ống quần. `touch.py` báo ⛔ khi vật đặc mà máy quay nhìn thấy (bắn tia kiểm che khuất) nhảy quá 0,5 m giữa cảnh. Giấu hoặc hiện vật đúng bằng mốc của góc máy, không cộng trừ khung.
+
+## D-069: Lấp các ngày trống, mỗi ngày một video từ 08/01 tới 21/01/2027 (2027-01-01)
+
+- Chủ kênh thấy lịch trống các ngày lẻ và yêu cầu lấp bằng lô phim mới. Bảy phim vào 09, 11, 13, 15, 17, 19, 21/01 lúc 07:00 giờ VN. Thay nhịp 2 ngày 1 video của D-062; bảy phim đã hẹn ở ngày chẵn giữ nguyên.
+- Xếp để hai ngày liền nhau không cùng chủ đề. Phim nào chưa qua cổng QA thì để trống ngày đó, không đăng bản lỗi cho kịp lịch.
+- Lô này là lô đầu dùng `REAL = {}` (D-068) và động tác theo dáng chính (D-067).
+- Đo lại 22/01/2027: 14 phim liền ngày. Vì nhịp đổi, không so riêng được tác dụng của nhịp 2 ngày.
+
+## D-070: Tay theo người thật, máy lao liền vào cơ thể, giọng có cảm xúc, sự kiện phải được đáp lại (2027-01-01)
+
+- Chủ kênh xem 7 phim lô 08–20/01 và chê năm điểm: giơ tay không giống người, mất cảnh đi liền từ ngoài vào trong, giọng một màu, chuyển động là chỗ yếu nhất, chuột rũ mình mà không có nước văng. Yêu cầu học cách GTA làm thế giới phản ứng đồng bộ và ghi thành luật.
+- **Tay:** bộ xương cũ không có xương đòn và bả vai, bàn tay bị kéo thẳng tới đích trong 11 khung cố định. Nay `figure.py` có khớp đòn vai, `act.girdle` nâng vai theo cánh tay (khoảng 2:1 sau 30° đầu), `arms.py` lấy đường bay trung bình từ 92 lần giơ, hạ tay thật của CMU. Áo cũ chỉ bám "ngực" và "cánh tay" nên vai lõm chữ V khi giơ cao; `shoulders.py` chia lại độ bám cho xương đòn lúc mặc đồ.
+- **Vào cơ thể:** `dive.py` nối hai sân khấu ở lúc da kín khung hình, cùng khoảng cách, tốc độ và màu da.
+- **Giọng:** `delivery.py` đọc riêng từng câu theo `say`, nghe lại để chắc đúng chữ, giữ lần lên xuống rõ hơn. Đổi lời dặn không đủ (8,4 → 8,9 nửa cung); phải đổi mẫu giọng sang bản cùng giọng nhưng sống động hơn thì quãng giọng cả bài mới lên 13,2, so với 8,7 cách cũ.
+- **Sự kiện:** học từ cách các trò chơi thế giới mở nối một sự kiện với mọi thứ quanh nó: bảng vật liệu quyết định cái gì văng ra, mỗi người có luật phản ứng riêng, thân tự giữ thăng bằng. `events.py` có bảng `LAW`; `touch.py` chặn khi có phần không được đáp lại.
+- Áp dụng từ lô 09–21/01/2027. Phim đã hẹn giờ giữ nguyên.

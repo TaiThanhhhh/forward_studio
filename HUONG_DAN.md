@@ -35,7 +35,7 @@ Công cụ tạo YouTube Shorts khoa học và vật lý cơ thể hoàn toàn b
 ## 5. Đăng YouTube và theo dõi số liệu
 - Kiểm tra trước khi gửi: `python studio.py upload-yt <slug> --dry-run`
 - Tải lên chế độ riêng tư: `python studio.py upload-yt <slug>` (chủ kênh tự duyệt công khai trong YouTube Studio).
-- Đăng và hẹn giờ theo bảng lịch (mặc định kênh: **2 video / ngày lúc `07:00` và `20:00` giờ VN `+07:00`**, D-058; bảng `WEEK_*.md` hỗ trợ ghi `DD/MM HH:MM` từng dòng, kèm bìa 9:16, phụ đề): `python studio.py upload-yt --week projects/WEEK_<ngày>.md --time 20:00` (thêm `--dry-run` để xem trước)
+- Đăng và hẹn giờ theo bảng lịch (mặc định kênh: từ 08/01/2027 **mỗi ngày 1 video lúc `07:00` giờ VN `+07:00`**, D-069; bảng `WEEK_*.md` hỗ trợ ghi `DD/MM HH:MM` từng dòng, kèm bìa 9:16, phụ đề): `python studio.py upload-yt --week projects/WEEK_<ngày>.md --time 07:00` (thêm `--dry-run` để xem trước)
 - Đặt lại bìa cho video đã tải lên: `python studio.py upload-yt <slug> --cover-only`
 - Đăng bình luận mồi cho các video vừa công khai: `python studio.py upload-yt --seed-comment`
 - Đổi tiêu đề (tối đa 1 lần sau ≥ 3 ngày công khai): `python studio.py retitle-yt <slug> --title-idx 2`
