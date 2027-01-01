@@ -90,19 +90,18 @@ def step(S):
 
 # ================================================================ C05: gót chạm thảm, đẩy ra trước
 def heel(S):
-    f0, hit0 = S.f("C05", 0), S.f("C05", "pushes")
-    w = moves.walk(1.15, frm=(0.10, 0.75, 0), to=(0.10, -6, 0), at_f=f0, seed=3).slow(0.34, f0)
-    hit, q = H.heel(w, hit0, 30)
+    f0, push = S.f("C05", 0), S.f("C05", "pushes")                                # gót chạm ở "front", tới "pushes" thảm bị đẩy khi chân còn đè lên
+    w, hit, q = H.timed(lambda s: moves.walk(1.15, frm=(0.10, 0.75, 0), to=(0.10, -6, 0), at_f=f0 + s, seed=3).slow(0.20, f0), S.f("C05", "front"), 0.20, 45)
     at = Vector(w.world(f"ft{q}", hit)) + Vector((0, 0.05, 0))
-    w = w.plus({f"+ft{q}": lambda g: (1.0, (0, -0.042 * shove(g, hit) * (1 - moves.act.ease((g - hit - 46) / 16)), 0.012))})
+    w = w.plus({f"+ft{q}": lambda g: (1.0, (0, -0.042 * shove(g, push) * (1 - moves.act.ease((g - push - 62) / 16)), 0.012))})
     S.track("boot", lambda g: Vector(w.world(f"ft{q}", g)))
     S.track("land", lambda _g: at)
     S.person("her", look={**H.HER, "hat": None}, seed=1, keys=[(f0, {"look": (0, -6, 1.3), **moves.mood("calm")}, 6)], **w)
-    ev = events.happen(S, "step", hit, at, 0.5)
+    ev = events.happen(S, "step", push, at, 0.5)
     if S.ghost:
         return
     hall(S)
-    rug(S, at, hit)
+    rug(S, at, push)
     events.puff(S, "lint", ev, (0.50, 0.44, 0.34), n=150, r=(0.0001, 0.0006), wide=0.05, up=0.28, rate=0.34 / 30, floor=0.014)
 
 

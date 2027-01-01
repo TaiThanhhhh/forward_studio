@@ -93,6 +93,7 @@ def slip_open(S):
     foot = lambda g: Vector(m.world(f"ft{q}", g))  # noqa: E731
     S.track("her", lambda g: m.world("pel", g) + Vector((0, 0, 0.25)))
     S.track("boot", foot)
+    S.track("land", lambda _g: foot(hit))                                          # máy ngắm chỗ gót chạm, không đuổi theo chiếc giày đang bay
     S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": (0.3, -6, 1.35), **moves.mood("calm")}, 6), (hit - 1, {"look": (0, -2.4, 0.3), **moves.mood("surprise", 1.0)}, 5), (hit + 16, {"look": (0, -2.0, 0.9), **moves.mood("panic", 0.9)}, 10)], **m)
     ev = events.happen(S, "step", hit, foot(hit) - Vector((0, 0, 0.06)), 0.8)
     if S.ghost:
@@ -135,10 +136,9 @@ def stroll(S):
 
 # ================================================================ C06: cùng góc gót giày, mặt băng có lớp nước mỏng
 def shoot(S):
-    f0, hit0 = S.f("C06", 0), S.f("C06", "so")
-    w = moves.walk(1.25, frm=(0.10, 0.9, 0), to=(0.10, -6, 0), at_f=f0, seed=3).slow(0.40, f0)
-    hit, q = H.heel(w, hit0, 30)
-    m = H.slip(w, hit, q, rate=0.24, far=1.15)
+    f0, rate = S.f("C06", 0), 0.14                                                # gót chạm ở "push", trượt rất chậm, văng hẳn ra ở "shoots"
+    w, hit, q = H.timed(lambda s: moves.walk(1.25, frm=(0.10, 0.9, 0), to=(0.10, -6, 0), at_f=f0 + s, seed=3).slow(0.40, f0), S.f("C06", "push"), 0.40)
+    m = H.slip(w, hit, q, rate=rate, far=1.15)
     at = Vector(m.world(f"ft{q}", hit)) + Vector((0, 0.05, 0))
     S.track("boot", lambda g: Vector(m.world(f"ft{q}", g)))
     S.track("land", lambda _g: at)
@@ -149,7 +149,7 @@ def shoot(S):
         return
     street(S)
     ice("ice", 0.10, at.y - 0.5, 0.95, 1.6)
-    water = events.puff(S, "melt", ev, (0.62, 0.72, 0.80), n=420, r=(0.0006, 0.0042), wide=0.045, up=0.75, rate=0.24 / 30, floor=0.009, push=(0, -1.9, 0.15))
+    water = events.puff(S, "melt", ev, (0.62, 0.72, 0.80), n=420, r=(0.0006, 0.0042), wide=0.045, up=0.75, rate=rate / 30, floor=0.009, push=(0, -1.9, 0.15))
     water.data.materials[0] = Q.col("melt_drop", (0.70, 0.80, 0.88), rough=0.04, coat=1.0)
     k = Q.Kit()
     for j, off in enumerate((-0.021, -0.008, 0.006, 0.019)):                        # gót cày thành mấy vết xước mảnh trên băng
@@ -170,10 +170,11 @@ def caught(S):
     pal = moves.walk(1.15, frm=(0.80, 0.52, 0), to=(0.80, -6, 0), at_f=f0, seed=9).slow(0.45, f0)
     late = m["root"](hit).translation.y + 0.06 - pal["root"](grab - 27).translation.y       # tới ngang cô gái đúng lúc chụp tay
     pal = pal.ride(lambda _g: Matrix.Translation((0, late, 0)))
-    still = pal["root"](grab - 27)
+    still = Matrix.Translation((0.15, 0, 0)) @ pal["root"](grab - 27)               # bước dạt ra một chút: đứng sát quá thì tay không có chỗ, chui vào áo mình
+    her = lambda g: Vector(m.world("pel", g)) + Vector((0, 0, 0.35))  # noqa: E731
     u = lambda g: moves.act.ease((g - grab + 30) / 30)  # noqa: E731
     from moves_core import _pose  # noqa: PLC0415
-    brace = moves.Move(_pose((-0.10, 0.03, 0.80), (13, 30, 0), (8, 10, 0), (6, 12, 0), feet={"R": (-0.17, -0.20, 34, 0), "L": (0.14, 0.18, 12, 0)}, look=(-0.8, -0.6, 0.9)), {}, lambda _g: still)
+    brace = moves.Move(_pose((-0.10, 0.03, 0.80), (13, -30, 0), (8, -10, 0), (6, -12, 0), feet={"R": (-0.17, -0.20, 34, 0), "L": (0.14, 0.18, 12, 0)}, look=(-0.8, -0.6, 0.9)), {}, lambda _g: still)
     pal = moves.chain(pal, (grab - 40, brace, 26))
     S.track("her", lambda g: m.world("pel", g) + Vector((0, 0, 0.25)))
     S.track("boot", lambda g: Vector(m.world(f"ft{q}", g)))
@@ -182,7 +183,7 @@ def caught(S):
     for k, off in (("R", Vector((0.03, -0.01, -0.06))), ("L", Vector((0.05, 0.02, 0.055)))):
         pal = pal.but(**moves.hand_on(lambda g, off=off: elbow(g) + off, k, had=(-0.90, -0.40, 0.05), hap=(0, 0, 1) if k == "R" else (0, 0, -1), root=pal["root"], body=pal.pose, curl=0.62, w=u))
     S.track("grab", elbow)
-    S.person("pal", look=H.PAL, seed=9, keys=[(f0, {"look": (-0.1, -4, 1.3), **moves.mood("calm")}, 4), (grab - 34, {"look": pal.own((0, 0.1, 1.0), grab - 30), **moves.mood("surprise", 0.9)}, 9), (grab, {"look": pal.own((0, 0.1, 1.05), grab), **moves.mood("effort", 0.8)}, 8)], **pal)
+    S.person("pal", look=H.PAL, seed=9, keys=[(f0, {"look": (-0.1, -4, 1.3), **moves.mood("calm")}, 4), (grab - 34, {"look": pal.own(her(grab - 30), grab - 30), **moves.mood("surprise", 0.9)}, 9), (grab, {"look": pal.own(her(grab), grab), **moves.mood("effort", 0.8)}, 8)], **pal)
     ev = events.happen(S, "slip", hit, Vector(m.world(f"ft{q}", hit)), 0.7)
     if S.ghost:
         return
@@ -195,7 +196,7 @@ def caught(S):
 
 # ================================================================ C10: đứng dậy phủi tuyết, thử một bước ngắn
 def shrink(S):
-    f0, small, less = S.f("C10", 0), S.f("C10", "shrink"), S.f("C10", "less")
+    f0, small, less = S.f("C10", 0), S.f("C10", "step"), S.f("C10", "less")
     m = H.brush(H.shuffle(0.10, -0.42, small + 4, less + 12, step=0.13, x=0.0, sway=0.55), f0 + 2, small - 12)
     S.track("her", lambda g: m.world("pel", g))
     S.track("feet", lambda g: (Vector(m.world("ftR", g)) + Vector(m.world("ftL", g))) / 2)
@@ -205,7 +206,7 @@ def shrink(S):
     street(S)
     ice("ice", 0.1, -0.5, 1.2, 1.7)
     for i in range(3):
-        ev = events.happen(S, "step", f0 + 8 + 12 * i, m["root"](f0) @ Vector(((-0.14, 0.14, -0.12)[i], -0.04, 0.72)), 0.35)
+        ev = events.happen(S, "step", f0 + 4 + 7 * i, m["root"](f0) @ Vector(((-0.14, 0.14, -0.12)[i], -0.04, 0.72)), 0.35)
         events.puff(S, f"dusting{i}", ev, (0.90, 0.93, 0.98), n=150, r=(0.0004, 0.0022), wide=0.06, up=0.35, floor=0.008, push=(0, -0.35, 0), seed=i)
     P.soft((1.3, -2.6, 1.3), (0, -0.2, 0.7), 34, (1.0, 0.92, 0.84), 1.4)
 
@@ -231,7 +232,7 @@ def copy(S):
 
 
 # ================================================================ C14: từ cửa sổ ấm nhìn ra, cô gái lạch bạch lên thềm
-KIDS = (({"build": "kid", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "curly", "top": "sweater:#d9a13b", "bottom": "joggers:#3b4454", "shoes": "socks"}, 0.66, -1.42), ({"build": "kid", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "bob", "top": "sweater:#3f6f73", "bottom": "joggers:#6b3b3b", "shoes": "socks"}, 0.60, -1.06))
+KIDS = (({"build": "kid", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "curly", "top": "sweater:#d9a13b", "bottom": "joggers:#3b4454", "shoes": "socks"}, 0.66, -1.33), ({"build": "kid", "skin": "#d8a583", "hair": "#5a3a1e", "hairdo": "bob", "top": "sweater:#3f6f73", "bottom": "joggers:#6b3b3b", "shoes": "socks"}, 0.60, -1.00))
 DOOR = -2.45
 
 
@@ -243,7 +244,7 @@ def home(S):
         m = m.but(**moves.hand_on(lambda g, sd=sd, at=m["root"]: at(g) @ Vector((sd * 0.45 + 0.03 * math.sin(math.pi * (g - f0) / beat), -0.06, 1.0)), k, had=(sd * 0.8, -0.25, 0.1), hap=(0, -0.05, -1), root=m["root"], body=m.pose, curl=0.15, hold=False))
     m = m.plus({"+pelr": lambda g: (1.0, (0, 0, 5.5 * math.sin(math.pi * (g - f0) / beat)))})
     S.track("her", lambda g: m.world("pel", g) + Vector((0, 0, 0.25)))
-    S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": m.own((-2.0, DOOR, 0.3)), **moves.mood("focus", 0.6)}, 6), (silly, {"look": m.own((-1.4, -0.2, 1.4)), **moves.mood("joy", 0.9)}, 12)], **m)
+    S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": m.own((-2.0, DOOR, 0.3)), **moves.mood("focus", 0.6)}, 6), (silly, {"look": m.own((-2.55, -0.85, 1.4)), **moves.mood("joy", 0.9)}, 12)], **m)
     pane = DOOR + 1.55
     for i, (look, size, kx) in enumerate(KIDS):
         side = 1 if i == 0 else -1                                              # hai đứa quay sang nhau cười

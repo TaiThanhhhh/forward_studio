@@ -180,3 +180,7 @@ Trong kịch bản, chín điều này là các ô bắt buộc và `textcheck.p
 5. **Hai mặt trùng cao độ thì ra mảng đen** (nệm trên bệ, thanh khung cửa giao nhau). Cho lệch ít nhất 3 mm.
 6. **Cảnh nhìn qua cửa sổ:** xoá tuyết, mưa của phố rồi rải lại chỉ ở phía ngoài kính. Trẻ con cần bệ để đứng.
 7. **VoiceStudio mở cửa trước khi sẵn sàng:** đợi `GET http://127.0.0.1:3900/health` trả `"ok"` rồi mới đọc, trang chủ trả lời chưa đủ.
+8. **Có giọng thật thì soi lại từng mốc:** giọng thật dồn mốc sớm hơn bản ước (từ "shrink" rơi vào khung 9, góc máy chỉ còn 7 khung). Chạy `aim.py`, rồi chụp 5 khung mỗi góc ở cảnh có bước chân: gót phải chạm đúng từ, không để khung trống quá nửa giây. Dời pha bước bằng `penguin_people.timed(make, khung, rate)`.
+9. **Vật bay nhanh ở cỡ gần:** máy ngắm chỗ nó rời đi (`@land`), đừng đuổi theo chính nó; máy đuổi theo thì lia giật gần 100 px mỗi khung.
+10. **Người đỡ người:** thân vặn VỀ PHÍA người kia, và đứng cách đủ chỗ cho hai tay (ngực cách điểm nắm trên 30 cm), không thì tay chui vào áo mình.
+11. **Nhấc gót thì ngón chân gập theo** (`mtp` bằng góc nhấc); để `mtp = 0` là mũi giày lún xuống sàn.

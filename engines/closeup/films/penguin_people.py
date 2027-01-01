@@ -16,6 +16,13 @@ def heel(m, near, span=14):
     return min(m.steps(near - span, near + span), key=lambda s: abs(s[0] - near))
 
 
+def timed(make, near, rate, span=30):
+    """Dời pha bước để gót chạm ĐÚNG khung `near`. make(s) dựng lượt đi với at_f lệch s khung, đã quay chậm `rate` → (lượt đi, khung, chân)."""
+    hit, _q = heel(make(0.0), near, span)
+    w = make((near - hit) * rate)
+    return (w, *heel(w, near, 8))
+
+
 def slip(m, f0, q, *, rate=1.0, far=1.0, catch=None, tame=""):
     """Đang đi thì gót chân trước `q` chạm băng ở khung f0 và vọt đi: thân ngả ra sau, tay quờ lên rồi chống ra sau, ngã ngồi.
 
@@ -31,7 +38,7 @@ def slip(m, f0, q, *, rate=1.0, far=1.0, catch=None, tame=""):
     a, b = Vector(p[f"ft{q}"]), Vector(p[f"ft{o}"])
     px, py, pz = p["pel"]
     t = lambda s: f0 + 30 * s  # noqa: E731
-    foot = lambda s, y, z, tip, k, side: (t(s), {f"ft{k}": Vector((side, y, z)), f"ftr{k}": euler(rot(tip, 6 * x[k])), f"mtp{k}": 0.0})  # noqa: E731
+    foot = lambda s, y, z, tip, k, side: (t(s), {f"ft{k}": Vector((side, y, z)), f"ftr{k}": euler(rot(tip, 6 * x[k])), f"mtp{k}": max(0.0, tip)})  # noqa: E731
     lo = a.z
     rows += [foot(0.07, a.y - 0.12, lo + 0.002, -24, q, a.x), foot(0.16, a.y - 0.36, lo + 0.03, -30, q, a.x * 0.9), foot(0.28, a.y - 0.62 * far, lo + 0.24, -42, q, a.x * 0.9), foot(0.42, a.y - 0.72 * far, lo + 0.40, -46, q, a.x), foot(0.58, a.y - 0.60, lo + 0.16, -34, q, a.x * 1.1), foot(0.70, a.y - 0.56, lo + 0.05, -26, q, a.x * 1.2),
              foot(0.10, b.y - 0.02, b.z, 26, o, b.x), foot(0.24, b.y - 0.34, b.z + 0.03, 10, o, b.x), foot(0.40, a.y - 0.34, lo + 0.16, -18, o, b.x * 1.3), foot(0.58, a.y - 0.38, lo + 0.06, -14, o, b.x * 1.5), foot(0.70, a.y - 0.34, lo, -8, o, b.x * 1.6)]
