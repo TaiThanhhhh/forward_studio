@@ -675,7 +675,7 @@ def _touch(kind, q, c, d, u, t):
     if kind == "eat":                                                              # đưa đồ ăn vào miệng
         return d @ Vector((x * 0.012, -0.200, 1.448)), h3 @ Vector((-x * 0.45, 0.30, 0.84)), h3 @ Vector((-x * 0.25, 0.92, -0.20)), 0.72, 0.30
     if kind == "cheer":                                                            # giơ hai tay reo
-        return c @ Vector((x * (0.27 + 0.03 * osc), -0.130, 1.850 + 0.045 * math.sin(t * 9 + x))), c3 @ Vector((x * 0.15, -0.10, 0.98)), c3 @ Vector((0, -0.98, -0.1)), 0.85, 1.2
+        return c @ Vector((x * (0.41 + 0.025 * osc), -0.110, 1.935 + 0.030 * math.sin(t * 9 + x))), c3 @ Vector((x * 0.30, -0.06, 0.95)), c3 @ Vector((0, -0.98, -0.1)), 0.85, 0.7
     if kind == "clap":
         return c @ Vector((x * (0.016 + 0.085 * abs(math.sin(t * 9.4))), -0.370, 1.240)), c3 @ Vector((-x * 0.10, -0.62, 0.78)), c3 @ Vector((-x * 0.98, 0.1, 0.1)), 0.12, 0.5
     if kind == "phone":                                                            # cầm điện thoại một tay, màn hình quay về mặt

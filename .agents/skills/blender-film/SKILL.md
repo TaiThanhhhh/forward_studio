@@ -147,11 +147,25 @@ Mỗi luật dưới đây đến từ một lỗi thật đã gặp hoặc mộ
 - Giật mình, sợ, đau: mắt và trán phải động trước, rồi tới miệng. Mắt trán đứng yên là rợn nhất.
 
 ## Năm lỗi chủ kênh chê ở lô 08–20/01/2027, không được lặp lại (D-070)
-1. **Tay giơ lên, hạ xuống như robot.** Tay luôn đi qua `moves.gesture`, `moves.carry` hoặc `arms.swing`/`arms.hand`: xương đòn và bả vai đi theo cánh tay, đường bay theo người thật (`arm_curves.json`). Cấm nội suy thẳng bàn tay từ điểm này tới điểm kia. Giơ cao mà vai không nhấc là sai. Nhún vai dùng kênh `clvR/L`. Da và áo quanh vai do `shoulders.follow` lo (gọi sẵn trong `S.person`); thấy vai lõm chữ V cạnh cổ là lưới đó chưa đi qua nó.
+1. **Tay giơ lên, hạ xuống như robot.** Tay luôn đi qua `moves.gesture`, `moves.carry` hoặc `arms.swing`/`arms.hand`: xương đòn và bả vai đi theo cánh tay, đường bay theo người thật (`arm_curves.json`). Cấm nội suy thẳng bàn tay từ điểm này tới điểm kia. Giơ cao mà vai không nhấc là sai. Nhún vai dùng kênh `clvR/L`. Da và áo quanh vai do `shoulders.follow` lo (gọi sẵn trong `S.person`); thấy vai lõm chữ V cạnh cổ là lưới đó chưa đi qua nó. Vải dưới nách phồng như hai bắp thịt là do khớp còn bật "preserve volume". Khuỷu phải gập như bản lề (`shoulders.hinge`), cánh tay cong đều là hỏng. Reo hò thì hai tay mở chữ V gần thẳng, không khép thành hình ngoặc.
 2. **Mất cảnh đi từ ngoài vào trong cơ thể.** Lần đầu vào một chỗ trong cơ thể thì phải lao liền mạch, không được zoom rồi cắt: nửa ngoài `dive.into` + `dive.torch`, nửa trong `dive.through` (da → mỡ → màng → cơ → đích), hai nửa cùng khung nối, cùng màu da. Chọn điểm vào ở phía da đang được chiếu sáng và không bị áo che. Các lần vào sau trong cùng phim được cắt thẳng.
+   - **Người xem phải biết mình đang chui vào ĐÂU và SÂU tới đâu (chủ kênh, 01/01/2027).** Đủ bốn nhịp: bên ngoài → chỗ đó trong suốt, thấy cơ và xương đúng vị trí, điểm sắp vào sáng lên (`look["xray"]` với `fire`) → qua da → tới nơi. Mẫu: `scratch/thu_lao.py`.
+   - Cỡ cảnh chỉ được nhỏ dần. Đã qua da tay thì không được hiện lại nguyên cái tay: điểm dừng cách vật chính 4–6 cm, mô lấp kín khung, không thấy nền trống quanh một khối giải phẫu lơ lửng.
 3. **Giọng một màu.** Mỗi câu trong kịch bản có `say` (cảm xúc + nhịp, tiếng Anh, 4–9 từ), hai câu liền nhau khác nhau; `textcheck.py` chặn nếu thiếu. Mẫu giọng là `live_reference` trong `config/voice.json`. Nhật ký in "lên xuống … nửa cung": cả phim trung bình dưới 10 thì đọc lại.
 4. **Vật lý không đồng bộ: chuột rũ nước mà không có nước văng.** Việc gì xảy ra cũng là một SỰ KIỆN: `ev = events.happen(S, "shake", khung, chỗ)`, rồi mọi thứ quanh nó tự đáp lại: `fling` (nước, bụi, tuyết, mảnh), `puff`, `ripples`, `soak` (ướt sẫm lại), `struck` (thân phản ứng), `notice` (người quanh giật mình, nhìn), `trail` (tóc, áo, đuôi trễ theo). Bảng `events.LAW` ghi sự kiện nào cần phần nào.
    - Kịch bản ghi `"events": ["shake"]` ở câu có sự kiện. `touch.py` báo ⛔ khi cảnh không phát sự kiện đó hoặc có phần không ai đáp lại. Cố ý bỏ thì `ev.skip(phần, lý do)`.
    - Lời đọc có động từ vật lý (shake, splash, crack, fall, slip, kick, blow) thì phải nhìn thấy hậu quả của nó trong khung, đúng từ đó.
    - Quay chậm thì mọi thứ trong cảnh chậm đều: truyền cùng một `rate` cho giọt nước và thân.
 5. **Chuyển động là khoảng trống lớn nhất.** Trước bản thật, xem clip chuyển động từng người ở cỡ gần, không chỉ lưới ảnh: vai, khuỷu, trọng tâm, bàn chân, mắt.
+
+## Học từ phim thú mỏ vịt của @aithichgidangdo (82 giây, chủ kênh gửi 01/01/2027; D-071)
+Họ dựng 3D thô hơn mình nhưng giữ người xem giỏi hơn. Áp dụng từ phim chim cánh cụt:
+1. **Một nhân vật chính xuyên suốt.** Cảnh nào cũng là nó hoặc một phần của nó. Phim chuột của mình nhảy qua bảy chủ thể, người xem phải làm quen lại từng lần.
+2. **Một sợi dây căng trên màn hình.** Họ có thanh "độ khó tin" tăng dần và chỉ đầy ở giây cuối. Mình chọn một thang hợp nội dung từng phim; không gắn con số nếu không có nguồn.
+3. **Chữ lớn hai tầng ở trên**, hiện đúng từ đang đọc: dòng trắng dẫn, dòng vàng là cú chốt, tối đa 4 từ. Phụ đề ở dưới tô màu từ đang đọc.
+4. **Đổi thế giới màu mỗi 5–6 giây** (bàn gỗ vàng ấm, sông xanh, thân trong suốt xanh đậm, trong ruột đỏ, rừng tím). Xem lưới ảnh nhỏ phải phân biệt được từng đoạn.
+5. **Vào cơ thể có bản đồ:** thân trong suốt với điểm sáng đang đi → lao vào trong → lùi ra lại thân trong suốt ở chỗ tiếp theo.
+6. **Chuyển cảnh do vật trong cảnh làm:** lao vào lông, bong bóng dâng kín khung, một vệt sáng quét qua. Cắt khô chỉ dành cho cú bất ngờ.
+7. **Mồi lại giữa phim:** câu hỏi mới ở khoảng 55–60 % thời lượng và "chưa hết" ở khoảng 75 %.
+8. **Khung cuối nối vào khung đầu** (cùng nơi, cùng góc) để phim lặp không thấy đường nối.
+9. **Gần như không có người.** Cần cơ thể người thì họ dùng bàn tay X-quang. Mình cũng chỉ đưa người vào khi chính người đó là câu chuyện.

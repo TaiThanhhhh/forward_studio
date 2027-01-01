@@ -190,7 +190,10 @@ def through(S, f0, f1, stop, aim, *, tone="#c08a64", size=1.0, unit=10.0, near=N
     if S.ghost:
         return sh
     u = size
-    _sheet(S, sh, "dive_skin", sh.skin, F.skin_mat(R.hexlin(tone)), bumps=_pores, gap=0.15, curl=0.6, soft=0.012, seed=2, reach=near * unit / u)
+    # da trong sân khấu phóng to ăn sáng nhiều hơn da người ngoài: hạ màu cho hai nửa khớp nhau (đo ở khung nối)
+    hide = F.skin_mat(tuple(c * k for c, k in zip(R.hexlin(tone), (0.38, 0.27, 0.18), strict=False)))
+    hide.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.12
+    _sheet(S, sh, "dive_skin", sh.skin, hide, bumps=_pores, gap=0.15, curl=0.6, soft=0.012, seed=2, reach=near * unit / u)
     if "fat" in layers:
         fat = R.flesh(Q.tagged("dive_fat"), (0.66, 0.36, 0.075), (0.97, 0.72, 0.26), scale=22 / u, bump=0.14, dist=0.003 * u, sss_scale=0.035 * u, wet=0.8, rough=0.24)
         for i, (z, s) in enumerate(((1.24, 3), (1.08, 4))):
@@ -202,11 +205,11 @@ def through(S, f0, f1, stop, aim, *, tone="#c08a64", size=1.0, unit=10.0, near=N
         for i, (z, t, s) in enumerate(((0.72, tilt, 5), (0.50, tilt + 0.25, 6))):
             m = R.flesh(Q.tagged(f"dive_mus{i}"), (0.20, 0.018, 0.014), (0.52, 0.085, 0.060), scale=18 / u, bump=0.25, dist=0.003 * u, sss_scale=0.03 * u, wet=0.75, rough=0.3)
             _sheet(S, sh, f"dive_muscle{i}", z * u, m, bumps=_bundles(u, t), oval=1.9, tilt=t, gap=0.20, curl=0.4, soft=0.03, seed=s)
-    lit = R.area((0, 0, 0), (0, 0, 1), 1.0, (1.0, 0.90, 0.80), 0.30 * u)            # đèn nhỏ cạnh ống kính, tắt dần khi tới nơi
+    lit = R.area((0, 0, 0), (0, 0, 1), 1.0, (1.0, 0.86, 0.72), 0.30 * u)            # đèn nhỏ cạnh ống kính, tắt dần khi tới nơi
     lit.visible_camera = False
     look = (-sh.out).to_track_quat("-Z", "Y").to_matrix().to_4x4()
     side = Vector(sh.q @ Vector((0.22, 0.26, 0.10))) * u
     S.move(lit, lambda g: Matrix.Translation(sh.cam(g) + side) @ look)
-    S.value(lit.data, "energy", lambda g: lamp * u * u * (1.1 + 3.4 * beats.ease((g - f0 - 3) / 12)) * (1 - beats.ease((g - f1 + 8) / 16)))
+    S.value(lit.data, "energy", lambda g: lamp * u * u * (0.50 + 4.0 * beats.ease((g - f0 - 3) / 12)) * (1 - beats.ease((g - f1 + 8) / 16)))
     return sh
 

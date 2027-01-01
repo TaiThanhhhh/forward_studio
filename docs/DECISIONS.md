@@ -741,3 +741,10 @@ Chủ kênh nói người trong phim trông nhựa. Thử một khung của phim
 - **Giọng:** `delivery.py` đọc riêng từng câu theo `say`, nghe lại để chắc đúng chữ, giữ lần lên xuống rõ hơn. Đổi lời dặn không đủ (8,4 → 8,9 nửa cung); phải đổi mẫu giọng sang bản cùng giọng nhưng sống động hơn thì quãng giọng cả bài mới lên 13,2, so với 8,7 cách cũ.
 - **Sự kiện:** học từ cách các trò chơi thế giới mở nối một sự kiện với mọi thứ quanh nó: bảng vật liệu quyết định cái gì văng ra, mỗi người có luật phản ứng riêng, thân tự giữ thăng bằng. `events.py` có bảng `LAW`; `touch.py` chặn khi có phần không được đáp lại.
 - Áp dụng từ lô 09–21/01/2027. Phim đã hẹn giờ giữ nguyên.
+
+## D-071: Tay và áo hết dị dạng, lao vào cơ thể có bản đồ, học cách giữ người xem của phim thú mỏ vịt (2027-01-01)
+
+- Chủ kênh xem mẫu D-070: nước văng và giọng đạt; người giơ tay vẫn "như bị dị tật" (hai khối dưới nách, tay cong), và lao vào tay mà lại hiện ra cái tay.
+- Nguyên nhân: kiểu xoay khớp "preserve volume" làm vải dưới nách phồng; da khuỷu chuyển trên đoạn 10 cm; đích `cheer` quá thấp nên khuỷu gập 85°. Sửa trong `shoulders.py` (`follow`, `hinge`) và `moves_core.py`, áp dụng cho mọi người và mọi áo.
+- Cú lao thêm nhịp nhìn xuyên (dùng lại `xray` có sẵn) và điểm dừng sát 5 cm, mô lấp kín khung.
+- Chín điều học từ phim của @aithichgidangdo ghi trong skill `blender-film`. Chỉ học cách kể và cách giữ nhịp, không chép hình, chữ hay nội dung của họ.

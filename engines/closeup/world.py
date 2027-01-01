@@ -88,6 +88,8 @@ class Stage:
             arm = (wardrobe.extra if extra else wardrobe.build)(look or {})
             for ob in [q for q in set(bpy.data.objects) - had if q.type == "MESH" and q.vertex_groups]:
                 shoulders.follow(ob)
+                if ob.name.startswith("skin"):
+                    shoulders.hinge(ob)
             man = act.Actor(arm, base, ks, self.total, seed=seed, dangle=dangle, drive=drive, root=where)
             man.bake(self.frames, self.start)
             for ob in set(bpy.data.objects) - had:                                 # người sau không đụng tên, vật liệu của người trước

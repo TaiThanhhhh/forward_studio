@@ -14,6 +14,26 @@ def _st(x):
     return x * x * (3 - 2 * x)
 
 
+def hinge(ob, wide=0.026):
+    """Khuỷu là bản lề: da chỉ chuyển từ cánh tay sang cẳng tay trong khoảng ±`wide` mét, dài hơn thì cả cánh tay cong như ống cao su."""
+    names = {g.index: g.name for g in ob.vertex_groups}
+    if "foreR" not in names.values():
+        return
+    table = {}
+    for q in "RL":
+        el, axis = J[f"el{q}"], (J[f"wr{q}"] - J[f"sh{q}"]).normalized()
+        for v in ob.data.vertices:
+            d = v.co - el
+            if d.length < 0.15:
+                w = {names[g.group]: g.weight for g in v.groups}
+                both = w.get(f"arm{q}", 0.0) + w.get(f"fore{q}", 0.0)
+                if both > 0.3:
+                    k = float(_st((d.dot(axis) + wide) / (2 * wide)))
+                    table[v.index] = {**w, f"arm{q}": both * (1 - k), f"fore{q}": both * k}
+    if table:
+        put_weights(ob, table)
+
+
 def follow(ob, spread=SPREAD):
     """Sửa trọng số quanh hai vai của một lưới đã gắn xương (da, áo, lớp lót). Lưới không có nhóm ngực và cánh tay thì để nguyên."""
     names = {g.index: g.name for g in ob.vertex_groups}
@@ -69,4 +89,7 @@ def follow(ob, spread=SPREAD):
                 done = True
     if done:
         put_weights(ob, table)
+        for m in ob.modifiers:                                                     # kiểu xoay "giữ thể tích" làm vải dưới nách phồng thành hai bắp thịt giả
+            if m.type == "ARMATURE":
+                m.use_deform_preserve_volume = False
     return done
