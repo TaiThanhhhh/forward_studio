@@ -1,0 +1,426 @@
+{
+  "key": "whip",
+  "old_slug": "why-does-a-whip-crack",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "17/01 07:00",
+  "length": "short",
+  "topic": "Why a whip cracks",
+  "titles": [
+    "Why Does a Whip Crack?",
+    "The Loud Part of a Whip Isn't the Tip",
+    "A Piece of Leather That Breaks the Sound Barrier"
+  ],
+  "tags": [
+    "why does a whip crack",
+    "whip sonic boom",
+    "sound barrier",
+    "bullwhip",
+    "physics",
+    "sonic boom",
+    "speed of sound",
+    "3d animation",
+    "science"
+  ],
+  "description": "A whip's crack is a small sonic boom. A 2002 model says it comes from the loop rolling down the whip, which speeds up as the leather gets thinner.\n\nSources: American Physical Society, via EurekAlert (2002); Scientific American (2002).",
+  "pinned_comment": "Guess first: the tip, or the loop?",
+  "silent": "Chàng cao bồi vung tay, sợi roi da uốn vòng lớn giữa bụi nắng, chim bay vụt khỏi hàng rào.",
+  "second": {
+    "shot": "C02",
+    "why": "Tiếng nổ có thể không phát ra từ đầu roi như ai cũng nghĩ."
+  },
+  "publish": {
+    "primary_keyword": "why does a whip crack",
+    "hashtags": [
+      "Physics",
+      "Sound",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "It's only leather, and it beats sound.",
+      "hashtags": [
+        "physics",
+        "sound",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why does a whip crack",
+      "comment_hook": "The tip or the loop?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "Sound",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "What makes a whip crack?",
+    "wrong_guess": "The leather slaps against itself.",
+    "answer_shot": "C13",
+    "answer_keywords": [
+      "loop"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Where does it come from?"
+      },
+      {
+        "shot": "C03",
+        "question": "Then what is it?"
+      },
+      {
+        "shot": "C04",
+        "question": "What does the wrist do?"
+      },
+      {
+        "shot": "C05",
+        "question": "How is a whip made?"
+      },
+      {
+        "shot": "C06",
+        "question": "What changes along it?"
+      },
+      {
+        "shot": "C07",
+        "question": "What does that do?"
+      },
+      {
+        "shot": "C08",
+        "question": "How fast does it get?"
+      },
+      {
+        "shot": "C09",
+        "question": "What happens to the air?"
+      },
+      {
+        "shot": "C10",
+        "question": "What do you hear?"
+      },
+      {
+        "shot": "C11",
+        "question": "Has anyone seen it?"
+      },
+      {
+        "shot": "C12",
+        "question": "So what's odd?"
+      },
+      {
+        "shot": "C13",
+        "question": "What is the better suspect?"
+      },
+      {
+        "shot": "C14",
+        "question": "What will you hear next time?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C13",
+    "text": "A loop racing down a thinning whip passes the speed of sound, and that is likely the crack.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "FASTER THAN SOUND",
+      "shot": "C01",
+      "why": "Vòng roi vụt qua, bụi toả."
+    },
+    {
+      "text": "NOT THE TIP?",
+      "shot": "C02",
+      "why": "Siêu cận đầu roi tua sợi."
+    },
+    {
+      "text": "30 TIMES FASTER",
+      "shot": "C08",
+      "why": "Đầu roi nhoè vì nhanh."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "News release on the crack of a whip",
+      "publisher": "American Physical Society, via EurekAlert",
+      "year": 2002,
+      "url": "https://www.eurekalert.org/news-releases/510158",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "True Cause of Whip's Crack Uncovered",
+      "publisher": "Scientific American",
+      "year": 2002,
+      "url": "https://www.scientificamerican.com/article/true-cause-of-whips-crack",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "A whip's crack is a sonic boom from part of the whip going faster than sound.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "In Goriely and McMillen's model, the loop makes the boom, not the tip.",
+      "source": "S1",
+      "status": "theory",
+      "tier": "B"
+    },
+    {
+      "id": "CL3",
+      "text": "The taper makes the loop speed up by about a factor of ten.",
+      "source": "S1",
+      "status": "theory",
+      "tier": "B"
+    },
+    {
+      "id": "CL4",
+      "text": "The light free end adds another factor of two to three, more than 30 times in all.",
+      "source": "S1",
+      "status": "theory",
+      "tier": "B"
+    },
+    {
+      "id": "CL5",
+      "text": "High-speed shadow photographs in 1927 clearly showed the sonic boom.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "A whip tapers from a heavy handle to a light end, and a loop travels along it.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Measurements found the tip at about twice the speed of sound when the crack sounds.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "It's only leather, but it just broke the sound barrier.",
+      "say": "stunned and excited, big lift on sound barrier",
+      "events": [
+        "crack"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "sound",
+      "chip": null,
+      "place": "ranch",
+      "picture": "Sân trại nắng bụi: chàng cao bồi vung roi, vòng da vụt qua trước ống kính và nổ đanh, chim bay vụt khỏi hàng rào."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "And the bang may not come from the tip.",
+      "say": "sly, teasing secret",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "tip",
+      "chip": null,
+      "place": "macro",
+      "picture": "Siêu cận chậm: đầu roi tua sợi bung ra trong nắng, bụi da bay, phía sau mờ là vòng roi."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So what makes the crack?",
+      "say": "curious, close, slower",
+      "claims": [],
+      "anchor_word": "crack",
+      "chip": null,
+      "place": "ranch",
+      "picture": "Con ngựa bên hàng rào vểnh tai, cô bé ngồi trên rào bịt tai rồi hé một bên, chờ cú tiếp theo."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Flick your wrist, and a loop starts rolling down the whip.",
+      "say": "lively, the voice rolling along",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "loop",
+      "chip": null,
+      "place": "ranch",
+      "picture": "Cận cổ tay lắc gọn: sợi roi gập thành vòng ngay trên cán rồi lăn đi dọc thân roi."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Near the handle, a whip's thick and heavy.",
+      "say": "low, thick and heavy",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "thick",
+      "chip": null,
+      "place": "workshop",
+      "picture": "Xưởng da: người thợ già bện cán roi dày, tay kéo căng các dải da quanh lõi, máy lướt dọc thân roi."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "But it gets thinner and thinner, all the way down.",
+      "say": "getting lighter and quicker",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "thinner",
+      "chip": null,
+      "place": "workshop",
+      "picture": "Máy chạy tiếp dọc roi trên bàn: từ to bằng cổ tay xuống bằng ngón út rồi chỉ còn một sợi chỉ."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "So the loop has less to carry, and it could go ten times faster.",
+      "say": "accelerating, excited",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "ten",
+      "chip": {
+        "text": "10x FASTER",
+        "word": "ten"
+      },
+      "place": "macro",
+      "picture": "Bám theo vòng roi đang lăn: thân roi mảnh dần, cỏ phía sau kéo thành vệt, tốc độ tăng rõ."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "By the end, it might be thirty times faster than it started.",
+      "say": "astonished, emphatic on thirty",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "thirty",
+      "chip": {
+        "text": "30x FASTER",
+        "word": "thirty"
+      },
+      "place": "macro",
+      "picture": "Vòng roi bung ở cuối dây: đầu roi quất vòng như đỉnh bánh xe, bóng của nó lao qua mặt đất."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Past the speed of sound, air can't get out of the way.",
+      "say": "sudden and tense",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "air",
+      "chip": null,
+      "place": "macro",
+      "picture": "Ảnh bóng kiểu buồng chụp dòng khí: vòng roi đen lao tới, các lớp không khí dồn lại sát mép trước."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It piles up into a wall, and that wall is the bang.",
+      "say": "pressure building, then a hard hit on bang",
+      "events": [
+        "crack"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "wall",
+      "chip": null,
+      "place": "lab",
+      "picture": "Mép sóng mảnh sắc toả ra từ vòng roi như vệt nước sau thuyền, quét qua ngọn nến làm lửa nghiêng."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "High-speed photos caught it in nineteen twenty-seven.",
+      "say": "old newsreel wonder, amused",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "photos",
+      "chip": {
+        "text": "1927",
+        "word": "twenty-seven"
+      },
+      "place": "lab",
+      "picture": "Phòng thí nghiệm năm 1927: đèn chớp tia lửa, tấm kính ảnh hiện dần bóng roi và đường sóng trong khay thuốc."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But at the crack, the tip was already at twice the speed of sound.",
+      "say": "a puzzled but, slowing down",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "twice",
+      "chip": {
+        "text": "2x SOUND",
+        "word": "twice"
+      },
+      "place": "lab",
+      "picture": "Nhà khoa học đặt thước lên ảnh, đo, cau mày; khoanh bút chì quanh đầu roi."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "So two mathematicians think it's the loop, passing the speed of sound.",
+      "say": "intrigued, careful, clever",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "loop",
+      "chip": null,
+      "place": "study",
+      "picture": "Phòng làm việc năm 2002: hai người trước bảng phấn vẽ đường cong roi, trên bàn có chiếc roi thật vừa mua."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "The next crack you hear may be a sonic boom, made by hand.",
+      "say": "proud and warm, quiet punch at the end",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "hand",
+      "chip": null,
+      "place": "ranch",
+      "picture": "Hoàng hôn ở trại: cô bé thử vung roi nhỏ, tiếng nổ bé xíu, con ngựa giật mình, cả hai bật cười."
+    }
+  ]
+}

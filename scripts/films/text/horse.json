@@ -1,0 +1,587 @@
+{
+  "key": "horse",
+  "old_slug": "can-a-human-outrun-a-horse",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "15/01 07:00",
+  "length": "long",
+  "long_reason": "Ba tầng: cuộc đua có thật, vì sao ngựa không giữ được phi nước đại, rồi vì sao trời nóng lại giúp người; thêm số liệu hàng trăm kết quả đua và sự thật là ngựa vẫn thắng phần lớn.",
+  "topic": "Can a human outrun a horse",
+  "titles": [
+    "Can a Human Outrun a Horse?",
+    "The Race Where Humans Beat Horses",
+    "On a Hot Day, Don't Bet on the Horse"
+  ],
+  "tags": [
+    "can a human outrun a horse",
+    "man vs horse",
+    "endurance running",
+    "sweating",
+    "running",
+    "marathon",
+    "human body",
+    "3d animation",
+    "science"
+  ],
+  "description": "In Wales, runners have raced horses over about 22 miles since 1980, and people have won five times. Heat helps: each extra degree slows horses more than humans.\n\nSources: NBC News (Reuters) (2004); Outside (2020); Wikipedia (2026); MRCVSonline (2020); Sports Medicine (Lieberman and Bramble) (2007).",
+  "pinned_comment": "Hot day, 22 miles: you or the horse?",
+  "silent": "Người chạy bộ bứt lên ngang một con ngựa có người cưỡi trên đường mòn đồi cỏ.",
+  "second": {
+    "shot": "C02",
+    "why": "Phải mất hai mươi lăm năm đua mới có một người làm được."
+  },
+  "publish": {
+    "primary_keyword": "can a human outrun a horse",
+    "hashtags": [
+      "Running",
+      "Horses",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "On two legs, he's about to beat a horse.",
+      "hashtags": [
+        "running",
+        "horses",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "can a human outrun a horse",
+      "comment_hook": "You or the horse?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Running",
+      "Horses",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Can a human outrun a horse?",
+    "wrong_guess": "Never, because horses are so much faster.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "sweat"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How rare is it?"
+      },
+      {
+        "shot": "C03",
+        "question": "Is it luck?"
+      },
+      {
+        "shot": "C04",
+        "question": "Where did it start?"
+      },
+      {
+        "shot": "C05",
+        "question": "What was the bet?"
+      },
+      {
+        "shot": "C06",
+        "question": "Was he right?"
+      },
+      {
+        "shot": "C07",
+        "question": "And over a short one?"
+      },
+      {
+        "shot": "C08",
+        "question": "How long does it last?"
+      },
+      {
+        "shot": "C09",
+        "question": "What slows it?"
+      },
+      {
+        "shot": "C10",
+        "question": "Why is that worse for it?"
+      },
+      {
+        "shot": "C11",
+        "question": "What do you have?"
+      },
+      {
+        "shot": "C12",
+        "question": "What is your trick?"
+      },
+      {
+        "shot": "C13",
+        "question": "Is there proof?"
+      },
+      {
+        "shot": "C14",
+        "question": "What did they find?"
+      },
+      {
+        "shot": "C15",
+        "question": "What about that day?"
+      },
+      {
+        "shot": "C16",
+        "question": "By how much?"
+      },
+      {
+        "shot": "C17",
+        "question": "Was it a fluke?"
+      },
+      {
+        "shot": "C18",
+        "question": "So who is better?"
+      },
+      {
+        "shot": "C19",
+        "question": "When will you lose?"
+      },
+      {
+        "shot": "C20",
+        "question": "When could you win?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C19",
+    "text": "Over long distances in the heat, people can keep up with horses, and sometimes win.",
+    "source": "S2"
+  },
+  "thumbnails": [
+    {
+      "text": "HE BEATS IT",
+      "shot": "C01",
+      "why": "Người và ngựa ngang nhau trên đồi."
+    },
+    {
+      "text": "25 YEARS",
+      "shot": "C02",
+      "why": "Băng đích và đồng hồ."
+    },
+    {
+      "text": "HEAT WINS",
+      "shot": "C14",
+      "why": "Ngựa và người dưới nắng gắt."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Marathon mind-blower: Man beats horse",
+      "publisher": "NBC News (Reuters)",
+      "year": 2004,
+      "url": "https://www.nbcnews.com/id/wbna5208428",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "What Physiologists Learn When Humans Race Against Horses",
+      "publisher": "Outside",
+      "year": 2020,
+      "url": "https://www.outsideonline.com/health/training-performance/humans-vs-horses-racing-heat-study/",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "Man versus Horse Marathon",
+      "publisher": "Wikipedia",
+      "year": 2026,
+      "url": "https://en.wikipedia.org/wiki/Man_versus_Horse_Marathon",
+      "kind": "encyclopedia"
+    },
+    {
+      "id": "S4",
+      "title": "Heat affects speed of horses more than humans - study",
+      "publisher": "MRCVSonline",
+      "year": 2020,
+      "url": "https://mrcvs.co.uk/en/news/19513/",
+      "kind": "news"
+    },
+    {
+      "id": "S5",
+      "title": "The evolution of marathon running: capabilities in humans",
+      "publisher": "Sports Medicine (Lieberman and Bramble)",
+      "year": 2007,
+      "url": "https://dash.harvard.edu/server/api/core/bitstreams/7312037c-5d69-6bd4-e053-0100007fdf3b/content",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "In 2004 a runner won the Man versus Horse Marathon for the first time, in its 25th running.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The race in Wales is about 22 miles over mixed, hilly ground.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "It began in 1980 after a pub argument that over a long distance a man was equal to any horse.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Horses easily outrun humans at a gallop, but their sustainable galloping speed falls considerably beyond 10 to 15 minutes.",
+      "source": "S5",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Horses are bigger and don't dump heat as effectively; humans sweat more readily.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Humans lost most of their fur and sweat copiously.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "The study covered 260 humans and 358 horses in three long races against race-day temperature.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Each 1 C rise slowed horses by about 0.11 km/h and humans by about 0.07 km/h.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "The 2004 winner finished about two minutes ahead of the first horse, on a hot day.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Runners also won in 2007, 2022, 2023 and 2025; horses won all the other races through 2026.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "On two legs, he's about to beat a horse.",
+      "say": "breathless race commentary, disbelief",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "beat",
+      "chip": null,
+      "place": "hill",
+      "picture": "Đường mòn đồi cỏ xứ Wales dưới nắng: người chạy bộ bứt lên ngang vai con ngựa có người cưỡi, bùn khô bắn lên."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "It took twenty-five years of racing before anyone did it.",
+      "say": "impressed, slower, weight on twenty-five years",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "twenty-five",
+      "chip": {
+        "text": "25 YEARS",
+        "word": "twenty-five"
+      },
+      "place": "finish",
+      "picture": "Vạch đích ở làng: đám đông tràn ra, băng đích căng, người chạy lao qua, con ngựa vẫn còn trên đồi phía sau."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So can a human really outrun a horse?",
+      "say": "challenging, rising question",
+      "claims": [],
+      "anchor_word": "outrun",
+      "chip": null,
+      "place": "hill",
+      "picture": "Từ trên cao: hai vệt nhỏ là người và ngựa trên sườn đồi lớn, bóng mây trôi qua."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "It started in nineteen eighty, with an argument in a pub.",
+      "say": "pub storyteller, grinning",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "pub",
+      "chip": null,
+      "place": "pub",
+      "picture": "Quán rượu làng gỗ tối: hai người đàn ông chỉ tay cãi nhau qua quầy, chủ quán vừa lau ly vừa nghe."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "One man said that, over a long way, people are as good as horses.",
+      "say": "mock-serious, stubborn and proud",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "people",
+      "chip": null,
+      "place": "pub",
+      "picture": "Ông ta đập tay xuống quầy, cả quán quay lại cười; ngoài cửa sổ có con ngựa đang gặm cỏ."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "For twenty-four races, the horses made him look silly.",
+      "say": "teasing, laughing under the breath",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "silly",
+      "chip": null,
+      "place": "hill",
+      "picture": "Loạt vạch đích nhiều năm: ngựa băng qua trước, trời mưa, trời âm u, áo quần khán giả đổi theo từng năm."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "In a short race, it's not even close.",
+      "say": "flat and quick, no contest",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "short",
+      "chip": null,
+      "place": "track",
+      "picture": "Đường chạy phẳng: cửa xuất phát bật, ngựa phi vọt đi, người chạy nước rút tụt lại trong bụi."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "But after ten or fifteen minutes, a horse can't hold that gallop.",
+      "say": "turning point, lower and intent",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "fifteen",
+      "chip": {
+        "text": "10-15 MINUTES",
+        "word": "fifteen"
+      },
+      "place": "track",
+      "picture": "Cận đầu ngựa: lỗ mũi phập phồng, cổ bóng ướt, vó chuyển từ phi sang chạy chậm."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "Running makes heat, and all that heat has to go somewhere.",
+      "say": "warm, physical, out of breath",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "heat",
+      "chip": null,
+      "place": "inside",
+      "picture": "Lướt qua da đùi người vào bắp cơ đang co, sợi cơ trượt, máu ấm chảy nhanh trong mạch về phía da."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "A horse is a huge engine, and it doesn't shed heat as well.",
+      "say": "awe at the animal, then a catch",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "engine",
+      "chip": null,
+      "place": "hill",
+      "picture": "Con ngựa chạy chậm cạnh người: hơi nóng bốc trên lưng, mồ hôi dưới yên, người cưỡi vỗ cổ nó."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "You're smaller, and almost bare.",
+      "say": "light, cheeky",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "bare",
+      "chip": null,
+      "place": "hill",
+      "picture": "Cận da tay và gáy người chạy: lông tơ mỏng, gió lùa qua áo, da lấm tấm."
+    },
+    {
+      "id": "C12",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "And your skin pours out sweat, which dries and carries the heat away.",
+      "say": "satisfied, flowing, proud of the body",
+      "events": [
+        "shake"
+      ],
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "sweat",
+      "chip": null,
+      "place": "inside",
+      "picture": "Siêu cận lỗ mồ hôi trên da: giọt nước dâng lên, loang ra rồi mỏng dần trong gió; máy theo hơi nước bay lên."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Scientists checked hundreds of finish times against the weather.",
+      "say": "measured and curious",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "hundreds",
+      "chip": null,
+      "place": "office",
+      "picture": "Bàn làm việc ban đêm: chồng bảng kết quả đua, nhiệt kế cũ, ngón tay dò từng hàng dưới đèn bàn."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Every extra degree slowed the people, but it slowed the horses more.",
+      "say": "building, strong turn on the horses more",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "degree",
+      "chip": null,
+      "place": "hill",
+      "picture": "Nhiệt kế ở trạm nước trên đồi nhích lên, phía sau người và ngựa cùng chậm lại, ngựa chậm hẳn."
+    },
+    {
+      "id": "C15",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "And on that first winning day, it was hot.",
+      "say": "hushed, hot, heavy anticipation",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "hot",
+      "chip": null,
+      "place": "finish",
+      "picture": "Ngày thắng đầu tiên: khán giả quạt mũ rơm, người chạy dội nước lên đầu rồi chạy tiếp."
+    },
+    {
+      "id": "C16",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "He beat the first horse by about two minutes.",
+      "say": "triumphant, punchy",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "two",
+      "chip": {
+        "text": "2 MINUTES",
+        "word": "two"
+      },
+      "place": "finish",
+      "picture": "Người chạy đứng chống gối sau vạch đích, đồng hồ chạy tiếp, rồi ngựa mới xuống dốc vào làng."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "Since then, people have won four more times.",
+      "say": "pleased, steady",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "four",
+      "chip": null,
+      "place": "pub",
+      "picture": "Trên tường quán rượu: năm khung ảnh người thắng treo giữa hàng dài ảnh ngựa, chủ quán đóng cái đinh mới."
+    },
+    {
+      "id": "C18",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "But horses still win almost every year.",
+      "say": "honest, humble, a small shrug",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "almost",
+      "chip": null,
+      "place": "pub",
+      "picture": "Máy lướt dọc bức tường dài toàn ảnh ngựa, con ngựa ngoài cửa sổ thò đầu vào nhìn."
+    },
+    {
+      "id": "C19",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "So never race a horse to the corner.",
+      "say": "friendly warning, joking",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "corner",
+      "chip": null,
+      "place": "street",
+      "picture": "Đường làng: cậu bé thủ thế chạy đua với chú ngựa nhỏ, ngựa vọt đi mất, cậu đứng ngẩn."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "Race it over the hills, on the hottest day, and pack a lunch.",
+      "say": "wide and adventurous, grin on pack a lunch",
+      "claims": [
+        "CL2",
+        "CL8"
+      ],
+      "anchor_word": "lunch",
+      "chip": null,
+      "place": "hill",
+      "picture": "Hoàng hôn trên đỉnh đồi: người chạy và ngựa đứng cạnh nhau uống nước ở máng, cùng nhìn con đường còn dài."
+    }
+  ]
+}

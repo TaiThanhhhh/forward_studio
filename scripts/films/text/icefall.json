@@ -1,0 +1,591 @@
+{
+  "key": "icefall",
+  "old_slug": "what-should-you-do-if-you-fall-through-ice",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "19/01 07:00",
+  "length": "long",
+  "long_reason": "Đi đúng trình tự 1 phút, 10 phút, 1 giờ: cú sốc lạnh, lúc tay còn nghe lời, cách trườn ra, và phương án khi không lên được. Bỏ chặng nào cũng thành lời khuyên nguy hiểm.",
+  "topic": "What to do if you fall through ice",
+  "titles": [
+    "What Should You Do If You Fall Through Ice?",
+    "You Have One Minute, Then Ten, Then an Hour",
+    "Fell Through Ice? Don't Climb Out"
+  ],
+  "tags": [
+    "what to do if you fall through ice",
+    "cold shock",
+    "1 10 1 rule",
+    "ice safety",
+    "hypothermia",
+    "winter survival",
+    "human body",
+    "3d animation",
+    "science"
+  ],
+  "description": "One minute to get your breath back, about ten minutes of useful movement, about one hour before you pass out. Times are rough and vary by person. Educational content, not survival training: stay off ice you haven't checked, and call for help.\n\nSources: National Weather Service (2025); McGill Office for Science and Society (2017); Boreal River Rescue (2024).",
+  "pinned_comment": "Did you know you have about an hour?",
+  "silent": "Người rơi xuống hố băng giữa hồ, hai tay bám mép băng, hơi thở bốc khói, mũ len trôi bên cạnh.",
+  "second": {
+    "shot": "C02",
+    "why": "Không phải vài phút: người đó còn khoảng một giờ trước khi ngất."
+  },
+  "publish": {
+    "primary_keyword": "what should you do if you fall through ice",
+    "hashtags": [
+      "Winter",
+      "HumanBody",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "The ice broke. He has an hour.",
+      "hashtags": [
+        "winter",
+        "humanbody",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "what should you do if you fall through ice",
+      "comment_hook": "Would you know what to do?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Winter",
+      "HumanBody",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "What should you do if you fall through ice?",
+    "wrong_guess": "You freeze to death within minutes, so climb out as fast as you can.",
+    "answer_shot": "C12",
+    "answer_keywords": [
+      "lying"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How long does he have?"
+      },
+      {
+        "shot": "C03",
+        "question": "Then what is the danger?"
+      },
+      {
+        "shot": "C04",
+        "question": "What happens first?"
+      },
+      {
+        "shot": "C05",
+        "question": "Why can't you stop it?"
+      },
+      {
+        "shot": "C06",
+        "question": "Why is that deadly?"
+      },
+      {
+        "shot": "C07",
+        "question": "What should you do first?"
+      },
+      {
+        "shot": "C08",
+        "question": "What comes next?"
+      },
+      {
+        "shot": "C09",
+        "question": "Why only ten?"
+      },
+      {
+        "shot": "C10",
+        "question": "Which way is out?"
+      },
+      {
+        "shot": "C11",
+        "question": "How do you get up?"
+      },
+      {
+        "shot": "C12",
+        "question": "What works instead?"
+      },
+      {
+        "shot": "C13",
+        "question": "Then what?"
+      },
+      {
+        "shot": "C14",
+        "question": "Is it over?"
+      },
+      {
+        "shot": "C15",
+        "question": "Why not stand?"
+      },
+      {
+        "shot": "C16",
+        "question": "How do you leave?"
+      },
+      {
+        "shot": "C17",
+        "question": "What if you can't?"
+      },
+      {
+        "shot": "C18",
+        "question": "Why would that help?"
+      },
+      {
+        "shot": "C19",
+        "question": "How much time is that?"
+      },
+      {
+        "shot": "C20",
+        "question": "What should you remember?"
+      },
+      {
+        "shot": "C21",
+        "question": "Can you see the danger?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C20",
+    "text": "One minute to breathe, ten minutes to get out, one hour before you pass out.",
+    "source": "S2"
+  },
+  "thumbnails": [
+    {
+      "text": "YOU HAVE 1 HOUR",
+      "shot": "C02",
+      "why": "Người bám mép băng, hơi thở khói."
+    },
+    {
+      "text": "DON'T CLIMB",
+      "shot": "C12",
+      "why": "Chân đạp nằm ngang mặt nước."
+    },
+    {
+      "text": "DON'T STAND UP",
+      "shot": "C15",
+      "why": "Người nằm bẹp trên băng nứt."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Cold Water Hazards and Safety",
+      "publisher": "National Weather Service",
+      "year": 2025,
+      "url": "https://www.weather.gov/safety/coldwater",
+      "kind": "gov"
+    },
+    {
+      "id": "S2",
+      "title": "Professor Popsicle's Physiological Proof",
+      "publisher": "McGill Office for Science and Society",
+      "year": 2017,
+      "url": "https://www.mcgill.ca/oss/article/medical-did-you-know/professor-popsicles-physiological-proof",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "How to Self Rescue if You Fall Through Ice",
+      "publisher": "Boreal River Rescue",
+      "year": 2024,
+      "url": "https://rescue.borealriver.com/blogs/blog/how-to-self-rescue-if-you-fall-through-ice",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "It takes about one hour in icy water to pass out from hypothermia.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Most people who die in cold water die at once or very soon after, before hypothermia.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Cold shock brings a gasp and fast breathing that you can't control; breathing in water is the danger.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Cold shock passes after about a minute; stay calm and get your breathing under control.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "You have about ten minutes of meaningful movement before your muscles fail.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Get out on the side you came from, because that ice held you.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "Kick until you are horizontal and slide across the top of the water onto the ice instead of climbing up.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "Roll, then crawl back the way you came; that spreads your weight more than walking.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "If you can't get out, pull yourself up as far as you can and stay still; frozen sleeves may keep your head above water.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "With the airway above water, you may survive another hour or more.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "The ice broke, but the cold won't get him yet.",
+      "say": "alarmed, then firm and steady",
+      "events": [
+        "crack",
+        "splash"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "broke",
+      "chip": null,
+      "place": "lake",
+      "picture": "Hồ đóng băng lúc bình minh: người đi bộ vừa rơi xuống hố, hai tay bám mép băng, nước bắn, mũ len trôi, hơi thở bốc khói."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "He's got about an hour before he passes out.",
+      "say": "surprised, calmer, clear",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "hour",
+      "chip": {
+        "text": "ABOUT 1 HOUR",
+        "word": "hour"
+      },
+      "place": "under",
+      "picture": "Từ dưới nước nhìn lên: đôi ủng đạp trong làn nước xanh tối, miệng hố sáng trời phía trên, bọt khí bay lên."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So why do most people who die out there die so fast?",
+      "say": "dark and quiet question",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "fast",
+      "chip": null,
+      "place": "shore",
+      "picture": "Trên bờ: con chó kéo căng dây xích sủa về phía hố, hàng dấu chân dẫn ra giữa hồ rồi dừng lại."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It starts with a gasp that you can't stop.",
+      "say": "sharp, with a caught breath",
+      "events": [
+        "splash"
+      ],
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "gasp",
+      "chip": null,
+      "place": "under",
+      "picture": "Cận mặt vừa chạm nước lạnh: miệng há hốc hít mạnh, mắt mở to, giọt nước đóng băng trên lông mày."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Cold hits your skin, and your lungs grab air on their own.",
+      "say": "cold, quick, physical",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "lungs",
+      "chip": null,
+      "place": "inside",
+      "picture": "Trong ngực: cơ hoành giật xuống, phổi bung phồng, khí lùa qua khí quản; nhịp lặp lại rất nhanh."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "If your face is under, you'll breathe in the lake.",
+      "say": "grave, slow warning",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "under",
+      "chip": null,
+      "place": "under",
+      "picture": "Ngang mặt nước: sóng nhỏ liếm tới cằm rồi môi, người ngửa đầu lên giữ miệng trên mặt nước."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "takeaway",
+      "vo": "So for the first minute, only breathe.",
+      "say": "calm and close, slow breathing coach",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "breathe",
+      "chip": {
+        "text": "1 MINUTE",
+        "word": "minute"
+      },
+      "place": "lake",
+      "picture": "Người bám mép băng, nhắm mắt, hơi thở khói từ gấp thành chậm và dài."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "The panic passes, and now you've got about ten good minutes.",
+      "say": "relieved, then urgent",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "ten",
+      "chip": {
+        "text": "10 MINUTES",
+        "word": "ten"
+      },
+      "place": "lake",
+      "picture": "Người mở mắt, nhìn quanh; máy vòng nửa vòng quanh đầu cho thấy bờ xa và hàng dấu chân."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "After that, cold muscles stop listening to you.",
+      "say": "tired, heavy, slowing down",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "muscles",
+      "chip": null,
+      "place": "inside",
+      "picture": "Trong cẳng tay: bắp cơ co chậm dần và cứng lại, các ngón tay găng ướt không khép nổi."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "takeaway",
+      "vo": "Turn around, because the ice behind you held you once.",
+      "say": "clear order, steady",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "behind",
+      "chip": null,
+      "place": "lake",
+      "picture": "Người xoay lại trong hố, đặt tay lên phía có dấu chân của mình, mép băng dày lộ ra."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But don't try to climb straight up.",
+      "say": "firm, quick no",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "climb",
+      "chip": null,
+      "place": "lake",
+      "picture": "Người thử chống tay đẩy lên: mép băng vỡ rắc, rơi tõm trở lại, mảnh băng lật úp."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "Kick your legs, until you're lying flat in the water.",
+      "say": "energetic coach, driving",
+      "events": [
+        "splash"
+      ],
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "lying",
+      "chip": null,
+      "place": "under",
+      "picture": "Dưới nước nhìn ngang: hai chân đang buông thẳng đứng đạp mạnh và nổi dần lên ngang mặt nước."
+    },
+    {
+      "id": "C13",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Then kick and pull, and slide out on your belly, like a seal.",
+      "say": "pushing hard, then a small smile on seal",
+      "events": [
+        "splash"
+      ],
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "seal",
+      "chip": null,
+      "place": "lake",
+      "picture": "Ngang mặt băng: người trườn sấp vọt lên mặt băng, nước trào theo; cắt khớp con hải cẩu trườn lên tảng băng."
+    },
+    {
+      "id": "C14",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "You're out, but don't stand up.",
+      "say": "relief cut short by a warning",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "stand",
+      "chip": null,
+      "place": "lake",
+      "picture": "Người nằm sấp thở dốc, một gối định co lên; vết nứt trắng chạy rẹt dưới gối."
+    },
+    {
+      "id": "C15",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "On your feet, all your weight sits on two small spots.",
+      "say": "plain, careful, balancing",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "weight",
+      "chip": null,
+      "place": "under",
+      "picture": "Từ dưới lớp băng trong nhìn lên: hai đế giày in rõ, vết nứt toả ra; rồi cả thân người nằm trải rộng, vết nứt dừng."
+    },
+    {
+      "id": "C16",
+      "beat": "escalate",
+      "story_beat": "takeaway",
+      "vo": "So roll away, then crawl, back along your own tracks.",
+      "say": "gentle and steady, patient",
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "crawl",
+      "chip": null,
+      "place": "lake",
+      "picture": "Từ trên cao: người lăn tròn trên tuyết, để lại vệt rộng, rồi bò dọc theo hàng dấu chân về bờ."
+    },
+    {
+      "id": "C17",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "And if you can't get out, lay your arms on the ice, and keep still.",
+      "say": "serious, low, slower",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "arms",
+      "chip": null,
+      "place": "lake",
+      "picture": "Tuyết rơi lúc chập tối: người trong hố đặt hai cánh tay dài lên mặt băng, áp má xuống tay áo."
+    },
+    {
+      "id": "C18",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your wet sleeves may freeze there, and hold your head up.",
+      "say": "quiet wonder, grim hope",
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "freeze",
+      "chip": null,
+      "place": "lake",
+      "picture": "Siêu cận vải tay áo ướt: tinh thể băng mọc lan qua sợi vải và dính xuống mặt băng."
+    },
+    {
+      "id": "C19",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That could buy you another hour, for someone to hear you.",
+      "say": "hopeful, tender",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "another",
+      "chip": null,
+      "place": "shore",
+      "picture": "Trên bờ: chó sủa, đèn pin quét qua tuyết, người hàng xóm vừa chạy vừa gọi điện, tay ôm cuộn dây."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "One minute, ten minutes, one hour.",
+      "say": "counting slowly, each one heavy",
+      "claims": [
+        "CL1",
+        "CL4",
+        "CL5"
+      ],
+      "anchor_word": "one",
+      "chip": {
+        "text": "1 - 10 - 1",
+        "word": "one"
+      },
+      "place": "cabin",
+      "picture": "Nhà gỗ bên hồ: người được cứu quấn chăn bên lò sưởi, đồng hồ treo tường tích tắc, chó gối đầu lên chân."
+    },
+    {
+      "id": "C21",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "By morning, the hole has closed, and the ice looks perfect again.",
+      "say": "hushed, eerie calm, last words soft",
+      "claims": [],
+      "anchor_word": "perfect",
+      "chip": null,
+      "place": "lake",
+      "picture": "Bình minh hôm sau: mặt hồ phẳng trắng như chưa có gì, hàng dấu chân đi ra giữa hồ rồi biến mất."
+    }
+  ]
+}

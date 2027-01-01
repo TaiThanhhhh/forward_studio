@@ -1,0 +1,407 @@
+{
+  "key": "finger",
+  "old_slug": "why-cant-you-lift-your-ring-finger",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "13/01 07:00",
+  "length": "short",
+  "topic": "Why you can't lift your ring finger",
+  "titles": [
+    "Why Can't You Lift Your Ring Finger?",
+    "Your Ring Finger Is on a Leash",
+    "Try This With Your Hand Flat on a Table"
+  ],
+  "tags": [
+    "why can't you lift your ring finger",
+    "ring finger trick",
+    "hand anatomy",
+    "tendons",
+    "finger independence",
+    "human body",
+    "body tricks",
+    "3d animation",
+    "science"
+  ],
+  "description": "Fold your middle finger under, lay your hand flat, and try to lift your ring finger. Small bands in the back of your hand tie its cord to the ones next door, and your brain may tie them together too.\n\nSources: Journal of Hand and Microsurgery (2015); Journal of Neuroscience (2000); Journal of Neurophysiology (2004).",
+  "pinned_comment": "Did it move at all? Be honest.",
+  "silent": "Bàn tay úp trên bàn gỗ, ngón giữa gập xuống dưới: bốn ngón kia nhấc được, ngón áp út gồng run mà không lên.",
+  "second": {
+    "shot": "C03",
+    "why": "Ba ngón khác nhấc lên dễ dàng, riêng ngón áp út dính chặt xuống bàn."
+  },
+  "publish": {
+    "primary_keyword": "why can't you lift your ring finger",
+    "hashtags": [
+      "HumanBody",
+      "Anatomy",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "Your ring finger is on a leash.",
+      "hashtags": [
+        "humanbody",
+        "anatomy",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why can't you lift your ring finger",
+      "comment_hook": "Did yours move?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "HumanBody",
+      "Anatomy",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "What is holding your ring finger down?",
+    "wrong_guess": "The ring finger is just weak.",
+    "answer_shot": "C09",
+    "answer_keywords": [
+      "bands"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How do you do it?"
+      },
+      {
+        "shot": "C03",
+        "question": "Which ones lift?"
+      },
+      {
+        "shot": "C04",
+        "question": "What is holding it?"
+      },
+      {
+        "shot": "C05",
+        "question": "Where are the muscles?"
+      },
+      {
+        "shot": "C06",
+        "question": "How do they reach?"
+      },
+      {
+        "shot": "C07",
+        "question": "Who gets extra help?"
+      },
+      {
+        "shot": "C08",
+        "question": "And the ring finger?"
+      },
+      {
+        "shot": "C09",
+        "question": "What ties it down?"
+      },
+      {
+        "shot": "C10",
+        "question": "What does folding do?"
+      },
+      {
+        "shot": "C11",
+        "question": "Is that all of it?"
+      },
+      {
+        "shot": "C12",
+        "question": "What about the brain?"
+      },
+      {
+        "shot": "C13",
+        "question": "How do you free it?"
+      },
+      {
+        "shot": "C14",
+        "question": "Who was holding it?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C09",
+    "text": "Bands in the hand tie the ring finger's tendon to its neighbours, so a folded middle finger holds it down.",
+    "source": "S1"
+  },
+  "thumbnails": [
+    {
+      "text": "TRY TO LIFT IT",
+      "shot": "C01",
+      "why": "Ngón áp út gồng lên, mặt bàn gỗ."
+    },
+    {
+      "text": "IT'S TIED DOWN",
+      "shot": "C09",
+      "why": "Dải gân nối ngang giữa các sợi gân."
+    },
+    {
+      "text": "ONE FINGER STUCK",
+      "shot": "C03",
+      "why": "Ba ngón nhấc, một ngón dính."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Relationship Between Juncturae Tendinum and Sagittal Bands",
+      "publisher": "Journal of Hand and Microsurgery",
+      "year": 2015,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4461641",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "Quantifying the Independence of Human Finger Movements: Comparisons of Digits, Hands, and Movement Frequencies",
+      "publisher": "Journal of Neuroscience",
+      "year": 2000,
+      "url": "https://www.jneurosci.org/content/20/22/8542",
+      "kind": "journal"
+    },
+    {
+      "id": "S3",
+      "title": "Human finger independence: limitations due to passive mechanical coupling versus active neuromuscular control",
+      "publisher": "Journal of Neurophysiology",
+      "year": 2004,
+      "url": "https://doi.org/10.1152/jn.00480.2004",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "The extensor tendons of the fingers come from muscles outside the hand (extrinsic extensors) and run over the back of the hand.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "The index and little fingers each have an additional extensor tendon of their own; the ring finger only has its slip of the shared extensor.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Bands called juncturae tendinum join neighbouring extensor tendons and link their motion.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "A folded middle finger pulls its tendon forward and, through the bands, likely keeps the ring finger's tendon from sliding back.",
+      "source": "S1",
+      "status": "likely",
+      "tier": "B"
+    },
+    {
+      "id": "CL5",
+      "text": "Thumb, index and little finger movements were typically more independent than those of the middle and ring fingers.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Mechanical coupling is the major limit on finger independence; muscle control by the nervous system also limits the ring and little fingers.",
+      "source": "S3",
+      "status": "likely",
+      "tier": "B"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "This finger is stuck, but nothing's wrong with it.",
+      "say": "puzzled and amused, quick",
+      "events": [
+        "grab"
+      ],
+      "claims": [],
+      "anchor_word": "stuck",
+      "chip": null,
+      "place": "table",
+      "picture": "Cận bàn tay người thật úp trên bàn gỗ cạnh cửa sổ, ngón giữa gập dưới lòng bàn tay; ngón áp út gồng, gân mu tay nổi, đầu ngón vẫn dính mặt bàn."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Try it: fold your middle finger under, and lay your hand flat.",
+      "say": "inviting, playful coach, clear steps",
+      "claims": [],
+      "anchor_word": "fold",
+      "chip": null,
+      "place": "cafe",
+      "picture": "Quán cà phê: hai người bạn ngồi đối diện cùng đặt tay xuống bàn bắt chước nhau, máy ở ngang mặt bàn nhìn qua tách cà phê."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "Your thumb, index and pinky lift, but your ring finger won't budge.",
+      "say": "building hope, then flat and defeated on won't budge",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "budge",
+      "chip": null,
+      "place": "cafe",
+      "picture": "Cận từng ngón nhấc lên rồi đặt xuống theo đúng ba từ, ngón áp út không nhúc nhích; cô bạn mở to mắt rồi bật cười."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So what's holding it down?",
+      "say": "hushed curiosity, slower",
+      "claims": [],
+      "anchor_word": "holding",
+      "chip": null,
+      "place": "table",
+      "picture": "Máy lướt sát mu bàn tay, da căng lên ở chỗ gân ngón áp út, rồi lao về phía cổ tay."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The muscles that lift your fingers aren't in your fingers.",
+      "say": "surprised reveal, emphatic on aren't",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "muscles",
+      "chip": null,
+      "place": "inside",
+      "picture": "Da trong dần từ ngón tay về cẳng tay: trong ngón chỉ có xương và gân, tới cẳng tay mới thấy bắp cơ duỗi đỏ sẫm co lại."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "They're up in your forearm, pulling long cords over the back of your hand.",
+      "say": "explaining with wonder, hand tracing the arm",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "forearm",
+      "chip": null,
+      "place": "inside",
+      "picture": "Bắp cơ duỗi ở cẳng tay co, các sợi gân trắng trượt dưới dải chằng cổ tay, xương ngón trỏ nhấc theo đúng nhịp kéo."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your index and pinky each get a spare cord of their own.",
+      "say": "light and quick, a little envious",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "spare",
+      "chip": {
+        "text": "1 EXTRA CORD",
+        "word": "spare"
+      },
+      "place": "inside",
+      "picture": "Cận mu bàn tay không da: ngón trỏ rồi ngón út, mỗi ngón có thêm một sợi gân thứ hai chạy song song, sợi đó căng lên."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Your ring finger doesn't, so it has to share.",
+      "say": "sorry for it, gentle and amused",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "share",
+      "chip": null,
+      "place": "inside",
+      "picture": "Máy trượt sang gân ngón áp út: chỉ một sợi, đi ra từ bắp cơ chung với các ngón bên cạnh."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "Worse, small bands tie its cord to the ones next door.",
+      "say": "mischievous, leaning in",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "bands",
+      "chip": null,
+      "place": "inside",
+      "picture": "Siêu cận giữa các khớp bàn ngón: dải mô trắng bắc chéo từ gân áp út sang gân ngón giữa, thớ sợi căng bóng."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Fold the middle finger, and the bands likely hold the ring finger's cord down too.",
+      "say": "steady, clicking the pieces together",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "fold",
+      "chip": null,
+      "place": "inside",
+      "picture": "Ngón giữa gập, gân của nó trượt ra trước và kéo dải chéo căng ngang; gân ngón áp út giật nhẹ rồi khựng lại."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But the leash may not be only in your hand.",
+      "say": "lowering the voice, a twist is coming",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "leash",
+      "chip": null,
+      "place": "piano",
+      "picture": "Cắt sang phòng tập đàn buổi chiều: cô học trò nhỏ dừng giữa bài, nhìn bàn tay mình, thử nhấc riêng ngón áp út trên phím."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Scientists think your brain may move those fingers as a team.",
+      "say": "quiet wonder, thoughtful",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "brain",
+      "chip": null,
+      "place": "piano",
+      "picture": "Từ bàn tay trên phím máy đi lên vai và đầu cô bé; trong não, xung chạy dọc các sợi từ vùng vận động xuống tay."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "Now let the middle finger go, and the ring finger rises.",
+      "say": "bright release, happy lift",
+      "claims": [],
+      "anchor_word": "rises",
+      "chip": null,
+      "place": "table",
+      "picture": "Về bàn gỗ ban đầu: ngón giữa duỗi ra, ngón áp út bật lên nhẹ nhàng, nắng lọt qua kẽ tay."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "All that time, your hand was holding its own leash.",
+      "say": "slow amused realisation, warm ending",
+      "claims": [],
+      "anchor_word": "leash",
+      "chip": null,
+      "place": "table",
+      "picture": "Lùi ra toàn cảnh: cả bàn tay gõ nhịp năm ngón trên bàn, người ngồi mỉm cười nhìn tay mình."
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "key": "penguin",
+  "old_slug": "why-should-you-walk-like-a-penguin-on-ice",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "09/01 07:00",
+  "length": "short",
+  "topic": "Why walking like a penguin works on ice",
+  "titles": [
+    "Why Should You Walk Like a Penguin on Ice?",
+    "Ice Can't Push Back: How Not to Slip",
+    "Your Normal Walk Fails on Ice"
+  ],
+  "tags": [
+    "walk like a penguin on ice",
+    "how to walk on ice",
+    "why do we slip on ice",
+    "friction",
+    "winter safety",
+    "physics",
+    "human body",
+    "3d animation",
+    "science"
+  ],
+  "description": "Every step shoves the ground forward and back, and ice can't push back that hard. Short, flat steps ask for less grip. Educational content, not medical advice.\n\nSources: Journal of Applied Biomechanics (2014); Scientific American (2026); Mental Floss (2018).",
+  "pinned_comment": "Who in your house always slips first?",
+  "silent": "Người đi trên vỉa hè đóng băng, một chân trượt vọt ra trước, tay quờ lên trời, túi đồ bay.",
+  "second": {
+    "shot": "C02",
+    "why": "Con chim cánh cụt lạch bạch đi qua ngay cạnh mà vẫn đứng vững."
+  },
+  "publish": {
+    "primary_keyword": "why should you walk like a penguin on ice",
+    "hashtags": [
+      "Physics",
+      "Winter",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "The ice is winning.",
+      "hashtags": [
+        "physics",
+        "winter",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "why should you walk like a penguin on ice",
+      "comment_hook": "Who slips first in your house?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "Winter",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "What does a penguin do that you don't?",
+    "wrong_guess": "You need better balance.",
+    "answer_shot": "C11",
+    "answer_keywords": [
+      "tiny"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "Who can do it?"
+      },
+      {
+        "shot": "C03",
+        "question": "What is the trick?"
+      },
+      {
+        "shot": "C04",
+        "question": "What does a step need?"
+      },
+      {
+        "shot": "C05",
+        "question": "What does your heel do?"
+      },
+      {
+        "shot": "C06",
+        "question": "And on ice?"
+      },
+      {
+        "shot": "C07",
+        "question": "Why is it so bad?"
+      },
+      {
+        "shot": "C08",
+        "question": "Does step length matter?"
+      },
+      {
+        "shot": "C09",
+        "question": "How much more?"
+      },
+      {
+        "shot": "C10",
+        "question": "What should you change?"
+      },
+      {
+        "shot": "C11",
+        "question": "How does it walk?"
+      },
+      {
+        "shot": "C12",
+        "question": "Why does it hold?"
+      },
+      {
+        "shot": "C13",
+        "question": "How do you copy it?"
+      },
+      {
+        "shot": "C14",
+        "question": "Is it worth it?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C13",
+    "text": "On ice, take short steps with flat feet and keep your hands free.",
+    "source": "S2"
+  },
+  "thumbnails": [
+    {
+      "text": "WALK LIKE THIS",
+      "shot": "C02",
+      "why": "Người và chim cánh cụt đi cạnh nhau trên băng."
+    },
+    {
+      "text": "ICE IS WINNING",
+      "shot": "C01",
+      "why": "Khoảnh khắc trượt chân."
+    },
+    {
+      "text": "TINY STEPS",
+      "shot": "C11",
+      "why": "Bàn chân cánh cụt đặt phẳng dưới bụng."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Age differences in the required coefficient of friction during level walking do not exist when experimentally-controlling speed and step length",
+      "publisher": "Journal of Applied Biomechanics",
+      "year": 2014,
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4487864",
+      "kind": "journal"
+    },
+    {
+      "id": "S2",
+      "title": "How to Walk Safely When Sidewalks Turn Icy",
+      "publisher": "Scientific American",
+      "year": 2026,
+      "url": "https://www.scientificamerican.com/article/how-to-walk-safely-when-sidewalks-turn-icy/",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "7 Science-Approved Tips for Walking Across Ice",
+      "publisher": "Mental Floss",
+      "year": 2018,
+      "url": "https://www.mentalfloss.com/article/529853/how-to-walk-across-ice-without-falling",
+      "kind": "news"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "The forward and backward part of the force under the foot is what needs friction.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "A forward slip just after the foot lands is particularly dangerous because it is hard to recover from.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "At the same speed, steps of 0.763 m instead of 0.654 m needed 24.4% more friction (dry floor).",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Shorter steps with flat feet keep the weight centred and reduce the forward and backward forces.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "Keep knees slightly bent, arms bent and hands out of pockets so you can catch yourself.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "She's walking normally, but the ice is winning.",
+      "say": "tense and amused, quick, watching someone about to fall",
+      "events": [
+        "step"
+      ],
+      "claims": [],
+      "anchor_word": "ice",
+      "chip": null,
+      "place": "street",
+      "picture": "Vỉa hè đóng băng buổi sớm trước dãy nhà: cô gái bước dài, gót trượt vọt ra trước, tay quờ, túi cam văng lên."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "Then a penguin strolls past, standing tall.",
+      "say": "delighted surprise, lighter and brighter, smiling",
+      "events": [
+        "step"
+      ],
+      "claims": [],
+      "anchor_word": "penguin",
+      "chip": null,
+      "place": "street",
+      "picture": "Ngay sát mặt băng: bàn chân cánh cụt lạch bạch đi qua những quả cam lăn, cô gái ngồi bệt quay đầu nhìn theo."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So what does it know that you don't?",
+      "say": "leaning in, hushed and curious, real question, slower",
+      "claims": [],
+      "anchor_word": "know",
+      "chip": null,
+      "place": "colony",
+      "picture": "Cắt sang bờ băng Nam Cực: cả đàn cánh cụt đi hàng một, gió thổi tuyết là là."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Every step you take needs a little shove from the floor.",
+      "say": "warm and plain, explaining to a friend, easy pace",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "shove",
+      "chip": null,
+      "place": "hall",
+      "picture": "Hành lang khô sáng sủa: bước chân chậm nhìn từ ngang sàn, gót chạm phía trước, đế giày bám và hơi vặn."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Your heel lands out in front, and pushes the ground forward.",
+      "say": "steady, each step placed clearly",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "heel",
+      "chip": null,
+      "place": "hall",
+      "picture": "Siêu cận gót giày chạm sàn: cao su đế nén và trượt vi mô về phía trước, sàn giữ nó lại."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "But ice can't push back that hard, so your foot shoots out.",
+      "say": "building, then a sudden sharp drop on the last words",
+      "events": [
+        "slip"
+      ],
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "shoots",
+      "chip": null,
+      "place": "street",
+      "picture": "Cùng góc máy, mặt băng có lớp nước mỏng: gót chạm, không có gì giữ, giày vọt thẳng về phía ống kính."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "That forward slip is the dangerous one, because it's hard to catch.",
+      "say": "serious, low warning, slower",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "catch",
+      "chip": null,
+      "place": "street",
+      "picture": "Chậm lại: thân người ngả ra sau, chân bay lên, bạn đi cùng vươn tay chụp được khuỷu tay cô."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So how much does your step matter?",
+      "say": "playful challenge, rising question",
+      "claims": [],
+      "anchor_word": "step",
+      "chip": null,
+      "place": "lab",
+      "picture": "Phòng đo dáng đi: lối đi dài có tấm đo lực, người đeo chấm phản quang chuẩn bị bước."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In one lab, steps four inches longer needed about a quarter more grip.",
+      "say": "impressed by the number, emphatic",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "quarter",
+      "chip": {
+        "text": "+24% GRIP",
+        "word": "quarter"
+      },
+      "place": "lab",
+      "picture": "Người bước trên tấm đo lực, hai vạch phấn cách nhau thêm một gang ngắn, màn hình đo nhích lên đúng lúc gót chạm."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So shrink your step, and you ask the ice for less.",
+      "say": "confident, short and punchy",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "shrink",
+      "chip": null,
+      "place": "street",
+      "picture": "Cô gái đứng dậy phủi tuyết, thử bước một bước ngắn bằng nửa bàn chân, đế nằm yên."
+    },
+    {
+      "id": "C11",
+      "beat": "escalate",
+      "story_beat": "answer",
+      "vo": "A penguin's steps are tiny, with its feet flat right under its belly.",
+      "say": "fond and amused, gentle, almost laughing",
+      "events": [
+        "step"
+      ],
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "tiny",
+      "chip": null,
+      "place": "colony",
+      "picture": "Ngang mặt băng dưới bụng cánh cụt: hai bàn chân đặt phẳng, thân lắc sang hai bên, trọng lượng nằm ngay trên chân."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Its weight goes almost straight down, and ice can handle that.",
+      "say": "calm satisfaction, settled and low",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "down",
+      "chip": null,
+      "place": "colony",
+      "picture": "Siêu cận bàn chân cánh cụt ép lớp tuyết xuống thẳng, vết chân in nguyên, không có vệt trượt."
+    },
+    {
+      "id": "C13",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "Now copy it: short steps, flat feet, soft knees, hands out of your pockets.",
+      "say": "friendly coach, brisk, counting them off",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "copy",
+      "chip": null,
+      "place": "street",
+      "picture": "Cô gái đi cạnh chú cánh cụt, cùng nhịp lắc; cận giày đặt phẳng, gối chùng, hai tay rút khỏi túi áo."
+    },
+    {
+      "id": "C14",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "You'll look silly, all the way to your warm front door.",
+      "say": "teasing, warm grin, relaxed ending",
+      "claims": [],
+      "anchor_word": "silly",
+      "chip": null,
+      "place": "street",
+      "picture": "Từ cửa sổ nhà ấm đèn nhìn ra: cô gái lạch bạch lên bậc thềm, bọn trẻ trong nhà dán mũi vào kính cười."
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+{
+  "key": "quicksand",
+  "old_slug": "can-quicksand-swallow-you",
+  "template": "how-fast-do-skydivers-fall",
+  "batch": "2027-01-09",
+  "slot": "11/01 07:00",
+  "length": "long",
+  "long_reason": "Ba tầng: vì sao cát chảy, vì sao người không chìm hẳn, rồi vì sao lại kẹt cứng; cộng cách thoát và mối nguy thật là thuỷ triều. Bỏ tầng nào thì người xem hiểu sai cách tự cứu.",
+  "topic": "Can quicksand swallow you",
+  "titles": [
+    "Can Quicksand Really Swallow You?",
+    "You Can't Drown in Quicksand, Until the Tide Comes",
+    "Why You Float in Quicksand"
+  ],
+  "tags": [
+    "can quicksand swallow you",
+    "quicksand",
+    "how to escape quicksand",
+    "buoyancy",
+    "density",
+    "physics",
+    "myth",
+    "survival",
+    "3d animation",
+    "science"
+  ],
+  "description": "Quicksand is about twice as dense as you, so you stop sinking around the waist. Getting out is the hard part: the sand packs around your legs. Educational content, not survival training; near water, call for help early.\n\nSources: Nature News (2005); National Geographic (2005); Discover Magazine (2006); Nature (2005).",
+  "pinned_comment": "Which movie scared you about quicksand first?",
+  "silent": "Một người lún tới đùi giữa bãi cát ướt mênh mông, hai tay dang ra, mặt hoảng.",
+  "second": {
+    "shot": "C02",
+    "why": "Lún tới thắt lưng thì người đó dừng lại và nổi."
+  },
+  "publish": {
+    "primary_keyword": "can quicksand really swallow you",
+    "hashtags": [
+      "Physics",
+      "Quicksand",
+      "Science"
+    ],
+    "tiktok": {
+      "caption": "He's sinking, but he's about to stop.",
+      "hashtags": [
+        "physics",
+        "quicksand",
+        "science",
+        "learnontiktok"
+      ],
+      "search_query": "can quicksand really swallow you",
+      "comment_hook": "How would you get out?"
+    }
+  },
+  "yt": {
+    "title_why": "A question people really type.",
+    "hashtags": [
+      "Physics",
+      "Quicksand",
+      "Science"
+    ]
+  },
+  "question_arc": {
+    "question": "Can quicksand really swallow you?",
+    "wrong_guess": "You sink until you're gone, and struggling makes it faster.",
+    "answer_shot": "C11",
+    "answer_keywords": [
+      "waist"
+    ],
+    "micro": [
+      {
+        "shot": "C02",
+        "question": "How far does he go?"
+      },
+      {
+        "shot": "C03",
+        "question": "Is the movie right?"
+      },
+      {
+        "shot": "C04",
+        "question": "Who checked?"
+      },
+      {
+        "shot": "C05",
+        "question": "What is it made of?"
+      },
+      {
+        "shot": "C06",
+        "question": "How is it stacked?"
+      },
+      {
+        "shot": "C07",
+        "question": "What does a step do?"
+      },
+      {
+        "shot": "C08",
+        "question": "How sudden is it?"
+      },
+      {
+        "shot": "C09",
+        "question": "Do you keep going?"
+      },
+      {
+        "shot": "C10",
+        "question": "How heavy is it?"
+      },
+      {
+        "shot": "C11",
+        "question": "Where do you stop?"
+      },
+      {
+        "shot": "C12",
+        "question": "Did they test it?"
+      },
+      {
+        "shot": "C13",
+        "question": "So he's safe?"
+      },
+      {
+        "shot": "C14",
+        "question": "What grips him?"
+      },
+      {
+        "shot": "C15",
+        "question": "How tight is it?"
+      },
+      {
+        "shot": "C16",
+        "question": "Should they pull?"
+      },
+      {
+        "shot": "C17",
+        "question": "Then what works?"
+      },
+      {
+        "shot": "C18",
+        "question": "Does it work?"
+      },
+      {
+        "shot": "C19",
+        "question": "Is he safe now?"
+      },
+      {
+        "shot": "C20",
+        "question": "What is the real danger?"
+      }
+    ]
+  },
+  "takeaway": {
+    "shot": "C17",
+    "text": "You float about waist deep; wiggle your legs slowly so water gets back in, and get out before the tide comes.",
+    "source": "S2"
+  },
+  "thumbnails": [
+    {
+      "text": "YOU'D FLOAT",
+      "shot": "C02",
+      "why": "Người nổi ngang thắt lưng trên bãi cát."
+    },
+    {
+      "text": "DON'T PULL HIM",
+      "shot": "C16",
+      "why": "Bạn bè kéo dây, người kẹt nhăn mặt."
+    },
+    {
+      "text": "HE STOPS HERE",
+      "shot": "C01",
+      "why": "Lún tới đùi, hai tay dang."
+    }
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Quicksand can't suck you under",
+      "publisher": "Nature News",
+      "year": 2005,
+      "url": "https://www.nature.com/news/2005/050926/full/news050926-9.html",
+      "kind": "news"
+    },
+    {
+      "id": "S2",
+      "title": "Quicksand Science: Why It Traps, How to Escape",
+      "publisher": "National Geographic",
+      "year": 2005,
+      "url": "https://www.nationalgeographic.com/science/article/quicksand-science-why-it-traps-how-to-escape/",
+      "kind": "news"
+    },
+    {
+      "id": "S3",
+      "title": "How to Escape From Quicksand",
+      "publisher": "Discover Magazine",
+      "year": 2006,
+      "url": "https://discovermagazine.com/environment/how-to-escape-from-quicksand",
+      "kind": "news"
+    },
+    {
+      "id": "S4",
+      "title": "Liquefaction of quicksand under stress",
+      "publisher": "Nature",
+      "year": 2005,
+      "url": "https://www.nature.com/articles/437635a",
+      "kind": "journal"
+    }
+  ],
+  "claims": [
+    {
+      "id": "CL1",
+      "text": "A person sinks about up to the waist and no further; it is impossible to be drawn in completely.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL2",
+      "text": "Daniel Bonn scooped quicksand into a pickle jar in Iran and took it to his lab.",
+      "source": "S3",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL3",
+      "text": "Quicksand here is fine sand with clay and salt water.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL4",
+      "text": "Bonn compares the loose grains to a stack of oranges that collapses when disturbed.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL5",
+      "text": "A 1% rise in stress can raise the flow speed by a factor of a million.",
+      "source": "S1",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL6",
+      "text": "Quicksand is about 2 g/mL, a human body about 1 g/mL.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL7",
+      "text": "In the sinking test, beads with a person's density stayed afloat, never more than about half submerged.",
+      "source": "S4",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL8",
+      "text": "After it liquefies, the sand settles into a dense, packed layer.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL9",
+      "text": "Pulling a foot out at one centimetre per second would take about the force needed to lift a medium-sized car.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL10",
+      "text": "Being pulled by friends could seriously injure you.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL11",
+      "text": "Wriggling the legs slowly lets water back in and loosens the sand.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    },
+    {
+      "id": "CL12",
+      "text": "Quicksand is generally found near the sea, and a high tide could drown a trapped person.",
+      "source": "S2",
+      "status": "established",
+      "tier": "A"
+    }
+  ],
+  "shots": [
+    {
+      "id": "C01",
+      "beat": "hook",
+      "story_beat": "hook",
+      "vo": "He's sinking in quicksand, but he's about to stop.",
+      "say": "urgent, then a surprised turn on the last words",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "sinking",
+      "chip": null,
+      "place": "flats",
+      "picture": "Bãi triều rộng lúc xế chiều: người đi bộ lún tới đùi, hai tay dang, cát ướt rung quanh chân, balô tuột một quai."
+    },
+    {
+      "id": "C02",
+      "beat": "setup",
+      "story_beat": "setup",
+      "vo": "At the waist, he starts to float.",
+      "say": "slow wonder, relieved",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "float",
+      "chip": null,
+      "place": "flats",
+      "picture": "Máy hạ sát mặt cát ngang thắt lưng: mặt cát lỏng lắc lư quanh áo, người khựng lại, nhấp nhô rồi nhìn xuống kinh ngạc."
+    },
+    {
+      "id": "C03",
+      "beat": "setup",
+      "story_beat": "rehook",
+      "vo": "So can quicksand really swallow you, like in the movies?",
+      "say": "leaning in, doubtful movie-trailer question",
+      "claims": [],
+      "anchor_word": "movies",
+      "chip": null,
+      "place": "cinema",
+      "picture": "Rạp phim cũ: màn ảnh đen trắng chiếu bàn tay chới với trên cát, khán giả ôm bắp rang nín thở."
+    },
+    {
+      "id": "C04",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "One physicist scooped some up in Iran, and took it home in a pickle jar.",
+      "say": "amused storyteller, grinning at the pickle jar",
+      "claims": [
+        "CL2"
+      ],
+      "anchor_word": "pickle",
+      "chip": null,
+      "place": "desert",
+      "picture": "Ven hồ muối trắng: bàn tay nhà vật lý múc cát ướt vào hũ dưa muối, vặn nắp, hũ kêu lạch cạch trong balô."
+    },
+    {
+      "id": "C05",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "It's only fine sand, clay and salty water.",
+      "say": "plain and close, almost a whisper",
+      "claims": [
+        "CL3"
+      ],
+      "anchor_word": "clay",
+      "chip": null,
+      "place": "lab",
+      "picture": "Bàn phòng thí nghiệm: ba lọ cát mịn, đất sét, nước muối đổ lần lượt vào bình kính, khuấy lên thành hỗn hợp xám."
+    },
+    {
+      "id": "C06",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The grains are stacked loosely, like oranges at a market.",
+      "say": "warm, light, picturing the oranges",
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "oranges",
+      "chip": null,
+      "place": "grains",
+      "picture": "Sạp chợ với chồng cam cao; máy lao qua khe giữa hai quả cam và thành khe giữa hai hạt cát thật có nước lấp lánh."
+    },
+    {
+      "id": "C07",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "One step, and the whole stack falls into soup.",
+      "say": "quick, then a sudden collapse on the last word",
+      "events": [
+        "splash"
+      ],
+      "claims": [
+        "CL4"
+      ],
+      "anchor_word": "step",
+      "chip": null,
+      "place": "grains",
+      "picture": "Bàn chân giẫm xuống: chồng cam đổ ập, cắt khớp sang các hạt cát trượt khỏi nhau, nước ùa vào giữa."
+    },
+    {
+      "id": "C08",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Push one percent harder, and it can flow a million times faster.",
+      "say": "amazed, voice rising on the million",
+      "claims": [
+        "CL5"
+      ],
+      "anchor_word": "million",
+      "chip": {
+        "text": "1,000,000x FASTER",
+        "word": "million"
+      },
+      "place": "lab",
+      "picture": "Máy đo trong phòng thí nghiệm: đĩa quay ép xuống nhẹ thêm một chút, hỗn hợp đặc quánh bỗng chảy tràn, kim đồng hồ vọt lên."
+    },
+    {
+      "id": "C09",
+      "beat": "escalate",
+      "story_beat": "rehook",
+      "vo": "So down you go, but not for long.",
+      "say": "dropping low, then a dry little smile",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "down",
+      "chip": null,
+      "place": "flats",
+      "picture": "Dưới mặt cát, cắt ngang: hai chân người tụt xuống trong cát lỏng, chậm dần."
+    },
+    {
+      "id": "C10",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "Quicksand is about twice as heavy as you are, size for size.",
+      "say": "impressed, emphatic on twice as heavy",
+      "claims": [
+        "CL6"
+      ],
+      "anchor_word": "twice",
+      "chip": {
+        "text": "2x AS DENSE",
+        "word": "twice"
+      },
+      "place": "lab",
+      "picture": "Cân hai đĩa: một bên khối cát ướt, một bên hình người thu nhỏ cùng thể tích, đĩa cát hạ hẳn xuống."
+    },
+    {
+      "id": "C11",
+      "beat": "twist",
+      "story_beat": "answer",
+      "vo": "So you bob like a cork, and stop around your waist.",
+      "say": "playful and bouncy, relaxed",
+      "claims": [
+        "CL1"
+      ],
+      "anchor_word": "cork",
+      "chip": null,
+      "place": "flats",
+      "picture": "Ghép hình: nút bần nổi trong chậu nước, rồi người nổi ngang thắt lưng trong cát, cùng nhịp nhấp nhô."
+    },
+    {
+      "id": "C12",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "In the lab, beads as dense as a person never went under.",
+      "say": "confident, matter of fact, pleased",
+      "claims": [
+        "CL7"
+      ],
+      "anchor_word": "beads",
+      "chip": null,
+      "place": "lab",
+      "picture": "Bình kính rung trên máy lắc: các hạt nhỏ chìm một nửa rồi dừng; nhà nghiên cứu cúi ngang mặt bình ngắm."
+    },
+    {
+      "id": "C13",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But now comes the real trap.",
+      "say": "hushed, ominous, slower",
+      "claims": [],
+      "anchor_word": "trap",
+      "chip": null,
+      "place": "flats",
+      "picture": "Người trên bãi thử nhấc chân: thân trên vặn, mặt cát quanh thắt lưng nứt ra nhưng không nhả."
+    },
+    {
+      "id": "C14",
+      "beat": "escalate",
+      "story_beat": "mechanism",
+      "vo": "The sand settles, and packs tight around your legs.",
+      "say": "tightening, low and tense",
+      "events": [
+        "grab"
+      ],
+      "claims": [
+        "CL8"
+      ],
+      "anchor_word": "packs",
+      "chip": null,
+      "place": "grains",
+      "picture": "Cắt ngang dưới cát: nước dâng lên trên, hạt cát lắng xuống khít quanh ống chân và giày."
+    },
+    {
+      "id": "C15",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "Pulling out one foot can take the force that lifts a car.",
+      "say": "heavy effort in the voice, stunned at the end",
+      "events": [
+        "grab"
+      ],
+      "claims": [
+        "CL9"
+      ],
+      "anchor_word": "car",
+      "chip": {
+        "text": "1 FOOT = 1 CAR",
+        "word": "car"
+      },
+      "place": "garage",
+      "picture": "Xưởng sửa xe: cầu nâng nhấc chiếc ô tô khỏi sàn, lò xo giãn; cắt khớp sang chân người kẹt trong cát, dây căng cứng."
+    },
+    {
+      "id": "C16",
+      "beat": "escalate",
+      "story_beat": "evidence",
+      "vo": "So don't let your friends drag you out, because that can really hurt you.",
+      "say": "firm warning, serious and caring",
+      "claims": [
+        "CL10"
+      ],
+      "anchor_word": "drag",
+      "chip": null,
+      "place": "flats",
+      "picture": "Hai người bạn quàng dây định kéo, người kẹt nhăn mặt giơ tay ra hiệu dừng, dây chùng xuống."
+    },
+    {
+      "id": "C17",
+      "beat": "payoff",
+      "story_beat": "takeaway",
+      "vo": "Wiggle your legs slowly, and let the water trickle back in.",
+      "say": "calm coach, soothing and slow",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "wiggle",
+      "chip": null,
+      "place": "grains",
+      "picture": "Cắt ngang dưới cát: ống chân lắc nhẹ, khe hở mở ra, nước len xuống giữa các hạt, cát lỏng dần."
+    },
+    {
+      "id": "C18",
+      "beat": "payoff",
+      "story_beat": "evidence",
+      "vo": "Bit by bit, the sand lets you go.",
+      "say": "soft relief, breathing out",
+      "claims": [
+        "CL11"
+      ],
+      "anchor_word": "sand",
+      "chip": null,
+      "place": "flats",
+      "picture": "Người ngả lưng trên mặt cát, một chân rồi hai chân trồi lên, bạn đỡ tay kéo lên tấm ván."
+    },
+    {
+      "id": "C19",
+      "beat": "twist",
+      "story_beat": "rehook",
+      "vo": "But don't take all day, because quicksand is often close to the sea.",
+      "say": "lighter, then a worried hint",
+      "claims": [
+        "CL12"
+      ],
+      "anchor_word": "sea",
+      "chip": null,
+      "place": "flats",
+      "picture": "Máy quay khỏi ba người ra phía sau họ: vệt nước triều sáng bạc đang bò vào bãi."
+    },
+    {
+      "id": "C20",
+      "beat": "payoff",
+      "story_beat": "loop",
+      "vo": "The sand can't swallow you, but the tide can.",
+      "say": "quiet, dark, slow final words",
+      "events": [
+        "splash"
+      ],
+      "claims": [
+        "CL12"
+      ],
+      "anchor_word": "tide",
+      "chip": null,
+      "place": "flats",
+      "picture": "Ba người đã lên bờ nhìn lại: nước triều tràn qua cái hố hình người và lấp kín nó."
+    }
+  ]
+}
