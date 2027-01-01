@@ -284,7 +284,13 @@
       "anchor_word": "broke",
       "chip": null,
       "place": "lake",
-      "picture": "Hồ đóng băng lúc bình minh: người đi bộ vừa rơi xuống hố, hai tay bám mép băng, nước bắn, mũ len trôi, hơi thở bốc khói."
+      "picture": "Hồ đóng băng lúc bình minh: người đi bộ vừa rơi xuống hố, hai tay bám mép băng, nước bắn, mũ len trôi, hơi thở bốc khói.",
+      "big": [
+        "THE ICE BROKE",
+        "BUT NOT YET"
+      ],
+      "join": "through:chìm xuống dưới mặt nước",
+      "gauge": 1.0
     },
     {
       "id": "C02",
@@ -301,7 +307,13 @@
         "word": "hour"
       },
       "place": "under",
-      "picture": "Từ dưới nước nhìn lên: đôi ủng đạp trong làn nước xanh tối, miệng hố sáng trời phía trên, bọt khí bay lên."
+      "picture": "Từ dưới nước nhìn lên: đôi ủng đạp trong làn nước xanh tối, miệng hố sáng trời phía trên, bọt khí bay lên.",
+      "big": [
+        "ABOUT AN HOUR",
+        "BEFORE HE PASSES OUT"
+      ],
+      "join": "through:theo bọt khí lên bờ",
+      "gauge": 1.0
     },
     {
       "id": "C03",
@@ -315,7 +327,13 @@
       "anchor_word": "fast",
       "chip": null,
       "place": "shore",
-      "picture": "Trên bờ: con chó kéo căng dây xích sủa về phía hố, hàng dấu chân dẫn ra giữa hồ rồi dừng lại."
+      "picture": "Trên bờ: con chó kéo căng dây xích sủa về phía hố, hàng dấu chân dẫn ra giữa hồ rồi dừng lại.",
+      "big": [
+        "WHY DO MOST PEOPLE",
+        "DIE SO FAST?"
+      ],
+      "join": "cut:tiếng hít mạnh",
+      "gauge": 1.0
     },
     {
       "id": "C04",
@@ -332,7 +350,13 @@
       "anchor_word": "gasp",
       "chip": null,
       "place": "under",
-      "picture": "Cận mặt vừa chạm nước lạnh: miệng há hốc hít mạnh, mắt mở to, giọt nước đóng băng trên lông mày."
+      "picture": "Cận mặt vừa chạm nước lạnh: miệng há hốc hít mạnh, mắt mở to, giọt nước đóng băng trên lông mày.",
+      "big": [
+        "IT STARTS WITH",
+        "A GASP"
+      ],
+      "join": "through:vào ngực",
+      "gauge": 1.0
     },
     {
       "id": "C05",
@@ -346,7 +370,14 @@
       "anchor_word": "lungs",
       "chip": null,
       "place": "inside",
-      "picture": "Trong ngực: cơ hoành giật xuống, phổi bung phồng, khí lùa qua khí quản; nhịp lặp lại rất nhanh."
+      "picture": "Trong ngực: cơ hoành giật xuống, phổi bung phồng, khí lùa qua khí quản; nhịp lặp lại rất nhanh.",
+      "big": [
+        "YOUR LUNGS",
+        "GRAB AIR ON THEIR OWN"
+      ],
+      "join": "through:lùi ra khỏi ngực ở ngang mặt nước",
+      "gauge": 0.98,
+      "enter": "ngực: lớp trong suốt lan từ cổ xuống, hai lá phổi sáng lên; máy theo khí quản xuống tới chỗ chia hai"
     },
     {
       "id": "C06",
@@ -360,7 +391,13 @@
       "anchor_word": "under",
       "chip": null,
       "place": "under",
-      "picture": "Ngang mặt nước: sóng nhỏ liếm tới cằm rồi môi, người ngửa đầu lên giữ miệng trên mặt nước."
+      "picture": "Ngang mặt nước: sóng nhỏ liếm tới cằm rồi môi, người ngửa đầu lên giữ miệng trên mặt nước.",
+      "big": [
+        "FACE UNDER",
+        "YOU'LL BREATHE THE LAKE"
+      ],
+      "join": "object:sóng nhỏ phủ ống kính",
+      "gauge": 0.98
     },
     {
       "id": "C07",
@@ -377,7 +414,13 @@
         "word": "minute"
       },
       "place": "lake",
-      "picture": "Người bám mép băng, nhắm mắt, hơi thở khói từ gấp thành chậm và dài."
+      "picture": "Người bám mép băng, nhắm mắt, hơi thở khói từ gấp thành chậm và dài.",
+      "big": [
+        "THE FIRST MINUTE",
+        "ONLY BREATHE"
+      ],
+      "join": "match:gương mặt",
+      "gauge": 0.95
     },
     {
       "id": "C08",
@@ -394,7 +437,13 @@
         "word": "ten"
       },
       "place": "lake",
-      "picture": "Người mở mắt, nhìn quanh; máy vòng nửa vòng quanh đầu cho thấy bờ xa và hàng dấu chân."
+      "picture": "Người mở mắt, nhìn quanh; máy vòng nửa vòng quanh đầu cho thấy bờ xa và hàng dấu chân.",
+      "big": [
+        "TEN GOOD MINUTES",
+        "THE PANIC PASSES"
+      ],
+      "join": "through:theo cánh tay xuống bàn tay",
+      "gauge": 0.9
     },
     {
       "id": "C09",
@@ -408,7 +457,14 @@
       "anchor_word": "muscles",
       "chip": null,
       "place": "inside",
-      "picture": "Trong cẳng tay: bắp cơ co chậm dần và cứng lại, các ngón tay găng ướt không khép nổi."
+      "picture": "Trong cẳng tay: bắp cơ co chậm dần và cứng lại, các ngón tay găng ướt không khép nổi.",
+      "big": [
+        "COLD MUSCLES",
+        "STOP LISTENING"
+      ],
+      "join": "through:lùi ra khỏi cẳng tay",
+      "gauge": 0.75,
+      "enter": "cẳng tay đang bám băng: lan từ cổ tay lên khuỷu; máy vào giữa bắp gập ngón, sâu khoảng 1,5 cm"
     },
     {
       "id": "C10",
@@ -422,7 +478,13 @@
       "anchor_word": "behind",
       "chip": null,
       "place": "lake",
-      "picture": "Người xoay lại trong hố, đặt tay lên phía có dấu chân của mình, mép băng dày lộ ra."
+      "picture": "Người xoay lại trong hố, đặt tay lên phía có dấu chân của mình, mép băng dày lộ ra.",
+      "big": [
+        "TURN AROUND",
+        "IT HELD YOU ONCE"
+      ],
+      "join": "match:mép băng",
+      "gauge": 0.75
     },
     {
       "id": "C11",
@@ -436,7 +498,13 @@
       "anchor_word": "climb",
       "chip": null,
       "place": "lake",
-      "picture": "Người thử chống tay đẩy lên: mép băng vỡ rắc, rơi tõm trở lại, mảnh băng lật úp."
+      "picture": "Người thử chống tay đẩy lên: mép băng vỡ rắc, rơi tõm trở lại, mảnh băng lật úp.",
+      "big": [
+        "DON'T",
+        "CLIMB STRAIGHT UP"
+      ],
+      "join": "cut:băng vỡ",
+      "gauge": 0.72
     },
     {
       "id": "C12",
@@ -453,7 +521,13 @@
       "anchor_word": "lying",
       "chip": null,
       "place": "under",
-      "picture": "Dưới nước nhìn ngang: hai chân đang buông thẳng đứng đạp mạnh và nổi dần lên ngang mặt nước."
+      "picture": "Dưới nước nhìn ngang: hai chân đang buông thẳng đứng đạp mạnh và nổi dần lên ngang mặt nước.",
+      "big": [
+        "KICK YOUR LEGS",
+        "LYING FLAT"
+      ],
+      "join": "through:trồi lên khỏi mặt nước",
+      "gauge": 0.72
     },
     {
       "id": "C13",
@@ -470,7 +544,13 @@
       "anchor_word": "seal",
       "chip": null,
       "place": "lake",
-      "picture": "Ngang mặt băng: người trườn sấp vọt lên mặt băng, nước trào theo; cắt khớp con hải cẩu trườn lên tảng băng."
+      "picture": "Ngang mặt băng: người trườn sấp vọt lên mặt băng, nước trào theo; cắt khớp con hải cẩu trườn lên tảng băng.",
+      "big": [
+        "SLIDE OUT",
+        "LIKE A SEAL"
+      ],
+      "join": "match:bụng trượt trên băng",
+      "gauge": 0.7
     },
     {
       "id": "C14",
@@ -484,7 +564,13 @@
       "anchor_word": "stand",
       "chip": null,
       "place": "lake",
-      "picture": "Người nằm sấp thở dốc, một gối định co lên; vết nứt trắng chạy rẹt dưới gối."
+      "picture": "Người nằm sấp thở dốc, một gối định co lên; vết nứt trắng chạy rẹt dưới gối.",
+      "big": [
+        "YOU'RE OUT",
+        "DON'T STAND UP"
+      ],
+      "join": "cut:tiếng nứt",
+      "gauge": 0.7
     },
     {
       "id": "C15",
@@ -498,7 +584,13 @@
       "anchor_word": "weight",
       "chip": null,
       "place": "under",
-      "picture": "Từ dưới lớp băng trong nhìn lên: hai đế giày in rõ, vết nứt toả ra; rồi cả thân người nằm trải rộng, vết nứt dừng."
+      "picture": "Từ dưới lớp băng trong nhìn lên: hai đế giày in rõ, vết nứt toả ra; rồi cả thân người nằm trải rộng, vết nứt dừng.",
+      "big": [
+        "ALL YOUR WEIGHT",
+        "TWO SMALL SPOTS"
+      ],
+      "join": "through:máy xuyên lên qua lớp băng",
+      "gauge": 0.7
     },
     {
       "id": "C16",
@@ -512,7 +604,13 @@
       "anchor_word": "crawl",
       "chip": null,
       "place": "lake",
-      "picture": "Từ trên cao: người lăn tròn trên tuyết, để lại vệt rộng, rồi bò dọc theo hàng dấu chân về bờ."
+      "picture": "Từ trên cao: người lăn tròn trên tuyết, để lại vệt rộng, rồi bò dọc theo hàng dấu chân về bờ.",
+      "big": [
+        "ROLL AWAY",
+        "THEN CRAWL"
+      ],
+      "join": "object:tuyết rơi kín khung, trời tối",
+      "gauge": 0.7
     },
     {
       "id": "C17",
@@ -526,7 +624,13 @@
       "anchor_word": "arms",
       "chip": null,
       "place": "lake",
-      "picture": "Tuyết rơi lúc chập tối: người trong hố đặt hai cánh tay dài lên mặt băng, áp má xuống tay áo."
+      "picture": "Tuyết rơi lúc chập tối: người trong hố đặt hai cánh tay dài lên mặt băng, áp má xuống tay áo.",
+      "big": [
+        "CAN'T GET OUT",
+        "KEEP STILL"
+      ],
+      "join": "through:sát vào tay áo",
+      "gauge": 0.3
     },
     {
       "id": "C18",
@@ -540,7 +644,13 @@
       "anchor_word": "freeze",
       "chip": null,
       "place": "lake",
-      "picture": "Siêu cận vải tay áo ướt: tinh thể băng mọc lan qua sợi vải và dính xuống mặt băng."
+      "picture": "Siêu cận vải tay áo ướt: tinh thể băng mọc lan qua sợi vải và dính xuống mặt băng.",
+      "big": [
+        "WET SLEEVES",
+        "MAY FREEZE THERE"
+      ],
+      "join": "object:tinh thể băng mọc kín khung",
+      "gauge": 0.55
     },
     {
       "id": "C19",
@@ -554,7 +664,13 @@
       "anchor_word": "another",
       "chip": null,
       "place": "shore",
-      "picture": "Trên bờ: chó sủa, đèn pin quét qua tuyết, người hàng xóm vừa chạy vừa gọi điện, tay ôm cuộn dây."
+      "picture": "Trên bờ: chó sủa, đèn pin quét qua tuyết, người hàng xóm vừa chạy vừa gọi điện, tay ôm cuộn dây.",
+      "big": [
+        "ANOTHER HOUR",
+        "FOR SOMEONE TO HEAR"
+      ],
+      "join": "object:ánh đèn pin quét qua",
+      "gauge": 0.8
     },
     {
       "id": "C20",
@@ -573,7 +689,13 @@
         "word": "one"
       },
       "place": "cabin",
-      "picture": "Nhà gỗ bên hồ: người được cứu quấn chăn bên lò sưởi, đồng hồ treo tường tích tắc, chó gối đầu lên chân."
+      "picture": "Nhà gỗ bên hồ: người được cứu quấn chăn bên lò sưởi, đồng hồ treo tường tích tắc, chó gối đầu lên chân.",
+      "big": [
+        "ONE MINUTE, TEN MINUTES",
+        "ONE HOUR"
+      ],
+      "join": "object:hơi cốc trà thành sương sớm",
+      "gauge": 0.8
     },
     {
       "id": "C21",
@@ -585,7 +707,18 @@
       "anchor_word": "perfect",
       "chip": null,
       "place": "lake",
-      "picture": "Bình minh hôm sau: mặt hồ phẳng trắng như chưa có gì, hàng dấu chân đi ra giữa hồ rồi biến mất."
+      "picture": "Bình minh hôm sau: mặt hồ phẳng trắng như chưa có gì, hàng dấu chân đi ra giữa hồ rồi biến mất.",
+      "big": [
+        "BY MORNING",
+        "IT LOOKS PERFECT AGAIN"
+      ],
+      "join": "loop"
     }
-  ]
+  ],
+  "hold": {
+    "thread": "TIME LEFT",
+    "hero": "một người dưới hố băng",
+    "mid": "C14",
+    "loop": "Hàng dấu chân mới in dần ra giữa hồ, rồi mặt băng nứt: đúng khung đầu."
+  }
 }

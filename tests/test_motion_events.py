@@ -76,3 +76,13 @@ class Scripts(unittest.TestCase):
         self.assertTrue(any("đọc y hệt" in r[2] for r in textcheck.check(flat)))
         bare = {**t, "shots": [{**s, "say": ""} if i == 1 else s for i, s in enumerate(t["shots"])]}
         self.assertTrue(any("thiếu `say`" in r[2] for r in textcheck.check(bare)))
+
+    def test_the_viewer_holding_layer_is_required(self):
+        t = next(q for q in textcheck.batch() if q.get("hold"))
+        self.assertEqual([r for r in textcheck.check(t) if r[0] == "⛔"], [])
+        bare = {k: v for k, v in t.items() if k != "hold"}
+        self.assertTrue(any("thiếu `hold`" in r[2] for r in textcheck.check(bare)))
+        wrong = {**t, "shots": [{**s, "big": ["SOMETHING TOTALLY DIFFERENT HERE", "NO"]} for s in t["shots"]]}
+        self.assertTrue(any("khác lời đọc" in r[2] for r in textcheck.check(wrong)))
+        cuts = {**t, "shots": [{**s, "join": "cut"} for s in t["shots"]]}
+        self.assertTrue(any("cắt khô" in r[2] for r in textcheck.check(cuts)))

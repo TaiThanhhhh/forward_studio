@@ -44,9 +44,12 @@ def _slerp(a, b, t):
 
 def _curve(name, t, x):
     v = CURVES[name]
-    k = min(max(t, 0.0), 1.0) * (len(v) - 1)
+    t, r = min(max(t, 0.0), 1.0), 0.20                                             # hai đầu khuôn còn đang chạy: cho vào đà, hãm lại trong 20 % quãng
+    t = (t * t / (2 * r) if t < r else 1 - r - (1 - t) ** 2 / (2 * r) if t > 1 - r else t - r / 2) / (1 - r)
+    k = t * (len(v) - 1)
     i = min(int(k), len(v) - 2)
-    r = v[i] + (v[i + 1] - v[i]) * (k - i)
+    p0, p1, p2, p3, k = v[max(0, i - 1)], v[i], v[i + 1], v[min(len(v) - 1, i + 2)], k - i
+    r = p1 + 0.5 * k * (p2 - p0 + k * (2 * p0 - 5 * p1 + 4 * p2 - p3 + k * (3 * (p1 - p2) + p3 - p0)))      # nối cong: nối thẳng thì tay khựng ở từng điểm mẫu
     return Vector((r[0] * x, r[1], r[2])).normalized(), Vector((r[3] * x, r[4], r[5])).normalized()
 
 
@@ -56,24 +59,32 @@ def travel(u0, u1):
 
 def frames(u0, u1, f0=None, f1=None, calm=1.0):
     """Số khung tự nhiên cho quãng đường này: giơ cao qua đầu thong thả khoảng 0,8 giây, đưa tay ngang ngực khoảng 0,5 giây."""
-    far = max(travel(u0, u1), 0.82 * travel(f0, f1) if f0 else 0.0)
+    far = travel(u0, u1)
+    if f0:                                                                         # chống hông, xem đồng hồ: gần như chỉ gập khuỷu, người thật làm chậm hơn cú vung cả tay
+        far = max(far, (1.35 - 0.53 * act.F._st((far - 40) / 50)) * travel(f0, f1))
     return round((9 + 0.115 * far) * calm)
 
 
-def between(q, a, b, t):
+def route(q, a, b):
+    """Khuôn nào hợp với đích này: giơ sang bên hay ra trước. Chọn MỘT lần cho cả cú: chọn lại từng khung thì bàn tay đang vẫy làm khuôn đổi qua đổi lại, tay giật."""
+    top = a[0] if a[0].z > b[0].z else b[0]
+    return "side" if top.x * (-1 if q == "R" else 1) > 0.62 else "front"
+
+
+def between(q, a, b, t, kind=None):
     """Hai hướng (cánh tay trên, cẳng tay) ở phần thời gian t (0..1) khi đi từ a sang b. Quãng ngắn thì gần đường thẳng, quãng dài thì theo khuôn người thật."""
     x = -1 if q == "R" else 1
     (u0, f0), (u1, f1) = a, b
     up = u1.z > u0.z
     top = u1 if up else u0
-    kind = "side" if top.x * x > 0.62 else "front"
-    name = f"{kind}_{'up' if up else 'down'}"
+    name = f"{kind or route(q, a, b)}_{'up' if up else 'down'}"
     s, late = beats.ease(t), beats.ease(t * 1.08 - 0.08)
     direct = (_slerp(u0, u1, s), _slerp(f0, f1, late))
     k = act.F._st((travel(u0, u1) - 20) / 70) * act.F._st((math.degrees(math.acos(max(-1.0, min(1.0, -top.z)))) - 40) / 35)   # khuôn chỉ hợp khi cánh tay nhấc cao
     if k <= 0:
         return direct
     (ua, fa), (ub, fb), (um, fm) = _curve(name, 0, x), _curve(name, 1, x), _curve(name, t, x)
+    k *= act.F._st(((f1 if up else f0).z + 0.60) / 0.45)                            # chống hông: khuỷu cao mà cẳng tay chúc xuống, khuôn giơ tay không hợp
     out = []
     for m, m0, m1, v0, v1, w in ((um, ua, ub, u0, u1, s), (fm, fa, fb, f0, f1, late)):    # nắn hai đầu của khuôn cho đúng tư thế của cảnh
         fix = m0.rotation_difference(v0).slerp(m1.rotation_difference(v1), w)
@@ -105,6 +116,7 @@ def swing(q, c, start, goal, turn, f0, hold, *, up=None, back=None, lag=0):
     (a, _h), (b, _g) = ends(f0)
     n_up = up or frames(a[0], b[0], a[1], b[1])
     n_back = back or frames(a[0], b[0], a[1], b[1], 1.05)
+    kind = route(q, a, b)
     f0 = f0 + lag
     f2 = f0 + n_up + hold
 
@@ -112,14 +124,14 @@ def swing(q, c, start, goal, turn, f0, hold, *, up=None, back=None, lag=0):
         (a, ha), (b, hb) = ends(f)
         if f <= f0 + n_up:
             t = (f - f0) / n_up
-            return between(q, a, b, t), t, (a, ha, b, hb)
+            return between(q, a, b, t, kind), t, (a, ha, b, hb)
         if f <= f2:
             sway = beats.ring(f - f0 - n_up, 2.1, 4.0)                             # dừng lại: cẳng tay lố rất nhẹ rồi yên
             u, w = b
             return (u, _slerp(w, (w + (w - u) * 0.10).normalized(), sway)), 1.0, (a, ha, b, hb)
         t = (f - f2) / n_back
         if t <= 1:
-            return between(q, b, a, t), t, (b, hb, a, ha)
+            return between(q, b, a, t, kind), t, (b, hb, a, ha)
         r = 5.0 * beats.ring(f - f2 - n_back, 1.05, 11.0)                          # buông xuống: cả tay đung đưa quanh vai rồi tắt
         turn_ = Quaternion((1, 0, 0), math.radians(-r))
         return (turn_ @ a[0], Quaternion((1, 0, 0), math.radians(-1.5 * r)) @ a[1]), 1.0, (b, hb, a, ha)

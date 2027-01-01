@@ -224,7 +224,13 @@
       "anchor_word": "stuck",
       "chip": null,
       "place": "table",
-      "picture": "Cận bàn tay người thật úp trên bàn gỗ cạnh cửa sổ, ngón giữa gập dưới lòng bàn tay; ngón áp út gồng, gân mu tay nổi, đầu ngón vẫn dính mặt bàn."
+      "picture": "Cận bàn tay người thật úp trên bàn gỗ cạnh cửa sổ, ngón giữa gập dưới lòng bàn tay; ngón áp út gồng, gân mu tay nổi, đầu ngón vẫn dính mặt bàn.",
+      "big": [
+        "NOTHING'S WRONG",
+        "BUT IT'S STUCK"
+      ],
+      "join": "match:bàn tay này thành bàn tay bạn kia",
+      "gauge": 0.0
     },
     {
       "id": "C02",
@@ -236,7 +242,13 @@
       "anchor_word": "fold",
       "chip": null,
       "place": "cafe",
-      "picture": "Quán cà phê: hai người bạn ngồi đối diện cùng đặt tay xuống bàn bắt chước nhau, máy ở ngang mặt bàn nhìn qua tách cà phê."
+      "picture": "Quán cà phê: hai người bạn ngồi đối diện cùng đặt tay xuống bàn bắt chước nhau, máy ở ngang mặt bàn nhìn qua tách cà phê.",
+      "big": [
+        "TRY IT",
+        "FOLD YOUR MIDDLE FINGER"
+      ],
+      "join": "through:máy hạ sát mặt bàn",
+      "gauge": 0.0
     },
     {
       "id": "C03",
@@ -250,7 +262,13 @@
       "anchor_word": "budge",
       "chip": null,
       "place": "cafe",
-      "picture": "Cận từng ngón nhấc lên rồi đặt xuống theo đúng ba từ, ngón áp út không nhúc nhích; cô bạn mở to mắt rồi bật cười."
+      "picture": "Cận từng ngón nhấc lên rồi đặt xuống theo đúng ba từ, ngón áp út không nhúc nhích; cô bạn mở to mắt rồi bật cười.",
+      "big": [
+        "RING FINGER",
+        "WON'T BUDGE"
+      ],
+      "join": "match:bàn tay",
+      "gauge": 0.0
     },
     {
       "id": "C04",
@@ -262,7 +280,13 @@
       "anchor_word": "holding",
       "chip": null,
       "place": "table",
-      "picture": "Máy lướt sát mu bàn tay, da căng lên ở chỗ gân ngón áp út, rồi lao về phía cổ tay."
+      "picture": "Máy lướt sát mu bàn tay, da căng lên ở chỗ gân ngón áp út, rồi lao về phía cổ tay.",
+      "big": [
+        "WHAT'S",
+        "HOLDING IT DOWN?"
+      ],
+      "join": "through:lao về cổ tay, da trong dần",
+      "gauge": 0.0
     },
     {
       "id": "C05",
@@ -276,7 +300,14 @@
       "anchor_word": "muscles",
       "chip": null,
       "place": "inside",
-      "picture": "Da trong dần từ ngón tay về cẳng tay: trong ngón chỉ có xương và gân, tới cẳng tay mới thấy bắp cơ duỗi đỏ sẫm co lại."
+      "picture": "Da trong dần từ ngón tay về cẳng tay: trong ngón chỉ có xương và gân, tới cẳng tay mới thấy bắp cơ duỗi đỏ sẫm co lại.",
+      "big": [
+        "THE MUSCLES",
+        "AREN'T IN YOUR FINGERS"
+      ],
+      "join": "through:qua da cẳng tay",
+      "gauge": 0.0,
+      "enter": "mu bàn tay → cẳng tay: lớp trong suốt lan từ đầu ngón về khuỷu, bắp duỗi sáng lên; máy vào giữa cẳng tay, sâu khoảng 1 cm, dừng cạnh chỗ gân rời bắp cơ"
     },
     {
       "id": "C06",
@@ -290,7 +321,13 @@
       "anchor_word": "forearm",
       "chip": null,
       "place": "inside",
-      "picture": "Bắp cơ duỗi ở cẳng tay co, các sợi gân trắng trượt dưới dải chằng cổ tay, xương ngón trỏ nhấc theo đúng nhịp kéo."
+      "picture": "Bắp cơ duỗi ở cẳng tay co, các sợi gân trắng trượt dưới dải chằng cổ tay, xương ngón trỏ nhấc theo đúng nhịp kéo.",
+      "big": [
+        "UP IN",
+        "YOUR FOREARM"
+      ],
+      "join": "match:trượt dọc sợi gân",
+      "gauge": 0.0
     },
     {
       "id": "C07",
@@ -307,7 +344,13 @@
         "word": "spare"
       },
       "place": "inside",
-      "picture": "Cận mu bàn tay không da: ngón trỏ rồi ngón út, mỗi ngón có thêm một sợi gân thứ hai chạy song song, sợi đó căng lên."
+      "picture": "Cận mu bàn tay không da: ngón trỏ rồi ngón út, mỗi ngón có thêm một sợi gân thứ hai chạy song song, sợi đó căng lên.",
+      "big": [
+        "INDEX AND PINKY",
+        "A SPARE CORD"
+      ],
+      "join": "match:trượt ngang sang gân bên",
+      "gauge": 0.0
     },
     {
       "id": "C08",
@@ -321,7 +364,13 @@
       "anchor_word": "share",
       "chip": null,
       "place": "inside",
-      "picture": "Máy trượt sang gân ngón áp út: chỉ một sợi, đi ra từ bắp cơ chung với các ngón bên cạnh."
+      "picture": "Máy trượt sang gân ngón áp út: chỉ một sợi, đi ra từ bắp cơ chung với các ngón bên cạnh.",
+      "big": [
+        "YOUR RING FINGER",
+        "HAS TO SHARE"
+      ],
+      "join": "through:sát vào dải mô",
+      "gauge": 0.0
     },
     {
       "id": "C09",
@@ -335,7 +384,13 @@
       "anchor_word": "bands",
       "chip": null,
       "place": "inside",
-      "picture": "Siêu cận giữa các khớp bàn ngón: dải mô trắng bắc chéo từ gân áp út sang gân ngón giữa, thớ sợi căng bóng."
+      "picture": "Siêu cận giữa các khớp bàn ngón: dải mô trắng bắc chéo từ gân áp út sang gân ngón giữa, thớ sợi căng bóng.",
+      "big": [
+        "SMALL BANDS",
+        "TIE ITS CORD"
+      ],
+      "join": "match:dải mô căng",
+      "gauge": 0.0
     },
     {
       "id": "C10",
@@ -349,7 +404,13 @@
       "anchor_word": "fold",
       "chip": null,
       "place": "inside",
-      "picture": "Ngón giữa gập, gân của nó trượt ra trước và kéo dải chéo căng ngang; gân ngón áp út giật nhẹ rồi khựng lại."
+      "picture": "Ngón giữa gập, gân của nó trượt ra trước và kéo dải chéo căng ngang; gân ngón áp út giật nhẹ rồi khựng lại.",
+      "big": [
+        "FOLD ONE",
+        "HOLD THE OTHER"
+      ],
+      "join": "through:lùi ra khỏi da, tay đặt trên phím đàn",
+      "gauge": 0.0
     },
     {
       "id": "C11",
@@ -363,7 +424,13 @@
       "anchor_word": "leash",
       "chip": null,
       "place": "piano",
-      "picture": "Cắt sang phòng tập đàn buổi chiều: cô học trò nhỏ dừng giữa bài, nhìn bàn tay mình, thử nhấc riêng ngón áp út trên phím."
+      "picture": "Cắt sang phòng tập đàn buổi chiều: cô học trò nhỏ dừng giữa bài, nhìn bàn tay mình, thử nhấc riêng ngón áp út trên phím.",
+      "big": [
+        "NOT ONLY",
+        "IN YOUR HAND"
+      ],
+      "join": "through:theo cánh tay lên đầu",
+      "gauge": 0.0
     },
     {
       "id": "C12",
@@ -377,7 +444,13 @@
       "anchor_word": "brain",
       "chip": null,
       "place": "piano",
-      "picture": "Từ bàn tay trên phím máy đi lên vai và đầu cô bé; trong não, xung chạy dọc các sợi từ vùng vận động xuống tay."
+      "picture": "Từ bàn tay trên phím máy đi lên vai và đầu cô bé; trong não, xung chạy dọc các sợi từ vùng vận động xuống tay.",
+      "big": [
+        "YOUR BRAIN",
+        "MOVES THEM AS A TEAM"
+      ],
+      "join": "object:nắng loé qua kẽ tay",
+      "gauge": 0.0
     },
     {
       "id": "C13",
@@ -389,7 +462,13 @@
       "anchor_word": "rises",
       "chip": null,
       "place": "table",
-      "picture": "Về bàn gỗ ban đầu: ngón giữa duỗi ra, ngón áp út bật lên nhẹ nhàng, nắng lọt qua kẽ tay."
+      "picture": "Về bàn gỗ ban đầu: ngón giữa duỗi ra, ngón áp út bật lên nhẹ nhàng, nắng lọt qua kẽ tay.",
+      "big": [
+        "LET GO",
+        "IT RISES"
+      ],
+      "join": "match:bàn tay",
+      "gauge": 1.0
     },
     {
       "id": "C14",
@@ -401,7 +480,19 @@
       "anchor_word": "leash",
       "chip": null,
       "place": "table",
-      "picture": "Lùi ra toàn cảnh: cả bàn tay gõ nhịp năm ngón trên bàn, người ngồi mỉm cười nhìn tay mình."
+      "picture": "Lùi ra toàn cảnh: cả bàn tay gõ nhịp năm ngón trên bàn, người ngồi mỉm cười nhìn tay mình.",
+      "big": [
+        "HOLDING",
+        "ITS OWN LEASH"
+      ],
+      "join": "loop",
+      "gauge": 1.0
     }
-  ]
+  ],
+  "hold": {
+    "thread": "RING FINGER",
+    "hero": "một bàn tay",
+    "mid": "C11",
+    "loop": "Năm ngón gõ nhịp, rồi ngón giữa gập xuống dưới: đúng khung đầu."
+  }
 }

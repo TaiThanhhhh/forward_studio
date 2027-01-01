@@ -299,7 +299,13 @@
       "anchor_word": "sinking",
       "chip": null,
       "place": "flats",
-      "picture": "Bãi triều rộng lúc xế chiều: người đi bộ lún tới đùi, hai tay dang, cát ướt rung quanh chân, balô tuột một quai."
+      "picture": "Bãi triều rộng lúc xế chiều: người đi bộ lún tới đùi, hai tay dang, cát ướt rung quanh chân, balô tuột một quai.",
+      "big": [
+        "SINKING IN QUICKSAND",
+        "ABOUT TO STOP"
+      ],
+      "join": "through:máy hạ xuống ngang mặt cát",
+      "gauge": 0.35
     },
     {
       "id": "C02",
@@ -313,7 +319,13 @@
       "anchor_word": "float",
       "chip": null,
       "place": "flats",
-      "picture": "Máy hạ sát mặt cát ngang thắt lưng: mặt cát lỏng lắc lư quanh áo, người khựng lại, nhấp nhô rồi nhìn xuống kinh ngạc."
+      "picture": "Máy hạ sát mặt cát ngang thắt lưng: mặt cát lỏng lắc lư quanh áo, người khựng lại, nhấp nhô rồi nhìn xuống kinh ngạc.",
+      "big": [
+        "AT THE WAIST",
+        "HE STARTS TO FLOAT"
+      ],
+      "join": "object:mặt cát dâng kín ống kính thành màn ảnh",
+      "gauge": 0.45
     },
     {
       "id": "C03",
@@ -325,7 +337,13 @@
       "anchor_word": "movies",
       "chip": null,
       "place": "cinema",
-      "picture": "Rạp phim cũ: màn ảnh đen trắng chiếu bàn tay chới với trên cát, khán giả ôm bắp rang nín thở."
+      "picture": "Rạp phim cũ: màn ảnh đen trắng chiếu bàn tay chới với trên cát, khán giả ôm bắp rang nín thở.",
+      "big": [
+        "CAN QUICKSAND",
+        "REALLY SWALLOW YOU?"
+      ],
+      "join": "through:máy lao vào màn ảnh rạp, ra sa mạc",
+      "gauge": 0.45
     },
     {
       "id": "C04",
@@ -339,7 +357,13 @@
       "anchor_word": "pickle",
       "chip": null,
       "place": "desert",
-      "picture": "Ven hồ muối trắng: bàn tay nhà vật lý múc cát ướt vào hũ dưa muối, vặn nắp, hũ kêu lạch cạch trong balô."
+      "picture": "Ven hồ muối trắng: bàn tay nhà vật lý múc cát ướt vào hũ dưa muối, vặn nắp, hũ kêu lạch cạch trong balô.",
+      "big": [
+        "TOOK IT HOME",
+        "IN A PICKLE JAR"
+      ],
+      "join": "match:hũ thuỷ tinh thành bình thí nghiệm",
+      "gauge": 0.45
     },
     {
       "id": "C05",
@@ -353,7 +377,13 @@
       "anchor_word": "clay",
       "chip": null,
       "place": "lab",
-      "picture": "Bàn phòng thí nghiệm: ba lọ cát mịn, đất sét, nước muối đổ lần lượt vào bình kính, khuấy lên thành hỗn hợp xám."
+      "picture": "Bàn phòng thí nghiệm: ba lọ cát mịn, đất sét, nước muối đổ lần lượt vào bình kính, khuấy lên thành hỗn hợp xám.",
+      "big": [
+        "ONLY FINE SAND",
+        "CLAY AND SALTY WATER"
+      ],
+      "join": "through:chui vào bình tới hạt cát",
+      "gauge": 0.45
     },
     {
       "id": "C06",
@@ -367,7 +397,13 @@
       "anchor_word": "oranges",
       "chip": null,
       "place": "grains",
-      "picture": "Sạp chợ với chồng cam cao; máy lao qua khe giữa hai quả cam và thành khe giữa hai hạt cát thật có nước lấp lánh."
+      "picture": "Sạp chợ với chồng cam cao; máy lao qua khe giữa hai quả cam và thành khe giữa hai hạt cát thật có nước lấp lánh.",
+      "big": [
+        "STACKED LOOSELY",
+        "LIKE ORANGES"
+      ],
+      "join": "match:quả cam thành hạt cát",
+      "gauge": 0.45
     },
     {
       "id": "C07",
@@ -384,7 +420,13 @@
       "anchor_word": "step",
       "chip": null,
       "place": "grains",
-      "picture": "Bàn chân giẫm xuống: chồng cam đổ ập, cắt khớp sang các hạt cát trượt khỏi nhau, nước ùa vào giữa."
+      "picture": "Bàn chân giẫm xuống: chồng cam đổ ập, cắt khớp sang các hạt cát trượt khỏi nhau, nước ùa vào giữa.",
+      "big": [
+        "ONE STEP",
+        "SOUP"
+      ],
+      "join": "cut:cú sập",
+      "gauge": 0.55
     },
     {
       "id": "C08",
@@ -401,7 +443,13 @@
         "word": "million"
       },
       "place": "lab",
-      "picture": "Máy đo trong phòng thí nghiệm: đĩa quay ép xuống nhẹ thêm một chút, hỗn hợp đặc quánh bỗng chảy tràn, kim đồng hồ vọt lên."
+      "picture": "Máy đo trong phòng thí nghiệm: đĩa quay ép xuống nhẹ thêm một chút, hỗn hợp đặc quánh bỗng chảy tràn, kim đồng hồ vọt lên.",
+      "big": [
+        "ONE PERCENT HARDER",
+        "A MILLION TIMES FASTER"
+      ],
+      "join": "object:hỗn hợp chảy tràn qua ống kính",
+      "gauge": 0.55
     },
     {
       "id": "C09",
@@ -415,7 +463,13 @@
       "anchor_word": "down",
       "chip": null,
       "place": "flats",
-      "picture": "Dưới mặt cát, cắt ngang: hai chân người tụt xuống trong cát lỏng, chậm dần."
+      "picture": "Dưới mặt cát, cắt ngang: hai chân người tụt xuống trong cát lỏng, chậm dần.",
+      "big": [
+        "DOWN YOU GO",
+        "BUT NOT FOR LONG"
+      ],
+      "join": "match:khối cát thành khối trên cân",
+      "gauge": 0.65
     },
     {
       "id": "C10",
@@ -432,7 +486,13 @@
         "word": "twice"
       },
       "place": "lab",
-      "picture": "Cân hai đĩa: một bên khối cát ướt, một bên hình người thu nhỏ cùng thể tích, đĩa cát hạ hẳn xuống."
+      "picture": "Cân hai đĩa: một bên khối cát ướt, một bên hình người thu nhỏ cùng thể tích, đĩa cát hạ hẳn xuống.",
+      "big": [
+        "TWICE AS HEAVY",
+        "AS YOU ARE"
+      ],
+      "join": "match:hình người nhỏ thành người thật",
+      "gauge": 0.65
     },
     {
       "id": "C11",
@@ -446,7 +506,13 @@
       "anchor_word": "cork",
       "chip": null,
       "place": "flats",
-      "picture": "Ghép hình: nút bần nổi trong chậu nước, rồi người nổi ngang thắt lưng trong cát, cùng nhịp nhấp nhô."
+      "picture": "Ghép hình: nút bần nổi trong chậu nước, rồi người nổi ngang thắt lưng trong cát, cùng nhịp nhấp nhô.",
+      "big": [
+        "YOU BOB",
+        "LIKE A CORK"
+      ],
+      "join": "match:nút bần thành hạt trong bình",
+      "gauge": 0.6
     },
     {
       "id": "C12",
@@ -460,7 +526,13 @@
       "anchor_word": "beads",
       "chip": null,
       "place": "lab",
-      "picture": "Bình kính rung trên máy lắc: các hạt nhỏ chìm một nửa rồi dừng; nhà nghiên cứu cúi ngang mặt bình ngắm."
+      "picture": "Bình kính rung trên máy lắc: các hạt nhỏ chìm một nửa rồi dừng; nhà nghiên cứu cúi ngang mặt bình ngắm.",
+      "big": [
+        "NEVER",
+        "WENT UNDER"
+      ],
+      "join": "object:mặt bình lướt qua",
+      "gauge": 0.6
     },
     {
       "id": "C13",
@@ -472,7 +544,13 @@
       "anchor_word": "trap",
       "chip": null,
       "place": "flats",
-      "picture": "Người trên bãi thử nhấc chân: thân trên vặn, mặt cát quanh thắt lưng nứt ra nhưng không nhả."
+      "picture": "Người trên bãi thử nhấc chân: thân trên vặn, mặt cát quanh thắt lưng nứt ra nhưng không nhả.",
+      "big": [
+        "NOW COMES",
+        "THE REAL TRAP"
+      ],
+      "join": "through:theo ống quần xuống dưới mặt cát",
+      "gauge": 0.75
     },
     {
       "id": "C14",
@@ -489,7 +567,13 @@
       "anchor_word": "packs",
       "chip": null,
       "place": "grains",
-      "picture": "Cắt ngang dưới cát: nước dâng lên trên, hạt cát lắng xuống khít quanh ống chân và giày."
+      "picture": "Cắt ngang dưới cát: nước dâng lên trên, hạt cát lắng xuống khít quanh ống chân và giày.",
+      "big": [
+        "THE SAND SETTLES",
+        "PACKS TIGHT"
+      ],
+      "join": "match:ống chân thành cầu nâng",
+      "gauge": 0.9
     },
     {
       "id": "C15",
@@ -509,7 +593,13 @@
         "word": "car"
       },
       "place": "garage",
-      "picture": "Xưởng sửa xe: cầu nâng nhấc chiếc ô tô khỏi sàn, lò xo giãn; cắt khớp sang chân người kẹt trong cát, dây căng cứng."
+      "picture": "Xưởng sửa xe: cầu nâng nhấc chiếc ô tô khỏi sàn, lò xo giãn; cắt khớp sang chân người kẹt trong cát, dây căng cứng.",
+      "big": [
+        "PULLING ONE FOOT",
+        "LIFTS A CAR"
+      ],
+      "join": "match:cáp nâng thành dây kéo",
+      "gauge": 1.0
     },
     {
       "id": "C16",
@@ -523,7 +613,13 @@
       "anchor_word": "drag",
       "chip": null,
       "place": "flats",
-      "picture": "Hai người bạn quàng dây định kéo, người kẹt nhăn mặt giơ tay ra hiệu dừng, dây chùng xuống."
+      "picture": "Hai người bạn quàng dây định kéo, người kẹt nhăn mặt giơ tay ra hiệu dừng, dây chùng xuống.",
+      "big": [
+        "DON'T LET FRIENDS",
+        "DRAG YOU OUT"
+      ],
+      "join": "through:theo dây xuống dưới mặt cát",
+      "gauge": 1.0
     },
     {
       "id": "C17",
@@ -537,7 +633,13 @@
       "anchor_word": "wiggle",
       "chip": null,
       "place": "grains",
-      "picture": "Cắt ngang dưới cát: ống chân lắc nhẹ, khe hở mở ra, nước len xuống giữa các hạt, cát lỏng dần."
+      "picture": "Cắt ngang dưới cát: ống chân lắc nhẹ, khe hở mở ra, nước len xuống giữa các hạt, cát lỏng dần.",
+      "big": [
+        "WIGGLE SLOWLY",
+        "LET WATER BACK IN"
+      ],
+      "join": "object:bọt khí dâng lên kín khung",
+      "gauge": 0.6
     },
     {
       "id": "C18",
@@ -551,7 +653,13 @@
       "anchor_word": "sand",
       "chip": null,
       "place": "flats",
-      "picture": "Người ngả lưng trên mặt cát, một chân rồi hai chân trồi lên, bạn đỡ tay kéo lên tấm ván."
+      "picture": "Người ngả lưng trên mặt cát, một chân rồi hai chân trồi lên, bạn đỡ tay kéo lên tấm ván.",
+      "big": [
+        "BIT BY BIT",
+        "THE SAND LETS GO"
+      ],
+      "join": "object:tấm ván trượt qua ống kính",
+      "gauge": 0.15
     },
     {
       "id": "C19",
@@ -565,7 +673,13 @@
       "anchor_word": "sea",
       "chip": null,
       "place": "flats",
-      "picture": "Máy quay khỏi ba người ra phía sau họ: vệt nước triều sáng bạc đang bò vào bãi."
+      "picture": "Máy quay khỏi ba người ra phía sau họ: vệt nước triều sáng bạc đang bò vào bãi.",
+      "big": [
+        "DON'T TAKE ALL DAY",
+        "CLOSE TO THE SEA"
+      ],
+      "join": "object:vệt nước sáng quét ngang",
+      "gauge": 0.05
     },
     {
       "id": "C20",
@@ -582,7 +696,19 @@
       "anchor_word": "tide",
       "chip": null,
       "place": "flats",
-      "picture": "Ba người đã lên bờ nhìn lại: nước triều tràn qua cái hố hình người và lấp kín nó."
+      "picture": "Ba người đã lên bờ nhìn lại: nước triều tràn qua cái hố hình người và lấp kín nó.",
+      "big": [
+        "THE SAND CAN'T",
+        "THE TIDE CAN"
+      ],
+      "join": "loop",
+      "gauge": 0.0
     }
-  ]
+  ],
+  "hold": {
+    "thread": "STUCK",
+    "hero": "người mắc kẹt trên bãi triều",
+    "mid": "C13",
+    "loop": "Nước triều lấp kín cái hố, rút đi, mặt cát phẳng lại; một bàn chân mới đặt xuống đúng khung đầu."
+  }
 }

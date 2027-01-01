@@ -217,7 +217,13 @@
       "anchor_word": "ice",
       "chip": null,
       "place": "street",
-      "picture": "Vỉa hè đóng băng buổi sớm trước dãy nhà: cô gái bước dài, gót trượt vọt ra trước, tay quờ, túi cam văng lên."
+      "picture": "Vỉa hè đóng băng buổi sớm trước dãy nhà: cô gái bước dài, gót trượt vọt ra trước, tay quờ, túi cam văng lên.",
+      "big": [
+        "WALKING NORMALLY",
+        "THE ICE IS WINNING"
+      ],
+      "join": "object:quả cam lăn sát ống kính",
+      "gauge": 0.35
     },
     {
       "id": "C02",
@@ -232,7 +238,13 @@
       "anchor_word": "penguin",
       "chip": null,
       "place": "street",
-      "picture": "Ngay sát mặt băng: bàn chân cánh cụt lạch bạch đi qua những quả cam lăn, cô gái ngồi bệt quay đầu nhìn theo."
+      "picture": "Ngay sát mặt băng: bàn chân cánh cụt lạch bạch đi qua những quả cam lăn, cô gái ngồi bệt quay đầu nhìn theo.",
+      "big": [
+        "THEN A PENGUIN",
+        "STROLLS PAST"
+      ],
+      "join": "through:máy chui dưới bụng cánh cụt, sang bờ băng",
+      "gauge": 0.05
     },
     {
       "id": "C03",
@@ -244,7 +256,13 @@
       "anchor_word": "know",
       "chip": null,
       "place": "colony",
-      "picture": "Cắt sang bờ băng Nam Cực: cả đàn cánh cụt đi hàng một, gió thổi tuyết là là."
+      "picture": "Cắt sang bờ băng Nam Cực: cả đàn cánh cụt đi hàng một, gió thổi tuyết là là.",
+      "big": [
+        "WHAT DOES IT KNOW",
+        "THAT YOU DON'T?"
+      ],
+      "join": "object:bông tuyết bay kín khung",
+      "gauge": 0.05
     },
     {
       "id": "C04",
@@ -258,7 +276,13 @@
       "anchor_word": "shove",
       "chip": null,
       "place": "hall",
-      "picture": "Hành lang khô sáng sủa: bước chân chậm nhìn từ ngang sàn, gót chạm phía trước, đế giày bám và hơi vặn."
+      "picture": "Hành lang khô sáng sủa: bước chân chậm nhìn từ ngang sàn, gót chạm phía trước, đế giày bám và hơi vặn.",
+      "big": [
+        "EVERY STEP",
+        "NEEDS A SHOVE"
+      ],
+      "join": "match:bàn chân chạm sàn",
+      "gauge": 0.6
     },
     {
       "id": "C05",
@@ -275,7 +299,13 @@
       "anchor_word": "heel",
       "chip": null,
       "place": "hall",
-      "picture": "Siêu cận gót giày chạm sàn: cao su đế nén và trượt vi mô về phía trước, sàn giữ nó lại."
+      "picture": "Siêu cận gót giày chạm sàn: cao su đế nén và trượt vi mô về phía trước, sàn giữ nó lại.",
+      "big": [
+        "PUSHES THE GROUND",
+        "FORWARD"
+      ],
+      "join": "match:cùng gót giày, sàn khô thành băng",
+      "gauge": 0.6
     },
     {
       "id": "C06",
@@ -292,7 +322,13 @@
       "anchor_word": "shoots",
       "chip": null,
       "place": "street",
-      "picture": "Cùng góc máy, mặt băng có lớp nước mỏng: gót chạm, không có gì giữ, giày vọt thẳng về phía ống kính."
+      "picture": "Cùng góc máy, mặt băng có lớp nước mỏng: gót chạm, không có gì giữ, giày vọt thẳng về phía ống kính.",
+      "big": [
+        "ICE CAN'T",
+        "PUSH BACK"
+      ],
+      "join": "cut:cú trượt",
+      "gauge": 0.1
     },
     {
       "id": "C07",
@@ -306,7 +342,13 @@
       "anchor_word": "catch",
       "chip": null,
       "place": "street",
-      "picture": "Chậm lại: thân người ngả ra sau, chân bay lên, bạn đi cùng vươn tay chụp được khuỷu tay cô."
+      "picture": "Chậm lại: thân người ngả ra sau, chân bay lên, bạn đi cùng vươn tay chụp được khuỷu tay cô.",
+      "big": [
+        "THE DANGEROUS ONE",
+        "FORWARD SLIP"
+      ],
+      "join": "object:găng tay quét ngang ống kính",
+      "gauge": 0.05
     },
     {
       "id": "C08",
@@ -318,7 +360,13 @@
       "anchor_word": "step",
       "chip": null,
       "place": "lab",
-      "picture": "Phòng đo dáng đi: lối đi dài có tấm đo lực, người đeo chấm phản quang chuẩn bị bước."
+      "picture": "Phòng đo dáng đi: lối đi dài có tấm đo lực, người đeo chấm phản quang chuẩn bị bước.",
+      "big": [
+        "HOW MUCH DOES",
+        "YOUR STEP MATTER?"
+      ],
+      "join": "match:bước chân",
+      "gauge": 0.1
     },
     {
       "id": "C09",
@@ -335,7 +383,13 @@
         "word": "quarter"
       },
       "place": "lab",
-      "picture": "Người bước trên tấm đo lực, hai vạch phấn cách nhau thêm một gang ngắn, màn hình đo nhích lên đúng lúc gót chạm."
+      "picture": "Người bước trên tấm đo lực, hai vạch phấn cách nhau thêm một gang ngắn, màn hình đo nhích lên đúng lúc gót chạm.",
+      "big": [
+        "FOUR INCHES LONGER",
+        "A QUARTER MORE GRIP"
+      ],
+      "join": "object:vạch phấn kéo thành vết chân tuyết",
+      "gauge": 0.15
     },
     {
       "id": "C10",
@@ -349,7 +403,13 @@
       "anchor_word": "shrink",
       "chip": null,
       "place": "street",
-      "picture": "Cô gái đứng dậy phủi tuyết, thử bước một bước ngắn bằng nửa bàn chân, đế nằm yên."
+      "picture": "Cô gái đứng dậy phủi tuyết, thử bước một bước ngắn bằng nửa bàn chân, đế nằm yên.",
+      "big": [
+        "SHRINK YOUR STEP",
+        "ASK FOR LESS"
+      ],
+      "join": "match:bàn chân người thành bàn chân cánh cụt",
+      "gauge": 0.45
     },
     {
       "id": "C11",
@@ -366,7 +426,13 @@
       "anchor_word": "tiny",
       "chip": null,
       "place": "colony",
-      "picture": "Ngang mặt băng dưới bụng cánh cụt: hai bàn chân đặt phẳng, thân lắc sang hai bên, trọng lượng nằm ngay trên chân."
+      "picture": "Ngang mặt băng dưới bụng cánh cụt: hai bàn chân đặt phẳng, thân lắc sang hai bên, trọng lượng nằm ngay trên chân.",
+      "big": [
+        "TINY STEPS",
+        "FLAT FEET"
+      ],
+      "join": "through:hạ máy xuống sát bàn chân",
+      "gauge": 0.6
     },
     {
       "id": "C12",
@@ -380,7 +446,13 @@
       "anchor_word": "down",
       "chip": null,
       "place": "colony",
-      "picture": "Siêu cận bàn chân cánh cụt ép lớp tuyết xuống thẳng, vết chân in nguyên, không có vệt trượt."
+      "picture": "Siêu cận bàn chân cánh cụt ép lớp tuyết xuống thẳng, vết chân in nguyên, không có vệt trượt.",
+      "big": [
+        "ALMOST STRAIGHT DOWN",
+        "ICE CAN HANDLE THAT"
+      ],
+      "join": "match:vết chân tuyết",
+      "gauge": 0.7
     },
     {
       "id": "C13",
@@ -394,7 +466,13 @@
       "anchor_word": "copy",
       "chip": null,
       "place": "street",
-      "picture": "Cô gái đi cạnh chú cánh cụt, cùng nhịp lắc; cận giày đặt phẳng, gối chùng, hai tay rút khỏi túi áo."
+      "picture": "Cô gái đi cạnh chú cánh cụt, cùng nhịp lắc; cận giày đặt phẳng, gối chùng, hai tay rút khỏi túi áo.",
+      "big": [
+        "NOW COPY IT",
+        "FLAT FEET, SOFT KNEES"
+      ],
+      "join": "object:chú cánh cụt đi ngang che khung",
+      "gauge": 0.9
     },
     {
       "id": "C14",
@@ -406,7 +484,19 @@
       "anchor_word": "silly",
       "chip": null,
       "place": "street",
-      "picture": "Từ cửa sổ nhà ấm đèn nhìn ra: cô gái lạch bạch lên bậc thềm, bọn trẻ trong nhà dán mũi vào kính cười."
+      "picture": "Từ cửa sổ nhà ấm đèn nhìn ra: cô gái lạch bạch lên bậc thềm, bọn trẻ trong nhà dán mũi vào kính cười.",
+      "big": [
+        "YOU'LL LOOK SILLY",
+        "ALL THE WAY"
+      ],
+      "join": "loop",
+      "gauge": 1.0
     }
-  ]
+  ],
+  "hold": {
+    "thread": "HER GRIP",
+    "hero": "cô gái và chú cánh cụt",
+    "mid": "C08",
+    "loop": "Cô gái vừa khép cửa thì máy lùi qua ô kính ra vỉa hè: một người khác sải bước dài tới đúng chỗ băng, đúng góc máy của khung đầu."
+  }
 }

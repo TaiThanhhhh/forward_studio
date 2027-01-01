@@ -225,7 +225,13 @@
       "anchor_word": "sound",
       "chip": null,
       "place": "ranch",
-      "picture": "Sân trại nắng bụi: chàng cao bồi vung roi, vòng da vụt qua trước ống kính và nổ đanh, chim bay vụt khỏi hàng rào."
+      "picture": "Sân trại nắng bụi: chàng cao bồi vung roi, vòng da vụt qua trước ống kính và nổ đanh, chim bay vụt khỏi hàng rào.",
+      "big": [
+        "ONLY LEATHER",
+        "BROKE THE SOUND BARRIER"
+      ],
+      "join": "cut:tiếng nổ",
+      "gauge": 0.5
     },
     {
       "id": "C02",
@@ -239,7 +245,13 @@
       "anchor_word": "tip",
       "chip": null,
       "place": "macro",
-      "picture": "Siêu cận chậm: đầu roi tua sợi bung ra trong nắng, bụi da bay, phía sau mờ là vòng roi."
+      "picture": "Siêu cận chậm: đầu roi tua sợi bung ra trong nắng, bụi da bay, phía sau mờ là vòng roi.",
+      "big": [
+        "THE BANG",
+        "NOT FROM THE TIP?"
+      ],
+      "join": "object:tua roi lướt qua ống kính",
+      "gauge": 0.5
     },
     {
       "id": "C03",
@@ -251,7 +263,13 @@
       "anchor_word": "crack",
       "chip": null,
       "place": "ranch",
-      "picture": "Con ngựa bên hàng rào vểnh tai, cô bé ngồi trên rào bịt tai rồi hé một bên, chờ cú tiếp theo."
+      "picture": "Con ngựa bên hàng rào vểnh tai, cô bé ngồi trên rào bịt tai rồi hé một bên, chờ cú tiếp theo.",
+      "big": [
+        "WHAT MAKES",
+        "THE CRACK?"
+      ],
+      "join": "match:bàn tay cầm cán",
+      "gauge": 0.0
     },
     {
       "id": "C04",
@@ -265,7 +283,13 @@
       "anchor_word": "loop",
       "chip": null,
       "place": "ranch",
-      "picture": "Cận cổ tay lắc gọn: sợi roi gập thành vòng ngay trên cán rồi lăn đi dọc thân roi."
+      "picture": "Cận cổ tay lắc gọn: sợi roi gập thành vòng ngay trên cán rồi lăn đi dọc thân roi.",
+      "big": [
+        "FLICK YOUR WRIST",
+        "A LOOP STARTS ROLLING"
+      ],
+      "join": "match:cán roi",
+      "gauge": 0.05
     },
     {
       "id": "C05",
@@ -279,7 +303,13 @@
       "anchor_word": "thick",
       "chip": null,
       "place": "workshop",
-      "picture": "Xưởng da: người thợ già bện cán roi dày, tay kéo căng các dải da quanh lõi, máy lướt dọc thân roi."
+      "picture": "Xưởng da: người thợ già bện cán roi dày, tay kéo căng các dải da quanh lõi, máy lướt dọc thân roi.",
+      "big": [
+        "NEAR THE HANDLE",
+        "THICK AND HEAVY"
+      ],
+      "join": "through:lướt dọc thân roi",
+      "gauge": 0.05
     },
     {
       "id": "C06",
@@ -293,7 +323,13 @@
       "anchor_word": "thinner",
       "chip": null,
       "place": "workshop",
-      "picture": "Máy chạy tiếp dọc roi trên bàn: từ to bằng cổ tay xuống bằng ngón út rồi chỉ còn một sợi chỉ."
+      "picture": "Máy chạy tiếp dọc roi trên bàn: từ to bằng cổ tay xuống bằng ngón út rồi chỉ còn một sợi chỉ.",
+      "big": [
+        "THINNER",
+        "AND THINNER"
+      ],
+      "join": "match:đầu roi trên bàn thành đầu roi đang bay",
+      "gauge": 0.05
     },
     {
       "id": "C07",
@@ -310,7 +346,13 @@
         "word": "ten"
       },
       "place": "macro",
-      "picture": "Bám theo vòng roi đang lăn: thân roi mảnh dần, cỏ phía sau kéo thành vệt, tốc độ tăng rõ."
+      "picture": "Bám theo vòng roi đang lăn: thân roi mảnh dần, cỏ phía sau kéo thành vệt, tốc độ tăng rõ.",
+      "big": [
+        "LESS TO CARRY",
+        "TEN TIMES FASTER"
+      ],
+      "join": "match:bám theo vòng roi",
+      "gauge": 0.25
     },
     {
       "id": "C08",
@@ -327,7 +369,13 @@
         "word": "thirty"
       },
       "place": "macro",
-      "picture": "Vòng roi bung ở cuối dây: đầu roi quất vòng như đỉnh bánh xe, bóng của nó lao qua mặt đất."
+      "picture": "Vòng roi bung ở cuối dây: đầu roi quất vòng như đỉnh bánh xe, bóng của nó lao qua mặt đất.",
+      "big": [
+        "BY THE END",
+        "THIRTY TIMES FASTER"
+      ],
+      "join": "match:vòng roi thành bóng đen",
+      "gauge": 0.45
     },
     {
       "id": "C09",
@@ -341,7 +389,13 @@
       "anchor_word": "air",
       "chip": null,
       "place": "macro",
-      "picture": "Ảnh bóng kiểu buồng chụp dòng khí: vòng roi đen lao tới, các lớp không khí dồn lại sát mép trước."
+      "picture": "Ảnh bóng kiểu buồng chụp dòng khí: vòng roi đen lao tới, các lớp không khí dồn lại sát mép trước.",
+      "big": [
+        "AIR CAN'T",
+        "GET OUT OF THE WAY"
+      ],
+      "join": "match:mép sóng",
+      "gauge": 0.5
     },
     {
       "id": "C10",
@@ -358,7 +412,13 @@
       "anchor_word": "wall",
       "chip": null,
       "place": "lab",
-      "picture": "Mép sóng mảnh sắc toả ra từ vòng roi như vệt nước sau thuyền, quét qua ngọn nến làm lửa nghiêng."
+      "picture": "Mép sóng mảnh sắc toả ra từ vòng roi như vệt nước sau thuyền, quét qua ngọn nến làm lửa nghiêng.",
+      "big": [
+        "IT PILES UP",
+        "THAT WALL IS THE BANG"
+      ],
+      "join": "object:lửa nến tắt thành phòng tối",
+      "gauge": 0.5
     },
     {
       "id": "C11",
@@ -375,7 +435,13 @@
         "word": "twenty-seven"
       },
       "place": "lab",
-      "picture": "Phòng thí nghiệm năm 1927: đèn chớp tia lửa, tấm kính ảnh hiện dần bóng roi và đường sóng trong khay thuốc."
+      "picture": "Phòng thí nghiệm năm 1927: đèn chớp tia lửa, tấm kính ảnh hiện dần bóng roi và đường sóng trong khay thuốc.",
+      "big": [
+        "CAUGHT IT",
+        "NINETEEN TWENTY-SEVEN"
+      ],
+      "join": "match:tấm ảnh",
+      "gauge": 0.5
     },
     {
       "id": "C12",
@@ -392,7 +458,13 @@
         "word": "twice"
       },
       "place": "lab",
-      "picture": "Nhà khoa học đặt thước lên ảnh, đo, cau mày; khoanh bút chì quanh đầu roi."
+      "picture": "Nhà khoa học đặt thước lên ảnh, đo, cau mày; khoanh bút chì quanh đầu roi.",
+      "big": [
+        "THE TIP WAS ALREADY",
+        "AT TWICE THE SPEED"
+      ],
+      "join": "match:vòng bút chì thành đường phấn",
+      "gauge": 1.0
     },
     {
       "id": "C13",
@@ -406,7 +478,13 @@
       "anchor_word": "loop",
       "chip": null,
       "place": "study",
-      "picture": "Phòng làm việc năm 2002: hai người trước bảng phấn vẽ đường cong roi, trên bàn có chiếc roi thật vừa mua."
+      "picture": "Phòng làm việc năm 2002: hai người trước bảng phấn vẽ đường cong roi, trên bàn có chiếc roi thật vừa mua.",
+      "big": [
+        "THE LOOP",
+        "PASSING THE SPEED OF SOUND"
+      ],
+      "join": "match:roi trên bàn thành roi trong tay cô bé",
+      "gauge": 0.5
     },
     {
       "id": "C14",
@@ -420,7 +498,19 @@
       "anchor_word": "hand",
       "chip": null,
       "place": "ranch",
-      "picture": "Hoàng hôn ở trại: cô bé thử vung roi nhỏ, tiếng nổ bé xíu, con ngựa giật mình, cả hai bật cười."
+      "picture": "Hoàng hôn ở trại: cô bé thử vung roi nhỏ, tiếng nổ bé xíu, con ngựa giật mình, cả hai bật cười.",
+      "big": [
+        "A SONIC BOOM",
+        "MADE BY HAND"
+      ],
+      "join": "loop",
+      "gauge": 0.5
     }
-  ]
+  ],
+  "hold": {
+    "thread": "SPEED",
+    "hero": "một sợi roi",
+    "mid": "C09",
+    "loop": "Vòng roi của cô bé lăn về phía ống kính, kín khung, mở ra thành cú vung của chàng cao bồi."
+  }
 }

@@ -105,6 +105,36 @@ def check(t, others=()):
             elif i and y == says[i - 1][1]:
                 bad(sid, "đọc y hệt kiểu câu trước: đổi cảm xúc hoặc nhịp")
 
+    # --- lớp giữ người xem (D-071): một thang đo xuyên suốt, chữ lớn đúng lời, cảnh nối cảnh, cuối nối đầu
+    hold = t.get("hold")
+    if not hold and t.get("batch", "") >= "2027-01-09":
+        bad("cả phim", "thiếu `hold`: thang đo (thread), nhân vật chính (hero), câu mồi lại giữa phim (mid), cách nối vòng (loop)")
+    if hold:
+        cuts = 0
+        for s in S:
+            said = {w.lower().strip("\u2019'") for w in re.findall(r"[A-Za-z0-9\u2019'-]+", s["vo"])}
+            for line in s.get("big") or ("",):
+                lost = [w for w in re.findall(r"[A-Za-z0-9\u2019'-]+", line) if w.lower().strip("\u2019'") not in said]
+                if not line:
+                    bad(s["id"], "thiếu chữ lớn `big`")
+                elif len(line.split()) > 6:
+                    bad(s["id"], f"chữ lớn “{line}” quá 6 từ")
+                elif len(lost) > 2:
+                    bad(s["id"], f"chữ lớn “{line}” khác lời đọc: {', '.join(lost)}")
+            how = (s.get("join") or "").split(":")[0]
+            cuts += how == "cut"
+            if how not in ("through", "object", "match", "cut", "loop"):
+                bad(s["id"], "thiếu `join`: cảnh này sang cảnh sau bằng gì (through, object, match, cut)")
+            if s["place"] == "inside" and not any(q.get("enter") for q in S[:S.index(s) + 1]):
+                bad(s["id"], "vào cơ thể mà chưa ghi `enter`: vào chỗ nào, sâu bao nhiêu, dừng ở đâu")
+        if cuts > len(S) * 0.25:
+            bad("cả phim", f"{cuts} chỗ cắt khô, tối đa một phần tư số cảnh")
+        if S[-1].get("join") != "loop" or not hold.get("loop"):
+            bad(S[-1]["id"], "khung cuối chưa nối lại khung đầu")
+        k = next((i for i, s in enumerate(S) if s["id"] == hold.get("mid")), -1) / len(S)
+        if not 0.45 <= k <= 0.72:
+            bad("cả phim", "câu mồi lại (`mid`) phải nằm khoảng giữa phim, 45–72 %")
+
     # --- hình
     for s in S:
         if s.get("anchor_word") and not has(s["anchor_word"], s["vo"]):

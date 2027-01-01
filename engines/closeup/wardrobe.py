@@ -85,8 +85,12 @@ def xray(objs, skin_like, deep, K, arm):
     at = K.get("at") or ["head", "pelvis"]
     pts = _spots(at)
     r, pairs = float(K.get("r", 0.16)), [(int(f), float(v)) for f, v in K.get("amount") or [(0, 1.0)]]
+    if K.get("from"):                                                              # lan dọc chi: bắt đầu đúng mốc đầu, tới hết chi ở khoảng 3/4 quãng
+        pairs = [(f, 0.25 + 0.75 * v) for f, v in pairs]
     for ob in [*objs, *deep]:
         _far(ob, pts, "xr")
+        if K.get("from"):
+            _sweep(ob, pts, _spots(K["from"])[0], r)
     fire = K.get("fire")
     if fire:
         for ob in deep:
@@ -127,6 +131,13 @@ def xray(objs, skin_like, deep, K, arm):
                 nt.links.new(em.outputs[0], shell_.inputs[2])
                 nt.links.new(old, mix.inputs[1])
                 nt.links.new(shell_.outputs[0], mix.inputs[2])
+                if K.get("from"):                                                  # mép đang lan: một vệt sáng mảnh chạy dọc tay
+                    edge, add = nt.nodes.new("ShaderNodeEmission"), nt.nodes.new("ShaderNodeAddShader")
+                    edge.inputs[0].default_value = (1.0, 0.72, 0.42, 1)
+                    nt.links.new(n.op("MULTIPLY", n.op("MULTIPLY", on, n.op("SUBTRACT", 1.0, on)), 4.0 * float(K.get("edge", 0.28))), edge.inputs[1])
+                    nt.links.new(mix.outputs[0], add.inputs[0])
+                    nt.links.new(edge.outputs[0], add.inputs[1])
+                    mix = add
             nt.links.new(mix.outputs[0], out.inputs["Surface"])
     was = None
     for f in range(min(p[0] for p in pairs) - 2, max(p[0] for p in pairs) + 3):    # lúc không nhìn xuyên: tắt hẳn phần bên trong
@@ -147,6 +158,20 @@ def _spots(at):
     if isinstance(at, str) or isinstance(at[0], (int, float)):
         at = [at]
     return np.array([SPOT[a] if a in SPOT else J[a] if isinstance(a, str) else a for a in at], float)
+
+
+def _sweep(ob, pts, start, r):
+    """D-071: lớp trong suốt lan dần dọc chi từ một chỗ, không hiện cái đùng. "xr" đổi từ khoảng cách tới trục thành quãng đường từ chỗ bắt đầu."""
+    if ob.type != "MESH":
+        return
+    x, d = inner.co_of(ob), np.empty(len(ob.data.vertices), np.float32)
+    ob.data.attributes["xr"].data.foreach_get("value", d)
+    if "rest" in ob.data.attributes:
+        x = np.empty(len(d) * 3, np.float32)
+        ob.data.attributes["rest"].data.foreach_get("vector", x)
+        x = x.reshape(-1, 3)
+    far = np.linalg.norm(x - start, axis=1) / max(np.linalg.norm(p - start) for p in pts)
+    ob.data.attributes["xr"].data.foreach_set("value", (0.66 * r * far + 10 * np.maximum(0, d - r)).astype(np.float32))
 
 
 def _far(ob, pts, name):

@@ -295,7 +295,13 @@
       "anchor_word": "beat",
       "chip": null,
       "place": "hill",
-      "picture": "Đường mòn đồi cỏ xứ Wales dưới nắng: người chạy bộ bứt lên ngang vai con ngựa có người cưỡi, bùn khô bắn lên."
+      "picture": "Đường mòn đồi cỏ xứ Wales dưới nắng: người chạy bộ bứt lên ngang vai con ngựa có người cưỡi, bùn khô bắn lên.",
+      "big": [
+        "ON TWO LEGS",
+        "ABOUT TO BEAT A HORSE"
+      ],
+      "join": "match:người chạy",
+      "gauge": 0.55
     },
     {
       "id": "C02",
@@ -312,7 +318,13 @@
         "word": "twenty-five"
       },
       "place": "finish",
-      "picture": "Vạch đích ở làng: đám đông tràn ra, băng đích căng, người chạy lao qua, con ngựa vẫn còn trên đồi phía sau."
+      "picture": "Vạch đích ở làng: đám đông tràn ra, băng đích căng, người chạy lao qua, con ngựa vẫn còn trên đồi phía sau.",
+      "big": [
+        "TWENTY-FIVE YEARS",
+        "BEFORE ANYONE DID IT"
+      ],
+      "join": "object:dải băng đích quét qua",
+      "gauge": 0.55
     },
     {
       "id": "C03",
@@ -324,7 +336,13 @@
       "anchor_word": "outrun",
       "chip": null,
       "place": "hill",
-      "picture": "Từ trên cao: hai vệt nhỏ là người và ngựa trên sườn đồi lớn, bóng mây trôi qua."
+      "picture": "Từ trên cao: hai vệt nhỏ là người và ngựa trên sườn đồi lớn, bóng mây trôi qua.",
+      "big": [
+        "CAN A HUMAN",
+        "OUTRUN A HORSE?"
+      ],
+      "join": "through:bóng mây kéo tối thành quán rượu",
+      "gauge": 0.5
     },
     {
       "id": "C04",
@@ -338,7 +356,13 @@
       "anchor_word": "pub",
       "chip": null,
       "place": "pub",
-      "picture": "Quán rượu làng gỗ tối: hai người đàn ông chỉ tay cãi nhau qua quầy, chủ quán vừa lau ly vừa nghe."
+      "picture": "Quán rượu làng gỗ tối: hai người đàn ông chỉ tay cãi nhau qua quầy, chủ quán vừa lau ly vừa nghe.",
+      "big": [
+        "IT STARTED",
+        "IN A PUB"
+      ],
+      "join": "cut:tay đập quầy",
+      "gauge": 0.5
     },
     {
       "id": "C05",
@@ -352,7 +376,13 @@
       "anchor_word": "people",
       "chip": null,
       "place": "pub",
-      "picture": "Ông ta đập tay xuống quầy, cả quán quay lại cười; ngoài cửa sổ có con ngựa đang gặm cỏ."
+      "picture": "Ông ta đập tay xuống quầy, cả quán quay lại cười; ngoài cửa sổ có con ngựa đang gặm cỏ.",
+      "big": [
+        "OVER A LONG WAY",
+        "AS GOOD AS HORSES"
+      ],
+      "join": "through:qua cửa sổ quán ra đồi",
+      "gauge": 0.5
     },
     {
       "id": "C06",
@@ -366,7 +396,13 @@
       "anchor_word": "silly",
       "chip": null,
       "place": "hill",
-      "picture": "Loạt vạch đích nhiều năm: ngựa băng qua trước, trời mưa, trời âm u, áo quần khán giả đổi theo từng năm."
+      "picture": "Loạt vạch đích nhiều năm: ngựa băng qua trước, trời mưa, trời âm u, áo quần khán giả đổi theo từng năm.",
+      "big": [
+        "TWENTY-FOUR RACES",
+        "HE LOOKED SILLY"
+      ],
+      "join": "match:vó ngựa",
+      "gauge": 0.1
     },
     {
       "id": "C07",
@@ -383,7 +419,13 @@
       "anchor_word": "short",
       "chip": null,
       "place": "track",
-      "picture": "Đường chạy phẳng: cửa xuất phát bật, ngựa phi vọt đi, người chạy nước rút tụt lại trong bụi."
+      "picture": "Đường chạy phẳng: cửa xuất phát bật, ngựa phi vọt đi, người chạy nước rút tụt lại trong bụi.",
+      "big": [
+        "IN A SHORT RACE",
+        "NOT EVEN CLOSE"
+      ],
+      "join": "object:bụi kín ống kính",
+      "gauge": 0.05
     },
     {
       "id": "C08",
@@ -403,7 +445,13 @@
         "word": "fifteen"
       },
       "place": "track",
-      "picture": "Cận đầu ngựa: lỗ mũi phập phồng, cổ bóng ướt, vó chuyển từ phi sang chạy chậm."
+      "picture": "Cận đầu ngựa: lỗ mũi phập phồng, cổ bóng ướt, vó chuyển từ phi sang chạy chậm.",
+      "big": [
+        "TEN OR FIFTEEN MINUTES",
+        "CAN'T HOLD THAT GALLOP"
+      ],
+      "join": "match:ngựa thở thành người thở",
+      "gauge": 0.2
     },
     {
       "id": "C09",
@@ -417,7 +465,14 @@
       "anchor_word": "heat",
       "chip": null,
       "place": "inside",
-      "picture": "Lướt qua da đùi người vào bắp cơ đang co, sợi cơ trượt, máu ấm chảy nhanh trong mạch về phía da."
+      "picture": "Lướt qua da đùi người vào bắp cơ đang co, sợi cơ trượt, máu ấm chảy nhanh trong mạch về phía da.",
+      "big": [
+        "ALL THAT HEAT",
+        "HAS TO GO SOMEWHERE"
+      ],
+      "join": "through:lùi ra khỏi da",
+      "gauge": 0.3,
+      "enter": "đùi người đang chạy: lớp trong suốt lan từ gối lên hông, bắp đùi sáng lên; máy vào giữa bắp đùi, sâu khoảng 2 cm, dừng cạnh mạch máu"
     },
     {
       "id": "C10",
@@ -431,7 +486,13 @@
       "anchor_word": "engine",
       "chip": null,
       "place": "hill",
-      "picture": "Con ngựa chạy chậm cạnh người: hơi nóng bốc trên lưng, mồ hôi dưới yên, người cưỡi vỗ cổ nó."
+      "picture": "Con ngựa chạy chậm cạnh người: hơi nóng bốc trên lưng, mồ hôi dưới yên, người cưỡi vỗ cổ nó.",
+      "big": [
+        "A HUGE ENGINE",
+        "DOESN'T SHED HEAT"
+      ],
+      "join": "object:hơi nóng bốc kín khung",
+      "gauge": 0.4
     },
     {
       "id": "C11",
@@ -445,7 +506,13 @@
       "anchor_word": "bare",
       "chip": null,
       "place": "hill",
-      "picture": "Cận da tay và gáy người chạy: lông tơ mỏng, gió lùa qua áo, da lấm tấm."
+      "picture": "Cận da tay và gáy người chạy: lông tơ mỏng, gió lùa qua áo, da lấm tấm.",
+      "big": [
+        "SMALLER",
+        "ALMOST BARE"
+      ],
+      "join": "through:sát vào da",
+      "gauge": 0.5
     },
     {
       "id": "C12",
@@ -462,7 +529,13 @@
       "anchor_word": "sweat",
       "chip": null,
       "place": "inside",
-      "picture": "Siêu cận lỗ mồ hôi trên da: giọt nước dâng lên, loang ra rồi mỏng dần trong gió; máy theo hơi nước bay lên."
+      "picture": "Siêu cận lỗ mồ hôi trên da: giọt nước dâng lên, loang ra rồi mỏng dần trong gió; máy theo hơi nước bay lên.",
+      "big": [
+        "SWEAT",
+        "CARRIES THE HEAT AWAY"
+      ],
+      "join": "object:hơi nước bay lên thành hơi cốc trà đêm",
+      "gauge": 0.65
     },
     {
       "id": "C13",
@@ -476,7 +549,13 @@
       "anchor_word": "hundreds",
       "chip": null,
       "place": "office",
-      "picture": "Bàn làm việc ban đêm: chồng bảng kết quả đua, nhiệt kế cũ, ngón tay dò từng hàng dưới đèn bàn."
+      "picture": "Bàn làm việc ban đêm: chồng bảng kết quả đua, nhiệt kế cũ, ngón tay dò từng hàng dưới đèn bàn.",
+      "big": [
+        "HUNDREDS OF",
+        "FINISH TIMES"
+      ],
+      "join": "match:nhiệt kế trên bàn thành nhiệt kế trên đồi",
+      "gauge": 0.65
     },
     {
       "id": "C14",
@@ -490,7 +569,13 @@
       "anchor_word": "degree",
       "chip": null,
       "place": "hill",
-      "picture": "Nhiệt kế ở trạm nước trên đồi nhích lên, phía sau người và ngựa cùng chậm lại, ngựa chậm hẳn."
+      "picture": "Nhiệt kế ở trạm nước trên đồi nhích lên, phía sau người và ngựa cùng chậm lại, ngựa chậm hẳn.",
+      "big": [
+        "EVERY EXTRA DEGREE",
+        "SLOWED THE HORSES MORE"
+      ],
+      "join": "object:nắng loé",
+      "gauge": 0.75
     },
     {
       "id": "C15",
@@ -504,7 +589,13 @@
       "anchor_word": "hot",
       "chip": null,
       "place": "finish",
-      "picture": "Ngày thắng đầu tiên: khán giả quạt mũ rơm, người chạy dội nước lên đầu rồi chạy tiếp."
+      "picture": "Ngày thắng đầu tiên: khán giả quạt mũ rơm, người chạy dội nước lên đầu rồi chạy tiếp.",
+      "big": [
+        "THAT FIRST WINNING DAY",
+        "IT WAS HOT"
+      ],
+      "join": "object:gáo nước dội vào ống kính",
+      "gauge": 0.85
     },
     {
       "id": "C16",
@@ -524,7 +615,13 @@
         "word": "two"
       },
       "place": "finish",
-      "picture": "Người chạy đứng chống gối sau vạch đích, đồng hồ chạy tiếp, rồi ngựa mới xuống dốc vào làng."
+      "picture": "Người chạy đứng chống gối sau vạch đích, đồng hồ chạy tiếp, rồi ngựa mới xuống dốc vào làng.",
+      "big": [
+        "BEAT THE HORSE",
+        "BY TWO MINUTES"
+      ],
+      "join": "match:người thắng thành ảnh treo tường",
+      "gauge": 1.0
     },
     {
       "id": "C17",
@@ -538,7 +635,13 @@
       "anchor_word": "four",
       "chip": null,
       "place": "pub",
-      "picture": "Trên tường quán rượu: năm khung ảnh người thắng treo giữa hàng dài ảnh ngựa, chủ quán đóng cái đinh mới."
+      "picture": "Trên tường quán rượu: năm khung ảnh người thắng treo giữa hàng dài ảnh ngựa, chủ quán đóng cái đinh mới.",
+      "big": [
+        "SINCE THEN",
+        "FOUR MORE TIMES"
+      ],
+      "join": "through:lướt dọc tường",
+      "gauge": 0.8
     },
     {
       "id": "C18",
@@ -552,7 +655,13 @@
       "anchor_word": "almost",
       "chip": null,
       "place": "pub",
-      "picture": "Máy lướt dọc bức tường dài toàn ảnh ngựa, con ngựa ngoài cửa sổ thò đầu vào nhìn."
+      "picture": "Máy lướt dọc bức tường dài toàn ảnh ngựa, con ngựa ngoài cửa sổ thò đầu vào nhìn.",
+      "big": [
+        "HORSES STILL WIN",
+        "ALMOST EVERY YEAR"
+      ],
+      "join": "through:qua cửa sổ theo con ngựa",
+      "gauge": 0.35
     },
     {
       "id": "C19",
@@ -566,7 +675,13 @@
       "anchor_word": "corner",
       "chip": null,
       "place": "street",
-      "picture": "Đường làng: cậu bé thủ thế chạy đua với chú ngựa nhỏ, ngựa vọt đi mất, cậu đứng ngẩn."
+      "picture": "Đường làng: cậu bé thủ thế chạy đua với chú ngựa nhỏ, ngựa vọt đi mất, cậu đứng ngẩn.",
+      "big": [
+        "NEVER RACE A HORSE",
+        "TO THE CORNER"
+      ],
+      "join": "object:bụi",
+      "gauge": 0.1
     },
     {
       "id": "C20",
@@ -581,7 +696,19 @@
       "anchor_word": "lunch",
       "chip": null,
       "place": "hill",
-      "picture": "Hoàng hôn trên đỉnh đồi: người chạy và ngựa đứng cạnh nhau uống nước ở máng, cùng nhìn con đường còn dài."
+      "picture": "Hoàng hôn trên đỉnh đồi: người chạy và ngựa đứng cạnh nhau uống nước ở máng, cùng nhìn con đường còn dài.",
+      "big": [
+        "ON THE HOTTEST DAY",
+        "PACK A LUNCH"
+      ],
+      "join": "loop",
+      "gauge": 0.9
     }
-  ]
+  ],
+  "hold": {
+    "thread": "WHO'S AHEAD",
+    "hero": "một người chạy và một con ngựa",
+    "mid": "C13",
+    "loop": "Uống nước xong, người và ngựa quay lại đường mòn, người bứt lên ngang vai ngựa: đúng khung đầu."
+  }
 }

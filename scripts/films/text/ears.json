@@ -257,7 +257,13 @@
       "anchor_word": "landing",
       "chip": null,
       "place": "cabin",
-      "picture": "Ghế cạnh cửa sổ lúc hoàng hôn: cô gái nhăn mặt ôm tai, ngoài cửa cánh máy bay nghiêng xuống thành phố lên đèn."
+      "picture": "Ghế cạnh cửa sổ lúc hoàng hôn: cô gái nhăn mặt ôm tai, ngoài cửa cánh máy bay nghiêng xuống thành phố lên đèn.",
+      "big": [
+        "THE PLANE'S LANDING",
+        "YOUR EARS ARE STILL UP HIGH"
+      ],
+      "join": "through:lao vào lỗ tai",
+      "gauge": 0.7
     },
     {
       "id": "C02",
@@ -271,7 +277,14 @@
       "anchor_word": "bent",
       "chip": null,
       "place": "ear",
-      "picture": "Lao vào lỗ tai, qua lông và da ống tai tới màng nhĩ: tấm màng mỏng bóng lõm vào trong, mạch máu nhỏ căng ra."
+      "picture": "Lao vào lỗ tai, qua lông và da ống tai tới màng nhĩ: tấm màng mỏng bóng lõm vào trong, mạch máu nhỏ căng ra.",
+      "big": [
+        "YOUR EARDRUM",
+        "BENT IN"
+      ],
+      "join": "through:lùi ra khỏi tai",
+      "gauge": 0.85,
+      "enter": "qua lỗ tai thật, không xuyên da: vành tai → ống tai khoảng 2,5 cm → màng nhĩ; đầu người trong suốt một nhịp trước đó, chỗ màng nhĩ sáng lên"
     },
     {
       "id": "C03",
@@ -283,7 +296,13 @@
       "anchor_word": "pop",
       "chip": null,
       "place": "cabin",
-      "picture": "Dọc lối đi: cả hàng khách cùng ngáp, nhai kẹo, em bé khóc, tiếp viên mỉm cười."
+      "picture": "Dọc lối đi: cả hàng khách cùng ngáp, nhai kẹo, em bé khóc, tiếp viên mỉm cười.",
+      "big": [
+        "WHY DO",
+        "YOUR EARS POP?"
+      ],
+      "join": "through:vào tai, xuyên màng nhĩ",
+      "gauge": 0.85
     },
     {
       "id": "C04",
@@ -297,7 +316,13 @@
       "anchor_word": "room",
       "chip": null,
       "place": "ear",
-      "picture": "Máy chui qua sau màng nhĩ: khoang tai giữa hồng ẩm, ba xương nhỏ treo nối nhau như cầu."
+      "picture": "Máy chui qua sau màng nhĩ: khoang tai giữa hồng ẩm, ba xương nhỏ treo nối nhau như cầu.",
+      "big": [
+        "BEHIND YOUR EARDRUM",
+        "A TINY ROOM"
+      ],
+      "join": "through:tới miệng ống",
+      "gauge": 0.85
     },
     {
       "id": "C05",
@@ -311,7 +336,13 @@
       "anchor_word": "tube",
       "chip": null,
       "place": "ear",
-      "picture": "Theo sàn khoang tai tìm thấy miệng ống hẹp, máy trượt xuống lòng ống niêm mạc ướt tới vòm họng."
+      "picture": "Theo sàn khoang tai tìm thấy miệng ống hẹp, máy trượt xuống lòng ống niêm mạc ướt tới vòm họng.",
+      "big": [
+        "ONE DOOR",
+        "A THIN TUBE"
+      ],
+      "join": "match:lòng ống",
+      "gauge": 0.85
     },
     {
       "id": "C06",
@@ -325,7 +356,13 @@
       "anchor_word": "shut",
       "chip": null,
       "place": "ear",
-      "picture": "Đầu dưới của ống: hai thành niêm mạc mềm áp sát vào nhau, ẩm bóng, không có khe."
+      "picture": "Đầu dưới của ống: hai thành niêm mạc mềm áp sát vào nhau, ẩm bóng, không có khe.",
+      "big": [
+        "MOST OF THE TIME",
+        "SHUT"
+      ],
+      "join": "object:mây trắng kín khung",
+      "gauge": 0.85
     },
     {
       "id": "C07",
@@ -342,7 +379,13 @@
         "word": "eight"
       },
       "place": "sky",
-      "picture": "Máy bay vượt lên qua mây cạnh sườn núi tuyết; trong khoang, chai nước nhựa phồng căng trên bàn gập."
+      "picture": "Máy bay vượt lên qua mây cạnh sườn núi tuyết; trong khoang, chai nước nhựa phồng căng trên bàn gập.",
+      "big": [
+        "AS YOU CLIMB",
+        "LIKE GOING UP A MOUNTAIN"
+      ],
+      "join": "match:chai phồng thành màng nhĩ phồng",
+      "gauge": 0.45
     },
     {
       "id": "C08",
@@ -356,7 +399,13 @@
       "anchor_word": "pushes",
       "chip": null,
       "place": "ear",
-      "picture": "Màng nhĩ phồng nhẹ ra ngoài, rồi khí đẩy tách hai thành ống từ trên xuống, niêm mạc rung lên."
+      "picture": "Màng nhĩ phồng nhẹ ra ngoài, rồi khí đẩy tách hai thành ống từ trên xuống, niêm mạc rung lên.",
+      "big": [
+        "THE AIR PUSHES",
+        "ITS WAY OUT"
+      ],
+      "join": "match:thành ống",
+      "gauge": 0.75
     },
     {
       "id": "C09",
@@ -370,7 +419,13 @@
       "anchor_word": "door",
       "chip": null,
       "place": "ear",
-      "picture": "Siêu cận: hai thành ống ướt bật tách ra, màng nhĩ giật về phẳng đúng chữ open."
+      "picture": "Siêu cận: hai thành ống ướt bật tách ra, màng nhĩ giật về phẳng đúng chữ open.",
+      "big": [
+        "THAT'S THE POP",
+        "SNAPPING OPEN"
+      ],
+      "join": "object:mây kín khung",
+      "gauge": 0.0
     },
     {
       "id": "C10",
@@ -384,7 +439,13 @@
       "anchor_word": "harder",
       "chip": null,
       "place": "sky",
-      "picture": "Máy bay hạ độ cao chui vào mây, cánh tà mở ra; chai nước nhựa trong khoang bị bóp méo dần."
+      "picture": "Máy bay hạ độ cao chui vào mây, cánh tà mở ra; chai nước nhựa trong khoang bị bóp méo dần.",
+      "big": [
+        "COMING DOWN",
+        "IS HARDER"
+      ],
+      "join": "match:chai móp thành màng nhĩ lõm",
+      "gauge": 0.35
     },
     {
       "id": "C11",
@@ -398,7 +459,13 @@
       "anchor_word": "back",
       "chip": null,
       "place": "ear",
-      "picture": "Từ phía họng nhìn lên: hai thành ống bị ép chặt hơn, màng nhĩ lõm dần vào trong."
+      "picture": "Từ phía họng nhìn lên: hai thành ống bị ép chặt hơn, màng nhĩ lõm dần vào trong.",
+      "big": [
+        "THE DOOR",
+        "WON'T OPEN BY ITSELF"
+      ],
+      "join": "through:lùi ra miệng",
+      "gauge": 0.9
     },
     {
       "id": "C12",
@@ -415,7 +482,13 @@
       "anchor_word": "swallow",
       "chip": null,
       "place": "cabin",
-      "picture": "Người mẹ cho em bé bú bình, cô gái bóc kẹo đưa cho ông khách bên cạnh, cả hàng ghế cùng nhai."
+      "picture": "Người mẹ cho em bé bú bình, cô gái bóc kẹo đưa cho ông khách bên cạnh, cả hàng ghế cùng nhai.",
+      "big": [
+        "SWALLOW, YAWN",
+        "CHEW SOME GUM"
+      ],
+      "join": "through:theo ngụm nước xuống họng",
+      "gauge": 0.9
     },
     {
       "id": "C13",
@@ -429,7 +502,13 @@
       "anchor_word": "opens",
       "chip": null,
       "place": "ear",
-      "picture": "Họng nuốt xuống, cơ vòm miệng kéo sang bên, miệng ống hé ra, khí lùa lên làm màng nhĩ bung thẳng."
+      "picture": "Họng nuốt xuống, cơ vòm miệng kéo sang bên, miệng ống hé ra, khí lùa lên làm màng nhĩ bung thẳng.",
+      "big": [
+        "EACH SWALLOW",
+        "OPENS THE DOOR"
+      ],
+      "join": "through:lùi ra khỏi miệng người ngủ",
+      "gauge": 0.2
     },
     {
       "id": "C14",
@@ -443,7 +522,13 @@
       "anchor_word": "sleep",
       "chip": null,
       "place": "cabin",
-      "picture": "Ông khách ngủ há miệng, cô gái khẽ gõ vai đánh thức khi đèn cài dây an toàn sáng."
+      "picture": "Ông khách ngủ há miệng, cô gái khẽ gõ vai đánh thức khi đèn cài dây an toàn sáng.",
+      "big": [
+        "DON'T SLEEP",
+        "THROUGH THE LANDING"
+      ],
+      "join": "object:đèn báo sáng loé",
+      "gauge": 0.9
     },
     {
       "id": "C15",
@@ -457,7 +542,19 @@
       "anchor_word": "loud",
       "chip": null,
       "place": "arrivals",
-      "picture": "Sảnh đến của sân bay: cửa kính mở, cô gái khựng lại mở to mắt khi tiếng người, tiếng vali, tiếng cười ùa vào, người nhà chạy tới ôm."
+      "picture": "Sảnh đến của sân bay: cửa kính mở, cô gái khựng lại mở to mắt khi tiếng người, tiếng vali, tiếng cười ùa vào, người nhà chạy tới ôm.",
+      "big": [
+        "ONE LAST POP",
+        "LOUD AGAIN"
+      ],
+      "join": "loop",
+      "gauge": 0.0
     }
-  ]
+  ],
+  "hold": {
+    "thread": "PRESSURE",
+    "hero": "một cái tai",
+    "mid": "C10",
+    "loop": "Tiếng ồn ùa vào, cô gái ngẩng lên nhìn một máy bay đang hạ cánh; máy bay lên tới cửa sổ có người ôm tai: đúng khung đầu."
+  }
 }
