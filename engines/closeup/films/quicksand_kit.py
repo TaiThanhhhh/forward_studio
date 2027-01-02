@@ -61,15 +61,32 @@ def side(at, world=0.8):
     real.mood(bpy.context.scene, Vector(at), world=world)
 
 
-def lens_sand(name, seed=1, wet=True):
+def _join_mat(name, a, b, *, scale=32, glow=0.55, rough=0.80, expo=0.0):
+    """Vật liệu cho vật quét sát ống kính: vân rõ (tránh đếm khung trống) và phát sáng đúng màu đã bù phơi sáng để hai cảnh ánh sáng khác nhau nối êm (D-071)."""
+    def make(n):
+        m, nt, p = R._nodes(n)
+        v = R._coords(nt)
+        ramp = R._ramp(nt, R._noise(nt, v, scale, 5, 0.72), [(0.25, a), (0.75, b)])
+        p.inputs["Base Color"].default_value = (0.04, 0.04, 0.04, 1.0)
+        p.inputs["Roughness"].default_value = rough
+        if "Specular IOR Level" in p.inputs:
+            p.inputs["Specular IOR Level"].default_value = 0.0
+        nt.links.new(ramp, p.inputs["Emission Color"])
+        p.inputs["Emission Strength"].default_value = glow * (2.0 ** (-float(expo or 0.0)))
+        R._bump(nt, p, R._noise(nt, v, scale * 2.5, 4, 0.75), 0.7, 0.0014)
+        return m
+    return Q.mat(name, make)
+
+
+def lens_sand(name, seed=1, wet=True, expo=0.0):
     """Mảng cát ướt sát ống kính, dùng cho chỗ nối máy chui qua mặt cát."""
-    a, b = ((0.060, 0.045, 0.030), (0.150, 0.112, 0.074)) if wet else ((0.16, 0.16, 0.16), (0.34, 0.34, 0.34))
-    return joins.sheet(name, Q.grain(f"{name}_mat", a, b, scale=240, bump=0.8, dist=0.0012, rough=0.42, coat=0.25), rough=0.010, seed=seed)
+    a, b = ((0.060, 0.045, 0.030), (0.165, 0.125, 0.082)) if wet else ((0.16, 0.16, 0.16), (0.34, 0.34, 0.34))
+    return joins.sheet(name, _join_mat(f"{name}_mat", a, b, scale=36, glow=0.55, expo=expo), rough=0.012, seed=seed)
 
 
-def dive(S, shot, edge, seed=1):
+def dive(S, shot, edge, seed=1, span=4):
     """Máy hạ qua mặt cát: cát dâng từ dưới lên, che kín đúng chỗ cắt."""
-    joins.sweep(S, lens_sand(f"join_{shot}{edge}", seed), shot, edge, path=(0.118, 0.0), spin=0.0, way=(0, 1))
+    joins.sweep(S, lens_sand(f"join_{shot}{edge}", seed, expo=S.exposure), shot, edge, path=(0.118, 0.0), spin=0.0, way=(0, 1), span=span)
 
 
 def flats(S, near=1.9, wave=None, hole=True, cut=False, hour="gold"):
@@ -113,7 +130,7 @@ def drops(*rows):
         z = rows[0][1]
         for f, d, n in rows[1:]:
             u = min(1.0, max(0.0, (g - f) / n))
-            z += (d - z) * (1 - (1 - u) ** 3)
+            z += (d - z) * (1 - (1 - u) ** 3)                                       # quẫy một cái là tụt nhanh rồi chậm dần, không lún đều
         return z
     return at
 
@@ -139,7 +156,7 @@ def stuck(depth, *, at=(0, 0, 0), yaw=0.0, seed=3, look=(0, -4, 1.4), reach=0.60
     lean = tilt or (lambda g: lively * 3.0 * math.sin(g * 0.083 + 2.0 * seed))
     m = m.plus({"+pelr": lambda g: (1.0, (lean(g), 0, 0.5 * roll(g))), "+ch": lambda g: (1.0, (0.6 * lean(g), 0.8 * roll(g), -0.9 * roll(g)))})
     root = m["root"] = lambda g: put @ Matrix.Translation((0, 0, -depth(g)))
-    for k, x in (("R", -1), ("L", 1)):
+    for k, x in (("R", -1), ("L", 1)):                                            # nhịp tay: dang ra giữ thăng bằng liên tục, hai tay lệch pha, không có cú chạm
         pt = lambda g, x=x: root(g) @ Vector((x * (reach + 0.05 * math.sin(g * 0.17 + x)), -0.20 + 0.07 * math.sin(g * 0.13 + 2 * x), high - x * 0.017 * roll(g) + 0.03 * math.sin(g * 0.29 + x)))  # noqa: E731
         m = m.but(k, **moves.hand_on(pt, k, had=(x * 0.86, -0.36, 0.10), hap=(0, -0.25, -1), root=root, body=m.pose, curl=0.16, hold=False, out=0.5))
     return m
@@ -159,16 +176,24 @@ def face_light(at, power=46, sd=1.0):
 __all__ = ["ANA", "BEN", "MAN", "SUN", "WAIST", "Vector", "drops", "face_light", "flats", "ground", "jelly", "soaked", "stuck"]
 
 
-def froth():
-    return Q.mat("join_froth", lambda n: R.solid(n, (0.50, 0.52, 0.50), rough=0.25))
+def froth(expo=0.0):
+    return _join_mat("join_froth", (0.42, 0.44, 0.44), (0.76, 0.78, 0.78), scale=30, glow=0.70, expo=expo)
 
 
-def plank(name):
-    return joins.sheet(name, P.planks(f"{name}_wood", (0.20, 0.125, 0.065), (0.40, 0.27, 0.15), 0.15, 1.9), rough=0.0008, wide=0.085, seed=9, edge=0.002)
+def plank(name, expo=0.0):
+    return joins.sheet(name, _join_mat(f"{name}_wood", (0.14, 0.082, 0.038), (0.36, 0.23, 0.12), scale=26, glow=0.60, expo=expo), rough=0.010, wide=0.085, seed=9, edge=0.002)
 
 
-def tongue(name):
-    return joins.sheet(name, Q.grain(f"{name}_water", (0.10, 0.15, 0.20), (0.34, 0.42, 0.50), scale=40, axis=(0.4, 2, 1), bump=0.35, dist=0.001, rough=0.10, coat=0.6), rough=0.008, seed=11, edge=0.018)
+def tongue(name, expo=0.0):
+    return joins.sheet(name, _join_mat(f"{name}_water", (0.08, 0.14, 0.20), (0.30, 0.40, 0.48), scale=24, glow=0.65, expo=expo), rough=0.012, seed=11, edge=0.018)
+
+
+def amber_orange(name, expo=0.0):
+    return _join_mat(f"{name}_ao", (0.28, 0.11, 0.018), (0.64, 0.28, 0.048), scale=34, glow=0.58, expo=expo)
+
+
+def ember(name, expo=0.0):
+    return _join_mat(f"{name}_emb", (0.36, 0.045, 0.015), (0.68, 0.16, 0.035), scale=34, glow=0.58, expo=expo)
 
 
 def salt(name, color):

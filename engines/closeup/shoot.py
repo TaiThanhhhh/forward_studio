@@ -70,7 +70,7 @@ class Set:
             props_kit.SOFT = True
         used = sorted({self.live(f) for f in self.frames})
         self.span = {i: [f for f in self.frames if self.live(f) == i] for i in used}
-        R.CUTS = {fs[-1] for i, fs in self.span.items() if self.live(fs[-1] + 1) != i}
+        R.CUTS = {fs[-1] for i, fs in self.span.items() if self.live(fs[-1] + 1) != i} | set(self.spec.get("cuts") or ())
         a = self.spec.get("act") or {}
         keys = [(k[0], getattr(act, k[1]) if isinstance(k[1], str) else k[1], k[2]) for k in a.get("keys") or []]
         total = int(self.spec.get("total") or self.frames[-1] + self.start + 1)

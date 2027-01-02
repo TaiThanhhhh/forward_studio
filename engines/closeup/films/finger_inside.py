@@ -223,19 +223,19 @@ def weave(S, top, fold, tug):
     mat, rnd = tendon_mat("band_white", 0.22), np.random.RandomState(5)
 
     def up(x, y):
-        q = top[(np.abs(top[:, 0] - x) < 0.06) & (np.abs(top[:, 1] - y) < 0.06)]
-        return float(q[:, 2].max()) if len(q) else None
+        q = top[(np.abs(top[:, 0] - x) < 0.030) & (np.abs(top[:, 1] - y) < 0.05)]
+        return float(np.percentile(q[:, 2], 80)) if len(q) else None
     for n, (k, y3, yk, wide) in enumerate(((2, 0.34, 0.15, 0.050), (4, 0.30, 0.13, 0.042))):
         a, b = np.array([lane(3, y3), y3, 0.0]), np.array([lane(k, yk), yk, 0.0])
-        a[2], b[2] = (up(a[0], a[1]) or 0.0) - 0.006, (up(b[0], b[1]) or 0.0) - 0.006
+        a[2], b[2] = (up(a[0], a[1]) or 0.0) - 0.010, (up(b[0], b[1]) or 0.0) - 0.010
         for i in range(15):
             s = (i - 7) / 7
-            u = np.linspace(-0.10, 1.10, 40)[:, None]
+            u = np.linspace(0.0, 1.0, 40)[:, None]
             c = a + (b - a) * u
-            flare = 1 + 1.5 * np.abs(2 * np.clip(u, 0, 1) - 1) ** 3
+            flare = 1 + 0.9 * np.abs(2 * u - 1) ** 3
             c[:, 1:2] += s * wide * flare * 0.5 + 0.004 * np.sin(7 * u + rnd.rand() * 6)
             c[:, 2:3] += -0.020 * np.sin(np.pi * np.clip(u, 0, 1)) * (1 - 0.3 * abs(s)) + rnd.uniform(-0.002, 0.002)
-            rad = 0.0052 * (1 - 0.35 * np.abs(2 * u[:, 0] - 1) ** 4)
+            rad = 0.0056 * (1 - 0.88 * np.abs(2 * u[:, 0] - 1) ** 6)              # hai đầu vuốt nhọn, chìm vào thân gân
             tight = c.copy()
             tight[:, 2:3] += 0.016 * np.sin(np.pi * np.clip(u, 0, 1))                # căng lên: hết võng, đầu bên kia bị kéo theo gân ngón giữa
             pulled = tight.copy()
@@ -294,7 +294,11 @@ def inside(S):
     see = lambda g: beats.ease((g - a - 4) / 26) * (1 - beats.ease((g - last + 20) / 18))  # noqa: E731
     S.track("knuckles", lambda _g: Vector((0.0, 0.10, 0.06)))
     S.track("fingers", lambda _g: Vector((0.05, -0.55, -0.02)))
-    S.track("cord", lambda g: Vector((float(lane(1, 1.9 - 1.5 * beats.ease((g - f("C06", "cords") + 14) / 40))), 1.9 - 1.5 * beats.ease((g - f("C06", "cords") + 14) / 40), 0.10)))
+    def cord_at(g):
+        u = beats.ease((g - f("C06", "pulling")) / max(1, f("C06", 1.0) - f("C06", "pulling") - 4))
+        y = 1.9 - 1.5 * u
+        return Vector((0.07 + 0.143 * u, y, 0.10))
+    S.track("cord", cord_at)
     S.track("band", lambda _g: Vector((0.0, 0.235, 0.085)))
     S.track("muscle", lambda _g: Vector((0.03, 2.35, 0.22)))
     S.track("index", lambda _g: Vector((0.27, 0.05, 0.05)))

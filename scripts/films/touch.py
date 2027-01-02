@@ -40,6 +40,21 @@ def unanswered(rows, shots, segs, whole=True):
     return out
 
 
+BODY = ("build", "age", "skin", "hair", "hairdo", "beard", "glasses", "face", "size", "scale")
+
+
+def changed(rows):
+    """Một nhân vật phải giữ nguyên người và đồ mặc ở mọi sân khấu → [dòng báo lỗi]. Thay đồ có lý do thì ghi `"change": "lý do"` trong look; đổi mặt, da, tóc thì không bao giờ được."""
+    first, out = {}, []
+    for r in sorted((r for r in rows if "worn" in r), key=lambda r: r["f"]):
+        for who, look in r["worn"].items():
+            at, old = first.setdefault(who, (r["stage"], look))
+            keys = [k for k in sorted({*old, *look}) if k != "change" and (old.get(k) or None) != (look.get(k) or None) and (k in BODY or not look.get("change"))]
+            if keys:
+                out.append(f"⛔ {who} ở {r['stage']} khác {at}: " + ", ".join(f"{k} {old.get(k)} → {look.get(k)}" for k in keys))
+    return out
+
+
 def main(key, *only):
     os.chdir(ROOT)
     slug = make.slug(key)
@@ -71,6 +86,9 @@ def main(key, *only):
     for r in [r for r in rows if "error" in r]:
         broken += 1
         print(f"⛔ {r['stage']}: {r['error']}")
+    other = changed(rows)
+    print(*other, sep="\n", end="\n" if other else "")
+    rows = [r for r in rows if "worn" not in r]
     lost = unanswered(rows, load_json(f"scripts/films/text/{key}.json").get("shots", []), segs, whole=not only)
     print(*lost, sep="\n", end="\n" if lost else "")
     worst = deepest([r for r in rows if "event" not in r])
@@ -83,8 +101,8 @@ def main(key, *only):
             print(f"⛔ {sid} {r['stage'][:14]:14} khung {r['f']:4} · {r['who']} nhảy {r['cm'] / 100:.1f} m giữa cảnh: cho hiện hoặc giấu đúng khung cắt")
             continue
         print(f"⛔ {sid} {r['stage'][:14]:14} khung {r['f']:4} · {r['who']} · {r['part']:7} lún {r['cm']:4.1f} cm vào {r['thing']} ({r['n']} điểm)")
-    print(f"{len(names)} sân khấu · {len(worst)} chỗ lún · {len(lost)} sự kiện chưa đủ · {broken} sân khấu hỏng")
-    return 1 if worst or lost or broken else 0
+    print(f"{len(names)} sân khấu · {len(worst)} chỗ lún · {len(lost)} sự kiện chưa đủ · {len(other)} người đổi dạng · {broken} sân khấu hỏng")
+    return 1 if worst or lost or broken or other else 0
 
 
 if __name__ == "__main__":

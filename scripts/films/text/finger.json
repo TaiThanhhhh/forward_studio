@@ -230,7 +230,7 @@
         "BUT IT'S STUCK"
       ],
       "join": "match:bàn tay này thành bàn tay bạn kia",
-      "gauge": 0.0
+      "gauge": 0.05
     },
     {
       "id": "C02",
@@ -248,7 +248,7 @@
         "FOLD YOUR MIDDLE FINGER"
       ],
       "join": "through:máy hạ sát mặt bàn",
-      "gauge": 0.0
+      "gauge": 0.03
     },
     {
       "id": "C03",
@@ -268,7 +268,7 @@
         "WON'T BUDGE"
       ],
       "join": "match:bàn tay",
-      "gauge": 0.0
+      "gauge": 0.08
     },
     {
       "id": "C04",
@@ -286,7 +286,7 @@
         "HOLDING IT DOWN?"
       ],
       "join": "through:lao về cổ tay, da trong dần",
-      "gauge": 0.0
+      "gauge": 0.05
     },
     {
       "id": "C05",
@@ -306,7 +306,7 @@
         "AREN'T IN YOUR FINGERS"
       ],
       "join": "through:qua da cẳng tay",
-      "gauge": 0.0,
+      "gauge": 0.04,
       "enter": "mu bàn tay → cẳng tay: lớp trong suốt lan từ đầu ngón về khuỷu, bắp duỗi sáng lên; máy vào giữa cẳng tay, sâu khoảng 1 cm, dừng cạnh chỗ gân rời bắp cơ"
     },
     {
@@ -327,7 +327,7 @@
         "YOUR FOREARM"
       ],
       "join": "match:trượt dọc sợi gân",
-      "gauge": 0.0
+      "gauge": 0.06
     },
     {
       "id": "C07",
@@ -350,7 +350,7 @@
         "A SPARE CORD"
       ],
       "join": "match:trượt ngang sang gân bên",
-      "gauge": 0.0
+      "gauge": 0.1
     },
     {
       "id": "C08",
@@ -370,7 +370,7 @@
         "HAS TO SHARE"
       ],
       "join": "through:sát vào dải mô",
-      "gauge": 0.0
+      "gauge": 0.07
     },
     {
       "id": "C09",
@@ -390,7 +390,7 @@
         "TIE ITS CORD"
       ],
       "join": "match:dải mô căng",
-      "gauge": 0.0
+      "gauge": 0.04
     },
     {
       "id": "C10",
@@ -410,7 +410,7 @@
         "HOLD THE OTHER"
       ],
       "join": "through:lùi ra khỏi da, tay đặt trên phím đàn",
-      "gauge": 0.0
+      "gauge": 0.02
     },
     {
       "id": "C11",
@@ -430,7 +430,7 @@
         "IN YOUR HAND"
       ],
       "join": "through:theo cánh tay lên đầu",
-      "gauge": 0.0
+      "gauge": 0.05
     },
     {
       "id": "C12",
@@ -449,8 +449,8 @@
         "YOUR BRAIN",
         "MOVES THEM AS A TEAM"
       ],
-      "join": "object:nắng loé qua kẽ tay",
-      "gauge": 0.0
+      "join": "object:bàn tay lướt sát ống kính",
+      "gauge": 0.12
     },
     {
       "id": "C13",

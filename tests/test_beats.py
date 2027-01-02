@@ -6,6 +6,7 @@ import unittest
 import numpy as np
 
 from scripts.films import poses, precheck
+from scripts.films import touch as touch_check
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 spec = importlib.util.spec_from_file_location("beats", os.path.join(ROOT, "engines", "closeup", "beats.py"))
@@ -82,6 +83,27 @@ class Alive(unittest.TestCase):
         self.assertEqual([round(x, 9) for x in m.layers["+ch"](50)[1]], [0.0, 0.0, 0.0])
 
 
+class SameLook(unittest.TestCase):
+    """Cùng một nhân vật thì người và đồ mặc phải giống nhau ở mọi cảnh."""
+
+    @staticmethod
+    def rows(a, b):
+        return [{"stage": "table", "f": 2, "worn": {"mara": a}}, {"stage": "piano", "f": 90, "worn": {"mara": b}}]
+
+    def test_changed_top_is_reported(self):
+        out = touch_check.changed(self.rows({"top": "a", "skin": "x"}, {"top": "b", "skin": "x"}))
+        self.assertEqual(len(out), 1)
+        self.assertIn("top", out[0])
+
+    def test_reason_allows_clothes_but_never_face(self):
+        old, home = {"top": "a", "skin": "x"}, {"change": "về nhà"}
+        self.assertEqual(touch_check.changed(self.rows(old, {"top": "b", "skin": "x", **home})), [])
+        self.assertEqual(len(touch_check.changed(self.rows(old, {"top": "a", "skin": "y", **home}))), 1)
+
+    def test_same_look_passes(self):
+        self.assertEqual(touch_check.changed(self.rows({"top": "a", "hat": None}, {"top": "a"})), [])
+
+
 class Cues(unittest.TestCase):
     CODE = '''
 def a(S):
@@ -103,6 +125,11 @@ def b(S):
     def test_reminds_when_hands_are_driven_without_beats(self):
         src = {"a_home.py": "m.but('R', **hand_on(p))", "a_lab.py": "go = beats.stroke(3); hand_on(p)", "a_kit.py": "x = 1"}
         self.assertEqual(precheck.stiff(src), ["a_home.py"])
+
+    def test_an_unrelated_ease_does_not_count_as_arm_timing(self):
+        tie = "m.hand_on(p)"
+        src = {"a.py": f"{tie}\nz = beats.ease(u)", "b.py": f"{tie}  # nhịp tay: để yên", "c.py": f"{tie}  # nhịp tay: "}
+        self.assertEqual(precheck.stiff(src), ["a.py", "c.py"])
 
     def test_people_need_side_light(self):
         src = {"a_home.py": "S.person('her')", "a_lab.py": "S.person('her'); real.mood(sc, face)", "a_kit.py": "x = 1"}

@@ -16,7 +16,7 @@ from vidlib.qa.checks import jitter  # noqa: E402
 from vidlib.render import bridge, codeshot  # noqa: E402
 
 
-JOBS = 4                                                                           # chỉ giải dáng, không đụng card; mỗi tiến trình khoảng 0.3 GB RAM
+JOBS = 3                                                                           # chỉ giải dáng, không đụng card; mỗi tiến trình khoảng 0.3 GB RAM
 
 
 def main(slug, *only):

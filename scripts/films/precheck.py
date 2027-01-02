@@ -10,6 +10,7 @@ Kết quả: qa/_fit/<slug>/thu.json và qa/_fit/<slug>/7giay.jpg (nửa giây m
 import argparse
 import contextlib
 import os
+import re
 import subprocess
 import sys
 
@@ -90,8 +91,10 @@ def flat_faces(sources):
 
 
 def stiff(sources):
-    """File phim điều khiển tay (`hand_on`) mà chưa dùng nhịp tư thế mốc của `beats` (D-067). sources = {tên file: mã}."""
-    return sorted(n for n, code in sources.items() if "hand_on(" in code and "beats." not in code)
+    """File phim điều khiển tay (`hand_on`) mà chưa dùng nhịp tư thế mốc của `beats` (D-067). sources = {tên file: mã}.
+
+    Phải gọi đúng stroke, reach hoặc alive: gọi `beats.ease` cho việc khác không tính. Tay để yên hoặc có nhịp riêng thì ghi `# nhịp tay: lý do`."""
+    return sorted(n for n, code in sources.items() if "hand_on(" in code and not re.search(r"beats\.(stroke|reach|alive)\(|# nhịp tay: \S", code))
 
 
 def remind(key):

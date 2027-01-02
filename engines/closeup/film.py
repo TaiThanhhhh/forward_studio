@@ -391,28 +391,77 @@ class Scene:
         return sc
 
 
+def _group_key(shot):
+    spec = shot["spec"]
+    if not (spec.get("film") and spec.get("real") is not None and spec.get("cams")):
+        return None
+    cams = sorted(spec["cams"], key=lambda c: c["keys"][0]["f"])
+    start = int(spec.get("start") or 0)
+    live = lambda f: max((i for i, c in enumerate(cams) if c["keys"][0]["f"] <= f + start + 0.01), default=0)  # noqa: E731
+    return (spec["film"], shot.get("scale"), shot.get("samples"), tuple(sorted({cams[live(f)]["stage"] for f in shot["frames"]})))
+
+
+def _groups(shots):
+    out = []
+    for shot in shots:
+        key = _group_key(shot)
+        if key is not None and out and out[-1][0] == key:
+            out[-1][1].append(shot)
+        else:
+            out.append((key, [shot]))
+    return [g for _k, g in out]
+
+
 def main():
     with open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8") as fh:
         man = json.load(fh)
-    for shot in man["shots"]:
+    for group in _groups(man["shots"]):
         t0 = time.time()
-        with open(shot["grab"], encoding="utf-8") as fh:
-            d = json.load(fh)
+        if len(group) == 1:
+            shot = group[0]
+            with open(shot["grab"], encoding="utf-8") as fh:
+                d = json.load(fh)
+            bpy.app.handlers.frame_change_post.clear()
+            film = shoot.Set(d["frames"], shot["spec"], shot.get("samples") or man["samples"]) if shot["spec"].get("cams") else Scene(d, shot["spec"], man["samples"])
+            sc = film.build()
+            sc.render.resolution_percentage = shot.get("scale") or man["scale"]
+            os.makedirs(shot["out"], exist_ok=True)
+            print(f"DUNG {shot['id']} {time.time() - t0:.1f}s {len(bpy.data.objects)} vật", flush=True)
+            for f in shot["frames"]:
+                fp, t1 = os.path.join(shot["out"], f"f{f:04d}.jpg"), time.time()
+                sc.frame_set(f)
+                if film.__class__ is shoot.Set:
+                    film.cue(f)
+                sc.render.filepath = fp + ".tmp.jpg"
+                bpy.ops.render.render(write_still=True)
+                os.replace(fp + ".tmp.jpg", fp)
+                print(f"KHUNG {shot['id']} {f} {time.time() - t1:.2f}s", flush=True)
+            continue
+        grabs = []
+        for shot in group:
+            with open(shot["grab"], encoding="utf-8") as fh:
+                grabs.append((shot, json.load(fh)))
+        all_frames = sorted({f + int(s["spec"].get("start") or 0) for s, d in grabs for f in d["frames"]})
+        cuts = [max(d["frames"]) + int(s["spec"].get("start") or 0) for s, d in grabs if d["frames"]]
+        base_spec = {**group[0]["spec"], "start": 0, "cuts": cuts}
         bpy.app.handlers.frame_change_post.clear()
-        film = shoot.Set(d["frames"], shot["spec"], shot.get("samples") or man["samples"]) if shot["spec"].get("cams") else Scene(d, shot["spec"], man["samples"])
+        film = shoot.Set(all_frames, base_spec, group[0].get("samples") or man["samples"])
         sc = film.build()
-        sc.render.resolution_percentage = shot.get("scale") or man["scale"]
-        os.makedirs(shot["out"], exist_ok=True)
-        print(f"DUNG {shot['id']} {time.time() - t0:.1f}s {len(bpy.data.objects)} vật", flush=True)
-        for f in shot["frames"]:
-            fp, t1 = os.path.join(shot["out"], f"f{f:04d}.jpg"), time.time()
-            sc.frame_set(f)
-            if film.__class__ is shoot.Set:
-                film.cue(f)
-            sc.render.filepath = fp + ".tmp.jpg"
-            bpy.ops.render.render(write_still=True)
-            os.replace(fp + ".tmp.jpg", fp)
-            print(f"KHUNG {shot['id']} {f} {time.time() - t1:.2f}s", flush=True)
+        sc.render.resolution_percentage = group[0].get("scale") or man["scale"]
+        ids = "+".join(s["id"] for s in group)
+        print(f"DUNG {ids} {time.time() - t0:.1f}s {len(bpy.data.objects)} vật", flush=True)
+        for shot, _d in grabs:
+            start_s = int(shot["spec"].get("start") or 0)
+            os.makedirs(shot["out"], exist_ok=True)
+            for f in shot["frames"]:
+                fp, t1 = os.path.join(shot["out"], f"f{f:04d}.jpg"), time.time()
+                g = f + start_s
+                sc.frame_set(g)
+                film.cue(g)
+                sc.render.filepath = fp + ".tmp.jpg"
+                bpy.ops.render.render(write_still=True)
+                os.replace(fp + ".tmp.jpg", fp)
+                print(f"KHUNG {shot['id']} {f} {time.time() - t1:.2f}s", flush=True)
 
 
 main()

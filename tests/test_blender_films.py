@@ -71,7 +71,8 @@ class Films(unittest.TestCase):
     def test_only_one_job_holds_a_card_place(self):
         home = os.path.join(make.ROOT, "qa", "_fit", "_slots_test")
         plenty = mock.patch.object(gpuslot, "free_ram", return_value=20.0)
-        with plenty, mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
+        plenty_v = mock.patch.object(gpuslot, "free_vram", return_value=8.0)
+        with plenty, plenty_v, mock.patch.object(gpuslot, "HOME", home), gpuslot.slot("still") as env:
             self.assertEqual(env, {})
             with gpuslot.slot("still") as second, gpuslot.slot("still") as third:  # rảnh: ba ảnh thử
                 self.assertEqual((second, third), ({}, {}))
@@ -83,10 +84,15 @@ class Films(unittest.TestCase):
                 self.assertIn("cpu0", gpuslot.still_names())
 
     def test_jobs_wait_until_there_is_enough_memory(self):
-        with mock.patch.object(gpuslot, "free_ram", side_effect=[1.0, 2.0, 9.0]) as ram:
+        vram_ok = mock.patch.object(gpuslot, "free_vram", return_value=8.0)
+        with mock.patch.object(gpuslot, "free_ram", side_effect=[1.0, 2.0, 9.0]) as ram, vram_ok:
             gpuslot.room("still", every=0)
         self.assertEqual(ram.call_count, 3)
-        with mock.patch.object(gpuslot, "free_ram", return_value=0.5):
+        ram_ok = mock.patch.object(gpuslot, "free_ram", return_value=20.0)
+        with ram_ok, mock.patch.object(gpuslot, "free_vram", side_effect=[0.5, 2.5]) as vram:
+            gpuslot.room("still", every=0)
+        self.assertEqual(vram.call_count, 2)
+        with mock.patch.object(gpuslot, "free_ram", return_value=0.5), vram_ok:
             gpuslot.room("still", limit=0)   # không kẹt mãi
 
     def test_every_added_action_reaches_the_person(self):

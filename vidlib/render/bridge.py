@@ -147,6 +147,50 @@ def own_part(spec, n):
     return out
 
 
+def _shot_stages(shot):
+    """Khoá gom các câu dùng chung sân khấu cho phim D-068+ (`real`): tránh dựng lại cảnh và tóc con cho từng câu."""
+    spec = shot["spec"]
+    if not (spec.get("film") and spec.get("real") is not None and spec.get("cams")):
+        return None
+    cams = sorted(spec["cams"], key=lambda c: c["keys"][0]["f"])
+    start = int(spec.get("start") or 0)
+    live = lambda f: max((i for i, c in enumerate(cams) if c["keys"][0]["f"] <= f + start + 0.01), default=0)  # noqa: E731
+    stages = tuple(sorted({cams[live(f)]["stage"] for f in shot["frames"]}))
+    return (spec["film"], shot.get("scale"), shot.get("samples"), stages)
+
+
+def _group_shots(shots, workers):
+    """Gom các câu cùng sân khấu vào một lượt dựng Blender; tách đôi nếu một nhóm quá lớn để giữ cân tải giữa các worker."""
+    groups, order, solo = {}, [], []
+    total = sum(len(s["frames"]) for s in shots)
+    cap = max(180, total // max(1, workers) + 60)
+    for s in shots:
+        key = _shot_stages(s)
+        if key is None:
+            solo.append([s])
+            continue
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(s)
+    parts = list(solo)
+    for key in order:
+        items = groups[key]
+        if len(items) > 1 and sum(len(s["frames"]) for s in items) > cap:
+            half, cur, size = max(1, sum(len(s["frames"]) for s in items) // 2), [], 0
+            for s in items:
+                if cur and size + len(s["frames"]) > half:
+                    parts.append(cur)
+                    cur, size = [], 0
+                cur.append(s)
+                size += len(s["frames"])
+            if cur:
+                parts.append(cur)
+        else:
+            parts.append(items)
+    return sorted(parts, key=lambda p: -sum(len(s["frames"]) for s in p))
+
+
 def split(shots, n):
     """Chia khung cho n tiến trình, giữ các khung liền nhau: ít phải dựng lại cảnh."""
     total = sum(len(s["frames"]) for s in shots)
@@ -336,7 +380,10 @@ def render(batch, log=print, *, scale=None, samples=None, fresh=False):
                 )
     log(f"    lấy {len(batch)} cảnh từ three.js · {time.time() - t0:.1f}s")
     if shots:
-        parts = [[s] for s in sorted(shots, key=lambda s: -len(s["frames"]))] if full else split(shots, workers)
+        if any(_shot_stages(s) is not None for s in shots):
+            parts = _group_shots(shots, workers)
+        else:
+            parts = [[s] for s in sorted(shots, key=lambda s: -len(s["frames"]))] if full else split(shots, workers)
         _blend(parts, scale, samples, log, "render" if full else "still", workers)
     for meta, home, out, frames, spec, size in seen.values():
         pics = {

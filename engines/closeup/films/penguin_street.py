@@ -1,6 +1,7 @@
 """Phố đóng băng của phim `penguin`: cú trượt mở đầu (C01), chim cánh cụt đi ngang những quả cam lăn (C02)."""
 import math
 
+import beats
 import bpy
 import events
 import joins
@@ -178,7 +179,6 @@ def caught(S):
     pal = pal.ride(lambda _g: Matrix.Translation((0, late, 0)))
     still = Matrix.Translation((0.15, 0, 0)) @ pal["root"](grab - 27)               # bước dạt ra một chút: đứng sát quá thì tay không có chỗ, chui vào áo mình
     her = lambda g: Vector(m.world("pel", g)) + Vector((0, 0, 0.35))  # noqa: E731
-    u = lambda g: moves.act.ease((g - grab + 30) / 30)  # noqa: E731
     from moves_core import _pose  # noqa: PLC0415
     brace = moves.Move(_pose((-0.10, 0.03, 0.80), (13, -30, 0), (8, -10, 0), (6, -12, 0), feet={"R": (-0.17, -0.20, 34, 0), "L": (0.14, 0.18, 12, 0)}, look=(-0.8, -0.6, 0.9)), {}, lambda _g: still)
     pal = moves.chain(pal, (grab - 40, brace, 26))
@@ -186,8 +186,10 @@ def caught(S):
     S.track("boot", lambda g: Vector(m.world(f"ft{q}", g)))
     S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": (0, -3, 1.0), **moves.mood("surprise")}, 4), (hit + 14, {"look": (0, -2.0, 1.1), **moves.mood("panic")}, 12), (grab + 6, {"look": (0.9, -0.6, 1.5), **moves.mood("relief", 0.9)}, 12)], **m)
     elbow = lambda g: S.bone("her", "foreL", g) @ (moves.act.J["elL"] * 0.72 + moves.act.J["wrL"] * 0.28)  # noqa: E731
-    for k, off in (("R", Vector((0.03, -0.01, -0.06))), ("L", Vector((0.05, 0.02, 0.055)))):
-        pal = pal.but(**moves.hand_on(lambda g, off=off: elbow(g) + off, k, had=(-0.90, -0.40, 0.05), hap=(0, 0, 1) if k == "R" else (0, 0, -1), root=pal["root"], body=pal.pose, curl=0.62, w=u))
+    for k, off, late in (("R", Vector((0.03, -0.01, -0.06)), 0), ("L", Vector((0.05, 0.02, 0.055)), 4)):
+        go = beats.stroke(grab + late, up=20, hold=6, down=None, wind=0.0, hard=0.5)          # lao tay chụp: hai tay lệch nhau vài khung, đi theo đường cong
+        u = lambda g, go=go: min(1.0, max(0.0, go(g)))  # noqa: E731
+        pal = pal.but(**moves.hand_on(lambda g, off=off, u=u, k=k: elbow(g) + off + Vector((0.0, -0.12 if k == "R" else -0.46, 0.05)) * math.sin(math.pi * u(g)), k, had=(-0.90, -0.40, 0.05), hap=(0, 0, 1) if k == "R" else (0, 0, -1), root=pal["root"], body=pal.pose, curl=0.62, w=u))
     S.track("grab", elbow)
     S.person("pal", look=H.PAL, seed=9, keys=[(f0, {"look": (-0.1, -4, 1.3), **moves.mood("calm")}, 4), (grab - 34, {"look": pal.own(her(grab - 30), grab - 30), **moves.mood("surprise", 0.9)}, 9), (grab, {"look": pal.own(her(grab), grab), **moves.mood("effort", 0.8)}, 8)], **pal)
     ev = events.happen(S, "slip", hit, Vector(m.world(f"ft{q}", hit)), 0.7)
@@ -250,10 +252,11 @@ DOOR = -2.45
 
 def home(S):
     f0, silly, warm = S.f("C14", 0), S.f("C14", "silly"), S.f("C14", "warm")
-    m = moves.stairs(4, 0.18, 0.30, start=f0 - 4, cadence=max(50, 60 * 5 / ((warm + 12 - f0) / 30)), frm=(-1.25, DOOR, 0), yaw=-90, seed=4, look=(0, -3, 1.2))
+    m = moves.stairs(4, 0.18, 0.24, start=f0 - 4, cadence=max(50, 60 * 5 / ((warm + 12 - f0) / 30)), frm=(-1.05, DOOR, 0), yaw=-90, seed=4, look=(0, -3, 1.2))
     beat = (warm + 12 - f0) / 5
+    flap = lambda g, sd: max(beats.stroke(f0 + beat * (i + 0.5) + 3 * sd, up=6, hold=1, down=9, wind=0.10)(g) for i in range(7))  # noqa: E731  — mỗi bước tay vẫy lên một nhịp, hai bên lệch nhau
     for k, sd in (("R", -1), ("L", 1)):                                            # tay vẫn chìa ra hai bên như cánh, thân ngả theo bước
-        m = m.but(**moves.hand_on(lambda g, sd=sd, at=m["root"]: at(g) @ Vector((sd * 0.45 + 0.03 * math.sin(math.pi * (g - f0) / beat), -0.06, 1.0)), k, had=(sd * 0.8, -0.25, 0.1), hap=(0, -0.05, -1), root=m["root"], body=m.pose, curl=0.15, hold=False))
+        m = m.but(**moves.hand_on(lambda g, sd=sd, at=m["root"]: at(g) @ Vector((sd * (0.43 + 0.05 * flap(g, sd)), -0.06, 0.97 + 0.07 * flap(g, sd))), k, had=(sd * 0.8, -0.25, 0.1), hap=(0, -0.05, -1), root=m["root"], body=m.pose, curl=0.15, hold=False))
     m = m.plus({"+pelr": lambda g: (1.0, (0, 0, 5.5 * math.sin(math.pi * (g - f0) / beat)))})
     S.track("her", lambda g: m.world("pel", g) + Vector((0, 0, 0.25)))
     S.person("her", look=H.HER, seed=1, keys=[(f0, {"look": m.own((-2.0, DOOR, 0.3)), **moves.mood("focus", 0.6)}, 6), (silly, {"look": m.own((-2.55, -0.85, 1.4)), **moves.mood("joy", 0.9)}, 12)], **m)
@@ -297,13 +300,13 @@ def again(S):
     end = S.f("C14", 1.0)
     w = moves.walk(1.30, frm=(0.15, 1.40, 0), to=(0.15, -6, 0), at_f=end, seed=1)
     S.track("her", lambda g: w.world("pel", g) + Vector((0, 0, 0.25)))
-    S.person("her", look=H.PAL, seed=1, keys=[(0, {"look": (0.3, -6, 1.35), **moves.mood("calm")}, 1)], **w)
+    S.person("next", look=H.PAL, seed=1, keys=[(0, {"look": (0.3, -6, 1.35), **moves.mood("calm")}, 1)], **w)
     if S.ghost:
         return
     street(S)
     ice("ice", 0.15, -0.55, 0.85, 1.7)
     bag = tote()
-    S.move(bag, lambda g: Matrix.Translation(S.bone("her", "handL", g) @ moves.act.J["haL"]))
+    S.move(bag, lambda g: Matrix.Translation(S.bone("next", "handL", g) @ moves.act.J["haL"]))
     P.soft((1.6, -3.4, 2.0), (0.15, -0.8, 1.1), 60, (1.0, 0.93, 0.86), 1.8)
 
 

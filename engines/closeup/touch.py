@@ -45,6 +45,45 @@ def points(dg, ob, step):
     return co @ m[:3, :3].T + m[:3, 3]
 
 
+def outward(co, faces):
+    """Khối kín có mặt quay lộn xộn hoặc quay vào trong thì xoay cho cùng hướng ra ngoài: đầu gối nằm DƯỚI mặt bàn từng bị báo là lún 30 cm.
+
+    Mặt hở (sàn, vải, lá) giữ nguyên. Hộp bo tròn gồm sáu mảnh rời nên phải dán đỉnh trùng chỗ trước khi dò cạnh."""
+    _u, ids = np.unique(np.round(co, 5), axis=0, return_inverse=True)
+    ids, edge, out = ids.ravel(), {}, list(faces)
+    rim = [[(int(ids[a]), int(ids[b])) for a, b in zip(f, (*f[1:], f[0]), strict=True) if ids[a] != ids[b]] for f in faces]
+    for i, es in enumerate(rim):
+        for a, b in es:
+            edge.setdefault((min(a, b), max(a, b)), []).append((i, a < b))
+    left = set(range(len(faces)))
+    while left:
+        i = left.pop()
+        turn, todo, shut = {i: False}, [i], True
+        while todo:
+            i = todo.pop()
+            for a, b in rim[i]:
+                two = edge[(min(a, b), max(a, b))]
+                if len(two) != 2:
+                    shut = False
+                    continue
+                k, way = next((q for q in two if q[0] != i), two[0])
+                if k in left:
+                    left.discard(k)
+                    turn[k] = turn[i] ^ (way == (a < b))                       # hai mặt kề nhau phải đi cạnh chung ngược chiều
+                    todo.append(k)
+        if not shut:
+            continue
+        mid, vol = co[faces[i][0]], 0.0
+        for k, back in turn.items():
+            q = co[list(faces[k])] - mid
+            part = sum(float(np.dot(q[0], np.cross(q[n], q[n + 1]))) for n in range(1, len(q) - 1))
+            vol += -part if back else part
+        for k, back in turn.items():
+            if back != (vol < 0):
+                out[k] = faces[k][::-1]
+    return out
+
+
 def tree(dg, ob):
     ev = ob.evaluated_get(dg)
     me = ev.to_mesh()
@@ -56,7 +95,8 @@ def tree(dg, ob):
     me.vertices.foreach_get("co", co)
     m = np.array(ob.matrix_world)
     co = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
-    out = BVHTree.FromPolygons(co.tolist(), [tuple(p.vertices) for p in me.polygons]), co.min(0), co.max(0)
+    faces = [tuple(p.vertices) for p in me.polygons]
+    out = BVHTree.FromPolygons(co.tolist(), outward(co, faces) if n <= 20000 else faces), co.min(0), co.max(0)
     ev.to_mesh_clear()
     return out
 
@@ -210,6 +250,8 @@ def main():
         try:
             s = shoot.Set(dense, spec, 1)
             s.build()
+            st = s.stages[name]
+            rows.append({"stage": name, "f": fr[0], "worn": {k: v for k, v in st.__dict__.get("worn", {}).items() if k not in st.crowd}})
             rows += look(s, name, fr)
             for i, span in s.span.items():
                 rows += blocked(s, name, i, span) + popped(s, name, i, span)
@@ -218,7 +260,7 @@ def main():
         except Exception:  # noqa: BLE001 — một sân khấu hỏng không được che các sân khấu khác
             rows.append({"stage": name, "f": fr[0], "error": " | ".join(traceback.format_exc().strip().splitlines()[-3:])})
     with open(out, "w", encoding="utf-8") as fh:
-        json.dump(rows, fh, ensure_ascii=False)
+        json.dump(rows, fh, ensure_ascii=False, default=str)
 
 
 main()

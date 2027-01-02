@@ -3,6 +3,7 @@ import math
 
 import beats
 import belly_water as BW
+import bpy
 import events
 import joins
 import moves
@@ -11,6 +12,7 @@ import places_kit as P
 import props as Q
 import props_sport as PS
 import quicksand_kit as K
+import real
 from mathutils import Matrix, Vector
 
 
@@ -32,8 +34,8 @@ def sink(S):
     K.soaked(S, depth)
     K.face_light((0, 0, 0.75))
     P.soft((-2.2, 1.6, 1.9), (0, 0, 0.8), 40, (1.0, 0.72, 0.46), 1.2)
-    joins.sweep(S, K.lens_sand("join_C02out", 2), "C02", "out", path=(0.118, 0.0), spin=0.0, way=(0, 1))      # mặt cát dâng kín ống kính
-    K.side((0, 0, 0.75))
+    joins.sweep(S, K.lens_sand("join_C02out", 2, expo=S.exposure), "C02", "out", path=(0.118, 0.0), spin=0.0, way=(0, 1), span=4)      # mặt cát dâng kín ống kính
+    real.mood(bpy.context.scene, Vector((0, 0, 0.75)), world=0.8)
 
 
 # ================================================================ C11: nhấp nhô như nút bấc quanh thắt lưng
@@ -49,13 +51,13 @@ def floating(S):
     K.flats(S, wave=K.jelly([(a + 30 * i, 0.45) for i in range(5)], bob=swing))
     K.soaked(S, lambda _g: K.WAIST)
     K.face_light((0, 0, 0.45))
-    K.side((0, 0, 0.5))
+    real.mood(bpy.context.scene, Vector((0, 0, 0.5)), world=0.8)
 
 
 # ================================================================ C13: cố rút một chân, cát không nhả
 def trap(S):
-    a, now, real, hit = S.f("C13", 0), S.f("C13", "now"), S.f("C13", "real"), S.f("C13", "trap")
-    pull = beats.stroke(real, up=12, hold=9, down=9, wind=0.15, over=0.0)
+    a, now, rtrap, hit = S.f("C13", 0), S.f("C13", "now"), S.f("C13", "real"), S.f("C13", "trap")
+    pull = beats.stroke(rtrap, up=12, hold=9, down=9, wind=0.15, over=0.0)
     again = beats.stroke(hit + 6, up=11, hold=14, down=12, wind=0.10)
     heave = lambda g: pull(g) + 0.8 * again(g)  # noqa: E731
     depth = lambda g: K.WAIST - 0.02 - 0.030 * heave(g)  # noqa: E731
@@ -65,12 +67,12 @@ def trap(S):
     S.person("man", look=K.MAN, seed=3, keys=[(a, {"look": (0.1, -0.8, 0.95), **moves.mood("focus", 0.8)}, 4), (now, {"look": (0, -0.7, 0.9), **moves.mood("strain", 0.9)}, 10), (hit, {"look": (0.1, -2.5, 1.35), **moves.mood("fear", 0.9)}, 9)], **m)
     if S.ghost:
         return
-    K.flats(S, wave=K.jelly([(real, 0.5), (hit + 6, 0.5)], bob=lambda g: 0.03 * heave(g)))
+    K.flats(S, wave=K.jelly([(rtrap, 0.5), (hit + 6, 0.5)], bob=lambda g: 0.03 * heave(g)))
     K.soaked(S, lambda _g: K.WAIST + 0.02)
     K.face_light((0, 0, 0.45))
-    joins.sweep(S, joins.sheet("join_jacket_in", Q.fabric("join_jacket", (0.55, 0.11, 0.022), 420), rough=0.004, seed=6), "C13", "in", spin=0.3)      # hạt đỏ trong phòng đo thành áo khoác cam
+    joins.sweep(S, joins.sheet("join_jacket_in", K.ember("join_jacket", expo=S.exposure), rough=0.012, seed=6), "C13", "in", spin=0.3, span=4)      # hạt đỏ trong phòng đo thành áo khoác cam
     K.dive(S, "C13", "out", 3)
-    K.side((0, 0, 0.45))
+    real.mood(bpy.context.scene, Vector((0, 0, 0.45)), world=0.8)
 
 
 # ================================================================ C16: hai người bạn kéo dây, người mắc kẹt đau, ra hiệu dừng
@@ -112,7 +114,7 @@ def drag(S):
     K.face_light((0, 0, 0.45), 40)
     P.soft((2.6, -4.2, 2.2), (0.5, -2.7, 1.1), 50, (1.0, 0.80, 0.60), 1.6)
     K.dive(S, "C16", "out", 4)
-    K.side((0, 0, 0.45))
+    real.mood(bpy.context.scene, Vector((0, 0, 0.45)), world=0.8)
 
 
 # ================================================================ C18, C19: ngả lưng, chân trồi lên, lên được tấm ván; triều đang về
@@ -127,7 +129,7 @@ def lifted(S):
         m = m.but(k, **moves.hand_on(lambda g, x=x: root(g) @ Vector((x * (0.56 + 0.03 * math.sin(g * 0.2)), 0.03, 1.15)), k, had=(x, 0.0, -0.1), hap=(0, 1, 0.1), root=root, body=m.pose, curl=0.12, hold=False, out=0.5))
     S.track("man", lambda g: root(g) @ Vector((0, 0, 1.30)))
     S.track("shins", lambda g: root(g) @ Vector((0, -0.05, 0.35)))
-    S.person("man", look={**K.MAN, "backpack": None}, seed=3, keys=[(a, {"look": (0, -2, 2.2), **moves.mood("strain", 0.5)}, 4), (sand, {"look": (0, -1.2, 2.4), **moves.mood("relief", 1.0)}, 14)], **m)
+    S.person("man", look={**K.MAN, "backpack": None, "change": "tháo ba lô khi nằm lên tấm ván thoát khỏi cát"}, seed=3, keys=[(a, {"look": (0, -2, 2.2), **moves.mood("strain", 0.5)}, 4), (sand, {"look": (0, -1.2, 2.4), **moves.mood("relief", 1.0)}, 14)], **m)
     for who, look, x, yaw in (("ana", K.ANA, -0.60, 48), ("ben", K.BEN, 0.62, -48)):
         k = moves.stand("curious", pose="KNEEL", at=(x, 0.92, 0.0), yaw=yaw, seed=4 if x < 0 else 9, look=(0, -0.6, 0.3)).plus({"+pelr": lambda _g: (1.0, (24, 0, 0)), "+sp": lambda _g: (1.0, (15, 0, 0)), "+ch": lambda _g: (1.0, (10, 0, 0))})
         q = "R" if x > 0 else "L"
@@ -139,9 +141,9 @@ def lifted(S):
     K.soaked(S, lambda _g: K.WAIST + 0.02)
     Q.Kit().box((0.46, 1.9, 0.035), (0, 1.16, 0.012), P.planks("rescue_board", (0.20, 0.125, 0.065), (0.40, 0.27, 0.15), 0.15, 1.9), 0.006).ob("rescue_board")
     K.face_light((0, 0.9, 0.3), 46)
-    joins.gust(S, "C18", "in", K.froth(), seed=7, way=(0, 1), size=(0.003, 0.011))
-    joins.sweep(S, K.plank("join_board_out"), "C18", "out", path=(0.135, 0.0), spin=0.2)                        # tấm ván kéo ngang qua ống kính
-    K.side((0, 0.9, 0.3))
+    joins.gust(S, "C18", "in", K.froth(S.exposure), seed=7, way=(0, 1), size=(0.003, 0.011))
+    joins.sweep(S, K.plank("join_board_out", expo=S.exposure), "C18", "out", path=(0.135, 0.0), spin=0.2, span=4)                        # tấm ván kéo ngang qua ống kính
+    real.mood(bpy.context.scene, Vector((0, 0.9, 0.3)), world=0.8)
 
 
 def tide_sheet(S, edge, name="tide_water"):
@@ -168,7 +170,7 @@ def incoming(S):
     a, sea = S.f("C19", 0), S.f("C19", "sea")
     edge = lambda g: 4.9 - 2.5 * beats.ease((g - a) / max(30, sea - a + 40)) - 0.12 * math.sin((g - a) * 0.10)  # noqa: E731
     S.track("edge", lambda g: Vector((0.3, edge(g), 0.02)))
-    for who, look, at, yaw, seed in (("man", {**K.MAN, "backpack": None}, (0.0, -0.1, 0), 12, 3), ("ana", K.ANA, (-0.85, 0.25, 0), 38, 4), ("ben", K.BEN, (0.90, 0.30, 0), -30, 9)):
+    for who, look, at, yaw, seed in (("man", {**K.MAN, "backpack": None, "change": "tháo ba lô khi ngồi trên tấm ván"}, (0.0, -0.1, 0), 12, 3), ("ana", K.ANA, (-0.85, 0.25, 0), 38, 4), ("ben", K.BEN, (0.90, 0.30, 0), -30, 9)):
         k = moves.stand("tired" if who == "man" else "curious", pose="KNEEL", at=at, yaw=yaw, seed=seed, look=(0, -2, 1.0))
         back = (0.6 if who != "ben" else -1.6, 3.0, 1.1)
         keys = [(a, moves.mood("relief", 0.9), 4)]
@@ -182,9 +184,9 @@ def incoming(S):
     tide_sheet(S, edge)
     K.soaked(S, lambda _g: K.WAIST)
     K.face_light((0, 0, 1.0), 50)
-    joins.sweep(S, K.plank("join_board_in"), "C19", "in", path=(0.135, 0.0), spin=0.2)
-    joins.sweep(S, K.tongue("join_tide_out"), "C19", "out", path=(0.125, 0.0), spin=0.15)                         # lưỡi triều quét ngang
-    K.side((0, -0.1, 1.05))
+    joins.sweep(S, K.plank("join_board_in", expo=S.exposure), "C19", "in", path=(0.135, 0.0), spin=0.2, span=4)
+    joins.sweep(S, K.tongue("join_tide_out", expo=S.exposure), "C19", "out", path=(0.125, 0.0), spin=0.15, span=4)                         # lưỡi triều quét ngang
+    real.mood(bpy.context.scene, Vector((0, -0.1, 1.05)), world=0.8)
 
 
 # ================================================================ C20: cái hố hình người, nước triều tràn vào lấp kín; khung cuối về lại khung đầu
@@ -213,8 +215,8 @@ def hole(S):
     ev = events.happen(S, "splash", tide, Vector((0, 0.1, 0.02)), 0.5)
     events.puff(S, "tide_drops", ev, (0.55, 0.55, 0.52), n=160, r=(0.0006, 0.003), wide=0.16, up=0.9, floor=0.0)
     del cant, can
-    joins.sweep(S, K.tongue("join_tide_in"), "C20", "in", path=(0.125, 0.0), spin=0.15)
-    K.side((-0.75, -5.6, 1.5))
+    joins.sweep(S, K.tongue("join_tide_in", expo=S.exposure), "C20", "in", path=(0.125, 0.0), spin=0.15, span=4)
+    real.mood(bpy.context.scene, Vector((-0.75, -5.6, 1.5)), world=0.8)
 
 
 def again(S):
@@ -233,7 +235,7 @@ def again(S):
     K.soaked(S, depth)
     K.face_light((0, 0, 0.75))
     P.soft((-2.2, 1.6, 1.9), (0, 0, 0.8), 40, (1.0, 0.72, 0.46), 1.2)
-    K.side((0, 0, 0.75))
+    real.mood(bpy.context.scene, Vector((0, 0, 0.75)), world=0.8)
 
 
 STAGES = {"sink": sink, "floating": floating, "trap": trap, "drag": drag, "lifted": lifted, "incoming": incoming, "hole": hole, "again": again}

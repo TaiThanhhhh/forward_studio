@@ -114,6 +114,7 @@ def brush(m, f0, f1):
         sd, late = (-1, 0.0) if k == "R" else (1, 0.5)
         u = ((f - f0) / 17 + late) % 1.0
         return m["root"](f) @ Vector((sd * (0.155 + 0.05 * math.sin(math.pi * u) * (u > 0.55)), -0.155 + 0.02 * u, 0.93 - 0.24 * beats.ease(u / 0.55) + 0.24 * beats.ease((u - 0.55) / 0.45)))
+    # nhịp tay: phủi so le nửa nhịp, quét xuống nhanh, đưa lên chậm
     w = lambda f: beats.ease((f - f0 + 10) / 10) * (1 - beats.ease((f - f1) / 14))  # noqa: E731
     for k in "RL":
         sd = -1 if k == "R" else 1

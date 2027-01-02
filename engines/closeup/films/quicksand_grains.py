@@ -7,6 +7,7 @@ from functools import lru_cache
 import beats
 import belly_water as BW
 import body_kit as BK
+import bpy
 import events
 import joins
 import moves
@@ -15,6 +16,7 @@ import penguin_street as PSt
 import places_kit as P
 import props as Q
 import quicksand_kit as K
+import real
 import rig as R
 from mathutils import Matrix, Vector
 from props import col, Kit
@@ -117,8 +119,11 @@ def stall(S):
     P.sunlight((-50, 32), 3.4, (1.0, 0.88, 0.72), 0.6)
     P.soft((-0.9, -1.8, 1.7), (0, 0, 0.6), 64, (1.0, 0.92, 0.82), 1.2)
     del a, soup
-    joins.sweep(S, PSt.orange("join_orange_in", 0.046), "C06", "in")                      # hạt cát vàng thành quả cam
-    K.side((0.0, 0.9, 1.5))
+    ob = PSt.orange("join_orange_in", 0.046)
+    ob.data.materials.clear()
+    ob.data.materials.append(K.amber_orange("join_orange", expo=S.exposure))
+    joins.sweep(S, ob, "C06", "in", span=4)                      # hạt cát vàng thành quả cam
+    real.mood(bpy.context.scene, Vector((0.0, 0.9, 1.5)), world=0.8)
 
 
 def _stamp(m, foot):
@@ -285,6 +290,7 @@ def below(S, shot, depth, loose, *, turn=None, mood="strain", extra=None, tone="
     P.soft((-0.9, -2.2, 0.5), (0, 0, -0.5), kp, main, 1.1)
     P.soft((1.3, -1.8, -0.2), (0, 0, -0.55), bp, back, 1.0)
     K.face_light((0, 0, 0.45), 34)
+    real.mood(bpy.context.scene, Vector((0, 0, 0.45)), world=0.8)
     return legs, root
 
 
@@ -336,7 +342,7 @@ def wiggle(S):
         return
     swarm(S, "ease", loose, got[0])
     K.dive(S, "C17", "in", 4)
-    joins.gust(S, "C17", "out", K.froth(), seed=7, way=(0, 1), size=(0.003, 0.011))        # bọt khí dâng kín khung
+    joins.gust(S, "C17", "out", K.froth(S.exposure), seed=7, way=(0, 1), size=(0.003, 0.011))        # bọt khí dâng kín khung
     rnd = np.random.default_rng(8)
     n = 320
     side, t0, off, ang = rnd.integers(0, 2, n), rnd.uniform(go + 10, S.f("C17", 1.0), n), rnd.uniform(0.078, 0.105, n), rnd.uniform(0.2, math.pi - 0.2, n)

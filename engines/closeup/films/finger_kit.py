@@ -1,6 +1,7 @@
 """Đồ dùng chung của phim `finger` (ngón áp út không nhấc được): người, bàn gỗ, dáng bàn tay úp với ngón giữa gập xuống dưới."""
 import math
 
+import bpy
 import elbow_hand as H
 import elbow_kit as EK
 import figure as F
@@ -8,6 +9,8 @@ import moves
 import numpy as np
 import places_in as places
 import props as Q
+import real
+import rig as R
 from mathutils import Matrix, Quaternion, Vector
 from props import col, Kit
 
@@ -18,7 +21,7 @@ WRIST = 0.030                                                                   
 #                 gập gốc, gập giữa, gập đầu, xoè (+ về phía ngón cái) cho cái, trỏ, giữa, áp út, út
 FLAT = np.array([(-6, 2, 2, 14), (4, -10, -8, 6), (4, -10, -8, 1), (4, -10, -8, -5), (4, -8, -7, -12)], float)
 FOLD = np.array([(-6, 2, 2, 14), (8, -8, -8, 7), (72, 98, 50, 0), (8, -7, -8, -4), (8, -6, -7, -12)], float)
-UP = {0: (-16, -6, -4, 4), 1: (-24, -6, -2, 0), 3: (-20, -5, -2, 0), 4: (-26, -6, -2, -2)}     # cộng thêm khi ngón nhấc lên
+UP = {0: (-16, -6, -4, 4), 1: (-24, -6, -2, 0), 2: (-22, -6, -2, 0), 3: (-20, -5, -2, 0), 4: (-26, -6, -2, -2)}     # cộng thêm khi ngón nhấc lên
 
 
 def table(w=1.5, d=0.80, y=-0.58, top=TOP, name="table"):
@@ -36,7 +39,7 @@ def sit(seed, at=(0, 0, 0), yaw=0, *, hand=(-0.13, -0.335), turn=-0.16, lean=14,
     m = moves.stand("seated", seed=seed, pose={**moves.seat_pose(SEAT, lean=lean), "look": look or (hand[0], hand[1] - 0.14, TOP)}, at=at, yaw=yaw)
     root, up = m["root"], wrist or (lambda _g: 0.0)
     spot = lambda g: root(g) @ Vector((hand[0], hand[1], TOP + WRIST + up(g)))  # noqa: E731
-    return m.but("R", **moves.hand_on(spot, "R", had=(-turn, -1, -0.02), hap=(0, 0, -1), root=root, body=m.pose, hold=False))
+    return m.but("R", **moves.hand_on(spot, "R", had=(-turn, -1, -0.02), hap=(0, 0, -1), root=root, body=m.pose, hold=False))   # nhịp tay: bàn tay nằm yên trên bàn, chỉ ngón cử động (beats.stroke ở finger_rooms)
 
 
 def lift(base, rows, strain=None):
@@ -51,8 +54,8 @@ def lift(base, rows, strain=None):
     return fn
 
 
-def pad(S, who, q, k, row, g):
-    """Cao độ thế giới của đầu ngón k khi gập theo row = (gốc, giữa, đầu, xoè); cùng cách quay với elbow_kit.hand_pose."""
+def tip_at(S, who, q, k, row, g):
+    """Chỗ thế giới của đầu ngón k khi gập theo row = (gốc, giữa, đầu, xoè); cùng cách quay với elbow_kit.hand_pose."""
     bones, x, up = S.people[who].arm.data.bones, -1 if q == "R" else 1, S.bone(who, f"hand{q}", g)
     for i in range(3):
         b = bones.get(f"f{k}{i}{q}")
@@ -64,7 +67,12 @@ def pad(S, who, q, k, row, g):
         if i == 0:
             r = Quaternion(F.FRONT, math.radians(x * row[3])) @ r
         up = up @ Matrix.Translation(a) @ r.to_matrix().to_4x4() @ Matrix.Translation(-a)
-    return (up @ last).z
+    return up @ last
+
+
+def pad(S, who, q, k, row, g):
+    """Cao độ thế giới của đầu ngón k."""
+    return tip_at(S, who, q, k, row, g).z
 
 
 def rest_on(S, who, q, base, g, top=TOP, skin=0.0085):
@@ -91,6 +99,21 @@ def person(S, name, look, m, *, seed, keys, base=FOLD, rows=None, strain=None, l
     EK.hand_pose(S, name, "R", lift(base(land) if callable(base) else land(base), rows or {}, strain))
     EK.hand_pose(S, name, "L", left or (lambda _g: EK.REST))
     H.fine_hands(S, name)
+
+
+def lens_hand(name, tone="#c08a64"):
+    """Bàn tay lướt sát ống kính ở chỗ nối hai câu: bốn ngón khép, da thật."""
+    skin = F.skin_mat(R.hexlin(tone))
+    k = Kit().ball((0, 0, 0), 0.046, skin, 36, (1.0, 1.25, 0.42))
+    for i in range(4):
+        x = -0.030 + 0.020 * i
+        k.tube([(x, 0.030, 0), (x * 1.06, 0.072, -0.004), (x * 1.10, 0.104 - 0.006 * abs(i - 1.4), -0.012)], 0.0108, skin, n=16, res=6)
+    return k.tube([(-0.040, -0.020, 0), (-0.066, 0.012, -0.006), (-0.074, 0.040, -0.012)], 0.0120, skin, n=16, res=6).ob(name)
+
+
+def mood(at, **kw):
+    """Đèn mặt một bên theo D-068."""
+    return real.mood(bpy.context.scene, Vector(at), **kw)
 
 
 _ = col

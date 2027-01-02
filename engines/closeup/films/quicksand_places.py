@@ -13,6 +13,7 @@ import props as Q
 import props_ride
 import quicksand_kit as K
 import quicksand_lab as QL
+import real
 from mathutils import Matrix, Vector
 from props import col, Kit
 
@@ -98,9 +99,9 @@ def cinema(S):
     sky.ob("film_sky")
     lamp = P.soft((1.6, -6.9, 4.9), (0, -8.6, 2.1), 110, (1.0, 1.0, 1.0), 0.8)
     S.value(lamp.data, "energy", lambda g: 110 * (0.96 + 0.04 * math.sin(g * 0.13)))
-    joins.sweep(S, K.lens_sand("join_film_in", 2), "C03", "in", path=(0.118, 0.0), spin=0.0, way=(0, 1))
+    joins.sweep(S, K.lens_sand("join_film_in", 2, expo=S.exposure), "C03", "in", path=(0.118, 0.0), spin=0.0, way=(0, 1), span=4)
     joins.gust(S, "C03", "out", K.salt("join_popcorn", (0.86, 0.74, 0.50)), seed=9, size=(0.004, 0.012))      # giật mình, bỏng ngô tung qua ống kính
-    K.side((0, 0, 1.18))
+    real.mood(bpy.context.scene, Vector((0, 0, 1.18)), world=0.8)
 
 
 # ================================================================ C04: hồ muối, xúc cát ướt vào lọ dưa
@@ -176,7 +177,7 @@ def lake(S):
     P.sunlight((-48, 34), 3.6, (1.0, 0.90, 0.76), 0.6)
     P.soft((-1.2, -1.8, 1.3), (0, -0.2, 0.9), 26, (1.0, 0.92, 0.82), 1.2)
     joins.gust(S, "C04", "in", K.salt("join_salt", (0.86, 0.80, 0.70)), seed=9, size=(0.004, 0.012))      # thành hạt muối bay trên hồ
-    K.side((0, -0.05, 1.10))
+    real.mood(bpy.context.scene, Vector((0, -0.05, 1.10)), world=0.8)
 
 
 # ================================================================ C15: cầu nâng đưa cả chiếc xe lên khỏi sàn
@@ -210,7 +211,7 @@ def lift_bay(S):
     P.soft((-1.8, -3.6, 2.3), (0, -0.6, 1.1), 70, (1.0, 0.93, 0.84), 1.4)
     P.soft((1.9, -2.6, 0.5), (0, -0.5, 1.2), 34, (0.75, 0.87, 1.0), 1.0)
     del pull
-    K.side((0, -1.0, 1.5))
+    real.mood(bpy.context.scene, Vector((0, -1.0, 1.5)), world=0.8)
 
 
 STAGES = {"cinema": cinema, "lake": lake, "lift_bay": lift_bay}

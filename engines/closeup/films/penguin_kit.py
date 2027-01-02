@@ -352,17 +352,34 @@ def looking(p, pitch=0.0, yaw=0.0, roll=0.0):
     return {**p, "neck": (n[0] + 0.4 * pitch, n[1] + 0.4 * yaw, n[2] + 0.3 * roll), "head": (h[0] + 0.6 * pitch, h[1] + 0.6 * yaw, h[2] + 0.7 * roll)}
 
 
+def _join_emit(name, dark, light, *, scale=8, axis=(1, 1, 1), strength=0.92):
+    """Vật liệu chuyển cảnh tự phát sáng kèm vân mềm tần số thấp: không lệ thuộc đèn từng cảnh và giữ độ tương phản qua bokeh."""
+    m = Q.grain(name, dark, light, scale=scale, axis=axis, bump=0.0, rough=1.0)
+    nt = m.node_tree
+    base = nt.nodes["Principled BSDF"].inputs["Base Color"]
+    src = base.links[0].from_socket if base.links else None
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = strength
+    if src is not None:
+        nt.links.new(src, em.inputs["Color"])
+    else:
+        em.inputs["Color"].default_value = base.default_value
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+
 # ================================================================ vật quét qua ống kính ở chỗ nối hai câu (joins.py)
 def lens_belly(name):
-    """Bụng chim sát ống kính: khối lông trắng; lưng đen viền một bên."""
-    white = Q.grain("join_plume_w", (0.66, 0.66, 0.64), (0.90, 0.89, 0.86), scale=60, axis=(3.5, 1, 0.5), bump=0.5, dist=0.0015, rough=0.75)
-    dark = Q.grain("join_plume_b", (0.010, 0.011, 0.014), (0.045, 0.047, 0.055), scale=60, axis=(3.5, 1, 0.5), bump=0.5, dist=0.0015, rough=0.55)
-    return Q.Kit().ball((0, 0, 0), 0.050, white, 40, (1.0, 0.62, 1.5)).ball((0.034, 0, -0.022), 0.046, dark, 36, (0.9, 0.7, 1.6)).ob(name)
+    """Bụng chim sát ống kính: khối lông trắng kem có sọc lông mềm và lưng đen viền một bên."""
+    white = _join_emit("join_plume_w", (0.30, 0.34, 0.40), (0.94, 0.92, 0.88), scale=6, axis=(3.0, 1.0, 0.5), strength=0.92)
+    dark = _join_emit("join_plume_b", (0.015, 0.018, 0.025), (0.10, 0.11, 0.14), scale=8, axis=(3.0, 1.0, 0.5), strength=0.80)
+    return Q.Kit().ball((0, 0, 0), 0.050, white, 40, (1.0, 0.62, 1.5)).ball((0.020, 0, -0.018), 0.046, dark, 36, (0.9, 0.7, 1.6)).ob(name)
 
 
-def lens_glove(name):
-    """Bàn tay đeo găng len khép ngón, lướt sát ống kính."""
-    wool = Q.fabric("join_wool", (0.060, 0.055, 0.052), 700)
+def lens_glove(name, glow=0.42):
+    """Bàn tay đeo găng len khép ngón, lướt sát ống kính. Vân len tự sáng để hai bên chỗ nối (phố/phòng đo) cùng độ sáng."""
+    wool = _join_emit(f"join_wool{glow}", (0.025, 0.020, 0.018), (0.28, 0.24, 0.20), scale=16, axis=(1.5, 4.0, 1.0), strength=0.95)
     k = Q.Kit().ball((0, 0, 0), 0.046, wool, 32, (1.0, 1.25, 0.42))
     for i in range(4):
         x = -0.030 + 0.020 * i
@@ -371,4 +388,4 @@ def lens_glove(name):
 
 
 def lens_snow():
-    return Q.mat("join_snow", lambda n: R.solid(n, (0.86, 0.89, 0.94), rough=0.9))
+    return _join_emit("join_snow", (0.09, 0.13, 0.22), (0.90, 0.93, 0.98), scale=32, axis=(1.0, 2.5, 1.0), strength=0.78)

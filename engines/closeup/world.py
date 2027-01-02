@@ -44,7 +44,7 @@ class Stage:
     def __init__(self, spec, name, frames, ghost=False):
         self.spec, self.name, self.ghost = spec, name, ghost
         self.start, self.total = int(spec.get("start") or 0), int(spec["total"])
-        self.frames = list(range(min(frames) - 1, max(frames) + 2))
+        self.frames = sorted({int(f) + d for f in frames for d in (-1, 0, 1)})
         self.film = [f + self.start for f in self.frames]
         self.people, self.tracks, self.solved, self.crowd = {}, {}, {}, set()
         self.world, self.exposure, self.far, self.near, self.hand, self.inside = None, 0.0, 400.0, 0.01, 1.0, False
@@ -72,6 +72,7 @@ class Stage:
         extra = người nền: lưới nhẹ, không tính chỗ của mặt. Trả về Actor; `S.bone(name, "handR", khung phim)` = ma trận thế giới của xương."""
         if extra:
             self.crowd.add(name)
+        self.__dict__.setdefault("worn", {})[name] = {k: v for k, v in {**(look or {}), "size": round(size, 3)}.items() if k != "xray"}
         put = Matrix.Translation(Vector(at)) @ Matrix.Rotation(yaw * 0.017453292519943295, 4, "Z") @ Matrix.Scale(size, 4)
         if root:
             s0 = root(self.film[0]).to_scale().x if self.film else 1.0

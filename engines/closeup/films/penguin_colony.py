@@ -58,7 +58,7 @@ def shore(S, wind=1.0, fine=None):
     P.haze(S, 30, 1500)
     m = Q.col("drift", (0.90, 0.94, 1.0), rough=0.9, glow=0.10)
     for i, (z, v, r, n) in enumerate(((0.05, -2.9, 0.0017, 1500), (0.14, -2.2, 0.0024, 800), (0.55, -1.7, 0.0036, 420))):
-        P.stream(S, f"snowdrift{i}", m, (9, 7, 0.10 + 0.5 * i), int(n * wind), (v, -0.35, 0.02), "flake", r, 0.02, 31 + i, (0, 0.8, z))
+        P.stream(S, f"snowdrift{i}", m, (9, 5, 0.10 + 0.5 * i), int(n * wind), (v, -0.35, 0.02), "flake", r, 0.02, 31 + i, (0, 2.7, z))
     P.sunlight(SUN, 4.2, (1.0, 0.86, 0.68), 0.7)
 
 

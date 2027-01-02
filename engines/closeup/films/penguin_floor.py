@@ -86,7 +86,7 @@ def step(S):
     S.track("boot", lambda g: Vector(w.world(f"ft{q}", g)))
     S.track("her", lambda g: w.world("pel", g))
     S.track("land", lambda _g: Vector(w.world(f"ft{q}", hit)))
-    S.person("her", look={**H.HER, "hat": None}, seed=1, keys=[(f0, {"look": (0, -6, 1.3), **moves.mood("calm")}, 6)], **w)
+    S.person("her", look={**H.HER, "hat": None, "change": "ở trong nhà, cởi mũ len"}, seed=1, keys=[(f0, {"look": (0, -6, 1.3), **moves.mood("calm")}, 6)], **w)
     if S.ghost:
         return
     hall(S)
@@ -101,7 +101,7 @@ def heel(S):
     w = w.plus({f"+ft{q}": lambda g: (1.0, (0, -0.042 * shove(g, push) * (1 - moves.act.ease((g - push - 62) / 16)), 0.012))})
     S.track("boot", lambda g: Vector(w.world(f"ft{q}", g)))
     S.track("land", lambda _g: at)
-    S.person("her", look={**H.HER, "hat": None}, seed=1, keys=[(f0, {"look": (0, -6, 1.3), **moves.mood("calm")}, 6)], **w)
+    S.person("her", look={**H.HER, "hat": None, "change": "ở trong nhà, cởi mũ len"}, seed=1, keys=[(f0, {"look": (0, -6, 1.3), **moves.mood("calm")}, 6)], **w)
     ev = events.happen(S, "step", push, at, 0.5)
     if S.ghost:
         return
@@ -167,7 +167,7 @@ def ready(S):
         return
     lane(S, [(1e6, (0.25, 0.85, 1.0), 0.20, -0.19), (1e6, (1.0, 0.68, 0.12), 0.248, 0.19)], [(-0.42, 0), (-0.52, 1)])
     markers(S)
-    joins.sweep(S, K.lens_glove("join_glove_in"), "C08", "in", far=0.056, path=(0.16, -0.02), spin=0.5)
+    joins.sweep(S, K.lens_glove("join_glove_in", 0.42), "C08", "in", far=0.056, path=(0.16, -0.02), spin=0.5)
     real.mood(bpy.context.scene, Vector((0, 1.2, 1.55)))
 
 
