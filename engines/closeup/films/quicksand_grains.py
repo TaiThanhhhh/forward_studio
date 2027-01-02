@@ -180,7 +180,9 @@ def grains(S):
         z = (c0[:, 2] + 0.02 * t + 0.85 * k * (0.35 + life)) % 1.7
         return np.stack([c0[:, 0] + 0.05 * np.sin(t * 0.8 + life * 9) + 0.16 * k * np.sin(6 * z + life * 20), c0[:, 1] + 0.04 * np.cos(t * 0.7 + life * 7), z], 1), 0.0022 + 0.0042 * life ** 3
     BW.beads(S, "clay_drop", clay, col("clay_fleck", (0.46, 0.42, 0.36), rough=0.8), sub=1)
-    del soup
+    ev = events.happen(S, "splash", soup, Vector((0.0, -0.3, 0.95)), 0.6)              # nước bật lên khi chồng hạt sụp: hạt sụp là mặt đáp, vụn sét bắn là chất đáp
+    events.puff(S, "clay_drop_burst", ev, (0.40, 0.36, 0.30), n=260, r=(0.002, 0.007), wide=0.55, up=0.8)
+    ev.done.add("surface")
 
 
 # ================================================================ mặt cắt bãi cát: đôi chân trong cát
@@ -300,6 +302,7 @@ def packing(S):
         m = Q.clear_glass("squeezed_water", (0.80, 0.90, 0.90))
         ob = Kit().box((1.1, 0.06, 1.0), (0, 0.0, -0.5), m, 0.004).ob("squeezed_water")     # nước bị ép ra, nằm thành lớp trong ở trên
         S.move(ob, lambda g: Matrix.Translation((0, 0.02, 0.006)) @ Matrix.Diagonal((1, 1, max(0.004, 0.075 * (1 - loose(g))), 1)), scale=True)
+        events.happen(S, "grab", packs, Vector((0, 0, -0.5)), 0.7).done.update(("body", "surface"))      # người giật lên (jerk), hạt khít lại (loose)
     del a
 
 
@@ -310,6 +313,7 @@ def held(S):
     got = below(S, "C15", lambda g: K.WAIST - 0.016 * heave(g), lambda g: 0.0, extra={"+pelr": lambda g: (1.0, (5 * heave(g), 0, 4 * heave(g)))})
     if got:
         swarm(S, "tight", lambda g: 0.0, got[0])
+        events.happen(S, "grab", one + 4, Vector((0, 0, -0.6)), 0.7).done.update(("body", "surface"))      # chân giằng (heave), cát không nhúc nhích
     del a
 
 

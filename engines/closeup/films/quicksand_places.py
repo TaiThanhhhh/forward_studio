@@ -45,6 +45,7 @@ def cinema(S):
     S.track("screen", lambda _g: Vector((0, -6.2, 2.75)))
     if S.ghost:
         return
+    HC.flick = lambda g: 0.94 + 0.05 * math.sin(g * 0.045) + 0.02 * math.sin(g * 0.11)        # phim cũ đứng một cảnh: ánh màn chỉ thở nhẹ, không cắt giật
     HC.hall(S, [(0, 0, 0), (-HC.PITCH, 0, 0), *spots])
     for m in {q.material for ob in bpy.data.objects if "/actor:" in ob.name for q in ob.material_slots if q.material}:       # người trong phim đen trắng: bỏ hết màu
         p = m.node_tree and m.node_tree.nodes.get("Principled BSDF")
@@ -70,7 +71,7 @@ def cinema(S):
     xs, ys = np.linspace(-4, 4, 90), np.linspace(-13, -6.6, 80)
     X, Y = np.meshgrid(xs, ys)
     r = np.hypot(X - o.x, Y - o.y)
-    P.field("film_sand", xs, ys, o.z + 0.13 * (o.y - Y) - 0.12 * np.clip(Y + 7.6, 0, 1) + 0.05 * np.sin(Y * 7 + X) + 0.07 * np.exp(-((r - 0.75) / 0.2) ** 2) - 0.10 * np.exp(-(r / 0.5) ** 2), sand)
+    P.field("film_sand_water", xs, ys, o.z + 0.13 * (o.y - Y) - 0.12 * np.clip(Y + 7.6, 0, 1) + 0.05 * np.sin(Y * 7 + X) + 0.07 * np.exp(-((r - 0.75) / 0.2) ** 2) - 0.10 * np.exp(-(r / 0.5) ** 2), sand)
     sky, rnd = Kit(), np.random.default_rng(4)
     sky.box((11, 0.05, 7), (0, -13.4, 3.5), col("film_sky", (0.34, 0.34, 0.34), rough=1.0, glow=0.30))
     bark, leaf = Q.grain("film_trunk", (0.012, 0.012, 0.012), (0.07, 0.07, 0.07), scale=7, axis=(4, 4, 0.5), bump=0.8, dist=0.02, rough=0.95), col("film_leaf", (0.035, 0.035, 0.035), rough=0.8)
@@ -86,7 +87,7 @@ def cinema(S):
             sky.add([c, c + u * 0.45 + q, c + u, c + u * 0.45 - q], [(0, 1, 2, 3)], leaf, False)
     sky.ob("film_sky")
     lamp = P.soft((1.6, -6.9, 4.9), (0, -8.6, 2.1), 110, (1.0, 1.0, 1.0), 0.8)
-    S.value(lamp.data, "energy", lambda g: 110 * (0.90 + 0.10 * math.sin(g * 1.7) * math.sin(g * 0.63)))
+    S.value(lamp.data, "energy", lambda g: 110 * (0.96 + 0.04 * math.sin(g * 0.13)))
 
 
 # ================================================================ C04: hồ muối, xúc cát ướt vào lọ dưa

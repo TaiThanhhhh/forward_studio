@@ -184,3 +184,13 @@ Trong kịch bản, chín điều này là các ô bắt buộc và `textcheck.p
 9. **Vật bay nhanh ở cỡ gần:** máy ngắm chỗ nó rời đi (`@land`), đừng đuổi theo chính nó; máy đuổi theo thì lia giật gần 100 px mỗi khung.
 10. **Người đỡ người:** thân vặn VỀ PHÍA người kia, và đứng cách đủ chỗ cho hai tay (ngực cách điểm nắm trên 30 cm), không thì tay chui vào áo mình.
 11. **Nhấc gót thì ngón chân gập theo** (`mtp` bằng góc nhấc); để `mtp = 0` là mũi giày lún xuống sàn.
+
+## Học khi dựng phim cát lún (02/01/2027)
+1. **Thứ đang chôn mà cần thấy:** đặt vách đất ngay sau vật, mở mặt trước; hạt chỉ viền hai bên và lác đác vài phần trăm phía trước. Phủ hạt kín thì mất luôn nhân vật. Quần áo chọn màu ngược với đất (jean xanh trên cát nâu).
+2. **Đống đồ đổ thì mô phỏng, không vẽ tay:** `quicksand_grains.tumble` (cầu mềm, chỉ tính cặp ở gần) chạy 1–3 giây cho 90–380 vật; nền rơi phải đúng cao độ từng chỗ, không thì quả nằm lơ lửng.
+3. **Tay quỳ không với tới mặt đất:** vai còn cao khoảng 0,65 m, cúi hết cỡ vẫn hụt 15 cm. Cho cầm dụng cụ dài (xẻng nhỏ) và gắn vật vào `S.joint(..., "handL", g)`, đừng gắn vào điểm đích.
+4. **Chìm là cố ý** (cát, bùn, nước): đặt tên lưới có chữ `water` chỉ ở sân khấu đó để `touch.py` bỏ qua; các sân khấu khác giữ tên thường để vẫn bị kiểm.
+5. **Máy bám vật nhấp nhô hay rung** (nút bấc, bàn rung) thì `S.track` trả về điểm đứng yên; để vật động trong khung.
+6. **Chừa 22 % trên cùng cho chữ:** đầu người dưới mức đó ở mọi góc có `big`. Soi trên tờ ảnh của bản thử (có chữ), ảnh `stills` không có chữ nên không thấy lỗi này.
+7. **Đèn máy chiếu, đèn nháy:** biên độ trên 10 % hoặc nhảy bậc là bị chấm chớp. Cho thở chậm vài phần trăm.
+8. **Việc chạy qua đêm:** Windows ngủ sau 5 giờ không ai chạm máy, giọng đứng giữa chừng. Giữ máy thức bằng `SetThreadExecutionState` trong lúc chạy.

@@ -55,7 +55,7 @@ def flats(S, near=1.9, wave=None, hole=True, cut=False):
     sand = Q.mat("tidal_sand", wet_sand)
     xs, ys = P.spread(near + 1.2, 0.035, 70, 1.09), P.spread(near + 1.2, 0.035, 90, 1.09)
     X, Y = np.meshgrid(xs, ys)
-    P.field("tideflat", xs, ys, ground(X, Y) - 0.002, sand, keep=(lambda x, y: (np.abs(x) > near) | (np.abs(y) > near)) if hole else (lambda x, y: y > 0.03) if cut else None)
+    P.field("tideflat_water_cut" if cut else "tideflat", xs, ys, ground(X, Y) - 0.002, sand, keep=(lambda x, y: (np.abs(x) > near) | (np.abs(y) > near)) if hole else (lambda x, y: y > 0.03) if cut else None)
     if hole:
         a = P.spread(0.85, 0.017, near + 0.06, 1.05)
         a = np.clip(a, -near - 0.05, near + 0.05)
