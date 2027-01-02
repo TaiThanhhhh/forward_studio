@@ -3,6 +3,7 @@ import math
 
 import bpy
 import events
+import joins
 import moves
 import numpy as np
 import penguin_kit as K
@@ -11,6 +12,7 @@ import places
 import places_in as PI
 import places_kit as P
 import props as Q
+import real
 from mathutils import Matrix, Vector
 
 
@@ -106,6 +108,8 @@ def slip_open(S):
     spill(S, "orange", lambda g: hand(g) - Vector((0, 0, 0.42)), hit + 3, 0.40)
     events.puff(S, "frost", ev, (0.80, 0.85, 0.92), n=500, r=(0.0004, 0.0030), wide=0.05, up=1.2, rate=0.4 / 30, floor=0.008, push=(0, -1.4, 0.2))
     P.soft((1.6, -3.4, 2.0), (0.15, -0.8, 1.1), 60, (1.0, 0.93, 0.86), 1.8)
+    joins.sweep(S, orange("join_orange_out", 0.046), "C01", "out")                      # quả cam lăn sát kính, mở ra cảnh sau
+    real.mood(bpy.context.scene, Vector((0.15, -0.6, 1.35)))
 
 
 # ================================================================ C02: chim cánh cụt lạch bạch ngang qua
@@ -132,6 +136,8 @@ def stroll(S):
     K.bird(S, "bird", pose)
     events.puff(S, "frost", ev, (0.80, 0.85, 0.92), n=120, r=(0.0003, 0.0014), wide=0.04, up=0.25, floor=0.008)
     P.soft((0.4, -2.6, 1.0), (0.2, -0.3, 0.3), 26, (1.0, 0.92, 0.84), 1.4)
+    joins.sweep(S, orange("join_orange_in", 0.046), "C02", "in")
+    joins.sweep(S, K.lens_belly("join_belly_out"), "C02", "out", far=0.055, path=(0.135, 0.0), spin=0.25, tilt=(-1.57, 0, 0))      # bụng chim phủ trắng khung
 
 
 # ================================================================ C06: cùng góc gót giày, mặt băng có lớp nước mỏng
@@ -192,6 +198,8 @@ def caught(S):
     events.puff(S, "frost", ev, (0.80, 0.85, 0.92), n=360, r=(0.0004, 0.0030), wide=0.05, up=0.9, rate=rate / 30, floor=0.008, push=(0, -1.4, 0.2))
     ev.done |= {"body", "witness"}                                                 # thân đổ, bạn phản ứng bằng động tác riêng
     P.soft((1.4, -3.2, 1.9), (0.2, 0, 1.0), 50, (1.0, 0.92, 0.84), 1.6)
+    joins.sweep(S, K.lens_glove("join_glove_out"), "C07", "out", far=0.056, path=(0.16, -0.02), spin=0.5)
+    real.mood(bpy.context.scene, Vector((0.1, -0.8, 1.3)))
 
 
 # ================================================================ C10: đứng dậy phủi tuyết, thử một bước ngắn
@@ -209,6 +217,8 @@ def shrink(S):
         ev = events.happen(S, "step", f0 + 4 + 7 * i, m["root"](f0) @ Vector(((-0.14, 0.14, -0.12)[i], -0.04, 0.72)), 0.35)
         events.puff(S, f"dusting{i}", ev, (0.90, 0.93, 0.98), n=150, r=(0.0004, 0.0022), wide=0.06, up=0.35, floor=0.008, push=(0, -0.35, 0), seed=i)
     P.soft((1.3, -2.6, 1.3), (0, -0.2, 0.7), 34, (1.0, 0.92, 0.84), 1.4)
+    joins.gust(S, "C10", "in", K.lens_snow(), seed=12)                                # bụi phấn thành bụi tuyết
+    real.mood(bpy.context.scene, Vector((0.1, -0.2, 1.45)))
 
 
 # ================================================================ C13: người và chim lạch bạch cạnh nhau, cùng nhịp
@@ -229,6 +239,8 @@ def copy(S):
     ice("ice", -0.1, -0.6, 1.4, 2.6)
     K.bird(S, "bird", lambda g: K.looking(w(g), 0.0, 0.35 * math.sin(g * 0.045) ** 3))
     P.soft((0.9, -3.4, 1.4), (-0.2, -0.6, 0.6), 40, (1.0, 0.92, 0.84), 1.6)
+    joins.sweep(S, K.lens_belly("join_back_out"), "C13", "out", far=0.055, path=(0.135, 0.0), spin=0.25, tilt=(-1.57, 0, 3.14))      # chú chim đi ngang che khung
+    real.mood(bpy.context.scene, Vector((0.0, -0.9, 1.45)))
 
 
 # ================================================================ C14: từ cửa sổ ấm nhìn ra, cô gái lạch bạch lên thềm
@@ -277,6 +289,7 @@ def home(S):
     k.ob("den")
     P.soft((-0.5, pane + 1.3, 2.0), (-1.4, pane, 1.3), 16, (1.0, 0.66, 0.36), 0.8)
     P.soft((-2.6, pane + 1.1, 1.3), (-1.4, pane, 1.2), 7, (1.0, 0.55, 0.28), 0.5)
+    joins.sweep(S, K.lens_belly("join_back_in"), "C14", "in", far=0.055, path=(0.135, 0.0), spin=0.25, tilt=(-1.57, 0, 3.14))
 
 
 # ================================================================ C14 (đoạn cuối): người khác sải bước tới đúng vũng băng, đúng góc máy mở đầu

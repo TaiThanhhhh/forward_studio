@@ -3,6 +3,8 @@ import importlib.util
 import os
 import unittest
 
+import numpy as np
+
 from scripts.films import poses, precheck
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -101,6 +103,17 @@ def b(S):
     def test_reminds_when_hands_are_driven_without_beats(self):
         src = {"a_home.py": "m.but('R', **hand_on(p))", "a_lab.py": "go = beats.stroke(3); hand_on(p)", "a_kit.py": "x = 1"}
         self.assertEqual(precheck.stiff(src), ["a_home.py"])
+
+    def test_people_need_side_light(self):
+        src = {"a_home.py": "S.person('her')", "a_lab.py": "S.person('her'); real.mood(sc, face)", "a_kit.py": "x = 1"}
+        self.assertEqual(precheck.flat_faces(src), ["a_home.py"])
+
+    def test_dry_cut_is_caught_only_where_an_object_was_promised(self):
+        dark, bright = np.zeros((16, 9, 3)), np.full((16, 9, 3), 90.0)
+        joins = ("object:quả cam", "cut:cú ngã", "through:bụng chim", "loop")
+        shots = [{"id": f"C0{i + 1}", "join": j} for i, j in enumerate(joins)]
+        ends = {"C01": (dark, dark), "C02": (bright, dark), "C03": (bright, dark), "C04": (dark, dark)}
+        self.assertEqual(precheck.dry_joins(shots, ends), {"C01": 90.0})
 
 
 if __name__ == "__main__":

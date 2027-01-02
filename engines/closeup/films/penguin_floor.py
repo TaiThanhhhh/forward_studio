@@ -1,14 +1,18 @@
 """Sàn khô và phòng đo của phim `penguin`: gót chạm thảm đẩy sàn ra trước (C04, C05), đo lực trên lối đi (C08, C09)."""
 import math
 
+import bpy
 import events
+import joins
 import moves
 import numpy as np
+import penguin_kit as K
 import penguin_people as H
 import places
 import places_in as PI
 import places_kit as P
 import props as Q
+import real
 from mathutils import Matrix, Vector
 
 SUBJECT = {"build": "man", "skin": "#8a5a3c", "hair": "#17110d", "hairdo": "buzz", "top": "tee:#2c3e50", "bottom": "leggings:#15181d", "shoes": "runners:#d8d8d4:#c23b22"}
@@ -86,6 +90,7 @@ def step(S):
     if S.ghost:
         return
     hall(S)
+    joins.gust(S, "C04", "in", K.lens_snow(), seed=5)                                 # tuyết theo cửa lùa vào sảnh
 
 
 # ================================================================ C05: gót chạm thảm, đẩy ra trước
@@ -162,6 +167,8 @@ def ready(S):
         return
     lane(S, [(1e6, (0.25, 0.85, 1.0), 0.20, -0.19), (1e6, (1.0, 0.68, 0.12), 0.248, 0.19)], [(-0.42, 0), (-0.52, 1)])
     markers(S)
+    joins.sweep(S, K.lens_glove("join_glove_in"), "C08", "in", far=0.056, path=(0.16, -0.02), spin=0.5)
+    real.mood(bpy.context.scene, Vector((0, 1.2, 1.55)))
 
 
 def gait(S):
@@ -181,6 +188,7 @@ def gait(S):
         return
     lane(S, [(f0 - 20, (0.25, 0.85, 1.0), 0.20, -0.19), (h1, (1.0, 0.68, 0.12), 0.248, 0.19)], [(-0.20, 0), (-0.302, 1)])
     markers(S)
+    joins.gust(S, "C09", "out", K.lens_snow(), seed=12)
     del h2
 
 

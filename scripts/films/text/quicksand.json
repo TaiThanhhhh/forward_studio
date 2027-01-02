@@ -342,7 +342,7 @@
         "CAN QUICKSAND",
         "REALLY SWALLOW YOU?"
       ],
-      "join": "through:máy lao vào màn ảnh rạp, ra sa mạc",
+      "join": "object:bỏng ngô tung qua ống kính thành hạt muối",
       "gauge": 0.45
     },
     {
@@ -531,7 +531,7 @@
         "NEVER",
         "WENT UNDER"
       ],
-      "join": "object:mặt bình lướt qua",
+      "join": "object:hạt đỏ lăn sát kính thành áo khoác cam",
       "gauge": 0.6
     },
     {

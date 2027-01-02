@@ -87,6 +87,16 @@ def room(kind, limit=900, every=2.0):
 
 
 @contextlib.contextmanager
+def turn(name):
+    """Việc đo bằng CPU (touch, aim) mỗi loại một lượt: nhiều phim làm song song thì xếp hàng, khỏi tràn RAM."""
+    fh = _wait([name])
+    try:
+        yield
+    finally:
+        fh.close()
+
+
+@contextlib.contextmanager
 def slot(kind):
     """kind: "render" | "still" | "all". Trả về biến môi trường cho Blender."""
     held, env = [], {}

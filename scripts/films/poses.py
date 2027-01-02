@@ -4,12 +4,13 @@
     python scripts/films/poses.py elbow C02 C05      chỉ các cảnh này
     python scripts/films/poses.py elbow --list       chỉ in khung, không chụp
 
-Ảnh: qa/_fit/<slug>/tam.jpg. Đọc mã phim bằng ast nên không phải mở Blender để tìm mốc."""
+Ảnh: qa/_fit/<slug>/tam.jpg; chụp cả phim thì giữ thêm dang.jpg, `make.py final` đòi có ảnh này. Đọc mã phim bằng ast nên không phải mở Blender để tìm mốc."""
 
 import argparse
 import ast
 import glob
 import os
+import shutil
 import subprocess
 import sys
 
@@ -105,7 +106,11 @@ def main():
         return 0
     at = [f"{sid}:{','.join(map(str, fs))}" for sid, fs in got.items()]
     cmd = [sys.executable, os.path.join("scripts", "blender_film.py"), make.slug(a.key), "--stills", "1", "--scale", str(a.scale), "--samples", "6", "--shots", *got, "--at", *at]
-    return subprocess.run(cmd, cwd=ROOT, check=False).returncode
+    rc = subprocess.run(cmd, cwd=ROOT, check=False).returncode
+    home = os.path.join(ROOT, "qa", "_fit", make.slug(a.key))
+    if not rc and not a.shots and os.path.exists(os.path.join(home, "tam.jpg")):    # giữ riêng: các lượt chụp khác ghi đè tam.jpg
+        shutil.copyfile(os.path.join(home, "tam.jpg"), os.path.join(home, "dang.jpg"))
+    return rc
 
 
 if __name__ == "__main__":

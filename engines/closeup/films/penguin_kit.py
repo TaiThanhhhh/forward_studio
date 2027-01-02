@@ -350,3 +350,25 @@ def looking(p, pitch=0.0, yaw=0.0, roll=0.0):
     """Cộng thêm hướng nhìn: cổ nhận bốn phần, đầu nhận sáu phần."""
     n, h = p.get("neck", (0, 0, 0)), p.get("head", (0, 0, 0))
     return {**p, "neck": (n[0] + 0.4 * pitch, n[1] + 0.4 * yaw, n[2] + 0.3 * roll), "head": (h[0] + 0.6 * pitch, h[1] + 0.6 * yaw, h[2] + 0.7 * roll)}
+
+
+# ================================================================ vật quét qua ống kính ở chỗ nối hai câu (joins.py)
+def lens_belly(name):
+    """Bụng chim sát ống kính: khối lông trắng; lưng đen viền một bên."""
+    white = Q.grain("join_plume_w", (0.66, 0.66, 0.64), (0.90, 0.89, 0.86), scale=60, axis=(3.5, 1, 0.5), bump=0.5, dist=0.0015, rough=0.75)
+    dark = Q.grain("join_plume_b", (0.010, 0.011, 0.014), (0.045, 0.047, 0.055), scale=60, axis=(3.5, 1, 0.5), bump=0.5, dist=0.0015, rough=0.55)
+    return Q.Kit().ball((0, 0, 0), 0.050, white, 40, (1.0, 0.62, 1.5)).ball((0.034, 0, -0.022), 0.046, dark, 36, (0.9, 0.7, 1.6)).ob(name)
+
+
+def lens_glove(name):
+    """Bàn tay đeo găng len khép ngón, lướt sát ống kính."""
+    wool = Q.fabric("join_wool", (0.060, 0.055, 0.052), 700)
+    k = Q.Kit().ball((0, 0, 0), 0.046, wool, 32, (1.0, 1.25, 0.42))
+    for i in range(4):
+        x = -0.030 + 0.020 * i
+        k.tube([(x, 0.035, 0), (x * 1.08, 0.075, -0.004), (x * 1.12, 0.104 - 0.006 * abs(i - 1.4), -0.012)], 0.0112, wool, n=14, res=6)
+    return k.tube([(-0.040, -0.020, 0), (-0.068, 0.012, -0.006), (-0.076, 0.040, -0.012)], 0.0125, wool, n=14, res=6).ob(name)
+
+
+def lens_snow():
+    return Q.mat("join_snow", lambda n: R.solid(n, (0.86, 0.89, 0.94), rough=0.9))

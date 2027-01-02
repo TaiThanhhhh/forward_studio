@@ -252,6 +252,9 @@ class Set:
         if fr[-2] in R.CUTS:                                                       # máy bám vật mà vật nhảy ở chỗ cắt: đứng yên, đừng lao theo
             ms[-1] = ms[-2]
         R.bake(cam, "", ms, fr, scale=False)
+        if own and own.__dict__.get("glass"):                                      # vật quét qua ống kính ở chỗ nối hai câu
+            import joins  # noqa: PLC0415
+            joins.attach(own, ms, fr, self.start)
         if own and own.me:
             rows = self.rides.setdefault(stage, (own, {}))[1]
             for j, f in enumerate(fr):

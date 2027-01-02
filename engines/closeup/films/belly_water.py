@@ -44,14 +44,10 @@ def morph(S, name, fn, faces, mat, attrs=None, shadow=False):
     for g, f in zip(S.film, S.frames, strict=True):
         key = ob.shape_key_add(name=f"f{f}", from_mix=False)
         key.data.foreach_set("co", np.asarray(fn(g), np.float32).ravel())
-        hold = f in R.CUTS
         for at, v in ((f - 1, 0.0), (f, 1.0), (f + 1, 0.0)):
             key.value = v
             key.keyframe_insert("value", frame=at)
-        if hold:
-            key.value = 1.0
-            key.keyframe_insert("value", frame=f + 1)
-    R.linear(ob.data.shape_keys)
+    R.frame_keys(ob.data.shape_keys, S.frames)
     return ob
 
 

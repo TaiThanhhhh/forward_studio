@@ -5,10 +5,12 @@ from types import SimpleNamespace as NS
 import belly_water as BW
 import bpy
 import events
+import joins
 import moves
 import numpy as np
 import places_kit as P
 import props as Q
+import real
 import rig as R
 from mathutils import Matrix, Vector
 
@@ -47,15 +49,42 @@ def ground(x, y):
     return size * (w + 0.28 * np.sin(2 * w)) + (P.fbm(x * 0.20, y * 0.20, 6, 4) - 0.5) * 0.11 * np.clip((np.hypot(x, y) - 1.0) / 3, 0, 1)
 
 
-def flats(S, near=1.9, wave=None, hole=True, cut=False):
+# Trời đổi dần theo phim: vàng lúc đầu, đỏ khi kéo dây, tím khi thoát ra, xanh khi triều về ("don't take all day")
+HOURS = {"gold": ((1.0, 0.74, 0.48), 3.6, 0.14, {"air": (0.74, 0.66, 0.60), "sunny": (2.4, 1.45, 0.80), "lit": (1.55, 1.12, 0.86), "shade": (0.46, 0.47, 0.56)}),
+         "red": ((1.0, 0.44, 0.20), 3.6, 0.20, {"air": (0.80, 0.50, 0.42), "sunny": (2.8, 1.05, 0.45), "lit": (1.70, 0.76, 0.52), "shade": (0.42, 0.34, 0.50)}),
+         "violet": ((1.0, 0.52, 0.50), 2.4, 0.30, {"air": (0.62, 0.49, 0.66), "sunny": (1.9, 0.88, 0.78), "lit": (1.35, 0.72, 0.80), "shade": (0.34, 0.33, 0.56)}),
+         "blue": ((0.60, 0.72, 1.0), 1.7, 0.45, {"air": (0.34, 0.46, 0.70), "sunny": (1.0, 0.72, 0.62), "lit": (0.70, 0.66, 0.84), "shade": (0.20, 0.28, 0.48)})}
+
+
+def side(at, world=0.8):
+    """Đèn chính một bên mặt, bên kia tối hơn (D-068). Gọi sau khi đã đặt mọi đèn."""
+    real.mood(bpy.context.scene, Vector(at), world=world)
+
+
+def lens_sand(name, seed=1, wet=True):
+    """Mảng cát ướt sát ống kính, dùng cho chỗ nối máy chui qua mặt cát."""
+    a, b = ((0.060, 0.045, 0.030), (0.150, 0.112, 0.074)) if wet else ((0.16, 0.16, 0.16), (0.34, 0.34, 0.34))
+    return joins.sheet(name, Q.grain(f"{name}_mat", a, b, scale=240, bump=0.8, dist=0.0012, rough=0.42, coat=0.25), rough=0.010, seed=seed)
+
+
+def dive(S, shot, edge, seed=1):
+    """Máy hạ qua mặt cát: cát dâng từ dưới lên, che kín đúng chỗ cắt."""
+    joins.sweep(S, lens_sand(f"join_{shot}{edge}", seed), shot, edge, path=(0.118, 0.0), spin=0.0, way=(0, 1))
+
+
+def flats(S, near=1.9, wave=None, hole=True, cut=False, hour="gold"):
     """Bãi triều rộng tới chân trời, biển lùi xa phía +y. wave(X, Y, khung) = cát lỏng quanh gốc (mét), None = cát đứng yên. cut = chỉ giữ nửa bãi phía sau mặt cắt y = 0,03."""
     hole = hole and not cut
-    P.begin(S, far=3200.0, exposure=0.14)
-    P.dome(S, sun=SUN, nishita=0.085, air=(0.74, 0.66, 0.60), sunny=(2.4, 1.45, 0.80), clouds=0.50, lit=(1.55, 1.12, 0.86), shade=(0.46, 0.47, 0.56))
+    glow, power, expo, air = HOURS[hour]
+    P.begin(S, far=3200.0, exposure=expo)
+    P.dome(S, sun=SUN, nishita=0.085, clouds=0.50, **air)
     sand = Q.mat("tidal_sand", wet_sand)
     xs, ys = P.spread(near + 1.2, 0.035, 70, 1.09), P.spread(near + 1.2, 0.035, 90, 1.09)
     X, Y = np.meshgrid(xs, ys)
-    P.field("tideflat_water_cut" if cut else "tideflat", xs, ys, ground(X, Y) - 0.002, sand, keep=(lambda x, y: (np.abs(x) > near) | (np.abs(y) > near)) if hole else (lambda x, y: y > 0.03) if cut else None)
+    P.field("tideflat", xs, ys, ground(X, Y) - 0.002, sand, keep=(lambda x, y: (np.abs(x) > near) | (np.abs(y) > near)) if hole else (lambda x, y: (y > 0.03) & ((np.abs(x) > 0.34) | (y > 0.30))) if cut else None)
+    if cut:                                                                        # quanh thân là vữa lỏng, người chìm trong đó; cát đặc bên ngoài vẫn được touch.py kiểm
+        px, py = np.linspace(-0.40, 0.40, 47), np.linspace(0.03, 0.36, 20)
+        P.field("quick_water_sand", px, py, ground(*np.meshgrid(px, py)) - 0.004, sand)
     if hole:
         a = P.spread(0.85, 0.017, near + 0.06, 1.05)
         a = np.clip(a, -near - 0.05, near + 0.05)
@@ -75,7 +104,7 @@ def flats(S, near=1.9, wave=None, hole=True, cut=False):
     P.plane("far_sea_water", -1600, 1600, 86, 2400, sea, 0.02)
     P.hills("headland", Q.grain("headland", (0.055, 0.070, 0.060), (0.13, 0.13, 0.095), scale=0.05, bump=0.6, dist=1.0, rough=0.95), y=520, height=34, width=760, seed=12, scale=0.008, depth=160, base=-3, x=-330)
     P.haze(S, 26, 1100)
-    P.sunlight(SUN, 3.6, (1.0, 0.74, 0.48), 0.7)
+    P.sunlight(SUN, power, glow, 0.7)
 
 
 def drops(*rows):
@@ -122,9 +151,25 @@ def soaked(S, depth, extra=0.04, who="man"):
         events.soak(S, ob, NS(done=set()), lambda g: depth(g) + extra, dark=0.42, shine=0.20, edge=0.05)
 
 
-def face_light(at, power=46, side=1.0):
+def face_light(at, power=46, sd=1.0):
     """Nắng hắt từ mặt cát ướt lên mặt: đèn lớn, ấm, lệch một bên."""
-    return P.soft((side * 1.9, -2.3, 1.7), at, power, (1.0, 0.84, 0.66), 1.5)
+    return P.soft((sd * 1.9, -2.3, 1.7), at, power, (1.0, 0.84, 0.66), 1.5)
 
 
 __all__ = ["ANA", "BEN", "MAN", "SUN", "WAIST", "Vector", "drops", "face_light", "flats", "ground", "jelly", "soaked", "stuck"]
+
+
+def froth():
+    return Q.mat("join_froth", lambda n: R.solid(n, (0.50, 0.52, 0.50), rough=0.25))
+
+
+def plank(name):
+    return joins.sheet(name, P.planks(f"{name}_wood", (0.20, 0.125, 0.065), (0.40, 0.27, 0.15), 0.15, 1.9), rough=0.0008, wide=0.085, seed=9, edge=0.002)
+
+
+def tongue(name):
+    return joins.sheet(name, Q.grain(f"{name}_water", (0.10, 0.15, 0.20), (0.34, 0.42, 0.50), scale=40, axis=(0.4, 2, 1), bump=0.35, dist=0.001, rough=0.10, coat=0.6), rough=0.008, seed=11, edge=0.018)
+
+
+def salt(name, color):
+    return Q.mat(name, lambda n: R.solid(n, color, rough=0.6))

@@ -212,7 +212,7 @@ def swarm(S, name, fn, n, m, r=0.002, long=1.0):
         for at, v in ((f - 1, 0.0), (f, 1.0), (f + 1, 0.0)):
             key.value = v
             key.keyframe_insert("value", frame=at)
-    R.linear(me.shape_keys)
+    R.frame_keys(me.shape_keys, S.frames)
     return ob
 
 

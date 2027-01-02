@@ -244,6 +244,15 @@ def linear(owner):
             k.interpolation = "LINEAR"
 
 
+def frame_keys(shapes, frames):
+    """Lưới đổi dáng từng khung (mỗi khung một shape key): thẳng giữa hai khung liền nhau; ở chỗ cắt góc và khung cuối thì đứng yên để nhoè chuyển động không quét sang dáng khác."""
+    every = set(frames)
+    held = {f for f in every if f in CUTS or f + 1 not in every}
+    for fc in shapes.animation_data.action.fcurves:
+        for k in fc.keyframe_points:
+            k.interpolation = "CONSTANT" if round(k.co.x) in held else "LINEAR"
+
+
 def key(obj, path, pairs, index=-1, ease="BEZIER"):
     """Khoá một thuộc tính: pairs = [(khung, giá trị)]."""
     for f, v in pairs:

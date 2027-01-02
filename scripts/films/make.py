@@ -499,6 +499,9 @@ def main():
     if a.cmd == "final" and text(key).get("batch") and not tried(key):
         print(f"chưa dựng thật: chạy `python scripts/films/precheck.py {key}` cho hết ⛔ trước (D-063)")
         return 2
+    if a.cmd == "final" and str(text(key).get("batch") or "") > "2027-01-08" and not os.path.exists(os.path.join("qa", "_fit", slug(key), "dang.jpg")):
+        print(f"chưa dựng thật: chưa chụp dáng mốc để xem, chạy `python scripts/films/poses.py {key}` (D-067)")
+        return 2
     return redo(key, shots) if a.cmd == "redo" else studio(slug(key))
 
 

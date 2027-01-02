@@ -3,6 +3,7 @@ import math
 
 import bpy
 import events
+import joins
 import moves
 import numpy as np
 import penguin_kit as K
@@ -82,6 +83,8 @@ def line_up(S):
     if S.ghost:
         return
     shore(S)
+    joins.sweep(S, K.lens_belly("join_belly_in"), "C03", "in", far=0.055, path=(0.135, 0.0), spin=0.25, tilt=(-1.57, 0, 0))
+    joins.gust(S, "C03", "out", K.lens_snow(), seed=5)                                # gió thốc tuyết kín khung
     K.bird(S, "lead", lead)
     for k in range(1, 8):
         K.bird(S, f"row{k}", K.waddle(path, go(k), ground=one, start=0.31 * k, size=0.94 + 0.04 * (k % 3)), hairs=42000 if k < 3 else 0, seed=k)

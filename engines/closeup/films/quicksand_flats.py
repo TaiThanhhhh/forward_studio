@@ -4,6 +4,7 @@ import math
 import beats
 import belly_water as BW
 import events
+import joins
 import moves
 import numpy as np
 import places_kit as P
@@ -31,6 +32,8 @@ def sink(S):
     K.soaked(S, depth)
     K.face_light((0, 0, 0.75))
     P.soft((-2.2, 1.6, 1.9), (0, 0, 0.8), 40, (1.0, 0.72, 0.46), 1.2)
+    joins.sweep(S, K.lens_sand("join_C02out", 2), "C02", "out", path=(0.118, 0.0), spin=0.0, way=(0, 1))      # mặt cát dâng kín ống kính
+    K.side((0, 0, 0.75))
 
 
 # ================================================================ C11: nhấp nhô như nút bấc quanh thắt lưng
@@ -46,6 +49,7 @@ def floating(S):
     K.flats(S, wave=K.jelly([(a + 30 * i, 0.45) for i in range(5)], bob=swing))
     K.soaked(S, lambda _g: K.WAIST)
     K.face_light((0, 0, 0.45))
+    K.side((0, 0, 0.5))
 
 
 # ================================================================ C13: cố rút một chân, cát không nhả
@@ -64,6 +68,9 @@ def trap(S):
     K.flats(S, wave=K.jelly([(real, 0.5), (hit + 6, 0.5)], bob=lambda g: 0.03 * heave(g)))
     K.soaked(S, lambda _g: K.WAIST + 0.02)
     K.face_light((0, 0, 0.45))
+    joins.sweep(S, joins.sheet("join_jacket_in", Q.fabric("join_jacket", (0.55, 0.11, 0.022), 420), rough=0.004, seed=6), "C13", "in", spin=0.3)      # hạt đỏ trong phòng đo thành áo khoác cam
+    K.dive(S, "C13", "out", 3)
+    K.side((0, 0, 0.45))
 
 
 # ================================================================ C16: hai người bạn kéo dây, người mắc kẹt đau, ra hiệu dừng
@@ -88,7 +95,7 @@ def drag(S):
     S.track("pair", lambda _g: Vector((0.5, -2.3, 0.95)))
     if S.ghost:
         return
-    K.flats(S, near=1.5, wave=K.jelly([(go, 0.4), (out, 0.6), (hurt + 6, 0.5)]))
+    K.flats(S, hour="red", near=1.5, wave=K.jelly([(go, 0.4), (out, 0.6), (hurt + 6, 0.5)]))
     K.soaked(S, lambda _g: K.WAIST + 0.02)
     chest = lambda g: root(g) @ Vector((0.0, -0.17, 1.27))  # noqa: E731
 
@@ -104,6 +111,8 @@ def drag(S):
     PS.rope(S, lambda g: [root(g) @ Vector((0.205 * math.sin(t), 0.02 - 0.175 * math.cos(t), 1.27 + 0.02 * math.cos(t))) for t in np.linspace(0, math.tau, 40)], r=0.010, color=(0.55, 0.30, 0.10), name="rescue_loop")
     K.face_light((0, 0, 0.45), 40)
     P.soft((2.6, -4.2, 2.2), (0.5, -2.7, 1.1), 50, (1.0, 0.80, 0.60), 1.6)
+    K.dive(S, "C16", "out", 4)
+    K.side((0, 0, 0.45))
 
 
 # ================================================================ C18, C19: ngả lưng, chân trồi lên, lên được tấm ván; triều đang về
@@ -126,10 +135,13 @@ def lifted(S):
         S.person(who, look=look, seed=4 if x < 0 else 9, keys=[(a, moves.mood("focus", 0.7), 4), (go, moves.mood("relief", 0.9), 12)], **k)
     if S.ghost:
         return
-    K.flats(S, near=1.6, wave=K.jelly([(bit, 0.5), (sand, 0.6), (go, 0.5)], body=0.25))
+    K.flats(S, hour="violet", near=1.6, wave=K.jelly([(bit, 0.5), (sand, 0.6), (go, 0.5)], body=0.25))
     K.soaked(S, lambda _g: K.WAIST + 0.02)
     Q.Kit().box((0.46, 1.9, 0.035), (0, 1.16, 0.012), P.planks("rescue_board", (0.20, 0.125, 0.065), (0.40, 0.27, 0.15), 0.15, 1.9), 0.006).ob("rescue_board")
     K.face_light((0, 0.9, 0.3), 46)
+    joins.gust(S, "C18", "in", K.froth(), seed=7, way=(0, 1), size=(0.003, 0.011))
+    joins.sweep(S, K.plank("join_board_out"), "C18", "out", path=(0.135, 0.0), spin=0.2)                        # tấm ván kéo ngang qua ống kính
+    K.side((0, 0.9, 0.3))
 
 
 def tide_sheet(S, edge, name="tide_water"):
@@ -166,10 +178,13 @@ def incoming(S):
     S.track("man", lambda _g: Vector((0, -0.1, 1.0)))
     if S.ghost:
         return
-    K.flats(S, hole=False)
+    K.flats(S, hour="blue", hole=False)
     tide_sheet(S, edge)
     K.soaked(S, lambda _g: K.WAIST)
     K.face_light((0, 0, 1.0), 50)
+    joins.sweep(S, K.plank("join_board_in"), "C19", "in", path=(0.135, 0.0), spin=0.2)
+    joins.sweep(S, K.tongue("join_tide_out"), "C19", "out", path=(0.125, 0.0), spin=0.15)                         # lưỡi triều quét ngang
+    K.side((0, -0.1, 1.05))
 
 
 # ================================================================ C20: cái hố hình người, nước triều tràn vào lấp kín; khung cuối về lại khung đầu
@@ -192,12 +207,14 @@ def hole(S):
         r = np.hypot(X, Y)
         d = -0.34 * np.clip(1.25 - legs, 0, 1) ** 0.5 * (1 - 0.96 * fill(g)) - 0.05 * np.clip(1 - r / 0.42, 0, 1) * (1 - fill(g))
         return d + 0.022 * np.exp(-((r - 0.42) / 0.10) ** 2) * (1 - fill(g))
-    K.flats(S, near=1.5, wave=pit)
+    K.flats(S, hour="blue", near=1.5, wave=pit)
     tide_sheet(S, edge)
     P.soft((1.6, -3.6, 2.6), (0, -6.5, 1.2), 42, (1.0, 0.84, 0.66), 2.0)
     ev = events.happen(S, "splash", tide, Vector((0, 0.1, 0.02)), 0.5)
     events.puff(S, "tide_drops", ev, (0.55, 0.55, 0.52), n=160, r=(0.0006, 0.003), wide=0.16, up=0.9, floor=0.0)
     del cant, can
+    joins.sweep(S, K.tongue("join_tide_in"), "C20", "in", path=(0.125, 0.0), spin=0.15)
+    K.side((-0.75, -5.6, 1.5))
 
 
 def again(S):
@@ -216,6 +233,7 @@ def again(S):
     K.soaked(S, depth)
     K.face_light((0, 0, 0.75))
     P.soft((-2.2, 1.6, 1.9), (0, 0, 0.8), 40, (1.0, 0.72, 0.46), 1.2)
+    K.side((0, 0, 0.75))
 
 
 STAGES = {"sink": sink, "floating": floating, "trap": trap, "drag": drag, "lifted": lifted, "incoming": incoming, "hole": hole, "again": again}

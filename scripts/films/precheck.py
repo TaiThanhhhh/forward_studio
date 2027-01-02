@@ -20,6 +20,7 @@ from vidlib.common import load_json, save_json  # noqa: E402
 
 FLAT = 2.5          # độ lệch chuẩn độ sáng (0–255) dưới mức này là khung trống trơn
 FPS = 30
+DRY = 30.0          # hai bên chỗ cắt lệch nhau hơn mức này (0–255, ảnh thu còn 9×16) là cắt khô: không có vật nào phủ ống kính
 
 
 def flat_frames(stds, limit=FLAT):
@@ -69,27 +70,50 @@ def join(files, out):
     return out
 
 
+def dry_joins(shots, ends, limit=DRY):
+    """Chỗ nối hứa là "object" hoặc "through" mà khung cuối câu này và khung đầu câu sau khác hẳn nhau (D-071).
+
+    shots: [{"id", "join"}] theo thứ tự; ends: {cảnh: (ảnh thu nhỏ khung đầu, khung cuối)}. Trả về {cảnh: độ lệch}."""
+    out = {}
+    for a, b in zip(shots, shots[1:], strict=False):
+        if str(a.get("join") or "").split(":")[0] not in ("object", "through") or a["id"] not in ends or b["id"] not in ends:
+            continue
+        gap = float(abs(ends[a["id"]][1] - ends[b["id"]][0]).mean())
+        if gap > limit:
+            out[a["id"]] = gap
+    return out
+
+
+def flat_faces(sources):
+    """File phim có người mà chưa đặt ánh sáng một bên mặt (D-068)."""
+    return sorted(n for n, code in sources.items() if "S.person(" in code and "real.mood(" not in code)
+
+
 def stiff(sources):
     """File phim điều khiển tay (`hand_on`) mà chưa dùng nhịp tư thế mốc của `beats` (D-067). sources = {tên file: mã}."""
     return sorted(n for n, code in sources.items() if "hand_on(" in code and "beats." not in code)
 
 
 def remind(key):
-    """Nhắc, không chặn: lô phim từ sau 08/01/2027 phải dùng `engines/closeup/beats.py` cho động tác và bật `REAL`."""
+    """Lô phim từ sau 08/01/2027: in mọi luật còn thiếu và trả về danh sách; còn dòng nào thì `make.py final` chưa chạy."""
     if str(make.text(key).get("batch") or "") <= "2027-01-08":
-        return
+        return []
+    lack = []
     home, src = os.path.join(ROOT, "engines", "closeup", "films"), {}
     for n in os.listdir(home):
         if n == f"{key}.py" or (n.startswith(f"{key}_") and n.endswith(".py")):
             with open(os.path.join(home, n), encoding="utf-8") as fh:
                 src[n] = fh.read()
     for n in stiff(src):
-        print(f"  ⚠ {n}: tay chưa có lấy đà và lệch nhịp, dùng beats.stroke / reach / alive (D-067)")
-    if src and not any("real.mood(" in t for t in src.values()):
-        print("  ⚠ chưa sân khấu nào gọi real.mood: mặt sáng đều hai bên trông phẳng (D-068)")
+        lack.append(f"{n}: tay chưa có lấy đà và lệch nhịp, dùng beats.stroke / reach / alive (D-067)")
+    for n in flat_faces(src):
+        lack.append(f"{n}: có người mà chưa gọi real.mood, mặt sáng đều hai bên trông phẳng (D-068)")
     with open(os.path.join(ROOT, "scripts", "films", f"{key}.py"), encoding="utf-8") as fh:
         if "\nREAL = " not in fh.read():
-            print(f"  ⚠ scripts/films/{key}.py chưa ghi REAL = {{}}: người sẽ trông nhựa (D-068)")
+            lack.append(f"scripts/films/{key}.py chưa ghi REAL = {{}}: người sẽ trông nhựa (D-068)")
+    for s in lack:
+        print(f"  ⛔ {s}")
+    return lack
 
 
 def check(key, only, scale, samples, render=True):
@@ -100,14 +124,14 @@ def check(key, only, scale, samples, render=True):
     from vidlib.render import bridge  # noqa: PLC0415
 
     slug = make.slug(key)
-    remind(key)
+    lack = remind(key)
     sunk = touch.main(key) if not only else 0                                 # đo trước khi vẽ: người chìm vào đồ thì sửa dáng đã, khỏi tốn lượt thử
     if render and make.preview(key, only, 0, scale, samples):
         return 1
     home, proj = os.path.join(ROOT, "qa", "_fit", slug), os.path.join(ROOT, "projects", slug)
     segs = [s for s in load_json(os.path.join(proj, "work", "timeline.json"))["segments"]
             if (not only or s["sid"] in only) and os.path.isdir(os.path.join(home, s["sid"], "blend"))]
-    rows, files, blanks, short, at = [], [], {}, {}, 0
+    rows, files, blanks, short, ends, at = [], [], {}, {}, {}, 0
     for s in segs:
         # `blend` là khung thô ghi ngay khi dựng; `frames` chỉ đầy sau khi cả lượt xong, bị ngắt giữa chừng thì còn ảnh cũ
         fs = [os.path.join(home, s["sid"], "blend", f"f{i:04d}.jpg") for i in range(int(s["n"]))]
@@ -121,6 +145,7 @@ def check(key, only, scale, samples, render=True):
             with Image.open(f) as q:
                 stds.append(float(np.asarray(q.convert("L"), np.float32).std()))
         blanks[s["sid"]] = flat_frames(stds)
+        ends[s["sid"]] = tuple(np.asarray(Image.open(f).convert("RGB").resize((9, 16), Image.BOX), np.float32) for f in (fs[0], fs[-1]))
         params = (load_json(os.path.join(home, s["sid"], "job.json"), None) or {}).get("params") or {}
         cams = (params.get("blender") or {}).get("cams")
         rows.append({"sid": s["sid"], "start_f": at, "n": len(fs),
@@ -132,6 +157,11 @@ def check(key, only, scale, samples, render=True):
     bad = verdict(m["shots"], blanks, jitter.LIMITS)
     for sid, k in short.items():                                              # thiếu khung thì số đo cảnh đó chưa tin được
         bad.setdefault(sid, []).append(f"thiếu {k} khung, chưa chấm đủ")
+    if str(make.text(key).get("batch") or "") > "2027-01-08":
+        for sid, gap in dry_joins(make.text(key)["shots"], ends).items():
+            bad.setdefault(sid, []).append(f"chỗ nối sang câu sau là cắt khô (lệch {gap:.0f}, giới hạn {DRY:.0f}), chưa có vật phủ ống kính")
+    if lack and not only:
+        bad["luật"] = lack
     if sunk:
         bad["người"] = ["chìm vào đồ vật, xem danh sách ở trên (scripts/films/touch.py)"]
     if not only or only[0] == "C01":

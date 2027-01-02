@@ -5,11 +5,15 @@ import beats
 import belly_lab as L
 import belly_pool as BP
 import belly_water as BW
+import bpy
 import events
+import joins
 import moves
 import numpy as np
 import places_kit as P
 import props as Q
+import quicksand_kit as K
+import real
 from mathutils import Matrix, Vector
 from props import col, Kit
 
@@ -91,6 +95,8 @@ def mixing(S):
     S.move(rod, lambda g: Matrix.Translation((0.060 * math.cos(way(g)), CY + 0.060 * math.sin(way(g)), zb + 0.006 + 0.30 * (1 - stir(g)))) @ Matrix.Rotation(0.22, 4, Vector((-math.sin(way(g)), math.cos(way(g)), 0))))
     light(k=1.1)
     del a, end
+    amber = Q.grain("join_quartz", (0.44, 0.17, 0.020), (0.66, 0.30, 0.050), scale=70, bump=0.5, dist=0.0015, rough=0.25, coat=0.5)
+    joins.sweep(S, Kit().ball((0, 0, 0), 0.046, amber, 24, (1, 0.94, 0.9)).ob("join_grain_out"), "C05", "out")      # một hạt cát trôi sát ống kính
 
 
 # ================================================================ C08: nhấn mạnh thêm một chút, khối đặc bỗng chảy
@@ -129,6 +135,7 @@ def shear(S):
     Kit().lathe([(0, 0), (0.040, 0), (0.040, 0.030), (0.010, 0.034), (0.010, 0.046), (0, 0.047)], col("brass", (0.55, 0.38, 0.16), rough=0.3, metal=1.0), (0.0, CY + 0.145, DESK + 0.496), n=40).ob("big_weight")
     light(k=1.1)
     del fast
+    K.dive(S, "C08", "out", 5)
 
 
 # ================================================================ C10: cân hai đĩa: khối cát ướt nặng gấp đôi người cùng cỡ
@@ -230,6 +237,8 @@ def shaker(S):
         S.move(b, lambda g, i=i, x=x: Matrix.Translation((x + shake(g), CY - 0.03 + 0.045 * (i % 2), top + sink(i, g))) @ Matrix.Rotation(0.25 * math.sin(g * 0.5 + i), 4, "X"))
     light((0, CY, 1.0), 1.1)
     P.soft((-0.7, 0.1, 1.9), (0.05, CY + 0.9, 1.5), 12, (1.0, 0.90, 0.80), 0.7)
+    joins.sweep(S, Kit().ball((0, 0, 0), 0.046, red, 40).ob("join_bead_out"), "C12", "out")
+    real.mood(bpy.context.scene, Vector((0, CY + 0.9, 1.5)))
 
 
 # ================================================================ C11: nút bấc bập bềnh trong chậu nước

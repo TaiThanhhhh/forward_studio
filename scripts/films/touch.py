@@ -52,16 +52,17 @@ def main(key, *only):
     spec = bridge.spec_of({**prm, "story_film": True})
     base = {k: spec[k] for k in ("cams", "act", "total", "film", "marks") if spec.get(k)}
     names, runs, rows, broken = list(only) or list(dict.fromkeys(c["stage"] for c in spec["cams"])), [], [], 0
-    n_jobs = min(gpuslot.jobs(JOBS), len(names))
-    for i in range(n_jobs):
-        src, out = os.path.join(home, f"touch{i}.json"), os.path.join(home, f"touch_out{i}.json")
-        save_json(src, {**base, "only": names[i::n_jobs]})
-        if os.path.exists(out):
-            os.remove(out)
-        runs.append((out, subprocess.Popen([bridge.blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", "engines/closeup/touch.py", "--", src, out],
-                                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", creationflags=bridge.GENTLE)))
-    with ThreadPoolExecutor(len(runs)) as pool:                                    # đọc chữ của mọi Blender cùng lúc: ống đầy là Blender đứng chờ
-        logs = list(pool.map(lambda r: r[1].communicate()[0], runs))
+    with gpuslot.turn("touch"):
+        n_jobs = min(gpuslot.jobs(JOBS), len(names))
+        for i in range(n_jobs):
+            src, out = os.path.join(home, f"touch{i}.json"), os.path.join(home, f"touch_out{i}.json")
+            save_json(src, {**base, "only": names[i::n_jobs]})
+            if os.path.exists(out):
+                os.remove(out)
+            runs.append((out, subprocess.Popen([bridge.blender(), "-b", "--factory-startup", "--python-exit-code", "1", "-P", "engines/closeup/touch.py", "--", src, out],
+                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", creationflags=bridge.GENTLE)))
+        with ThreadPoolExecutor(len(runs)) as pool:                                    # đọc chữ của mọi Blender cùng lúc: ống đầy là Blender đứng chờ
+            logs = list(pool.map(lambda r: r[1].communicate()[0], runs))
     for (out, p), log in zip(runs, logs, strict=True):
         if p.returncode:
             print("\n".join(log.splitlines()[-10:]))

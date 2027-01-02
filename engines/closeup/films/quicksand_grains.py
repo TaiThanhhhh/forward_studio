@@ -8,6 +8,7 @@ import beats
 import belly_water as BW
 import body_kit as BK
 import events
+import joins
 import moves
 import numpy as np
 import penguin_street as PSt
@@ -116,6 +117,8 @@ def stall(S):
     P.sunlight((-50, 32), 3.4, (1.0, 0.88, 0.72), 0.6)
     P.soft((-0.9, -1.8, 1.7), (0, 0, 0.6), 64, (1.0, 0.92, 0.82), 1.2)
     del a, soup
+    joins.sweep(S, PSt.orange("join_orange_in", 0.046), "C06", "in")                      # hạt cát vàng thành quả cam
+    K.side((0.0, 0.9, 1.5))
 
 
 def _stamp(m, foot):
@@ -255,7 +258,10 @@ def swarm(S, name, loose, legs, n=6400, seed=5):
         BW.beads(S, f"{name}_drop{t}", lambda g, w=w: (at(g)[w], big[w]), col(f"cut_grain{t}", c, rough=0.45, coat=0.3), sub=1)
 
 
-def below(S, shot, depth, loose, *, turn=None, mood="strain", extra=None):
+BELOW = {"warm": ((1.0, 0.88, 0.72), (0.72, 0.86, 1.0), 34, 13), "cold": ((0.50, 0.72, 1.0), (1.0, 0.70, 0.46), 30, 9), "hard": ((1.0, 0.50, 0.28), (0.34, 0.50, 0.90), 30, 15), "teal": ((0.42, 0.95, 0.88), (1.0, 0.80, 0.55), 32, 12)}
+
+
+def below(S, shot, depth, loose, *, turn=None, mood="strain", extra=None, tone="warm", hour="gold"):
     """Đôi chân nhìn qua mặt cắt. turn(khung) = độ xoay hông để chân ngọ nguậy."""
     a = S.f(shot, 0)
     m = K.stuck(depth, seed=6, lively=0.4)
@@ -273,10 +279,11 @@ def below(S, shot, depth, loose, *, turn=None, mood="strain", extra=None):
         return [(tuple(S.joint("man", f"knee{q}", g)), tuple(S.joint("man", f"ankle{q}", g))) for q in "RL"]
     if S.ghost:
         return None
-    K.flats(S, cut=True)
+    K.flats(S, cut=True, hour=hour)
+    main, back, kp, bp = BELOW[tone]                                               # mỗi lần xuống dưới cát là một thế giới màu khác
     cut_sand(S, loose, depth)
-    P.soft((-0.9, -2.2, 0.5), (0, 0, -0.5), 34, (1.0, 0.88, 0.72), 1.1)
-    P.soft((1.3, -1.8, -0.2), (0, 0, -0.55), 13, (0.72, 0.86, 1.0), 1.0)
+    P.soft((-0.9, -2.2, 0.5), (0, 0, -0.5), kp, main, 1.1)
+    P.soft((1.3, -1.8, -0.2), (0, 0, -0.55), bp, back, 1.0)
     K.face_light((0, 0, 0.45), 34)
     return legs, root
 
@@ -288,6 +295,7 @@ def sinking(S):
     got = below(S, "C09", depth, lambda g: 1.0, mood="fear")
     if got:
         swarm(S, "cloud", lambda g: 1.0, got[0])
+        K.dive(S, "C09", "in", 5)
     del long
 
 
@@ -296,13 +304,14 @@ def packing(S):
     a, settle, packs = S.f("C14", 0), S.f("C14", "settles"), S.f("C14", "packs")
     loose = lambda g: 1 - 0.45 * beats.ease((g - settle + 6) / 26) - 0.55 * beats.ease((g - packs) / 14)  # noqa: E731
     jerk = beats.stroke(packs + 16, up=8, hold=8, down=9, wind=0.1)
-    got = below(S, "C14", lambda g: K.WAIST - 0.015 * jerk(g), loose, mood="fear")
+    got = below(S, "C14", lambda g: K.WAIST - 0.045 * jerk(g), loose, mood="fear", tone="cold", extra={"+pelr": lambda g: (1.0, (7 * jerk(g), 0, 5 * jerk(g)))})
     if got:
         swarm(S, "pack", loose, got[0])
+        K.dive(S, "C14", "in", 3)
         m = Q.clear_glass("squeezed_water", (0.80, 0.90, 0.90))
         ob = Kit().box((1.1, 0.06, 1.0), (0, 0.0, -0.5), m, 0.004).ob("squeezed_water")     # nước bị ép ra, nằm thành lớp trong ở trên
         S.move(ob, lambda g: Matrix.Translation((0, 0.02, 0.006)) @ Matrix.Diagonal((1, 1, max(0.004, 0.075 * (1 - loose(g))), 1)), scale=True)
-        events.happen(S, "grab", packs, Vector((0, 0, -0.5)), 0.7).done.update(("body", "surface"))      # người giật lên (jerk), hạt khít lại (loose)
+        events.happen(S, "grab", packs, Vector((0, 0, -0.5)), 0.7).done.update(("body", "surface"))      # thân giật lên 4,5 cm (jerk), hạt khít lại (loose)
     del a
 
 
@@ -310,10 +319,10 @@ def held(S):
     """C15: bàn chân bị giữ chặt, dây buộc ở cổ giày căng cứng mà không nhúc nhích."""
     a, one, force = S.f("C15", 0), S.f("C15", "one"), S.f("C15", "force")
     heave = lambda g: beats.stroke(one + 4, up=12, hold=12, down=10)(g) + beats.stroke(force + 6, up=10, hold=60, down=14)(g)  # noqa: E731
-    got = below(S, "C15", lambda g: K.WAIST - 0.016 * heave(g), lambda g: 0.0, extra={"+pelr": lambda g: (1.0, (5 * heave(g), 0, 4 * heave(g)))})
+    got = below(S, "C15", lambda g: K.WAIST - 0.016 * heave(g), lambda g: 0.0, tone="hard", hour="red", extra={"+pelr": lambda g: (1.0, (5 * heave(g), 0, 4 * heave(g)))})
     if got:
         swarm(S, "tight", lambda g: 0.0, got[0])
-        events.happen(S, "grab", one + 4, Vector((0, 0, -0.6)), 0.7).done.update(("body", "surface"))      # chân giằng (heave), cát không nhúc nhích
+        events.happen(S, "grab", one + 4, Vector((0, 0, -0.6)), 0.7).skip("surface", "cát đã siết chặt, đứng yên chính là ý của câu").done.add("body")      # thân giằng (heave)
     del a
 
 
@@ -322,10 +331,12 @@ def wiggle(S):
     a, go, water, back = S.f("C17", 0), S.f("C17", "wiggle"), S.f("C17", "water"), S.f("C17", "trickle")
     w = lambda g: math.sin((g - go) * 0.20) * beats.ease((g - go + 6) / 14)  # noqa: E731
     loose = lambda g: 0.72 * beats.ease((g - go - 10) / max(40, back - go + 20))  # noqa: E731
-    got = below(S, "C17", lambda g: K.WAIST - 0.02 - 0.02 * loose(g), loose, turn=lambda g: 7.5 * w(g), mood="focus")
+    got = below(S, "C17", lambda g: K.WAIST - 0.02 - 0.02 * loose(g), loose, turn=lambda g: 7.5 * w(g), mood="focus", tone="teal", hour="violet")
     if not got:
         return
     swarm(S, "ease", loose, got[0])
+    K.dive(S, "C17", "in", 4)
+    joins.gust(S, "C17", "out", K.froth(), seed=7, way=(0, 1), size=(0.003, 0.011))        # bọt khí dâng kín khung
     rnd = np.random.default_rng(8)
     n = 320
     side, t0, off, ang = rnd.integers(0, 2, n), rnd.uniform(go + 10, S.f("C17", 1.0), n), rnd.uniform(0.078, 0.105, n), rnd.uniform(0.2, math.pi - 0.2, n)

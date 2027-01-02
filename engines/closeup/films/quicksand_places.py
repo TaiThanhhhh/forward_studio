@@ -4,12 +4,14 @@ import math
 import beats
 import bpy
 import habit_cinema as HC
+import joins
 import moves
 import numpy as np
 import places
 import places_kit as P
 import props as Q
 import props_ride
+import quicksand_kit as K
 import quicksand_lab as QL
 from mathutils import Matrix, Vector
 from props import col, Kit
@@ -47,17 +49,21 @@ def cinema(S):
         return
     HC.flick = lambda g: 0.94 + 0.05 * math.sin(g * 0.045) + 0.02 * math.sin(g * 0.11)        # phim cũ đứng một cảnh: ánh màn chỉ thở nhẹ, không cắt giật
     HC.hall(S, [(0, 0, 0), (-HC.PITCH, 0, 0), *spots])
-    for m in {q.material for ob in bpy.data.objects if "/actor:" in ob.name for q in ob.material_slots if q.material}:       # người trong phim đen trắng: bỏ hết màu
-        p = m.node_tree and m.node_tree.nodes.get("Principled BSDF")
-        if not p:
-            continue
-        grey, sock = m.node_tree.nodes.new("ShaderNodeRGBToBW"), p.inputs["Base Color"]
-        if sock.links:
-            m.node_tree.links.new(sock.links[0].from_socket, grey.inputs[0])
-        else:
-            grey.inputs[0].default_value = sock.default_value
-        m.node_tree.links.new(grey.outputs[0], sock)
-        p.inputs["Subsurface Weight"].default_value = 0.0
+    for ob in [q for q in bpy.data.objects if q.name.split("/")[-1].startswith("actor:")]:       # người trong phim đen trắng: bỏ hết màu, trên bản sao để không đổi da khán giả
+        for slot in ob.material_slots:
+            m = slot.material = slot.material.copy() if slot.material else None
+            p = m and m.node_tree and m.node_tree.nodes.get("Principled BSDF")
+            if not p:
+                continue
+            nt, grey, sock = m.node_tree, m.node_tree.nodes.new("ShaderNodeRGBToBW"), p.inputs["Base Color"]
+            if sock.links:
+                nt.links.new(sock.links[0].from_socket, grey.inputs[0])
+            else:
+                grey.inputs[0].default_value = sock.default_value
+            nt.links.new(grey.outputs[0], sock)
+            for w in list(p.inputs["Subsurface Weight"].links):
+                nt.links.remove(w)
+            p.inputs["Subsurface Weight"].default_value = 0.0
     blk = col("masking", (0.006, 0.006, 0.007), rough=0.95)
     for ob in [q for q in bpy.data.objects if q.name.split("/")[-1].startswith("beam")]:
         ob.visible_camera = False                                                   # nhìn từ giữa luồng sáng thì các lớp nón lộ viền
@@ -71,7 +77,11 @@ def cinema(S):
     xs, ys = np.linspace(-4, 4, 90), np.linspace(-13, -6.6, 80)
     X, Y = np.meshgrid(xs, ys)
     r = np.hypot(X - o.x, Y - o.y)
-    P.field("film_sand_water", xs, ys, o.z + 0.13 * (o.y - Y) - 0.12 * np.clip(Y + 7.6, 0, 1) + 0.05 * np.sin(Y * 7 + X) + 0.07 * np.exp(-((r - 0.75) / 0.2) ** 2) - 0.10 * np.exp(-(r / 0.5) ** 2), sand)
+    dune = lambda X, Y, r: (o.z + 0.13 * (o.y - Y) - 0.12 * np.clip(Y + 7.6, 0, 1) + 0.05 * np.sin(Y * 7 + X) + 0.07 * np.exp(-((r - 0.75) / 0.2) ** 2) - 0.10 * np.exp(-(r / 0.5) ** 2))  # noqa: E731
+    P.field("film_sand", xs, ys, dune(X, Y, r), sand, keep=lambda x, y: np.hypot(x - o.x, y - o.y) > 1.15)
+    px, py = np.linspace(o.x - 1.30, o.x + 1.30, 104), np.linspace(o.y - 1.30, o.y + 1.30, 104)
+    PX, PY = np.meshgrid(px, py)
+    P.field("film_quick_water", px, py, dune(PX, PY, np.hypot(PX - o.x, PY - o.y)) - 0.006, sand)        # vữa lỏng nơi diễn viên chìm
     sky, rnd = Kit(), np.random.default_rng(4)
     sky.box((11, 0.05, 7), (0, -13.4, 3.5), col("film_sky", (0.34, 0.34, 0.34), rough=1.0, glow=0.30))
     bark, leaf = Q.grain("film_trunk", (0.012, 0.012, 0.012), (0.07, 0.07, 0.07), scale=7, axis=(4, 4, 0.5), bump=0.8, dist=0.02, rough=0.95), col("film_leaf", (0.035, 0.035, 0.035), rough=0.8)
@@ -88,6 +98,9 @@ def cinema(S):
     sky.ob("film_sky")
     lamp = P.soft((1.6, -6.9, 4.9), (0, -8.6, 2.1), 110, (1.0, 1.0, 1.0), 0.8)
     S.value(lamp.data, "energy", lambda g: 110 * (0.96 + 0.04 * math.sin(g * 0.13)))
+    joins.sweep(S, K.lens_sand("join_film_in", 2), "C03", "in", path=(0.118, 0.0), spin=0.0, way=(0, 1))
+    joins.gust(S, "C03", "out", K.salt("join_popcorn", (0.86, 0.74, 0.50)), seed=9, size=(0.004, 0.012))      # giật mình, bỏng ngô tung qua ống kính
+    K.side((0, 0, 1.18))
 
 
 # ================================================================ C04: hồ muối, xúc cát ướt vào lọ dưa
@@ -162,6 +175,8 @@ def lake(S):
     S.move(clump, lambda g: Matrix.Translation(spade(g) @ Vector((0, -0.052, -0.160)) + Vector((0, 0, 0.012 - 0.13 * beats.ease((g - scoop - 32) / 9)))) @ Matrix.Scale(max(1e-3, wet(g)), 4), scale=True)
     P.sunlight((-48, 34), 3.6, (1.0, 0.90, 0.76), 0.6)
     P.soft((-1.2, -1.8, 1.3), (0, -0.2, 0.9), 26, (1.0, 0.92, 0.82), 1.2)
+    joins.gust(S, "C04", "in", K.salt("join_salt", (0.86, 0.80, 0.70)), seed=9, size=(0.004, 0.012))      # thành hạt muối bay trên hồ
+    K.side((0, -0.05, 1.10))
 
 
 # ================================================================ C15: cầu nâng đưa cả chiếc xe lên khỏi sàn
@@ -195,6 +210,7 @@ def lift_bay(S):
     P.soft((-1.8, -3.6, 2.3), (0, -0.6, 1.1), 70, (1.0, 0.93, 0.84), 1.4)
     P.soft((1.9, -2.6, 0.5), (0, -0.5, 1.2), 34, (0.75, 0.87, 1.0), 1.0)
     del pull
+    K.side((0, -1.0, 1.5))
 
 
 STAGES = {"cinema": cinema, "lake": lake, "lift_bay": lift_bay}
